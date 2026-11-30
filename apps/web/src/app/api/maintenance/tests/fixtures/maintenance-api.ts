@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect } from 'vitest'
 import { POST as act } from '../../tickets/[id]/actions/route'
 import { POST } from '../../tickets/route'
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 import { uploadToStorage } from './maintenance-storage'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
@@ -157,11 +158,11 @@ export function setupMaintenanceIntegration() {
   function attachmentRequest(id: string, token: string) {
     const formData = new FormData()
     formData.set('file', new File(['test image'], 'repair.png', { type: 'image/png' }))
-    return new NextRequest(`http://localhost/api/maintenance/tickets/${id}/attachments`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}` },
-      body: formData,
-    })
+    return createMultipartRequest(
+      `http://localhost/api/maintenance/tickets/${id}/attachments`,
+      formData,
+      { authorization: `Bearer ${token}` },
+    )
   }
   async function legacyTicket(status: MaintenanceTicketStatus = 'CLOSED', archived = false) {
     return prisma.maintenanceTicket.create({

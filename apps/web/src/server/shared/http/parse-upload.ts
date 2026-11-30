@@ -1,5 +1,34 @@
+import {
+  uploadedImageMaxBytes,
+  uploadedImageMultipartAllowanceBytes,
+  uploadedImageTooLargeMessage,
+} from '../config/uploaded-images'
+import { AppError } from '@server/shared/errors'
 import { uploadedFileSchema } from '../schemas/uploaded-file.schema'
 import { RequestValidationError } from './parse-body'
+
+export class UploadLengthRequiredError extends AppError {
+  constructor() {
+    super('Não foi possível conferir o tamanho do arquivo. Envie novamente.', {
+      status: 411,
+      code: 'UPLOAD_LENGTH_REQUIRED',
+    })
+  }
+}
+
+export class UploadTooLargeError extends AppError {
+  constructor() {
+    super(uploadedImageTooLargeMessage, { status: 413, code: 'UPLOAD_TOO_LARGE' })
+  }
+}
+
+export async function readImageUploadForm(request: Request): Promise<FormData> {
+  const declaredLength = request.headers.get('content-length')
+  if (!declaredLength || !/^\d+$/.test(declaredLength)) throw new UploadLengthRequiredError()
+  if (Number(declaredLength) > uploadedImageMaxBytes + uploadedImageMultipartAllowanceBytes)
+    throw new UploadTooLargeError()
+  return request.formData()
+}
 
 export function parseUploadedFile(form: FormData): File {
   const result = uploadedFileSchema.safeParse(form.get('file'))

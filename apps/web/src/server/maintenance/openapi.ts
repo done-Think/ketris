@@ -8,6 +8,7 @@ import {
 } from './schemas/maintenance-attachment.schema'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   addMaintenanceTicketNoteRequestSchema,
@@ -42,6 +43,7 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
       body: { content: { 'multipart/form-data': { schema: maintenanceAttachmentUploadSchema } } },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Anexo e atividade registrados.',
         content: { 'application/json': { schema: maintenanceAttachmentResponseSchema } },

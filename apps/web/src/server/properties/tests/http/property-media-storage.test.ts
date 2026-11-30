@@ -1,9 +1,11 @@
 // @vitest-environment node
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { NextRequest } from 'next/server'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 
 const { send, captureException } = vi.hoisted(() => ({ send: vi.fn(), captureException: vi.fn() }))
 vi.mock('@server/db/prisma', () => ({ prisma: {} }))
@@ -20,6 +22,7 @@ vi.mock('@server/shared/storage/s3-client', async () => ({
 }))
 
 let directory: string
+const jpeg = new Uint8Array([255, 216, 255, 217])
 beforeAll(async () => {
   directory = await mkdtemp(path.join(os.tmpdir(), 'ketris-property-upload-'))
 })
@@ -62,19 +65,16 @@ async function routes() {
     cwd.mockRestore()
   }
 }
-function uploadRequest() {
+function uploadRequest(body: Uint8Array = jpeg, name = 'fachada.JPG', type = 'image/jpeg') {
   const form = new FormData()
-  form.set(
-    'file',
-    new File([new Uint8Array([255, 216, 255, 217])], 'fachada.JPG', { type: 'image/jpeg' }),
-  )
-  return new NextRequest('http://localhost/api/properties/media', { method: 'POST', body: form })
+  form.set('file', new File([new Uint8Array(body)], name, { type }))
+  return createMultipartRequest('http://localhost/api/properties/media', form)
 }
 
 describe('property media storage through the actual composition and HTTP handlers', () => {
   it('uploads JPG and reads its bytes locally without AWS credentials', async () => {
     const { POST, GET } = await routes()
-    const response = await POST(uploadRequest())
+    const response = await POST(await uploadRequest())
     expect(response.status).toBe(201)
     const { media } = await response.json()
     expect(media).toMatchObject({
@@ -97,6 +97,33 @@ describe('property media storage through the actual composition and HTTP handler
     expect(Buffer.from(await image.arrayBuffer())).toEqual(Buffer.from([255, 216, 255, 217]))
     expect(send).not.toHaveBeenCalled()
   }, 20000)
+  it('refuses a body declared above 8 MiB with 413 before reading or writing it', async () => {
+    const { POST } = await routes()
+    const request = await uploadRequest(jpeg, 'too-large.jpg')
+    request.headers.set('content-length', String(12 * 1024 * 1024))
+    const formData = vi.spyOn(request, 'formData')
+    const response = await POST(request)
+    expect(response.status).toBe(413)
+    expect((await response.json()).error).toMatchObject({
+      code: 'UPLOAD_TOO_LARGE',
+      message: 'Imagem muito grande. O limite é 8MB.',
+    })
+    expect(formData).not.toHaveBeenCalled()
+    const stored = await readdir(
+      path.join(directory, '.local/uploads/properties/properties/tenant-1'),
+    ).catch(() => [])
+    expect(stored.filter((name) => name.includes('too-large'))).toEqual([])
+  })
+  it('refuses a body without Content-Length with 411 before reading it', async () => {
+    const { POST } = await routes()
+    const form = new FormData()
+    form.set('file', new File([new Uint8Array(jpeg)], 'chunked.jpg', { type: 'image/jpeg' }))
+    const response = await POST(
+      new NextRequest('http://localhost/api/properties/media', { method: 'POST', body: form }),
+    )
+    expect(response.status).toBe(411)
+    expect((await response.json()).error.code).toBe('UPLOAD_LENGTH_REQUIRED')
+  })
   it('returns 404 for a missing local image without contacting S3', async () => {
     const { GET } = await routes()
     const response = await GET(
@@ -112,7 +139,7 @@ describe('property media storage through the actual composition and HTTP handler
       vi.stubEnv('NODE_ENV', mode)
       if (mode === 'development') vi.stubEnv('AWS_PROFILE', 'unit-expired-profile')
       const { POST } = await routes()
-      const response = await POST(uploadRequest())
+      const response = await POST(await uploadRequest())
       expect(response.status).toBe(503)
       const body = await response.json()
       expect(body.error).toMatchObject({
@@ -129,7 +156,7 @@ describe('property media storage through the actual composition and HTTP handler
     vi.stubEnv('NODE_ENV', 'production')
     send.mockResolvedValue({})
     const { POST } = await routes()
-    const response = await POST(uploadRequest())
+    const response = await POST(await uploadRequest())
     expect(response.status).toBe(201)
     expect(send.mock.calls[0][0].input).toMatchObject({
       Bucket: 'unit-private-bucket',

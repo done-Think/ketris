@@ -1117,6 +1117,24 @@ export interface paths {
           }
           content?: never
         }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
       }
     }
     delete?: never
@@ -11979,6 +11997,24 @@ export interface paths {
           }
           content?: never
         }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
       }
     }
     delete?: never
@@ -13522,6 +13558,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
       }
     }
@@ -15627,6 +15681,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
         /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
         503: {

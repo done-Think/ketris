@@ -33,7 +33,7 @@ describe('/api/maintenance access (database integration)', () => {
       )
       expect(note.status).toBe(201)
       const attachment = await attachFile(
-        attachmentRequest(id, env.fixture.renter.token),
+        await attachmentRequest(id, env.fixture.renter.token),
         context(id),
       )
       expect(attachment.status).toBe(201)
@@ -73,7 +73,8 @@ describe('/api/maintenance access (database integration)', () => {
       ).toBe(200)
       const uploadCount = uploadToStorage.mock.calls.length
       expect(
-        (await attachFile(attachmentRequest(id, env.fixture.renter.token), context(id))).status,
+        (await attachFile(await attachmentRequest(id, env.fixture.renter.token), context(id)))
+          .status,
       ).toBe(409)
       expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
       expect(
@@ -98,7 +99,9 @@ describe('/api/maintenance access (database integration)', () => {
         expect(
           (await getTicket(request(`tickets/${id}`, 'GET', user.token), context(id))).status,
         ).toBe(404)
-        expect((await attachFile(attachmentRequest(id, user.token), context(id))).status).toBe(404)
+        expect(
+          (await attachFile(await attachmentRequest(id, user.token), context(id))).status,
+        ).toBe(404)
       }
       expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
     },

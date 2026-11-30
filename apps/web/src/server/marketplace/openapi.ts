@@ -4,6 +4,7 @@ import { registerProfileAddressOpenApi } from './profile-address-openapi'
 import { registerFavoritePropertyOpenApi } from './favorite-property-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   getAgencyProfileResponseSchema,
@@ -435,6 +436,7 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Imagem enviada.',
         content: { 'application/json': { schema: profileMediaUploadResponseSchema } },
