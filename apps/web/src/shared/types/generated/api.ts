@@ -12034,7 +12034,7 @@ export interface paths {
     put?: never
     /**
      * Confirma imagem enviada, revalidando acesso e integridade
-     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade.
+     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. Depois da conferência, o objeto é regravado no mesmo lugar. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -12063,7 +12063,7 @@ export interface paths {
             'application/json': components['schemas']['MaintenanceAttachmentResponse']
           }
         }
-        /** @description Arquivo divergente ou autorização inválida. */
+        /** @description Arquivo divergente, autorização inválida ou conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática (o arquivo não é vinculado ao chamado). */
         400: {
           headers: {
             [name: string]: unknown

@@ -6,3 +6,5 @@ export const downloadFromStorage = vi
   .mockResolvedValue({ url: 'https://private-storage.example.test/temporary-image' })
 export const prepareStorageUpload = vi.fn()
 export const inspectStorageUpload = vi.fn()
+export const readStorageUpload = vi.fn()
+export const replaceStorageUpload = vi.fn()

@@ -55,9 +55,45 @@ describe('S3MaintenanceAttachmentStorage', () => {
       size: 123,
       contentType: 'image/png',
       sha256: 'ab'.repeat(32),
+      sanitizedFromSha256: null,
     })
     expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(HeadObjectCommand)
     expect(mocks.send.mock.calls[0][0].input.ChecksumMode).toBe('ENABLED')
+  })
+  it('reports the source checksum of an object already replaced by its sanitized image', async () => {
+    mocks.send.mockResolvedValue({
+      ContentLength: 45,
+      ContentType: 'image/webp',
+      Metadata: { 'sanitized-from-sha256': 'cd'.repeat(32) },
+    })
+    expect(await storage.inspect('key')).toMatchObject({
+      size: 45,
+      contentType: 'image/webp',
+      sha256: null,
+      sanitizedFromSha256: 'cd'.repeat(32),
+    })
+  })
+  it('replaces the stored object with the sanitized image and marks its source checksum', async () => {
+    mocks.send.mockResolvedValueOnce({})
+    const image = {
+      filename: 'repair.webp',
+      contentType: 'image/webp',
+      body: Buffer.from('clean'),
+    } as const
+    await storage.replace('maintenance/tenant-1/file.png', image, 'ef'.repeat(32))
+    expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(PutObjectCommand)
+    expect(mocks.send.mock.calls[0][0].input).toEqual({
+      Bucket: 'private-bucket',
+      Key: 'maintenance/tenant-1/file.png',
+      Body: image.body,
+      ContentType: 'image/webp',
+      Metadata: { 'sanitized-from-sha256': 'ef'.repeat(32) },
+    })
+    mocks.send.mockRejectedValueOnce(new Error('network'))
+    await expect(storage.replace('key', image, 'ef'.repeat(32))).rejects.toMatchObject({
+      status: 503,
+      code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+    })
   })
   it('redirects downloads through a sixty-second URL without proxying binary data', async () => {
     mocks.send.mockResolvedValue({ ContentType: 'image/png' })
@@ -66,6 +102,28 @@ describe('S3MaintenanceAttachmentStorage', () => {
     expect(command).toBeInstanceOf(GetObjectCommand)
     expect(command.input.ResponseCacheControl).toBe('private, no-store')
     expect(options.expiresIn).toBe(60)
+  })
+  it('reads the stored bytes so completion can check the real content', async () => {
+    mocks.send.mockResolvedValueOnce({
+      Body: { transformToByteArray: async () => new Uint8Array([9, 8, 7]) },
+    })
+    await expect(storage.read('maintenance/tenant-1/file.png')).resolves.toEqual(
+      new Uint8Array([9, 8, 7]),
+    )
+    expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(GetObjectCommand)
+    expect(mocks.send.mock.calls[0][0].input).toEqual({
+      Bucket: 'private-bucket',
+      Key: 'maintenance/tenant-1/file.png',
+    })
+    mocks.send.mockRejectedValueOnce(Object.assign(new Error('missing'), { name: 'NoSuchKey' }))
+    await expect(storage.read('missing')).rejects.toMatchObject({
+      code: 'MAINTENANCE_ATTACHMENT_VALIDATION_ERROR',
+    })
+    mocks.send.mockRejectedValueOnce(new Error('network'))
+    await expect(storage.read('key')).rejects.toMatchObject({
+      status: 503,
+      code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+    })
   })
   it('distinguishes a missing file from storage unavailability', async () => {
     mocks.send.mockRejectedValueOnce(Object.assign(new Error('missing'), { name: 'NotFound' }))

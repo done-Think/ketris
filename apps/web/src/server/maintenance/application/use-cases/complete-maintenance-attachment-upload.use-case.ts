@@ -1,3 +1,5 @@
+import { unsupportedImageFormatMessage } from '@server/shared/config/uploaded-images'
+import type { ImageSanitizer } from '@server/shared/images/image-sanitizer.port'
 import {
   MaintenanceAttachmentValidationError,
   MaintenanceTicketNotFoundError,
@@ -17,6 +19,7 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
     private readonly repository: MaintenanceTicketRepository,
     private readonly storage: MaintenanceDirectUploadStorage,
     private readonly tickets: MaintenanceUploadTickets,
+    private readonly images: ImageSanitizer,
   ) {}
   async execute(input: CompleteMaintenanceUploadInput) {
     const ticket = await loadTicket(this.repository, input, input.ticketId)
@@ -30,12 +33,20 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
       throw new MaintenanceTicketNotFoundError()
     const key = maintenanceAttachmentKey(descriptor)
     const stored = await this.storage.inspect(key)
+    const alreadySanitized = stored.sanitizedFromSha256 === descriptor.sha256
     if (
-      stored.size !== descriptor.size ||
-      stored.contentType !== descriptor.contentType ||
-      stored.sha256 !== descriptor.sha256
+      !alreadySanitized &&
+      (stored.size !== descriptor.size ||
+        stored.contentType !== descriptor.contentType ||
+        stored.sha256 !== descriptor.sha256)
     )
       throw new MaintenanceAttachmentValidationError('O arquivo enviado diverge da autorização.')
+    const image = await this.images.sanitize({
+      filename: descriptor.filename,
+      body: await this.storage.read(key),
+    })
+    if (!image) throw new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage)
+    if (!alreadySanitized) await this.storage.replace(key, image, descriptor.sha256)
     return this.repository.addAttachment(ticket, {
       uploadId: descriptor.uploadId,
       name: descriptor.filename,

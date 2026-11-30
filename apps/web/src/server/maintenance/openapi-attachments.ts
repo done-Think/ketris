@@ -2,6 +2,7 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { z } from 'zod'
 import { maintenanceAttachmentResponseSchema } from './schemas/maintenance-attachment.schema'
 import { maintenanceTicketIdParamsSchema } from './schemas/maintenance-ticket.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
 import {
   maintenanceCompleteUploadRequestSchema,
   maintenancePrepareUploadResponseSchema,
@@ -38,7 +39,9 @@ export function registerMaintenanceAttachmentsOpenApi(registry: OpenAPIRegistry)
     tags: ['Maintenance'],
     summary: 'Confirma imagem enviada, revalidando acesso e integridade',
     description:
-      'Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade.',
+      'Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. ' +
+      'Depois da conferência, o objeto é regravado no mesmo lugar. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       params: maintenanceTicketIdParamsSchema,
@@ -49,7 +52,10 @@ export function registerMaintenanceAttachmentsOpenApi(registry: OpenAPIRegistry)
         description: 'Anexo registrado.',
         content: { 'application/json': { schema: maintenanceAttachmentResponseSchema } },
       },
-      400: { description: 'Arquivo divergente ou autorização inválida.' },
+      400: {
+        description:
+          'Arquivo divergente, autorização inválida ou conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática (o arquivo não é vinculado ao chamado).',
+      },
       404: { description: 'Chamado, tenant ou autor fora do escopo.' },
       409: { description: 'Autorização expirada, chamado encerrado ou alteração concorrente.' },
     },

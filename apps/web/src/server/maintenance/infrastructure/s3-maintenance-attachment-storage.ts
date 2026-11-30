@@ -3,6 +3,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { AppError } from '@server/shared/errors'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
 import { sanitizeUploadFilename } from '@server/shared/storage/sanitize-filename'
+import type { SanitizedImage } from '@server/shared/types/uploaded-image'
 import { randomUUID } from 'node:crypto'
 import type {
   MaintenanceAttachmentReaderPort,
@@ -12,6 +13,7 @@ import type { MaintenanceDirectUploadStorage } from '../application/ports/mainte
 import {
   MAINTENANCE_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
   MAINTENANCE_ATTACHMENT_UPLOAD_TTL_SECONDS,
+  MAINTENANCE_SANITIZED_SOURCE_METADATA,
 } from '../config/attachment-limits'
 import { MaintenanceAttachmentValidationError } from '../domain/errors'
 import type {
@@ -100,12 +102,43 @@ export class S3MaintenanceAttachmentStorage
           sha256: metadata.ChecksumSHA256
             ? Buffer.from(metadata.ChecksumSHA256, 'base64').toString('hex')
             : null,
+          sanitizedFromSha256: metadata.Metadata?.[MAINTENANCE_SANITIZED_SOURCE_METADATA] ?? null,
         }
       } catch (error) {
         if (error instanceof Error && ['NoSuchKey', 'NotFound'].includes(error.name))
           throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
         throw error
       }
+    })
+  }
+
+  read(key: string) {
+    return this.access(async (client, bucket) => {
+      try {
+        const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+        const body = await object.Body?.transformToByteArray()
+        if (!body)
+          throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
+        return body
+      } catch (error) {
+        if (error instanceof Error && ['NoSuchKey', 'NotFound'].includes(error.name))
+          throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
+        throw error
+      }
+    })
+  }
+
+  replace(key: string, image: SanitizedImage, sourceSha256: string) {
+    return this.access(async (client, bucket) => {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: image.body,
+          ContentType: image.contentType,
+          Metadata: { [MAINTENANCE_SANITIZED_SOURCE_METADATA]: sourceSha256 },
+        }),
+      )
     })
   }
 

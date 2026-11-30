@@ -54,6 +54,7 @@ export const maintenanceContainer = {
     maintenanceTicketRepository,
     maintenanceAttachmentStorage,
     maintenanceUploadTickets,
+    maintenanceImageSanitizer,
   ),
   listMaintenanceProvidersUseCase: new ListMaintenanceProvidersUseCase(
     maintenanceProviderRepository,
