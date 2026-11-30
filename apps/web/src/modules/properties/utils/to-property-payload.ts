@@ -1,10 +1,10 @@
-import type { CreateDashboardPropertyFormValues } from '../types/dashboard-property'
+import type { CreateDashboardPropertyFormOutput } from '../types/dashboard-property'
 import type { PropertyFormValues, PropertyPurpose, PropertyPayloadOptions } from '../types/property'
 import { conditionsForPurpose } from '@shared/config/property-negotiation'
 import { normalizePostalCode } from '@shared/utils/postal-code'
 
 export function toPropertyPayload(
-  values: CreateDashboardPropertyFormValues,
+  values: CreateDashboardPropertyFormOutput,
   options: PropertyPayloadOptions = {},
 ): PropertyFormValues {
   const hasRentPurpose = values.purpose.includes('RENT')

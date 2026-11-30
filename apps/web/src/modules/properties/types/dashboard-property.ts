@@ -8,6 +8,7 @@ import type { FormEventHandler, ReactNode } from 'react'
 import type {
   Control,
   FieldErrors,
+  Resolver,
   UseFormTrigger,
   UseFormGetValues,
   UseFormSetValue,
@@ -38,14 +39,21 @@ export type DashboardPropertySchemaOptions = {
   isPostalCodeNotFound?: (zipCode: string) => boolean
 }
 
-type NumericFormField = 'bedrooms' | 'bathrooms' | 'parkingSpaces' | 'area'
+/** What the form holds while editing: the schema input, with the masked numbers still as text. */
+export type CreateDashboardPropertyFormValues = z.input<
+  ReturnType<typeof createDashboardPropertySchema>
+>
 
-/** The numeric fields start empty in the form and are coerced to numbers by the schema. */
-export type CreateDashboardPropertyFormValues = Omit<
-  z.infer<ReturnType<typeof createDashboardPropertySchema>>,
-  NumericFormField
-> &
-  Record<NumericFormField, number | ''>
+/** What the form submits: the schema output, with numbers coerced and the CEP normalized. */
+export type CreateDashboardPropertyFormOutput = z.output<
+  ReturnType<typeof createDashboardPropertySchema>
+>
+
+export type DashboardPropertyFormResolver = Resolver<
+  CreateDashboardPropertyFormValues,
+  unknown,
+  CreateDashboardPropertyFormOutput
+>
 
 export type PropertiesDashboardFiltersState = {
   sortModel: GridSortModel
@@ -337,7 +345,7 @@ export interface PropertyMediaUploadFieldProps {
 }
 
 export interface PropertyMediaDropzoneProps {
-  items: CreateDashboardPropertyFormValues['media']
+  items: CreateDashboardPropertyFormOutput['media']
   isUploading: boolean
   onDrop: (files: File[]) => void
   onReject: (rejections: FileRejection[]) => void

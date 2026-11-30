@@ -17,7 +17,7 @@ export function PropertyOwnerSelect({ control }: CreatePropertyBasicStepFieldsPr
       name="ownerContact"
       render={({ field, fieldState }) => (
         <ContactPicker
-          value={field.value}
+          value={field.value ?? null}
           onChange={field.onChange}
           label={t('fields.owner')}
           error={Boolean(fieldState.error)}
