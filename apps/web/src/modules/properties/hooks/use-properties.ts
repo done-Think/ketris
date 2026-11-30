@@ -152,5 +152,10 @@ function invalidatePropertyConsumers(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: ['team'] }),
     queryClient.invalidateQueries({ queryKey: ['contracts'] }),
     queryClient.invalidateQueries({ queryKey: ['marketplace', 'properties'] }),
+    queryClient.invalidateQueries({ queryKey: ['crm', 'properties'] }),
+    queryClient.invalidateQueries({ queryKey: ['crm', 'published-property'] }),
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+    queryClient.invalidateQueries({ queryKey: ['financial'] }),
+    queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
   ])
 }
