@@ -92,6 +92,8 @@ describe('property media storage through the actual composition and HTTP handler
     })
     expect(image.status).toBe(200)
     expect(image.headers.get('Content-Type')).toBe('image/jpeg')
+    expect(image.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(image.headers.get('Content-Security-Policy')).toBe("default-src 'none'; sandbox")
     expect(Buffer.from(await image.arrayBuffer())).toEqual(Buffer.from([255, 216, 255, 217]))
     expect(send).not.toHaveBeenCalled()
   }, 20000)

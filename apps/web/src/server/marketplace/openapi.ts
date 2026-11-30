@@ -467,7 +467,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     request: { params: profileMediaKeyParamsSchema },
     responses: {
       200: {
-        description: 'Conteúdo binário com cache público imutável por um ano.',
+        description:
+          'Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox.',
         content: {
           'image/jpeg': { schema: profileMediaBinarySchema },
           'image/png': { schema: profileMediaBinarySchema },

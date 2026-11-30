@@ -74,6 +74,8 @@ describe.each([
     expect(response.status).toBe(200)
     expect(send.mock.calls[0][0].input.Key).toBe(allowed.join('/'))
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(response.headers.get('Content-Security-Policy')).toBe("default-src 'none'; sandbox")
   })
 })
 

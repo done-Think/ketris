@@ -1406,7 +1406,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Imagem de avatar. */
+        /** @description Imagem de avatar. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
@@ -12715,7 +12715,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
+        /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
@@ -15667,7 +15667,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
+        /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
