@@ -74,7 +74,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Properties'],
     summary: 'Lista imóveis do tenant autenticado',
     description:
-      'RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio.',
+      'RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio. Na listagem, `media` traz só a capa (a mídia de menor posição); a galeria completa vem em GET /properties/{id}.',
     security: [{ bearerAuth: [] }],
     request: { query: listPropertiesQuerySchema },
     responses: {
