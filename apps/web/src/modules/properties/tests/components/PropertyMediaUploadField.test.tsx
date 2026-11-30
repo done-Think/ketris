@@ -24,12 +24,25 @@ function Wrapper({
   initialMedia?: PropertyMediaInput[]
   onSubmit?: (values: CreateDashboardPropertyFormValues) => void
 }) {
-  const { control, handleSubmit } = useForm<CreateDashboardPropertyFormValues>({
-    defaultValues: { ...createDashboardPropertyDefaultValues, media: initialMedia },
-  })
+  const { control, getValues, handleSubmit, setValue } = useForm<CreateDashboardPropertyFormValues>(
+    {
+      defaultValues: { ...createDashboardPropertyDefaultValues, media: initialMedia },
+    },
+  )
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <PropertyMediaUploadField control={control} />
+      <PropertyMediaUploadField control={control} getValues={getValues} />
+      <button
+        type="button"
+        onClick={() =>
+          setValue(
+            'media',
+            getValues('media').filter((item) => item.url !== '/second.png'),
+          )
+        }
+      >
+        Remover a segunda foto pelo formulário
+      </button>
       <button type="submit">Salvar imóvel</button>
     </form>
   )
@@ -244,6 +257,44 @@ describe('PropertyMediaUploadField', () => {
     )
     expect(container.querySelector('img[src$="success.png"]')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Remover imagem' })).toHaveLength(1)
+  })
+
+  it('keeps a photo removed while an upload is pending and renumbers the order', async () => {
+    let finishUpload!: (result: PropertyMediaInput) => void
+    upload.mockImplementation(
+      () =>
+        new Promise<PropertyMediaInput>((resolve) => {
+          finishUpload = resolve
+        }),
+    )
+    const onSubmit = vi.fn()
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Wrapper
+          initialMedia={[
+            { url: '/existing.png', order: 0 },
+            { url: '/second.png', order: 1 },
+            { url: '/third.png', order: 2 },
+          ]}
+          onSubmit={onSubmit}
+        />
+      </QueryClientProvider>,
+    )
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(['image'], 'new.png', { type: 'image/png' })] },
+    })
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Remover a segunda foto pelo formulário' }))
+    await act(async () => finishUpload({ url: '/new.png', type: 'photo' }))
+    await waitFor(() => expect(container.querySelector('img[src="/new.png"]')).toBeInTheDocument())
+    expect(container.querySelector('img[src="/second.png"]')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0].media).toEqual([
+      { url: '/existing.png', order: 0 },
+      { url: '/third.png', order: 1 },
+      { url: '/new.png', type: 'photo', order: 2 },
+    ])
   })
 
   it('keeps new batches and removals blocked until every upload finishes', async () => {

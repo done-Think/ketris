@@ -38,7 +38,9 @@ export function CreatePropertyStepFields({
 
       {activeStepKey === 'features' ? <CreatePropertyFeaturesStepFields control={control} /> : null}
 
-      {activeStepKey === 'media' ? <PropertyMediaUploadField control={control} /> : null}
+      {activeStepKey === 'media' ? (
+        <PropertyMediaUploadField control={control} getValues={getValues} />
+      ) : null}
 
       {activeStepKey === 'values' ? (
         <CreatePropertyValuesStepFields
