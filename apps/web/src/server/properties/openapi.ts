@@ -2,6 +2,7 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { registerPropertyHistoryOpenApi } from './openapi-history'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
 import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
@@ -225,7 +226,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Properties'],
     summary: 'Envia uma imagem de imóvel',
     description:
-      'Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB.',
+      'Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -240,7 +242,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: propertyMediaUploadResponseSchema } },
       },
       400: {
-        description: 'Arquivo ausente, vazio, muito grande ou com formato não suportado.',
+        description:
+          'Arquivo ausente, vazio, muito grande, com formato não suportado ou com conteúdo que não é uma imagem válida.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {

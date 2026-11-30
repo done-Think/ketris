@@ -18,6 +18,7 @@ import {
   propertyMediaMaxSizeBytes,
   propertyMediaMaxSizeMb,
   propertyMediaRejectionAutoHideMs,
+  propertyMediaUploadErrorKeys,
 } from '../config/dashboard-property-ui'
 import { useUploadPropertyMediaBatch } from '../hooks/use-properties'
 import type {
@@ -75,9 +76,8 @@ export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldPr
                 if (result.status === 'rejected')
                   enqueueSnackbar(
                     t(
-                      getApiErrorCode(result.reason) === 'PROPERTY_MEDIA_STORAGE_UNAVAILABLE'
-                        ? 'mediaStorageUnavailableFileError'
-                        : 'mediaUploadFileError',
+                      propertyMediaUploadErrorKeys[getApiErrorCode(result.reason) ?? ''] ??
+                        'mediaUploadFileError',
                       { filename: files[index].name },
                     ),
                     {

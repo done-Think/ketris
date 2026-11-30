@@ -212,6 +212,29 @@ describe('PropertyMediaUploadField', () => {
     expect(container.querySelector('img')).not.toBeInTheDocument()
     expect(container.querySelector('input[type="file"]')).not.toBeDisabled()
   })
+
+  it('explains that a file named as a photo is not an image when the server rejects its content', async () => {
+    upload.mockRejectedValue(
+      new AxiosError('Invalid image', 'ERR_BAD_REQUEST', undefined, undefined, {
+        status: 400,
+        statusText: 'Bad Request',
+        config: { headers: new AxiosHeaders() },
+        headers: {},
+        data: { error: { code: 'PROPERTY_MEDIA_VALIDATION_ERROR' } },
+      }),
+    )
+    const { container } = renderField()
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(['<html></html>'], 'foto-sala.png', { type: 'image/png' })] },
+    })
+    await waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        '"foto-sala.png" não foi enviado: use uma foto JPG, PNG ou WEBP.',
+        { variant: 'error' },
+      ),
+    )
+    expect(container.querySelector('img')).not.toBeInTheDocument()
+  })
   it('keeps successful images and identifies each file that failed', async () => {
     upload.mockImplementation((file: File) =>
       file.name === 'failed.png'
