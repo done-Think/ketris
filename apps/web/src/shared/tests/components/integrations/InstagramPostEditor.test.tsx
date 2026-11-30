@@ -50,6 +50,14 @@ describe('Instagram publication review', () => {
       Reflect.deleteProperty(document, 'elementFromPoint')
     }
   })
+  it('previews the centered square crop and explains that the original files are preserved', () => {
+    render(<Editor />)
+    for (const photo of screen.getAllByRole('img')) {
+      expect(photo).toHaveStyle({ objectFit: 'cover', objectPosition: 'center', aspectRatio: '1' })
+    }
+    expect(screen.getByText(/com recorte central e sem margens adicionadas/)).toBeInTheDocument()
+    expect(screen.getByText(/Os arquivos originais serão preservados/)).toBeInTheDocument()
+  })
   it('keeps the full editable caption and allows photo selection before confirming', async () => {
     const user = userEvent.setup()
     render(<Editor />)

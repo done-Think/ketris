@@ -21,7 +21,8 @@ export const styles = {
   image: {
     width: '100%',
     aspectRatio: '1',
-    objectFit: 'contain',
+    objectFit: 'cover',
+    objectPosition: 'center',
     bgcolor: surface.paper,
     display: 'block',
   },

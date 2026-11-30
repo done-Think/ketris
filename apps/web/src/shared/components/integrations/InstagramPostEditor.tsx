@@ -14,7 +14,7 @@ import {
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types/instagram'
-import { styles } from './instagram-post-editor.styles'
+import { styles } from '@shared/styles/instagram-post-editor.styles'
 
 export function InstagramPostEditor({
   images,
