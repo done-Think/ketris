@@ -14953,7 +14953,7 @@
       "post": {
         "tags": ["Maintenance"],
         "summary": "Envia imagem privada para um chamado autorizado",
-        "description": "Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.",
+        "description": "Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -14986,7 +14986,9 @@
               }
             }
           },
-          "400": { "description": "Arquivo inválido, vazio ou acima do limite." },
+          "400": {
+            "description": "Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática."
+          },
           "404": { "description": "Chamado fora do escopo." },
           "409": { "description": "Chamado encerrado, arquivado ou alterado." },
           "411": {

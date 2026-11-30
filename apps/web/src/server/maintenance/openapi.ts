@@ -8,6 +8,7 @@ import {
 } from './schemas/maintenance-attachment.schema'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
 import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
@@ -36,7 +37,8 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Maintenance'],
     summary: 'Envia imagem privada para um chamado autorizado',
     description:
-      'Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.',
+      'Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       params: maintenanceTicketIdParamsSchema,
@@ -48,7 +50,10 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Anexo e atividade registrados.',
         content: { 'application/json': { schema: maintenanceAttachmentResponseSchema } },
       },
-      400: { description: 'Arquivo inválido, vazio ou acima do limite.' },
+      400: {
+        description:
+          'Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática.',
+      },
       404: { description: 'Chamado fora do escopo.' },
       409: { description: 'Chamado encerrado, arquivado ou alterado.' },
     },

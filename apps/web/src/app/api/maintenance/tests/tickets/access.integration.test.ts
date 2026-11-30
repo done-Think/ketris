@@ -349,4 +349,18 @@ describe('/api/maintenance access (database integration)', () => {
       expect.arrayContaining(['DELETION', 'RESTORATION']),
     )
   })
+
+  it('rejects HTML disguised as a PNG attachment before it reaches storage', async () => {
+    const id = await create()
+    const uploadCount = uploadToStorage.mock.calls.length
+    const html = Buffer.from('<html><script>alert(1)</script></html>')
+    const response = await attachFile(
+      await attachmentRequest(id, env.fixture.renter.token, html),
+      context(id),
+    )
+    expect(response.status).toBe(400)
+    expect((await response.json()).error.code).toBe('MAINTENANCE_ATTACHMENT_VALIDATION_ERROR')
+    expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
+    expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(0)
+  })
 })

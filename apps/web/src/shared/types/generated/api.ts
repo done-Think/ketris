@@ -11947,7 +11947,7 @@ export interface paths {
     put?: never
     /**
      * Envia imagem privada para um chamado autorizado
-     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.
+     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -11976,7 +11976,7 @@ export interface paths {
             'application/json': components['schemas']['MaintenanceAttachmentResponse']
           }
         }
-        /** @description Arquivo inválido, vazio ou acima do limite. */
+        /** @description Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática. */
         400: {
           headers: {
             [name: string]: unknown
