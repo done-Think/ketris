@@ -4,6 +4,7 @@ import { registerProfileAddressOpenApi } from './profile-address-openapi'
 import { registerFavoritePropertyOpenApi } from './favorite-property-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
 import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
@@ -427,7 +428,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     description:
       'broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem ' +
       'gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL ' +
-      'pública para salvar no perfil.',
+      'pública para salvar no perfil. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -443,7 +445,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       400: {
         description:
-          'Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado ou destino inválido.',
+          'Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado, com conteúdo que não é uma ' +
+          'imagem válida ou destino inválido.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {

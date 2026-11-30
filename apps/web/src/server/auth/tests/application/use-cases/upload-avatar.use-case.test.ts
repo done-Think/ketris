@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import type { SanitizedImage } from '@server/shared/types/uploaded-image'
+import { createImageSanitizer } from '@server/shared/tests/fixtures/image-sanitizer'
+
 import type { User, UserRole } from '../../../domain/user.entity'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
 import { UploadAvatarUseCase } from '../../../application/use-cases/upload-avatar.use-case'
@@ -24,7 +27,14 @@ const input = {
   body: Buffer.from('image'),
 }
 
-function dependencies(currentUser = user) {
+function dependencies(
+  currentUser = user,
+  sanitized: SanitizedImage | null = {
+    filename: 'avatar.webp',
+    contentType: 'image/webp',
+    body: Buffer.from('clean'),
+  },
+) {
   const users: UserRepository = {
     findManyByEmail: vi.fn(),
 
@@ -42,7 +52,8 @@ function dependencies(currentUser = user) {
       contentType: 'image/png',
     }),
   }
-  return { users, storage, upload: new UploadAvatarUseCase(users, storage) }
+  const images = createImageSanitizer(sanitized)
+  return { users, storage, images, upload: new UploadAvatarUseCase(users, storage, images) }
 }
 
 describe('own avatar access', () => {
@@ -78,6 +89,28 @@ describe('own avatar access', () => {
       code: 'AVATAR_VALIDATION_ERROR',
     })
     expect(deps.storage.upload).not.toHaveBeenCalled()
+    expect(deps.images.sanitize).not.toHaveBeenCalled()
+  })
+  it('rejects content that is not an image even when an image type is declared', async () => {
+    const deps = dependencies(user, null)
+    await expect(deps.upload.execute(input)).rejects.toMatchObject({
+      code: 'AVATAR_VALIDATION_ERROR',
+    })
+    expect(deps.images.sanitize).toHaveBeenCalledWith({
+      filename: input.filename,
+      body: input.body,
+    })
+    expect(deps.storage.upload).not.toHaveBeenCalled()
+  })
+  it('stores the sanitized image, with the detected name and type, not the uploaded file', async () => {
+    const clean = {
+      filename: 'avatar.jpg',
+      contentType: 'image/jpeg',
+      body: Buffer.from('clean'),
+    } as const
+    const deps = dependencies(user, clean)
+    await deps.upload.execute(input)
+    expect(deps.storage.upload).toHaveBeenCalledWith(expect.objectContaining(clean))
   })
   it('does not let an administrator change another users avatar', async () => {
     const deps = dependencies()

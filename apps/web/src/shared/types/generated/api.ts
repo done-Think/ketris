@@ -1047,7 +1047,7 @@ export interface paths {
     put?: never
     /**
      * Envia o avatar do usuário autenticado
-     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada.
+     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -1074,7 +1074,7 @@ export interface paths {
             'application/json': components['schemas']['AvatarUploadResponse']
           }
         }
-        /** @description Arquivo inválido. */
+        /** @description Arquivo inválido ou com conteúdo que não é uma imagem válida. */
         400: {
           headers: {
             [name: string]: unknown
@@ -13498,7 +13498,7 @@ export interface paths {
     put?: never
     /**
      * Envia imagem do perfil público (avatar, banner ou logo)
-     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil.
+     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -13525,7 +13525,7 @@ export interface paths {
             'application/json': components['schemas']['ProfileMediaUploadResponse']
           }
         }
-        /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado ou destino inválido. */
+        /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado, com conteúdo que não é uma imagem válida ou destino inválido. */
         400: {
           headers: {
             [name: string]: unknown
@@ -17208,7 +17208,7 @@ export interface components {
     AvatarUploadResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }
