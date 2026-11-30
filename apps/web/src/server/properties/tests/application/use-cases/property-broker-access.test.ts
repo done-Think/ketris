@@ -45,7 +45,6 @@ function setup() {
     update: vi.fn().mockResolvedValue(property),
     listPage: vi.fn(),
     setStatus: vi.fn(),
-    findContractProperty: vi.fn(),
     findRenterContractProperty: vi.fn(),
   }
   const directory = {

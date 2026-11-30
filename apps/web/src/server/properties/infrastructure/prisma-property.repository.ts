@@ -24,7 +24,6 @@ import { prisma } from '@server/db/prisma'
 
 import type { PropertyRepository } from '../application/ports/property-repository.port'
 import type {
-  ActiveContractProperty,
   NewProperty,
   Property,
   PropertyPage,
@@ -431,36 +430,6 @@ export class PrismaPropertyRepository implements PropertyRepository {
     })
 
     return contract ? { propertyId: contract.propertyId, tenantId: contract.tenantId } : null
-  }
-
-  async findContractProperty(
-    tenantId: string,
-    contractId: string,
-  ): Promise<ActiveContractProperty | null> {
-    const contract = await prisma.contract.findFirst({
-      where: { tenantId, id: contractId },
-      select: {
-        id: true,
-        status: true,
-        property: {
-          select: {
-            id: true,
-            purpose: true,
-          },
-        },
-      },
-    })
-
-    if (!contract) {
-      return null
-    }
-
-    return {
-      contractId: contract.id,
-      propertyId: contract.property.id,
-      contractStatus: contract.status,
-      purpose: contract.property.purpose,
-    }
   }
 }
 

@@ -45,21 +45,6 @@ export class PropertyPublishValidationError extends AppError {
   readonly missingFields: string[]
 }
 
-export class ContractPropertyTransitionError extends AppError {
-  constructor() {
-    super('Contrato não está ativo para transicionar o imóvel.', {
-      status: 409,
-      code: 'CONTRACT_NOT_ACTIVE',
-    })
-  }
-}
-
-export class ContractNotFoundError extends NotFoundError {
-  constructor() {
-    super('Contrato não encontrado.')
-  }
-}
-
 export class PropertyMediaValidationError extends AppError {
   constructor(message: string) {
     super(message, { status: 400, code: 'PROPERTY_MEDIA_VALIDATION_ERROR' })
