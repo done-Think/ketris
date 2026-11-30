@@ -26,6 +26,21 @@ describe('extractErrorMessage', () => {
     )
   })
 
+  it.each([
+    [429, 'RATE_LIMIT_EXCEEDED', 'Muitas requisições. Tente novamente mais tarde.'],
+    [503, 'API_RATE_LIMIT_UNAVAILABLE', 'Serviço temporariamente indisponível.'],
+  ])(
+    'shows the localized rate-limit message sent by the proxy for a %i in any module',
+    (status, code, message) => {
+      const error = { isAxiosError: true, response: { status, data: { error: { code, message } } } }
+
+      expect(extractErrorMessage(error, 'Não foi possível salvar.')).toBe(message)
+      expect(extractErrorMessage(error, 'Não foi possível salvar.', { [code]: 'Específica' })).toBe(
+        'Específica',
+      )
+    },
+  )
+
   it('uses the translated fallback for unknown errors', () => {
     expect(extractErrorMessage(new Error('Mensagem interna'), 'Something went wrong.')).toBe(
       'Something went wrong.',

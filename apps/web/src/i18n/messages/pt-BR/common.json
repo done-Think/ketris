@@ -19,6 +19,15 @@
     "unexpectedTitle": "Algo deu errado.",
     "unexpectedDescription": "Nossa equipe foi notificada. Tente novamente em instantes."
   },
+  "apiErrors": {
+    "rateLimited": "Muitas requisições em pouco tempo. Tente novamente em {seconds} s.",
+    "rateLimitedNoDelay": "Muitas requisições em pouco tempo. Aguarde um pouco e tente novamente.",
+    "temporarilyUnavailable": "Serviço temporariamente indisponível. Tente novamente em {seconds} s.",
+    "temporarilyUnavailableNoDelay": "Serviço temporariamente indisponível. Aguarde um pouco e tente novamente.",
+    "unauthorized": "Sua sessão expirou. Entre novamente para continuar.",
+    "forbidden": "Você não tem permissão para realizar esta ação.",
+    "unexpected": "Não foi possível concluir a ação. Tente novamente."
+  },
   "appShell": {
     "ariaLabel": "Navegação principal",
     "openNavigation": "Abrir navegação",
