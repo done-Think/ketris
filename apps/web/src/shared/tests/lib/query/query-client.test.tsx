@@ -77,6 +77,7 @@ describe('makeQueryClient retry policy', () => {
     expect(queryRetryDelay(0, httpError(503, { 'retry-after': '120' }))).toBe(30_000)
     expect(queryRetryDelay(0, httpError(500))).toBe(1_000)
     expect(queryRetryDelay(1, httpError(500))).toBe(2_000)
+    expect(queryRetryDelay(0, httpError(503, { 'retry-after': '0' }))).toBe(1_000)
   })
 })
 

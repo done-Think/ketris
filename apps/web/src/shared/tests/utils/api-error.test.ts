@@ -45,6 +45,12 @@ describe('describeApiError', () => {
     },
   )
 
+  it('caps an absurd Retry-After at one hour', () => {
+    const error = axiosError(429, {}, { 'retry-after': '99999999' })
+
+    expect(describeApiError(error).retryAfterSeconds).toBe(3600)
+  })
+
   it('reads Retry-After given as an HTTP date', () => {
     const now = Date.parse('2026-11-30T12:00:00Z')
     const error = axiosError(429, {}, { 'retry-after': 'Mon, 30 Nov 2026 12:01:30 GMT' })

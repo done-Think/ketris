@@ -55,16 +55,19 @@ function readHeader(headers: unknown, name: string): unknown {
   return (headers as Record<string, unknown>)[name]
 }
 
-/** Accepts delta-seconds or an HTTP date (RFC 9110 §10.2.3). */
+/** A wait longer than this is shown as one hour: the value only feeds a message to the user. */
+const MAX_RETRY_AFTER_SECONDS = 3600
+
+/** Accepts delta-seconds or an HTTP date (RFC 9110 §10.2.3), capped at one hour. */
 function parseRetryAfter(value: unknown, now: number): number | undefined {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
   if (trimmed === '') return undefined
 
-  if (/^\d+$/.test(trimmed)) return Number(trimmed)
+  if (/^\d+$/.test(trimmed)) return Math.min(Number(trimmed), MAX_RETRY_AFTER_SECONDS)
 
   const date = Date.parse(trimmed)
   if (Number.isNaN(date)) return undefined
   const seconds = Math.ceil((date - now) / 1000)
-  return seconds > 0 ? seconds : undefined
+  return seconds > 0 ? Math.min(seconds, MAX_RETRY_AFTER_SECONDS) : undefined
 }

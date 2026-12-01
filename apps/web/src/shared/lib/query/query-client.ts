@@ -8,6 +8,7 @@ import {
 import { describeApiError } from '@shared/utils/api-error'
 
 export const MAX_QUERY_RETRIES = 2
+const MIN_RETRY_DELAY_MS = 1_000
 const MAX_RETRY_DELAY_MS = 30_000
 
 export interface QueryClientOptions {
@@ -30,7 +31,7 @@ export function queryRetryDelay(attemptIndex: number, error: unknown): number {
   const { retryAfterSeconds } = describeApiError(error)
   const delay =
     retryAfterSeconds !== undefined ? retryAfterSeconds * 1000 : 1000 * 2 ** attemptIndex
-  return Math.min(delay, MAX_RETRY_DELAY_MS)
+  return Math.min(Math.max(delay, MIN_RETRY_DELAY_MS), MAX_RETRY_DELAY_MS)
 }
 
 /**
