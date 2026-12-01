@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { theme } from '@shared/theme/theme'
 
 import { TeamDashboardComposition } from '@/app/[locale]/(dashboard)/dashboard/team/TeamDashboardComposition'
+import { toCreateAgendaPayload } from '@modules/agenda'
+import type { AgendaEventFormValues } from '@modules/agenda/types/agenda-event'
 import { styles as teamPageStyles } from '../../styles/team-dashboard-page.styles'
 import type { TeamMember } from '../../types/team'
 import { teamMember, teamOverview } from '../fixtures/team-member'
@@ -43,6 +45,21 @@ vi.mock('@/i18n/navigation', async () => ({
   ...(await vi.importActual<typeof import('@/i18n/navigation')>('@/i18n/navigation')),
   useRouter: () => ({ push }),
 }))
+const meetingForm = vi.hoisted(() => ({
+  extra: {} as Record<string, unknown>,
+  values: (initial?: { title?: string; participant?: string; phone?: string }) => ({
+    title: initial?.title,
+    kind: 'MEETING',
+    propertyId: 'other',
+    customProperty: 'Reunião interna',
+    scheduledDate: '2026-10-29',
+    scheduledTime: '09:00',
+    durationMinutes: 60,
+    participant: initial?.participant,
+    phone: initial?.phone,
+    notes: '',
+  }),
+}))
 vi.mock('@modules/agenda/hooks/use-agenda-events', () => ({
   useCreateAgendaEvent: () => ({ mutateAsync: createAgendaEvent }),
 }))
@@ -60,20 +77,7 @@ vi.mock('@modules/agenda/components/AgendaEventFormDialog', () => ({
       <div role="dialog" aria-label="Agenda 1:1">
         <span>{initialValues?.title}</span>
         <button
-          onClick={() =>
-            onCreate({
-              title: initialValues?.title,
-              kind: 'MEETING',
-              propertyId: 'other',
-              customProperty: 'Reunião interna',
-              scheduledDate: '2026-10-29',
-              scheduledTime: '09:00',
-              durationMinutes: 60,
-              participant: initialValues?.participant,
-              phone: initialValues?.phone,
-              notes: '',
-            })
-          }
+          onClick={() => onCreate({ ...meetingForm.values(initialValues), ...meetingForm.extra })}
         >
           Criar evento
         </button>
@@ -610,6 +614,44 @@ describe('BrokerTeamDashboardPage', () => {
       ),
     )
     expect(enqueueSnackbar).toHaveBeenCalledWith('1:1 agendado com sucesso', { variant: 'success' })
+  })
+
+  it.each([
+    ['the default agenda rules', {}],
+    [
+      'the audience and the after-hours confirmation chosen in the form',
+      {
+        audience: 'ASSIGNED_AGENT',
+        responsibleId: 'agent-9',
+        internal: true,
+        outsideBusinessHoursConfirmed: true,
+        notes: '  Pauta: metas do mês  ',
+      },
+    ],
+  ])('creates the 1:1 with the same payload as the agenda, keeping %s', async (_case, extra) => {
+    meetingForm.extra = extra
+    createAgendaEvent.mockResolvedValue({ id: 'event-1' })
+    renderPage()
+    await openAction('Marina Costa', 'Agendar 1:1')
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Agenda 1:1' })).getByRole('button', {
+        name: 'Criar evento',
+      }),
+    )
+    const values = {
+      ...meetingForm.values({
+        title: '1:1 — Marina Costa',
+        participant: 'Marina Costa',
+        phone: '(11) 98888-7777',
+      }),
+      ...extra,
+    } as unknown as AgendaEventFormValues
+    await waitFor(() =>
+      expect(createAgendaEvent).toHaveBeenCalledWith(
+        toCreateAgendaPayload(values, 'Evento criado manualmente na agenda.'),
+      ),
+    )
+    meetingForm.extra = {}
   })
 
   it('does not load the team nor offer invitations to non-owners', async () => {

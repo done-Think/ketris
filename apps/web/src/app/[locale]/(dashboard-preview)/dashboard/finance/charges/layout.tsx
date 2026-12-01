@@ -13,14 +13,11 @@ import { privateMetadata } from '@/i18n/seo'
 import { resolveLocale } from '@/i18n/routing'
 import type { LocaleRouteParams } from '@/i18n/types/route.types'
 import { authOptions } from '@server/auth/session/auth-options'
+import { isLocalDashboardPreview } from '@server/auth/session/local-dashboard-preview'
 import { AppShell } from '@shared/components/layout/AppShell'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 
 export const metadata = privateMetadata
-
-function isLocalDashboardPreview(host: string | null) {
-  return process.env.NODE_ENV === 'development' && /^localhost(?::\d+)?$/.test(host ?? '')
-}
 
 export default async function ChargesPreviewLayout({
   children,
