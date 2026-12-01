@@ -1,5 +1,6 @@
 import type { MaintenanceCategory } from '@shared/lib/utils/maintenance-categories'
 import type { MaintenanceTicket } from './maintenance'
+import type { ListMaintenanceTicketsResponse, MaintenanceOptions } from './service'
 export interface MaintenanceTicketsTableProps {
   pagedTickets: MaintenanceTicket[]
   totalCount: number
@@ -34,6 +35,11 @@ export interface MaintenanceCategoryFilterProps {
   value: MaintenanceDashboardFilters['categoryFilter']
   onChange: (value: MaintenanceDashboardFilters['categoryFilter']) => void
   compact?: boolean
+}
+
+export interface MaintenanceDashboardViewSource {
+  tickets: ListMaintenanceTicketsResponse | undefined
+  options: MaintenanceOptions | undefined
 }
 
 export interface MaintenanceTicketActionsOptions {

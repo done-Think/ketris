@@ -1,30 +1,25 @@
 'use client'
 
 import { useSession } from 'next-auth/react'
-import { useFormatter, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { useMemo, useState } from 'react'
 
-import type { MaintenanceFilter, MaintenanceMetric } from '../types/maintenance'
 import type {
   MaintenanceDashboardDialog,
   MaintenanceDashboardMenu,
 } from '../types/maintenance-dashboard'
-import {
-  mapMaintenanceStatusToApi,
-  mapMaintenanceTicketListItemFromApi,
-  mapMaintenanceTicketToFormValues,
-} from '../utils/maintenance-adapter'
+import { mapMaintenanceTicketToFormValues } from '../utils/maintenance-adapter'
 import {
   useMaintenanceOptions,
   useMaintenanceTicket,
   useMaintenanceTickets,
 } from './use-maintenance'
+import { useMaintenanceDashboardView } from './use-maintenance-dashboard-view'
 import { useMaintenanceFilters } from './use-maintenance-filters'
 import { useMaintenanceTicketActions } from './use-maintenance-ticket-actions'
 
 export function useMaintenanceDashboard() {
   const t = useTranslations('dashboard.maintenance')
-  const formatter = useFormatter()
   const { data: session } = useSession()
   const { filters, listFilters, setCurrentPage, ...filterActions } = useMaintenanceFilters()
   const [dialog, openDialog] = useState<MaintenanceDashboardDialog>(null)
@@ -34,34 +29,10 @@ export function useMaintenanceDashboard() {
   const ticketsQuery = useMaintenanceTickets(listFilters)
   const optionsQuery = useMaintenanceOptions()
   const editTicketQuery = useMaintenanceTicket(editingTicketId)
-  const properties = [
-    ...new Map(
-      (optionsQuery.data?.contracts ?? []).map((contract) => [
-        contract.propertyId,
-        { id: contract.propertyId, title: contract.propertyTitle },
-      ]),
-    ).values(),
-  ]
-  const pagedTickets = (ticketsQuery.data?.items ?? []).map((item) =>
-    mapMaintenanceTicketListItemFromApi(item, (value) =>
-      formatter.dateTime(new Date(value), 'short'),
-    ),
-  )
-  const summary = ticketsQuery.data?.summary
-  const metrics: MaintenanceMetric[] = [
-    { label: 'open', value: formatter.number(summary?.byStatus.OPEN ?? 0) },
-    { label: 'urgent', value: formatter.number(summary?.urgentCount ?? 0) },
-  ]
-  if (summary?.averageResolutionDays !== null && summary?.averageResolutionDays !== undefined)
-    metrics.push({
-      label: 'averageResolution',
-      value: t('metrics.averageResolutionUnit', {
-        days: formatter.number(summary.averageResolutionDays, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }),
-      }),
-    })
+  const view = useMaintenanceDashboardView({
+    tickets: ticketsQuery.data,
+    options: optionsQuery.data,
+  })
   const closeDialog = () => openDialog(null)
   const actions = useMaintenanceTicketActions({
     editingTicketId,
@@ -69,21 +40,20 @@ export function useMaintenanceDashboard() {
     onCreated: () => setCurrentPage(1),
     onDone: closeDialog,
   })
-  function getFilterCount(value: MaintenanceFilter['value']) {
-    if (value === 'all') return summary?.totalCount ?? 0
-    if (value === 'urgent') return summary?.urgentCount ?? 0
-    return summary?.byStatus[mapMaintenanceStatusToApi(value)] ?? 0
-  }
+  const initialValues = useMemo(
+    () =>
+      editingTicketId && editTicketQuery.data
+        ? mapMaintenanceTicketToFormValues(editTicketQuery.data)
+        : undefined,
+    [editingTicketId, editTicketQuery.data],
+  )
   return {
     ...filters,
     ...filterActions,
+    ...view,
     ...actions,
     t,
     session,
-    properties,
-    pagedTickets,
-    metrics,
-    getFilterCount,
     currentPage: ticketsQuery.data?.pagination?.page ?? filters.currentPage,
     totalCount: ticketsQuery.data?.totalCount ?? 0,
     isLoading: ticketsQuery.isLoading,
@@ -97,10 +67,7 @@ export function useMaintenanceDashboard() {
     isFiltersDialogOpen: dialog?.kind === 'filters',
     linksOpen: dialog?.kind === 'links',
     providersOpen: dialog?.kind === 'providers',
-    initialValues:
-      editingTicketId && editTicketQuery.data
-        ? mapMaintenanceTicketToFormValues(editTicketQuery.data)
-        : undefined,
+    initialValues,
     isEditLoading: editTicketQuery.isLoading,
     isEditError: editTicketQuery.isError,
     retryEdit: editTicketQuery.refetch,
