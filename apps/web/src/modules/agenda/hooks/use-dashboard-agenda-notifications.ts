@@ -7,9 +7,10 @@ import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 
 import { isAgendaOutcomeStatus } from '@shared/lib/utils/agenda-outcome'
-import { dashboardAgendaService } from '@shared/services/dashboard-agenda-service'
-import { dashboardAgendaQueryKeys } from '@shared/config/dashboard-agenda-query-keys'
-import type { AgendaEventNotificationSource } from '@shared/types/dashboard-agenda-notifications'
+
+import { agendaQueryKeys } from '../config/agenda-query-keys'
+import { agendaService } from '../services/agenda-service'
+import type { AgendaEventNotificationSource } from '../types/dashboard-agenda-notifications'
 import type { DashboardNotificationItem } from '@shared/types/dashboard-notification'
 
 export function useDashboardAgendaNotifications(): DashboardNotificationItem[] {
@@ -20,14 +21,14 @@ export function useDashboardAgendaNotifications(): DashboardNotificationItem[] {
   const horizonEnd = useMemo(() => today.add(1, 'day'), [today])
 
   const eventsQuery = useQuery<AgendaEventNotificationSource[]>({
-    queryKey: dashboardAgendaQueryKeys.notifications(
+    queryKey: agendaQueryKeys.notifications(
       tenantId,
       session?.user?.id,
       session?.role,
       today.format('YYYY-MM-DD'),
     ),
     queryFn: ({ signal }) =>
-      dashboardAgendaService.list(
+      agendaService.listNotificationSources(
         today.toISOString(),
         horizonEnd.toISOString(),
         session?.accessToken ?? '',

@@ -61,13 +61,6 @@ vi.mock('../../hooks/use-agenda-events', async (importOriginal) => {
   }
 })
 
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-
 const today = '2026-10-21'
 const twoDaysFromNow = '2026-10-23'
 

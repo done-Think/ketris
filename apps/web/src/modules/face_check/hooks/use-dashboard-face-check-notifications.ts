@@ -7,7 +7,7 @@ import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import {
   dashboardFaceCheckNotificationsService,
   isDashboardFaceCheckAccessDenied,
-} from '@shared/services/dashboard-face-check-notifications-service'
+} from '../services/dashboard-face-check-notifications-service'
 import type { DashboardNotificationItem } from '@shared/types/dashboard-notification'
 
 export function useDashboardFaceCheckNotifications(): DashboardNotificationItem[] {

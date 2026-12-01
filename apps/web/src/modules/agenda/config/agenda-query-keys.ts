@@ -1,9 +1,9 @@
 import { queryDomainKeys } from '@shared/config/query-domains'
-import { dashboardAgendaQueryKeys } from '@shared/config/dashboard-agenda-query-keys'
 
 export const agendaQueryKeys = {
-  notificationAll: dashboardAgendaQueryKeys.all,
-  notifications: dashboardAgendaQueryKeys.notifications,
+  notificationAll: ['dashboard-agenda-notifications'] as const,
+  notifications: (tenantId?: string, userId?: string, role?: string, day?: string) =>
+    ['dashboard-agenda-notifications', tenantId, userId, role, day] as const,
   all: queryDomainKeys.agenda,
   events: () => [...queryDomainKeys.agenda, 'events'] as const,
   tenant: (tenantId: string | undefined) =>

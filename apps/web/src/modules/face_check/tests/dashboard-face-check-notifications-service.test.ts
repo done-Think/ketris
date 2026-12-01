@@ -5,7 +5,7 @@ import { httpClient } from '@shared/lib/api/http-client'
 import {
   dashboardFaceCheckNotificationsService,
   isDashboardFaceCheckAccessDenied,
-} from '@shared/services/dashboard-face-check-notifications-service'
+} from '../services/dashboard-face-check-notifications-service'
 
 vi.mock('@shared/lib/api/http-client', () => ({ httpClient: { get: vi.fn() } }))
 

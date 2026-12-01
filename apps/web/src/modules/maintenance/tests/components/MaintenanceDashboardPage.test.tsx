@@ -55,13 +55,6 @@ vi.mock('@/i18n/navigation', async () => {
   }
 })
 
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-
 vi.mock('../../hooks/use-maintenance', () => ({
   useMaintenanceTickets: vi.fn(),
   useMaintenanceTicket: vi.fn(),

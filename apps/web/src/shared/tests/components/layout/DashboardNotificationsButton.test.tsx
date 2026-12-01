@@ -1,20 +1,14 @@
 import { render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DashboardNotificationsButton } from '@shared/components/layout/DashboardNotificationsButton'
-import { useDashboardAgendaNotifications } from '@shared/hooks/use-dashboard-agenda-notifications'
-import { useDashboardFaceCheckNotifications } from '@shared/hooks/use-dashboard-face-check-notifications'
+import { DashboardNotificationsProvider } from '@shared/components/layout/DashboardNotificationsSource'
 import type { DashboardNotificationItem } from '@shared/types/dashboard-notification'
 
 const router = vi.hoisted(() => ({ push: vi.fn() }))
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => router }))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: vi.fn(),
-}))
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: vi.fn(),
-}))
 
 const faceCheck: DashboardNotificationItem = {
   id: 'pending-verifications',
@@ -47,15 +41,30 @@ async function openBell() {
   await userEvent.click(button)
 }
 
+const useSource = vi.fn<() => DashboardNotificationItem[]>()
+
+function renderWithSource(ui: ReactElement) {
+  return render(
+    <DashboardNotificationsProvider useNotifications={useSource}>
+      {ui}
+    </DashboardNotificationsProvider>,
+  )
+}
+
 describe('verification bell integration', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    vi.mocked(useDashboardFaceCheckNotifications).mockReturnValue([faceCheck])
-    vi.mocked(useDashboardAgendaNotifications).mockReturnValue([agenda])
+  it('shows no notifications when no source is injected', async () => {
+    render(<DashboardNotificationsButton placement="navigationHeader" />)
+    await openBell()
+    expect(screen.getByText('Nenhum alerta para exibir.')).toBeVisible()
   })
 
-  it('combines pending verification and agenda notifications, showing verification first', async () => {
-    render(<DashboardNotificationsButton placement="navigationHeader" />)
+  beforeEach(() => {
+    vi.clearAllMocks()
+    useSource.mockReturnValue([faceCheck, agenda])
+  })
+
+  it('shows the notifications injected by the app layer, in their order', async () => {
+    renderWithSource(<DashboardNotificationsButton placement="navigationHeader" />)
     await openBell()
     const verificationTitle = screen.getByText(faceCheck.title)
     const agendaTitle = screen.getByText(agenda.title)
@@ -64,12 +73,11 @@ describe('verification bell integration', () => {
     expect(
       verificationTitle.compareDocumentPosition(agendaTitle) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(useDashboardFaceCheckNotifications).toHaveBeenCalled()
-    expect(useDashboardAgendaNotifications).toHaveBeenCalled()
+    expect(useSource).toHaveBeenCalled()
   })
 
   it('opens the pending capture resolver directly without putting a token in the notification', async () => {
-    render(<DashboardNotificationsButton placement="navigationHeader" />)
+    renderWithSource(<DashboardNotificationsButton placement="navigationHeader" />)
     await openBell()
     await userEvent.click(screen.getByRole('button', { name: /Verificação pendente/ }))
     expect(router.push).toHaveBeenCalledWith({
@@ -82,7 +90,7 @@ describe('verification bell integration', () => {
 
   it('uses explicit notifications without mounting either default query source', async () => {
     const onSelect = vi.fn()
-    render(
+    renderWithSource(
       <DashboardNotificationsButton
         placement="navigationHeader"
         notifications={[agenda]}
@@ -94,15 +102,15 @@ describe('verification bell integration', () => {
     await userEvent.click(screen.getByRole('button', { name: /Visita de hoje/ }))
     expect(onSelect).toHaveBeenCalledWith(agenda)
     expect(router.push).not.toHaveBeenCalled()
-    expect(useDashboardFaceCheckNotifications).not.toHaveBeenCalled()
-    expect(useDashboardAgendaNotifications).not.toHaveBeenCalled()
+    expect(useSource).not.toHaveBeenCalled()
   })
 
   it('supports an explicit empty notification list without a query client', async () => {
-    render(<DashboardNotificationsButton placement="navigationHeader" notifications={[]} />)
+    renderWithSource(
+      <DashboardNotificationsButton placement="navigationHeader" notifications={[]} />,
+    )
     await openBell()
     expect(screen.getByText('Nenhum alerta para exibir.')).toBeVisible()
-    expect(useDashboardFaceCheckNotifications).not.toHaveBeenCalled()
-    expect(useDashboardAgendaNotifications).not.toHaveBeenCalled()
+    expect(useSource).not.toHaveBeenCalled()
   })
 })

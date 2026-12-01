@@ -8,13 +8,6 @@ import { theme } from '@shared/theme/theme'
 import { clearClientSession } from '@shared/lib/auth/clear-client-session'
 import { LogoutToMarketplaceContext } from '@shared/lib/auth/logout-to-marketplace-context'
 
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-
 import { MarketplaceHeader } from '../../components/MarketplaceHeader'
 
 const routerMock = {

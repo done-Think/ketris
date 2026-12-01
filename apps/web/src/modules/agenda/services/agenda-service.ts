@@ -2,6 +2,7 @@ import type { AgendaPropertyOptionsResponseDTO } from '@shared/types/generated/a
 import type { ListUsersResponseDTO } from '@shared/types/generated/auth/http'
 import { BaseService } from '@shared/lib/api/base-service'
 import { fetchAllPages, totalPagesOf } from '@shared/lib/api/fetch-all-pages'
+import type { AgendaEventNotificationSource } from '../types/dashboard-agenda-notifications'
 import type {
   AgendaChargeApi,
   AgendaMaintenanceApi,
@@ -55,6 +56,23 @@ export class AgendaService extends BaseService {
         totalPages: totalPagesOf(result.totalCount, result.items.length),
       })),
     )
+  }
+
+  /** Dashboard notifications: bound to the session token so a stale session never leaks events. */
+  listNotificationSources(
+    from: string,
+    to: string,
+    accessToken: string,
+    signal: AbortSignal,
+  ): Promise<AgendaEventNotificationSource[]> {
+    return this.http
+      .get<AgendaEventsResponse>(this.path, {
+        params: { from, to },
+        signal,
+        headers: { Authorization: `Bearer ${accessToken}` },
+        sessionAccessToken: accessToken,
+      })
+      .then((data) => data.events.flatMap((event) => ('participantName' in event ? [event] : [])))
   }
 
   list(from: string, to: string): Promise<AgendaEventReadApi[]> {
