@@ -33,6 +33,7 @@ import { RhfTextField } from '@shared/components/form'
 
 import { useMaintenanceOptions } from '../hooks/use-maintenance'
 import {
+  createMaintenanceDraftWriter,
   maintenanceDraftKey,
   parseMaintenanceDraft,
   readMaintenanceDraft,
@@ -43,6 +44,7 @@ import { createMaintenanceTicketSchema } from '../schemas/maintenance-ticket-sch
 import type {
   MaintenanceCreateTicketDialogProps,
   MaintenanceCreateTicketFormValues,
+  MaintenanceTicketFormResolver,
   MaintenanceTicketFormValues,
 } from '../types/maintenance'
 
@@ -90,46 +92,52 @@ function MaintenanceCreateTicketForm({
   const { data: session } = useSession()
   const draftKey = maintenanceDraftKey(session?.tenantId, session?.user?.id)
   const [discardOpen, setDiscardOpen] = useState(false)
-  const maintenanceTicketSchema = useMemo(
-    () => createMaintenanceTicketSchema((key) => t(`errors.${key}`)),
+  const resolver = useMemo(
+    () =>
+      zodResolver(
+        createMaintenanceTicketSchema((key) => t(`errors.${key}`)),
+      ) as MaintenanceTicketFormResolver,
     [t],
   )
+  const draftWriter = useMemo(() => createMaintenanceDraftWriter(draftKey), [draftKey])
   const {
     control,
     handleSubmit,
     reset,
     watch,
     formState: { isSubmitting: submitting },
-  } = useForm<MaintenanceTicketFormValues>({
+  } = useForm<MaintenanceTicketFormValues, unknown, MaintenanceCreateTicketFormValues>({
     defaultValues:
       parseMaintenanceDraft(
         initialValues ?? (mode === 'create' ? readMaintenanceDraft(draftKey) : null),
       ) ?? defaultValues,
-    resolver: zodResolver(maintenanceTicketSchema),
+    resolver,
   })
   useEffect(() => {
     if (!open || mode !== 'create') return
-    const subscription = watch((values) =>
-      writeMaintenanceDraft(draftKey, parseMaintenanceDraft(values)),
-    )
-    return () => subscription.unsubscribe()
-  }, [draftKey, mode, open, watch])
+    const subscription = watch((values) => draftWriter.schedule(parseMaintenanceDraft(values)))
+    return () => {
+      subscription.unsubscribe()
+      draftWriter.flush()
+    }
+  }, [draftWriter, mode, open, watch])
 
   function handleClose() {
     if (submitting) return
     onClose()
   }
 
-  async function handleCreate(values: MaintenanceTicketFormValues) {
+  function clearDraft() {
+    draftWriter.cancel()
+    writeMaintenanceDraft(draftKey, null)
+  }
+
+  async function handleCreate(ticket: MaintenanceCreateTicketFormValues) {
     if (submitting) return
-    const ticket: MaintenanceCreateTicketFormValues = {
-      ...values,
-      ...maintenanceTicketSchema.parse(values),
-    }
     const result = await onCreate(ticket)
     if (result !== false) {
       reset(defaultValues)
-      if (mode === 'create') writeMaintenanceDraft(draftKey, null)
+      if (mode === 'create') clearDraft()
     }
   }
 
@@ -255,7 +263,7 @@ function MaintenanceCreateTicketForm({
             color="error"
             onClick={() => {
               reset(defaultValues)
-              writeMaintenanceDraft(draftKey, null)
+              clearDraft()
               setDiscardOpen(false)
               onClose()
             }}

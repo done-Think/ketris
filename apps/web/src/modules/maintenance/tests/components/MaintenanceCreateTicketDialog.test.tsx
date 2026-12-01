@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,20 @@ import {
 } from '../../utils/maintenance-draft'
 
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
+const schemaParse = vi.hoisted(() => ({ spies: [] as Array<{ mock: { calls: unknown[] } }> }))
+vi.mock('../../schemas/maintenance-ticket-schema', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../schemas/maintenance-ticket-schema')>()
+  return {
+    ...actual,
+    createMaintenanceTicketSchema: (
+      ...args: Parameters<typeof actual.createMaintenanceTicketSchema>
+    ) => {
+      const schema = actual.createMaintenanceTicketSchema(...args)
+      schemaParse.spies.push(vi.spyOn(schema, 'parse'))
+      return schema
+    },
+  }
+})
 vi.mock('../../hooks/use-maintenance', () => ({ useMaintenanceOptions: vi.fn() }))
 const session = { tenantId: 'tenant-1', user: { id: 'renter-1' }, role: 'RENTER' }
 const options = {
@@ -152,5 +166,75 @@ describe('Maintenance local draft and submission', () => {
     localStorage.setItem(key, 'bad json')
     expect(readMaintenanceDraft(key)).toBeNull()
     expect(maintenanceDraftKey(undefined, 'user')).toBeNull()
+  })
+  it('saves the draft once after a typing pause instead of on every key', () => {
+    vi.useFakeTimers()
+    try {
+      const setItem = vi.spyOn(Storage.prototype, 'setItem')
+      render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={vi.fn()} />)
+      const title = screen.getByLabelText('Título do Chamado', { exact: false })
+      for (const value of ['V', 'Va', 'Vaz', 'Vaza', 'Vazamento']) {
+        fireEvent.change(title, { target: { value } })
+        act(() => vi.advanceTimersByTime(100))
+      }
+      expect(setItem.mock.calls.filter(([name]) => name === key)).toHaveLength(0)
+      act(() => vi.advanceTimersByTime(200))
+      expect(setItem.mock.calls.filter(([name]) => name === key)).toHaveLength(1)
+      expect(readMaintenanceDraft(key)?.title).toBe('Vazamento')
+    } finally {
+      vi.useRealTimers()
+      vi.restoreAllMocks()
+    }
+  })
+  it('keeps the last keys typed when the dialog closes before the pause ends', () => {
+    vi.useFakeTimers()
+    try {
+      const props = { onClose: vi.fn(), onCreate: vi.fn() }
+      const { rerender } = render(<MaintenanceCreateTicketDialog open {...props} />)
+      fireEvent.change(screen.getByLabelText('Título do Chamado', { exact: false }), {
+        target: { value: 'Vaz' },
+      })
+      expect(readMaintenanceDraft(key)).toBeNull()
+      rerender(<MaintenanceCreateTicketDialog open={false} {...props} />)
+      expect(readMaintenanceDraft(key)?.title).toBe('Vaz')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('does not bring the draft back after the ticket is created', async () => {
+    writeMaintenanceDraft(key, draft)
+    vi.useFakeTimers()
+    try {
+      const onCreate = vi.fn().mockResolvedValue(true)
+      render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={onCreate} />)
+      fireEvent.change(screen.getByLabelText('Título do Chamado', { exact: false }), {
+        target: { value: 'Leak urgente' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Criar Chamado' }))
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000)
+      })
+      expect(onCreate).toHaveBeenCalledOnce()
+      expect(localStorage.getItem(key)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('submits the values validated by the form without validating them again', async () => {
+    writeMaintenanceDraft(key, { ...draft, title: '  Leak  ' })
+    const user = userEvent.setup()
+    const onCreate = vi.fn().mockResolvedValue(true)
+    render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={onCreate} />)
+    await user.click(screen.getByRole('button', { name: 'Criar Chamado' }))
+    await waitFor(() => expect(onCreate).toHaveBeenCalledOnce())
+    expect(onCreate).toHaveBeenCalledWith({
+      contractId: 'c1',
+      category: 'PLUMBING',
+      priority: 'normal',
+      title: 'Leak',
+      description: 'Kitchen leak',
+    })
+    expect(schemaParse.spies.length).toBeGreaterThan(0)
+    for (const spy of schemaParse.spies) expect(spy.mock.calls).toHaveLength(0)
   })
 })

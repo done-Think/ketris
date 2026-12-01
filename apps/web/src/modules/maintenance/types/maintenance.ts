@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Resolver } from 'react-hook-form'
 
 import type { MaintenanceCategory } from '@shared/lib/utils/maintenance-categories'
 import type { ApiMaintenanceTicket, MaintenanceAction, MaintenancePermissions } from './service'
@@ -17,6 +18,12 @@ export type MaintenanceTicketFormValues = {
 export type MaintenanceCreateTicketFormValues = Omit<MaintenanceTicketFormValues, 'category'> & {
   category: MaintenanceCategory
 }
+
+export type MaintenanceTicketFormResolver = Resolver<
+  MaintenanceTicketFormValues,
+  unknown,
+  MaintenanceCreateTicketFormValues
+>
 
 export type MaintenanceCreateTicketDialogProps = {
   open: boolean

@@ -1,3 +1,4 @@
+import { maintenanceDraftSaveDelayMs } from '../config/maintenance-draft'
 import { maintenanceDraftSchema } from '../schemas/maintenance-draft-schema'
 import type { MaintenanceTicketFormValues } from '../types/maintenance'
 
@@ -29,4 +30,28 @@ export function writeMaintenanceDraft(
     if (values) window.localStorage.setItem(key, JSON.stringify(values))
     else window.localStorage.removeItem(key)
   } catch {}
+}
+
+export function createMaintenanceDraftWriter(
+  key: string | null,
+  delayMs = maintenanceDraftSaveDelayMs,
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let pending: { values: MaintenanceTicketFormValues | null } | undefined
+  function cancel() {
+    clearTimeout(timer)
+    timer = undefined
+    pending = undefined
+  }
+  function flush() {
+    const next = pending
+    cancel()
+    if (next) writeMaintenanceDraft(key, next.values)
+  }
+  function schedule(values: MaintenanceTicketFormValues | null) {
+    clearTimeout(timer)
+    pending = { values }
+    timer = setTimeout(flush, delayMs)
+  }
+  return { schedule, flush, cancel }
 }
