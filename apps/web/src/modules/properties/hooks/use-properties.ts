@@ -23,15 +23,6 @@ export const propertyQueryKeys = {
   detail: (id: string) => [...propertyQueryKeys.all, id] as const,
 }
 
-export function useProperties(filters: PropertyListFilters = {}) {
-  const { data: session } = useSession()
-  return useQuery({
-    queryKey: propertyQueryKeys.list(session?.tenantId, session?.user?.id, session?.role, filters),
-    queryFn: () => propertiesService.list(filters),
-    enabled: Boolean(session?.tenantId),
-  })
-}
-
 export function usePropertyPage(filters: PropertyListFilters) {
   const { data: session } = useSession()
   return useQuery({

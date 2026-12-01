@@ -16,8 +16,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
 
-import { useProperties } from '@modules/properties/hooks/use-properties'
-
 import { AgendaDashboardPage } from '../../components/AgendaDashboardPage'
 import { useAgendaOrganization } from '../../hooks/use-agenda-organization'
 import {
@@ -62,10 +60,6 @@ vi.mock('../../hooks/use-agenda-events', async (importOriginal) => {
     useUpdateAgendaEvent: vi.fn(),
   }
 })
-
-vi.mock('@modules/properties/hooks/use-properties', () => ({
-  useProperties: vi.fn(),
-}))
 
 vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
   useDashboardFaceCheckNotifications: () => [],
@@ -165,15 +159,6 @@ function mockRecordOutcome(overrides: Record<string, unknown> = {}) {
   } as unknown as ReturnType<typeof useRecordAgendaEventOutcome>)
 }
 
-function mockPropertiesQuery(overrides: Record<string, unknown> = {}) {
-  vi.mocked(useProperties).mockReturnValue({
-    data: [],
-    isLoading: false,
-    isError: false,
-    ...overrides,
-  } as unknown as ReturnType<typeof useProperties>)
-}
-
 function renderPage() {
   return render(
     <ThemeProvider theme={theme}>
@@ -201,7 +186,6 @@ describe('AgendaDashboardPage', () => {
     mockUpdateEvent()
     mockCancelEvent()
     mockRecordOutcome()
-    mockPropertiesQuery()
     vi.mocked(useAgendaAgents).mockReturnValue({
       data: [],
       isLoading: false,
