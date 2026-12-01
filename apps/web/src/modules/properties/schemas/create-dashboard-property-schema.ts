@@ -51,7 +51,6 @@ export function createDashboardPropertySchema(
   { isPostalCodeNotFound = () => false }: DashboardPropertySchemaOptions = {},
 ) {
   const numberField = z.coerce.number().nonnegative(t('numberInvalid'))
-  // The masked inputs keep the typed text, and the edit form starts from the saved number.
   const maskedNumber = z.union([z.string(), z.number()])
   const countField = maskedNumber.pipe(numberField.int(t('integerRequired')))
 

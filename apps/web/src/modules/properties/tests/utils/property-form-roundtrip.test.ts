@@ -12,7 +12,6 @@ import {
 } from '@server/properties/schemas/property-input.schema'
 import type { Property } from '../../types/property'
 
-// The form submits the schema output, so the payload is built from the parsed edit values.
 const submittedValues = (source: Property) =>
   createDashboardPropertySchema((key) => key).parse(buildEditPropertyFormValues(source))
 

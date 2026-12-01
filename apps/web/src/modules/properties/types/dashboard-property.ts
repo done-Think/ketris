@@ -39,12 +39,10 @@ export type DashboardPropertySchemaOptions = {
   isPostalCodeNotFound?: (zipCode: string) => boolean
 }
 
-/** What the form holds while editing: the schema input, with the masked numbers still as text. */
 export type CreateDashboardPropertyFormValues = z.input<
   ReturnType<typeof createDashboardPropertySchema>
 >
 
-/** What the form submits: the schema output, with numbers coerced and the CEP normalized. */
 export type CreateDashboardPropertyFormOutput = z.output<
   ReturnType<typeof createDashboardPropertySchema>
 >

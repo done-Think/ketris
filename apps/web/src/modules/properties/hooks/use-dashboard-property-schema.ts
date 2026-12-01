@@ -16,6 +16,5 @@ export function useDashboardPropertySchema() {
 
 export function useDashboardPropertyResolver(): DashboardPropertyFormResolver {
   const schema = useDashboardPropertySchema()
-  // zodResolver 3.x already submits the parsed output, but its type still declares the input.
   return useMemo(() => zodResolver(schema) as DashboardPropertyFormResolver, [schema])
 }
