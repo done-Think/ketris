@@ -44,7 +44,7 @@ export class S3InstagramMedia implements InstagramMedia {
       const body = await object.Body.transformToByteArray()
       const output = await sharp(body, { limitInputPixels: 40_000_000 })
         .rotate()
-        .resize(1080, 1080, { fit: 'contain', background: { r: 255, g: 255, b: 255 } })
+        .resize(1080, 1080, { fit: 'cover', position: 'centre' })
         .toColourspace('srgb')
         .jpeg({ quality: 85 })
         .toBuffer()

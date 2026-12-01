@@ -416,7 +416,7 @@
     "photoActions": "Foto {order} de {count}",
     "photoMoved": "Foto movida de la posición {from} a la posición {to}.",
     "caption": "Texto de la publicación",
-    "imagePreparation": "Las fotos se publicarán en formato cuadrado, con márgenes cuando sea necesario, conservando la imagen original.",
+    "imagePreparation": "Revisa el encuadre de las fotos de arriba. Se publicarán en formato cuadrado, con recorte central y sin márgenes añadidos. Las zonas cercanas a los bordes pueden quedar fuera de la publicación. Los archivos originales se conservarán.",
     "alsoPublish": "Publicar también en Instagram",
     "connectFirst": "Conecta tu cuenta profesional en Mi Perfil y habilita la publicación en el marketplace.",
     "target": "Revisar publicación en @{username}",

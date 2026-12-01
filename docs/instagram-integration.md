@@ -44,8 +44,13 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
 - Imagens JPEG, até 8 MB, proporção entre 4:5 e 1,91:1. A referência atual permite até
   20 itens no carrossel. Legenda limitada a 2.200 caracteres nesta implementação.
 - A Meta precisa baixar as imagens sem login no Ketris. O backend lê somente fotos do
-  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com margens brancas,
-  sem recortar o imóvel nem modificar os originais. Links assinados duram 48 horas.
+  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com recorte central
+  que preenche o quadrado sem adicionar margens. A revisão mostra esse enquadramento;
+  partes próximas das bordas podem ficar fora da publicação. Os originais não são
+  modificados. Links assinados duram 48 horas.
+- O recorte se aplica às novas cópias preparadas. Fotos já preparadas para trabalhos
+  em andamento e posts já publicados não são alterados automaticamente. Margens que
+  já fazem parte da foto original não são detectadas nem removidas especificamente.
 - Os documentos atuais têm números diferentes para alguns limites gerais/carrosséis.
   Por isso o código consulta `content_publishing_limit` e não fixa uma cota diária.
 

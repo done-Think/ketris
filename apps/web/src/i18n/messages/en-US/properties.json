@@ -416,7 +416,7 @@
     "photoActions": "Photo {order} of {count}",
     "photoMoved": "Photo moved from position {from} to position {to}.",
     "caption": "Caption",
-    "imagePreparation": "Photos are published in a square format, with padding when needed, preserving the original image.",
+    "imagePreparation": "Check the photo framing above. Photos will be published in a square format, with a centered crop and no added padding. Areas near the edges may be cropped out of the post. Original files will be preserved.",
     "alsoPublish": "Also publish on Instagram",
     "connectFirst": "Connect your professional account in My Profile and enable marketplace publication.",
     "target": "Review publication on @{username}",

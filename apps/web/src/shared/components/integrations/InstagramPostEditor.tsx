@@ -15,7 +15,7 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types/instagram'
-import { styles } from './instagram-post-editor.styles'
+import { styles } from '@shared/styles/instagram-post-editor.styles'
 
 function PhotoMoveIcon({ direction }: { direction: 'earlier' | 'later' }) {
   return (
@@ -295,6 +295,9 @@ export function InstagramPostEditor({
           )
         })}
       </Box>
+      <Typography variant="caption" color="text.secondary">
+        {t('imagePreparation')}
+      </Typography>
       <Box role="status" aria-live="polite" aria-atomic="true" sx={styles.liveRegion}>
         {announcement}
       </Box>
@@ -308,9 +311,6 @@ export function InstagramPostEditor({
         inputProps={{ maxLength: 2200 }}
         helperText={`${caption.length}/2200`}
       />
-      <Typography variant="caption" color="text.secondary">
-        {t('imagePreparation')}
-      </Typography>
     </Stack>
   )
 }

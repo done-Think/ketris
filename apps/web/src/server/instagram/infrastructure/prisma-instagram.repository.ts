@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@server/db/prisma'
+import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 import { InstagramError } from '../domain/errors'
 import type { InstagramRepository } from '../application/ports/instagram-repository.port'
 import type {
@@ -162,11 +163,18 @@ export class PrismaInstagramRepository implements InstagramRepository {
     )
   }
   async enqueue(input: NewInstagramPublication) {
-    const job = await prisma.instagramPublication.upsert({
-      where: { dedupeKey: input.dedupeKey },
-      create: input,
-      update: {},
-    })
+    const job = await prisma.instagramPublication
+      .upsert({
+        where: { dedupeKey: input.dedupeKey },
+        create: input,
+        update: {},
+      })
+      .catch((error: unknown) => {
+        if (!uniqueViolation(error)?.includes('dedupeKey')) throw error
+        return prisma.instagramPublication.findUniqueOrThrow({
+          where: { dedupeKey: input.dedupeKey, tenantId: input.tenantId },
+        })
+      })
     if (job.requestedBy !== input.requestedBy)
       throw new InstagramError(
         'INSTAGRAM_ACCOUNT_ALREADY_USED',

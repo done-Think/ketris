@@ -50,6 +50,15 @@ function Editor({
 }
 
 describe('Instagram publication review', () => {
+  it('shows the preparation notice after the photos and before the caption without pixel dimensions', () => {
+    render(<Editor />)
+    const notice = screen.getByText(/recorte central/)
+    const photos = screen.getAllByRole('img')
+    const caption = screen.getByRole('textbox', { name: 'Legenda' })
+    expect(photos.at(-1)?.compareDocumentPosition(notice)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(notice.compareDocumentPosition(caption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(notice).not.toHaveTextContent('1080')
+  })
   it('describes the list once and gives each photo a short position label', () => {
     render(<Editor initialSelected={photos} />)
     const list = screen.getByRole('list', { name: 'Fotos da publicação' })
@@ -157,6 +166,14 @@ describe('Instagram publication review', () => {
     } else {
       Reflect.deleteProperty(document, 'elementFromPoint')
     }
+  })
+  it('previews the centered square crop and explains that the original files are preserved', () => {
+    render(<Editor />)
+    for (const photo of screen.getAllByRole('img')) {
+      expect(photo).toHaveStyle({ objectFit: 'cover', objectPosition: 'center', aspectRatio: '1' })
+    }
+    expect(screen.getByText(/com recorte central e sem margens adicionadas/)).toBeInTheDocument()
+    expect(screen.getByText(/Os arquivos originais serão preservados/)).toBeInTheDocument()
   })
   it('keeps the full editable caption and allows photo selection before confirming', async () => {
     const user = userEvent.setup()
