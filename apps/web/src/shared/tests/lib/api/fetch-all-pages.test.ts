@@ -61,6 +61,33 @@ describe('fetchAllPages', () => {
   })
 })
 
+describe('fetchAllPages stopping early', () => {
+  it('stops requesting pages once one page fails, to spare the rate limit', async () => {
+    const fetchPage = vi.fn(async (page: number) => {
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      if (page === 2) throw new Error('HTTP 429')
+      return { items: [page], totalPages: 40 }
+    })
+
+    await expect(fetchAllPages(fetchPage)).rejects.toThrow('HTTP 429')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(fetchPage.mock.calls.length).toBeLessThan(10)
+  })
+
+  it('stops requesting pages when the caller aborts', async () => {
+    const controller = new AbortController()
+    const fetchPage = vi.fn(async (page: number) => {
+      if (page === 3) controller.abort()
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      return { items: [page], totalPages: 40 }
+    })
+
+    await expect(fetchAllPages(fetchPage, controller.signal)).rejects.toThrow()
+    expect(fetchPage.mock.calls.length).toBeLessThan(10)
+  })
+})
+
 describe('totalPagesOf', () => {
   it('uses the size of the page actually received, which the server may clamp', () => {
     expect(totalPagesOf(250, 100)).toBe(3)
