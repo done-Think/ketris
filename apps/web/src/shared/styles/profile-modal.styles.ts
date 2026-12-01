@@ -1,47 +1,23 @@
-import {
-  alpha,
-  componentText,
-  motion,
-  radius,
-  shadows,
-  surface,
-  zIndex,
-} from '@shared/theme/tokens'
+import { alpha, componentText, radius, shadows, surface } from '@shared/theme/tokens'
 
 export const styles = {
-  box: {
-    position: 'fixed',
-    top: 60,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    zIndex: zIndex.modal,
-    bgcolor: 'transparent',
+  panel: {
+    mt: 1.5,
+    width: { xs: 'calc(100vw - 24px)', sm: 390 },
+    maxWidth: 'calc(100vw - 24px)',
+    maxHeight: { xs: 'calc(100vh - 96px)', sm: 'calc(100vh - 88px)' },
+    overflowY: 'auto',
+    borderRadius: `${radius.sm}px`,
+    bgcolor: surface.paper,
+    boxShadow: shadows.modal,
+    p: 2.4,
   },
-  box2: (panelPosition: { top: number; right: number }, isVisible: boolean) =>
-    ({
-      position: 'fixed',
-      top: { xs: 80, sm: panelPosition.top },
-      right: { xs: 12, sm: panelPosition.right },
-      left: { xs: 12, sm: 'auto' },
-      width: { xs: 'auto', sm: '100%' },
-      maxWidth: { sm: 390 },
-      maxHeight: { xs: 'calc(100vh - 96px)', sm: 'calc(100vh - 88px)' },
-      overflowY: 'auto',
-      borderRadius: `${radius.sm}px`,
-      bgcolor: surface.paper,
-      boxShadow: shadows.modal,
-      p: 2.4,
-      opacity: isVisible ? 1 : 0,
-      transform: isVisible ? 'translateY(0)' : 'translateY(-14px)',
-      transition: motion.transition.panel,
-    }) as const,
-  stack: { mb: 2 },
-  stack2: { minWidth: 0 },
+  header: { mb: 2 },
+  identity: { minWidth: 0 },
   avatar: { width: 48, height: 48, flexShrink: 0 },
-  box3: { minWidth: 0 },
-  typography: { color: 'text.secondary', ...componentText.modalSubtitle },
-  box4: {
+  identityText: { minWidth: 0 },
+  role: { color: 'text.secondary', ...componentText.modalSubtitle },
+  accountCard: {
     border: '1px solid',
     borderColor: 'divider',
     borderRadius: `${radius.sm}px`,
@@ -50,10 +26,10 @@ export const styles = {
     py: 1.2,
     mb: 2,
   },
-  typography2: { color: 'text.secondary', ...componentText.modalEyebrow },
-  typography3: { color: 'text.primary', ...componentText.modalSubtitle },
+  company: { color: 'text.secondary', ...componentText.modalEyebrow },
+  email: { color: 'text.primary', ...componentText.modalSubtitle },
   divider: { mb: 1 },
-  button: (isDanger: boolean) =>
+  action: (isDanger: boolean) =>
     ({
       alignItems: 'center',
       justifyContent: 'flex-start',
@@ -81,7 +57,7 @@ export const styles = {
         fontSize: 20,
       },
     }) as const,
-  typography4: {
+  actionLabel: {
     color: 'inherit',
     fontSize: 'inherit',
     fontWeight: 'inherit',
