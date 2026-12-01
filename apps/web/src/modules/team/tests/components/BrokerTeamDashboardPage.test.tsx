@@ -162,6 +162,7 @@ async function openAction(name: string, action: string) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  meetingForm.extra = {}
   service.goals.mockResolvedValue([])
 })
 
@@ -651,7 +652,6 @@ describe('BrokerTeamDashboardPage', () => {
         toCreateAgendaPayload(values, 'Evento criado manualmente na agenda.'),
       ),
     )
-    meetingForm.extra = {}
   })
 
   it('does not load the team nor offer invitations to non-owners', async () => {
