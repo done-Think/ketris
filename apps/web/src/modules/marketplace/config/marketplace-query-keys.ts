@@ -1,10 +1,11 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import type { DirectoryListFilters } from '../types/directory'
 import type { SearchPropertiesFilters } from '../types/public-property'
 import { defaultHomePurpose } from './home'
 import type { PublicProfileKind } from '../types/profile-address'
 
 export const marketplaceQueryKeys = {
-  all: ['marketplace'] as const,
+  all: queryDomainKeys.marketplace,
   stats: () => [...marketplaceQueryKeys.all, 'stats'] as const,
   viewerLocation: () => [...marketplaceQueryKeys.all, 'viewer-location'] as const,
   properties: () => [...marketplaceQueryKeys.all, 'properties'] as const,

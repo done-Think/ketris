@@ -76,7 +76,7 @@ it('envia a evidência selecionada e invalida os dados relacionados após o regi
       ['properties'],
       ['crm', 'opportunities', 'agency'],
       ['financial', 'agency'],
-      ['agenda', 'agency'],
+      ['agenda'],
       ['maintenance', 'agency'],
     ]),
   )

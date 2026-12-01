@@ -1,3 +1,4 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import type { ChargeListFilters } from '../types/service'
 
 function normalizeFilters(filters: ChargeListFilters) {
@@ -12,7 +13,7 @@ function normalizeFilters(filters: ChargeListFilters) {
 }
 
 export const financialQueryKeys = {
-  all: ['financial'] as const,
+  all: queryDomainKeys.financial,
   tenant: (tenantId: string) => [...financialQueryKeys.all, tenantId] as const,
   charges: (tenantId: string) => [...financialQueryKeys.tenant(tenantId), 'charges'] as const,
   chargesList: (tenantId: string, actorKey: string, filters: ChargeListFilters) =>

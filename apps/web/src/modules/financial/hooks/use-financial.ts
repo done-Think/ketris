@@ -1,3 +1,4 @@
+import { tenantDomainKey } from '@shared/config/query-domains'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 
@@ -45,7 +46,7 @@ function useInvalidateFinancial() {
       )
     }
     void queryClient.invalidateQueries({ queryKey: financialQueryKeys.tenant(tenantId) })
-    void queryClient.invalidateQueries({ queryKey: ['dashboard', tenantId] })
+    void queryClient.invalidateQueries({ queryKey: tenantDomainKey('dashboard', tenantId) })
   }
 }
 

@@ -1,3 +1,4 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 
@@ -6,8 +7,8 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { PropertyFormValues, PropertyListFilters } from '../types/property'
 
 export const propertyQueryKeys = {
-  all: ['properties'] as const,
-  mediaUpload: ['properties', 'mediaUpload'] as const,
+  all: queryDomainKeys.properties,
+  mediaUpload: [...queryDomainKeys.properties, 'mediaUpload'] as const,
   list: (
     tenantId: string | undefined,
     userId: string | undefined,
@@ -139,9 +140,9 @@ export function usePropertyOwners(enabled = true) {
 function invalidatePropertyConsumers(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all }),
-    queryClient.invalidateQueries({ queryKey: ['agenda'] }),
-    queryClient.invalidateQueries({ queryKey: ['team'] }),
-    queryClient.invalidateQueries({ queryKey: ['contracts'] }),
-    queryClient.invalidateQueries({ queryKey: ['marketplace', 'properties'] }),
+    queryClient.invalidateQueries({ queryKey: queryDomainKeys.agenda }),
+    queryClient.invalidateQueries({ queryKey: queryDomainKeys.team }),
+    queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts }),
+    queryClient.invalidateQueries({ queryKey: queryDomainKeys.marketplaceProperties }),
   ])
 }
