@@ -126,7 +126,6 @@ describe('property list queries (database integration)', () => {
     await repository.listPage({ tenantId })
     const elapsed = performance.now() - started
 
-    // Each round trip costs statementDelayMs; the previous code waited for 15 of them in a row.
     expect(elapsed).toBeLessThan(statementDelayMs * 5)
   })
 })

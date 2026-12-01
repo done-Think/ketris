@@ -253,8 +253,6 @@ export class PrismaPropertyRepository implements PropertyRepository {
       }
       return records
     }
-    // The totals only feed the pagination and the status tabs, and the access scope above is
-    // already read outside any transaction: they do not need the page's snapshot.
     const [records, total, grouped] = await Promise.all([
       findRecords(),
       prisma.property.count({ where }),
