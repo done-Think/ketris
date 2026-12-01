@@ -3,6 +3,7 @@
 import {
   Box,
   Checkbox,
+  Chip,
   FormControlLabel,
   IconButton,
   Stack,
@@ -11,10 +12,21 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types/instagram'
 import { styles } from '@shared/styles/instagram-post-editor.styles'
+
+function PhotoMoveIcon({ direction }: { direction: 'earlier' | 'later' }) {
+  return (
+    <SvgIcon sx={styles.arrowIcon}>
+      <path
+        transform={direction === 'later' ? 'rotate(180 12 12)' : undefined}
+        d="M3.4 10.8 10 5.5c.8-.6 2-.1 2 1v2H20c.8 0 1.5.7 1.5 1.5v4c0 .8-.7 1.5-1.5 1.5h-8v2c0 1.1-1.2 1.6-2 1l-6.6-5.3a1.5 1.5 0 0 1 0-2.4Z"
+      />
+    </SvgIcon>
+  )
+}
 
 export function InstagramPostEditor({
   images,
@@ -28,10 +40,25 @@ export function InstagramPostEditor({
   const gridRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<InstagramPhotoDrag | null>(null)
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const announcementTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const moveFocus = useRef<HTMLElement | null>(null)
   const [drag, setDrag] = useState<InstagramPhotoDrag | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const instructionsId = useId()
   const ordered = [...selected, ...images.filter((url) => !selected.includes(url))]
+
+  useLayoutEffect(() => {
+    const target = moveFocus.current
+    moveFocus.current = null
+    if (!target?.isConnected) return
+    const focusTarget =
+      target instanceof HTMLButtonElement && target.disabled
+        ? target
+            .closest('[data-photo-actions]')
+            ?.querySelector<HTMLElement>('button:not(:disabled)')
+        : target
+    focusTarget?.focus({ preventScroll: true })
+  }, [selected])
 
   useEffect(() => {
     const grid = gridRef.current
@@ -42,6 +69,7 @@ export function InstagramPostEditor({
     return () => {
       grid?.removeEventListener('touchmove', preventDragScroll)
       if (holdTimer.current) clearTimeout(holdTimer.current)
+      if (announcementTimer.current) clearTimeout(announcementTimer.current)
       dragRef.current = null
     }
   }, [])
@@ -59,8 +87,22 @@ export function InstagramPostEditor({
     const next = [...selected]
     next.splice(index, 1)
     next.splice(targetIndex, 0, url)
+    const focused = document.activeElement
+    if (
+      focused instanceof HTMLElement &&
+      gridRef.current?.contains(focused) &&
+      focused.closest<HTMLElement>('[data-photo-url]')?.dataset.photoUrl === url
+    ) {
+      moveFocus.current = focused
+    }
     onSelectionChange(next)
-    setAnnouncement(t('photoMoved', { from: index + 1, to: targetIndex + 1 }))
+    if (announcementTimer.current) clearTimeout(announcementTimer.current)
+    setAnnouncement('')
+    const message = t('photoMoved', { from: index + 1, to: targetIndex + 1 })
+    announcementTimer.current = setTimeout(() => {
+      announcementTimer.current = null
+      setAnnouncement(message)
+    }, 100)
   }
 
   function cancelDrag() {
@@ -148,12 +190,19 @@ export function InstagramPostEditor({
       <Typography id={instructionsId} variant="caption" color="text.secondary">
         {t('reorderInstructions')}
       </Typography>
-      <Box ref={gridRef} sx={styles.grid}>
+      <Box
+        ref={gridRef}
+        role="list"
+        aria-label={t('photoList')}
+        aria-describedby={instructionsId}
+        sx={styles.grid}
+      >
         {ordered.map((url) => {
           const index = selected.indexOf(url)
           return (
             <Box
               key={url}
+              role="listitem"
               data-photo-url={url}
               sx={[
                 styles.card,
@@ -164,6 +213,9 @@ export function InstagramPostEditor({
                   : {},
               ]}
             >
+              {index === 0 && (
+                <Chip label={t('cover')} size="small" color="primary" sx={styles.coverBadge} />
+              )}
               <Box
                 component="img"
                 src={url}
@@ -204,8 +256,7 @@ export function InstagramPostEditor({
                     role="group"
                     tabIndex={-1}
                     data-photo-actions
-                    aria-label={t('photoActions', { order: index + 1 })}
-                    aria-describedby={instructionsId}
+                    aria-label={t('photoActions', { order: index + 1, count: selected.length })}
                     sx={styles.actions}
                     onKeyDown={(event) => {
                       if (event.key === 'Escape') cancelDrag()
@@ -220,9 +271,7 @@ export function InstagramPostEditor({
                           disabled={disabled || index === 0}
                           onClick={() => move(url, index - 1)}
                         >
-                          <SvgIcon sx={styles.arrowIcon}>
-                            <path d="M3.4 10.8 10 5.5c.8-.6 2-.1 2 1v2H20c.8 0 1.5.7 1.5 1.5v4c0 .8-.7 1.5-1.5 1.5h-8v2c0 1.1-1.2 1.6-2 1l-6.6-5.3a1.5 1.5 0 0 1 0-2.4Z" />
-                          </SvgIcon>
+                          <PhotoMoveIcon direction="earlier" />
                         </IconButton>
                       </Box>
                     </Tooltip>
@@ -235,12 +284,7 @@ export function InstagramPostEditor({
                           disabled={disabled || index === selected.length - 1}
                           onClick={() => move(url, index + 1)}
                         >
-                          <SvgIcon sx={styles.arrowIcon}>
-                            <path
-                              transform="rotate(180 12 12)"
-                              d="M3.4 10.8 10 5.5c.8-.6 2-.1 2 1v2H20c.8 0 1.5.7 1.5 1.5v4c0 .8-.7 1.5-1.5 1.5h-8v2c0 1.1-1.2 1.6-2 1l-6.6-5.3a1.5 1.5 0 0 1 0-2.4Z"
-                            />
-                          </SvgIcon>
+                          <PhotoMoveIcon direction="later" />
                         </IconButton>
                       </Box>
                     </Tooltip>

@@ -8,6 +8,7 @@ export const styles = {
     gap: 1.5,
   },
   card: {
+    position: 'relative',
     minWidth: 0,
     border: '1px solid',
     borderColor: 'divider',
@@ -16,6 +17,7 @@ export const styles = {
     transition: motion.transition.sortableItem,
   },
   selected: { borderColor: 'primary.main' },
+  coverBadge: { position: 'absolute', top: 16, left: 16, pointerEvents: 'none' },
   dragging: { opacity: 0.5 },
   dropTarget: { outline: '2px dashed', outlineColor: 'primary.main', outlineOffset: 2 },
   image: {
@@ -35,8 +37,8 @@ export const styles = {
   actions: { display: 'flex', gap: 0.5, ml: 'auto' },
   actionWrapper: { display: 'inline-flex' },
   arrowButton: {
-    width: 24,
-    height: 24,
+    width: 40,
+    height: 40,
     p: 0,
     border: '1px solid',
     borderColor: 'primary.main',
