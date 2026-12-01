@@ -16,6 +16,111 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 
 describe('Tenant-scoped Instagram photos', () => {
+  it.each([
+    {
+      name: 'left',
+      width: 120,
+      height: 60,
+      x: 0,
+      y: 0.5,
+      zoom: 1,
+      left: 0,
+      top: 0,
+      side: 60,
+      orientation: 1,
+    },
+    {
+      name: 'right',
+      width: 120,
+      height: 60,
+      x: 1,
+      y: 0.5,
+      zoom: 1,
+      left: 60,
+      top: 0,
+      side: 60,
+      orientation: 1,
+    },
+    {
+      name: 'bottom',
+      width: 60,
+      height: 120,
+      x: 0.5,
+      y: 1,
+      zoom: 1,
+      left: 0,
+      top: 60,
+      side: 60,
+      orientation: 1,
+    },
+    {
+      name: 'zoomed square',
+      width: 60,
+      height: 60,
+      x: 1,
+      y: 1,
+      zoom: 2,
+      left: 30,
+      top: 30,
+      side: 30,
+      orientation: 1,
+    },
+    {
+      name: 'EXIF rotated bottom',
+      width: 120,
+      height: 60,
+      x: 0.5,
+      y: 1,
+      zoom: 1,
+      left: 60,
+      top: 0,
+      side: 60,
+      orientation: 6,
+    },
+  ])(
+    'publishes the user-selected $name region and writes only the derived object',
+    async ({ width, height, x, y, zoom, left, top, side, orientation }) => {
+      const patch = await sharp({
+        create: { width: side, height: side, channels: 3, background: { r: 0, g: 100, b: 0 } },
+      })
+        .png()
+        .toBuffer()
+      const original = await sharp({
+        create: { width, height, channels: 3, background: { r: 200, g: 0, b: 0 } },
+      })
+        .composite([{ input: patch, left, top }])
+        .withMetadata({ orientation })
+        .png()
+        .toBuffer()
+      send
+        .mockResolvedValueOnce({
+          ContentLength: original.length,
+          Body: { transformToByteArray: async () => original },
+        })
+        .mockResolvedValueOnce({})
+      const url = '/api/properties/media/properties/tenant-a/photo.png'
+      await new S3InstagramMedia().prepare('tenant-a', 'job', [url], [{ url, x, y, zoom }])
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(send.mock.calls[1][0]).toBeInstanceOf(PutObjectCommand)
+      expect(send.mock.calls[1][0].input.Key).toBe('properties/tenant-a/instagram/job/0.jpg')
+      const { data, info } = await sharp(send.mock.calls[1][0].input.Body)
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      expect(info).toMatchObject({ width: 1080, height: 1080 })
+      for (const [px, py] of [
+        [10, 10],
+        [1069, 10],
+        [540, 540],
+        [10, 1069],
+        [1069, 1069],
+      ]) {
+        const offset = (py * info.width + px) * info.channels
+        expect(data[offset]).toBeLessThan(15)
+        expect(data[offset + 1]).toBeGreaterThan(85)
+        expect(data[offset + 2]).toBeLessThan(15)
+      }
+    },
+  )
   it('rejects external hosts and another tenant prefix without reading any object', async () => {
     const media = new S3InstagramMedia()
     await expect(

@@ -37,6 +37,7 @@ export const POST = withErrorHandling(
       propertyId,
       body.caption,
       body.imageUrls,
+      body.imageCrops,
     )
     after(async () => {
       try {

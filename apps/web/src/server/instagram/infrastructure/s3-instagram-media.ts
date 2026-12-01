@@ -5,6 +5,8 @@ import { getInstagramConfig } from '../config'
 import { InstagramError } from '../domain/errors'
 import { mediaSignature } from './token-vault'
 import type { InstagramMedia } from '../application/ports/instagram-api.port'
+import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import { getInstagramCropRectangle } from '@shared/utils/instagram-crop'
 
 export class S3InstagramMedia implements InstagramMedia {
   async remove(keys: string[]) {
@@ -19,7 +21,7 @@ export class S3InstagramMedia implements InstagramMedia {
         throw new InstagramError('INSTAGRAM_MEDIA_DELETION_FAILED', undefined, 503)
     }
   }
-  async prepare(tenantId: string, jobId: string, urls: string[]) {
+  async prepare(tenantId: string, jobId: string, urls: string[], crops: InstagramPhotoCrop[] = []) {
     const config = getInstagramConfig()
     const keys: string[] = []
     for (const [index, source] of urls.entries()) {
@@ -42,10 +44,19 @@ export class S3InstagramMedia implements InstagramMedia {
       if (!object.Body || !object.ContentLength || object.ContentLength > 12 * 1024 * 1024)
         throw new InstagramError('INSTAGRAM_INVALID_IMAGE')
       const body = await object.Body.transformToByteArray()
-      const output = await sharp(body, { limitInputPixels: 40_000_000 })
+      const oriented = await sharp(body, { limitInputPixels: 40_000_000 })
         .rotate()
-        .resize(1080, 1080, { fit: 'cover', position: 'centre' })
         .toColourspace('srgb')
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      const crop = getInstagramCropRectangle(
+        oriented.info.width,
+        oriented.info.height,
+        crops.find((crop) => crop.url === source),
+      )
+      const output = await sharp(oriented.data, { raw: oriented.info })
+        .extract(crop)
+        .resize(1080, 1080, { fit: 'fill' })
         .jpeg({ quality: 85 })
         .toBuffer()
       if (output.length > 8 * 1024 * 1024) throw new InstagramError('INSTAGRAM_IMAGE_TOO_LARGE')

@@ -1,3 +1,5 @@
+import type { InstagramPhotoCrop } from './instagram-crop'
+
 export type InstagramConnectionState = {
   configured: boolean
   connected: boolean
@@ -24,8 +26,14 @@ export type InstagramPublicationState = {
   errorCode: string | null
   createdAt: string
 }
-export type InstagramPublicationInput = { caption: string; imageUrls: string[] }
+export type InstagramPublicationInput = {
+  caption: string
+  imageUrls: string[]
+  imageCrops?: InstagramPhotoCrop[]
+}
 export type InstagramPostEditorProps = {
+  crops: InstagramPhotoCrop[]
+  onCropsChange: (crops: InstagramPhotoCrop[]) => void
   images: string[]
   selected: string[]
   caption: string
