@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { maintenanceDraftSchema } from '../../schemas/maintenance-draft-schema'
 import type { MaintenanceTicketFormValues } from '../../types/maintenance'
 import { createMaintenanceDraftWriter, readMaintenanceDraft } from '../../utils/maintenance-draft'
 
@@ -55,6 +56,23 @@ describe('createMaintenanceDraftWriter', () => {
     writer.cancel()
     vi.advanceTimersByTime(300)
     writer.flush()
+    expect(localStorage.getItem(key)).toBeNull()
+  })
+
+  it('checks the typed values only when it is time to write them', () => {
+    const safeParse = vi.spyOn(maintenanceDraftSchema, 'safeParse')
+    const writer = createMaintenanceDraftWriter(key)
+    for (const title of ['V', 'Va', 'Vaz']) writer.schedule(values(title))
+    expect(safeParse).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(300)
+    expect(safeParse).toHaveBeenCalledOnce()
+  })
+
+  it('removes the stored draft when the typed values are not a valid draft', () => {
+    localStorage.setItem(key, JSON.stringify(values('Antigo')))
+    const writer = createMaintenanceDraftWriter(key)
+    writer.schedule({ title: 'Sem prioridade' })
+    vi.advanceTimersByTime(300)
     expect(localStorage.getItem(key)).toBeNull()
   })
 

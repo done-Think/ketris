@@ -221,6 +221,7 @@ describe('Maintenance local draft and submission', () => {
     }
   })
   it('submits the values validated by the form without validating them again', async () => {
+    schemaParse.spies.length = 0
     writeMaintenanceDraft(key, { ...draft, title: '  Leak  ' })
     const user = userEvent.setup()
     const onCreate = vi.fn().mockResolvedValue(true)

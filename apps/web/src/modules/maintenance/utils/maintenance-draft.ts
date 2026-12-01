@@ -37,7 +37,7 @@ export function createMaintenanceDraftWriter(
   delayMs = maintenanceDraftSaveDelayMs,
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined
-  let pending: { values: MaintenanceTicketFormValues | null } | undefined
+  let pending: { values: unknown } | undefined
   function cancel() {
     clearTimeout(timer)
     timer = undefined
@@ -46,9 +46,9 @@ export function createMaintenanceDraftWriter(
   function flush() {
     const next = pending
     cancel()
-    if (next) writeMaintenanceDraft(key, next.values)
+    if (next) writeMaintenanceDraft(key, parseMaintenanceDraft(next.values))
   }
-  function schedule(values: MaintenanceTicketFormValues | null) {
+  function schedule(values: unknown) {
     clearTimeout(timer)
     pending = { values }
     timer = setTimeout(flush, delayMs)

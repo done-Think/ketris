@@ -115,7 +115,7 @@ function MaintenanceCreateTicketForm({
   })
   useEffect(() => {
     if (!open || mode !== 'create') return
-    const subscription = watch((values) => draftWriter.schedule(parseMaintenanceDraft(values)))
+    const subscription = watch((values) => draftWriter.schedule(values))
     return () => {
       subscription.unsubscribe()
       draftWriter.flush()
