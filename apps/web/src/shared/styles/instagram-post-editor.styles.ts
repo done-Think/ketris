@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { iconSize, motion, radius, surface } from '@shared/theme/tokens'
+import { iconSize, motion, radius } from '@shared/theme/tokens'
 
 export const styles = {
   grid: {
@@ -23,7 +23,6 @@ export const styles = {
     aspectRatio: '1',
     objectFit: 'cover',
     objectPosition: 'center',
-    bgcolor: surface.paper,
     display: 'block',
   },
   controls: {

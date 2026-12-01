@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { S3InstagramMedia } from '../../infrastructure/s3-instagram-media'
 import { configureInstagramTestEnv } from '../fixtures/environment'
@@ -53,7 +54,6 @@ describe('Tenant-scoped Instagram photos', () => {
         ])
         .png()
         .toBuffer()
-      const originalBytes = Buffer.from(original)
       send
         .mockResolvedValueOnce({
           ContentLength: original.length,
@@ -64,15 +64,24 @@ describe('Tenant-scoped Instagram photos', () => {
         '/api/properties/media/properties/tenant-a/photo.png',
       ])
       expect(keys).toEqual(['properties/tenant-a/instagram/job/0.jpg'])
-      const uploaded = send.mock.calls[1][0].input
-      expect(uploaded.Key).not.toBe('properties/tenant-a/photo.png')
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(send.mock.calls[0][0]).toBeInstanceOf(GetObjectCommand)
+      expect(send.mock.calls[0][0].input.Key).toBe('properties/tenant-a/photo.png')
+      const writes = send.mock.calls
+        .map(([command]) => command)
+        .filter((command) => command instanceof PutObjectCommand)
+      expect(writes).toHaveLength(1)
+      const uploaded = writes[0].input
+      expect(uploaded.Key).toBe('properties/tenant-a/instagram/job/0.jpg')
       expect(uploaded.ContentType).toBe('image/jpeg')
-      expect(await sharp(uploaded.Body).metadata()).toMatchObject({
+      const output = uploaded.Body
+      if (!Buffer.isBuffer(output)) throw new Error('Expected the derived JPEG as a Buffer')
+      expect(await sharp(output).metadata()).toMatchObject({
         width: 1080,
         height: 1080,
         format: 'jpeg',
       })
-      const { data, info } = await sharp(uploaded.Body).raw().toBuffer({ resolveWithObject: true })
+      const { data, info } = await sharp(output).raw().toBuffer({ resolveWithObject: true })
       for (const [x, y] of [
         [0, 0],
         [1079, 0],
@@ -86,7 +95,6 @@ describe('Tenant-scoped Instagram photos', () => {
         expect(data[offset + 1]).toBeLessThan(110)
         expect(data[offset + 2]).toBeLessThan(10)
       }
-      expect(original).toEqual(originalBytes)
       expect(await sharp(original).metadata()).toMatchObject({ width, height, format: 'png' })
     },
   )

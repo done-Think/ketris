@@ -40,6 +40,15 @@ function Editor({ disabled = false }: { disabled?: boolean }) {
 }
 
 describe('Instagram publication review', () => {
+  it('shows the preparation notice after the photos and before the caption without pixel dimensions', () => {
+    render(<Editor />)
+    const notice = screen.getByText(/recorte central/)
+    const photos = screen.getAllByRole('img')
+    const caption = screen.getByRole('textbox', { name: 'Legenda' })
+    expect(photos.at(-1)?.compareDocumentPosition(notice)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(notice.compareDocumentPosition(caption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(notice).not.toHaveTextContent('1080')
+  })
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()

@@ -414,7 +414,7 @@
     "photoActions": "Opções da foto {order}",
     "photoMoved": "Foto movida da posição {from} para a posição {to}.",
     "caption": "Legenda",
-    "imagePreparation": "Confira o enquadramento das fotos acima. Elas serão publicadas em formato quadrado (1080 × 1080), com recorte central e sem margens adicionadas. Partes próximas das bordas podem ficar fora do post. Os arquivos originais serão preservados.",
+    "imagePreparation": "Confira o enquadramento das fotos acima. Elas serão publicadas em formato quadrado, com recorte central e sem margens adicionadas. Partes próximas das bordas podem ficar fora do post. Os arquivos originais serão preservados.",
     "alsoPublish": "Publicar também no Instagram",
     "connectFirst": "Conecte sua conta profissional no Meu Perfil e habilite a publicação no marketplace.",
     "target": "Revisar publicação em @{username}",
