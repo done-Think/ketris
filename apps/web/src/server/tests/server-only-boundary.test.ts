@@ -15,7 +15,9 @@ function listFiles(dir: string): string[] {
 describe('fronteira server-only', () => {
   it('todo container.ts e o client Prisma importam server-only', () => {
     const files = [
-      ...listFiles(path.join(srcRoot, 'server')).filter((file) => file.endsWith('/container.ts')),
+      ...listFiles(path.join(srcRoot, 'server')).filter(
+        (file) => path.basename(file) === 'container.ts',
+      ),
       path.join(srcRoot, 'server/db/prisma.ts'),
     ]
 
