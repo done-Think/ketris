@@ -30,6 +30,18 @@ describe('sidebar preferences store', () => {
     expect(renderToString(<Sidebar />)).toContain('data-collapsed="false"')
   })
 
+  it('reads storage only once, not on every shell remount', async () => {
+    const { useSidebarPreferencesStore, useRehydrateSidebarPreferences } = await loadStore()
+    const rehydrate = vi.spyOn(useSidebarPreferencesStore.persist, 'rehydrate')
+
+    const first = renderHook(() => useRehydrateSidebarPreferences())
+    await waitFor(() => expect(useSidebarPreferencesStore.persist.hasHydrated()).toBe(true))
+    first.unmount()
+    renderHook(() => useRehydrateSidebarPreferences())
+
+    expect(rehydrate).toHaveBeenCalledTimes(1)
+  })
+
   it('applies the saved preference after mount', async () => {
     const { useSidebarPreferencesStore, useRehydrateSidebarPreferences } = await loadStore()
 

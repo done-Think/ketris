@@ -24,6 +24,9 @@ export const useSidebarPreferencesStore = create<SidebarPreferencesState>()(
 /** Applies the saved sidebar preference after hydration. Call it from every shell that uses it. */
 export function useRehydrateSidebarPreferences(): void {
   useEffect(() => {
-    void useSidebarPreferencesStore.persist.rehydrate()
+    // Once per page load: later shell remounts already have the saved value in memory.
+    if (!useSidebarPreferencesStore.persist.hasHydrated()) {
+      void useSidebarPreferencesStore.persist.rehydrate()
+    }
   }, [])
 }
