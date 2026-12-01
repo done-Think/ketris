@@ -1,4 +1,5 @@
 import { queryDomainKeys } from '@shared/config/query-domains'
+import type { QueryScope } from '@shared/hooks/use-query-scope'
 import type { DirectoryListFilters } from '../types/directory'
 import type { SearchPropertiesFilters } from '../types/public-property'
 import { defaultHomePurpose } from './home'
@@ -22,16 +23,17 @@ export const marketplaceQueryKeys = {
   agencies: (filters: DirectoryListFilters) =>
     [...marketplaceQueryKeys.all, 'agencies', filters] as const,
   agency: (id: string) => [...marketplaceQueryKeys.all, 'agency', id] as const,
-  own: (actorKey: string) => [...marketplaceQueryKeys.all, 'own', actorKey] as const,
-  ownBroker: (actorKey: string) => [...marketplaceQueryKeys.own(actorKey), 'broker'] as const,
-  ownAgency: (actorKey: string) => [...marketplaceQueryKeys.own(actorKey), 'agency'] as const,
-  ownAddress: (actorKey: string, kind: PublicProfileKind) =>
+  own: (actorKey: QueryScope) => [...marketplaceQueryKeys.all, 'own', ...actorKey] as const,
+  ownBroker: (actorKey: QueryScope) => [...marketplaceQueryKeys.own(actorKey), 'broker'] as const,
+  ownAgency: (actorKey: QueryScope) => [...marketplaceQueryKeys.own(actorKey), 'agency'] as const,
+  ownAddress: (actorKey: QueryScope, kind: PublicProfileKind) =>
     [...marketplaceQueryKeys.own(actorKey), 'address', kind] as const,
-  addressAvailability: (actorKey: string, kind: PublicProfileKind, handle: string | null) =>
+  addressAvailability: (actorKey: QueryScope, kind: PublicProfileKind, handle: string | null) =>
     [...marketplaceQueryKeys.ownAddress(actorKey, kind), 'availability', handle] as const,
-  tenantAgents: (actorKey: string) =>
+  tenantAgents: (actorKey: QueryScope) =>
     [...marketplaceQueryKeys.own(actorKey), 'tenant-agents'] as const,
   profileMediaUpload: () => [...marketplaceQueryKeys.all, 'profile-media-upload'] as const,
   logoPalette: (logoUrl: string) => [...marketplaceQueryKeys.all, 'logo-palette', logoUrl] as const,
-  favorites: (actorKey: string) => [...marketplaceQueryKeys.own(actorKey), 'favorites'] as const,
+  favorites: (actorKey: QueryScope) =>
+    [...marketplaceQueryKeys.own(actorKey), 'favorites'] as const,
 }

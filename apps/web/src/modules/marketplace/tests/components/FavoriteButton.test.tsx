@@ -22,7 +22,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => mocks.searchParams,
 }))
 vi.mock('../../hooks/use-marketplace-actor-key', () => ({
-  useMarketplaceActorKey: () => 'tenant-1:user-1:RENTER',
+  useMarketplaceActorKey: () => ['tenant-1', 'user-1', 'RENTER'],
 }))
 vi.mock('../../services/favorite-properties-service', () => ({
   favoritePropertiesService: { list: vi.fn(), save: vi.fn(), remove: vi.fn() },

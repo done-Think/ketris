@@ -14,6 +14,15 @@ Referência para quem mexe em hooks do React Query em `apps/web/src`.
 - `shared/tests/config/no-literal-query-invalidation.test.ts` falha se algum
   `invalidate/remove/refetch/cancel/resetQueries` usar chave literal.
 
+## Escopo da sessão nas chaves
+
+- Dados de tenant usam `useQueryScope()` (`shared/hooks/use-query-scope.ts`): a tupla estável
+  `[tenantId, userId, role]` entra na chave como segmentos separados (`...scope`), nunca como
+  string concatenada. O console da plataforma, que não tem tenant, usa `[userId, platformRole]`.
+- Quem usa `placeholderData` passa `meta: { scope }` e `placeholderData: keepPreviousInScope(scope)`.
+  A guarda compara o escopo guardado no `meta`, não a posição dos segmentos na chave: depois de
+  trocar de conta ou imobiliária, a tela nunca mostra dados da sessão anterior.
+
 ## Mapa de invalidação entre módulos
 
 | Quem invalida (mutation)                               | Dados invalidados                                                                                                                              |

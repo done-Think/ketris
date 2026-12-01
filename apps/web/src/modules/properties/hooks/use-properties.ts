@@ -2,6 +2,8 @@ import { queryDomainKeys } from '@shared/config/query-domains'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 
+import { keepPreviousInScope, useQueryScope } from '@shared/hooks/use-query-scope'
+
 import { propertiesService } from '../services/properties-service'
 import type { QueryClient } from '@tanstack/react-query'
 import type { PropertyFormValues, PropertyListFilters } from '../types/property'
@@ -25,17 +27,13 @@ export const propertyQueryKeys = {
 }
 
 export function usePropertyPage(filters: PropertyListFilters) {
-  const { data: session } = useSession()
+  const { scope, tenantId, userId, role } = useQueryScope()
   return useQuery({
-    queryKey: propertyQueryKeys.page(session?.tenantId, session?.user?.id, session?.role, filters),
+    queryKey: propertyQueryKeys.page(tenantId, userId, role, filters),
     queryFn: () => propertiesService.listPage(filters),
-    enabled: Boolean(session?.tenantId),
-    placeholderData: (previous, query) =>
-      query?.queryKey[2] === session?.tenantId &&
-      query?.queryKey[3] === session?.user?.id &&
-      query?.queryKey[4] === session?.role
-        ? previous
-        : undefined,
+    enabled: Boolean(tenantId),
+    meta: { scope },
+    placeholderData: keepPreviousInScope(scope),
   })
 }
 

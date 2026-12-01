@@ -31,7 +31,7 @@ describe('query domain keys', () => {
     ['crmOpportunities', crmQueryKeys.list(tenant)],
     ['crmProperties', crmQueryKeys.propertyList(tenant)],
     ['dashboard', dashboardQueryKeys.agencyOverview(tenant)],
-    ['financial', financialQueryKeys.chargesList(tenant, 'actor', {})],
+    ['financial', financialQueryKeys.chargesList(tenant, [tenant, 'u', 'OWNER'], {})],
     ['maintenance', maintenanceQueryKeys.list(tenant)],
     ['teamMemberships', teamQueryKeys.membershipRequests(tenant, ['u', 'OWNER'])],
   ] as const)('the tenant prefix of %s matches the keys its owner builds', (domain, ownerKey) => {
@@ -43,7 +43,7 @@ describe('query domain keys', () => {
     ['agenda', agendaQueryKeys.organization('charges', tenant)],
     ['properties', propertyQueryKeys.page(tenant, 'u', 'OWNER', {})],
     ['marketplaceProperties', marketplaceQueryKeys.recent(1, 12)],
-    ['team', teamQueryKeys.overview('scope')],
+    ['team', teamQueryKeys.overview([tenant, 'u', 'OWNER'])],
     ['maintenanceOptions', maintenanceQueryKeys.options(tenant, 'u', 'OWNER')],
   ] as const)('every %s key starts with its domain root', (domain, ownerKey) => {
     expect(startsWith(ownerKey, queryDomainKeys[domain])).toBe(true)

@@ -24,7 +24,7 @@ vi.mock('@mui/x-charts/LineChart', () => ({
 
 vi.mock('../../hooks/use-tenants', () => ({ useTenantsPage }))
 vi.mock('../../hooks/use-platform-actor', () => ({
-  usePlatformActor: () => ({ key: 'admin-1:ADMIN', enabled: true, canManage: true }),
+  usePlatformActor: () => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }),
 }))
 
 vi.mock('../../hooks/use-platform-overview', () => ({ usePlatformOverview }))

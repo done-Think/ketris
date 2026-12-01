@@ -95,7 +95,7 @@ function PublishedProfileAddressPanel({ kind }: Pick<ProfileAddressPanelProps, '
           </Stack>
           {editing ? (
             <PublicProfileAddressDialog
-              key={`${scope}:${kind}`}
+              key={`${scope.join(':')}:${kind}`}
               kind={kind}
               handle={data.handle}
               onClose={() => setEditing(false)}

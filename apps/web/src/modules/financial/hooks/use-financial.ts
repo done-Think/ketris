@@ -1,6 +1,6 @@
 import { tenantDomainKey } from '@shared/config/query-domains'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSession } from 'next-auth/react'
+import { keepPreviousInScope, useQueryScope } from '@shared/hooks/use-query-scope'
 
 import { financialQueryKeys } from '../config/financial-query-keys'
 import { financialService } from '../services/financial-service'
@@ -20,30 +20,18 @@ import {
 } from '../utils/charge-adapter'
 
 function useFinancialScope() {
-  const { data: session } = useSession()
-  const tenantId = session?.tenantId ?? ''
-  const actorKey = `${session?.user?.id ?? ''}:${session?.role ?? ''}`
+  const { scope, tenantId, role } = useQueryScope()
 
-  return { tenantId, actorKey, role: session?.role, enabled: Boolean(session?.tenantId) }
-}
-
-function keepPreviousInScope(tenantId: string, actorKey: string) {
-  return <T>(previous: T | undefined, previousQuery?: { queryKey: readonly unknown[] }) =>
-    previousQuery?.queryKey[1] === tenantId && previousQuery.queryKey.includes(actorKey)
-      ? previous
-      : undefined
+  return { tenantId: tenantId ?? '', scope, role, enabled: Boolean(tenantId) }
 }
 
 function useInvalidateFinancial() {
   const queryClient = useQueryClient()
-  const { tenantId, actorKey } = useFinancialScope()
+  const { tenantId, scope } = useFinancialScope()
 
   return (charge?: ApiCharge) => {
     if (charge) {
-      queryClient.setQueryData(
-        financialQueryKeys.chargeDetail(tenantId, actorKey, charge.id),
-        charge,
-      )
+      queryClient.setQueryData(financialQueryKeys.chargeDetail(tenantId, scope, charge.id), charge)
     }
     void queryClient.invalidateQueries({ queryKey: financialQueryKeys.tenant(tenantId) })
     void queryClient.invalidateQueries({ queryKey: tenantDomainKey('dashboard', tenantId) })
@@ -51,21 +39,22 @@ function useInvalidateFinancial() {
 }
 
 export function useCharges(filters: ChargeListFilters) {
-  const { tenantId, actorKey, enabled } = useFinancialScope()
+  const { tenantId, scope, enabled } = useFinancialScope()
 
   return useQuery({
-    queryKey: financialQueryKeys.chargesList(tenantId, actorKey, filters),
+    queryKey: financialQueryKeys.chargesList(tenantId, scope, filters),
     queryFn: () => financialService.listCharges(filters),
     enabled,
-    placeholderData: keepPreviousInScope(tenantId, actorKey),
+    meta: { scope },
+    placeholderData: keepPreviousInScope(scope),
   })
 }
 
 export function useContractCharges(contractId: string) {
-  const { tenantId, actorKey, enabled } = useFinancialScope()
+  const { tenantId, scope, enabled } = useFinancialScope()
 
   return useQuery({
-    queryKey: financialQueryKeys.contractCharges(tenantId, actorKey, contractId),
+    queryKey: financialQueryKeys.contractCharges(tenantId, scope, contractId),
     queryFn: () => financialService.listContractCharges(contractId),
     select: (items) => items.map(mapChargeListItemFromApi),
     enabled: enabled && Boolean(contractId),
@@ -73,10 +62,10 @@ export function useContractCharges(contractId: string) {
 }
 
 export function useCharge(chargeId: string) {
-  const { tenantId, actorKey, enabled } = useFinancialScope()
+  const { tenantId, scope, enabled } = useFinancialScope()
 
   return useQuery({
-    queryKey: financialQueryKeys.chargeDetail(tenantId, actorKey, chargeId),
+    queryKey: financialQueryKeys.chargeDetail(tenantId, scope, chargeId),
     queryFn: () => financialService.getCharge(chargeId),
     select: mapChargeFromApi,
     enabled: enabled && Boolean(chargeId),
@@ -84,10 +73,10 @@ export function useCharge(chargeId: string) {
 }
 
 export function useChargeHistory(chargeId: string) {
-  const { tenantId, actorKey, role, enabled } = useFinancialScope()
+  const { tenantId, scope, role, enabled } = useFinancialScope()
 
   return useQuery({
-    queryKey: financialQueryKeys.chargeHistory(tenantId, actorKey, chargeId),
+    queryKey: financialQueryKeys.chargeHistory(tenantId, scope, chargeId),
     queryFn: () => financialService.getHistory(chargeId),
     select: (data) => data.events.map(mapHistoryEventFromApi),
     enabled: enabled && role === 'OWNER',
@@ -95,13 +84,14 @@ export function useChargeHistory(chargeId: string) {
 }
 
 export function useFinancialSummary(month?: string) {
-  const { tenantId, actorKey, role, enabled } = useFinancialScope()
+  const { tenantId, scope, role, enabled } = useFinancialScope()
 
   return useQuery({
-    queryKey: financialQueryKeys.summary(tenantId, actorKey, month ?? null),
+    queryKey: financialQueryKeys.summary(tenantId, scope, month ?? null),
     queryFn: () => financialService.getSummary(month),
     enabled: enabled && role === 'OWNER',
-    placeholderData: keepPreviousInScope(tenantId, actorKey),
+    meta: { scope },
+    placeholderData: keepPreviousInScope(scope),
   })
 }
 

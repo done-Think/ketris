@@ -1,4 +1,5 @@
 import { queryDomainKeys } from '@shared/config/query-domains'
+import type { QueryScope } from '@shared/hooks/use-query-scope'
 import type { ChargeListFilters } from '../types/service'
 
 function normalizeFilters(filters: ChargeListFilters) {
@@ -16,14 +17,14 @@ export const financialQueryKeys = {
   all: queryDomainKeys.financial,
   tenant: (tenantId: string) => [...financialQueryKeys.all, tenantId] as const,
   charges: (tenantId: string) => [...financialQueryKeys.tenant(tenantId), 'charges'] as const,
-  chargesList: (tenantId: string, actorKey: string, filters: ChargeListFilters) =>
-    [...financialQueryKeys.charges(tenantId), 'list', actorKey, normalizeFilters(filters)] as const,
-  contractCharges: (tenantId: string, actorKey: string, contractId: string) =>
-    [...financialQueryKeys.charges(tenantId), 'contract', actorKey, contractId] as const,
-  chargeDetail: (tenantId: string, actorKey: string, chargeId: string) =>
-    [...financialQueryKeys.charges(tenantId), 'detail', actorKey, chargeId] as const,
-  chargeHistory: (tenantId: string, actorKey: string, chargeId: string) =>
-    [...financialQueryKeys.charges(tenantId), 'history', actorKey, chargeId] as const,
-  summary: (tenantId: string, actorKey: string, month: string | null) =>
-    [...financialQueryKeys.tenant(tenantId), 'summary', actorKey, month] as const,
+  chargesList: (tenantId: string, scope: QueryScope, filters: ChargeListFilters) =>
+    [...financialQueryKeys.charges(tenantId), 'list', ...scope, normalizeFilters(filters)] as const,
+  contractCharges: (tenantId: string, scope: QueryScope, contractId: string) =>
+    [...financialQueryKeys.charges(tenantId), 'contract', ...scope, contractId] as const,
+  chargeDetail: (tenantId: string, scope: QueryScope, chargeId: string) =>
+    [...financialQueryKeys.charges(tenantId), 'detail', ...scope, chargeId] as const,
+  chargeHistory: (tenantId: string, scope: QueryScope, chargeId: string) =>
+    [...financialQueryKeys.charges(tenantId), 'history', ...scope, chargeId] as const,
+  summary: (tenantId: string, scope: QueryScope, month: string | null) =>
+    [...financialQueryKeys.tenant(tenantId), 'summary', ...scope, month] as const,
 }
