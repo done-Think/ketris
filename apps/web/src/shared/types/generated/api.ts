@@ -10942,6 +10942,7 @@ export interface paths {
             caption: string
             /** @default [] */
             imageCrops?: {
+              aspectRatio?: number
               url: string
               x: number
               y: number

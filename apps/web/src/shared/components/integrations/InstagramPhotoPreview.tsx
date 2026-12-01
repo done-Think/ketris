@@ -15,7 +15,7 @@ export function InstagramPhotoPreview({
 }: InstagramPhotoPreviewProps) {
   const [size, setSize] = useState<InstagramImageSize | null>(null)
   return (
-    <Box sx={styles.frame}>
+    <Box sx={[styles.frame, { aspectRatio: crop?.aspectRatio ?? 1 }]}>
       <Box
         component="img"
         {...imageProps}

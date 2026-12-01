@@ -37,19 +37,22 @@ function Editor({
   const [selected, setSelected] = useState(initialSelected)
   const [caption, setCaption] = useState('Reviewed caption')
   return (
-    <InstagramPostEditor
-      crops={crops}
-      onCropsChange={setCrops}
-      disabled={disabled}
-      images={photos}
-      selected={selected}
-      caption={caption}
-      onSelectionChange={(urls) => {
-        onSelectionChange(urls)
-        setSelected(urls)
-      }}
-      onCaptionChange={setCaption}
-    />
+    <>
+      <pre data-testid="saved-crops">{JSON.stringify(crops)}</pre>
+      <InstagramPostEditor
+        crops={crops}
+        onCropsChange={setCrops}
+        disabled={disabled}
+        images={photos}
+        selected={selected}
+        caption={caption}
+        onSelectionChange={(urls) => {
+          onSelectionChange(urls)
+          setSelected(urls)
+        }}
+        onCaptionChange={setCaption}
+      />
+    </>
   )
 }
 
@@ -161,7 +164,7 @@ describe('Instagram publication review', () => {
     expect(button.querySelector('svg')).toHaveStyle({ fontSize: '16px' })
   })
 
-  function loadPhoto(photo: HTMLElement, width = 1600, height = 900) {
+  function loadPhoto(photo: HTMLElement, width = 1200, height = 900) {
     Object.defineProperties(photo, {
       naturalWidth: { configurable: true, value: width },
       naturalHeight: { configurable: true, value: height },
@@ -174,7 +177,7 @@ describe('Instagram publication review', () => {
     await user.click(screen.getAllByRole('button', { name: 'Editar enquadramento' })[0])
     const editor = screen.getByRole('group', { name: 'Editar enquadramento' })
     const image = within(editor).getByRole('img')
-    loadPhoto(image)
+    loadPhoto(image, 1200, 900)
     return { user, editor, image }
   }
 
@@ -226,7 +229,7 @@ describe('Instagram publication review', () => {
     const reopened = await editFirst()
     expect(
       within(reopened.editor).getByRole('button', { name: 'Área de recorte' }).parentElement,
-    ).toHaveStyle({ width: '56.25%', left: '21.875%' })
+    ).toHaveStyle({ width: '100%', left: '0%' })
   })
 
   it('restores the centered crop and leaves other photos unchanged', async () => {
@@ -239,14 +242,14 @@ describe('Instagram publication review', () => {
     await user.click(within(editor).getByRole('button', { name: 'Restaurar enquadramento' }))
     expect(
       within(editor).getByRole('button', { name: 'Área de recorte' }).parentElement,
-    ).toHaveStyle({ width: '56.25%', left: '21.875%' })
+    ).toHaveStyle({ width: '100%', left: '0%' })
     await user.click(within(editor).getByRole('button', { name: 'Aplicar enquadramento' }))
     await user.click(screen.getAllByRole('button', { name: 'Editar enquadramento' })[1])
     const other = screen.getByRole('group', { name: 'Editar enquadramento' })
     loadPhoto(within(other).getByRole('img'))
     expect(
       within(other).getByRole('button', { name: 'Área de recorte' }).parentElement,
-    ).toHaveStyle({ width: '56.25%', left: '21.875%' })
+    ).toHaveStyle({ width: '100%', left: '0%' })
   })
 
   it.each(['mouse', 'touch'])(
@@ -266,13 +269,13 @@ describe('Instagram publication review', () => {
       fireEvent.pointerDown(area, { button: 0, pointerType, clientX: 100, clientY: 100 })
       fireEvent.pointerMove(area, { pointerType, clientX: 1000, clientY: 100 })
       fireEvent.pointerUp(area, { pointerType, clientX: 1000, clientY: 100 })
-      expect(area.parentElement).toHaveStyle({ left: '43.75%', width: '56.25%' })
+      expect(area.parentElement).toHaveStyle({ left: '0%', width: '100%' })
       fireEvent.pointerDown(corner, { button: 0, pointerType, clientX: 200, clientY: 180 })
       fireEvent.pointerUp(corner, { pointerType, clientX: 140, clientY: 120 })
       expect(area.parentElement).toHaveStyle({
-        width: '37.5%',
-        height: '66.66666666666666%',
-        left: '43.75%',
+        width: '79%',
+        height: '79%',
+        left: '0%',
       })
       expect(screen.getAllByRole('img')[0]).toHaveAttribute('src', 'https://example.com/first.jpg')
       expect(image).toHaveStyle({ width: '100%', height: 'auto' })
@@ -289,12 +292,12 @@ describe('Instagram publication review', () => {
   )
 
   it.each([
-    [1600, 900, '21.875%', '0%', '56.25%', '100%'],
-    [1200, 900, '12.5%', '0%', '75%', '100%'],
-    [900, 1200, '0%', '12.5%', '100%', '75%'],
+    [1600, 900, '0.0625%', '0%', '99.9375%', '100%'],
+    [1200, 900, '0%', '0%', '100%', '100%'],
+    [900, 1200, '0%', '3.166666666666667%', '100%', '93.75%'],
     [900, 900, '0%', '0%', '100%', '100%'],
   ])(
-    'shows the complete %sx%s photo with a square overlay',
+    'shows the complete %sx%s photo with the first photo aspect ratio',
     async (width, height, left, top, cropWidth, cropHeight) => {
       render(<Editor />)
       const { editor, image } = await editFirst()
@@ -330,6 +333,30 @@ describe('Instagram publication review', () => {
     } else {
       Reflect.deleteProperty(document, 'elementFromPoint')
     }
+  })
+  it('reframes and saves the entire carousel when the first selected photo changes', async () => {
+    const user = userEvent.setup()
+    render(<Editor />)
+    const [landscape, portrait, square] = screen.getAllByRole('img')
+    loadPhoto(landscape, 1200, 900)
+    loadPhoto(portrait, 900, 1200)
+    loadPhoto(square, 900, 900)
+    expect(landscape.parentElement).toHaveStyle({ aspectRatio: String(4 / 3) })
+    expect(portrait.parentElement).toHaveStyle({ aspectRatio: String(4 / 3) })
+    expect(landscape).toHaveStyle({ width: '100%', height: '100%' })
+    let saved = JSON.parse(screen.getByTestId('saved-crops').textContent!) as InstagramPhotoCrop[]
+    expect(saved).toHaveLength(2)
+    expect(saved.every((crop) => crop.aspectRatio === 4 / 3)).toBe(true)
+    await user.click(screen.getAllByRole('button', { name: 'Mover em direção ao fim' })[0])
+    expect(portrait.parentElement).toHaveStyle({ aspectRatio: '0.8' })
+    expect(landscape.parentElement).toHaveStyle({ aspectRatio: '0.8' })
+    saved = JSON.parse(screen.getByTestId('saved-crops').textContent!) as InstagramPhotoCrop[]
+    expect(saved.every((crop) => crop.aspectRatio === 0.8)).toBe(true)
+    await user.click(screen.getByRole('checkbox', { name: 'Selecionar' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Foto 1' }))
+    expect(landscape.parentElement).toHaveStyle({ aspectRatio: String(4 / 3) })
+    await user.click(screen.getByRole('checkbox', { name: 'Foto 1' }))
+    expect(square.parentElement).toHaveStyle({ aspectRatio: '1' })
   })
   it('previews the centered square crop and explains that the original files are preserved', () => {
     render(<Editor />)

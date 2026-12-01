@@ -123,7 +123,7 @@ function Demo() {
           {showOriginals && !embedded && (
             <Stack spacing={2} sx={styles.originals}>
               <Divider />
-              <Typography variant="h5">Antes do recorte quadrado</Typography>
+              <Typography variant="h5">Antes do enquadramento</Typography>
               <Typography color="text.secondary">
                 Compare estas imagens com as miniaturas do editor. Use Editar enquadramento para
                 escolher o canto que deseja destacar em cada foto.

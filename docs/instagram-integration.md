@@ -44,16 +44,24 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
 - Imagens JPEG, até 8 MB, proporção entre 4:5 e 1,91:1. A referência atual permite até
   20 itens no carrossel. Legenda limitada a 2.200 caracteres nesta implementação.
 - A Meta precisa baixar as imagens sem login no Ketris. O backend lê somente fotos do
-  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com o recorte escolhido
-  pelo usuário para cada foto, sem adicionar margens. O botão Editar enquadramento ativa
-  uma moldura na própria foto: o centro move o recorte e os cantos alteram seu tamanho.
-  A edição tem suporte a toque e teclado. Os originais não são modificados.
-  Links assinados duram 48 horas.
-- O payload inclui `imageCrops`, uma lista de `{ url, x, y, zoom }`. A URL mantém a
+  imóvel autorizado no S3 e prepara cópias sRGB JPEG com largura de 1080 pixels e altura
+  proporcional, com o recorte escolhido pelo usuário para cada foto, sem adicionar margens.
+  A primeira foto selecionada define o formato de toda a publicação, limitado a 4:5–1,91:1.
+  O formato é ajustado à resolução de saída para manter o JPEG nos limites da API.
+  Trocar a primeira foto recalcula as prévias e mantém posição e zoom individuais.
+  O botão Editar enquadramento ativa uma moldura na própria foto: arrastar o centro
+  move a seleção e os cantos alteram seu tamanho, com suporte a toque e teclado.
+  Os originais não são
+  modificados. Links assinados duram 48 horas.
+- O payload inclui `imageCrops`, uma lista de `{ url, x, y, zoom, aspectRatio? }`. A URL mantém a
   associação ao reordenar fotos. `x` e `y` variam de 0 a 1 e representam a posição
   no intervalo disponível de movimento. `zoom` varia de 1 a 3. A orientação EXIF é
   aplicada antes do recorte. Prévia e backend usam a mesma geometria e arredondamento
-  em pixels. Fotos sem ajuste continuam com recorte central e zoom 1.
+  em pixels. Fotos sem ajuste manual usam o centro e zoom 1 na proporção do conjunto.
+  Quando há `aspectRatio`, todas as fotos selecionadas devem ter um recorte com a mesma
+  proporção. O servidor rejeita conjuntos incompletos ou com proporções diferentes.
+  Registros antigos sem `aspectRatio` continuam quadrados. A proporção fica no JSON
+  existente, sem uma nova coluna ou migration adicional.
 - `InstagramPublication.imageCrops` guarda o ajuste para o worker e suas tentativas.
   A migration `20261201120000_instagram_photo_crops` adiciona apenas essa coluna JSONB,
   com padrão `[]`. Aplicá-la exige autorização separada e deve anteceder o deploy do

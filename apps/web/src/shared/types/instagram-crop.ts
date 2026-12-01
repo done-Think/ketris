@@ -1,6 +1,6 @@
 import type { ImgHTMLAttributes } from 'react'
 
-export type InstagramCrop = { x: number; y: number; zoom: number }
+export type InstagramCrop = { x: number; y: number; zoom: number; aspectRatio?: number }
 export type InstagramPhotoCrop = InstagramCrop & { url: string }
 export type InstagramImageSize = { width: number; height: number }
 export type InstagramPhotoPreviewProps = {
@@ -15,6 +15,7 @@ export type InstagramPhotoCropperProps = {
   crop?: InstagramCrop
   onSave: (crop: InstagramCrop) => void
   onClose: () => void
+  onSize?: (size: InstagramImageSize) => void
 }
 export type InstagramCropCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'
 export type InstagramCropDrag = {
