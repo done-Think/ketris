@@ -331,6 +331,7 @@ export interface PropertyFormLayoutProps {
 
 export interface PropertyMediaUploadFieldProps {
   control: Control<CreateDashboardPropertyFormValues>
+  getValues: UseFormGetValues<CreateDashboardPropertyFormValues>
 }
 
 export interface PropertyMediaDropzoneProps {
