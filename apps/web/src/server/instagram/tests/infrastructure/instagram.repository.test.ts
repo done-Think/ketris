@@ -88,7 +88,7 @@ describe('Instagram publication deduplication recovery', () => {
           where: {
             id: sample.id,
             requestedBy: sample.requestedBy,
-            status: { in: ['FAILED', 'CANCELLED'] },
+            OR: [{ status: { in: ['FAILED', 'CANCELLED'] } }],
           },
           data: expect.objectContaining({
             caption: 'Reviewed caption',

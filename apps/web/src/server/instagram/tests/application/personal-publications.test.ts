@@ -1,3 +1,4 @@
+import { CheckInstagramPublicationUseCase } from '../../application/use-cases/check-instagram-publication.use-case'
 import { describe, expect, it } from 'vitest'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
@@ -14,7 +15,7 @@ describe('Personal Instagram permissions', () => {
       const d = dependencies()
       const user = { ...actor, role }
       await new ConnectInstagramUseCase(d.repository, d.api, d.vault).start(user)
-      await new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+      await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         user,
         'property-a',
         'Reviewed',
@@ -38,7 +39,7 @@ describe('Personal Instagram permissions', () => {
         mediaUrls: publication().imageUrls,
       })
       await expect(
-        new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+        new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
           user,
           'property-a',
           '',
@@ -46,7 +47,10 @@ describe('Personal Instagram permissions', () => {
         ),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
-        new ListInstagramPublicationsUseCase(d.repository).execute(user, 'property-a'),
+        new ListInstagramPublicationsUseCase(
+          d.repository,
+          new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault),
+        ).execute(user, 'property-a'),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
         new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1'),
@@ -59,7 +63,10 @@ describe('Personal Instagram permissions', () => {
 
   it('scopes history to its requester even for the tenant manager', async () => {
     const d = dependencies()
-    await new ListInstagramPublicationsUseCase(d.repository).execute(actor, 'property-a')
+    await new ListInstagramPublicationsUseCase(
+      d.repository,
+      new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault),
+    ).execute(actor, 'property-a')
     expect(d.repository.publications).toHaveBeenCalledWith(actor.tenantId, 'property-a', actor.id)
   })
 
@@ -83,7 +90,7 @@ describe('Personal Instagram permissions', () => {
 
   it('keeps deduplication per destination account', async () => {
     const d = dependencies()
-    const queue = new QueueInstagramPublicationUseCase(d.repository, d.vault)
+    const queue = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
     await queue.execute(actor, 'property-a', 'First', publication().imageUrls)
     d.repository.connection.mockResolvedValue({ ...connection(), accountId: 'different-account' })
     await queue.execute(actor, 'property-a', 'Second', publication().imageUrls)

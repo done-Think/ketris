@@ -11,7 +11,7 @@ describe('Instagram tenant authorization and review', () => {
     async (role) => {
       const d = dependencies()
       await expect(
-        new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+        new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
           { ...actor, role: role as typeof actor.role },
           'property-a',
           'Caption',
@@ -23,7 +23,7 @@ describe('Instagram tenant authorization and review', () => {
   )
   it('reads the property and connection only in the authenticated tenant', async () => {
     const d = dependencies()
-    await new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+    await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
       actor,
       'property-a',
       'Reviewed caption',
@@ -44,7 +44,7 @@ describe('Instagram tenant authorization and review', () => {
     const d = dependencies()
     d.repository.property.mockResolvedValue(null)
     await expect(
-      new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+      new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'other-property',
         '',
@@ -55,7 +55,7 @@ describe('Instagram tenant authorization and review', () => {
   })
   it('rejects unrelated photos and unpublished properties', async () => {
     const d = dependencies()
-    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault)
+    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
     await expect(useCase.execute(actor, 'property-a', '', ['other-photo'])).rejects.toMatchObject({
       code: 'INSTAGRAM_INVALID_MEDIA',
     })
@@ -73,7 +73,7 @@ describe('Instagram tenant authorization and review', () => {
   })
   it('uses the same deduplication key when a confirmed request is repeated with different text', async () => {
     const d = dependencies()
-    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault)
+    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
     await useCase.execute(actor, 'property-a', 'First', publication().imageUrls)
     await useCase.execute(actor, 'property-a', 'Second', publication().imageUrls)
     expect(d.repository.enqueue.mock.calls[0][0].dedupeKey).toBe(
@@ -82,7 +82,7 @@ describe('Instagram tenant authorization and review', () => {
   })
   it('rejects expired connections, duplicate photos and too many photos', async () => {
     const d = dependencies()
-    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault)
+    const useCase = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
     await expect(useCase.execute(actor, 'property-a', '', ['same', 'same'])).rejects.toMatchObject({
       code: 'INSTAGRAM_INVALID_POST',
     })

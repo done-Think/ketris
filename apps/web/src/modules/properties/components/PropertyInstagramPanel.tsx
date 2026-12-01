@@ -50,11 +50,13 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
     (item) => item.accountId === connection.data?.accountId,
   )
   const images = [...new Set(property.media.map((image) => image.url))]
+  const unavailable = job?.status === 'PUBLISHED' && job.errorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE'
+  const canReview = !job || ['FAILED', 'CANCELLED'].includes(job.status) || unavailable
   const canSubmit =
     connection.data?.connected &&
     !connection.data.expired &&
     property.apiStatus === 'PUBLISHED' &&
-    (!job || ['FAILED', 'CANCELLED'].includes(job.status)) &&
+    canReview &&
     !publications.isPending &&
     !publications.isError
   async function submit() {
@@ -91,6 +93,19 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
     <Box sx={styles.root}>
       <InstagramConnectionCard />
       <Stack spacing={1.5}>
+        {job?.status === 'PUBLISHED' && (
+          <Box>
+            <Button
+              disabled={busy || publications.isFetching}
+              onClick={() => publications.refetch()}
+            >
+              {t('refreshStatus')}
+            </Button>
+            <Typography variant="caption" color="text.secondary" display="block">
+              {t('checkInterval')}
+            </Typography>
+          </Box>
+        )}
         {publications.isError && connection.data?.configured && (
           <Alert severity="error">{t('loadError')}</Alert>
         )}
@@ -98,15 +113,29 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
           <Alert
             key={entry.id}
             severity={
-              entry.status === 'PUBLISHED'
-                ? 'success'
-                : ['FAILED', 'BLOCKED'].includes(entry.status)
-                  ? 'warning'
-                  : 'info'
+              entry.status === 'PUBLISHED' && entry.errorCode
+                ? 'warning'
+                : entry.status === 'PUBLISHED'
+                  ? 'success'
+                  : ['FAILED', 'BLOCKED'].includes(entry.status)
+                    ? 'warning'
+                    : 'info'
             }
           >
-            <Typography variant="body2">{t(`statuses.${entry.status}`)}</Typography>
-            {entry.permalink && (
+            <Typography variant="body2">
+              {entry.status === 'PUBLISHED' && entry.errorCode
+                ? t(
+                    entry.errorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE'
+                      ? 'postUnavailable'
+                      : entry.errorCode === 'INSTAGRAM_RECONNECT_REQUIRED'
+                        ? 'checkReconnect'
+                        : entry.errorCode === 'INSTAGRAM_CHECK_PENDING'
+                          ? 'checkingPost'
+                          : 'checkFailed',
+                  )
+                : t(`statuses.${entry.status}`)}
+            </Typography>
+            {entry.permalink && !(entry.status === 'PUBLISHED' && entry.errorCode) && (
               <Button
                 component="a"
                 href={entry.permalink}
@@ -123,10 +152,10 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
             )}
           </Alert>
         ))}
-        {(!job || ['FAILED', 'CANCELLED'].includes(job.status)) && (
+        {canReview && (
           <Button
             variant="outlined"
-            disabled={!canSubmit}
+            disabled={busy || !canSubmit}
             onClick={() => {
               setEditorReady(false)
               setSelected(images.slice(0, 20))
@@ -136,7 +165,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
               setOpen(true)
             }}
           >
-            {t('reviewPost')}
+            {t(unavailable ? 'repost' : 'reviewPost')}
           </Button>
         )}
       </Stack>
@@ -150,6 +179,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
       >
         <DialogTitle>{t('target', { username: connection.data?.username ?? '' })}</DialogTitle>
         <DialogContent>
+          {unavailable && <Alert severity="warning">{t('repostWarning')}</Alert>}
           <InstagramPostEditor
             crops={crops}
             onCropsChange={setCrops}
@@ -171,13 +201,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
           </Button>
           <Button
             variant="contained"
-            disabled={
-              busy ||
-              !editorReady ||
-              !selected.length ||
-              !connection.data?.connected ||
-              connection.data.expired
-            }
+            disabled={busy || !editorReady || !selected.length || !canSubmit}
             onClick={submit}
           >
             {t('confirmPost')}

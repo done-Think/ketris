@@ -9,6 +9,72 @@ afterEach(() => {
 })
 
 describe('Official Instagram Login adapter', () => {
+  it('reads an existing media permalink by its published identifier', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ id: 'media-1', permalink: 'https://www.instagram.com/p/live/' }),
+        ),
+    )
+    await expect(
+      new MetaInstagramApi().checkPublication('123', 'media-1', 'token'),
+    ).resolves.toEqual({ available: true, permalink: 'https://www.instagram.com/p/live/' })
+  })
+  it('confirms account access before classifying missing media as unavailable', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
+      )
+      .mockResolvedValueOnce(Response.json({ user_id: '123' }))
+      .mockResolvedValueOnce(
+        Response.json({ data: [{ permission: 'instagram_business_basic', status: 'granted' }] }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
+    ).resolves.toEqual({ available: false, permalink: null })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+  it.each([
+    { identity: 'other-account', permissions: 'granted' },
+    { identity: '123', permissions: 'declined' },
+  ])(
+    'rejects missing media when access is not confirmed: %o',
+    async ({ identity, permissions }) => {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockResolvedValueOnce(
+            Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
+          )
+          .mockResolvedValueOnce(Response.json({ user_id: identity }))
+          .mockResolvedValueOnce(
+            Response.json({
+              data: [{ permission: 'instagram_business_basic', status: permissions }],
+            }),
+          ),
+      )
+      await expect(
+        new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
+      ).rejects.toMatchObject({ code: 'INSTAGRAM_RECONNECT_REQUIRED' })
+    },
+  )
+  it.each([
+    { code: 190 },
+    { code: 10 },
+    { code: 4 },
+    { code: 100 },
+    { code: 100, error_subcode: 33, is_transient: true },
+  ])('does not classify provider or permission errors as missing media: %o', async (error) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ error }, { status: 400 })))
+    await expect(
+      new MetaInstagramApi().checkPublication('123', 'media-1', 'token'),
+    ).rejects.toThrow()
+  })
   it('requests only the publishing permissions and binds the exact callback/state', () => {
     const url = new URL(new MetaInstagramApi().authorizeUrl('one-time-state'))
     expect(url.origin).toBe('https://www.instagram.com')

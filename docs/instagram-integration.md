@@ -187,6 +187,31 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
 
 ## Segurança e prevenção de duplicidade
 
+- O detalhe do imóvel verifica as publicações da conta conectada ao abrir a tela e a
+  cada minuto enquanto ela estiver aberta. "Atualizar status" usa a mesma consulta.
+  A consulta de rotina respeita um intervalo mínimo de 60 segundos no banco, com lease
+  por publicação para evitar consultas simultâneas entre processos. Não usa webhook
+  de exclusão nem executa sincronização contínua enquanto a tela estiver fechada.
+- O resultado histórico `PUBLISHED` permanece registrado. `lastErrorCode` informa
+  indisponibilidade, consulta em andamento, falha de verificação ou necessidade de
+  reconexão. `nextAttemptAt` controla a próxima consulta dos registros publicados;
+  esses registros não entram na fila de processamento. Não há alteração de schema.
+- A consulta usa o `mediaId` publicado e solicita `id,permalink`. Um erro 100/subcode 33
+  sem indicação transitória só vira indisponibilidade depois de validar a identidade
+  da conta e a permissão `instagram_business_basic`. Outros erros, falta de ID ou
+  credencial inválida impedem confirmar a disponibilidade e não liberam reenvio.
+  Outros formatos de erro da Meta exigem nova análise; não são tratados como exclusão.
+- A tela retira "Ver publicação" quando a verificação falha ou indica indisponibilidade.
+  Uma publicação indisponível pode estar excluída ou arquivada. O Ketris não afirma
+  qual ação ocorreu e solicita conferência da conta antes de um novo envio.
+- "Publicar novamente" exige revisar fotos e legenda. Antes de reenfileirar, o servidor
+  consulta a mídia outra vez, mesmo dentro do intervalo de rotina. Se ela estiver
+  acessível ou a consulta falhar, bloqueia o reenvio. A gravação condicional exige o
+  mesmo `mediaId` indisponível e permite apenas um reinício concorrente do registro.
+  O reinício limpa IDs, link e cópias preparadas do envio anterior; os arquivos originais
+  do imóvel permanecem preservados. O registro passa a acompanhar a nova tentativa.
+  Publicações restauradas após a última consulta ainda podem exigir conferência manual.
+
 - AES-256-GCM v2 com IV aleatório e tenant, usuário e conta como dado autenticado.
   A mesma cifra não pode ser aberta para outra identidade ou destino. A chave deve ser preservada e ter backup seguro; trocá-la
   sem migração exige reconectar as contas. Token e secret não fazem parte de DTOs públicos.

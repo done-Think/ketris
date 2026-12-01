@@ -1,4 +1,5 @@
 import 'server-only'
+import { CheckInstagramPublicationUseCase } from './application/use-cases/check-instagram-publication.use-case'
 
 import { ListInstagramPublicationsUseCase } from './application/use-cases/list-instagram-publications.use-case'
 import { RetryInstagramPublicationUseCase } from './application/use-cases/retry-instagram-publication.use-case'
@@ -15,12 +16,13 @@ const repository = new PrismaInstagramRepository()
 const api = new MetaInstagramApi()
 const vault = new EncryptedInstagramTokenVault()
 const media = new S3InstagramMedia()
+const check = new CheckInstagramPublicationUseCase(repository, api, vault)
 export const instagramContainer = {
   repository,
-  list: new ListInstagramPublicationsUseCase(repository),
+  list: new ListInstagramPublicationsUseCase(repository, check),
   retry: new RetryInstagramPublicationUseCase(repository),
   connect: new ConnectInstagramUseCase(repository, api, vault),
-  queue: new QueueInstagramPublicationUseCase(repository, vault),
+  queue: new QueueInstagramPublicationUseCase(repository, vault, api),
   process: new ProcessInstagramPublicationUseCase(repository, api, vault, media),
   deleteData: new DeleteInstagramDataUseCase(repository, media),
 }
