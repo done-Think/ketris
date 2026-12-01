@@ -14,9 +14,14 @@ export interface QueryClientOptions {
   reportError?: (error: unknown, context: ApiFailureContext) => void
 }
 
-/** Only server failures are worth repeating; 4xx (including 429) are definitive answers. */
+/**
+ * Repeats only transient failures: server errors and requests that got no response (network drop,
+ * timeout). 4xx (including 429) are definitive answers; cancellations and the auth-unavailable
+ * short circuit must not be repeated either.
+ */
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
-  if (failureCount >= MAX_QUERY_RETRIES) return false
+  if (failureCount >= MAX_QUERY_RETRIES || axios.isCancel(error)) return false
+  if (axios.isAxiosError(error) && !error.response) return error.code !== 'AUTH_UNAVAILABLE'
   const { status } = describeApiError(error)
   return status !== undefined && status >= 500
 }

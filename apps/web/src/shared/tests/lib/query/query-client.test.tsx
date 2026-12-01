@@ -4,7 +4,7 @@ import { SnackbarProvider } from 'notistack'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MutationErrorSnackbar } from '@shared/components/providers/MutationErrorSnackbar'
-import { makeQueryClient, queryRetryDelay } from '@shared/lib/query/query-client'
+import { makeQueryClient, queryRetryDelay, shouldRetryQuery } from '@shared/lib/query/query-client'
 
 function httpError(status: number, headers: Record<string, string> = {}) {
   return Object.assign(new Error(`HTTP ${status}`), {
@@ -32,6 +32,31 @@ describe('makeQueryClient retry policy', () => {
     await expect(client().fetchQuery({ queryKey: ['x', status], queryFn })).rejects.toThrow()
 
     expect(queryFn).toHaveBeenCalledTimes(1)
+  })
+
+  it('repeats a query that got no response (network drop or timeout)', () => {
+    const networkError = Object.assign(new Error('Network Error'), {
+      isAxiosError: true,
+      code: 'ERR_NETWORK',
+    })
+
+    expect(shouldRetryQuery(0, networkError)).toBe(true)
+    expect(shouldRetryQuery(2, networkError)).toBe(false)
+  })
+
+  it('does not repeat while authentication is unavailable or after a cancellation', () => {
+    const authUnavailable = Object.assign(new Error('AUTH_UNAVAILABLE'), {
+      isAxiosError: true,
+      code: 'AUTH_UNAVAILABLE',
+    })
+    const cancelled = Object.assign(new Error('canceled'), {
+      isAxiosError: true,
+      __CANCEL__: true,
+      code: 'ERR_CANCELED',
+    })
+
+    expect(shouldRetryQuery(0, authUnavailable)).toBe(false)
+    expect(shouldRetryQuery(0, cancelled)).toBe(false)
   })
 
   it('repeats a query answered with 500, at most twice', async () => {
