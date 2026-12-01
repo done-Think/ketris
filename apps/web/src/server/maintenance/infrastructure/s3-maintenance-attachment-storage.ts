@@ -4,7 +4,7 @@ import { AppError } from '@server/shared/errors'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
 import { sanitizeUploadFilename } from '@server/shared/storage/sanitize-filename'
 import type { SanitizedImage } from '@server/shared/types/uploaded-image'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type {
   MaintenanceAttachmentReaderPort,
   MaintenanceAttachmentStoragePort,
@@ -136,6 +136,7 @@ export class S3MaintenanceAttachmentStorage
           Key: key,
           Body: image.body,
           ContentType: image.contentType,
+          ChecksumSHA256: createHash('sha256').update(image.body).digest('base64'),
           Metadata: { [MAINTENANCE_SANITIZED_SOURCE_METADATA]: sourceSha256 },
         }),
       )

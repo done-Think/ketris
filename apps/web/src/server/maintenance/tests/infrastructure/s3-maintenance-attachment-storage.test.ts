@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from 'node:crypto'
 import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { S3MaintenanceAttachmentStorage } from '../../infrastructure/s3-maintenance-attachment-storage'
@@ -87,6 +88,7 @@ describe('S3MaintenanceAttachmentStorage', () => {
       Key: 'maintenance/tenant-1/file.png',
       Body: image.body,
       ContentType: 'image/webp',
+      ChecksumSHA256: createHash('sha256').update('clean').digest('base64'),
       Metadata: { 'sanitized-from-sha256': 'ef'.repeat(32) },
     })
     mocks.send.mockRejectedValueOnce(new Error('network'))
