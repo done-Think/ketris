@@ -5446,9 +5446,10 @@
             "type": "number",
             "minimum": 0,
             "exclusiveMinimum": true,
-            "maximum": 9999999999.99
+            "maximum": 9999999999.99,
+            "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "nullable": true },
+          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" },
           "status": { "type": "string", "enum": ["PENDING", "SCHEDULED"] }
         },
         "required": ["type", "amount", "dueDate", "status"],
@@ -5463,9 +5464,10 @@
             "type": "number",
             "minimum": 0,
             "exclusiveMinimum": true,
-            "maximum": 9999999999.99
+            "maximum": 9999999999.99,
+            "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "nullable": true }
+          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" }
         },
         "additionalProperties": false,
         "description": "Não troca status. Cobrança paga ou cancelada só aceita mudança de descrição (409 CHARGE_LOCKED)."
@@ -5502,7 +5504,12 @@
       "RegisterChargePaymentRequest": {
         "type": "object",
         "properties": {
-          "paidAt": { "type": "string", "nullable": true },
+          "paidAt": {
+            "type": "string",
+            "description": "Data do pagamento (AAAA-MM-DD), no máximo hoje no fuso de São Paulo.",
+            "format": "date",
+            "example": "2026-12-01"
+          },
           "paymentMethod": { "type": "string", "minLength": 1, "maxLength": 100 },
           "receiptUploadToken": { "type": "string", "minLength": 1, "maxLength": 8000 }
         },

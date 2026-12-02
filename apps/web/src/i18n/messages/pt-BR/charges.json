@@ -150,6 +150,7 @@
     "receiptHint": "PDF, JPG ou PNG até 10 MB.",
     "errors": {
       "dateInvalid": "Informe uma data válida",
+      "paymentDateFuture": "A data do pagamento não pode ser no futuro",
       "paymentMethodRequired": "Informe a forma de pagamento",
       "paymentMethodTooLong": "Use até 100 caracteres",
       "receiptType": "Envie um PDF, JPG ou PNG",
