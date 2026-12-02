@@ -101,25 +101,35 @@ describe('Instagram persistence and concurrency', () => {
   })
   it('deduplicates concurrent requests and grants only one worker lease', async () => {
     const sample = publication()
-    const input = {
-      tenantId: tenantA,
-      propertyId: 'property-test',
-      accountId,
-      oauthUserId: accountId,
-      connectionRevision: sample.connectionRevision,
-      requestedBy: sample.requestedBy,
-      dedupeKey: randomUUID(),
-      caption: sample.caption,
-      imageUrls: sample.imageUrls,
+    for (let round = 0; round < 3; round++) {
+      const input = {
+        tenantId: tenantA,
+        propertyId: 'property-test',
+        accountId,
+        oauthUserId: accountId,
+        connectionRevision: sample.connectionRevision,
+        requestedBy: sample.requestedBy,
+        dedupeKey: randomUUID(),
+        caption: sample.caption,
+        imageUrls: sample.imageUrls,
+      }
+      const jobs = await Promise.all(Array.from({ length: 8 }, () => repository.enqueue(input)))
+      expect(new Set(jobs.map((job) => job.id)).size).toBe(1)
+      expect(
+        await prisma.instagramPublication.count({
+          where: { tenantId: tenantA, dedupeKey: input.dedupeKey },
+        }),
+      ).toBe(1)
+      const claimed = await Promise.all([
+        repository.claim(jobs[0].id),
+        repository.claim(jobs[0].id),
+      ])
+      expect(claimed.filter(Boolean)).toHaveLength(1)
+      expect(
+        await repository.publications(tenantB, 'property-test', connection().connectedBy),
+      ).toEqual([])
+      await repository.release(claimed.find((job) => job !== null)!)
     }
-    const jobs = await Promise.all([repository.enqueue(input), repository.enqueue(input)])
-    expect(jobs[0].id).toBe(jobs[1].id)
-    const claimed = await Promise.all([repository.claim(jobs[0].id), repository.claim(jobs[0].id)])
-    expect(claimed.filter(Boolean)).toHaveLength(1)
-    expect(
-      await repository.publications(tenantB, 'property-test', connection().connectedBy),
-    ).toEqual([])
-    await repository.release(claimed.find((job) => job !== null)!)
   })
   it('consumes OAuth states once and binds them to the actor and tenant', async () => {
     const hash = randomUUID()

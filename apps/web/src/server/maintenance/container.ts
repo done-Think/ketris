@@ -24,6 +24,7 @@ import { JoseMaintenanceUploadTickets } from './infrastructure/jose-maintenance-
 import { PrismaMaintenanceProviderRepository } from './infrastructure/prisma-maintenance-provider.repository'
 import { PrismaMaintenanceTicketRepository } from './infrastructure/prisma-maintenance-ticket.repository'
 import { S3MaintenanceAttachmentStorage } from './infrastructure/s3-maintenance-attachment-storage'
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const maintenanceTicketRepository = new PrismaMaintenanceTicketRepository(
   (transaction, actor, input) =>
@@ -40,6 +41,7 @@ const maintenanceProviderRepository = new PrismaMaintenanceProviderRepository()
 const maintenanceAttachmentStorage = new S3MaintenanceAttachmentStorage()
 
 const maintenanceUploadTickets = new JoseMaintenanceUploadTickets()
+const maintenanceImageSanitizer = new SharpImageSanitizer()
 
 export const maintenanceContainer = {
   prepareMaintenanceAttachmentUploadUseCase: new PrepareMaintenanceAttachmentUploadUseCase(
@@ -86,5 +88,6 @@ export const maintenanceContainer = {
   uploadMaintenanceTicketAttachmentUseCase: new UploadMaintenanceTicketAttachmentUseCase(
     maintenanceTicketRepository,
     maintenanceAttachmentStorage,
+    maintenanceImageSanitizer,
   ),
 }

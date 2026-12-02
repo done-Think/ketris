@@ -25,16 +25,16 @@ Referência para quem mexe em hooks do React Query em `apps/web/src`.
 
 ## Mapa de invalidação entre módulos
 
-| Quem invalida (mutation)                               | Dados invalidados                                                                                                                              |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contratos: qualquer mudança (`useInvalidateContracts`) | contratos do tenant, `properties`, oportunidades do CRM do tenant, imóveis do CRM, financeiro do tenant, toda a `agenda`, manutenção do tenant |
-| CRM: criar/editar/arquivar oportunidade                | oportunidades do tenant, contatos do CRM do tenant, `contracts`                                                                                |
-| CRM: registrar atividade da oportunidade               | oportunidades do tenant, contatos do CRM do tenant, `team`, `dashboard`                                                                        |
-| CRM: criar/editar/arquivar contato                     | contatos do CRM, `contracts`                                                                                                                   |
-| Imóveis: criar/editar/publicar/excluir                 | `properties`, `agenda`, `team`, `contracts`, imóveis do marketplace                                                                            |
-| Financeiro: mudanças em cobranças                      | financeiro do tenant, `dashboard` do tenant                                                                                                    |
-| Equipe: aprovar/recusar vínculo                        | pedidos de vínculo do tenant, `team`, `auth` do tenant                                                                                         |
-| Manutenção: regularizar vínculos                       | `maintenance-options`, `maintenance`                                                                                                           |
-| Instagram: conectar/desconectar/publicar               | `instagram-connection`, `instagram-publications`                                                                                               |
+| Quem invalida (mutation)                               | Dados invalidados                                                                                                                               |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contratos: qualquer mudança (`useInvalidateContracts`) | contratos do tenant, `properties`, oportunidades do CRM do tenant, imóveis do CRM, financeiro do tenant, toda a `agenda`, manutenção do tenant  |
+| CRM: criar/editar/arquivar oportunidade                | oportunidades do tenant, contatos do CRM do tenant, `contracts`                                                                                 |
+| CRM: registrar atividade da oportunidade               | oportunidades do tenant, contatos do CRM do tenant, `team`, `dashboard`                                                                         |
+| CRM: criar/editar/arquivar contato                     | contatos do CRM, `contracts`                                                                                                                    |
+| Imóveis: criar/editar/publicar/excluir                 | `properties`, `agenda`, `team`, `contracts`, imóveis do marketplace, imóveis e imóvel publicado do CRM, `dashboard`, `financial`, `maintenance` |
+| Financeiro: mudanças em cobranças                      | financeiro do tenant, `dashboard` do tenant                                                                                                     |
+| Equipe: aprovar/recusar vínculo                        | pedidos de vínculo do tenant, `team`, `auth` do tenant                                                                                          |
+| Manutenção: regularizar vínculos                       | `maintenance-options`, `maintenance`                                                                                                            |
+| Instagram: conectar/desconectar/publicar               | `instagram-connection`, `instagram-publications`                                                                                                |
 
 Ao criar uma mutation que afeta outro módulo, acrescente a linha aqui.

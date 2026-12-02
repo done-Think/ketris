@@ -17,6 +17,7 @@ export const queryDomainKeys = {
   crmContacts: [...crm, 'contacts'] as const,
   crmOpportunities: [...crm, 'opportunities'] as const,
   crmProperties: [...crm, 'properties'] as const,
+  crmPublishedProperty: [...crm, 'published-property'] as const,
   dashboard: ['dashboard'] as const,
   financial: ['financial'] as const,
   instagramConnection: ['instagram-connection'] as const,

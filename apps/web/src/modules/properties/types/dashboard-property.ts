@@ -25,6 +25,8 @@ export type DashboardPropertyFilterKey =
 
 export type DashboardPropertyDetailTab = 'data' | 'media' | 'values' | 'history'
 
+export type PropertyMediaUploadErrorKey = 'mediaStorageUnavailableFileError' | 'mediaRejectedType'
+
 export type CreatePropertyStepKey =
   'basic' | 'address' | 'features' | 'media' | 'values' | 'publishing'
 
@@ -331,6 +333,7 @@ export interface PropertyFormLayoutProps {
 
 export interface PropertyMediaUploadFieldProps {
   control: Control<CreateDashboardPropertyFormValues>
+  getValues: UseFormGetValues<CreateDashboardPropertyFormValues>
 }
 
 export interface PropertyMediaDropzoneProps {

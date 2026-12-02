@@ -33,3 +33,13 @@ export type InstagramPostEditorProps = {
   onCaptionChange: (caption: string) => void
   disabled?: boolean
 }
+
+export type InstagramPhotoDrag = {
+  url: string
+  targetUrl: string
+  pointerId: number
+  startX: number
+  startY: number
+  active: boolean
+  touchPending: boolean
+}

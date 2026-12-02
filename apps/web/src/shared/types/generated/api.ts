@@ -1047,7 +1047,7 @@ export interface paths {
     put?: never
     /**
      * Envia o avatar do usuário autenticado
-     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada.
+     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -1074,7 +1074,7 @@ export interface paths {
             'application/json': components['schemas']['AvatarUploadResponse']
           }
         }
-        /** @description Arquivo inválido. */
+        /** @description Arquivo inválido ou com conteúdo que não é uma imagem válida. */
         400: {
           headers: {
             [name: string]: unknown
@@ -1116,6 +1116,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
       }
     }
@@ -1406,7 +1424,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Imagem de avatar. */
+        /** @description Imagem de avatar. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
@@ -11929,7 +11947,7 @@ export interface paths {
     put?: never
     /**
      * Envia imagem privada para um chamado autorizado
-     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.
+     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -11958,7 +11976,7 @@ export interface paths {
             'application/json': components['schemas']['MaintenanceAttachmentResponse']
           }
         }
-        /** @description Arquivo inválido, vazio ou acima do limite. */
+        /** @description Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática. */
         400: {
           headers: {
             [name: string]: unknown
@@ -11978,6 +11996,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
       }
     }
@@ -12715,7 +12751,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
+        /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
@@ -13462,7 +13498,7 @@ export interface paths {
     put?: never
     /**
      * Envia imagem do perfil público (avatar, banner ou logo)
-     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil.
+     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -13489,7 +13525,7 @@ export interface paths {
             'application/json': components['schemas']['ProfileMediaUploadResponse']
           }
         }
-        /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado ou destino inválido. */
+        /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado, com conteúdo que não é uma imagem válida ou destino inválido. */
         400: {
           headers: {
             [name: string]: unknown
@@ -13522,6 +13558,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
       }
     }
@@ -14948,7 +15002,7 @@ export interface paths {
     }
     /**
      * Lista imóveis do tenant autenticado
-     * @description RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio.
+     * @description RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio. Na listagem, `media` traz só a capa (a mídia de menor posição); a galeria completa vem em GET /properties/{id}.
      */
     get: {
       parameters: {
@@ -15567,7 +15621,7 @@ export interface paths {
     put?: never
     /**
      * Envia uma imagem de imóvel
-     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB.
+     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -15594,7 +15648,7 @@ export interface paths {
             'application/json': components['schemas']['UploadTenantPropertyMediaResponse']
           }
         }
-        /** @description Arquivo ausente, vazio, muito grande ou com formato não suportado. */
+        /** @description Arquivo ausente, vazio, muito grande, com formato não suportado ou com conteúdo que não é uma imagem válida. */
         400: {
           headers: {
             [name: string]: unknown
@@ -15627,6 +15681,24 @@ export interface paths {
             [name: string]: unknown
           }
           content?: never
+        }
+        /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+        411: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
+        }
+        /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+        413: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ErrorResponse']
+          }
         }
         /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
         503: {
@@ -15667,7 +15739,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
+        /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
         200: {
           headers: {
             [name: string]: unknown
@@ -17136,7 +17208,7 @@ export interface components {
     AvatarUploadResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }
@@ -20322,7 +20394,7 @@ export interface components {
     UploadTenantPropertyMediaResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }

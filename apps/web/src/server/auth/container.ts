@@ -36,6 +36,7 @@ import { ConfirmSignupVerificationUseCase } from './application/use-cases/confir
 import { RequestEmailChangeUseCase } from './application/use-cases/request-email-change.use-case'
 import { ConfirmPublicEmailChangeUseCase } from './application/use-cases/confirm-public-email-change.use-case'
 import { ConfirmEmailChangeUseCase } from './application/use-cases/confirm-email-change.use-case'
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const userRepository = new PrismaUserRepository()
 const passwordHasher = new BcryptPasswordHasher()
@@ -78,7 +79,11 @@ export const authContainer = {
     refreshTokenRepository,
     codeAttemptLimiter,
   ),
-  uploadAvatarUseCase: new UploadAvatarUseCase(userRepository, new S3AvatarStorage()),
+  uploadAvatarUseCase: new UploadAvatarUseCase(
+    userRepository,
+    new S3AvatarStorage(),
+    new SharpImageSanitizer(),
+  ),
   tokenService,
   validateAccessTokenUseCase,
   validateSessionTokensUseCase: new ValidateSessionTokensUseCase(

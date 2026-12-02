@@ -4,11 +4,11 @@ import { NextResponse } from 'next/server'
 import { authContainer } from '@server/auth/container'
 import { requireBearerAuth } from '@server/auth/require-bearer-auth'
 import { propertiesContainer } from '@server/properties/container'
-import { parseUploadedFile, withErrorHandling } from '@server/shared/http'
+import { parseUploadedFile, readImageUploadForm, withErrorHandling } from '@server/shared/http'
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const actor = await requireBearerAuth(request, authContainer.tokenService)
-  const formData = await request.formData()
+  const formData = await readImageUploadForm(request)
   const file = parseUploadedFile(formData)
 
   const body = Buffer.from(await file.arrayBuffer())

@@ -2,6 +2,8 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { registerPropertyHistoryOpenApi } from './openapi-history'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   propertyOwnersQuerySchema,
@@ -74,7 +76,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Properties'],
     summary: 'Lista imóveis do tenant autenticado',
     description:
-      'RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio.',
+      'RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio. Na listagem, `media` traz só a capa (a mídia de menor posição); a galeria completa vem em GET /properties/{id}.',
     security: [{ bearerAuth: [] }],
     request: { query: listPropertiesQuerySchema },
     responses: {
@@ -224,7 +226,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Properties'],
     summary: 'Envia uma imagem de imóvel',
     description:
-      'Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB.',
+      'Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -233,12 +236,14 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Imagem enviada.',
         content: { 'application/json': { schema: propertyMediaUploadResponseSchema } },
       },
       400: {
-        description: 'Arquivo ausente, vazio, muito grande ou com formato não suportado.',
+        description:
+          'Arquivo ausente, vazio, muito grande, com formato não suportado ou com conteúdo que não é uma imagem válida.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {
@@ -266,7 +271,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     request: { params: propertyMediaKeyParamsSchema },
     responses: {
       200: {
-        description: 'Conteúdo binário com cache público imutável por um ano.',
+        description:
+          'Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox.',
         content: {
           'image/jpeg': { schema: propertyMediaBinarySchema },
           'image/png': { schema: propertyMediaBinarySchema },

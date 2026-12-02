@@ -247,7 +247,7 @@ export function useCrmProperty(propertyId: string | null | undefined) {
   const scope = useTenantSessionScope()
   const tenantId = scope.tenantId
   return useQuery({
-    queryKey: ['crm', 'published-property', tenantId, propertyId ?? '', scope.actorKey],
+    queryKey: [...queryDomainKeys.crmPublishedProperty, tenantId, propertyId ?? '', scope.actorKey],
     queryFn: () => crmService.getPublishedProperty(propertyId!),
     enabled: scope.enabled && Boolean(propertyId),
   })
