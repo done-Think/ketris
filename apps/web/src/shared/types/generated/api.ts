@@ -15621,7 +15621,7 @@ export interface paths {
     put?: never
     /**
      * Envia uma imagem de imóvel
-     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB.
+     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: {
       parameters: {
@@ -15648,7 +15648,7 @@ export interface paths {
             'application/json': components['schemas']['UploadTenantPropertyMediaResponse']
           }
         }
-        /** @description Arquivo ausente, vazio, muito grande ou com formato não suportado. */
+        /** @description Arquivo ausente, vazio, muito grande, com formato não suportado ou com conteúdo que não é uma imagem válida. */
         400: {
           headers: {
             [name: string]: unknown
@@ -20394,7 +20394,7 @@ export interface components {
     UploadTenantPropertyMediaResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }

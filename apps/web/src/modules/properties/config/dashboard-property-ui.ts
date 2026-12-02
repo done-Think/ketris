@@ -3,6 +3,7 @@ import type {
   CreateDashboardPropertyFormValues,
   DashboardPropertyDetailTab,
   DashboardPropertyFilterKey,
+  PropertyMediaUploadErrorKey,
 } from '../types/dashboard-property'
 
 export const dashboardPropertyTabs: DashboardPropertyDetailTab[] = [
@@ -82,3 +83,7 @@ export const propertyMediaAcceptedTypes = {
 export const propertyMediaMaxSizeMb = 8
 export const propertyMediaMaxSizeBytes = propertyMediaMaxSizeMb * 1024 * 1024
 export const propertyMediaRejectionAutoHideMs = 6000
+export const propertyMediaUploadErrorKeys: Partial<Record<string, PropertyMediaUploadErrorKey>> = {
+  PROPERTY_MEDIA_STORAGE_UNAVAILABLE: 'mediaStorageUnavailableFileError',
+  PROPERTY_MEDIA_VALIDATION_ERROR: 'mediaRejectedType',
+}

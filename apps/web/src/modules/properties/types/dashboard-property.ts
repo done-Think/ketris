@@ -25,6 +25,8 @@ export type DashboardPropertyFilterKey =
 
 export type DashboardPropertyDetailTab = 'data' | 'media' | 'values' | 'history'
 
+export type PropertyMediaUploadErrorKey = 'mediaStorageUnavailableFileError' | 'mediaRejectedType'
+
 export type CreatePropertyStepKey =
   'basic' | 'address' | 'features' | 'media' | 'values' | 'publishing'
 

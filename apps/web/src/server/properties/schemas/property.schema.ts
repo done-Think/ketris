@@ -1,5 +1,6 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
+import { storedImageContentTypes } from '@server/shared/config/uploaded-images'
 import {
   propertyNegotiationConditions,
   hasConflictingConditions,
@@ -154,7 +155,7 @@ export const propertyMediaUploadResponseSchema = z
   .object({
     media: z.object({
       url: z.string(),
-      contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+      contentType: z.enum(storedImageContentTypes),
     }),
   })
   .openapi('UploadTenantPropertyMediaResponse')
