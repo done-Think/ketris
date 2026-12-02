@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { useDashboardAgendaNotifications } from '@shared/hooks/use-dashboard-agenda-notifications'
-import { dashboardAgendaService } from '@shared/services/dashboard-agenda-service'
+import { useDashboardAgendaNotifications } from '../../hooks/use-dashboard-agenda-notifications'
+import { agendaService } from '../../services/agenda-service'
 import { AgendaQueryTestProvider } from '../fixtures/agenda-query-provider'
 import type { AgendaEventApi } from '../../types/agenda-event'
 
@@ -18,8 +18,8 @@ const { session } = vi.hoisted(() => ({
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: session, status: 'authenticated' }),
 }))
-vi.mock('@shared/services/dashboard-agenda-service', () => ({
-  dashboardAgendaService: { list: vi.fn() },
+vi.mock('../../services/agenda-service', () => ({
+  agendaService: { listNotificationSources: vi.fn() },
 }))
 beforeEach(() => {
   vi.resetAllMocks()
@@ -39,12 +39,14 @@ it('isola o sino entre usuários e papéis e usa o rótulo autorizado do imóvel
     propertyLabel: 'Apartamento autorizado',
     participantName: 'Cliente',
   } as AgendaEventApi
-  vi.mocked(dashboardAgendaService.list).mockResolvedValueOnce([event]).mockResolvedValue([])
+  vi.mocked(agendaService.listNotificationSources)
+    .mockResolvedValueOnce([event])
+    .mockResolvedValue([])
   const { result, rerender } = renderHook(() => useDashboardAgendaNotifications(), {
     wrapper: AgendaQueryTestProvider,
   })
   await waitFor(() => expect(result.current).toHaveLength(1))
-  expect(dashboardAgendaService.list).toHaveBeenCalledWith(
+  expect(agendaService.listNotificationSources).toHaveBeenCalledWith(
     expect.any(String),
     expect.any(String),
     'actor-token',
@@ -54,27 +56,27 @@ it('isola o sino entre usuários e papéis e usa o rótulo autorizado do imóvel
   session.user.id = 'u2'
   rerender()
   expect(result.current).toEqual([])
-  await waitFor(() => expect(dashboardAgendaService.list).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(agendaService.listNotificationSources).toHaveBeenCalledTimes(2))
   session.role = 'AGENT'
   rerender()
   expect(result.current).toEqual([])
-  await waitFor(() => expect(dashboardAgendaService.list).toHaveBeenCalledTimes(3))
+  await waitFor(() => expect(agendaService.listNotificationSources).toHaveBeenCalledTimes(3))
 })
 
 it('aguarda um token válido antes de consultar as notificações', async () => {
   session.accessToken = ''
-  vi.mocked(dashboardAgendaService.list).mockResolvedValue([])
+  vi.mocked(agendaService.listNotificationSources).mockResolvedValue([])
   const view = renderHook(() => useDashboardAgendaNotifications(), {
     wrapper: AgendaQueryTestProvider,
   })
-  expect(dashboardAgendaService.list).not.toHaveBeenCalled()
+  expect(agendaService.listNotificationSources).not.toHaveBeenCalled()
   session.accessToken = 'actor-token'
   session.authUnavailable = true
   view.rerender()
-  expect(dashboardAgendaService.list).not.toHaveBeenCalled()
+  expect(agendaService.listNotificationSources).not.toHaveBeenCalled()
   session.authUnavailable = false
   view.rerender()
-  await waitFor(() => expect(dashboardAgendaService.list).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(agendaService.listNotificationSources).toHaveBeenCalledTimes(1))
 })
 it('não consulta notificações sem usuário resolvido ou para locatários', () => {
   session.user.id = ''
@@ -84,7 +86,7 @@ it('não consulta notificações sem usuário resolvido ou para locatários', ()
   session.user.id = 'u1'
   session.role = 'RENTER'
   rerender()
-  expect(dashboardAgendaService.list).not.toHaveBeenCalled()
+  expect(agendaService.listNotificationSources).not.toHaveBeenCalled()
 })
 
 it('não avisa no sino sobre visita de hoje que já tem resultado registrado', async () => {
@@ -97,7 +99,7 @@ it('não avisa no sino sobre visita de hoje que já tem resultado registrado', a
     propertyLabel: null,
     participantName: 'Cliente',
   }
-  vi.mocked(dashboardAgendaService.list).mockResolvedValue([
+  vi.mocked(agendaService.listNotificationSources).mockResolvedValue([
     { ...visit, status: 'CONFIRMED' },
     { ...visit, id: 'done', status: 'COMPLETED' },
     { ...visit, id: 'absent', status: 'NO_SHOW' },

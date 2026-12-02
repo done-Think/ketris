@@ -5,10 +5,11 @@ import { Menu, MenuItem } from '@mui/material'
 import { useFormatter } from 'next-intl'
 import { useState } from 'react'
 
-import type { DashboardMonthSelectorProps } from '@shared/types'
+import { DashboardHeaderActionButton } from '@shared/components/layout'
 
-import { DashboardHeaderActionButton } from './DashboardHeaderActionButton'
-import { getMonthOptionStyles, styles } from './dashboard-month-selector.styles'
+import type { DashboardMonthSelectorProps } from '../types/dashboard-month-selector'
+
+import { getMonthOptionStyles, styles } from '../styles/dashboard-month-selector.styles'
 
 export function DashboardMonthSelector({ value, options, onChange }: DashboardMonthSelectorProps) {
   const format = useFormatter()

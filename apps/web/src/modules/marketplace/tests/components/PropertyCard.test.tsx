@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { PropertyCard } from '../../../components/ui/PropertyCard'
-import type { PropertyCardData } from '../../../types'
+import { PropertyCard } from '../../components/PropertyCard'
+import type { PropertyCardData } from '@shared/types'
 
 const commercialRoom: PropertyCardData = {
   href: '/imoveis/sala-brooklin',

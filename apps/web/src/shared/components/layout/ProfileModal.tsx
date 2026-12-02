@@ -2,8 +2,7 @@
 
 import { styles } from '@shared/styles/profile-modal.styles'
 
-import { useEffect, useState } from 'react'
-import { Avatar, Box, Button, Divider, IconButton, Stack, Typography } from '@mui/material'
+import { Avatar, Box, Button, Divider, IconButton, Popover, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useTranslations } from 'next-intl'
 
@@ -13,6 +12,10 @@ import type { ProfileModalProps } from '@shared/types/profile-modal'
 import { getInitials } from '@shared/utils/get-initials'
 import { LanguageSelector } from './LanguageSelector'
 
+/**
+ * Profile menu anchored to the header button. MUI Popover provides the focus trap, Escape and
+ * outside-click closing, and returns focus to the button that opened it.
+ */
 export function ProfileModal({
   open,
   anchorRef,
@@ -20,125 +23,87 @@ export function ProfileModal({
   actions,
   onClose,
 }: ProfileModalProps) {
-  const [isMounted, setIsMounted] = useState(open)
-  const [isVisible, setIsVisible] = useState(false)
-  const [panelPosition, setPanelPosition] = useState({ top: 68, right: 16 })
   const t = useTranslations('marketplace.profile')
 
-  useEffect(() => {
-    if (open) {
-      setIsMounted(true)
-      setIsVisible(false)
-      const timeout = window.setTimeout(() => setIsVisible(true), 20)
-
-      return () => window.clearTimeout(timeout)
-    }
-
-    setIsVisible(false)
-    const timeout = window.setTimeout(() => setIsMounted(false), 180)
-
-    return () => window.clearTimeout(timeout)
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
-
-    const updatePosition = () => {
-      const anchor = anchorRef.current?.getBoundingClientRect()
-
-      if (!anchor) return
-
-      setPanelPosition({
-        top: Math.round(anchor.bottom + 12),
-        right: Math.max(12, Math.round(window.innerWidth - anchor.right - 16)),
-      })
-    }
-
-    updatePosition()
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
-
-    return () => {
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
-    }
-  }, [anchorRef, open])
-
-  if (!isMounted) return null
-
   return (
-    <Box
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('dialogLabel')}
-      onClick={onClose}
-      sx={styles.box}
+    <Popover
+      open={open}
+      anchorEl={() => anchorRef.current}
+      onClose={onClose}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      slotProps={{
+        paper: {
+          role: 'dialog',
+          'aria-modal': true,
+          'aria-label': t('dialogLabel'),
+          sx: styles.panel,
+        },
+      }}
     >
-      <Box onClick={(event) => event.stopPropagation()} sx={styles.box2(panelPosition, isVisible)}>
-        <Stack
-          direction="row"
-          alignItems="flex-start"
-          justifyContent="space-between"
-          sx={styles.stack}
-        >
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={styles.stack2}>
-            <Avatar alt={userProfile.name} src={userProfile.avatar} sx={styles.avatar}>
-              {!userProfile.avatar ? getInitials(userProfile.name) : null}
-            </Avatar>
-            <Box sx={styles.box3}>
-              <Typography noWrap sx={componentText.modalTitle}>
-                {userProfile.name}
-              </Typography>
-              <Typography noWrap sx={styles.typography}>
-                {userProfile.role ? t(`roles.${userProfile.role}`) : null}
-              </Typography>
-            </Box>
-          </Stack>
-          <IconButton aria-label={t('closeProfile')} size="small" onClick={onClose}>
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-
-        {userProfile.company || userProfile.email ? (
-          <Box sx={styles.box4}>
-            {userProfile.company ? (
-              <Typography sx={styles.typography2}>{userProfile.company}</Typography>
-            ) : null}
-            <Typography sx={styles.typography3}>{userProfile.email}</Typography>
+      <Stack
+        direction="row"
+        alignItems="flex-start"
+        justifyContent="space-between"
+        sx={styles.header}
+      >
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={styles.identity}>
+          <Avatar alt={userProfile.name} src={userProfile.avatar} sx={styles.avatar}>
+            {!userProfile.avatar ? getInitials(userProfile.name) : null}
+          </Avatar>
+          <Box sx={styles.identityText}>
+            <Typography noWrap sx={componentText.modalTitle}>
+              {userProfile.name}
+            </Typography>
+            <Typography noWrap sx={styles.role}>
+              {userProfile.role ? t(`roles.${userProfile.role}`) : null}
+            </Typography>
           </Box>
-        ) : null}
-
-        <Divider sx={styles.divider} />
-
-        <Stack spacing={1}>
-          <LanguageSelector />
-
-          {actions.map((action) => {
-            const Icon = action.icon
-            const isDanger = action.tone === 'danger'
-            const linkProps = action.href
-              ? { component: Link, href: action.href }
-              : { component: 'button' as const, type: 'button' as const }
-            return (
-              <Button
-                key={action.label}
-                {...linkProps}
-                onClick={() => {
-                  action.onClick?.()
-                  onClose()
-                }}
-                startIcon={<Icon />}
-                fullWidth
-                sx={styles.button(isDanger)}
-              >
-                <Typography component="span" sx={styles.typography4}>
-                  {action.label}
-                </Typography>
-              </Button>
-            )
-          })}
         </Stack>
-      </Box>
-    </Box>
+        <IconButton aria-label={t('closeProfile')} size="small" onClick={onClose}>
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </Stack>
+
+      {userProfile.company || userProfile.email ? (
+        <Box sx={styles.accountCard}>
+          {userProfile.company ? (
+            <Typography sx={styles.company}>{userProfile.company}</Typography>
+          ) : null}
+          <Typography sx={styles.email}>{userProfile.email}</Typography>
+        </Box>
+      ) : null}
+
+      <Divider sx={styles.divider} />
+
+      <Stack spacing={1}>
+        <LanguageSelector />
+
+        {actions.map((action) => {
+          const Icon = action.icon
+          const isDanger = action.tone === 'danger'
+          const linkProps = action.href
+            ? { component: Link, href: action.href }
+            : { component: 'button' as const, type: 'button' as const }
+          return (
+            <Button
+              key={action.label}
+              {...linkProps}
+              onClick={() => {
+                action.onClick?.()
+                onClose()
+              }}
+              startIcon={<Icon />}
+              fullWidth
+              sx={styles.action(isDanger)}
+            >
+              <Typography component="span" sx={styles.actionLabel}>
+                {action.label}
+              </Typography>
+            </Button>
+          )
+        })}
+      </Stack>
+    </Popover>
   )
 }

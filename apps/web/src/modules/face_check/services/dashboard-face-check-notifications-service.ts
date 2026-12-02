@@ -1,7 +1,7 @@
 import { isAxiosError, isCancel } from 'axios'
 
 import { httpClient } from '@shared/lib/api/http-client'
-import type { DashboardFaceCheckNotificationCount } from '@shared/types/dashboard-face-check-notifications'
+import type { DashboardFaceCheckNotificationCount } from '../types/dashboard-face-check-notifications'
 
 export class DashboardFaceCheckNotificationError extends Error {
   constructor(readonly status: number) {

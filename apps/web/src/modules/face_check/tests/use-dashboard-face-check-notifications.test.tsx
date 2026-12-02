@@ -4,20 +4,20 @@ import type { Session } from 'next-auth'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { useDashboardFaceCheckNotifications } from '@shared/hooks/use-dashboard-face-check-notifications'
+import { useDashboardFaceCheckNotifications } from '../hooks/use-dashboard-face-check-notifications'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import {
   dashboardFaceCheckNotificationsService,
   DashboardFaceCheckNotificationError,
-} from '@shared/services/dashboard-face-check-notifications-service'
-import type { DashboardFaceCheckNotificationCount } from '@shared/types/dashboard-face-check-notifications'
+} from '../services/dashboard-face-check-notifications-service'
+import type { DashboardFaceCheckNotificationCount } from '../types/dashboard-face-check-notifications'
 import type { UserRole } from '@shared/types/user-role'
 
 vi.mock('@shared/hooks/use-tenant-session-scope', () => ({ useTenantSessionScope: vi.fn() }))
-vi.mock('@shared/services/dashboard-face-check-notifications-service', async () => ({
+vi.mock('../services/dashboard-face-check-notifications-service', async () => ({
   ...(await vi.importActual<
-    typeof import('@shared/services/dashboard-face-check-notifications-service')
-  >('@shared/services/dashboard-face-check-notifications-service')),
+    typeof import('../services/dashboard-face-check-notifications-service')
+  >('../services/dashboard-face-check-notifications-service')),
   dashboardFaceCheckNotificationsService: { count: vi.fn() },
 }))
 

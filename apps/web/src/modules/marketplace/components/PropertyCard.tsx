@@ -1,6 +1,6 @@
 'use client'
 
-import { styles } from '@shared/styles/property-card.styles'
+import { styles } from '../styles/property-card.styles'
 
 import { Avatar, Box, Card, CardContent, Divider, Stack, Typography } from '@mui/material'
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
@@ -11,7 +11,7 @@ import { propertyFeatureIcons } from '@shared/config/property-feature-icons'
 import { componentText } from '@shared/theme/tokens'
 import type { PropertyCardProps } from '@shared/types'
 import type { LocalizedHref } from '@shared/types/localized-href'
-import { PillBadge } from './PillBadge'
+import { PillBadge } from '@shared/components/ui'
 
 function getPropertyCardHref(href: string): LocalizedHref {
   const id = href.split('?')[0].split('/').filter(Boolean).at(-1)

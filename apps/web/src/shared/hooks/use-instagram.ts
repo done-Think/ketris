@@ -1,5 +1,6 @@
 'use client'
 
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { canConnectInstagram } from '@shared/lib/auth/instagram-access'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -9,7 +10,12 @@ import { instagramService } from '@shared/lib/api/instagram-service'
 export function useInstagramConnection() {
   const { data: session } = useSession()
   return useQuery({
-    queryKey: ['instagram-connection', session?.tenantId, session?.user?.id, session?.role],
+    queryKey: [
+      ...queryDomainKeys.instagramConnection,
+      session?.tenantId,
+      session?.user?.id,
+      session?.role,
+    ],
     queryFn: () => instagramService.connection(),
     enabled: canConnectInstagram(session?.role) && Boolean(session?.tenantId),
   })
@@ -19,7 +25,7 @@ export function useInstagramPublications(propertyId: string, enabled: boolean) {
   const { data: session } = useSession()
   return useQuery({
     queryKey: [
-      'instagram-publications',
+      ...queryDomainKeys.instagramPublications,
       session?.tenantId,
       session?.user?.id,
       session?.role,
@@ -41,8 +47,8 @@ export function useDisconnectInstagram() {
   return useMutation({
     mutationFn: () => instagramService.disconnect(),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['instagram-connection'] })
-      await client.invalidateQueries({ queryKey: ['instagram-publications'] })
+      await client.invalidateQueries({ queryKey: queryDomainKeys.instagramConnection })
+      await client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
     },
   })
 }

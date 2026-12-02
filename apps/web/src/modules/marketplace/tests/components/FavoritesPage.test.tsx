@@ -18,7 +18,7 @@ vi.mock('next-auth/react', () => ({ useSession: () => ({ status: mocks.status, d
 vi.mock('../../components/MarketplaceHeader', () => ({ MarketplaceHeader: () => null }))
 vi.mock('@shared/components/layout', () => ({ SiteFooter: () => null }))
 vi.mock('../../hooks/use-marketplace-actor-key', () => ({
-  useMarketplaceActorKey: () => 'tenant-1:user-1:RENTER',
+  useMarketplaceActorKey: () => ['tenant-1', 'user-1', 'RENTER'],
 }))
 vi.mock('../../services/favorite-properties-service', () => ({
   favoritePropertiesService: { list: vi.fn(), save: vi.fn(), remove: vi.fn() },

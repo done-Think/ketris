@@ -1,5 +1,6 @@
 'use client'
 
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { canConnectInstagram } from '@shared/lib/auth/instagram-access'
 
 import { useState } from 'react'
@@ -57,7 +58,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
     setBusy(true)
     try {
       await instagramService.queue(property.id, { caption, imageUrls: selected })
-      await client.invalidateQueries({ queryKey: ['instagram-publications'] })
+      await client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
       enqueueSnackbar(t('queued'), { variant: 'info' })
       setOpen(false)
     } catch {

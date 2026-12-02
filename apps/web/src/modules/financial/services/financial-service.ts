@@ -1,4 +1,5 @@
 import { BaseService } from '@shared/lib/api/base-service'
+import { fetchAllPages, totalPagesOf } from '@shared/lib/api/fetch-all-pages'
 import { HttpClient, httpClient } from '@shared/lib/api/http-client'
 import { uploadToSignedUrl } from '@shared/lib/api/signed-upload'
 import { sha256Hex } from '@shared/utils/sha256-hex'
@@ -39,13 +40,13 @@ export class FinancialService extends BaseService {
     return this.http.get<ListChargesResponse>(`${this.path}/charges`, { params })
   }
 
-  async listContractCharges(contractId: string): Promise<ApiChargeListItem[]> {
-    const items: ApiChargeListItem[] = []
-    for (let page = 1; ; page += 1) {
-      const result = await this.listCharges({ type: 'RECEIVABLE', contractId, page, pageSize: 100 })
-      items.push(...result.items)
-      if (!result.items.length || items.length >= result.totalCount) return items
-    }
+  listContractCharges(contractId: string): Promise<ApiChargeListItem[]> {
+    return fetchAllPages((page) =>
+      this.listCharges({ type: 'RECEIVABLE', contractId, page, pageSize: 100 }).then((result) => ({
+        items: result.items,
+        totalPages: totalPagesOf(result.totalCount, result.items.length),
+      })),
+    )
   }
 
   getCharge(id: string): Promise<ApiCharge> {

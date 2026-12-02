@@ -19,6 +19,15 @@
     "unexpectedTitle": "Something went wrong.",
     "unexpectedDescription": "Our team has been notified. Please try again shortly."
   },
+  "apiErrors": {
+    "rateLimited": "Too many requests in a short time. Try again in {seconds} s.",
+    "rateLimitedNoDelay": "Too many requests in a short time. Wait a moment and try again.",
+    "temporarilyUnavailable": "Service temporarily unavailable. Try again in {seconds} s.",
+    "temporarilyUnavailableNoDelay": "Service temporarily unavailable. Wait a moment and try again.",
+    "unauthorized": "Your session has expired. Sign in again to continue.",
+    "forbidden": "You do not have permission to perform this action.",
+    "unexpected": "The action could not be completed. Please try again."
+  },
   "appShell": {
     "ariaLabel": "Main navigation",
     "openNavigation": "Open navigation",
