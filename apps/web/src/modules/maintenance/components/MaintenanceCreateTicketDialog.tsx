@@ -116,8 +116,15 @@ function MaintenanceCreateTicketForm({
   useEffect(() => {
     if (!open || mode !== 'create') return
     const subscription = watch((values) => draftWriter.schedule(values))
+    const flushWhenHidden = () => {
+      if (document.visibilityState === 'hidden') draftWriter.flush()
+    }
+    window.addEventListener('pagehide', draftWriter.flush)
+    document.addEventListener('visibilitychange', flushWhenHidden)
     return () => {
       subscription.unsubscribe()
+      window.removeEventListener('pagehide', draftWriter.flush)
+      document.removeEventListener('visibilitychange', flushWhenHidden)
       draftWriter.flush()
     }
   }, [draftWriter, mode, open, watch])

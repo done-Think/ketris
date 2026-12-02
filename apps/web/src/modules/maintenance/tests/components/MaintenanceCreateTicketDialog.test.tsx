@@ -201,6 +201,56 @@ describe('Maintenance local draft and submission', () => {
       vi.useRealTimers()
     }
   })
+  it('keeps the last keys typed when the page is closed or reloaded before the pause ends', () => {
+    vi.useFakeTimers()
+    try {
+      render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={vi.fn()} />)
+      fireEvent.change(screen.getByLabelText('Título do Chamado', { exact: false }), {
+        target: { value: 'Vaz' },
+      })
+      expect(readMaintenanceDraft(key)).toBeNull()
+      fireEvent(window, new Event('pagehide'))
+      expect(readMaintenanceDraft(key)?.title).toBe('Vaz')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('keeps the last keys typed when the tab is hidden before the pause ends', () => {
+    vi.useFakeTimers()
+    try {
+      render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={vi.fn()} />)
+      fireEvent.change(screen.getByLabelText('Título do Chamado', { exact: false }), {
+        target: { value: 'Vaz' },
+      })
+      fireEvent(document, new Event('visibilitychange'))
+      expect(readMaintenanceDraft(key)).toBeNull()
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+      fireEvent(document, new Event('visibilitychange'))
+      expect(readMaintenanceDraft(key)?.title).toBe('Vaz')
+    } finally {
+      Reflect.deleteProperty(document, 'visibilityState')
+      vi.useRealTimers()
+    }
+  })
+  it('stops listening to the page when the dialog closes', () => {
+    const windowAdd = vi.spyOn(window, 'addEventListener')
+    const windowRemove = vi.spyOn(window, 'removeEventListener')
+    const documentAdd = vi.spyOn(document, 'addEventListener')
+    const documentRemove = vi.spyOn(document, 'removeEventListener')
+    try {
+      const props = { onClose: vi.fn(), onCreate: vi.fn() }
+      const { rerender } = render(<MaintenanceCreateTicketDialog open {...props} />)
+      const pagehide = windowAdd.mock.calls.find(([type]) => type === 'pagehide')?.[1]
+      const visibility = documentAdd.mock.calls.find(([type]) => type === 'visibilitychange')?.[1]
+      expect(pagehide).toBeDefined()
+      expect(visibility).toBeDefined()
+      rerender(<MaintenanceCreateTicketDialog open={false} {...props} />)
+      expect(windowRemove).toHaveBeenCalledWith('pagehide', pagehide)
+      expect(documentRemove).toHaveBeenCalledWith('visibilitychange', visibility)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
   it('does not bring the draft back after the ticket is created', async () => {
     writeMaintenanceDraft(key, draft)
     vi.useFakeTimers()
