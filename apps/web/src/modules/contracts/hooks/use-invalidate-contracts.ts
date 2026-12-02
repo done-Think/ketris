@@ -13,7 +13,7 @@ export function useInvalidateContracts() {
       client.invalidateQueries({ queryKey: ['crm', 'opportunities', tenantId] }),
       client.invalidateQueries({ queryKey: ['crm', 'properties'] }),
       client.invalidateQueries({ queryKey: ['financial', tenantId] }),
-      client.invalidateQueries({ queryKey: ['agenda', tenantId] }),
+      client.invalidateQueries({ queryKey: ['agenda'] }),
       client.invalidateQueries({ queryKey: ['maintenance', tenantId] }),
     ])
 }

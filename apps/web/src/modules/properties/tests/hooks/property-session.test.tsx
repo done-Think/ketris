@@ -122,6 +122,11 @@ it.each([
       ['agenda', 'events', 'tenant-1'],
       ['contracts', 'list', 'tenant-1'],
       ['marketplace', 'properties', 'search'],
+      ['crm', 'properties', 'tenant-1', 'list'],
+      ['crm', 'published-property', 'tenant-1', 'property-1', ['agent-1']],
+      ['dashboard', 'tenant-1', 'agent-1', 'overview'],
+      ['financial', 'tenant-1', 'charges'],
+      ['maintenance', 'tenant-1', 'list'],
     ]
     for (const key of keys) client.setQueryData(key, [])
     vi.mocked(propertiesService[method]).mockResolvedValue(undefined as never)

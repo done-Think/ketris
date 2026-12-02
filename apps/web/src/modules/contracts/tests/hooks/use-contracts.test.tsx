@@ -76,8 +76,23 @@ it('envia a evidência selecionada e invalida os dados relacionados após o regi
       ['properties'],
       ['crm', 'opportunities', 'agency'],
       ['financial', 'agency'],
-      ['agenda', 'agency'],
+      ['agenda'],
       ['maintenance', 'agency'],
     ]),
   )
+})
+
+it('reaches the real agenda queries when contract data changes', async () => {
+  vi.spyOn(contractsService, 'signParty').mockResolvedValue(apiContractFixture())
+  const { client, wrapper } = setup()
+  const agendaKeys = [
+    ['agenda', 'events', 'agency', '2026-12-01', '2026-12-31', 'agent', 'AGENT'],
+    ['agenda', 'properties', 'agency', 'agent', 'AGENT', ''],
+  ]
+  for (const key of agendaKeys) client.setQueryData(key, [])
+  const hook = renderHook(() => useSignContractParty('contract'), { wrapper })
+  await act(async () => {
+    await hook.result.current.mutateAsync({ partyId: 'party', documentId: 'document' })
+  })
+  for (const key of agendaKeys) expect(client.getQueryState(key)?.isInvalidated).toBe(true)
 })
