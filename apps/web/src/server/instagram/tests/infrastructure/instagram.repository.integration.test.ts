@@ -101,7 +101,7 @@ describe('Instagram persistence and concurrency', () => {
   })
   it('deduplicates concurrent requests and grants only one worker lease', async () => {
     const sample = publication()
-    const imageCrops = [{ url: sample.imageUrls[0], x: 1, y: 0, zoom: 2 }]
+    const imageCrops = [{ url: sample.imageUrls[0], x: 1, y: 0, zoom: 2, aspectRatio: 1.5 }]
     for (let round = 0; round < 3; round++) {
       const input = {
         tenantId: tenantA,

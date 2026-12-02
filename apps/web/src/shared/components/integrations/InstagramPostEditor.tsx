@@ -42,6 +42,7 @@ export function InstagramPostEditor({
   disabled,
   crops,
   onCropsChange,
+  onReadyChange,
 }: InstagramPostEditorProps) {
   const t = useTranslations('properties.instagram')
   const gridRef = useRef<HTMLDivElement>(null)
@@ -60,6 +61,14 @@ export function InstagramPostEditor({
   const aspectRatio = firstSize
     ? getInstagramAspectRatio(firstSize)
     : (crops.find((crop) => crop.url === selected[0])?.aspectRatio ?? 1)
+  const ready =
+    Boolean(firstSize) &&
+    editingUrl === null &&
+    selected.every((url) => crops.find((crop) => crop.url === url)?.aspectRatio === aspectRatio)
+
+  useEffect(() => {
+    onReadyChange?.(ready)
+  }, [onReadyChange, ready, selected])
 
   function rememberSize(url: string, size: InstagramImageSize) {
     setImageSizes((previous) =>
@@ -67,6 +76,15 @@ export function InstagramPostEditor({
         ? previous
         : { ...previous, [url]: size },
     )
+  }
+
+  function forgetSize(url: string) {
+    setImageSizes((previous) => {
+      if (!previous[url]) return previous
+      const next = { ...previous }
+      delete next[url]
+      return next
+    })
   }
 
   useEffect(() => {
@@ -296,6 +314,7 @@ export function InstagramPostEditor({
                   onSize={(size) => rememberSize(url, size)}
                   imageProps={{
                     alt: t('photo'),
+                    onError: () => forgetSize(url),
                     onPointerDown: (event) => startDrag(event, url, event.pointerType === 'touch'),
                     onPointerMove: updateDrag,
                     onPointerUp: finishDrag,
