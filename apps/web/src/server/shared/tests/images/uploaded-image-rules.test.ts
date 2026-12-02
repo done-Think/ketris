@@ -1,15 +1,28 @@
 import { describe, expect, it } from 'vitest'
 
+import { uploadedImageContentTypes } from '@server/shared/config/uploaded-images'
 import {
   hasUploadedImageSignature,
   jpegSignature,
   pngSignature,
   startsWithBytes,
 } from '@server/shared/images/image-signatures'
+import { isUploadedImageContentType } from '@server/shared/images/uploaded-image-content-type'
 
 const webpHeader = [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]
 
 describe('uploaded image rules', () => {
+  it.each(uploadedImageContentTypes)('accepts the declared type %s', (contentType) => {
+    expect(isUploadedImageContentType(contentType)).toBe(true)
+  })
+
+  it.each(['image/gif', 'image/svg+xml', 'text/html', 'application/pdf', '', 'IMAGE/PNG'])(
+    'rejects the declared type %j',
+    (contentType) => {
+      expect(isUploadedImageContentType(contentType)).toBe(false)
+    },
+  )
+
   it.each([
     ['JPEG', jpegSignature],
     ['PNG', pngSignature],
