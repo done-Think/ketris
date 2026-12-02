@@ -196,7 +196,9 @@ describe('Instagram publication review', () => {
       height: getComputedStyle(area.parentElement!).height,
     }
     const actions = screen.getByRole('group', { name: 'Foto 1 de 2' })
-    expect(within(actions).getByRole('button', { name: 'Mover em direção ao início' })).toBeDisabled()
+    expect(
+      within(actions).getByRole('button', { name: 'Mover em direção ao início' }),
+    ).toBeDisabled()
     await user.click(within(editor).getByRole('button', { name: 'Aplicar enquadramento' }))
     const preview = screen.getAllByRole('img')[0]
     loadPhoto(preview)

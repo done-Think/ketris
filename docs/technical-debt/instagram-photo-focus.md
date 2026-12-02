@@ -29,6 +29,11 @@ Prévia e backend compartilham a geometria do recorte e preservam os arquivos or
 
 ## Dependência de integração
 
-O PR dos ajustes do recorte central está empilhado no
-[#279](https://github.com/done-Think/ketris/pull/279) e só deve entrar depois dele.
-Esta task não altera esse encadeamento.
+Os ajustes do recorte central e da deduplicação já foram integrados à `dev` pelo
+[#281](https://github.com/done-Think/ketris/pull/281), após o merge do
+[#279](https://github.com/done-Think/ketris/pull/279).
+A branch do [#298](https://github.com/done-Think/ketris/pull/298) foi atualizada
+localmente sobre essa base e mantém apenas os ajustes de enquadramento e sua
+compatibilidade de migration.
+Os PRs [#299](https://github.com/done-Think/ketris/pull/299) e
+[#300](https://github.com/done-Think/ketris/pull/300) devem entrar depois dele, nessa ordem.
