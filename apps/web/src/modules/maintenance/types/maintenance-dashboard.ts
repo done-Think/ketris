@@ -35,3 +35,10 @@ export interface MaintenanceCategoryFilterProps {
   onChange: (value: MaintenanceDashboardFilters['categoryFilter']) => void
   compact?: boolean
 }
+
+export interface MaintenanceTicketActionsOptions {
+  editingTicketId: string | null
+  deletingTicketId: string | null
+  onCreated: () => void
+  onDone: () => void
+}
