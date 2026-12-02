@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 import { prisma } from '@server/db/prisma'
 import { calendarMonthDateRange } from '@server/shared/time-zone-calendar'
@@ -24,7 +24,10 @@ import type {
 import type { ChargeEditableField, ChargeStatus } from '../types/charge'
 import type { StoredChargeReceiptFile } from '../types/charge-receipt'
 import type { ChargeReadScope } from '../types/charge-read-scope'
-import type { ChargeWithRelations } from '../types/prisma-charge-repository'
+import type {
+  ChargeWithRelations,
+  ReceivableMonthTotalsRow,
+} from '../types/prisma-charge-repository'
 import { insertCharge, recordChargeAudit } from './charge-writes'
 
 const countedStatuses = [undefined, 'PENDING', 'OVERDUE', 'PAID', 'SCHEDULED', 'CANCELED'] as const
@@ -108,13 +111,6 @@ function toStoredCharge(charge: ChargeWithRelations): StoredCharge {
       : null,
     payerName: payer?.name ?? null,
     payerEmail: payer?.email ?? null,
-  }
-}
-
-function monthRange(month: CalendarMonth, monthsBack: number) {
-  return {
-    start: calendarMonthDateRange(month, -monthsBack).start,
-    end: calendarMonthDateRange(month).end,
   }
 }
 
@@ -574,82 +570,66 @@ export class PrismaChargeRepository implements ChargeRepository {
     month: CalendarMonth,
     today: Date,
   ): Promise<FinancialSummaryTotals> {
-    const currentMonth = monthRange(month, 0)
-    const receivable = {
-      tenantId,
-      type: 'RECEIVABLE' as const,
-      status: { not: 'CANCELED' as const },
-    }
-    // What is still to be received: the month card and the overdue total only count open charges.
-    const openReceivable = {
-      tenantId,
-      type: 'RECEIVABLE' as const,
-      status: { in: [...openChargeStatuses] },
-    }
+    const openStatuses = Prisma.join([...openChargeStatuses])
+    const todayDate = today.toISOString().slice(0, 10)
 
-    const [
-      monthlyReceivableAggregate,
-      overdueAggregate,
-      totalReceivableAggregate,
-      seriesRows,
-      upcomingRows,
-      rentedPropertiesCount,
-      listedPropertiesCount,
-    ] = await Promise.all([
-      prisma.charge.aggregate({
-        _sum: { amount: true },
-        where: { ...openReceivable, dueDate: { gte: currentMonth.start, lt: currentMonth.end } },
-      }),
-      prisma.charge.aggregate({
-        _sum: { amount: true },
-        where: { ...openReceivable, dueDate: { lt: today } },
-      }),
-      prisma.charge.aggregate({ _sum: { amount: true }, where: receivable }),
-      prisma.charge.findMany({
-        where: {
-          ...receivable,
-          dueDate: { gte: monthRange(month, 5).start, lt: currentMonth.end },
-        },
-        select: { amount: true, dueDate: true },
-      }),
-      prisma.charge.findMany({
-        where: { tenantId, type: 'RECEIVABLE', status: 'PENDING', dueDate: { gte: today } },
-        orderBy: [{ dueDate: 'asc' }, { id: 'asc' }],
-        take: 5,
-        include: chargeInclude,
-      }),
-      prisma.property.count({
-        where: { tenantId, purpose: { in: ['RENT', 'BOTH'] }, status: 'RENTED' },
-      }),
-      prisma.property.count({
-        where: {
-          tenantId,
-          purpose: { in: ['RENT', 'BOTH'] },
-          status: { in: ['PUBLISHED', 'RENTED'] },
-        },
-      }),
-    ])
+    const [monthRows, upcomingRows, rentedPropertiesCount, listedPropertiesCount] =
+      await Promise.all([
+        prisma.$queryRaw<ReceivableMonthTotalsRow[]>`
+          SELECT
+            date_trunc('month', "dueDate") AS "month",
+            SUM("amount") AS "billed",
+            COALESCE(SUM("amount") FILTER (WHERE "status"::text IN (${openStatuses})), 0) AS "open",
+            COALESCE(
+              SUM("amount") FILTER (
+                WHERE "status"::text IN (${openStatuses}) AND "dueDate" < ${todayDate}::date
+              ),
+              0
+            ) AS "overdue"
+          FROM "charges"
+          WHERE "tenantId" = ${tenantId} AND "type" = 'RECEIVABLE' AND "status" <> 'CANCELED'
+          GROUP BY 1
+        `,
+        prisma.charge.findMany({
+          where: { tenantId, type: 'RECEIVABLE', status: 'PENDING', dueDate: { gte: today } },
+          orderBy: [{ dueDate: 'asc' }, { id: 'asc' }],
+          take: 5,
+          include: chargeInclude,
+        }),
+        prisma.property.count({
+          where: { tenantId, purpose: { in: ['RENT', 'BOTH'] }, status: 'RENTED' },
+        }),
+        prisma.property.count({
+          where: {
+            tenantId,
+            purpose: { in: ['RENT', 'BOTH'] },
+            status: { in: ['PUBLISHED', 'RENTED'] },
+          },
+        }),
+      ])
 
-    const monthlyReceivable = monthlyReceivableAggregate._sum.amount?.toNumber() ?? 0
-    const overdueTotal = overdueAggregate._sum.amount?.toNumber() ?? 0
-    const totalReceivable = totalReceivableAggregate._sum.amount?.toNumber() ?? 0
+    const rowOf = (monthsOffset: number) => {
+      const start = calendarMonthDateRange(month, monthsOffset).start.getTime()
+      return monthRows.find((row) => row.month.getTime() === start)
+    }
+    const sumOf = (values: Prisma.Decimal[]) =>
+      values.reduce((total, value) => total.plus(value), new Prisma.Decimal(0)).toNumber()
+
+    const monthlyReceivable = rowOf(0)?.open.toNumber() ?? 0
+    const overdueTotal = sumOf(monthRows.map((row) => row.overdue))
+    const totalReceivable = sumOf(monthRows.map((row) => row.billed))
     const defaultRatePercentage = totalReceivable > 0 ? (overdueTotal / totalReceivable) * 100 : 0
     const occupancyRatePercentage =
       listedPropertiesCount > 0 ? (rentedPropertiesCount / listedPropertiesCount) * 100 : 0
 
     const monthlySeries: FinancialMonthlyTotal[] = Array.from({ length: 6 }, (_, index) => {
       const date = calendarMonthDateRange(month, index - 5).start
-      return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, total: 0 }
+      return {
+        year: date.getUTCFullYear(),
+        month: date.getUTCMonth() + 1,
+        total: rowOf(index - 5)?.billed.toNumber() ?? 0,
+      }
     })
-
-    for (const row of seriesRows) {
-      const bucket = monthlySeries.find(
-        (entry) =>
-          entry.year === row.dueDate.getUTCFullYear() &&
-          entry.month === row.dueDate.getUTCMonth() + 1,
-      )
-      if (bucket) bucket.total += row.amount.toNumber()
-    }
 
     return {
       monthlyReceivable,

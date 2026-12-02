@@ -1,4 +1,11 @@
-import type { Charge, ChargeReceipt, Contract, Property, ContractParty } from '@prisma/client'
+import type {
+  Charge,
+  ChargeReceipt,
+  Contract,
+  Prisma,
+  Property,
+  ContractParty,
+} from '@prisma/client'
 
 export type ChargeWithRelations = Charge & {
   currentReceipt: Pick<
@@ -13,4 +20,11 @@ export type ChargeWithRelations = Charge & {
         parties: Pick<ContractParty, 'name' | 'email'>[]
       })
     | null
+}
+
+export type ReceivableMonthTotalsRow = {
+  month: Date
+  billed: Prisma.Decimal
+  open: Prisma.Decimal
+  overdue: Prisma.Decimal
 }
