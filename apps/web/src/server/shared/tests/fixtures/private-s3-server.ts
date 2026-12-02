@@ -37,6 +37,11 @@ export async function startPrivateS3Server(port = 0, allowedOrigin?: string) {
       response.writeHead(200, { 'x-amz-checksum-sha256': checksum }).end()
       return
     }
+    if (request.method === 'DELETE') {
+      objects.delete(key)
+      response.writeHead(204).end()
+      return
+    }
     const object = objects.get(key)
     if (!object) {
       response.writeHead(404).end()

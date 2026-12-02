@@ -18,7 +18,6 @@ export interface MaintenanceUploadedObject {
   size: number
   contentType: string | null
   sha256: string | null
-  sanitizedFromSha256: string | null
 }
 export interface PrepareMaintenanceUploadInput extends MaintenanceActor {
   ticketId: string

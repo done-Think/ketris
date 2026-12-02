@@ -6,7 +6,10 @@ import {
 } from '../../domain/errors'
 import { assertPermission } from '../../domain/maintenance-policy'
 import type { CompleteMaintenanceUploadInput } from '../../types/maintenance-upload'
-import { maintenanceAttachmentKey } from '../maintenance-attachment-key'
+import {
+  maintenanceAttachmentKey,
+  maintenanceSanitizedAttachmentKey,
+} from '../maintenance-attachment-key'
 import { loadTicket } from '../maintenance-ticket-context'
 import type {
   MaintenanceDirectUploadStorage,
@@ -31,28 +34,34 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
       descriptor.tenantId !== ticket.tenantId
     )
       throw new MaintenanceTicketNotFoundError()
+    const linked = await this.repository.findUploadedAttachment(ticket, descriptor.uploadId)
+    if (linked) return linked
     const key = maintenanceAttachmentKey(descriptor)
     const stored = await this.storage.inspect(key)
-    const alreadySanitized = stored.sanitizedFromSha256 === descriptor.sha256
     if (
-      !alreadySanitized &&
-      (stored.size !== descriptor.size ||
-        stored.contentType !== descriptor.contentType ||
-        stored.sha256 !== descriptor.sha256)
+      stored.size !== descriptor.size ||
+      stored.contentType !== descriptor.contentType ||
+      stored.sha256 !== descriptor.sha256
     )
       throw new MaintenanceAttachmentValidationError('O arquivo enviado diverge da autorização.')
     const image = await this.images.sanitize({
       filename: descriptor.filename,
       body: await this.storage.read(key),
     })
-    if (!image) throw new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage)
-    if (!alreadySanitized) await this.storage.replace(key, image, descriptor.sha256)
-    return this.repository.addAttachment(ticket, {
+    if (!image) {
+      await this.storage.remove(key)
+      throw new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage)
+    }
+    const sanitizedKey = maintenanceSanitizedAttachmentKey(descriptor, image)
+    await this.storage.store(sanitizedKey, image)
+    const attachment = await this.repository.addAttachment(ticket, {
       uploadId: descriptor.uploadId,
       name: descriptor.filename,
-      url: `/api/maintenance/media/${key}`,
+      url: `/api/maintenance/media/${sanitizedKey}`,
       authorId: input.actorId,
       authorName: input.actorName,
     })
+    await this.storage.remove(key)
+    return attachment
   }
 }

@@ -40,7 +40,7 @@ export function registerMaintenanceAttachmentsOpenApi(registry: OpenAPIRegistry)
     summary: 'Confirma imagem enviada, revalidando acesso e integridade',
     description:
       'Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. ' +
-      'Depois da conferência, o objeto é regravado no mesmo lugar. ' +
+      'Depois da conferência, a imagem limpa é gravada em outro caminho, que o envio direto não alcança, e o objeto original é apagado; um arquivo recusado também é apagado. ' +
       sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {

@@ -12,7 +12,8 @@ export interface MaintenanceDirectUploadStorage {
   ): Promise<MaintenanceUploadLocation>
   inspect(key: string): Promise<MaintenanceUploadedObject>
   read(key: string): Promise<Uint8Array>
-  replace(key: string, image: SanitizedImage, sourceSha256: string): Promise<void>
+  store(key: string, image: SanitizedImage): Promise<void>
+  remove(key: string): Promise<void>
 }
 export interface MaintenanceUploadTickets {
   issue(descriptor: MaintenanceUploadDescriptor): Promise<string>

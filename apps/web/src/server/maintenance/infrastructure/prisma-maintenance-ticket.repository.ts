@@ -396,6 +396,12 @@ export class PrismaMaintenanceTicketRepository implements MaintenanceTicketRepos
       )
     })
   }
+  async findUploadedAttachment(ticket: MaintenanceTicket, uploadId: string) {
+    const row = await prisma.maintenanceTicketAttachment.findFirst({
+      where: { uploadId, ticketId: ticket.id },
+    })
+    return row ? toAttachment(row) : null
+  }
   async addAttachment(ticket: MaintenanceTicket, attachment: NewMaintenanceAttachment) {
     return prisma.$transaction(async (tx) => {
       if (attachment.uploadId) {

@@ -184,21 +184,23 @@ describe('Maintenance real workflows', () => {
     cy.contains('button', 'Definir prestador').should('not.exist')
     cy.get('input[name="scheduledDate"]').should('be.disabled')
     cy.contains('button', 'Salvar data').should('be.disabled')
+    cy.intercept('POST', '**/attachments/upload').as('prepareUpload')
     cy.intercept('POST', '**/attachments/complete').as('completeUpload')
+    let original!: ReturnType<typeof pngWithFillerChunks>
     cy.window().then((win) => {
       const bytes = pngWithFillerChunks(
         'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWOQqzghV3GCAUIBACOuBXkyPgc+AAAAAElFTkSuQmCC',
         8 * 1024 * 1024,
       )
+      original = bytes
       const transfer = new win.DataTransfer()
       transfer.items.add(new win.File([bytes], 'repair-8mb.png', { type: 'image/png' }))
       const input = win.document.querySelector<HTMLInputElement>('input[type="file"]')!
       input.files = transfer.files
       input.dispatchEvent(new win.Event('change', { bubbles: true }))
     })
-    cy.wait('@completeUpload', { timeout: 45000 }).then(({ response }) => {
-      expect(response?.statusCode).to.eq(201)
-      cy.request({ url: response!.body.attachment.url, followRedirect: false }).then((result) => {
+    const expectSanitizedAttachment = (url: string) =>
+      cy.request({ url, followRedirect: false }).then((result) => {
         expect(result.status).to.eq(302)
         expect(result.headers['cache-control']).to.eq('private, no-store')
         cy.window().then(async (win) => {
@@ -209,6 +211,24 @@ describe('Maintenance real workflows', () => {
           expect(stored.byteLength).to.be.lessThan(8 * 1024 * 1024)
           expect(String.fromCharCode(...stored.subarray(8, 12))).to.eq('WEBP')
         })
+      })
+    cy.wait('@prepareUpload').then(({ response: prepared }) => {
+      const upload: { url: string; headers: Record<string, string> } = prepared!.body.upload
+      cy.wait('@completeUpload', { timeout: 45000 }).then(({ response }) => {
+        expect(response?.statusCode).to.eq(201)
+        const url: string = response!.body.attachment.url
+        expect(url).to.match(/\/clean\/[^/]+-repair-8mb\.webp$/)
+        expectSanitizedAttachment(url)
+        cy.window().then(async (win) => {
+          expect((await win.fetch(upload.url, { method: 'HEAD' })).status).to.eq(404)
+          const replay = await win.fetch(upload.url, {
+            method: 'PUT',
+            headers: upload.headers,
+            body: new win.Blob([original]),
+          })
+          expect(replay.status).to.eq(200)
+        })
+        expectSanitizedAttachment(url)
       })
     })
     cy.get('textarea[name="message"]').type('Prestador confirmou a visita, sem dados fictícios.')

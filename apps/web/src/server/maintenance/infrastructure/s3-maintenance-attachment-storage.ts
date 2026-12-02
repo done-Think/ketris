@@ -1,4 +1,9 @@
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { AppError } from '@server/shared/errors'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
@@ -13,7 +18,6 @@ import type { MaintenanceDirectUploadStorage } from '../application/ports/mainte
 import {
   MAINTENANCE_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
   MAINTENANCE_ATTACHMENT_UPLOAD_TTL_SECONDS,
-  MAINTENANCE_SANITIZED_SOURCE_METADATA,
 } from '../config/attachment-limits'
 import { MaintenanceAttachmentValidationError } from '../domain/errors'
 import type {
@@ -102,7 +106,6 @@ export class S3MaintenanceAttachmentStorage
           sha256: metadata.ChecksumSHA256
             ? Buffer.from(metadata.ChecksumSHA256, 'base64').toString('hex')
             : null,
-          sanitizedFromSha256: metadata.Metadata?.[MAINTENANCE_SANITIZED_SOURCE_METADATA] ?? null,
         }
       } catch (error) {
         if (error instanceof Error && ['NoSuchKey', 'NotFound'].includes(error.name))
@@ -128,7 +131,7 @@ export class S3MaintenanceAttachmentStorage
     })
   }
 
-  replace(key: string, image: SanitizedImage, sourceSha256: string) {
+  store(key: string, image: SanitizedImage) {
     return this.access(async (client, bucket) => {
       await client.send(
         new PutObjectCommand({
@@ -137,9 +140,14 @@ export class S3MaintenanceAttachmentStorage
           Body: image.body,
           ContentType: image.contentType,
           ChecksumSHA256: createHash('sha256').update(image.body).digest('base64'),
-          Metadata: { [MAINTENANCE_SANITIZED_SOURCE_METADATA]: sourceSha256 },
         }),
       )
+    })
+  }
+
+  remove(key: string) {
+    return this.access(async (client, bucket) => {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
     })
   }
 

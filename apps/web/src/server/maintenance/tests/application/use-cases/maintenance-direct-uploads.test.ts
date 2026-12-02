@@ -17,6 +17,7 @@ const cleanImage = {
   body: Buffer.from('clean'),
 } as const
 const storedKey = 'maintenance/tenant-1/00000000-0000-4000-8000-000000000001-repair.png'
+const sanitizedKey = 'maintenance/tenant-1/clean/00000000-0000-4000-8000-000000000001-repair.webp'
 const descriptor = {
   uploadId: '00000000-0000-4000-8000-000000000001',
   actorId: 'renter',
@@ -38,10 +39,10 @@ function ports() {
         size: descriptor.size,
         contentType: descriptor.contentType,
         sha256: descriptor.sha256,
-        sanitizedFromSha256: null,
       }),
       read: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3])),
-      replace: vi.fn().mockResolvedValue(undefined),
+      store: vi.fn().mockResolvedValue(undefined),
+      remove: vi.fn().mockResolvedValue(undefined),
     },
     images: createImageSanitizer(cleanImage),
     tickets: {
@@ -161,7 +162,7 @@ describe('Maintenance direct attachment authorization', () => {
     expect(p.storage.read).not.toHaveBeenCalled()
     expect(p.repository.addAttachment).not.toHaveBeenCalled()
   })
-  it('refuses to link a stored file whose content is not an image', async () => {
+  it('refuses to link a stored file whose content is not an image and deletes it', async () => {
     const p = ports()
     const images = createImageSanitizer(null)
     await expect(
@@ -177,7 +178,8 @@ describe('Maintenance direct attachment authorization', () => {
       filename: 'repair.png',
       body: new Uint8Array([1, 2, 3]),
     })
-    expect(p.storage.replace).not.toHaveBeenCalled()
+    expect(p.storage.store).not.toHaveBeenCalled()
+    expect(p.storage.remove).toHaveBeenCalledWith(storedKey)
     expect(p.repository.addAttachment).not.toHaveBeenCalled()
   })
   it('records only the private API URL after storage integrity and authorization succeed', async () => {
@@ -193,13 +195,13 @@ describe('Maintenance direct attachment authorization', () => {
       {
         uploadId: descriptor.uploadId,
         name: 'repair.png',
-        url: `/api/maintenance/media/maintenance/tenant-1/${descriptor.uploadId}-repair.png`,
+        url: `/api/maintenance/media/${sanitizedKey}`,
         authorId: renter.actorId,
         authorName: renter.actorName,
       },
     )
   })
-  it('replaces the stored object with the sanitized image before linking it', async () => {
+  it('stores the sanitized image outside the upload key, links it and only then deletes the original', async () => {
     const p = ports()
     await new CompleteMaintenanceAttachmentUploadUseCase(
       p.repository,
@@ -207,59 +209,17 @@ describe('Maintenance direct attachment authorization', () => {
       p.tickets,
       p.images,
     ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' })
-    expect(p.storage.replace).toHaveBeenCalledWith(storedKey, cleanImage, descriptor.sha256)
-    expect(p.storage.replace.mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(p.repository.addAttachment).mock.invocationCallOrder[0],
-    )
+    expect(sanitizedKey).not.toBe(storedKey)
+    expect(p.storage.store).toHaveBeenCalledWith(sanitizedKey, cleanImage)
+    expect(p.storage.remove).toHaveBeenCalledOnce()
+    expect(p.storage.remove).toHaveBeenCalledWith(storedKey)
+    const linked = vi.mocked(p.repository.addAttachment).mock.invocationCallOrder[0]
+    expect(p.storage.store.mock.invocationCallOrder[0]).toBeLessThan(linked)
+    expect(p.storage.remove.mock.invocationCallOrder[0]).toBeGreaterThan(linked)
   })
-  it('links a retried confirmation without replacing the already sanitized object again', async () => {
+  it('keeps the original upload when linking fails so the confirmation can be retried', async () => {
     const p = ports()
-    p.storage.inspect.mockResolvedValue({
-      size: 321,
-      contentType: 'image/webp',
-      sha256: null,
-      sanitizedFromSha256: descriptor.sha256,
-    })
-    await new CompleteMaintenanceAttachmentUploadUseCase(
-      p.repository,
-      p.storage,
-      p.tickets,
-      p.images,
-    ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' })
-    expect(p.images.sanitize).toHaveBeenCalledTimes(1)
-    expect(p.storage.replace).not.toHaveBeenCalled()
-    expect(p.repository.addAttachment).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'ticket-1' }),
-      expect.objectContaining({ uploadId: descriptor.uploadId }),
-    )
-  })
-  it('still validates the content of an object marked as sanitized', async () => {
-    const p = ports()
-    p.storage.inspect.mockResolvedValue({
-      size: 321,
-      contentType: 'image/webp',
-      sha256: null,
-      sanitizedFromSha256: descriptor.sha256,
-    })
-    const images = createImageSanitizer(null)
-    await expect(
-      new CompleteMaintenanceAttachmentUploadUseCase(
-        p.repository,
-        p.storage,
-        p.tickets,
-        images,
-      ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
-    ).rejects.toThrow(new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage))
-    expect(p.repository.addAttachment).not.toHaveBeenCalled()
-  })
-  it('does not trust a sanitized mark that belongs to another upload', async () => {
-    const p = ports()
-    p.storage.inspect.mockResolvedValue({
-      size: 321,
-      contentType: 'image/webp',
-      sha256: null,
-      sanitizedFromSha256: 'b'.repeat(64),
-    })
+    vi.mocked(p.repository.addAttachment).mockRejectedValue(new Error('database'))
     await expect(
       new CompleteMaintenanceAttachmentUploadUseCase(
         p.repository,
@@ -267,10 +227,35 @@ describe('Maintenance direct attachment authorization', () => {
         p.tickets,
         p.images,
       ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
-    ).rejects.toThrow(
-      new MaintenanceAttachmentValidationError('O arquivo enviado diverge da autorização.'),
+    ).rejects.toThrow('database')
+    expect(p.storage.remove).not.toHaveBeenCalled()
+  })
+  it('returns the attachment already linked to the upload without touching the storage again', async () => {
+    const p = ports()
+    const linked = {
+      id: 'attachment-1',
+      ticketId: 'ticket-1',
+      name: 'repair.png',
+      url: `/api/maintenance/media/${sanitizedKey}`,
+      createdAt: new Date(0),
+    }
+    vi.mocked(p.repository.findUploadedAttachment).mockResolvedValue(linked)
+    expect(
+      await new CompleteMaintenanceAttachmentUploadUseCase(
+        p.repository,
+        p.storage,
+        p.tickets,
+        p.images,
+      ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
+    ).toBe(linked)
+    expect(p.repository.findUploadedAttachment).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'ticket-1' }),
+      descriptor.uploadId,
     )
-    expect(p.storage.read).not.toHaveBeenCalled()
-    expect(p.storage.replace).not.toHaveBeenCalled()
+    expect(p.storage.inspect).not.toHaveBeenCalled()
+    expect(p.images.sanitize).not.toHaveBeenCalled()
+    expect(p.storage.store).not.toHaveBeenCalled()
+    expect(p.storage.remove).not.toHaveBeenCalled()
+    expect(p.repository.addAttachment).not.toHaveBeenCalled()
   })
 })

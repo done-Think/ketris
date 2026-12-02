@@ -14887,7 +14887,7 @@
       "post": {
         "tags": ["Maintenance"],
         "summary": "Confirma imagem enviada, revalidando acesso e integridade",
-        "description": "Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. Depois da conferência, o objeto é regravado no mesmo lugar. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.",
+        "description": "Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. Depois da conferência, a imagem limpa é gravada em outro caminho, que o envio direto não alcança, e o objeto original é apagado; um arquivo recusado também é apagado. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {

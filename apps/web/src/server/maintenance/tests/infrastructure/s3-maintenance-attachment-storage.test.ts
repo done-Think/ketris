@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto'
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { S3MaintenanceAttachmentStorage } from '../../infrastructure/s3-maintenance-attachment-storage'
 const mocks = vi.hoisted(() => ({ send: vi.fn(), sign: vi.fn() }))
@@ -56,43 +61,42 @@ describe('S3MaintenanceAttachmentStorage', () => {
       size: 123,
       contentType: 'image/png',
       sha256: 'ab'.repeat(32),
-      sanitizedFromSha256: null,
     })
     expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(HeadObjectCommand)
     expect(mocks.send.mock.calls[0][0].input.ChecksumMode).toBe('ENABLED')
   })
-  it('reports the source checksum of an object already replaced by its sanitized image', async () => {
-    mocks.send.mockResolvedValue({
-      ContentLength: 45,
-      ContentType: 'image/webp',
-      Metadata: { 'sanitized-from-sha256': 'cd'.repeat(32) },
-    })
-    expect(await storage.inspect('key')).toMatchObject({
-      size: 45,
-      contentType: 'image/webp',
-      sha256: null,
-      sanitizedFromSha256: 'cd'.repeat(32),
-    })
-  })
-  it('replaces the stored object with the sanitized image and marks its source checksum', async () => {
+  it('stores the sanitized image with its own checksum', async () => {
     mocks.send.mockResolvedValueOnce({})
     const image = {
       filename: 'repair.webp',
       contentType: 'image/webp',
       body: Buffer.from('clean'),
     } as const
-    await storage.replace('maintenance/tenant-1/file.png', image, 'ef'.repeat(32))
+    await storage.store('maintenance/tenant-1/clean/file.webp', image)
     expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(PutObjectCommand)
     expect(mocks.send.mock.calls[0][0].input).toEqual({
       Bucket: 'private-bucket',
-      Key: 'maintenance/tenant-1/file.png',
+      Key: 'maintenance/tenant-1/clean/file.webp',
       Body: image.body,
       ContentType: 'image/webp',
       ChecksumSHA256: createHash('sha256').update('clean').digest('base64'),
-      Metadata: { 'sanitized-from-sha256': 'ef'.repeat(32) },
     })
     mocks.send.mockRejectedValueOnce(new Error('network'))
-    await expect(storage.replace('key', image, 'ef'.repeat(32))).rejects.toMatchObject({
+    await expect(storage.store('key', image)).rejects.toMatchObject({
+      status: 503,
+      code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+    })
+  })
+  it('deletes an object from the private bucket', async () => {
+    mocks.send.mockResolvedValueOnce({})
+    await storage.remove('maintenance/tenant-1/file.png')
+    expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(DeleteObjectCommand)
+    expect(mocks.send.mock.calls[0][0].input).toEqual({
+      Bucket: 'private-bucket',
+      Key: 'maintenance/tenant-1/file.png',
+    })
+    mocks.send.mockRejectedValueOnce(new Error('network'))
+    await expect(storage.remove('key')).rejects.toMatchObject({
       status: 503,
       code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
     })

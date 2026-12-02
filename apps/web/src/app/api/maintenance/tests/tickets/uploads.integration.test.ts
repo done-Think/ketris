@@ -9,7 +9,8 @@ vi.mock('@server/maintenance/infrastructure/s3-maintenance-attachment-storage', 
       uploadLocation = storage.prepareStorageUpload
       inspect = storage.inspectStorageUpload
       read = storage.readStorageUpload
-      replace = storage.replaceStorageUpload
+      store = storage.storeStorageUpload
+      remove = storage.removeStorageUpload
     },
   }
 })
@@ -24,7 +25,8 @@ import {
   inspectStorageUpload,
   prepareStorageUpload,
   readStorageUpload,
-  replaceStorageUpload,
+  removeStorageUpload,
+  storeStorageUpload,
 } from '../fixtures/maintenance-storage'
 import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
 
@@ -44,16 +46,8 @@ describe('/api/maintenance direct private uploads', () => {
     })
     inspectStorageUpload.mockReset().mockResolvedValue(metadata)
     readStorageUpload.mockReset().mockResolvedValue(tinyPng)
-    replaceStorageUpload
-      .mockReset()
-      .mockImplementation(async (_key: string, image: { body: Buffer; contentType: string }) => {
-        inspectStorageUpload.mockResolvedValue({
-          size: image.body.byteLength,
-          contentType: image.contentType,
-          sha256: null,
-          sanitizedFromSha256: metadata.sha256,
-        })
-      })
+    storeStorageUpload.mockReset().mockResolvedValue(undefined)
+    removeStorageUpload.mockReset().mockResolvedValue(undefined)
     downloadFromStorage.mockClear()
   })
 
@@ -77,14 +71,22 @@ describe('/api/maintenance direct private uploads', () => {
     const response = await finish(id, token)
     expect(response.status).toBe(201)
     const { attachment } = await response.json()
-    expect(replaceStorageUpload).toHaveBeenCalledTimes(1)
-    expect(replaceStorageUpload).toHaveBeenCalledWith(
-      expect.stringMatching(/^maintenance\/.+-large-repair\.png$/),
+    const [sanitizedKey] = storeStorageUpload.mock.calls[0]
+    expect(sanitizedKey).toMatch(/^maintenance\/[^/]+\/clean\/[^/]+-large-repair\.webp$/)
+    expect(storeStorageUpload).toHaveBeenCalledOnce()
+    expect(storeStorageUpload).toHaveBeenCalledWith(
+      sanitizedKey,
       expect.objectContaining({ contentType: 'image/webp', filename: 'large-repair.webp' }),
-      metadata.sha256,
+    )
+    expect(attachment.url).toBe(`/api/maintenance/media/${sanitizedKey}`)
+    expect(removeStorageUpload).toHaveBeenCalledOnce()
+    expect(removeStorageUpload).toHaveBeenCalledWith(
+      expect.stringMatching(/^maintenance\/[^/]+\/[^/]+-large-repair\.png$/),
     )
     expect((await (await finish(id, token)).json()).attachment.id).toBe(attachment.id)
-    expect(replaceStorageUpload).toHaveBeenCalledTimes(1)
+    expect(inspectStorageUpload).toHaveBeenCalledTimes(1)
+    expect(storeStorageUpload).toHaveBeenCalledTimes(1)
+    expect(removeStorageUpload).toHaveBeenCalledTimes(1)
     expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(1)
     expect(
       await prisma.maintenanceTicketActivity.count({
@@ -179,7 +181,11 @@ describe('/api/maintenance direct private uploads', () => {
     expect(readStorageUpload).toHaveBeenCalledWith(
       expect.stringMatching(/^maintenance\/.+-large-repair\.png$/),
     )
-    expect(replaceStorageUpload).not.toHaveBeenCalled()
+    expect(storeStorageUpload).not.toHaveBeenCalled()
+    expect(removeStorageUpload).toHaveBeenCalledOnce()
+    expect(removeStorageUpload).toHaveBeenCalledWith(
+      expect.stringMatching(/^maintenance\/[^/]+\/[^/]+-large-repair\.png$/),
+    )
     expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(0)
     expect(
       await prisma.maintenanceTicketActivity.count({
