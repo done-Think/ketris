@@ -6,7 +6,10 @@ import type {
 
 export const uploadedImageContentTypes = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const storedImageContentTypes = ['image/jpeg', 'image/webp'] as const
+export const uploadedImageMaxBytes = 8 * 1024 * 1024
+export const uploadedImageMultipartAllowanceBytes = 64 * 1024
 export const uploadedImageMaxPixels = 50_000_000
+export const uploadedImageTooLargeMessage = 'Imagem muito grande. O limite é 8MB.'
 
 export const sanitizedImageEncodings = {
   'image/jpeg': { contentType: 'image/jpeg', format: 'jpeg', options: { quality: 90 } },

@@ -2,6 +2,7 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { registerPropertyHistoryOpenApi } from './openapi-history'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   propertyOwnersQuerySchema,
@@ -233,6 +234,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Imagem enviada.',
         content: { 'application/json': { schema: propertyMediaUploadResponseSchema } },

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { NextRequest } from 'next/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 import { POST } from '../../me/avatar/route'
 
 const { upload } = vi.hoisted(() => ({ upload: vi.fn() }))
@@ -59,26 +59,34 @@ describe('POST /auth/me/avatar', () => {
     body.set('file', new File(['image'], 'avatar.png', { type: 'image/png' }))
     body.set('userId', 'another-user')
     body.set('tenantId', 'another-tenant')
-    return new NextRequest('http://localhost/api/auth/me/avatar', {
-      method: 'POST',
-      headers: authToken ? { authorization: `Bearer ${authToken}` } : {},
+    return createMultipartRequest(
+      'http://localhost/api/auth/me/avatar',
       body,
-    })
+      authToken ? { authorization: `Bearer ${authToken}` } : {},
+    )
   }
 
   it('allows RENTER to upload to the authenticated user namespace regardless of submitted IDs', async () => {
-    const response = await POST(request(token))
+    const response = await POST(await request(token))
     expect(response.status).toBe(201)
     expect(upload).toHaveBeenCalledWith(expect.objectContaining({ tenantId, userId }))
     expect((await response.json()).media.url).toContain(`/avatars/${tenantId}/${userId}/`)
   })
+  it('refuses an upload declared above 8 MiB before reading it', async () => {
+    const oversized = await request(token)
+    oversized.headers.set('content-length', String(12 * 1024 * 1024))
+    const response = await POST(oversized)
+    expect(response.status).toBe(413)
+    expect((await response.json()).error.code).toBe('UPLOAD_TOO_LARGE')
+    expect(upload).not.toHaveBeenCalled()
+  })
   it('requires authentication before accepting the upload', async () => {
-    expect((await POST(request())).status).toBe(401)
+    expect((await POST(await request())).status).toBe(401)
     expect(upload).not.toHaveBeenCalled()
   })
   it('rejects an inactive user even if the bearer token is still valid', async () => {
     await prisma.user.update({ where: { id: userId }, data: { active: false } })
-    expect((await POST(request(token))).status).toBe(403)
+    expect((await POST(await request(token))).status).toBe(403)
     expect(upload).not.toHaveBeenCalled()
   })
 })
