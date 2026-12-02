@@ -16,7 +16,7 @@ export class CheckInstagramPublicationUseCase {
     const claimed = await this.repository.claimPublicationCheck(job)
     if (!claimed) return
     let errorCode: string | null = null
-    let permalink: string | null = null
+    let permalink = job.permalink
     try {
       if (!connection || connection.expiresAt.getTime() <= Date.now())
         throw new InstagramError('INSTAGRAM_RECONNECT_REQUIRED')
@@ -24,7 +24,7 @@ export class CheckInstagramPublicationUseCase {
       const token = this.vault.decrypt(connection.encryptedToken, instagramTokenContext(connection))
       const result = await this.api.checkPublication(job.accountId, job.mediaId, token)
       errorCode = result.available ? null : 'INSTAGRAM_MEDIA_UNAVAILABLE'
-      permalink = result.permalink
+      permalink = result.available ? (result.permalink ?? job.permalink) : null
     } catch (error) {
       errorCode =
         error instanceof InstagramError && error.code === 'INSTAGRAM_RECONNECT_REQUIRED'

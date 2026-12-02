@@ -72,7 +72,7 @@ describe('Publication reconciliation persistence guards', () => {
           mediaId: null,
           permalink: null,
           containerId: null,
-          preparedKeys: [],
+          createdAt: expect.any(Date),
           leaseToken: null,
           lockedUntil: null,
         }),
@@ -85,6 +85,37 @@ describe('Publication reconciliation persistence guards', () => {
       await repository.enqueue(input(), 'old-media')
     }
     expect(db.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('retains previous media references when queuing a fresh attempt', async () => {
+    const oldKeys = ['properties/tenant-a/instagram/job-1/0.jpg']
+    db.upsert.mockResolvedValue({ ...published(), preparedKeys: oldKeys, createdAt: new Date(0) })
+    const before = Date.now()
+    await repository.enqueue(input(), 'old-media')
+    const reset = db.updateMany.mock.calls[0][0].data
+    expect(reset).not.toHaveProperty('preparedKeys')
+    expect(reset.createdAt.getTime()).toBeGreaterThanOrEqual(before)
+  })
+
+  it.each(['INSTAGRAM_CHECK_FAILED', 'INSTAGRAM_RECONNECT_REQUIRED', null])(
+    'does not erase the permalink without a confirmed removal: %s',
+    async (errorCode) => {
+      await repository.finishPublicationCheck(
+        { ...published(), leaseToken: 'check-lease' },
+        errorCode,
+        null,
+      )
+      expect(db.updateMany.mock.calls[0][0].data).not.toHaveProperty('permalink')
+    },
+  )
+
+  it('erases the permalink only after confirming missing media', async () => {
+    await repository.finishPublicationCheck(
+      { ...published(), leaseToken: 'check-lease' },
+      'INSTAGRAM_MEDIA_UNAVAILABLE',
+      null,
+    )
+    expect(db.updateMany.mock.calls[0][0].data).toMatchObject({ permalink: null })
   })
   it('throttles checks across requests and processes using a conditional lease', async () => {
     const job = published()

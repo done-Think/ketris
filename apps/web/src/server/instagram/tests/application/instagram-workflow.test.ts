@@ -5,6 +5,71 @@ import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/
 import { actor, connection, dependencies, publication } from '../fixtures/instagram'
 import { DeleteInstagramDataUseCase } from '../../application/use-cases/delete-instagram-data.use-case'
 
+describe('Instagram repost media cleanup', () => {
+  it('removes previous copies under the worker lease before clearing their references or preparing new ones', async () => {
+    const d = dependencies()
+    const keys = ['properties/tenant-a/instagram/job-1/0.jpg']
+    const job = { ...publication(), preparedKeys: keys }
+    d.repository.claim.mockResolvedValue(job)
+    d.media.remove.mockImplementation(async () => {
+      expect(job.preparedKeys).toEqual(keys)
+      expect(d.media.prepare).not.toHaveBeenCalled()
+    })
+    d.media.prepare.mockImplementation(async () => {
+      expect(job.preparedKeys).toEqual([])
+      return ['new-copy.jpg']
+    })
+
+    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
+      job.id,
+    )
+
+    expect(d.media.remove).toHaveBeenCalledWith(keys)
+    expect(d.media.remove.mock.invocationCallOrder[0]).toBeLessThan(
+      d.media.prepare.mock.invocationCallOrder[0],
+    )
+    expect(job.status).toBe('PUBLISHED')
+    expect(d.repository.release).toHaveBeenCalledWith(job)
+  })
+
+  it('keeps old keys recoverable and stops publishing when storage deletion fails', async () => {
+    const d = dependencies()
+    const keys = ['properties/tenant-a/instagram/job-1/0.jpg']
+    const job = { ...publication(), preparedKeys: keys }
+    d.repository.claim.mockResolvedValue(job)
+    d.media.remove.mockRejectedValue(new Error('storage denied'))
+
+    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
+      job.id,
+    )
+
+    expect(job.status).toBe('FAILED')
+    expect(job.preparedKeys).toEqual(keys)
+    expect(d.repository.patch).not.toHaveBeenCalledWith(job, { preparedKeys: [] })
+    expect(d.media.prepare).not.toHaveBeenCalled()
+    expect(d.api.publish).not.toHaveBeenCalled()
+    expect(d.repository.release).toHaveBeenCalledWith(job)
+  })
+
+  it('reuses copies already prepared by the current attempt', async () => {
+    const d = dependencies()
+    const job = {
+      ...publication(),
+      status: 'PREPARING' as const,
+      preparedKeys: ['current-copy.jpg'],
+    }
+    d.repository.claim.mockResolvedValue(job)
+
+    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
+      job.id,
+    )
+
+    expect(d.media.remove).not.toHaveBeenCalled()
+    expect(d.media.prepare).not.toHaveBeenCalled()
+    expect(d.api.publish).toHaveBeenCalledOnce()
+  })
+})
+
 describe('Instagram tenant authorization and review', () => {
   it.each(['ADMIN', 'RENTER'] as const)(
     'rejects %s before reading connection data',

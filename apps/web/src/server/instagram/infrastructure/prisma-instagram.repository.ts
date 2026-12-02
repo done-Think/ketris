@@ -226,8 +226,8 @@ export class PrismaInstagramRepository implements InstagramRepository {
         permalink: null,
         leaseToken: null,
         lockedUntil: null,
-        preparedKeys: [],
         lastErrorCode: null,
+        createdAt: new Date(),
         nextAttemptAt: new Date(),
       },
     })
@@ -285,7 +285,12 @@ export class PrismaInstagramRepository implements InstagramRepository {
         status: 'PUBLISHED',
         leaseToken: job.leaseToken,
       },
-      data: { lastErrorCode: errorCode, permalink, leaseToken: null, lockedUntil: null },
+      data: {
+        lastErrorCode: errorCode,
+        ...(permalink !== null || errorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE' ? { permalink } : {}),
+        leaseToken: null,
+        lockedUntil: null,
+      },
     })
   }
   async claim(id?: string) {
@@ -359,6 +364,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
             attempts: 0,
             connectionRevision: connection.revision,
             containerId: null,
+            createdAt: new Date(),
             nextAttemptAt: new Date(),
             lastErrorCode: null,
           },

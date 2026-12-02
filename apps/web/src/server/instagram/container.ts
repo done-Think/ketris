@@ -11,15 +11,18 @@ import { PrismaInstagramRepository } from './infrastructure/prisma-instagram.rep
 import { EncryptedInstagramTokenVault } from './infrastructure/token-vault'
 import { S3InstagramMedia } from './infrastructure/s3-instagram-media'
 import { DeleteInstagramDataUseCase } from './application/use-cases/delete-instagram-data.use-case'
+import { CheckPropertyInstagramPublicationsUseCase } from './application/use-cases/check-property-instagram-publications.use-case'
 
 const repository = new PrismaInstagramRepository()
 const api = new MetaInstagramApi()
 const vault = new EncryptedInstagramTokenVault()
 const media = new S3InstagramMedia()
 const check = new CheckInstagramPublicationUseCase(repository, api, vault)
+const list = new ListInstagramPublicationsUseCase(repository)
 export const instagramContainer = {
   repository,
-  list: new ListInstagramPublicationsUseCase(repository, check),
+  list,
+  checkPublications: new CheckPropertyInstagramPublicationsUseCase(repository, list, check),
   retry: new RetryInstagramPublicationUseCase(repository),
   connect: new ConnectInstagramUseCase(repository, api, vault),
   queue: new QueueInstagramPublicationUseCase(repository, vault, api),

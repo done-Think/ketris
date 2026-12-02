@@ -135,7 +135,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
                   )
                 : t(`statuses.${entry.status}`)}
             </Typography>
-            {entry.permalink && !(entry.status === 'PUBLISHED' && entry.errorCode) && (
+            {entry.permalink && entry.errorCode !== 'INSTAGRAM_MEDIA_UNAVAILABLE' && (
               <Button
                 component="a"
                 href={entry.permalink}

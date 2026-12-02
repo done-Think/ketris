@@ -96,7 +96,7 @@ describe('Instagram publication deduplication recovery', () => {
             status: 'QUEUED',
             attempts: 0,
             containerId: null,
-            preparedKeys: [],
+            createdAt: expect.any(Date),
           }),
         }),
       )

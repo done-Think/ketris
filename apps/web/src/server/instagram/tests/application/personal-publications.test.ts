@@ -1,4 +1,3 @@
-import { CheckInstagramPublicationUseCase } from '../../application/use-cases/check-instagram-publication.use-case'
 import { describe, expect, it } from 'vitest'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
@@ -47,10 +46,7 @@ describe('Personal Instagram permissions', () => {
         ),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
-        new ListInstagramPublicationsUseCase(
-          d.repository,
-          new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault),
-        ).execute(user, 'property-a'),
+        new ListInstagramPublicationsUseCase(d.repository).execute(user, 'property-a'),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
         new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1'),
@@ -63,10 +59,7 @@ describe('Personal Instagram permissions', () => {
 
   it('scopes history to its requester even for the tenant manager', async () => {
     const d = dependencies()
-    await new ListInstagramPublicationsUseCase(
-      d.repository,
-      new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault),
-    ).execute(actor, 'property-a')
+    await new ListInstagramPublicationsUseCase(d.repository).execute(actor, 'property-a')
     expect(d.repository.publications).toHaveBeenCalledWith(actor.tenantId, 'property-a', actor.id)
   })
 

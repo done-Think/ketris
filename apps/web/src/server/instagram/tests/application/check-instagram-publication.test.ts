@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CheckInstagramPublicationUseCase } from '../../application/use-cases/check-instagram-publication.use-case'
+import { CheckPropertyInstagramPublicationsUseCase } from '../../application/use-cases/check-property-instagram-publications.use-case'
 import { ListInstagramPublicationsUseCase } from '../../application/use-cases/list-instagram-publications.use-case'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { InstagramError } from '../../domain/errors'
@@ -51,7 +52,7 @@ describe('Published Instagram media reconciliation', () => {
       expect(d.repository.finishPublicationCheck).toHaveBeenCalledWith(
         expect.anything(),
         error instanceof InstagramError ? error.code : 'INSTAGRAM_CHECK_FAILED',
-        null,
+        published().permalink,
       )
     },
   )
@@ -66,7 +67,7 @@ describe('Published Instagram media reconciliation', () => {
     expect(d.repository.finishPublicationCheck).toHaveBeenCalledWith(
       expect.anything(),
       'INSTAGRAM_RECONNECT_REQUIRED',
-      null,
+      published().permalink,
     )
   })
 
@@ -79,7 +80,7 @@ describe('Published Instagram media reconciliation', () => {
     expect(d.repository.finishPublicationCheck).toHaveBeenCalledWith(
       expect.anything(),
       'INSTAGRAM_CHECK_FAILED',
-      null,
+      published().permalink,
     )
   })
 
@@ -101,7 +102,7 @@ describe('Published Instagram media reconciliation', () => {
     expect(d.repository.finishPublicationCheck).toHaveBeenCalledWith(
       expect.anything(),
       'INSTAGRAM_RECONNECT_REQUIRED',
-      null,
+      published().permalink,
     )
     expect(d.api.checkPublication).not.toHaveBeenCalled()
   })
@@ -117,25 +118,53 @@ describe('Published Instagram media reconciliation', () => {
     expect(d.repository.finishPublicationCheck).not.toHaveBeenCalled()
   })
 
-  it('returns the reconciled state on the authorized property listing', async () => {
+  it('only reads persisted state when listing authorized publications', async () => {
     const d = dependencies()
-    d.repository.publications
-      .mockResolvedValueOnce([published()])
-      .mockResolvedValueOnce([
-        { ...published(), lastErrorCode: 'INSTAGRAM_MEDIA_UNAVAILABLE', permalink: null },
-      ])
-    d.api.checkPublication.mockResolvedValue({ available: false, permalink: null })
-    const check = new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault)
-    const jobs = await new ListInstagramPublicationsUseCase(d.repository, check).execute(
+    const job = published()
+    d.repository.publications.mockResolvedValue([job])
+    const jobs = await new ListInstagramPublicationsUseCase(d.repository).execute(
       actor,
       'property-a',
     )
-    expect(jobs[0].lastErrorCode).toBe('INSTAGRAM_MEDIA_UNAVAILABLE')
-    expect(d.repository.publications).toHaveBeenLastCalledWith(
-      actor.tenantId,
+    expect(jobs).toEqual([job])
+    expect(d.repository.publications).toHaveBeenCalledOnce()
+    expect(d.repository.connection).not.toHaveBeenCalled()
+    expect(d.repository.claimPublicationCheck).not.toHaveBeenCalled()
+    expect(d.repository.finishPublicationCheck).not.toHaveBeenCalled()
+    expect(d.api.checkPublication).not.toHaveBeenCalled()
+  })
+
+  it('checks published media separately after authorizing the property', async () => {
+    const d = dependencies()
+    d.repository.publications.mockResolvedValue([published()])
+    d.api.checkPublication.mockResolvedValue({ available: false, permalink: null })
+    const list = new ListInstagramPublicationsUseCase(d.repository)
+    const check = new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault)
+    await new CheckPropertyInstagramPublicationsUseCase(d.repository, list, check).execute(
+      actor,
       'property-a',
-      actor.id,
     )
+    expect(d.repository.property).toHaveBeenCalledWith(actor.tenantId, 'property-a')
+    expect(d.repository.finishPublicationCheck).toHaveBeenCalledWith(
+      expect.anything(),
+      'INSTAGRAM_MEDIA_UNAVAILABLE',
+      null,
+    )
+  })
+
+  it('does not check remote media when the property is inaccessible', async () => {
+    const d = dependencies()
+    d.repository.property.mockResolvedValue(null)
+    const list = new ListInstagramPublicationsUseCase(d.repository)
+    const check = new CheckInstagramPublicationUseCase(d.repository, d.api, d.vault)
+    await expect(
+      new CheckPropertyInstagramPublicationsUseCase(d.repository, list, check).execute(
+        actor,
+        'property-a',
+      ),
+    ).rejects.toMatchObject({ status: 404 })
+    expect(d.api.checkPublication).not.toHaveBeenCalled()
+    expect(d.repository.claimPublicationCheck).not.toHaveBeenCalled()
   })
 })
 

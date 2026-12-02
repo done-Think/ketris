@@ -208,7 +208,10 @@ describe('Personal Instagram publication panel', () => {
       ]
       render(<PropertyInstagramPanel property={property} />)
       expect(screen.queryByRole('button', { name: 'Publicar novamente' })).not.toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: 'Ver publicação' })).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Ver publicação' })).toHaveAttribute(
+        'href',
+        'https://www.instagram.com/p/example/',
+      )
       await userEvent.click(screen.getByRole('button', { name: 'Atualizar status' }))
       expect(mocks.refetch).toHaveBeenCalledOnce()
     },

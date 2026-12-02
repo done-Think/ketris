@@ -35,7 +35,7 @@ describe('Instagram crop persistence contract', () => {
     )
     expect(saved.imageCrops).toEqual([crop])
   })
-  it('replaces crop coordinates and clears prepared copies when reviewing a failed post again', async () => {
+  it('replaces crop coordinates while retaining media references for worker cleanup', async () => {
     const sample = {
       ...publication(),
       imageCrops: [],
@@ -56,9 +56,12 @@ describe('Instagram crop persistence contract', () => {
     )
     expect(prisma.instagramPublication.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ imageCrops: [crop], preparedKeys: [] }),
+        data: expect.objectContaining({ imageCrops: [crop], createdAt: expect.any(Date) }),
       }),
     )
+    expect(
+      vi.mocked(prisma.instagramPublication.updateMany).mock.calls[0][0].data,
+    ).not.toHaveProperty('preparedKeys')
   })
   it('loads saved coordinates on a background worker lease', async () => {
     const sample = {
