@@ -87,7 +87,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     request: { params: avatarMediaParamsSchema },
     responses: {
       200: {
-        description: 'Imagem de avatar.',
+        description:
+          'Imagem de avatar. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox.',
         content: {
           'image/jpeg': { schema: avatarBinarySchema },
           'image/png': { schema: avatarBinarySchema },

@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
 import { serveStoredImage } from '@server/shared/http/serve-image'
+import { storedMediaSecurityHeaders } from '@server/shared/http/stored-media-headers'
 import { withErrorHandling } from '@server/shared/http'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import {
@@ -29,6 +30,7 @@ export const GET = withErrorHandling(
           headers: {
             'Content-Type': getContentTypeFromMediaKey(objectKey),
             'Cache-Control': 'public, max-age=31536000, immutable',
+            ...storedMediaSecurityHeaders,
           },
         })
       }
