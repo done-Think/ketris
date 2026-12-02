@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect } from 'vitest'
 import { POST as act } from '../../tickets/[id]/actions/route'
 import { POST } from '../../tickets/route'
+import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
 import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 import { uploadToStorage } from './maintenance-storage'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
@@ -155,9 +156,9 @@ export function setupMaintenanceIntegration() {
     return act(request(`tickets/${id}/actions`, 'POST', token, body), context(id))
   }
 
-  function attachmentRequest(id: string, token: string) {
+  function attachmentRequest(id: string, token: string, content: Uint8Array = tinyPng) {
     const formData = new FormData()
-    formData.set('file', new File(['test image'], 'repair.png', { type: 'image/png' }))
+    formData.set('file', new File([new Uint8Array(content)], 'repair.png', { type: 'image/png' }))
     return createMultipartRequest(
       `http://localhost/api/maintenance/tickets/${id}/attachments`,
       formData,

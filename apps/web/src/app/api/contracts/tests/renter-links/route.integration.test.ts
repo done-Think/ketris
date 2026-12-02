@@ -19,6 +19,7 @@ import { GET as readCharge } from '../../../financial/charges/[id]/route'
 import { GET as listContracts } from '../../route'
 import { GET as readContract } from '../../[id]/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
+import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
 import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 
 const { upload, download } = vi.hoisted(() => ({ upload: vi.fn(), download: vi.fn() }))
@@ -422,7 +423,7 @@ describe('Contracts, financial and maintenance share explicit renter links', () 
       ).status,
     ).toBe(200)
     const form = new FormData()
-    form.set('file', new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' }))
+    form.set('file', new File([new Uint8Array(tinyPng)], 'photo.png', { type: 'image/png' }))
     const attached = await uploadAttachment(
       await createMultipartRequest('http://localhost/api/maintenance/upload', form, {
         authorization: `Bearer ${renter.token}`,

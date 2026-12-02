@@ -78,6 +78,11 @@ export function createAnimatedWebp() {
   return sharp(twoFrameGif, { animated: true }).webp().toBuffer()
 }
 
+export const tinyPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWPQyLsDAAI0AXOU5AAcAAAAAElFTkSuQmCC',
+  'base64',
+)
+
 export const disguisedFiles = {
   html: Buffer.from('<!doctype html><html><body><script>alert(1)</script></body></html>'),
   pdf: Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n'),

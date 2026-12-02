@@ -1,4 +1,5 @@
 import { ConflictError, ForbiddenError } from '@server/shared/errors'
+import { createImageSanitizer } from '@server/shared/tests/fixtures/image-sanitizer'
 import { describe, expect, it, vi } from 'vitest'
 import { canAccessTicket, publicTicket } from '../../../application/authorization'
 import { AddMaintenanceTicketNoteUseCase } from '../../../application/use-cases/add-maintenance-ticket-note.use-case'
@@ -47,7 +48,11 @@ describe('Maintenance access', () => {
     const storage = {
       upload: vi.fn().mockResolvedValue({ url: 'private.png', contentType: 'image/png' }),
     }
-    await new UploadMaintenanceTicketAttachmentUseCase(repo, storage).execute({
+    await new UploadMaintenanceTicketAttachmentUseCase(
+      repo,
+      storage,
+      createImageSanitizer(),
+    ).execute({
       ...sharedRenter,
       ticketId: ticket.id,
       filename: 'photo.png',
