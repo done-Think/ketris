@@ -21,7 +21,7 @@ import type {
   StoredCharge,
   StoredChargeListItem,
 } from '../types/charge-entity'
-import type { ChargeEditableField, ChargeStatus } from '../types/charge'
+import type { ChargeEditableField, ChargeStatus, StoredChargeStatus } from '../types/charge'
 import type { StoredChargeReceiptFile } from '../types/charge-receipt'
 import type { ChargeReadScope } from '../types/charge-read-scope'
 import type { ChargeWithRelations } from '../types/prisma-charge-repository'
@@ -337,6 +337,19 @@ export class PrismaChargeRepository implements ChargeRepository {
     return events > 0 || receipts > 0
   }
 
+  async findStatusBeforePayment(
+    tenantId: string,
+    chargeId: string,
+  ): Promise<StoredChargeStatus | null> {
+    const event = await prisma.chargeAuditEvent.findFirst({
+      where: { tenantId, chargeId, action: 'PAYMENT_REGISTERED' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { fromStatus: true },
+    })
+
+    return event?.fromStatus ?? null
+  }
+
   async update(
     current: StoredCharge,
     changes: ChargeChanges,
@@ -417,11 +430,12 @@ export class PrismaChargeRepository implements ChargeRepository {
   async reversePayment(
     current: StoredCharge,
     reason: string,
+    restoredStatus: StoredChargeStatus,
     actor: ChargeMutationActor,
   ): Promise<StoredCharge> {
     await prisma.$transaction(async (tx) => {
       await guardedUpdate(tx, current, {
-        status: 'PENDING',
+        status: restoredStatus,
         paidAt: null,
         paidById: null,
         paymentMethod: null,
@@ -434,7 +448,7 @@ export class PrismaChargeRepository implements ChargeRepository {
         actorUserId: actor.actorId,
         action: 'PAYMENT_REVERSED',
         fromStatus: 'PAID',
-        toStatus: 'PENDING',
+        toStatus: restoredStatus,
         reason,
         receiptId: current.receipt?.id ?? null,
         snapshot: {

@@ -10297,8 +10297,8 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Estorna o pagamento (paga volta a pendente)
-     * @description Motivo obrigatório. O comprovante continua acessível pelo histórico.
+     * Estorna o pagamento (volta ao status de antes do pagamento)
+     * @description Motivo obrigatório. A cobrança volta a pendente ou agendada, conforme estava quando o pagamento foi registrado (pendente se não houver registro). O comprovante continua acessível pelo histórico.
      */
     post: {
       parameters: {

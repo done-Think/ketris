@@ -120,7 +120,7 @@
     },
     "reverse": {
       "title": "Reverse payment",
-      "description": "The charge goes back to pending. The payment and receipt stay in the history.",
+      "description": "The charge goes back to the status it had before the payment (pending or scheduled). The payment and receipt stay in the history.",
       "reason": "Reversal reason",
       "cancel": "Back",
       "confirm": "Reverse payment"
