@@ -7,6 +7,7 @@ import {
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
 import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import { createUserRequestSchema, createUserResponseSchema } from './schemas/create-user.schema'
@@ -50,7 +51,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Auth'],
     summary: 'Envia o avatar do usuário autenticado',
     description:
-      'Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada.',
+      'Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: { required: true, content: { 'multipart/form-data': { schema: avatarUploadSchema } } },
@@ -62,7 +64,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: avatarUploadResponseSchema } },
       },
       400: {
-        description: 'Arquivo inválido.',
+        description: 'Arquivo inválido ou com conteúdo que não é uma imagem válida.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {

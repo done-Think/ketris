@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { prisma } from '@server/db/prisma'
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
+import { createTestImage, disguisedFiles } from '@server/shared/tests/fixtures/uploaded-image-files'
 import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 import { POST } from '../../me/avatar/route'
 
@@ -17,8 +18,10 @@ describe('POST /auth/me/avatar', () => {
   let tenantId: string
   let userId: string
   let token: string
+  let png: Buffer
   const tokenService = new JoseTokenService()
   beforeAll(async () => {
+    png = await createTestImage('png')
     const tenant = await prisma.tenant.create({
       data: { name: 'Avatar test', slug: `avatar-${randomUUID()}` },
     })
@@ -54,9 +57,9 @@ describe('POST /auth/me/avatar', () => {
     if (tenantId) await prisma.tenant.delete({ where: { id: tenantId } })
   })
 
-  function request(authToken?: string) {
+  function request(authToken?: string, file: Uint8Array = png) {
     const body = new FormData()
-    body.set('file', new File(['image'], 'avatar.png', { type: 'image/png' }))
+    body.set('file', new File([new Uint8Array(file)], 'avatar.png', { type: 'image/png' }))
     body.set('userId', 'another-user')
     body.set('tenantId', 'another-tenant')
     return createMultipartRequest(
@@ -69,8 +72,23 @@ describe('POST /auth/me/avatar', () => {
   it('allows RENTER to upload to the authenticated user namespace regardless of submitted IDs', async () => {
     const response = await POST(await request(token))
     expect(response.status).toBe(201)
-    expect(upload).toHaveBeenCalledWith(expect.objectContaining({ tenantId, userId }))
+    expect(upload).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId,
+        userId,
+        filename: 'avatar.webp',
+        contentType: 'image/webp',
+        body: expect.any(Buffer),
+      }),
+    )
+    expect(upload.mock.calls[0][0].body).not.toEqual(png)
     expect((await response.json()).media.url).toContain(`/avatars/${tenantId}/${userId}/`)
+  })
+  it('rejects HTML disguised as a PNG avatar before reaching storage', async () => {
+    const response = await POST(await request(token, disguisedFiles.html))
+    expect(response.status).toBe(400)
+    expect((await response.json()).error.code).toBe('AVATAR_VALIDATION_ERROR')
+    expect(upload).not.toHaveBeenCalled()
   })
   it('refuses an upload declared above 8 MiB before reading it', async () => {
     const oversized = await request(token)
