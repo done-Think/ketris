@@ -30,6 +30,7 @@ export function handleRouteError(error: unknown, request?: Request): NextRespons
   }
 
   if (error instanceof AppError) {
+    if (error.status >= 500) Sentry.captureException(error)
     return NextResponse.json(
       { error: { code: error.code, message: error.message } },
       { status: error.status },

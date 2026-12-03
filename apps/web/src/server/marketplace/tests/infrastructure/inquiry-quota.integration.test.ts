@@ -4,7 +4,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { prisma } from '@server/db/prisma'
 
-import { InquiryQuotaExceededError } from '../../domain/errors'
+import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
+
+import { InquiryQuotaExceededError, InquiryRateLimitUnavailableError } from '../../domain/errors'
 import { inquiryContactRateLimitKey } from '../../infrastructure/inquiry-rate-limit'
 import { PrismaInquiryRepository } from '../../infrastructure/prisma-inquiry.repository'
 import type { NewInquiry } from '../../types/inquiry'
@@ -52,6 +54,7 @@ describe('transactional inquiry contact quota', () => {
       },
     })
     vi.unstubAllEnvs()
+    vi.restoreAllMocks()
   })
 
   afterAll(async () => {
@@ -108,6 +111,17 @@ describe('transactional inquiry contact quota', () => {
       data: { resetAt: new Date(Date.now() - 1000) },
     })
     await expect(repositories[1].create(inquiry())).resolves.toMatchObject({ leadEmail: email })
+  })
+
+  it('keeps the counter failure as the cause and stores no proposal', async () => {
+    const failure = new Error('counter offline')
+    vi.spyOn(PostgresRateLimitStore.prototype, 'consume').mockRejectedValueOnce(failure)
+
+    const error = await repositories[0].create(inquiry()).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(InquiryRateLimitUnavailableError)
+    expect((error as Error).cause).toBe(failure)
+    expect(await prisma.opportunity.count({ where: { tenantId } })).toBe(0)
   })
 
   it('rolls back quota consumption if storing the proposal fails', async () => {

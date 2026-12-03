@@ -11,7 +11,10 @@ vi.mock('next/server', async (importOriginal) => ({
 // `next/server` no Vitest.
 vi.mock('next-intl/middleware', () => ({ default: () => () => new Response(null) }))
 
-const { unavailable } = vi.hoisted(() => ({ unavailable: vi.fn() }))
+const { unavailable, report } = vi.hoisted(() => ({ unavailable: vi.fn(), report: vi.fn() }))
+vi.mock('@server/shared/observability/sentry-failure-reporter', () => ({
+  failureReporter: { report },
+}))
 vi.mock('../postgres-rate-limit-store', async () => {
   const { InMemoryRateLimitStore } =
     await vi.importActual<typeof import('../rate-limit')>('../rate-limit')
@@ -40,6 +43,7 @@ describe('proxy rate limit', () => {
   beforeEach(() => {
     vi.resetModules()
     unavailable.mockReset()
+    report.mockReset()
     vi.stubEnv('AUTH_TOKEN_SECRET', 'test-rate-limit-key-secret')
     vi.stubEnv('VERCEL', '')
     vi.stubEnv('AUTH_RATE_LIMIT_MAX', '10')
@@ -240,6 +244,38 @@ describe('proxy rate limit', () => {
     expect(general.status).toBe(503)
     expect(await general.json()).toMatchObject({ error: { code: 'API_RATE_LIMIT_UNAVAILABLE' } })
     expect(general.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('reports each counter failure with its cause and still answers 503', async () => {
+    const failure = Object.assign(new Error("Can't reach database server"), { code: 'P1001' })
+    unavailable.mockImplementation(() => {
+      throw failure
+    })
+    const { proxy } = await import('../../../proxy')
+
+    const login = await proxy(postFrom('203.0.113.10', '/api/auth/login'))
+    const general = await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
+
+    expect([login.status, general.status]).toEqual([503, 503])
+    expect(report).toHaveBeenCalledTimes(2)
+    expect(report).toHaveBeenNthCalledWith(1, {
+      module: 'rate_limit',
+      operation: 'auth',
+      error: failure,
+    })
+    expect(report).toHaveBeenNthCalledWith(2, {
+      module: 'rate_limit',
+      operation: 'api',
+      error: failure,
+    })
+  })
+
+  it('does not report when the counter answers', async () => {
+    const { proxy } = await import('../../../proxy')
+
+    await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
+
+    expect(report).not.toHaveBeenCalled()
   })
 
   it.each([

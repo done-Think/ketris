@@ -8,6 +8,7 @@ import type { RateLimitPolicy, RateLimitResult } from '@server/security/types/ra
 import { getAuthRateLimitKey } from '@server/security/client-key'
 import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
 import { validateApiContract } from '@server/shared/http/api-contract'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { resolveRequestLocale } from '@server/shared/http/request-locale'
 import { validationMessage } from '@server/shared/http/validation-messages'
 import {
@@ -86,7 +87,8 @@ export async function proxy(request: NextRequest) {
   let result: RateLimitResult
   try {
     result = await store.consume({ key: getAuthRateLimitKey(request.headers), policy })
-  } catch {
+  } catch (error) {
+    failureReporter.report({ module: 'rate_limit', operation: policy.name, error })
     return NextResponse.json(
       {
         error: {
