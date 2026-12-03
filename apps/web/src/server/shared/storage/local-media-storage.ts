@@ -7,7 +7,7 @@ function resolveLocalUploadPath(scope: string, key: string) {
   const basePath = path.join(localUploadsRoot, scope)
   const filePath = path.resolve(basePath, key)
 
-  if (!filePath.startsWith(path.resolve(basePath))) {
+  if (!filePath.startsWith(path.resolve(basePath) + path.sep)) {
     throw new Error('Caminho de mídia local inválido.')
   }
 
