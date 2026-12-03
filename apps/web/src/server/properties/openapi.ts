@@ -21,6 +21,7 @@ import {
   propertyMediaBinarySchema,
   propertyIdParamsSchema,
   propertyResponseSchema,
+  propertySaveResponseSchema,
 } from './schemas/property.schema'
 
 export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
@@ -103,7 +104,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     responses: {
       201: {
         description: 'Imóvel criado.',
-        content: { 'application/json': { schema: propertyResponseSchema } },
+        content: { 'application/json': { schema: propertySaveResponseSchema } },
       },
       400: {
         description: 'Corpo da requisição inválido.',
@@ -150,7 +151,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
     responses: {
       200: {
         description: 'Imóvel atualizado.',
-        content: { 'application/json': { schema: propertyResponseSchema } },
+        content: { 'application/json': { schema: propertySaveResponseSchema } },
       },
       400: {
         description: 'Corpo da requisição inválido.',

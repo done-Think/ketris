@@ -54,9 +54,10 @@ describe('SearchPropertiesUseCase', () => {
         saveResult: vi.fn().mockResolvedValue(true),
       },
       {
-        locate: vi
-          .fn()
-          .mockResolvedValue({ latitude: summary.latitude, longitude: summary.longitude }),
+        locate: vi.fn().mockResolvedValue({
+          status: 'found',
+          coordinates: { latitude: summary.latitude, longitude: summary.longitude },
+        }),
       },
     )
     const result = await new SearchPropertiesUseCase(deps.propertyRepository, locations).execute({
