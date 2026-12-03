@@ -73,6 +73,18 @@ describe('PlatformSignInForm', () => {
     expect(push).not.toHaveBeenCalled()
   })
 
+  it('avisa muitas tentativas quando a conta está bloqueada, sem navegar', async () => {
+    signIn.mockResolvedValue({ ok: false, error: 'RATE_LIMIT_EXCEEDED' })
+    renderForm()
+
+    await submit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+    )
+    expect(push).not.toHaveBeenCalled()
+  })
+
   it('encerra e bloqueia uma sessão que não é de plataforma', async () => {
     signIn.mockResolvedValue({ ok: true, error: null })
     getSession.mockResolvedValue({ scope: 'tenant' })
