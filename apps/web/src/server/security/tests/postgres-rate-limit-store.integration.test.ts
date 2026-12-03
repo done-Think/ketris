@@ -71,4 +71,40 @@ describe('Postgres shared rate limit', () => {
       }
     },
   )
+
+  it('reserves batches atomically across instances without granting more than the limit', async () => {
+    const key = `batch-${randomUUID()}`
+    const storedKey = `api:${key}`
+    const stores = [new PostgresRateLimitStore(), new PostgresRateLimitStore()]
+    const policy = createRateLimitPolicy('api', 25, 60_000)
+
+    try {
+      const reservations = await Promise.all(
+        Array.from({ length: 6 }, (_, index) =>
+          stores[index % stores.length].reserve({ key, policy, tokens: 10 }),
+        ),
+      )
+      expect(reservations.reduce((total, item) => total + item.granted, 0)).toBe(25)
+      expect(reservations.filter((item) => item.granted === 0)).toHaveLength(3)
+      expect(Math.min(...reservations.map((item) => item.remaining))).toBe(0)
+      expect(await stores[0].consume({ key, policy })).toMatchObject({
+        allowed: false,
+        remaining: 0,
+      })
+      const [bucket] = await prisma.$queryRaw<{ count: number }[]>`
+        SELECT "count" FROM "auth_rate_limit_buckets" WHERE "key" = ${storedKey}
+      `
+      expect(bucket.count).toBeLessThanOrEqual(policy.limit + 10)
+
+      await prisma.$executeRaw`
+        UPDATE "auth_rate_limit_buckets" SET "resetAt" = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - INTERVAL '1 second'
+        WHERE "key" = ${storedKey}
+      `
+      const nextWindow = await stores[1].reserve({ key, policy, tokens: 10 })
+      expect(nextWindow).toMatchObject({ granted: 10, remaining: 15 })
+      expect(nextWindow.resetAt - nextWindow.observedAt).toBe(60_000)
+    } finally {
+      await prisma.$executeRaw`DELETE FROM "auth_rate_limit_buckets" WHERE "key" = ${storedKey}`
+    }
+  })
 })

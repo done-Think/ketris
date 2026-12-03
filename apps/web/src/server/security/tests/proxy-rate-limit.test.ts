@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import type { RateLimitInput } from '../types/rate-limit.types'
+import type { RateLimitInput, RateLimitReservationInput } from '../types/rate-limit.types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/server', async (importOriginal) => ({
@@ -29,6 +29,17 @@ vi.mock('../postgres-rate-limit-store', async () => {
       async consume(input: RateLimitInput) {
         unavailable()
         return this.store.consume(input)
+      }
+      async reserve(input: RateLimitReservationInput) {
+        unavailable()
+        const results = Array.from({ length: input.tokens }, () => this.store.consume(input))
+        const last = results[results.length - 1]
+        return {
+          granted: results.filter((result) => result.allowed).length,
+          remaining: last.remaining,
+          resetAt: last.resetAt,
+          observedAt: Date.now(),
+        }
       }
       async cleanupExpired() {
         return 0
@@ -208,6 +219,20 @@ describe('proxy rate limit', () => {
     const recovery = await proxy(postFrom('203.0.113.12', '/api/auth/password-reset-codes'))
     expect(recovery.status).not.toBe(429)
     expect(recovery.headers.get('RateLimit-Remaining')).toBe('9')
+  })
+
+  it('reaches the shared counter once per batch for general API requests', async () => {
+    vi.stubEnv('API_RATE_LIMIT_MAX', '25')
+    vi.stubEnv('API_RATE_LIMIT_BATCH_SIZE', '10')
+    const { proxy } = await import('../../../proxy')
+    const statuses: number[] = []
+    for (let attempt = 0; attempt < 26; attempt += 1)
+      statuses.push((await proxy(postFrom('203.0.113.13', '/api/crm/leads'))).status)
+    expect(statuses.indexOf(429)).toBe(25)
+    expect(unavailable).toHaveBeenCalledTimes(3)
+
+    await proxy(postFrom('203.0.113.13', '/api/auth/login'))
+    expect(unavailable).toHaveBeenCalledTimes(4)
   })
 
   it.each(['/api/auth/callback/platform-credentials', '/api/auth/password-reset-codes'])(
