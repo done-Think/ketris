@@ -14,6 +14,7 @@ import type { FavoriteButtonVariant } from '../../types/favorite-property'
 const mocks = vi.hoisted(() => ({
   status: 'authenticated' as 'authenticated' | 'unauthenticated' | 'loading',
   searchParams: new URLSearchParams(),
+  actorKey: ['tenant-1', 'user-1', 'RENTER'] as (string | null)[],
 }))
 
 vi.mock('next-auth/react', () => ({ useSession: () => ({ status: mocks.status, data: null }) }))
@@ -22,7 +23,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => mocks.searchParams,
 }))
 vi.mock('../../hooks/use-marketplace-actor-key', () => ({
-  useMarketplaceActorKey: () => ['tenant-1', 'user-1', 'RENTER'],
+  useMarketplaceActorKey: () => mocks.actorKey,
 }))
 vi.mock('../../services/favorite-properties-service', () => ({
   favoritePropertiesService: { list: vi.fn(), save: vi.fn(), remove: vi.fn() },
@@ -43,21 +44,27 @@ function mockSavedIds(ids: string[]) {
   })
 }
 
+let renderedClient: QueryClient | null = null
+
 function renderButton(variant: FavoriteButtonVariant = 'detail') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
+  renderedClient = client
+  const tree = () => (
     <QueryClientProvider client={client}>
       <SnackbarProvider domRoot={document.body}>
         <FavoriteButton propertyId="p1" variant={variant} />
       </SnackbarProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+  const view = render(tree())
+  return { ...view, rerenderButton: () => view.rerender(tree()) }
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.status = 'authenticated'
   mocks.searchParams = new URLSearchParams()
+  mocks.actorKey = ['tenant-1', 'user-1', 'RENTER']
   mockSavedIds([])
   service.save.mockResolvedValue({ propertyId: 'p1', savedAt })
   service.remove.mockResolvedValue(undefined)
@@ -141,6 +148,63 @@ describe('FavoriteButton', () => {
 
     await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1))
     expect(window.location.search).toBe('?purpose=rent')
+  })
+
+  it('shows the property as saved when the first list answers after the login save', async () => {
+    mocks.searchParams = new URLSearchParams('saveFavorite=p1')
+    let answerFirstList: (ids: string[]) => void = () => {}
+    service.list.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerFirstList = (ids) =>
+            resolve({
+              limit: 200,
+              favorites: ids.map((propertyId) => ({
+                propertyId,
+                savedAt,
+                available: false,
+                property: { title: 'Apartamento', city: null, neighborhood: null },
+              })),
+            })
+        }),
+    )
+    mockSavedIds(['p1'])
+    renderButton()
+
+    await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1))
+    answerFirstList([])
+    await waitFor(() => expect(renderedClient?.isMutating()).toBe(0))
+
+    expect(screen.getByRole('button', { name: 'Favoritado' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('shows the saved state when the session scope changes while the login save runs', async () => {
+    mocks.searchParams = new URLSearchParams('saveFavorite=p1')
+    mocks.actorKey = [null, 'user-1', 'RENTER']
+    let finishSave: () => void = () => {}
+    service.save.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishSave = () => resolve({ propertyId: 'p1', savedAt })
+        }),
+    )
+    const view = renderButton()
+    await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1))
+
+    mocks.actorKey = ['tenant-1', 'user-1', 'RENTER']
+    view.rerenderButton()
+    await waitFor(() => expect(service.list).toHaveBeenCalledTimes(2))
+    mockSavedIds(['p1'])
+    finishSave()
+    await waitFor(() => expect(renderedClient?.isMutating()).toBe(0))
+
+    expect(await screen.findByRole('button', { name: 'Favoritado' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('saves the property from the card heart when the person comes back from login', async () => {

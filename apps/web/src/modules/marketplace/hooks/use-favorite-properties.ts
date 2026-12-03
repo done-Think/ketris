@@ -52,6 +52,8 @@ export function useToggleFavoriteProperty() {
       if (favorite) await favoritePropertiesService.save(propertyId)
       else await favoritePropertiesService.remove(propertyId)
     },
+    onMutate: () =>
+      queryClient.cancelQueries({ queryKey: marketplaceQueryKeys.favorites(actorKey) }),
     onError: (error) => {
       const limit = queryClient.getQueryData<FavoritePropertiesResponse>(
         marketplaceQueryKeys.favorites(actorKey),
