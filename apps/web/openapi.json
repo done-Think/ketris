@@ -3,7 +3,7 @@
   "info": {
     "title": "Ketris BFF API",
     "version": "3.0.0",
-    "description": "API interna do BFF do Ketris (Next.js Route Handlers). Ver docs/adr/0001-bff-banco-orm.md e docs/adr/0002-arquitetura-interna-bff.md."
+    "description": "API interna do BFF do Ketris (Next.js Route Handlers). Ver docs/adr/0001-bff-banco-orm.md e docs/adr/0002-arquitetura-interna-bff.md.\n\n**Autenticação:** rotas com cadeado exigem `Authorization: Bearer <accessToken>`. Tenants obtêm o token em `POST /auth/login`; a administração da plataforma, em `POST /platform/login`. Os dois tokens não são intercambiáveis.\n\n**Versão do contrato:** quase todas as rotas exigem o cabeçalho `X-Ketris-Api-Version: 3`. Sem ele, ou com versão antiga, a resposta é 409 `CLIENT_UPDATE_REQUIRED`.\n\n**Erros:** respostas de erro JSON seguem `ErrorResponse` (`error.code`, `error.message` e, em validações, `error.issues`)."
   },
   "servers": [{ "url": "/api" }],
   "components": {
@@ -248,6 +248,55 @@
             "required": ["id", "name"]
           }
         ]
+      },
+      "InstagramPublication": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "propertyId": { "type": "string" },
+          "accountId": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "PREPARING",
+              "READY",
+              "PUBLISHING",
+              "VERIFYING",
+              "PUBLISHED",
+              "FAILED",
+              "BLOCKED",
+              "CANCELLED"
+            ]
+          },
+          "permalink": { "type": "string", "nullable": true },
+          "errorCode": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "propertyId",
+          "accountId",
+          "status",
+          "permalink",
+          "errorCode",
+          "createdAt"
+        ]
+      },
+      "InstagramConnection": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "false quando INSTAGRAM_ENABLED não está ativo."
+          },
+          "connected": { "type": "boolean" },
+          "accountId": { "type": "string" },
+          "username": { "type": "string" },
+          "expired": { "type": "boolean" },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["configured", "connected"]
       },
       "AddMaintenanceTicketNoteRequest": {
         "type": "object",
@@ -6253,7 +6302,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "411": {
             "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido.",
@@ -6268,6 +6320,7 @@
             }
           }
         },
+        "operationId": "postAuthMeAvatar",
         "parameters": [
           {
             "in": "header",
@@ -6303,7 +6356,8 @@
             }
           },
           "404": { "description": "Imagem inexistente ou chave inválida." }
-        }
+        },
+        "operationId": "getAuthMediaByKey"
       }
     },
     "/auth/login": {
@@ -6342,9 +6396,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthLogin",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6388,9 +6447,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthRefresh",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6441,12 +6505,13 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant.",
+            "description": "Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postAuthUsers",
         "parameters": [
           {
             "in": "header",
@@ -6519,9 +6584,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getAuthUsers"
       }
     },
     "/auth/users/{id}": {
@@ -6582,9 +6651,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getAuthUsersById"
       },
       "patch": {
         "tags": ["Auth"],
@@ -6650,12 +6723,13 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant.",
+            "description": "Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchAuthUsersById"
       },
       "delete": {
         "tags": ["Auth"],
@@ -6716,9 +6790,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deleteAuthUsersById"
       }
     },
     "/auth/users/{id}/approve": {
@@ -6781,9 +6859,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "patchAuthUsersByIdApprove"
       }
     },
     "/auth/password-reset-codes": {
@@ -6807,9 +6889,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthPasswordResetCodes",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6855,7 +6942,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "429": {
             "description": "Orçamento cumulativo de tentativas por e-mail esgotado.",
@@ -6864,6 +6954,8 @@
             }
           }
         },
+        "operationId": "postAuthPasswordResetCodesVerify",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6902,9 +6994,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthResetPassword",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6935,9 +7032,41 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthLogout",
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/session/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Encerra a sessão do navegador e revoga o refresh token dela",
+        "description": "Lê o refresh token do cookie de sessão do NextAuth (tenant ou platform admin) e o revoga. Não exige Bearer nem corpo. Idempotente: sem sessão, também retorna 204. O cookie em si é removido em seguida por `POST /auth/signout` do NextAuth.",
+        "responses": {
+          "204": { "description": "Sessão revogada, ou não havia sessão." },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postSessionLogout",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -6977,9 +7106,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postAuthMePassword",
         "parameters": [
           {
             "in": "header",
@@ -7014,7 +7147,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "429": {
             "description": "Limite de solicitações de código excedido.",
@@ -7023,6 +7159,7 @@
             }
           }
         },
+        "operationId": "postAuthEmailVerificationCodes",
         "parameters": [
           {
             "in": "header",
@@ -7070,7 +7207,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "429": {
             "description": "Orçamento cumulativo de tentativas por e-mail esgotado.",
@@ -7079,6 +7219,7 @@
             }
           }
         },
+        "operationId": "postAuthEmailVerificationCodesVerify",
         "parameters": [
           {
             "in": "header",
@@ -7130,7 +7271,7 @@
             }
           },
           "409": {
-            "description": "E-mail já utilizado no tenant.",
+            "description": "E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7142,6 +7283,7 @@
             }
           }
         },
+        "operationId": "postAuthMeEmailChange",
         "parameters": [
           {
             "in": "header",
@@ -7191,7 +7333,7 @@
             }
           },
           "409": {
-            "description": "E-mail já utilizado no tenant.",
+            "description": "E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7203,6 +7345,7 @@
             }
           }
         },
+        "operationId": "postAuthMeEmailChangeVerify",
         "parameters": [
           {
             "in": "header",
@@ -7275,7 +7418,7 @@
             }
           },
           "409": {
-            "description": "E-mail já utilizado no tenant.",
+            "description": "E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7286,7 +7429,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postAuthUsersByIdEmailChange"
       }
     },
     "/auth/email-change/verify": {
@@ -7312,7 +7456,7 @@
             }
           },
           "409": {
-            "description": "Novo e-mail passou a ser utilizado por outra conta do mesmo tenant.",
+            "description": "Novo e-mail passou a ser utilizado por outra conta do mesmo tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7324,6 +7468,7 @@
             }
           }
         },
+        "operationId": "postAuthEmailChangeVerify",
         "parameters": [
           {
             "in": "header",
@@ -7355,9 +7500,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postPlatformLogout",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -7403,9 +7553,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postPlatformLogin",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -7451,9 +7606,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postPlatformRefresh",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -7486,9 +7646,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getPlatformAdmins",
         "parameters": [
           {
             "in": "header",
@@ -7546,9 +7710,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPlatformAdminsById"
       },
       "patch": {
         "tags": ["Platform"],
@@ -7614,12 +7782,13 @@
             }
           },
           "409": {
-            "description": "Já existe um platform admin com este e-mail.",
+            "description": "Já existe um platform admin com este e-mail. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchPlatformAdminsById"
       },
       "delete": {
         "tags": ["Platform"],
@@ -7679,9 +7848,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deletePlatformAdminsById"
       }
     },
     "/platform/overview": {
@@ -7705,9 +7878,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getPlatformOverview",
         "parameters": [
           {
             "in": "header",
@@ -7796,9 +7973,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPlatformTenants"
       },
       "post": {
         "tags": ["Platform"],
@@ -7837,12 +8018,13 @@
             }
           },
           "409": {
-            "description": "Já existe um tenant com este slug.",
+            "description": "Já existe um tenant com este slug. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postPlatformTenants",
         "parameters": [
           {
             "in": "header",
@@ -7874,7 +8056,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getPlatformSystemHealth"
       }
     },
     "/platform/finance": {
@@ -7899,9 +8082,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getPlatformFinance",
         "parameters": [
           {
             "in": "header",
@@ -7934,9 +8121,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getPlatformPlans",
         "parameters": [
           {
             "in": "header",
@@ -8014,9 +8205,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "patchPlatformPlansByAccountType"
       }
     },
     "/platform/tenants/{id}/account": {
@@ -8085,12 +8280,13 @@
             }
           },
           "409": {
-            "description": "O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo.",
+            "description": "O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchPlatformTenantsByIdAccount"
       }
     },
     "/platform/tenants/{id}/users": {
@@ -8152,9 +8348,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPlatformTenantsByIdUsers"
       }
     },
     "/platform/tenants/{id}": {
@@ -8203,9 +8403,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPlatformTenantsById"
       }
     },
     "/marketplace/profiles/{kind}/address": {
@@ -8256,9 +8460,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceProfilesByKindAddress"
       },
       "put": {
         "tags": ["Marketplace"],
@@ -8315,12 +8523,13 @@
             }
           },
           "409": {
-            "description": "The handle is already assigned or the profile is not published. The previous address remains unchanged.",
+            "description": "The handle is already assigned or the profile is not published. The previous address remains unchanged. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "putMarketplaceProfilesByKindAddress"
       }
     },
     "/marketplace/profiles/{kind}/address/availability": {
@@ -8382,12 +8591,13 @@
             }
           },
           "409": {
-            "description": "Publish the profile before checking or editing its address.",
+            "description": "Publish the profile before checking or editing its address. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getMarketplaceProfilesByKindAddressAvailability"
       }
     },
     "/marketplace/favorites": {
@@ -8412,9 +8622,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getMarketplaceFavorites",
         "parameters": [
           {
             "in": "header",
@@ -8481,7 +8695,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Limite de favoritos atingido.",
@@ -8489,7 +8706,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "putMarketplaceFavoritesByPropertyId"
       },
       "delete": {
         "tags": ["Marketplace"],
@@ -8532,9 +8750,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deleteMarketplaceFavoritesByPropertyId"
       }
     },
     "/marketplace/stats": {
@@ -8552,9 +8774,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getMarketplaceStats",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -8689,9 +8916,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceProperties",
+        "security": []
       }
     },
     "/marketplace/properties/{id}": {
@@ -8734,9 +8966,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplacePropertiesById",
+        "security": []
       }
     },
     "/marketplace/properties/{id}/inquiries": {
@@ -8792,7 +9029,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "429": {
             "description": "Limite por cliente ou por imóvel e e-mail excedido. Retry-After indica quando tentar novamente.",
@@ -8806,7 +9046,9 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postMarketplacePropertiesByIdInquiries",
+        "security": []
       }
     },
     "/marketplace/agencies": {
@@ -8851,9 +9093,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceAgencies",
+        "security": []
       }
     },
     "/marketplace/agencies/{id}": {
@@ -8896,9 +9143,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceAgenciesById",
+        "security": []
       }
     },
     "/marketplace/brokers": {
@@ -8943,9 +9195,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceBrokers",
+        "security": []
       }
     },
     "/marketplace/brokers/{id}": {
@@ -8988,9 +9245,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMarketplaceBrokersById",
+        "security": []
       }
     },
     "/marketplace/profiles/agency": {
@@ -9013,10 +9275,20 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getMarketplaceProfilesAgency",
         "parameters": [
           {
             "in": "header",
@@ -9059,10 +9331,20 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "putMarketplaceProfilesAgency",
         "parameters": [
           {
             "in": "header",
@@ -9094,6 +9376,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Perfil ainda não foi salvo nenhuma vez.",
             "content": {
@@ -9101,7 +9389,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Faltam campos obrigatórios para publicar.",
@@ -9110,6 +9401,7 @@
             }
           }
         },
+        "operationId": "postMarketplaceProfilesAgencyPublish",
         "parameters": [
           {
             "in": "header",
@@ -9141,6 +9433,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Perfil ainda não foi salvo nenhuma vez.",
             "content": {
@@ -9148,9 +9446,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postMarketplaceProfilesAgencyUnpublish",
         "parameters": [
           {
             "in": "header",
@@ -9182,10 +9484,20 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getMarketplaceProfilesBroker",
         "parameters": [
           {
             "in": "header",
@@ -9228,10 +9540,20 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "putMarketplaceProfilesBroker",
         "parameters": [
           {
             "in": "header",
@@ -9263,6 +9585,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Perfil ainda não foi salvo nenhuma vez.",
             "content": {
@@ -9270,7 +9598,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Faltam campos obrigatórios para publicar.",
@@ -9279,6 +9610,7 @@
             }
           }
         },
+        "operationId": "postMarketplaceProfilesBrokerPublish",
         "parameters": [
           {
             "in": "header",
@@ -9310,6 +9642,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "403": {
+            "description": "Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Perfil ainda não foi salvo nenhuma vez.",
             "content": {
@@ -9317,9 +9655,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postMarketplaceProfilesBrokerUnpublish",
         "parameters": [
           {
             "in": "header",
@@ -9373,7 +9715,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "411": {
             "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido.",
@@ -9388,6 +9733,7 @@
             }
           }
         },
+        "operationId": "postMarketplaceProfilesMedia",
         "parameters": [
           {
             "in": "header",
@@ -9428,7 +9774,8 @@
             }
           },
           "404": { "description": "Imagem inexistente ou chave fora do escopo permitido." }
-        }
+        },
+        "operationId": "getMarketplaceMediaByKey"
       }
     },
     "/properties/{id}/history": {
@@ -9503,9 +9850,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPropertiesByIdHistory"
       }
     },
     "/properties/{id}/history/{eventId}": {
@@ -9562,9 +9913,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPropertiesByIdHistoryByEventId"
       }
     },
     "/properties/brokers": {
@@ -9627,9 +9982,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPropertiesBrokers"
       }
     },
     "/properties/owners": {
@@ -9692,9 +10051,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPropertiesOwners"
       }
     },
     "/properties": {
@@ -9803,9 +10166,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getProperties"
       },
       "post": {
         "tags": ["Properties"],
@@ -9840,9 +10207,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postProperties",
         "parameters": [
           {
             "in": "header",
@@ -9884,6 +10255,12 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Imóvel não encontrado neste tenant.",
             "content": {
@@ -9891,9 +10268,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getPropertiesById"
       },
       "patch": {
         "tags": ["Properties"],
@@ -9936,6 +10317,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Imóvel não encontrado neste tenant.",
             "content": {
@@ -9943,9 +10330,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "patchPropertiesById"
       },
       "delete": {
         "tags": ["Properties"],
@@ -9968,6 +10359,12 @@
         ],
         "responses": {
           "204": { "description": "Imóvel inativado. Dados, mídias e vínculos preservados." },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Imóvel não encontrado neste tenant.",
             "content": {
@@ -9975,9 +10372,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deletePropertiesById"
       }
     },
     "/properties/{id}/publish": {
@@ -10015,6 +10416,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Imóvel não encontrado neste tenant.",
             "content": {
@@ -10022,9 +10429,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postPropertiesByIdPublish"
       }
     },
     "/properties/{id}/unpublish": {
@@ -10056,6 +10467,12 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Imóvel não encontrado neste tenant.",
             "content": {
@@ -10063,9 +10480,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postPropertiesByIdUnpublish"
       }
     },
     "/properties/media": {
@@ -10110,7 +10531,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "411": {
             "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido.",
@@ -10131,6 +10555,7 @@
             }
           }
         },
+        "operationId": "postPropertiesMedia",
         "parameters": [
           {
             "in": "header",
@@ -10177,7 +10602,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getPropertiesMediaByKey"
       }
     },
     "/crm/leads/{id}/interactions": {
@@ -10241,9 +10667,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmLeadsByIdInteractions"
       },
       "post": {
         "tags": ["CRM"],
@@ -10300,7 +10730,7 @@
             }
           },
           "409": {
-            "description": "Request identifier conflict.",
+            "description": "Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -10311,7 +10741,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postCrmLeadsByIdInteractions"
       }
     },
     "/crm/contacts/{id}/interactions": {
@@ -10375,9 +10806,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmContactsByIdInteractions"
       },
       "post": {
         "tags": ["CRM"],
@@ -10434,7 +10869,7 @@
             }
           },
           "409": {
-            "description": "Request identifier conflict.",
+            "description": "Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -10445,7 +10880,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postCrmContactsByIdInteractions"
       }
     },
     "/crm/opportunities/{id}/interactions": {
@@ -10509,9 +10945,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmOpportunitiesByIdInteractions"
       }
     },
     "/crm/interactions/{id}": {
@@ -10570,12 +11010,13 @@
             }
           },
           "409": {
-            "description": "Outcome already recorded.",
+            "description": "Outcome already recorded. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchCrmInteractionsById"
       }
     },
     "/crm/leads/{id}/contact": {
@@ -10632,12 +11073,13 @@
             }
           },
           "409": {
-            "description": "Conflicting link or duplicate contact email.",
+            "description": "Conflicting link or duplicate contact email. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postCrmLeadsByIdContact"
       }
     },
     "/crm/responsibles": {
@@ -10668,9 +11110,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getCrmResponsibles",
         "parameters": [
           {
             "in": "header",
@@ -10748,7 +11194,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "O responsável escolhido não está ativo na equipe.",
@@ -10756,7 +11205,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "putCrmOpportunitiesByIdResponsible"
       }
     },
     "/crm/opportunities": {
@@ -10855,9 +11305,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmOpportunities"
       },
       "post": {
         "tags": ["CRM"],
@@ -10905,9 +11359,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postCrmOpportunities",
         "parameters": [
           {
             "in": "header",
@@ -10966,9 +11424,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmOpportunitiesById"
       },
       "patch": {
         "tags": ["CRM"],
@@ -11029,12 +11491,13 @@
             }
           },
           "409": {
-            "description": "Transição de status inválida para o funil.",
+            "description": "Transição de status inválida para o funil. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchCrmOpportunitiesById"
       },
       "delete": {
         "tags": ["CRM"],
@@ -11089,9 +11552,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deleteCrmOpportunitiesById"
       }
     },
     "/crm/opportunities/{id}/respond": {
@@ -11154,12 +11621,13 @@
             }
           },
           "409": {
-            "description": "A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT).",
+            "description": "A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postCrmOpportunitiesByIdRespond"
       }
     },
     "/crm/opportunities/{id}/activities": {
@@ -11209,9 +11677,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmOpportunitiesByIdActivities"
       },
       "post": {
         "tags": ["CRM"],
@@ -11272,9 +11744,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postCrmOpportunitiesByIdActivities"
       }
     },
     "/crm/contacts": {
@@ -11359,9 +11835,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmContacts"
       },
       "post": {
         "tags": ["CRM"],
@@ -11395,12 +11875,13 @@
             }
           },
           "409": {
-            "description": "Já existe um contato com este e-mail neste tenant.",
+            "description": "Já existe um contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postCrmContacts",
         "parameters": [
           {
             "in": "header",
@@ -11457,9 +11938,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmContactsById"
       },
       "patch": {
         "tags": ["CRM"],
@@ -11516,12 +12001,13 @@
             }
           },
           "409": {
-            "description": "Já existe outro contato com este e-mail neste tenant.",
+            "description": "Já existe outro contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchCrmContactsById"
       },
       "delete": {
         "tags": ["CRM"],
@@ -11567,9 +12053,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deleteCrmContactsById"
       }
     },
     "/crm/leads": {
@@ -11646,9 +12136,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmLeads"
       },
       "post": {
         "tags": ["CRM"],
@@ -11686,9 +12180,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postCrmLeads",
         "parameters": [
           {
             "in": "header",
@@ -11745,9 +12243,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmLeadsById"
       },
       "patch": {
         "tags": ["CRM"],
@@ -11804,9 +12306,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "patchCrmLeadsById"
       }
     },
     "/crm/leads/{id}/convert": {
@@ -11873,12 +12379,13 @@
             }
           },
           "409": {
-            "description": "O lead já foi convertido em oportunidade.",
+            "description": "O lead já foi convertido em oportunidade. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postCrmLeadsByIdConvert"
       }
     },
     "/crm/properties": {
@@ -11970,9 +12477,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmProperties"
       }
     },
     "/crm/properties/{id}": {
@@ -12090,9 +12601,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getCrmPropertiesById"
       }
     },
     "/register": {
@@ -12131,12 +12646,14 @@
             }
           },
           "409": {
-            "description": "Já existe uma conta com este e-mail nesse tenant.",
+            "description": "Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postRegister",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -12184,40 +12701,51 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getTenantsSearch",
+        "security": []
       }
     },
     "/instagram/connection": {
       "get": {
         "tags": ["Instagram"],
-        "summary": "Consulta conexão pessoal no tenant; gestor, corretor ou proprietário; nunca retorna token",
+        "summary": "Consulta a conexão pessoal do usuário com o Instagram",
+        "description": "Gestor, corretor ou proprietário. Nunca retorna o token da Meta. Com a integração desligada responde `configured: false`.",
         "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
-            "description": "Estado da conexão",
+            "description": "Estado da conexão.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "configured": { "type": "boolean" },
-                    "connected": { "type": "boolean" },
-                    "accountId": { "type": "string" },
-                    "username": { "type": "string" },
-                    "expired": { "type": "boolean" },
-                    "expiresAt": { "type": "string", "format": "date-time" }
-                  },
-                  "required": ["configured", "connected"]
-                }
+                "schema": { "$ref": "#/components/schemas/InstagramConnection" }
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getInstagramConnection",
         "parameters": [
           {
             "in": "header",
@@ -12230,14 +12758,48 @@
       },
       "delete": {
         "tags": ["Instagram"],
-        "summary": "Desconecta a conta local e cancela trabalhos pendentes; gestor, corretor ou proprietário",
+        "summary": "Desconecta a conta e cancela trabalhos pendentes",
+        "description": "Gestor, corretor ou proprietário. Idempotente.",
         "security": [{ "bearerAuth": [] }],
         "responses": {
-          "200": { "description": "Desconectado" },
+          "200": {
+            "description": "Conta desconectada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "connected": { "type": "boolean", "enum": [false] } },
+                  "required": ["connected"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "deleteInstagramConnection",
         "parameters": [
           {
             "in": "header",
@@ -12252,11 +12814,12 @@
     "/instagram/oauth/start": {
       "post": {
         "tags": ["Instagram"],
-        "summary": "Inicia Instagram Login e emite cookie seguro; gestor, corretor ou proprietário",
+        "summary": "Inicia o Instagram Login",
+        "description": "Gestor, corretor ou proprietário. Emite o cookie seguro de estado e devolve a URL oficial de autorização da Meta.",
         "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
-            "description": "URL oficial de autorização",
+            "description": "URL oficial de autorização.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12267,10 +12830,32 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postInstagramOauthStart",
         "parameters": [
           {
             "in": "header",
@@ -12285,11 +12870,12 @@
     "/instagram/properties/{propertyId}/publications": {
       "get": {
         "tags": ["Instagram"],
-        "summary": "Consulta histórico pessoal do imóvel autorizado no tenant; gestor, corretor ou proprietário",
+        "summary": "Lista as publicações do usuário para um imóvel",
+        "description": "Gestor, corretor ou proprietário com acesso atual ao imóvel.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
-            "schema": { "type": "string", "minLength": 1 },
+            "schema": { "type": "string", "minLength": 1, "description": "ID do imóvel." },
             "required": true,
             "name": "propertyId",
             "in": "path"
@@ -12304,7 +12890,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Publicações",
+            "description": "Publicações.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12312,40 +12898,7 @@
                   "properties": {
                     "publications": {
                       "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": { "type": "string" },
-                          "propertyId": { "type": "string" },
-                          "accountId": { "type": "string" },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "QUEUED",
-                              "PREPARING",
-                              "READY",
-                              "PUBLISHING",
-                              "VERIFYING",
-                              "PUBLISHED",
-                              "FAILED",
-                              "BLOCKED",
-                              "CANCELLED"
-                            ]
-                          },
-                          "permalink": { "type": "string", "nullable": true },
-                          "errorCode": { "type": "string", "nullable": true },
-                          "createdAt": { "type": "string", "format": "date-time" }
-                        },
-                        "required": [
-                          "id",
-                          "propertyId",
-                          "accountId",
-                          "status",
-                          "permalink",
-                          "errorCode",
-                          "createdAt"
-                        ]
-                      }
+                      "items": { "$ref": "#/components/schemas/InstagramPublication" }
                     }
                   },
                   "required": ["publications"]
@@ -12353,19 +12906,47 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "INSTAGRAM_PROPERTY_NOT_FOUND: imóvel não encontrado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getInstagramPropertiesByPropertyIdPublications"
       },
       "post": {
         "tags": ["Instagram"],
-        "summary": "Registra envio após revisão; imóvel precisa estar publicado; gestor, corretor ou proprietário",
-        "description": "Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.",
+        "summary": "Registra a publicação de um imóvel após revisão",
+        "description": "Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
-            "schema": { "type": "string", "minLength": 1 },
+            "schema": { "type": "string", "minLength": 1, "description": "ID do imóvel." },
             "required": true,
             "name": "propertyId",
             "in": "path"
@@ -12401,67 +12982,68 @@
         },
         "responses": {
           "202": {
-            "description": "Publicação registrada ou existente",
+            "description": "Publicação registrada ou já existente.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "publication": {
-                      "type": "object",
-                      "properties": {
-                        "id": { "type": "string" },
-                        "propertyId": { "type": "string" },
-                        "accountId": { "type": "string" },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "QUEUED",
-                            "PREPARING",
-                            "READY",
-                            "PUBLISHING",
-                            "VERIFYING",
-                            "PUBLISHED",
-                            "FAILED",
-                            "BLOCKED",
-                            "CANCELLED"
-                          ]
-                        },
-                        "permalink": { "type": "string", "nullable": true },
-                        "errorCode": { "type": "string", "nullable": true },
-                        "createdAt": { "type": "string", "format": "date-time" }
-                      },
-                      "required": [
-                        "id",
-                        "propertyId",
-                        "accountId",
-                        "status",
-                        "permalink",
-                        "errorCode",
-                        "createdAt"
-                      ]
-                    }
+                    "publication": { "$ref": "#/components/schemas/InstagramPublication" }
                   },
                   "required": ["publication"]
                 }
               }
             }
           },
+          "400": {
+            "description": "Legenda ou imagens inválidas, ou conta precisa ser reconectada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "INSTAGRAM_PROPERTY_NOT_FOUND: imóvel não encontrado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postInstagramPropertiesByPropertyIdPublications"
       }
     },
     "/instagram/publications/{id}/retry": {
       "post": {
         "tags": ["Instagram"],
-        "summary": "Retenta somente falhas anteriores à confirmação; gestor, corretor ou proprietário",
-        "description": "Somente o solicitante com acesso atual ao imóvel pode tentar novamente. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.",
+        "summary": "Tenta de novo uma publicação que falhou antes da confirmação",
+        "description": "Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
-            "schema": { "type": "string", "minLength": 1 },
+            "schema": { "type": "string", "minLength": 1, "description": "ID da publicação." },
             "required": true,
             "name": "id",
             "in": "path"
@@ -12475,9 +13057,252 @@
           }
         ],
         "responses": {
-          "202": { "description": "Nova tentativa registrada" },
-          "409": { "description": "Estado não permite tentativa segura" }
-        }
+          "202": {
+            "description": "Nova tentativa registrada; o processamento continua em segundo plano.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "queued": { "type": "boolean", "enum": [true] } },
+                  "required": ["queued"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Perfil sem acesso ao Instagram ou ao imóvel.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "INSTAGRAM_PUBLICATION_NOT_FOUND: publicação não encontrada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "INSTAGRAM_RETRY_UNAVAILABLE: o estado atual não permite nova tentativa segura. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInstagramPublicationsByIdRetry"
+      }
+    },
+    "/instagram/oauth/callback": {
+      "get": {
+        "tags": ["Instagram (Meta)"],
+        "summary": "Retorno do Instagram Login",
+        "description": "Chamado pelo navegador ao voltar da Meta com `code` e `state`. Usa a sessão do Ketris e o cookie de estado; sempre redireciona para `/pt/dashboard/profile?instagram=connected|error`.",
+        "parameters": [
+          { "schema": { "type": "string" }, "required": false, "name": "code", "in": "query" },
+          { "schema": { "type": "string" }, "required": false, "name": "state", "in": "query" },
+          { "schema": { "type": "string" }, "required": false, "name": "error", "in": "query" }
+        ],
+        "responses": {
+          "307": { "description": "Redirecionamento para o perfil com o resultado." },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getInstagramOauthCallback",
+        "security": []
+      }
+    },
+    "/instagram/deauthorize": {
+      "post": {
+        "tags": ["Instagram (Meta)"],
+        "summary": "Callback de desautorização da Meta",
+        "description": "Remove os dados da integração do usuário indicado no `signed_request`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signed_request": {
+                    "type": "string",
+                    "description": "Payload assinado pela Meta (HMAC-SHA256)."
+                  }
+                },
+                "required": ["signed_request"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dados removidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "success": { "type": "boolean", "enum": [true] } },
+                  "required": ["success"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInstagramDeauthorize",
+        "security": []
+      }
+    },
+    "/instagram/data-deletion": {
+      "post": {
+        "tags": ["Instagram (Meta)"],
+        "summary": "Callback de exclusão de dados da Meta",
+        "description": "Remove os dados da integração e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signed_request": {
+                    "type": "string",
+                    "description": "Payload assinado pela Meta (HMAC-SHA256)."
+                  }
+                },
+                "required": ["signed_request"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exclusão concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": { "type": "string", "format": "uri" },
+                    "confirmation_code": { "type": "string", "format": "uuid" }
+                  },
+                  "required": ["url", "confirmation_code"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInstagramDataDeletion",
+        "security": []
+      }
+    },
+    "/instagram/deletion-status": {
+      "get": {
+        "tags": ["Instagram (Meta)"],
+        "summary": "Status público de uma exclusão de dados",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comprovante assinado devolvido em data-deletion."
+            },
+            "required": true,
+            "name": "receipt",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exclusão concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "confirmation_code": { "type": "string" },
+                    "completed_at": { "type": "string", "format": "date-time" },
+                    "status": { "type": "string", "enum": ["completed"] },
+                    "scope": { "type": "string" }
+                  },
+                  "required": ["confirmation_code", "completed_at", "status", "scope"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "INSTAGRAM_INVALID_RECEIPT: comprovante inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getInstagramDeletionStatus",
+        "security": []
+      }
+    },
+    "/instagram/media/{id}/{index}": {
+      "get": {
+        "tags": ["Instagram (Meta)"],
+        "summary": "Imagem preparada para a Meta baixar",
+        "description": "URL assinada e temporária (até 48 h) usada pela Meta para buscar a foto da publicação.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "description": "ID da publicação." },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "string", "pattern": "^\\d+$", "description": "Posição da foto." },
+            "required": true,
+            "name": "index",
+            "in": "path"
+          },
+          { "schema": { "type": "string" }, "required": true, "name": "expires", "in": "query" },
+          { "schema": { "type": "string" }, "required": true, "name": "signature", "in": "query" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imagem JPEG.",
+            "content": { "image/jpeg": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "description": "Assinatura inválida, expirada ou imagem indisponível (corpo vazio)."
+          }
+        },
+        "operationId": "getInstagramMediaByIdByIndex",
+        "security": []
       }
     },
     "/agenda/properties": {
@@ -12535,9 +13360,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getAgendaProperties"
       }
     },
     "/agenda/events": {
@@ -12595,9 +13424,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getAgendaEvents"
       },
       "post": {
         "tags": ["Agenda"],
@@ -12645,12 +13478,13 @@
             }
           },
           "409": {
-            "description": "O responsável já tem outro evento agendado nesse horário.",
+            "description": "O responsável já tem outro evento agendado nesse horário. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postAgendaEvents",
         "parameters": [
           {
             "in": "header",
@@ -12705,9 +13539,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getAgendaEventsById"
       },
       "patch": {
         "tags": ["Agenda"],
@@ -12751,6 +13589,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "403": {
             "description": "Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso.",
             "content": {
@@ -12764,12 +13608,13 @@
             }
           },
           "409": {
-            "description": "O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED).",
+            "description": "O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchAgendaEventsById"
       }
     },
     "/agenda/events/{id}/reschedule": {
@@ -12815,6 +13660,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "403": {
             "description": "Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso.",
             "content": {
@@ -12828,12 +13679,13 @@
             }
           },
           "409": {
-            "description": "O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED).",
+            "description": "O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postAgendaEventsByIdReschedule"
       }
     },
     "/agenda/events/{id}/cancel": {
@@ -12879,6 +13731,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "403": {
             "description": "Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso.",
             "content": {
@@ -12892,12 +13750,13 @@
             }
           },
           "409": {
-            "description": "O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED).",
+            "description": "O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postAgendaEventsByIdCancel"
       }
     },
     "/agenda/events/{id}/outcome": {
@@ -12963,12 +13822,13 @@
             }
           },
           "409": {
-            "description": "Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT).",
+            "description": "Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postAgendaEventsByIdOutcome"
       }
     },
     "/contracts/{id}/documents/uploads": {
@@ -13028,7 +13888,7 @@
             }
           },
           "409": {
-            "description": "Autorização expirada ou dados do contrato alterados após o início do envio.",
+            "description": "Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -13039,7 +13899,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdDocumentsUploads"
       }
     },
     "/contracts/{id}/documents": {
@@ -13099,7 +13960,7 @@
             }
           },
           "409": {
-            "description": "Autorização expirada ou dados do contrato alterados após o início do envio.",
+            "description": "Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -13110,7 +13971,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdDocuments"
       }
     },
     "/contracts/{id}/documents/{documentId}/download": {
@@ -13174,7 +14036,7 @@
             }
           },
           "409": {
-            "description": "Autorização expirada ou dados do contrato alterados após o início do envio.",
+            "description": "Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -13185,7 +14047,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getContractsByIdDocumentsByDocumentIdDownload"
       }
     },
     "/contracts/{id}": {
@@ -13241,12 +14104,13 @@
             }
           },
           "409": {
-            "description": "Estado do contrato ou assinaturas impedem a operação.",
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchContractsById"
       },
       "get": {
         "tags": ["Contracts"],
@@ -13283,9 +14147,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getContractsById"
       }
     },
     "/contracts/{id}/cancel": {
@@ -13343,12 +14211,13 @@
             }
           },
           "409": {
-            "description": "Estado do contrato ou assinaturas impedem a operação.",
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdCancel"
       }
     },
     "/contracts/{id}/close": {
@@ -13406,12 +14275,13 @@
             }
           },
           "409": {
-            "description": "Estado do contrato ou assinaturas impedem a operação.",
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdClose"
       }
     },
     "/contracts/{id}/history": {
@@ -13475,12 +14345,13 @@
             }
           },
           "409": {
-            "description": "Estado do contrato ou assinaturas impedem a operação.",
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getContractsByIdHistory"
       }
     },
     "/contracts/opportunities": {
@@ -13544,9 +14415,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getContractsOpportunities"
       }
     },
     "/contracts/{id}/parties/{partyId}/link-user": {
@@ -13607,12 +14482,13 @@
             }
           },
           "409": {
-            "description": "E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente.",
+            "description": "E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdPartiesByPartyIdLinkUser"
       }
     },
     "/contracts": {
@@ -13726,9 +14602,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getContracts"
       },
       "post": {
         "tags": ["Contracts"],
@@ -13774,12 +14654,13 @@
             }
           },
           "409": {
-            "description": "Oportunidade não aceita ou já tem contrato.",
+            "description": "Oportunidade não aceita ou já tem contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postContracts",
         "parameters": [
           {
             "in": "header",
@@ -13847,12 +14728,13 @@
             }
           },
           "409": {
-            "description": "Esta parte já assinou o contrato.",
+            "description": "Esta parte já assinou o contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postContractsByIdPartiesByPartyIdSign"
       }
     },
     "/financial/charges": {
@@ -13951,9 +14833,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getFinancialCharges"
       },
       "post": {
         "tags": ["Financial"],
@@ -13997,9 +14883,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postFinancialCharges",
         "parameters": [
           {
             "in": "header",
@@ -14057,9 +14947,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getFinancialChargesById"
       },
       "patch": {
         "tags": ["Financial"],
@@ -14118,12 +15012,13 @@
             }
           },
           "409": {
-            "description": "CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE.",
+            "description": "CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "patchFinancialChargesById"
       },
       "delete": {
         "tags": ["Financial"],
@@ -14166,12 +15061,13 @@
             }
           },
           "409": {
-            "description": "CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE.",
+            "description": "CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "deleteFinancialChargesById"
       }
     },
     "/financial/charges/{id}/receipt-uploads": {
@@ -14236,7 +15132,7 @@
             }
           },
           "409": {
-            "description": "CHARGE_ALREADY_SETTLED.",
+            "description": "CHARGE_ALREADY_SETTLED. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -14247,7 +15143,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postFinancialChargesByIdReceiptUploads"
       }
     },
     "/financial/charges/{id}/payment": {
@@ -14310,7 +15207,7 @@
             }
           },
           "409": {
-            "description": "CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE.",
+            "description": "CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -14321,7 +15218,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postFinancialChargesByIdPayment"
       }
     },
     "/financial/charges/{id}/payment-reversal": {
@@ -14382,12 +15280,13 @@
             }
           },
           "409": {
-            "description": "CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE.",
+            "description": "CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postFinancialChargesByIdPaymentReversal"
       }
     },
     "/financial/charges/{id}/cancel": {
@@ -14448,12 +15347,13 @@
             }
           },
           "409": {
-            "description": "CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE.",
+            "description": "CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postFinancialChargesByIdCancel"
       }
     },
     "/financial/charges/{id}/history": {
@@ -14504,9 +15404,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getFinancialChargesByIdHistory"
       }
     },
     "/financial/charges/{id}/receipts/{receiptId}/download": {
@@ -14564,7 +15468,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "CHARGE_RECEIPT_INVALID.",
@@ -14578,7 +15485,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "getFinancialChargesByIdReceiptsByReceiptIdDownload"
       }
     },
     "/financial/summary": {
@@ -14626,9 +15534,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getFinancialSummary"
       }
     },
     "/financial/charges/export": {
@@ -14686,9 +15598,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getFinancialChargesExport"
       }
     },
     "/maintenance/providers": {
@@ -14751,12 +15667,32 @@
               }
             }
           },
-          "403": { "description": "Catálogo não permitido." },
-          "404": { "description": "Chamado fora do escopo." },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Catálogo não permitido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMaintenanceProviders"
       },
       "post": {
         "tags": ["Maintenance"],
@@ -14779,11 +15715,38 @@
               }
             }
           },
-          "400": { "description": "Dados inválidos." },
-          "403": { "description": "Cadastro não permitido." },
-          "404": { "description": "Chamado fora do escopo." },
-          "409": { "description": "Prestador idêntico está inativo." }
+          "400": {
+            "description": "Dados inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Cadastro não permitido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Prestador idêntico está inativo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
         },
+        "operationId": "postMaintenanceProviders",
         "parameters": [
           {
             "in": "header",
@@ -14832,11 +15795,38 @@
               }
             }
           },
-          "400": { "description": "Dados inválidos." },
-          "403": { "description": "Somente gestão." },
-          "404": { "description": "Prestador fora do escopo." },
-          "409": { "description": "Dados duplicados ou alteração concorrente." }
-        }
+          "400": {
+            "description": "Dados inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Somente gestão.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Prestador fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Dados duplicados ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchMaintenanceProvidersById"
       }
     },
     "/maintenance/tickets/{id}/attachments/upload": {
@@ -14876,11 +15866,38 @@
               }
             }
           },
-          "400": { "description": "Metadados inválidos." },
-          "404": { "description": "Chamado sem acesso." },
-          "409": { "description": "Chamado não permite anexos." },
-          "503": { "description": "Storage indisponível." }
-        }
+          "400": {
+            "description": "Metadados inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado sem acesso.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Chamado não permite anexos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Storage indisponível.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postMaintenanceTicketsByIdAttachmentsUpload"
       }
     },
     "/maintenance/tickets/{id}/attachments/complete": {
@@ -14920,12 +15937,32 @@
               }
             }
           },
-          "400": { "description": "Arquivo divergente ou autorização inválida." },
-          "404": { "description": "Chamado, tenant ou autor fora do escopo." },
+          "400": {
+            "description": "Arquivo divergente ou autorização inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado, tenant ou autor fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "Autorização expirada, chamado encerrado ou alteração concorrente."
+            "description": "Autorização expirada, chamado encerrado ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postMaintenanceTicketsByIdAttachmentsComplete"
       }
     },
     "/maintenance/media/{key}": {
@@ -14944,9 +15981,16 @@
         ],
         "responses": {
           "302": { "description": "Redirecionamento autorizado para leitura privada." },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": { "description": "Arquivo não encontrado ou fora do escopo." },
           "503": { "description": "Storage indisponível." }
-        }
+        },
+        "operationId": "getMaintenanceMediaByKey"
       }
     },
     "/maintenance/tickets/{id}/attachments": {
@@ -14987,10 +16031,29 @@
             }
           },
           "400": {
-            "description": "Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática."
+            "description": "Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
-          "404": { "description": "Chamado fora do escopo." },
-          "409": { "description": "Chamado encerrado, arquivado ou alterado." },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Chamado encerrado, arquivado ou alterado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "411": {
             "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido.",
             "content": {
@@ -15003,7 +16066,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postMaintenanceTicketsByIdAttachments"
       }
     },
     "/maintenance/options": {
@@ -15080,10 +16144,20 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getMaintenanceOptions",
         "parameters": [
           {
             "in": "header",
@@ -15120,12 +16194,38 @@
         },
         "responses": {
           "204": { "description": "Vinculos regularizados e auditados." },
-          "403": { "description": "Somente admin do tenant." },
-          "404": { "description": "Parte locatária ou conta RENTER ativa não encontrada." },
+          "400": {
+            "description": "Corpo ou parâmetros inválidos (falha de validação).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Somente admin do tenant.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Parte locatária ou conta RENTER ativa não encontrada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "409": {
-            "description": "E-mail divergente, vínculo existente com outro usuário ou alteração concorrente."
+            "description": "E-mail divergente, vínculo existente com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postMaintenanceLinks",
         "parameters": [
           {
             "in": "header",
@@ -15333,10 +16433,38 @@
               }
             }
           },
-          "403": { "description": "Acao nao permitida." },
-          "404": { "description": "Chamado fora do escopo." },
-          "409": { "description": "Estado invalido ou alteracao concorrente." }
-        }
+          "400": {
+            "description": "Corpo ou parâmetros inválidos (falha de validação).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Acao nao permitida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado fora do escopo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado invalido ou alteracao concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postMaintenanceTicketsByIdActions"
       }
     },
     "/maintenance/tickets": {
@@ -15443,9 +16571,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMaintenanceTickets"
       },
       "post": {
         "tags": ["Maintenance"],
@@ -15486,9 +16618,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "postMaintenanceTickets",
         "parameters": [
           {
             "in": "header",
@@ -15529,6 +16665,12 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado não encontrado neste tenant.",
             "content": {
@@ -15536,9 +16678,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMaintenanceTicketsById"
       },
       "patch": {
         "tags": ["Maintenance"],
@@ -15581,6 +16727,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado ou imóvel não encontrados neste tenant.",
             "content": {
@@ -15588,9 +16740,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "patchMaintenanceTicketsById"
       },
       "delete": {
         "tags": ["Maintenance"],
@@ -15613,6 +16769,12 @@
         ],
         "responses": {
           "204": { "description": "Chamado arquivado sem remover dados; somente admin." },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado não encontrado neste tenant.",
             "content": {
@@ -15620,9 +16782,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "deleteMaintenanceTicketsById"
       }
     },
     "/maintenance/tickets/{id}/resolve": {
@@ -15663,6 +16829,12 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado não encontrado neste tenant.",
             "content": {
@@ -15670,12 +16842,13 @@
             }
           },
           "409": {
-            "description": "Chamado já está resolvido ou fechado.",
+            "description": "Chamado já está resolvido ou fechado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postMaintenanceTicketsByIdResolve"
       }
     },
     "/maintenance/tickets/{id}/notes": {
@@ -15721,6 +16894,12 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado não encontrado neste tenant.",
             "content": {
@@ -15728,9 +16907,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postMaintenanceTicketsByIdNotes"
       }
     },
     "/maintenance/tickets/{id}/activities": {
@@ -15762,6 +16945,12 @@
               }
             }
           },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Chamado não encontrado neste tenant.",
             "content": {
@@ -15769,9 +16958,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getMaintenanceTicketsByIdActivities"
       }
     },
     "/agency-dashboard/overview": {
@@ -15801,9 +16994,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getAgencyDashboardOverview",
         "parameters": [
           {
             "in": "header",
@@ -15843,9 +17040,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getDashboardOverview",
         "parameters": [
           {
             "in": "header",
@@ -15899,6 +17100,12 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -15918,7 +17125,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Invalid destination or empty selection.",
@@ -15926,7 +17136,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postTeamMembersByIdShare"
       }
     },
     "/team": {
@@ -15957,9 +17168,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
+        "operationId": "getTeam",
         "parameters": [
           {
             "in": "header",
@@ -16009,6 +17224,12 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16028,9 +17249,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getTeamMembersByIdGoal"
       },
       "put": {
         "summary": "Define a meta mensal de vendas do corretor (vale até mudar)",
@@ -16096,9 +17321,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "putTeamMembersByIdGoal"
       }
     },
     "/team/members/{id}/transfer": {
@@ -16143,6 +17372,12 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16162,7 +17397,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Destino inválido ou nenhum item escolhido.",
@@ -16170,7 +17408,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postTeamMembersByIdTransfer"
       }
     },
     "/team/members/{id}/deactivate": {
@@ -16215,6 +17454,12 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16234,7 +17479,10 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           },
           "422": {
             "description": "Destino inválido ou tentativa de desativar a própria conta.",
@@ -16242,7 +17490,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "postTeamMembersByIdDeactivate"
       }
     },
     "/team/members/{id}/activate": {
@@ -16267,6 +17516,12 @@
         ],
         "responses": {
           "204": { "description": "Reativado." },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16286,9 +17541,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postTeamMembersByIdActivate"
       }
     },
     "/team/invitations": {
@@ -16329,12 +17588,13 @@
             }
           },
           "409": {
-            "description": "E-mail já usado nesta imobiliária.",
+            "description": "E-mail já usado nesta imobiliária. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         },
+        "operationId": "postTeamInvitations",
         "parameters": [
           {
             "in": "header",
@@ -16386,6 +17646,12 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16405,9 +17671,13 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "postTeamInvitationsByIdResend"
       }
     },
     "/team/invitations/{id}": {
@@ -16432,6 +17702,12 @@
         ],
         "responses": {
           "204": { "description": "Convite cancelado." },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16451,12 +17727,13 @@
             }
           },
           "409": {
-            "description": "O convidado já tem imóveis, leads ou eventos.",
+            "description": "O convidado já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "deleteTeamInvitationsById"
       }
     },
     "/team/membership-requests/{id}": {
@@ -16482,6 +17759,12 @@
         ],
         "responses": {
           "204": { "description": "Pedido recusado." },
+          "400": {
+            "description": "Parâmetros ou corpo inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "Access token ausente, inválido ou expirado.",
             "content": {
@@ -16501,12 +17784,13 @@
             }
           },
           "409": {
-            "description": "O corretor já tem imóveis, leads ou eventos.",
+            "description": "O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
-        }
+        },
+        "operationId": "deleteTeamMembershipRequestsById"
       }
     },
     "/team/invitations/accept": {
@@ -16543,6 +17827,12 @@
               }
             }
           },
+          "400": {
+            "description": "Token do convite ausente ou inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "404": {
             "description": "Convite não encontrado.",
             "content": {
@@ -16550,9 +17840,14 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual."
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
-        }
+        },
+        "operationId": "getTeamInvitationsAccept",
+        "security": []
       },
       "post": {
         "tags": ["Team"],
@@ -16590,7 +17885,7 @@
             }
           },
           "409": {
-            "description": "Convite já usado.",
+            "description": "Convite já usado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -16602,6 +17897,8 @@
             }
           }
         },
+        "operationId": "postTeamInvitationsAccept",
+        "security": [],
         "parameters": [
           {
             "in": "header",
@@ -16664,7 +17961,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -16700,6 +17997,7 @@
             }
           }
         },
+        "operationId": "getFaceCheckAccess",
         "parameters": [
           {
             "in": "header",
@@ -16795,7 +18093,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -16831,6 +18129,7 @@
             }
           }
         },
+        "operationId": "getFaceCheckMyVerifications",
         "parameters": [
           {
             "in": "header",
@@ -16889,7 +18188,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -16925,6 +18224,7 @@
             }
           }
         },
+        "operationId": "getFaceCheckMyVerificationsCount",
         "parameters": [
           {
             "in": "header",
@@ -16986,7 +18286,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17022,6 +18322,7 @@
             }
           }
         },
+        "operationId": "getFaceCheckProperties",
         "parameters": [
           {
             "in": "header",
@@ -17120,7 +18421,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17155,7 +18456,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckSessions"
       },
       "post": {
         "summary": "Request a real verification for a managed property.",
@@ -17242,7 +18544,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17278,6 +18580,7 @@
             }
           }
         },
+        "operationId": "postFaceCheckSessions",
         "parameters": [
           {
             "in": "header",
@@ -17347,7 +18650,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17382,7 +18685,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckSessionsById"
       }
     },
     "/face_check/sessions/{id}/reopen": {
@@ -17443,7 +18747,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17478,7 +18782,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckSessionsByIdReopen"
       }
     },
     "/face_check/sessions/{id}/evidence-view": {
@@ -17539,7 +18844,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17574,7 +18879,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckSessionsByIdEvidenceView"
       }
     },
     "/face_check/sessions/{id}/decision": {
@@ -17657,7 +18963,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17692,7 +18998,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckSessionsByIdDecision"
       }
     },
     "/face_check/sessions/{id}/evidence/{kind}": {
@@ -17759,7 +19066,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17794,7 +19101,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckSessionsByIdEvidenceByKind"
       }
     },
     "/face_check/metrics/overview": {
@@ -17891,7 +19199,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -17926,7 +19234,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckMetricsOverview"
       }
     },
     "/face_check/settings": {
@@ -17966,7 +19275,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18002,6 +19311,7 @@
             }
           }
         },
+        "operationId": "getFaceCheckSettings",
         "parameters": [
           {
             "in": "header",
@@ -18066,7 +19376,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18102,6 +19412,7 @@
             }
           }
         },
+        "operationId": "putFaceCheckSettings",
         "parameters": [
           {
             "in": "header",
@@ -18173,7 +19484,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18208,7 +19519,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckCaptureByToken"
       }
     },
     "/face_check/capture/{token}/consent": {
@@ -18287,7 +19599,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18322,7 +19634,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenConsent"
       }
     },
     "/face_check/capture/{token}/document": {
@@ -18399,7 +19712,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18434,7 +19747,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenDocument"
       }
     },
     "/face_check/capture/{token}/challenges": {
@@ -18506,7 +19820,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18541,7 +19855,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckCaptureByTokenChallenges"
       }
     },
     "/face_check/capture/{token}/liveness": {
@@ -18616,7 +19931,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18651,7 +19966,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenLiveness"
       }
     },
     "/face_check/capture/{token}/liveness-start": {
@@ -18736,7 +20052,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18771,7 +20087,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenLivenessStart"
       }
     },
     "/face_check/capture/{token}/liveness-plan": {
@@ -18858,7 +20175,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -18893,7 +20210,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenLivenessPlan"
       }
     },
     "/face_check/capture/{token}/liveness-frame": {
@@ -18980,7 +20298,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19015,7 +20333,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenLivenessFrame"
       }
     },
     "/face_check/capture/{token}/proximity": {
@@ -19108,7 +20427,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19143,7 +20462,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenProximity"
       }
     },
     "/face_check/capture/{token}/document-regions": {
@@ -19253,7 +20573,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19288,7 +20608,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenDocumentRegions"
       }
     },
     "/face_check/capture/{token}/framing": {
@@ -19398,7 +20719,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19433,7 +20754,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenFraming"
       }
     },
     "/face_check/capture/{token}/submit": {
@@ -19516,7 +20838,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19551,7 +20873,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenSubmit"
       }
     },
     "/face_check/capture/{token}/status": {
@@ -19614,7 +20937,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19649,7 +20972,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "getFaceCheckCaptureByTokenStatus"
       }
     },
     "/face_check/capture/{token}/alternative": {
@@ -19732,7 +21056,7 @@
             }
           },
           "409": {
-            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data.",
+            "description": "Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
@@ -19767,8 +21091,43 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/FaceCheckError" } }
             }
           }
-        }
+        },
+        "operationId": "postFaceCheckCaptureByTokenAlternative"
       }
     }
-  }
+  },
+  "tags": [
+    { "name": "Auth", "description": "Login, sessão, códigos por e-mail e usuários do tenant." },
+    { "name": "Registration", "description": "Cadastro público de contas." },
+    {
+      "name": "Marketplace",
+      "description": "Vitrine pública, perfis públicos, favoritos e propostas."
+    },
+    { "name": "Properties", "description": "Carteira de imóveis do tenant, mídia e histórico." },
+    { "name": "CRM", "description": "Contatos, leads, oportunidades e interações." },
+    { "name": "Agenda", "description": "Eventos de agenda da equipe." },
+    {
+      "name": "Contracts",
+      "description": "Contratos de locação, partes, documentos e assinaturas."
+    },
+    {
+      "name": "Financial",
+      "description": "Cobranças, pagamentos, comprovantes e resumo financeiro."
+    },
+    { "name": "Maintenance", "description": "Chamados de manutenção, anexos e prestadores." },
+    { "name": "Team", "description": "Corretores, convites, metas e vínculos com a imobiliária." },
+    { "name": "Dashboard", "description": "Indicadores do painel do usuário." },
+    { "name": "Agency Dashboard", "description": "Indicadores consolidados da imobiliária." },
+    { "name": "Face Check", "description": "Gestão de verificações de identidade." },
+    {
+      "name": "Face Check Capture",
+      "description": "Fluxo público de captura, autenticado pelo token do convite."
+    },
+    { "name": "Instagram", "description": "Conexão pessoal e publicação de imóveis no Instagram." },
+    {
+      "name": "Instagram (Meta)",
+      "description": "Callbacks chamados pela Meta ou pelo navegador ao voltar da Meta."
+    },
+    { "name": "Platform", "description": "Administração geral do Ketris (identidade separada)." }
+  ]
 }

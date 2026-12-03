@@ -88,6 +88,10 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
         description:
           'E-mail divergente, vínculo existente com outro usuário ou alteração concorrente.',
       },
+      400: {
+        description: 'Corpo ou parâmetros inválidos (falha de validação).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
   registry.registerPath({
@@ -110,6 +114,10 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
       403: { description: 'Acao nao permitida.' },
       404: { description: 'Chamado fora do escopo.' },
       409: { description: 'Estado invalido ou alteracao concorrente.' },
+      400: {
+        description: 'Corpo ou parâmetros inválidos (falha de validação).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
   registry.registerPath({

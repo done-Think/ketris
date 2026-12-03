@@ -83,6 +83,44 @@ npm run api:generate # atualiza OpenAPI e os tipos HTTP do front
 npm run api:check    # falha quando o contrato gerado está desatualizado
 ```
 
+### Makefile (atalhos locais)
+
+```bash
+make all            # Postgres + migrations + seed (api) e Next.js (web) em http://localhost:3000
+make api            # só o backend: Postgres, migrations, Prisma Client e seed
+make web            # só o Next.js (interface + Route Handlers da API)
+make db-reset       # APAGA o banco local e recria (pede confirmação; CONFIRM=s pula)
+make codes-watch    # mostra códigos de e-mail pendentes em .local/email-codes.txt (SES não envia em localhost)
+make api-docs       # = npm run api:generate
+make api-smoke      # chama todas as rotas documentadas e valida status e schemas
+make help           # lista tudo
+```
+
+`make codes`/`codes-watch` recuperam códigos de cadastro, troca de e-mail e recuperação de senha
+a partir do hash gravado no banco, e só aceitam `DATABASE_URL` local.
+
+### Swagger / OpenAPI
+
+A documentação interativa fica em `http://localhost:3000/api/docs` e o documento em
+`/api/docs/openapi.json` (cópia versionada em `apps/web/openapi.json`). Cada módulo descreve suas
+rotas em `src/server/<módulo>/openapi.ts`; `src/server/openapi/standardize.ts` aplica as
+convenções comuns (operationId, segurança explícita, 401 nas rotas autenticadas, `ErrorResponse`
+em todo erro JSON, cabeçalho `X-Ketris-Api-Version` e 409 `CLIENT_UPDATE_REQUIRED`).
+
+`src/server/openapi/tests/route-coverage.test.ts` falha quando um `route.ts` exporta um método
+sem documentação. As exceções intencionais (NextAuth, Swagger, jobs internos e criação de admins,
+FR-005 da spec 003) ficam listadas no teste com o motivo.
+
+Para testar todas as rotas contra o servidor local:
+
+```bash
+API_SMOKE_TENANT_EMAIL=... API_SMOKE_TENANT_PASSWORD=... \
+API_SMOKE_PLATFORM_EMAIL=... API_SMOKE_PLATFORM_PASSWORD=... make api-smoke
+```
+
+Leituras usam IDs reais; escritas são sondas sem efeito (ID inexistente e corpo vazio). O script
+recusa URLs que não sejam locais.
+
 O seed cria apenas o platform admin do Ketris, com `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`
 e `PLATFORM_ADMIN_PASSWORD` do `.env` (a senha é obrigatória; o seed para com erro se faltar). Se já
 existir um platform admin, nada é alterado. O platform admin não tem etapa de confirmação de

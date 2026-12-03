@@ -495,6 +495,20 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: 'post',
+    path: '/session/logout',
+    tags: ['Auth'],
+    summary: 'Encerra a sessão do navegador e revoga o refresh token dela',
+    description:
+      'Lê o refresh token do cookie de sessão do NextAuth (tenant ou platform admin) e o revoga. ' +
+      'Não exige Bearer nem corpo. Idempotente: sem sessão, também retorna 204. O cookie em si é ' +
+      'removido em seguida por `POST /auth/signout` do NextAuth.',
+    responses: {
+      204: { description: 'Sessão revogada, ou não havia sessão.' },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
     path: '/auth/me/password',
     tags: ['Auth'],
     summary: 'Troca a senha do próprio usuário autenticado',

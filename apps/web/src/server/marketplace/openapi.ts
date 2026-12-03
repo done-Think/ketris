@@ -253,6 +253,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -276,6 +281,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -304,6 +314,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Faltam campos obrigatórios para publicar.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -326,6 +341,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Perfil ainda não foi salvo nenhuma vez.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -342,6 +362,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -367,6 +392,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -395,6 +425,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Faltam campos obrigatórios para publicar.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -415,6 +450,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       404: {
         description: 'Perfil ainda não foi salvo nenhuma vez.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
