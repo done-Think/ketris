@@ -7,8 +7,12 @@ export type {
   RespondToOpportunityOutput,
 } from '../../types/respond-to-opportunity.use-case.types'
 
-import { OpportunityNotAnswerableError, OpportunityNotFoundError } from '../../domain/errors'
-import { canRespond, statusForResponse } from '../../domain/opportunity-status'
+import {
+  InvalidStatusTransitionError,
+  OpportunityNotAnswerableError,
+  OpportunityNotFoundError,
+} from '../../domain/errors'
+import { canRespond, canRespondWith, statusForResponse } from '../../domain/opportunity-status'
 import { assertOpportunityAccess, assertCrmAccess } from '../authorization'
 import type { ActivityRepository } from '../ports/activity-repository.port'
 import type { OpportunityRepository } from '../ports/opportunity-repository.port'
@@ -34,6 +38,11 @@ export class RespondToOpportunityUseCase {
     }
 
     const nextStatus = statusForResponse(input.action)
+
+    if (!canRespondWith(current.status, input.action)) {
+      throw new InvalidStatusTransitionError(current.status, nextStatus)
+    }
+
     const opportunity = await this.opportunityRepository.update(current.id, {
       status: nextStatus,
     })
