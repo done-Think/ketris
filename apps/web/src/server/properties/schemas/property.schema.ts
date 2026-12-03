@@ -123,6 +123,16 @@ export const propertyResponseSchema = z
   })
   .openapi('TenantPropertyResponse')
 
+export const propertySaveResponseSchema = z
+  .object({
+    property: propertySchema,
+    locationPending: z.boolean().openapi({
+      description:
+        'Verdadeiro quando o serviço de mapas estava indisponível e o endereço ficou sem coordenadas.',
+    }),
+  })
+  .openapi('TenantPropertySaveResponse')
+
 export const propertiesResponseSchema = z
   .object({
     properties: z.array(propertySchema),

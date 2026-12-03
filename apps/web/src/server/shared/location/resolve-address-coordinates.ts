@@ -26,8 +26,8 @@ export async function resolveAddressCoordinates<T extends LocatedAddress>(
   address: T | undefined,
   geocoder: AddressGeocoder,
   previous?: LocatedAddress | null,
-): Promise<T | undefined> {
-  if (!address) return undefined
+): Promise<{ address: T | undefined; locationPending: boolean }> {
+  if (!address) return { address: undefined, locationPending: false }
   const locationChanged =
     previous &&
     (['street', 'number', 'neighborhood', 'city', 'state', 'zipCode'] as const).some((field) =>
@@ -39,15 +39,23 @@ export async function resolveAddressCoordinates<T extends LocatedAddress>(
     locationChanged &&
     address.latitude === previous.latitude &&
     address.longitude === previous.longitude
-  if (hasAddressCoordinates(address) && !staleCoordinates) return address
+  if (hasAddressCoordinates(address) && !staleCoordinates)
+    return { address, locationPending: false }
   if (!locationChanged && previous && hasAddressCoordinates(previous)) {
-    return { ...address, latitude: previous.latitude, longitude: previous.longitude }
+    return {
+      address: { ...address, latitude: previous.latitude, longitude: previous.longitude },
+      locationPending: false,
+    }
   }
 
-  const coordinates = await geocoder.locate(address)
+  const location = await geocoder.locate(address)
+  const coordinates = location.status === 'found' ? location.coordinates : null
   return {
-    ...address,
-    latitude: coordinates?.latitude ?? null,
-    longitude: coordinates?.longitude ?? null,
+    address: {
+      ...address,
+      latitude: coordinates?.latitude ?? null,
+      longitude: coordinates?.longitude ?? null,
+    },
+    locationPending: location.status === 'unavailable',
   }
 }

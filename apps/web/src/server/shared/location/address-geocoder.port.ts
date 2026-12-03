@@ -12,9 +12,15 @@ export interface AddressCoordinates {
   longitude: number
 }
 
+export type AddressLocation =
+  | { status: 'found'; coordinates: AddressCoordinates }
+  | { status: 'notFound' }
+  | { status: 'unavailable' }
+
 export interface AddressGeocoder {
-  /** Returns null when the address cannot be resolved or the service is unavailable. */
-  locate(address: GeocodingAddress): Promise<AddressCoordinates | null>
+  locate(address: GeocodingAddress): Promise<AddressLocation>
 }
 
-export const unavailableAddressGeocoder: AddressGeocoder = { locate: async () => null }
+export const unavailableAddressGeocoder: AddressGeocoder = {
+  locate: async () => ({ status: 'unavailable' }),
+}

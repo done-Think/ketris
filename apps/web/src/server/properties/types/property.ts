@@ -85,6 +85,8 @@ export interface Property {
   characteristics: PropertyCharacteristics
 }
 
+export type SavedProperty = Property & { locationPending: boolean }
+
 export interface NewProperty {
   brokerIds?: string[]
   tenantId: string
