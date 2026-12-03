@@ -110,6 +110,20 @@ describe('login failure budget per account (integration)', () => {
     ).toBe(429)
   })
 
+  it('lets the account in again once the hourly window has passed', async () => {
+    const email = uniqueEmail('expired')
+    await createUser(email)
+    const attempt = (body: { email: string; password: string }) =>
+      login(post('http://localhost/api/auth/login', body, '203.0.113.40'))
+
+    for (let index = 0; index < HOURLY_LIMIT; index += 1) await attempt({ email, password: 'x' })
+    expect((await attempt({ email, password })).status).toBe(429)
+
+    await prisma.$executeRaw`UPDATE "auth_rate_limit_buckets" SET "resetAt" = NOW() - INTERVAL '1 second' WHERE "key" LIKE ${`auth-code-attempts-hour:%${emailDigest(email)}`}`
+
+    expect((await attempt({ email, password })).status).toBe(200)
+  })
+
   it('keeps other accounts and successful logins outside the spent budget', async () => {
     const spent = uniqueEmail('spent')
     const other = uniqueEmail('other')
