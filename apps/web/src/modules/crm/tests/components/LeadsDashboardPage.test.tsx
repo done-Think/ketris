@@ -21,7 +21,8 @@ import { crmService } from '../../services/crm-service'
 import type { Lead } from '../../types/lead'
 import { property } from '../fixtures/property'
 
-vi.mock('../../hooks/use-opportunities', () => ({
+vi.mock('../../hooks/use-opportunities', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/use-opportunities')>()),
   useCrmProperties: () => ({ data: [{ ...property, title: 'Casa Morumbi' }], isFetching: false }),
 }))
 
@@ -302,6 +303,43 @@ describe('LeadsDashboardPage', () => {
     )
   })
 
+  async function changeStageWithRealMutation(answer: () => Promise<never>) {
+    const actual =
+      await vi.importActual<typeof import('../../hooks/use-leads')>('../../hooks/use-leads')
+    vi.mocked(useUpdateLeadStage).mockImplementation(actual.useUpdateLeadStage)
+    const updateLeadStage = vi.spyOn(crmService, 'updateLeadStage').mockImplementation(answer)
+    onTestFinished(() => updateLeadStage.mockRestore())
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={makeQueryClient({ reportError: vi.fn() })}>
+        <ThemeProvider theme={theme}>
+          <MutationErrorSnackbar />
+          <LeadsDashboardPage />
+        </ThemeProvider>
+      </QueryClientProvider>,
+    )
+
+    const table = screen.getByRole('table', { name: 'Leads do CRM' })
+    const row = within(table).getByText('João Silva').closest('tr')
+    await user.click(within(row as HTMLElement).getByRole('button', { name: 'Contato' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByLabelText('Estágio')).toHaveTextContent('Novo')
+    await user.click(within(dialog).getByLabelText('Estágio'))
+    await user.click(await screen.findByRole('option', { name: 'Em contato' }))
+    await waitFor(() =>
+      expect(updateLeadStage).toHaveBeenCalledWith('lead-001', { stage: 'IN_CONTACT' }),
+    )
+  }
+
+  it('shows no error and offers to link the contact when the stage change succeeds', async () => {
+    await changeStageWithRealMutation(() =>
+      Promise.resolve({ ...leadFixtures[0], stage: 'IN_CONTACT' } as never),
+    )
+
+    expect(await screen.findByText('Vincular João Silva a Contatos')).toBeVisible()
+    expect(mocks.enqueueSnackbar).not.toHaveBeenCalled()
+  })
+
   it.each([
     [403, httpError(403), 'Você não tem permissão para realizar esta ação.'],
     [
@@ -322,34 +360,14 @@ describe('LeadsDashboardPage', () => {
   ])(
     'shows an error snackbar and keeps the lead in its original stage when the API answers %i',
     async (_status, error, message) => {
-      const actual =
-        await vi.importActual<typeof import('../../hooks/use-leads')>('../../hooks/use-leads')
-      vi.mocked(useUpdateLeadStage).mockImplementation(actual.useUpdateLeadStage)
-      const updateLeadStage = vi.spyOn(crmService, 'updateLeadStage').mockRejectedValue(error)
-      onTestFinished(() => updateLeadStage.mockRestore())
-      const user = userEvent.setup()
-      render(
-        <QueryClientProvider client={makeQueryClient({ reportError: vi.fn() })}>
-          <ThemeProvider theme={theme}>
-            <MutationErrorSnackbar />
-            <LeadsDashboardPage />
-          </ThemeProvider>
-        </QueryClientProvider>,
-      )
-
-      const table = screen.getByRole('table', { name: 'Leads do CRM' })
-      const row = within(table).getByText('João Silva').closest('tr')
-      await user.click(within(row as HTMLElement).getByRole('button', { name: 'Contato' }))
-      const dialog = screen.getByRole('dialog')
-      expect(within(dialog).getByLabelText('Estágio')).toHaveTextContent('Novo')
-      await user.click(within(dialog).getByLabelText('Estágio'))
-      await user.click(await screen.findByRole('option', { name: 'Em contato' }))
+      await changeStageWithRealMutation(() => Promise.reject(error))
 
       await waitFor(() =>
         expect(mocks.enqueueSnackbar).toHaveBeenCalledWith(message, { variant: 'error' }),
       )
-      expect(updateLeadStage).toHaveBeenCalledWith('lead-001', { stage: 'IN_CONTACT' })
+      expect(mocks.enqueueSnackbar).toHaveBeenCalledOnce()
       expect(within(screen.getByRole('dialog')).getByLabelText('Estágio')).toHaveTextContent('Novo')
+      expect(screen.queryByText('Vincular João Silva a Contatos')).not.toBeInTheDocument()
     },
   )
 })
