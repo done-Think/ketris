@@ -220,6 +220,18 @@ describe('/api/marketplace/favorites (integração)', () => {
     expect(await prisma.favoriteProperty.count({ where: { userId } })).toBe(200)
   })
 
+  it('still returns the original date when an already saved favorite is saved again at the limit', async () => {
+    const { userId, token, unsavedIds } = await createLimitFixture(199, 1)
+
+    const first = await save(unsavedIds[0], token)
+    const second = await save(unsavedIds[0], token)
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect((await second.json()).savedAt).toBe((await first.json()).savedAt)
+    expect(await prisma.favoriteProperty.count({ where: { userId } })).toBe(200)
+  })
+
   it('keeps the limit when several favorites are saved at the same time', async () => {
     const { userId, token, unsavedIds } = await createLimitFixture(198, 6)
 
