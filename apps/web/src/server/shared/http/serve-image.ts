@@ -9,9 +9,9 @@ export async function serveStoredImage(key: string): Promise<NextResponse> {
     const object = await getS3Client().send(
       new GetObjectCommand({ Bucket: getUploadsBucketName(), Key: key }),
     )
-    const body = await object.Body?.transformToByteArray()
+    const body = object.Body?.transformToWebStream()
     if (!body) return new NextResponse(null, { status: 404 })
-    return new NextResponse(Buffer.from(body), {
+    return new NextResponse(body, {
       headers: {
         'Content-Type': object.ContentType ?? 'application/octet-stream',
         'Cache-Control': 'public, max-age=31536000, immutable',

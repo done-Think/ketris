@@ -27,9 +27,9 @@ export async function GET(request: NextRequest, context: InstagramMediaContext) 
     const object = await getS3Client().send(
       new GetObjectCommand({ Bucket: getUploadsBucketName(), Key: key }),
     )
-    const body = await object.Body?.transformToByteArray()
+    const body = object.Body?.transformToWebStream()
     if (!body) throw new Error()
-    return new NextResponse(Buffer.from(body), {
+    return new NextResponse(body, {
       headers: {
         'Content-Type': 'image/jpeg',
         'Cache-Control': 'private, no-store',

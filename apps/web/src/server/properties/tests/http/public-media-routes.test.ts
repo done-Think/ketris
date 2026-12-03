@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET as avatarMedia } from '@/app/api/auth/media/[...key]/route'
 import { GET as propertyMedia } from '@/app/api/properties/media/[...key]/route'
 import { GET as profileMedia } from '@/app/api/marketplace/media/[...key]/route'
+import { streamingOnlyS3Body } from '@server/shared/tests/fixtures/streaming-only-s3-body'
 
 const { send, readLocalUpload, useLocal } = vi.hoisted(() => ({
   send: vi.fn(),
@@ -27,7 +28,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   useLocal.mockReturnValue(false)
   send.mockResolvedValue({
-    Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) },
+    Body: streamingOnlyS3Body([1, 2, 3]),
     ContentType: 'image/jpeg',
   })
 })
@@ -76,6 +77,7 @@ describe.each([
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(response.headers.get('Content-Security-Policy')).toBe("default-src 'none'; sandbox")
+    expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2, 3])
   })
 })
 

@@ -38,7 +38,7 @@ export class S3ProfileMediaStorage implements ProfileMediaStoragePort {
       const object = await getS3Client().send(
         new GetObjectCommand({ Bucket: getUploadsBucketName(), Key: objectKey }),
       )
-      const body = await object.Body?.transformToByteArray()
+      const body = object.Body?.transformToWebStream()
 
       return body ? { body, contentType: object.ContentType ?? 'application/octet-stream' } : null
     } catch (error) {

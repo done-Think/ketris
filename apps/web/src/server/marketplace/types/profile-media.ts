@@ -11,6 +11,6 @@ export interface UploadedProfileMedia {
 }
 
 export interface StoredProfileMedia {
-  body: Uint8Array
+  body: Uint8Array | ReadableStream<Uint8Array>
   contentType: string
 }

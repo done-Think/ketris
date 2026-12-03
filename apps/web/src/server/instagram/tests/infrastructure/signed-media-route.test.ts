@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { streamingOnlyS3Body } from '@server/shared/tests/fixtures/streaming-only-s3-body'
 import { GET } from '@/app/api/instagram/media/[id]/[index]/route'
 import { mediaSignature } from '../../infrastructure/token-vault'
 import { configureInstagramTestEnv } from '../fixtures/environment'
@@ -18,9 +19,7 @@ beforeEach(() => {
     preparedKeys: ['properties/tenant-a/instagram/job/0.jpg'],
     status: 'READY',
   })
-  mocks.send
-    .mockReset()
-    .mockResolvedValue({ Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) } })
+  mocks.send.mockReset().mockResolvedValue({ Body: streamingOnlyS3Body([1, 2, 3]) })
 })
 afterEach(() => vi.unstubAllEnvs())
 

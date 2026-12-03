@@ -12,13 +12,16 @@ export const GET = withErrorHandling(
     const { key } = await parseRouteParams(context.params, marketplaceMediaParamsSchema)
     const media = await marketplaceContainer.getProfileMediaUseCase.execute(key)
 
-    return new NextResponse(Buffer.from(media.body), {
-      status: 200,
-      headers: {
-        'Content-Type': media.contentType,
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        ...storedMediaSecurityHeaders,
+    return new NextResponse(
+      media.body instanceof ReadableStream ? media.body : Buffer.from(media.body),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': media.contentType,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          ...storedMediaSecurityHeaders,
+        },
       },
-    })
+    )
   },
 )
