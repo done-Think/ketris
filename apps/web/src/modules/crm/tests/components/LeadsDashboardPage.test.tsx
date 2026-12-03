@@ -1,9 +1,12 @@
 import { ThemeProvider } from '@mui/material'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { MutationErrorSnackbar } from '@shared/components/providers/MutationErrorSnackbar'
+import { makeQueryClient } from '@shared/lib/query/query-client'
 import { theme } from '@shared/theme/theme'
 
 import { LeadsDashboardPage } from '../../components/LeadsDashboardPage'
@@ -14,6 +17,7 @@ import {
   useLeads,
   useUpdateLeadStage,
 } from '../../hooks/use-leads'
+import { crmService } from '../../services/crm-service'
 import type { Lead } from '../../types/lead'
 import { property } from '../fixtures/property'
 
@@ -122,6 +126,13 @@ function mockLeadsQuery(overrides: Record<string, unknown> = {}) {
       refetch: vi.fn(),
       ...overrides,
     } as unknown as ReturnType<typeof useLeads>
+  })
+}
+
+function httpError(status: number, headers: Record<string, string> = {}, code?: string) {
+  return Object.assign(new Error(`HTTP ${status}`), {
+    isAxiosError: true,
+    response: { status, headers, data: code ? { error: { code } } : {} },
   })
 }
 
@@ -290,6 +301,57 @@ describe('LeadsDashboardPage', () => {
       { onSuccess: expect.any(Function) },
     )
   })
+
+  it.each([
+    [403, httpError(403), 'Você não tem permissão para realizar esta ação.'],
+    [
+      409,
+      httpError(409, {}, 'LEAD_STAGE_LOCKED'),
+      'Não foi possível concluir a ação. Tente novamente.',
+    ],
+    [
+      429,
+      httpError(429, { 'retry-after': '20' }),
+      'Muitas requisições em pouco tempo. Tente novamente em 20 s.',
+    ],
+    [
+      503,
+      httpError(503, { 'retry-after': '15' }, 'API_RATE_LIMIT_UNAVAILABLE'),
+      'Serviço temporariamente indisponível. Tente novamente em 15 s.',
+    ],
+  ])(
+    'shows an error snackbar and keeps the lead in its original stage when the API answers %i',
+    async (_status, error, message) => {
+      const actual =
+        await vi.importActual<typeof import('../../hooks/use-leads')>('../../hooks/use-leads')
+      vi.mocked(useUpdateLeadStage).mockImplementation(actual.useUpdateLeadStage)
+      const updateLeadStage = vi.spyOn(crmService, 'updateLeadStage').mockRejectedValue(error)
+      onTestFinished(() => updateLeadStage.mockRestore())
+      const user = userEvent.setup()
+      render(
+        <QueryClientProvider client={makeQueryClient({ reportError: vi.fn() })}>
+          <ThemeProvider theme={theme}>
+            <MutationErrorSnackbar />
+            <LeadsDashboardPage />
+          </ThemeProvider>
+        </QueryClientProvider>,
+      )
+
+      const table = screen.getByRole('table', { name: 'Leads do CRM' })
+      const row = within(table).getByText('João Silva').closest('tr')
+      await user.click(within(row as HTMLElement).getByRole('button', { name: 'Contato' }))
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).getByLabelText('Estágio')).toHaveTextContent('Novo')
+      await user.click(within(dialog).getByLabelText('Estágio'))
+      await user.click(await screen.findByRole('option', { name: 'Em contato' }))
+
+      await waitFor(() =>
+        expect(mocks.enqueueSnackbar).toHaveBeenCalledWith(message, { variant: 'error' }),
+      )
+      expect(updateLeadStage).toHaveBeenCalledWith('lead-001', { stage: 'IN_CONTACT' })
+      expect(within(screen.getByRole('dialog')).getByLabelText('Estágio')).toHaveTextContent('Novo')
+    },
+  )
 })
 
 vi.mock('../../hooks/use-interactions', () => ({
