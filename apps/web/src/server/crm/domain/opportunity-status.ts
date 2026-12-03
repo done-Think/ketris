@@ -38,8 +38,9 @@ export function canRespondWith(
   status: OpportunityStatus,
   action: OpportunityResponseAction,
 ): boolean {
+  if (!canRespond(status)) return false
   const nextStatus = statusForResponse(action)
   if (status === nextStatus) return action === 'REQUEST_INFORMATION'
 
-  return canRespond(status) && canTransition(status, nextStatus)
+  return canTransition(status, nextStatus)
 }
