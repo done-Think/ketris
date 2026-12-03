@@ -52,18 +52,23 @@ export class PrismaFavoritePropertyRepository implements FavoritePropertyReposit
     return row ? toSaved(row) : null
   }
 
-  count(owner: FavoritePropertyOwner): Promise<number> {
-    return prisma.favoriteProperty.count({ where: owner })
-  }
+  saveWithinLimit(key: FavoritePropertyKey, limit: number): Promise<SavedFavoriteProperty | null> {
+    const select = { propertyId: true, createdAt: true } as const
+    return prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`favorite-properties:${key.userId}`}, 0))`
+      const existing = await tx.favoriteProperty.findUnique({
+        where: { userId_propertyId: { userId: key.userId, propertyId: key.propertyId } },
+        select,
+      })
+      if (existing) return toSaved(existing)
 
-  async save(key: FavoritePropertyKey): Promise<SavedFavoriteProperty> {
-    const row = await prisma.favoriteProperty.upsert({
-      where: { userId_propertyId: { userId: key.userId, propertyId: key.propertyId } },
-      create: key,
-      update: {},
-      select: { propertyId: true, createdAt: true },
+      const saved = await tx.favoriteProperty.count({
+        where: { userId: key.userId, tenantId: key.tenantId },
+      })
+      if (saved >= limit) return null
+
+      return toSaved(await tx.favoriteProperty.create({ data: key, select }))
     })
-    return toSaved(row)
   }
 
   async remove(key: FavoritePropertyKey): Promise<void> {
