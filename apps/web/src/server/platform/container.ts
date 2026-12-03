@@ -2,6 +2,7 @@ import 'server-only'
 
 import { BcryptPasswordHasher } from '@server/auth/infrastructure/bcrypt-password-hasher'
 import { PrismaUserRepository } from '@server/auth/infrastructure/prisma-user.repository'
+import { RateLimitCodeAttemptLimiter } from '@server/auth/infrastructure/rate-limit-code-attempt-limiter'
 
 import { CreatePlatformAdminUseCase } from './application/use-cases/create-platform-admin.use-case'
 import { CreateTenantAdminUseCase } from './application/use-cases/create-tenant-admin.use-case'
@@ -57,6 +58,7 @@ export const platformContainer = {
     passwordHasher,
     tokenService,
     refreshTokenRepository,
+    new RateLimitCodeAttemptLimiter(),
   ),
   refreshPlatformAdminTokenUseCase: new RefreshPlatformAdminTokenUseCase(
     platformAdminRepository,

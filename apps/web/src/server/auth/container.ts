@@ -96,6 +96,7 @@ export const authContainer = {
     passwordHasher,
     tokenService,
     refreshTokenRepository,
+    codeAttemptLimiter,
   ),
   createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher),
   listUsersUseCase: new ListUsersUseCase(userRepository),

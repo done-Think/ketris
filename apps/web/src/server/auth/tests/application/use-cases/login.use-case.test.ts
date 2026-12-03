@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   AccountDeactivatedError,
   InvalidCredentialsError,
+  TooManyLoginAttemptsError,
   MembershipPendingApprovalError,
   TenantAccessBlockedError,
 } from '../../../domain/errors'
 import type { User } from '../../../domain/user.entity'
+import type { CodeAttemptLimiter } from '../../../application/ports/code-attempt-limiter.port'
 import type { PasswordHasher } from '../../../application/ports/password-hasher.port'
 import type { RefreshTokenRepository } from '../../../application/ports/refresh-token-repository.port'
 import type { TokenService } from '../../../application/ports/token-service.port'
@@ -59,7 +61,12 @@ function createDeps(overrides?: {
     revokeAllForUser: vi.fn(),
   }
 
-  return { userRepository, passwordHasher, tokenService, refreshTokenRepository }
+  const attempts = {
+    isBlocked: vi.fn<CodeAttemptLimiter['isBlocked']>().mockResolvedValue(false),
+    recordFailure: vi.fn<CodeAttemptLimiter['recordFailure']>().mockResolvedValue(undefined),
+  }
+
+  return { userRepository, passwordHasher, tokenService, refreshTokenRepository, attempts }
 }
 
 function buildUseCase(deps: ReturnType<typeof createDeps>): LoginUseCase {
@@ -68,8 +75,60 @@ function buildUseCase(deps: ReturnType<typeof createDeps>): LoginUseCase {
     deps.passwordHasher,
     deps.tokenService,
     deps.refreshTokenRepository,
+    deps.attempts,
   )
 }
+
+describe('LoginUseCase failure budget per account', () => {
+  it('refuses a blocked account before reading users or comparing the password', async () => {
+    const deps = createDeps()
+    deps.attempts.isBlocked.mockResolvedValue(true)
+    const findManyByEmail = vi.spyOn(deps.userRepository, 'findManyByEmail')
+
+    await expect(
+      buildUseCase(deps).execute({ email: ' Ana@Ketris.dev ', password: 'correct' }),
+    ).rejects.toBeInstanceOf(TooManyLoginAttemptsError)
+
+    expect(deps.attempts.isBlocked).toHaveBeenCalledWith('LOGIN', 'ana@ketris.dev')
+    expect(findManyByEmail).not.toHaveBeenCalled()
+    expect(deps.passwordHasher.compare).not.toHaveBeenCalled()
+    expect(deps.tokenService.sign).not.toHaveBeenCalled()
+  })
+
+  it('records a wrong password against the normalized e-mail', async () => {
+    const deps = createDeps({ compare: vi.fn().mockResolvedValue(false) })
+
+    await expect(
+      buildUseCase(deps).execute({ email: 'ANA@ketris.dev', password: 'wrong' }),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError)
+
+    expect(deps.attempts.recordFailure).toHaveBeenCalledWith('LOGIN', 'ana@ketris.dev')
+  })
+
+  it('records an unknown e-mail like a wrong password', async () => {
+    const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(null) })
+
+    await expect(
+      buildUseCase(deps).execute({ email: 'ghost@ketris.dev', password: 'x' }),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError)
+
+    expect(deps.attempts.recordFailure).toHaveBeenCalledWith('LOGIN', 'ghost@ketris.dev')
+  })
+
+  it('does not record a successful login or a tenant selection step', async () => {
+    const deps = createDeps()
+    await buildUseCase(deps).execute({ email: user.email, password: 'correct' })
+    vi.spyOn(deps.userRepository, 'findManyByEmail').mockResolvedValue([
+      user,
+      { ...user, id: 'user-2', tenantId: 'tenant-2' },
+    ])
+    await expect(
+      buildUseCase(deps).execute({ email: user.email, password: 'correct' }),
+    ).rejects.toMatchObject({ code: 'TENANT_SELECTION_REQUIRED' })
+
+    expect(deps.attempts.recordFailure).not.toHaveBeenCalled()
+  })
+})
 
 describe('LoginUseCase', () => {
   it('returns only tenants whose accounts match the supplied password and does not issue a session before selection', async () => {

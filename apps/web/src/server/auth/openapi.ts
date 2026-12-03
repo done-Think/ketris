@@ -133,6 +133,12 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         description: 'Conta desativada, vínculo pendente ou acesso do tenant bloqueado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      429: {
+        description:
+          'Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas ' +
+          'falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
