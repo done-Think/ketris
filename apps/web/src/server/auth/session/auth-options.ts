@@ -7,7 +7,10 @@ import { AccountDeactivatedError, InvalidCredentialsError } from '@server/auth/d
 import { userRoleSchema } from '@server/auth/schemas/user.schema'
 import { assertUserCanAuthenticate } from '@server/auth/domain/user-access-policy'
 import { platformContainer } from '@server/platform/container'
-import { InvalidPlatformCredentialsError } from '@server/platform/domain/errors'
+import {
+  InvalidPlatformCredentialsError,
+  TooManyPlatformLoginAttemptsError,
+} from '@server/platform/domain/errors'
 import { isAuthenticationError } from '@server/security/authentication-errors'
 import { describeFailure } from '@server/shared/observability/describe-failure'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
@@ -123,6 +126,7 @@ export const authOptions: NextAuthOptions = {
           }
         } catch (error) {
           if (error instanceof InvalidPlatformCredentialsError) return null
+          if (error instanceof TooManyPlatformLoginAttemptsError) throw new Error(error.code)
           throw error
         }
       },
