@@ -60,13 +60,18 @@ A recuperação de senha tem um orçamento próprio por cliente (`auth-password-
 com o mesmo limite e janela configurados em `AUTH_RATE_LIMIT_*`. Solicitar o código,
 validá-lo e concluir a redefinição compartilham essa quota, inclusive em caminhos
 codificados ou com barra final. Login, callbacks e renovação de sessão não a consomem;
-o esgotamento da recuperação também não bloqueia o login. As proteções adicionais por
+o esgotamento da recuperação também não bloqueia o login.
+
+A renovação de sessão (`/auth/refresh` e `/platform/refresh`) também tem orçamento próprio
+(`auth-refresh`), mais alto e separado do login, para que uma equipe atrás do mesmo NAT não
+seja deslogada por renovações legítimas. Esgotar a renovação não bloqueia o login, e vice-versa. As proteções adicionais por
 e-mail, o intervalo de reenvio e o limite de tentativas do código continuam valendo.
 
 | Configuração                                                                      | Padrão                                  |
 | --------------------------------------------------------------------------------- | --------------------------------------- |
 | `API_RATE_LIMIT_MAX` / `API_RATE_LIMIT_WINDOW_MS`                                 | 300 por 60.000 ms                       |
 | `AUTH_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_WINDOW_MS`                               | 10 por 900.000 ms                       |
+| `AUTH_REFRESH_RATE_LIMIT_MAX` / `AUTH_REFRESH_RATE_LIMIT_WINDOW_MS`               | 120 por 900.000 ms                      |
 | `MARKETPLACE_INQUIRY_RATE_LIMIT_MAX` / `MARKETPLACE_INQUIRY_RATE_LIMIT_WINDOW_MS` | 5 por 600.000 ms por cliente            |
 | `MARKETPLACE_CONTACT_INQUIRY_LIMIT` / `MARKETPLACE_CONTACT_INQUIRY_WINDOW_MS`     | 3 por 86.400.000 ms por imóvel e e-mail |
 
@@ -78,7 +83,9 @@ Não há fallback para contadores locais que permitiriam contornar a cota entre 
 Na Vercel, a identidade de rede usa `x-vercel-forwarded-for`. Em outro hosting, configure
 `TRUSTED_CLIENT_IP_HEADER` apenas para um cabeçalho sobrescrito pelo proxy confiável, como
 `CloudFront-Viewer-Address`. Cabeçalhos encaminhados não confiáveis não geram novas cotas.
-Sem a configuração, todos compartilham o identificador `local`, adequado ao desenvolvimento.
+Sem a configuração, todos compartilham o identificador `local`, adequado ao desenvolvimento. Em
+produção (`NODE_ENV=production`) fora da Vercel, o servidor não inicia sem
+`TRUSTED_CLIENT_IP_HEADER`, para que esse contador único nunca chegue a usuários reais.
 Endereços IPv4/IPv6, inclusive com porta, são reconhecidos. As chaves persistidas usam HMAC com
 `AUTH_TOKEN_SECRET`, sem registrar o IP ou o e-mail em texto nos contadores.
 

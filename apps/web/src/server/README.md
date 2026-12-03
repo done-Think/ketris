@@ -71,14 +71,15 @@ sensíveis de autenticação e cadastro usam uma política mais restrita que a A
 
 O fluxo “Esqueci minha senha” tem uma quota própria (`auth-password-recovery`), usando
 os mesmos valores de `AUTH_RATE_LIMIT_*`. Solicitação de código, validação e redefinição
-compartilham esse contador. Login, callbacks e refresh usam o contador de autenticação;
-esgotar um dos fluxos não bloqueia o outro. O intervalo de reenvio e a validação do código
+compartilham esse contador. Login e callbacks usam o contador de autenticação, e o refresh
+tem um contador próprio e mais alto (`auth-refresh`); esgotar um dos fluxos não bloqueia os outros. O intervalo de reenvio e a validação do código
 no backend continuam independentes do limite do proxy.
 
 O endereço do cliente vem de `x-vercel-forwarded-for` na Vercel. Fora da Vercel, só é confiável o
 cabeçalho que o proxy da frente do app define e sobrescreve (ex.: `CloudFront-Viewer-Address` no
 CloudFront, `X-Real-IP` num Nginx próprio), informado em `TRUSTED_CLIENT_IP_HEADER`. Sem essa variável,
-todos os clientes dividem o mesmo contador (`local`), o que só serve para desenvolvimento.
+todos os clientes dividem o mesmo contador (`local`), o que só serve para desenvolvimento: em produção
+fora da Vercel, o servidor não inicia sem ela.
 
 Respostas bloqueadas retornam 429 (`RATE_LIMIT_EXCEEDED`) com headers `RateLimit-Limit`,
 `RateLimit-Remaining`, `RateLimit-Reset` e `Retry-After`. Os contadores ficam no PostgreSQL e são compartilhados entre instâncias, com incremento
