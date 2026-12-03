@@ -33,7 +33,8 @@ async function matchPhotos(deps: VerificationDependencies, record: SessionRecord
       return null
 
     return result
-  } catch {
+  } catch (error) {
+    deps.reportFailure?.('photo_match', error)
     return null
   }
 }

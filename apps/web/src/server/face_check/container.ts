@@ -15,6 +15,7 @@ import { FaceCheckError } from './http/errors'
 import { HttpFaceEngine } from './face-match/http-face-engine'
 import { buildVerificationUseCases } from './verification/container-factory'
 import { purgeFaceCheckEvidence } from './purge'
+import { reportFaceCheckFailure } from './http/telemetry'
 import type { AnalysisRunner } from './types/verification.types'
 
 export async function faceCheckContainer(
@@ -49,6 +50,7 @@ export async function faceCheckContainer(
     purgeEvidence: async (sessionId) => {
       await purgeFaceCheckEvidence({ sessionId, limit: 1 }, database)
     },
+    reportFailure: reportFaceCheckFailure,
     // Await processing so serverless runtimes cannot silently discard an in-memory background task.
     analyses: options.analyses ?? {
       start: async (task) => {

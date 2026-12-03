@@ -12,6 +12,13 @@ import type {
 
 export const faceCheckPrivateSelector = '[data-face-check-private]'
 export const faceCheckDiagnosticMessage = 'face_check.unexpected_failure'
+export const faceCheckDiagnosticOperations = [
+  'photo_match',
+  'analysis_job',
+  'evidence_purge',
+  'invitation_email',
+] as const
+const faceCheckDiagnosticCode = /^[A-Z][A-Z0-9_]{0,63}$/
 let browserPrivacyBoundary = false
 
 export function isFaceCheckTelemetryReference(value: string): boolean {
@@ -66,17 +73,30 @@ export function setFaceCheckBrowserPrivacy(active: boolean) {
   browserPrivacyBoundary = active
 }
 
+export function isFaceCheckDiagnosticCode(code: unknown): code is string {
+  return typeof code === 'string' && faceCheckDiagnosticCode.test(code)
+}
+
+function diagnosticOperation(event: Event) {
+  const operation = event.tags?.operation
+  return faceCheckDiagnosticOperations.find((allowed) => allowed === operation)
+}
+
 function isDiagnostic(event: Event) {
   return (
     event.type === undefined &&
     event.message === faceCheckDiagnosticMessage &&
     event.tags?.module === 'face_check' &&
-    event.tags?.code === 'INTERNAL_ERROR'
+    isFaceCheckDiagnosticCode(event.tags?.code) &&
+    (event.tags?.operation === undefined || diagnosticOperation(event) !== undefined)
   )
 }
 
 /** This final allowlist discards request/body, user, local variables, attachments and replay/trace context. */
 export function minimalFaceCheckDiagnostic(event: Event): ErrorEvent {
+  const candidate = event.tags?.code
+  const code = isFaceCheckDiagnosticCode(candidate) ? candidate : 'INTERNAL_ERROR'
+  const operation = diagnosticOperation(event)
   return {
     type: undefined,
     ...(event.event_id && /^[a-f0-9]{32}$/i.test(event.event_id)
@@ -88,7 +108,8 @@ export function minimalFaceCheckDiagnostic(event: Event): ErrorEvent {
     platform: 'javascript',
     level: 'error',
     message: faceCheckDiagnosticMessage,
-    tags: { module: 'face_check', code: 'INTERNAL_ERROR' },
+    fingerprint: ['face_check', operation ?? 'request', code],
+    tags: { module: 'face_check', code, ...(operation ? { operation } : {}) },
   }
 }
 

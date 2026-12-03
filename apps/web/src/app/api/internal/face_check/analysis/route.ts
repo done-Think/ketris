@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { processPendingFaceCheckAnalyses } from '@server/face_check/analysis-jobs'
+import { reportFaceCheckFailure } from '@server/face_check/http/telemetry'
 
 export const runtime = 'nodejs'
 export const maxDuration = 120
@@ -17,7 +18,8 @@ export async function GET(request: NextRequest) {
   try {
     const result = await processPendingFaceCheckAnalyses()
     return NextResponse.json(result, { status: result.failed > 0 ? 503 : 200, headers })
-  } catch {
+  } catch (error) {
+    reportFaceCheckFailure('analysis_job', error)
     return NextResponse.json({ error: { code: 'ANALYSIS_UNAVAILABLE' } }, { status: 503, headers })
   }
 }

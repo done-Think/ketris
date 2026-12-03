@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { purgeFaceCheckEvidence } from '@server/face_check/purge'
+import { reportFaceCheckFailure } from '@server/face_check/http/telemetry'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -22,7 +23,8 @@ export async function GET(request: NextRequest) {
   try {
     const result = await purgeFaceCheckEvidence({ limit: 50 })
     return NextResponse.json(result, { status: result.failed > 0 ? 503 : 200, headers })
-  } catch {
+  } catch (error) {
+    reportFaceCheckFailure('evidence_purge', error)
     return NextResponse.json({ error: { code: 'RETENTION_UNAVAILABLE' } }, { status: 503, headers })
   }
 }

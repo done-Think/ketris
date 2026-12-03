@@ -3,6 +3,8 @@ import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const purge = vi.hoisted(() => vi.fn())
+const report = vi.hoisted(() => vi.fn())
+vi.mock('@server/face_check/http/telemetry', () => ({ reportFaceCheckFailure: report }))
 vi.mock('@server/face_check/purge', () => ({ purgeFaceCheckEvidence: purge }))
 import { GET } from '../../../app/api/internal/face_check/cleanup/route'
 
@@ -43,4 +45,18 @@ it('reports partial failure and sanitizes storage exceptions for scheduler retri
   const response = await GET(request('Bearer retention-test-secret-with-32-bytes'))
   expect(response.status).toBe(503)
   expect(await response.json()).toEqual({ error: { code: 'RETENTION_UNAVAILABLE' } })
+})
+
+it('reports an unexpected worker failure to telemetry', async () => {
+  const failure = new Error('private details')
+  purge.mockRejectedValueOnce(failure)
+  const response = await GET(request('Bearer retention-test-secret-with-32-bytes'))
+  expect(response.status).toBe(503)
+  expect(report).toHaveBeenCalledTimes(1)
+  expect(report).toHaveBeenCalledWith('evidence_purge', failure)
+})
+
+it('does not report a worker run that completes', async () => {
+  await GET(request('Bearer retention-test-secret-with-32-bytes'))
+  expect(report).not.toHaveBeenCalled()
 })
