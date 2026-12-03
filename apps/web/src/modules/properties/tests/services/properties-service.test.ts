@@ -156,7 +156,7 @@ describe('PropertiesService', () => {
   })
 
   it('creates a property, translating the request to the API shape', async () => {
-    http.post.mockResolvedValueOnce({ property: apiProperty })
+    http.post.mockResolvedValueOnce({ property: apiProperty, locationPending: true })
 
     const payload: PropertyFormValues = {
       title: 'Apartamento Jardins',
@@ -173,7 +173,10 @@ describe('PropertiesService', () => {
       propertyTax: 380,
     }
 
-    await expect(service.create(payload)).resolves.toEqual(mappedProperty)
+    await expect(service.create(payload)).resolves.toEqual({
+      ...mappedProperty,
+      locationPending: true,
+    })
     expect(http.post).toHaveBeenCalledWith('/properties', {
       title: 'Apartamento Jardins',
       description: 'Pronto para morar',
@@ -193,9 +196,12 @@ describe('PropertiesService', () => {
   })
 
   it('updates a property, only translating the fields provided', async () => {
-    http.patch.mockResolvedValueOnce({ property: apiProperty })
+    http.patch.mockResolvedValueOnce({ property: apiProperty, locationPending: false })
 
-    await expect(service.update('property-1', { price: 7000 })).resolves.toEqual(mappedProperty)
+    await expect(service.update('property-1', { price: 7000 })).resolves.toEqual({
+      ...mappedProperty,
+      locationPending: false,
+    })
     expect(http.patch).toHaveBeenCalledWith('/properties/property-1', { price: 7000 })
   })
 
