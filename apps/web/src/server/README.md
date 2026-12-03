@@ -208,6 +208,11 @@ expõe mais rotas de gestão de propostas.
 por `src/server/openapi/registry.ts` (recebe o `registry` por parâmetro, não como singleton importado, pra
 evitar import circular).
 
+Em produção (`NEXT_PUBLIC_ENV=production` fora de um deploy Vercel Preview, a mesma regra da indexação
+pública) as três rotas respondem 404 (`NOT_FOUND`), para não publicar o mapa completo da API.
+Desenvolvimento, staging e prévias continuam com o Swagger aberto. O contrato segue versionado em
+`apps/web/openapi.json` no repositório.
+
 ## Limites de entrada e documentação
 
 Auth mantém mensagens técnicas e Swagger em português por decisão do produto. A interface traduz

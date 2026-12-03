@@ -137,3 +137,11 @@ cota e a criação da oportunidade compartilham uma transação: falhas na cria�
 tentativa válida. Repetições acima do orçamento retornam 429 com `Retry-After`; não criam novas
 oportunidades. Uma nova janela permite novos envios. Indisponibilidade da verificação impede a
 criação da proposta com `INQUIRY_RATE_LIMIT_UNAVAILABLE`.
+
+## Documentação da API
+
+O Swagger UI (`/api/docs`), seus arquivos (`/api/docs/assets/...`) e o contrato
+(`/api/docs/openapi.json`) respondem 404 em produção, definida como `NEXT_PUBLIC_ENV=production`
+fora de um deploy Vercel Preview (a mesma regra da indexação pública). Em desenvolvimento, staging e
+prévias eles continuam abertos para quem integra e testa. Nenhuma rota depende do sigilo do contrato:
+autenticação e autorização continuam valendo em todas elas.
