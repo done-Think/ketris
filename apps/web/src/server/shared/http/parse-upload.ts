@@ -22,12 +22,26 @@ export class UploadTooLargeError extends AppError {
   }
 }
 
+export class InvalidMultipartBodyError extends AppError {
+  constructor() {
+    super('Envie o arquivo como multipart/form-data.', {
+      status: 400,
+      code: 'INVALID_MULTIPART_BODY',
+    })
+  }
+}
+
 export async function readImageUploadForm(request: Request): Promise<FormData> {
   const declaredLength = request.headers.get('content-length')
   if (!declaredLength || !/^\d+$/.test(declaredLength)) throw new UploadLengthRequiredError()
   if (Number(declaredLength) > uploadedImageMaxBytes + uploadedImageMultipartAllowanceBytes)
     throw new UploadTooLargeError()
-  return request.formData()
+  try {
+    return await request.formData()
+  } catch {
+    // Corpo JSON, vazio ou multipart malformado: erro do cliente, não 500.
+    throw new InvalidMultipartBodyError()
+  }
 }
 
 export function parseUploadedFile(form: FormData): File {
