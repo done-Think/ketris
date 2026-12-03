@@ -259,7 +259,9 @@ export function registerCrmOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'Transição de status inválida para o funil.',
+        description:
+          'Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou ' +
+          'depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
