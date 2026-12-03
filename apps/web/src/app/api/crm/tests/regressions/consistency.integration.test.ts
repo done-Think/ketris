@@ -283,14 +283,13 @@ describe('CRM consistency, pagination and authorization', () => {
     expect(await prisma.crmAuditEvent.count({ where: { entityId: id } })).toBe(audits)
   })
 
-  it('accepts only one of two concurrent status changes and records only the real transition', async () => {
+  async function changeStatusConcurrentlyAfterBothRead(targets: readonly string[]) {
     const created = await (
       await createOpportunity(
         request(ownerToken, 'POST', 'opportunities', payload({ status: 'SENT' })),
       )
     ).json()
-    const id = created.opportunity.id
-    const targets = ['ACCEPTED', 'REJECTED'] as const
+    const id: string = created.opportunity.id
     const findById = PrismaOpportunityRepository.prototype.findById
     let reads = 0
     let releaseReads = () => {}
@@ -317,6 +316,18 @@ describe('CRM consistency, pagination and authorization', () => {
         ),
       ),
     )
+    const transitions = await prisma.opportunityActivity.findMany({
+      where: { opportunityId: id, type: 'STATUS_CHANGE' },
+      select: { previousStatus: true, newStatus: true },
+    })
+    const stored = (await prisma.opportunity.findUniqueOrThrow({ where: { id } })).status
+    return { responses, transitions, stored }
+  }
+
+  it('accepts only one of two concurrent status changes and records only the real transition', async () => {
+    const targets = ['ACCEPTED', 'REJECTED'] as const
+
+    const { responses, transitions, stored } = await changeStatusConcurrentlyAfterBothRead(targets)
 
     expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
     const winner = targets[responses.findIndex((response) => response.status === 200)]
@@ -324,13 +335,20 @@ describe('CRM consistency, pagination and authorization', () => {
     expect(['INVALID_STATUS_TRANSITION', 'OPPORTUNITY_STATUS_CHANGED']).toContain(
       (await loser?.json()).error.code,
     )
-    expect((await prisma.opportunity.findUniqueOrThrow({ where: { id } })).status).toBe(winner)
-    expect(
-      await prisma.opportunityActivity.findMany({
-        where: { opportunityId: id, type: 'STATUS_CHANGE' },
-        select: { previousStatus: true, newStatus: true },
-      }),
-    ).toEqual([{ previousStatus: 'SENT', newStatus: winner }])
+    expect(stored).toBe(winner)
+    expect(transitions).toEqual([{ previousStatus: 'SENT', newStatus: winner }])
+  })
+
+  it('records the transition once when two concurrent requests move to the same status', async () => {
+    const { responses, transitions, stored } = await changeStatusConcurrentlyAfterBothRead([
+      'ACCEPTED',
+      'ACCEPTED',
+    ])
+
+    expect(responses.map((response) => response.status)).toContain(200)
+    expect(responses.every((response) => [200, 409].includes(response.status))).toBe(true)
+    expect(stored).toBe('ACCEPTED')
+    expect(transitions).toEqual([{ previousStatus: 'SENT', newStatus: 'ACCEPTED' }])
   })
 
   it('requires a real email and converts a lead exactly once under concurrent requests', async () => {
