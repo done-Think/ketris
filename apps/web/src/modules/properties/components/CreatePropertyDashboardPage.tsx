@@ -29,6 +29,7 @@ import type {
 } from '../types/dashboard-property'
 import { extractErrorMessage } from '@shared/utils/error-message'
 import { toPropertyPayload } from '../utils/to-property-payload'
+import { addressLocationNotice } from '../utils/property-adapter'
 import { CreatePropertyActions } from './CreatePropertyActions'
 import { CreatePropertyStepFields } from './CreatePropertyStepFields'
 import { PropertyFormLayout } from './PropertyFormLayout'
@@ -101,11 +102,8 @@ export function CreatePropertyDashboardPage() {
         }
       }
       enqueueSnackbar(t('createSuccess'), { variant: 'success' })
-      if (
-        property.address &&
-        (property.address.latitude === null || property.address.longitude === null)
-      )
-        enqueueSnackbar(t('addressLocationUnavailable'), { variant: 'warning' })
+      const locationNotice = addressLocationNotice(property)
+      if (locationNotice) enqueueSnackbar(t(locationNotice), { variant: 'warning' })
       router.push({ pathname: '/dashboard/properties/[id]', params: { id: property.id } })
     } catch (error) {
       submitPending.current = false

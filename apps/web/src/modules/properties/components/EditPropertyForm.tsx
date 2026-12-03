@@ -23,6 +23,7 @@ import type {
 import { buildEditPropertyFormValues } from '../utils/build-edit-property-form-values'
 import { extractErrorMessage } from '@shared/utils/error-message'
 import { toPropertyPayload } from '../utils/to-property-payload'
+import { addressLocationNotice } from '../utils/property-adapter'
 import { CreatePropertyActions } from './CreatePropertyActions'
 import { CreatePropertyStepFields } from './CreatePropertyStepFields'
 import { PropertyFormLayout } from './PropertyFormLayout'
@@ -73,11 +74,8 @@ export function EditPropertyForm({ property }: EditPropertyFormProps) {
         }),
       )
       enqueueSnackbar(t('updateSuccess'), { variant: 'success' })
-      if (
-        updatedProperty.address &&
-        (updatedProperty.address.latitude === null || updatedProperty.address.longitude === null)
-      )
-        enqueueSnackbar(stepsT('addressLocationUnavailable'), { variant: 'warning' })
+      const locationNotice = addressLocationNotice(updatedProperty)
+      if (locationNotice) enqueueSnackbar(stepsT(locationNotice), { variant: 'warning' })
       router.push({ pathname: '/dashboard/properties/[id]', params: { id: propertyId } })
     } catch (error) {
       enqueueSnackbar(extractErrorMessage(error, t('updateError')), { variant: 'error' })

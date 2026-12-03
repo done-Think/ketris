@@ -300,6 +300,7 @@
     "ownerAccessHelp": "Esta cuenta podrá acceder al inmueble. El vínculo es independiente del contacto propietario.",
     "addressLocationHint": "Usamos esta dirección para ubicar el inmueble automáticamente en el mapa.",
     "addressLocationUnavailable": "El inmueble se guardó, pero el servicio de mapas aún no encontró esta dirección. Revisa los datos de la dirección.",
+    "addressLocationPending": "El inmueble se guardó, pero el servicio de mapas no está disponible ahora. La ubicación quedó pendiente: vuelve a guardar el inmueble más tarde para que aparezca en el mapa.",
     "brokersAccessHelp": "Seleccione los corredores que podrán gestionar este inmueble en su cartera. El responsable principal conserva el acceso. Solo la administración puede cambiar estos vínculos.",
     "brokersLoadError": "No se pudieron cargar los corredores. Inténtelo de nuevo.",
     "noBrokerAccess": "Sin acceso adicional concedido",

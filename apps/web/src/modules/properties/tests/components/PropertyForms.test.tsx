@@ -231,6 +231,45 @@ describe('property forms', () => {
     })
   }, 20000)
 
+  it('warns that the location is pending when the map service was unavailable', async () => {
+    const user = userEvent.setup()
+    state.create.mockResolvedValue({
+      ...editableProperty,
+      id: 'new-property',
+      address: { ...editableProperty.address!, latitude: null, longitude: null },
+      locationPending: true,
+    })
+    render(<CreatePropertyDashboardPage />)
+    await user.click(await fillDraftUntilPublication(user))
+    await waitFor(() => expect(state.push).toHaveBeenCalled())
+    expect(state.notify).toHaveBeenCalledWith(
+      expect.stringContaining('o serviço de mapas está indisponível agora'),
+      { variant: 'warning' },
+    )
+    expect(state.notify).not.toHaveBeenCalledWith(
+      expect.stringContaining('Confira os dados do endereço'),
+      expect.anything(),
+    )
+  }, 20000)
+
+  it('asks to check the address when the edited address was not found', async () => {
+    const user = userEvent.setup()
+    state.query.data = editableProperty
+    state.update.mockResolvedValue({
+      ...editableProperty,
+      address: { ...editableProperty.address!, latitude: null, longitude: null },
+      locationPending: false,
+    })
+    render(<EditPropertyDashboardPage propertyId={editableProperty.id} />)
+    await user.click(screen.getAllByRole('button', { name: /Publicação/ })[0])
+    await user.click(await screen.findByRole('button', { name: 'Salvar alterações' }))
+    await waitFor(() => expect(state.push).toHaveBeenCalled())
+    expect(state.notify).toHaveBeenCalledWith(
+      expect.stringContaining('Confira os dados do endereço'),
+      { variant: 'warning' },
+    )
+  })
+
   it('creates a single property when the draft button is double clicked', async () => {
     const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)
