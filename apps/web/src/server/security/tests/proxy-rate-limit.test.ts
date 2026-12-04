@@ -11,7 +11,12 @@ vi.mock('next/server', async (importOriginal) => ({
 // `next/server` no Vitest.
 vi.mock('next-intl/middleware', () => ({ default: () => () => new Response(null) }))
 
-const { unavailable, report } = vi.hoisted(() => ({ unavailable: vi.fn(), report: vi.fn() }))
+const { unavailable, report, flush } = vi.hoisted(() => ({
+  unavailable: vi.fn(),
+  report: vi.fn(),
+  flush: vi.fn(),
+}))
+vi.mock('@sentry/nextjs', () => ({ flush }))
 vi.mock('@server/shared/observability/sentry-failure-reporter', () => ({
   failureReporter: { report },
 }))
@@ -44,6 +49,7 @@ describe('proxy rate limit', () => {
     vi.resetModules()
     unavailable.mockReset()
     report.mockReset()
+    flush.mockReset()
     vi.stubEnv('AUTH_TOKEN_SECRET', 'test-rate-limit-key-secret')
     vi.stubEnv('VERCEL', '')
     vi.stubEnv('AUTH_RATE_LIMIT_MAX', '10')
@@ -268,6 +274,20 @@ describe('proxy rate limit', () => {
       operation: 'api',
       error: failure,
     })
+  })
+
+  it('waits for the counter failure report to be sent before the function ends', async () => {
+    unavailable.mockImplementation(() => {
+      throw new Error('database unavailable')
+    })
+    const { proxy } = await import('../../../proxy')
+    const { after } = await import('next/server')
+
+    await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
+    expect(flush).not.toHaveBeenCalled()
+    for (const [task] of vi.mocked(after).mock.calls) await (task as () => unknown)()
+
+    expect(flush).toHaveBeenCalledWith(2000)
   })
 
   it('does not report when the counter answers', async () => {

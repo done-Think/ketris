@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { after, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
+import * as Sentry from '@sentry/nextjs'
 
 import { routing } from './i18n/routing'
 import { createRateLimitPolicy } from '@server/security/rate-limit'
@@ -89,6 +90,7 @@ export async function proxy(request: NextRequest) {
     result = await store.consume({ key: getAuthRateLimitKey(request.headers), policy })
   } catch (error) {
     failureReporter.report({ module: 'rate_limit', operation: policy.name, error })
+    after(() => Sentry.flush(2000))
     return NextResponse.json(
       {
         error: {

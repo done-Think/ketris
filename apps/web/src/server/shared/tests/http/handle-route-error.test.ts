@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 describe('handleRouteError reporting', () => {
-  it('reports a mapped 5xx error with its original cause and keeps the cause out of the response', async () => {
+  it('reports a mapped 5xx error with a summary of its cause and keeps the cause out of the response', async () => {
     const cause = Object.assign(new Error('AccessDenied: s3:GetObject on private-bucket'), {
       name: 'AccessDenied',
     })
@@ -30,8 +30,50 @@ describe('handleRouteError reporting', () => {
       error: { code: 'STORAGE_UNAVAILABLE', message: 'Serviço indisponível.' },
     })
     expect(captureException).toHaveBeenCalledTimes(1)
-    expect(captureException).toHaveBeenCalledWith(error)
-    expect(captureException.mock.calls[0][0].cause).toBe(cause)
+    const reported = captureException.mock.calls[0][0]
+    expect(reported).toMatchObject({
+      name: 'AppError',
+      message: 'Serviço indisponível.',
+      code: 'STORAGE_UNAVAILABLE',
+    })
+    expect(reported.cause).toMatchObject({ name: 'AccessDenied', message: 'none' })
+  })
+
+  it('sends only the name and code of each cause, never its message or stack', () => {
+    const root = Object.assign(new Error('GetObject private-bucket/contracts/cpf-123.pdf'), {
+      name: 'NoSuchKey',
+      $metadata: { httpStatusCode: 404 },
+    })
+    const wrapper = Object.assign(new Error('s3:GetObject on private-bucket', { cause: root }), {
+      name: 'S3ServiceException',
+      Code: 'AccessDenied',
+    })
+
+    handleRouteError(
+      new AppError('Serviço indisponível.', {
+        status: 503,
+        code: 'STORAGE_UNAVAILABLE',
+        cause: wrapper,
+      }),
+    )
+
+    const reported = captureException.mock.calls[0][0]
+    expect(reported.cause).toMatchObject({ name: 'S3ServiceException', message: 'AccessDenied' })
+    expect(reported.cause.cause).toMatchObject({ name: 'NoSuchKey', message: '404' })
+    const sent = [reported.cause, reported.cause.cause]
+      .map((cause: Error) => `${cause.message} ${cause.stack}`)
+      .join(' ')
+    expect(sent).not.toMatch(/private-bucket|cpf-123|s3:GetObject/)
+  })
+
+  it('summarizes a cause that is not an Error without its content', () => {
+    handleRouteError(
+      new AppError('Falhou.', { status: 500, code: 'FAILED', cause: { email: 'ana@ketris.dev' } }),
+    )
+
+    const reported = captureException.mock.calls[0][0]
+    expect(reported.cause).toMatchObject({ name: 'UnknownError', message: 'none' })
+    expect(JSON.stringify(reported.cause)).not.toContain('ana@ketris.dev')
   })
 
   it.each([500, 502, 503])('reports a mapped %i error', (status) => {

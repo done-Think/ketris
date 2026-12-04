@@ -3,10 +3,31 @@ import * as Sentry from '@sentry/nextjs'
 import { ZodError } from 'zod'
 
 import { AppError } from '@server/shared/errors'
+import { describeFailure } from '@server/shared/observability/describe-failure'
 
 import { RequestValidationError } from './parse-body'
 import { resolveRequestLocale } from './request-locale'
 import { validationMessage } from './validation-messages'
+
+const MAX_REPORTED_CAUSES = 5
+
+function causeSummary(cause: unknown, depth: number): Error | undefined {
+  if (cause === undefined || depth >= MAX_REPORTED_CAUSES) return undefined
+  const { name, code } = describeFailure(cause)
+  const summary = new Error(code, {
+    cause: cause instanceof Error ? causeSummary(cause.cause, depth + 1) : undefined,
+  })
+  summary.name = name
+  summary.stack = `${name}: ${code}`
+  return summary
+}
+
+function withoutCauseDetails(error: AppError): Error {
+  const reported = new Error(error.message, { cause: causeSummary(error.cause, 0) })
+  reported.name = error.name
+  reported.stack = error.stack
+  return Object.assign(reported, { code: error.code })
+}
 
 export function handleRouteError(error: unknown, request?: Request): NextResponse {
   if (error instanceof ZodError) {
@@ -30,7 +51,7 @@ export function handleRouteError(error: unknown, request?: Request): NextRespons
   }
 
   if (error instanceof AppError) {
-    if (error.status >= 500) Sentry.captureException(error)
+    if (error.status >= 500) Sentry.captureException(withoutCauseDetails(error))
     return NextResponse.json(
       { error: { code: error.code, message: error.message } },
       { status: error.status },
