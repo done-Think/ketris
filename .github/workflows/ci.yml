@@ -157,7 +157,8 @@ jobs:
     needs: [plan, quality]
     if: needs.plan.outputs.reuse == 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The full journeys bring the suite to about 18 minutes plus the build.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16-alpine
