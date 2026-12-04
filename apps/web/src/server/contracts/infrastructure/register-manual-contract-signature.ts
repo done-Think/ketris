@@ -1,9 +1,14 @@
+import { Prisma } from '@prisma/client'
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractManualSignatureEvidence, ContractWorkflowScope } from '../types/workflow'
 import { insertCharge } from '@server/financial/infrastructure/charge-writes'
 import { recordPropertyFieldHistory } from '@server/properties/infrastructure/record-property-history'
-import { ContractPartyAlreadySignedError } from '../domain/errors'
 import {
+  ContractPartyAlreadySignedError,
+  ContractPropertyHasActiveContractError,
+} from '../domain/errors'
+import {
+  assertPropertyFreeForActivation,
   decideManualSignature,
   planContractActivation,
   shouldActivateContract,
@@ -66,12 +71,28 @@ export function registerManualContractSignature(
         where: { id: contract.propertyId, tenantId: scope.tenantId },
         select: { purpose: true, status: true },
       })
+      assertPropertyFreeForActivation({
+        otherActiveContracts: await tx.contract.count({
+          where: {
+            tenantId: scope.tenantId,
+            propertyId: contract.propertyId,
+            status: 'ACTIVE',
+            id: { not: contractId },
+          },
+        }),
+      })
       const now = new Date()
       const plan = planContractActivation(contract, property, now)
-      await tx.contract.update({
-        where: { id: contractId, tenantId: scope.tenantId },
-        data: { status: 'ACTIVE', activatedAt: now, activatedById: scope.actorId },
-      })
+      await tx.contract
+        .update({
+          where: { id: contractId, tenantId: scope.tenantId },
+          data: { status: 'ACTIVE', activatedAt: now, activatedById: scope.actorId },
+        })
+        .catch((error: unknown) => {
+          throw isOneActivePerPropertyViolation(error)
+            ? new ContractPropertyHasActiveContractError()
+            : error
+        })
       await tx.property.update({
         where: { id: contract.propertyId, tenantId: scope.tenantId },
         data: {
@@ -116,4 +137,12 @@ export function registerManualContractSignature(
     })
     return readContractAfterWrite(tx, contractId, scope.tenantId, protector)
   })
+}
+
+function isOneActivePerPropertyViolation(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002' &&
+    JSON.stringify(error.meta ?? {}).includes('propertyId')
+  )
 }

@@ -363,6 +363,7 @@
     "generic": "Não foi possível concluir a operação. Tente novamente.",
     "CONTRACT_EDITING_LOCKED": "Este contrato não permite mais edição.",
     "CONTRACT_TRANSITION_NOT_ALLOWED": "O estado atual do contrato não permite essa operação.",
+    "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "O imóvel já tem um contrato ativo. Encerre-o antes de ativar outro.",
     "CONTRACT_DOCUMENT_NOT_FOUND": "Documento indisponível ou sem acesso autorizado.",
     "CONTRACT_DOCUMENT_OUTDATED": "Os dados mudaram. Envie um novo PDF atualizado.",
     "CONTRACT_EVIDENCE_REQUIRED": "Selecione um PDF comprobatório enviado ao contrato.",

@@ -15,6 +15,7 @@ import {
   ContractEvidenceRequiredError,
   ContractPartyAlreadySignedError,
   ContractPartyNotFoundError,
+  ContractPropertyHasActiveContractError,
   ContractTransitionNotAllowedError,
 } from './errors'
 
@@ -50,6 +51,10 @@ export function shouldActivateContract(
   signatureStatuses: (ContractSignatureState | null | undefined)[],
 ) {
   return signatureStatuses.every((status) => status === 'SIGNED')
+}
+
+export function assertPropertyFreeForActivation(context: { otherActiveContracts: number }) {
+  if (context.otherActiveContracts > 0) throw new ContractPropertyHasActiveContractError()
 }
 
 export function planContractActivation<Amount>(

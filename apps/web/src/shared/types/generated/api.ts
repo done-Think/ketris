@@ -9597,7 +9597,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Esta parte já assinou o contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

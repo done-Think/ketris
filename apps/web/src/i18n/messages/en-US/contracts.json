@@ -363,6 +363,7 @@
     "generic": "Could not complete the operation. Try again.",
     "CONTRACT_EDITING_LOCKED": "This contract can no longer be edited.",
     "CONTRACT_TRANSITION_NOT_ALLOWED": "The current contract status does not allow this operation.",
+    "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "This property already has an active contract. Close it before activating another one.",
     "CONTRACT_DOCUMENT_NOT_FOUND": "Document unavailable or access not authorized.",
     "CONTRACT_DOCUMENT_OUTDATED": "The contract data changed. Upload an updated PDF.",
     "CONTRACT_EVIDENCE_REQUIRED": "Select a supporting PDF uploaded to the contract.",
