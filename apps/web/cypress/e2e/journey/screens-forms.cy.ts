@@ -42,12 +42,7 @@ describeIsolated('Formulários — dados inválidos e campos obrigatórios', () 
       'unknownZip',
     )
     cy.intercept('GET', 'https://viacep.com.br/ws/01310100/json/', {
-      body: {
-        logradouro: 'Avenida Paulista',
-        bairro: 'Bela Vista',
-        localidade: 'São Paulo',
-        uf: 'SP',
-      },
+      fixture: 'viacep-avenida-paulista.json',
     })
     uiLogin(lease.agency.email)
     open('/pt/dashboard/properties/new', '**/api/**')
