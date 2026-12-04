@@ -8,12 +8,15 @@ vi.mock('@server/maintenance/infrastructure/s3-maintenance-attachment-storage', 
       download = storage.downloadFromStorage
       uploadLocation = storage.prepareStorageUpload
       inspect = storage.inspectStorageUpload
+      read = storage.readStorageUpload
+      store = storage.storeStorageUpload
+      remove = storage.removeStorageUpload
     },
   }
 })
 
 import { prisma } from '@server/db/prisma'
-import { GET as read } from '../../media/[...key]/route'
+import { GET as readMedia } from '../../media/[...key]/route'
 import { POST as complete } from '../../tickets/[id]/attachments/complete/route'
 import { POST as prepare } from '../../tickets/[id]/attachments/upload/route'
 import { setupMaintenanceIntegration } from '../fixtures/maintenance-api'
@@ -21,7 +24,11 @@ import {
   downloadFromStorage,
   inspectStorageUpload,
   prepareStorageUpload,
+  readStorageUpload,
+  removeStorageUpload,
+  storeStorageUpload,
 } from '../fixtures/maintenance-storage'
+import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
 
 describe('/api/maintenance direct private uploads', () => {
   const env = setupMaintenanceIntegration()
@@ -38,6 +45,9 @@ describe('/api/maintenance direct private uploads', () => {
       headers: { 'Content-Type': 'image/png' },
     })
     inspectStorageUpload.mockReset().mockResolvedValue(metadata)
+    readStorageUpload.mockReset().mockResolvedValue(tinyPng)
+    storeStorageUpload.mockReset().mockResolvedValue(undefined)
+    removeStorageUpload.mockReset().mockResolvedValue(undefined)
     downloadFromStorage.mockClear()
   })
 
@@ -61,7 +71,22 @@ describe('/api/maintenance direct private uploads', () => {
     const response = await finish(id, token)
     expect(response.status).toBe(201)
     const { attachment } = await response.json()
+    const [sanitizedKey] = storeStorageUpload.mock.calls[0]
+    expect(sanitizedKey).toMatch(/^maintenance\/[^/]+\/clean\/[^/]+-large-repair\.webp$/)
+    expect(storeStorageUpload).toHaveBeenCalledOnce()
+    expect(storeStorageUpload).toHaveBeenCalledWith(
+      sanitizedKey,
+      expect.objectContaining({ contentType: 'image/webp', filename: 'large-repair.webp' }),
+    )
+    expect(attachment.url).toBe(`/api/maintenance/media/${sanitizedKey}`)
+    expect(removeStorageUpload).toHaveBeenCalledOnce()
+    expect(removeStorageUpload).toHaveBeenCalledWith(
+      expect.stringMatching(/^maintenance\/[^/]+\/[^/]+-large-repair\.png$/),
+    )
     expect((await (await finish(id, token)).json()).attachment.id).toBe(attachment.id)
+    expect(inspectStorageUpload).toHaveBeenCalledTimes(1)
+    expect(storeStorageUpload).toHaveBeenCalledTimes(1)
+    expect(removeStorageUpload).toHaveBeenCalledTimes(1)
     expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(1)
     expect(
       await prisma.maintenanceTicketActivity.count({
@@ -70,7 +95,7 @@ describe('/api/maintenance direct private uploads', () => {
     ).toBe(1)
     const key = attachment.url.slice('/api/maintenance/media/'.length).split('/')
     const routeContext = { params: Promise.resolve({ key }) }
-    const allowed = await read(
+    const allowed = await readMedia(
       request(`media/${key.join('/')}`, 'GET', env.fixture.renter.token),
       routeContext,
     )
@@ -79,7 +104,7 @@ describe('/api/maintenance direct private uploads', () => {
       'https://private-storage.example.test/temporary-image',
     )
     expect(allowed.headers.get('cache-control')).toBe('private, no-store')
-    const denied = await read(
+    const denied = await readMedia(
       request(`media/${key.join('/')}`, 'GET', env.fixture.unrelated.token),
       routeContext,
     )
@@ -145,5 +170,27 @@ describe('/api/maintenance direct private uploads', () => {
     await prisma.maintenanceTicket.update({ where: { id }, data: { status: 'CANCELED' } })
     expect((await finish(id, token)).status).toBe(409)
     expect(inspectStorageUpload).not.toHaveBeenCalled()
+  })
+  it('refuses to link an uploaded file whose content is not an image', async () => {
+    readStorageUpload.mockResolvedValue(Buffer.from('<html><script>alert(1)</script></html>'))
+    const id = await create()
+    const { token } = await grant(id)
+    const response = await finish(id, token)
+    expect(response.status).toBe(400)
+    expect((await response.json()).error.code).toBe('MAINTENANCE_ATTACHMENT_VALIDATION_ERROR')
+    expect(readStorageUpload).toHaveBeenCalledWith(
+      expect.stringMatching(/^maintenance\/.+-large-repair\.png$/),
+    )
+    expect(storeStorageUpload).not.toHaveBeenCalled()
+    expect(removeStorageUpload).toHaveBeenCalledOnce()
+    expect(removeStorageUpload).toHaveBeenCalledWith(
+      expect.stringMatching(/^maintenance\/[^/]+\/[^/]+-large-repair\.png$/),
+    )
+    expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(0)
+    expect(
+      await prisma.maintenanceTicketActivity.count({
+        where: { ticketId: id, type: 'ATTACHMENT_ADDED' },
+      }),
+    ).toBe(0)
   })
 })
