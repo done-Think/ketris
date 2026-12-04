@@ -157,7 +157,8 @@ jobs:
     needs: [plan, quality]
     if: needs.plan.outputs.reuse == 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The full journeys bring the suite to about 18 minutes plus the build.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16-alpine
@@ -238,7 +239,7 @@ jobs:
           }
           if (!ready) throw new Error('O servidor de teste Auth não iniciou.')
           JS
-          npm exec -w @ketris/web -- cypress run --browser electron --config baseUrl=http://localhost:3000 --spec 'cypress/e2e/auth/**/*.cy.ts,cypress/e2e/agenda/**/*.cy.ts,cypress/e2e/contracts/**/*.cy.ts,cypress/e2e/crm/**/*.cy.ts,cypress/e2e/face_check/**/*.cy.ts,cypress/e2e/maintenance/**/*.cy.ts,cypress/e2e/financial/**/*.cy.ts,cypress/e2e/properties/**/*.cy.ts,cypress/e2e/marketplace/**/*.cy.ts,cypress/e2e/platform/**/*.cy.ts,cypress/e2e/team/**/*.cy.ts,cypress/e2e/login.cy.ts'
+          npm exec -w @ketris/web -- cypress run --browser electron --config baseUrl=http://localhost:3000 --spec 'cypress/e2e/auth/**/*.cy.ts,cypress/e2e/agenda/**/*.cy.ts,cypress/e2e/contracts/**/*.cy.ts,cypress/e2e/crm/**/*.cy.ts,cypress/e2e/face_check/**/*.cy.ts,cypress/e2e/maintenance/**/*.cy.ts,cypress/e2e/financial/**/*.cy.ts,cypress/e2e/properties/**/*.cy.ts,cypress/e2e/marketplace/**/*.cy.ts,cypress/e2e/platform/**/*.cy.ts,cypress/e2e/team/**/*.cy.ts,cypress/e2e/journey/**/*.cy.ts,cypress/e2e/login.cy.ts'
 
       - name: Registra o conteúdo aprovado por E2E
         if: github.event_name == 'pull_request' && github.base_ref == 'dev'

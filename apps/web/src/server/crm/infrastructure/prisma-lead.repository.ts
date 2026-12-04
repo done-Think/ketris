@@ -1,3 +1,5 @@
+import { isRecordNotFound } from '@server/shared/prisma-record-not-found'
+import { LeadAlreadyConvertedError } from '../domain/errors'
 import { crmRecordAccess } from './crm-record-access'
 import { recordLeadEvent } from './record-lead-event'
 import { crmMutationAuthor } from './crm-mutation-author'
@@ -138,14 +140,20 @@ export class PrismaLeadRepository implements LeadRepository {
   async markConverted(id: string, opportunityId: string, email?: string): Promise<Lead> {
     const previous = await this.findById(id)
     const authorId = await crmMutationAuthor(this.db, this.scope)
-    const row = await this.db.lead.update({
-      where: {
-        id,
-        tenantId: this.scope.actorTenantId,
-        ...crmRecordAccess(this.scope),
-      },
-      data: { stage: 'PROPOSAL', opportunityId: opportunityId, email, updatedById: authorId },
-    })
+    const row = await this.db.lead
+      .update({
+        where: {
+          id,
+          tenantId: this.scope.actorTenantId,
+          AND: { opportunityId: null },
+          ...crmRecordAccess(this.scope),
+        },
+        data: { stage: 'PROPOSAL', opportunityId: opportunityId, email, updatedById: authorId },
+      })
+      .catch((error: unknown) => {
+        if (previous && isRecordNotFound(error)) throw new LeadAlreadyConvertedError()
+        throw error
+      })
 
     const access = await this.db.leadBrokerAccess.findMany({
       where: { tenantId: this.scope.actorTenantId, leadId: id },

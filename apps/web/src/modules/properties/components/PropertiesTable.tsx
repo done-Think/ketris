@@ -8,6 +8,7 @@ import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { DataGrid } from '@mui/x-data-grid'
 import { useTranslations } from 'next-intl'
+import { useMemo } from 'react'
 
 import { dashboardPropertyStatusStyles } from '../styles/property-status.styles'
 import type {
@@ -18,6 +19,8 @@ import type {
   PropertiesEmptyOverlayProps,
 } from '../types/dashboard-property'
 import { PropertyRowActions } from './PropertyRowActions'
+
+const READ_ONLY_FIELDS = ['title', 'type', 'rentalValue', 'actions']
 
 function PropertyIdentityCell({ row }: PropertyIdentityCellProps) {
   const t = useTranslations('properties.dashboard.table')
@@ -106,102 +109,103 @@ export function PropertiesTable({
   const t = useTranslations('properties.dashboard.table')
   const filterT = useTranslations('properties.dashboard.filters')
   const emptyInventory = inventoryCount === 0
-  const columns: GridColDef<DashboardProperty>[] = [
-    {
-      field: 'title',
-      headerName: t('property'),
-      flex: 2.2,
-      minWidth: 180,
-      resizable: false,
-      sortable: true,
-      renderCell: (params) => <PropertyIdentityCell {...params} />,
-    },
-    {
-      field: 'type',
-      headerName: t('type'),
-      flex: 0.9,
-      minWidth: 110,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-    },
-    {
-      field: 'saleValue',
-      headerName: t('saleValue'),
-      flex: 0.9,
-      minWidth: 125,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-      renderCell: ({ row }) => row.pricing.sale,
-    },
-    {
-      field: 'rentalValue',
-      headerName: t('rentalValue'),
-      flex: 0.9,
-      minWidth: 125,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-      renderCell: ({ row }) => row.pricing.rent,
-    },
-    {
-      field: 'status',
-      headerName: t('status'),
-      flex: 0.8,
-      minWidth: 120,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-      cellClassName: 'properties-status-cell',
-      renderCell: (params) => <PropertyStatusCell {...params} label={filterT(params.row.status)} />,
-    },
-    {
-      field: 'broker',
-      headerName: t('broker'),
-      flex: 1,
-      minWidth: 100,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-    },
-    {
-      field: 'updatedAt',
-      headerName: t('updated'),
-      flex: 0.9,
-      minWidth: 110,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-    },
-    {
-      field: 'actions',
-      headerName: t('actions'),
-      sortable: false,
-      filterable: false,
-      disableColumnMenu: true,
-      width: 96,
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-      renderCell: ({ row }) => (
-        <PropertyRowActions property={row} onView={() => onPropertySelect(row.id)} />
-      ),
-    },
-  ]
+  const columns = useMemo(() => {
+    const allColumns: GridColDef<DashboardProperty>[] = [
+      {
+        field: 'title',
+        headerName: t('property'),
+        flex: 2.2,
+        minWidth: 180,
+        resizable: false,
+        sortable: true,
+        renderCell: (params) => <PropertyIdentityCell {...params} />,
+      },
+      {
+        field: 'type',
+        headerName: t('type'),
+        flex: 0.9,
+        minWidth: 110,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+      },
+      {
+        field: 'saleValue',
+        headerName: t('saleValue'),
+        flex: 0.9,
+        minWidth: 125,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+        renderCell: ({ row }) => row.pricing.sale,
+      },
+      {
+        field: 'rentalValue',
+        headerName: t('rentalValue'),
+        flex: 0.9,
+        minWidth: 125,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+        renderCell: ({ row }) => row.pricing.rent,
+      },
+      {
+        field: 'status',
+        headerName: t('status'),
+        flex: 0.8,
+        minWidth: 120,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+        cellClassName: 'properties-status-cell',
+        renderCell: (params) => (
+          <PropertyStatusCell {...params} label={filterT(params.row.status)} />
+        ),
+      },
+      {
+        field: 'broker',
+        headerName: t('broker'),
+        flex: 1,
+        minWidth: 100,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+      },
+      {
+        field: 'updatedAt',
+        headerName: t('updated'),
+        flex: 0.9,
+        minWidth: 110,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+      },
+      {
+        field: 'actions',
+        headerName: t('actions'),
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        width: 96,
+        align: 'center',
+        headerAlign: 'center',
+        resizable: false,
+        renderCell: ({ row }) => (
+          <PropertyRowActions property={row} onView={() => onPropertySelect(row.id)} />
+        ),
+      },
+    ]
+    return readOnly
+      ? allColumns.filter((column) => READ_ONLY_FIELDS.includes(column.field))
+      : allColumns
+  }, [t, filterT, onPropertySelect, readOnly])
 
   return (
     <Box sx={styles.box5}>
       <DataGrid
         autoHeight
         rows={properties}
-        columns={
-          readOnly
-            ? columns.filter((column) =>
-                ['title', 'type', 'rentalValue', 'actions'].includes(column.field),
-              )
-            : columns
-        }
+        columns={columns}
         rowHeight={82}
         columnHeaderHeight={56}
         disableColumnMenu

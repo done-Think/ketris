@@ -15,8 +15,7 @@ function createUseCase(overrides: Partial<FavoritePropertyRepository> = {}, publ
   const favorites: FavoritePropertyRepository = {
     list: vi.fn().mockResolvedValue([]),
     find: vi.fn().mockResolvedValue(null),
-    count: vi.fn().mockResolvedValue(0),
-    save: vi.fn().mockResolvedValue({ propertyId: 'property-1', savedAt }),
+    saveWithinLimit: vi.fn().mockResolvedValue({ propertyId: 'property-1', savedAt }),
     remove: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
@@ -47,7 +46,7 @@ describe('FavoritePropertiesUseCase', () => {
     const { useCase, favorites } = createUseCase()
 
     await expect(useCase.save(input)).resolves.toEqual({ propertyId: 'property-1', savedAt })
-    expect(favorites.save).toHaveBeenCalledWith(key)
+    expect(favorites.saveWithinLimit).toHaveBeenCalledWith(key, favoritePropertyLimit)
   })
 
   it('returns the original date when the property was already saved', async () => {
@@ -58,23 +57,22 @@ describe('FavoritePropertiesUseCase', () => {
 
     await expect(useCase.save(input)).resolves.toBe(original)
     expect(properties.findPublishedById).not.toHaveBeenCalled()
-    expect(favorites.save).not.toHaveBeenCalled()
+    expect(favorites.saveWithinLimit).not.toHaveBeenCalled()
   })
 
   it('refuses a property that is missing or not published', async () => {
     const { useCase, favorites } = createUseCase({}, false)
 
     await expect(useCase.save(input)).rejects.toBeInstanceOf(PropertyNotFoundError)
-    expect(favorites.save).not.toHaveBeenCalled()
+    expect(favorites.saveWithinLimit).not.toHaveBeenCalled()
   })
 
   it('refuses a new favorite when the limit is reached', async () => {
-    const { useCase, favorites } = createUseCase({
-      count: vi.fn().mockResolvedValue(favoritePropertyLimit),
+    const { useCase } = createUseCase({
+      saveWithinLimit: vi.fn().mockResolvedValue(null),
     })
 
     await expect(useCase.save(input)).rejects.toBeInstanceOf(FavoriteLimitReachedError)
-    expect(favorites.save).not.toHaveBeenCalled()
   })
 
   it('removes only the actor favorite', async () => {

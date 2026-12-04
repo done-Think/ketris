@@ -8,6 +8,8 @@ import {
 } from './schemas/maintenance-attachment.schema'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   addMaintenanceTicketNoteRequestSchema,
@@ -35,18 +37,23 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Maintenance'],
     summary: 'Envia imagem privada para um chamado autorizado',
     description:
-      'Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.',
+      'Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       params: maintenanceTicketIdParamsSchema,
       body: { content: { 'multipart/form-data': { schema: maintenanceAttachmentUploadSchema } } },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Anexo e atividade registrados.',
         content: { 'application/json': { schema: maintenanceAttachmentResponseSchema } },
       },
-      400: { description: 'Arquivo inválido, vazio ou acima do limite.' },
+      400: {
+        description:
+          'Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática.',
+      },
       404: { description: 'Chamado fora do escopo.' },
       409: { description: 'Chamado encerrado, arquivado ou alterado.' },
     },
@@ -81,6 +88,10 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
         description:
           'E-mail divergente, vínculo existente com outro usuário ou alteração concorrente.',
       },
+      400: {
+        description: 'Corpo ou parâmetros inválidos (falha de validação).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
   registry.registerPath({
@@ -103,6 +114,10 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
       403: { description: 'Acao nao permitida.' },
       404: { description: 'Chamado fora do escopo.' },
       409: { description: 'Estado invalido ou alteracao concorrente.' },
+      400: {
+        description: 'Corpo ou parâmetros inválidos (falha de validação).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
   registry.registerPath({

@@ -19,6 +19,7 @@ export class MetaInstagramApi implements InstagramApi {
     token?: string,
     body?: URLSearchParams | FormData,
     absolute = false,
+    checkingMedia = false,
   ): Promise<unknown> {
     const config = getInstagramConfig()
     try {
@@ -42,9 +43,27 @@ export class MetaInstagramApi implements InstagramApi {
       const result = parseMetaJson(raw)
       if (!response.ok) {
         const error = z
-          .object({ error: z.object({ code: z.number().optional() }).optional() })
+          .object({
+            error: z
+              .object({
+                code: z.number().optional(),
+                error_subcode: z.number().optional(),
+                is_transient: z.boolean().optional(),
+              })
+              .optional(),
+          })
           .safeParse(result)
         const code = error.success ? error.data.error?.code : undefined
+        if (
+          checkingMedia &&
+          response.status === 400 &&
+          code === 100 &&
+          error.success &&
+          error.data.error?.error_subcode === 33 &&
+          !error.data.error.is_transient
+        ) {
+          throw new InstagramError('INSTAGRAM_MEDIA_UNAVAILABLE', undefined, 502)
+        }
         throw new InstagramError(
           code === 190 ? 'INSTAGRAM_RECONNECT_REQUIRED' : 'INSTAGRAM_PROVIDER_ERROR',
           undefined,
@@ -189,6 +208,37 @@ export class MetaInstagramApi implements InstagramApi {
         await this.request(`${id}?fields=permalink`, token),
       ).permalink ?? null
     )
+  }
+  async checkPublication(accountId: string, id: string, token: string) {
+    try {
+      const media = this.parse(
+        z.object({ id: z.string(), permalink: z.string().url() }),
+        await this.request(`${id}?fields=id,permalink`, token, undefined, false, true),
+      )
+      if (media.id !== id) throw new InstagramError('INSTAGRAM_INVALID_RESPONSE', undefined, 502)
+      return { available: true, permalink: media.permalink }
+    } catch (error) {
+      if (!(error instanceof InstagramError) || error.code !== 'INSTAGRAM_MEDIA_UNAVAILABLE')
+        throw error
+      // A missing object can also mean missing access. Validate the account and its basic permission.
+      const identity = this.parse(
+        z.object({ user_id: z.union([z.string(), z.number()]).transform(String) }),
+        await this.request('me?fields=user_id', token),
+      )
+      const permissions = this.parse(
+        z.object({ data: z.array(z.object({ permission: z.string(), status: z.string() })) }),
+        await this.request('me/permissions', token),
+      )
+      if (
+        identity.user_id !== accountId ||
+        !permissions.data.some(
+          (p) => p.permission === 'instagram_business_basic' && p.status === 'granted',
+        )
+      ) {
+        throw new InstagramError('INSTAGRAM_RECONNECT_REQUIRED', undefined, 502)
+      }
+      return { available: false, permalink: null }
+    }
   }
   async checkLimit(accountId: string, token: string) {
     const result = this.parse(

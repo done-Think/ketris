@@ -1,4 +1,5 @@
 import { BaseService } from '@shared/lib/api/base-service'
+import { fetchAllPages } from '@shared/lib/api/fetch-all-pages'
 
 import type {
   Property,
@@ -26,15 +27,6 @@ import {
 export class PropertiesService extends BaseService {
   private readonly path = '/properties'
 
-  async list(filters: PropertyListFilters = {}): Promise<Property[]> {
-    const first = await this.listPage({ ...filters, page: 1, pageSize: 100 })
-    const properties = [...first.properties]
-    for (let page = 2; page <= first.pagination.totalPages; page += 1) {
-      properties.push(...(await this.listPage({ ...filters, page, pageSize: 100 })).properties)
-    }
-    return properties
-  }
-
   listPage(filters: PropertyListFilters = {}): Promise<PropertyPage> {
     const params = {
       ...(filters.locale ? { locale: filters.locale } : {}),
@@ -51,21 +43,12 @@ export class PropertiesService extends BaseService {
       .then((response) => ({ ...response, properties: response.properties.map(mapProperty) }))
   }
 
-  async listOwners(): Promise<PropertyOwnerOption[]> {
-    const first = await this.http.get<PropertyOwnersResponse>(`${this.path}/owners`, {
-      params: { page: 1, pageSize: 100 },
-    })
-    const owners = [...first.owners]
-    for (let page = 2; page <= first.pagination.totalPages; page += 1) {
-      owners.push(
-        ...(
-          await this.http.get<PropertyOwnersResponse>(`${this.path}/owners`, {
-            params: { page, pageSize: 100 },
-          })
-        ).owners,
-      )
-    }
-    return owners
+  listOwners(): Promise<PropertyOwnerOption[]> {
+    return fetchAllPages((page) =>
+      this.http
+        .get<PropertyOwnersResponse>(`${this.path}/owners`, { params: { page, pageSize: 100 } })
+        .then((result) => ({ items: result.owners, totalPages: result.pagination.totalPages })),
+    )
   }
 
   getById(id: string): Promise<Property> {
@@ -74,18 +57,12 @@ export class PropertiesService extends BaseService {
       .then((data) => mapProperty(data.property))
   }
 
-  async listBrokers(): Promise<PropertyBrokerOption[]> {
-    const first = await this.http.get<PropertyBrokersResponse>(`${this.path}/brokers`, {
-      params: { page: 1, pageSize: 100 },
-    })
-    const brokers = [...first.brokers]
-    for (let page = 2; page <= first.pagination.totalPages; page += 1) {
-      const result = await this.http.get<PropertyBrokersResponse>(`${this.path}/brokers`, {
-        params: { page, pageSize: 100 },
-      })
-      brokers.push(...result.brokers)
-    }
-    return brokers
+  listBrokers(): Promise<PropertyBrokerOption[]> {
+    return fetchAllPages((page) =>
+      this.http
+        .get<PropertyBrokersResponse>(`${this.path}/brokers`, { params: { page, pageSize: 100 } })
+        .then((result) => ({ items: result.brokers, totalPages: result.pagination.totalPages })),
+    )
   }
 
   create(payload: PropertyFormValues): Promise<Property> {

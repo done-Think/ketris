@@ -1,5 +1,6 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 export const dashboardQueryKeys = {
-  all: ['dashboard'] as const,
+  all: queryDomainKeys.dashboard,
   overview: (tenantId: string, userId: string) =>
     [...dashboardQueryKeys.all, tenantId, userId, 'overview'] as const,
   agencyOverview: (tenantId: string) =>

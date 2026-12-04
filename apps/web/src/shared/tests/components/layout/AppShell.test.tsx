@@ -43,13 +43,6 @@ vi.mock('@shared/lib/auth/clear-client-session', () => ({
   clearClientSession: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-
 function mockSession(
   overrides?: Partial<{
     role: 'OWNER' | 'AGENT' | 'RENTER'

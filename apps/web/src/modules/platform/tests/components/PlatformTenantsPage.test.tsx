@@ -12,7 +12,7 @@ const { useTenantsPage, mutateAsync, enqueueSnackbar, actor } = vi.hoisted(() =>
   useTenantsPage: vi.fn(),
   mutateAsync: vi.fn(),
   enqueueSnackbar: vi.fn(),
-  actor: { key: 'admin-1:ADMIN', enabled: true, canManage: true },
+  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true },
 }))
 vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor: () => actor }))
 vi.mock('../../hooks/use-tenants', () => ({

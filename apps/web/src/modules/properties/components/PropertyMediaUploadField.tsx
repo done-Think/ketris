@@ -18,6 +18,7 @@ import {
   propertyMediaMaxSizeBytes,
   propertyMediaMaxSizeMb,
   propertyMediaRejectionAutoHideMs,
+  propertyMediaUploadErrorKeys,
 } from '../config/dashboard-property-ui'
 import { useUploadPropertyMediaBatch } from '../hooks/use-properties'
 import type {
@@ -25,7 +26,7 @@ import type {
   PropertyMediaDropzoneProps,
 } from '../types/dashboard-property'
 
-export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldProps) {
+export function PropertyMediaUploadField({ control, getValues }: PropertyMediaUploadFieldProps) {
   const t = useTranslations('properties.create')
   const { enqueueSnackbar } = useSnackbar()
   const format = useFormatter()
@@ -56,7 +57,7 @@ export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldPr
       control={control}
       name="media"
       render={({ field }) => {
-        const items = field.value
+        const items = field.value ?? []
 
         return (
           <MediaDropzone
@@ -65,7 +66,6 @@ export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldPr
             onReject={notifyRejected}
             onDrop={async (files) => {
               if (isPending || files.length === 0) return
-              const baseItems = field.value
               const results = await uploadMedia(files)
               const uploaded = results.flatMap((result) =>
                 result.status === 'fulfilled' ? [result.value] : [],
@@ -75,9 +75,8 @@ export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldPr
                 if (result.status === 'rejected')
                   enqueueSnackbar(
                     t(
-                      getApiErrorCode(result.reason) === 'PROPERTY_MEDIA_STORAGE_UNAVAILABLE'
-                        ? 'mediaStorageUnavailableFileError'
-                        : 'mediaUploadFileError',
+                      propertyMediaUploadErrorKeys[getApiErrorCode(result.reason) ?? ''] ??
+                        'mediaUploadFileError',
                       { filename: files[index].name },
                     ),
                     {
@@ -87,13 +86,16 @@ export function PropertyMediaUploadField({ control }: PropertyMediaUploadFieldPr
               })
 
               if (uploaded.length > 0) {
-                field.onChange([
-                  ...baseItems,
-                  ...uploaded.map((item, index) => ({ ...item, order: baseItems.length + index })),
-                ])
+                field.onChange(
+                  [...(getValues('media') ?? []), ...uploaded].map((item, order) => ({
+                    ...item,
+                    order,
+                  })),
+                )
               }
             }}
             onRemove={(index) => {
+              if (isPending) return
               field.onChange(items.filter((_, itemIndex) => itemIndex !== index))
             }}
             onSelectFeatured={(index) => {

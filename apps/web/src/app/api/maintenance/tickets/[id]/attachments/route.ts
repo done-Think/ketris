@@ -8,12 +8,12 @@ import { NextResponse } from 'next/server'
 
 import { maintenanceContainer } from '@server/maintenance/container'
 import { requireMaintenanceActor } from '@server/maintenance/require-maintenance-actor'
-import { RequestValidationError, withErrorHandling } from '@server/shared/http'
+import { readImageUploadForm, RequestValidationError, withErrorHandling } from '@server/shared/http'
 
 export const POST = withErrorHandling(
   async (request: NextRequest, context: MaintenanceTicketRouteContext) => {
     const actor = await requireMaintenanceActor(request)
-    const formData = await request.formData()
+    const formData = await readImageUploadForm(request)
     const parsed = maintenanceAttachmentFormSchema.safeParse(Object.fromEntries(formData))
     if (!parsed.success || formData.getAll('file').length !== 1)
       throw new RequestValidationError([validationIssue('file', 'singleFileRequired')])

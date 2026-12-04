@@ -73,11 +73,15 @@ describe('storage privado de PDFs de Contracts', () => {
     vi.spyOn(client, 'send').mockImplementation(send)
     const storage = new S3ContractDocumentStorage(client, 'private-test')
     expect(await storage.inspect('key')).toMatchObject({ pdf: false, sha256: null })
-    send.mockRejectedValueOnce(new Error('secret storage details'))
-    await expect(storage.inspect('key')).rejects.toMatchObject({
+    const cause = new Error('secret storage details')
+    send.mockRejectedValueOnce(cause)
+    const unavailable = await storage.inspect('key').catch((error: unknown) => error)
+    expect(unavailable).toMatchObject({
       status: 503,
       code: 'CONTRACT_DOCUMENT_STORAGE_UNAVAILABLE',
+      cause,
     })
+    expect((unavailable as Error).message).not.toContain('secret')
     send.mockRejectedValueOnce(Object.assign(new Error('private path'), { name: 'NotFound' }))
     await expect(storage.inspect('key')).rejects.toMatchObject({ status: 404 })
   })

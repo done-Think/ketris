@@ -3,7 +3,7 @@
 import { contractStatusMessageKeys } from '../config/contract-labels'
 
 import { styles } from '../styles/contracts-table.styles'
-import { useState, type MouseEvent } from 'react'
+import { useMemo, useState, type MouseEvent } from 'react'
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined'
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined'
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined'
@@ -168,74 +168,77 @@ export function ContractsTable({
   const t = useTranslations('contracts.table')
   const locale = useLocale()
   const gridLocale = locale === 'en-US' ? enUS : locale === 'es-ES' ? esES : ptBR
-  const columns: GridColDef<ContractListItem>[] = [
-    {
-      field: 'property',
-      headerName: t('columns.property'),
-      flex: 1.45,
-      minWidth: 300,
-      disableColumnMenu: true,
-      hideable: false,
-      renderCell: (params) => <ContractIdentityCell {...params} />,
-    },
-    {
-      field: 'tenant',
-      headerName: t('columns.tenant'),
-      flex: 1,
-      minWidth: 200,
-      disableColumnMenu: true,
-      hideable: false,
-    },
-    {
-      field: 'amount',
-      headerName: t('columns.amount'),
-      flex: 0.7,
-      minWidth: 140,
-      disableColumnMenu: true,
-      hideable: false,
-    },
-    {
-      field: 'startDate',
-      headerName: t('columns.startDate'),
-      flex: 0.7,
-      minWidth: 130,
-      disableColumnMenu: true,
-      hideable: false,
-    },
-    {
-      field: 'endDate',
-      headerName: t('columns.endDate'),
-      flex: 0.8,
-      minWidth: 150,
-      disableColumnMenu: true,
-      hideable: false,
-    },
-    {
-      field: 'status',
-      headerName: t('columns.status'),
-      flex: 0.7,
-      minWidth: 150,
-      disableColumnMenu: true,
-      hideable: false,
-      renderCell: ({ row }) => <ContractStatusCell status={row.status} />,
-    },
-    {
-      field: 'actions',
-      headerName: t('columns.actions'),
-      sortable: false,
-      filterable: false,
-      disableColumnMenu: true,
-      hideable: false,
-      width: 104,
-      align: 'right',
-      headerAlign: 'right',
-      cellClassName: 'contracts-actions-column',
-      headerClassName: 'contracts-actions-column',
-      renderCell: ({ row }) => (
-        <ContractActionsCell contract={row} onContractAction={onContractAction} />
-      ),
-    },
-  ]
+  const columns = useMemo(() => {
+    const allColumns: GridColDef<ContractListItem>[] = [
+      {
+        field: 'property',
+        headerName: t('columns.property'),
+        flex: 1.45,
+        minWidth: 300,
+        disableColumnMenu: true,
+        hideable: false,
+        renderCell: (params) => <ContractIdentityCell {...params} />,
+      },
+      {
+        field: 'tenant',
+        headerName: t('columns.tenant'),
+        flex: 1,
+        minWidth: 200,
+        disableColumnMenu: true,
+        hideable: false,
+      },
+      {
+        field: 'amount',
+        headerName: t('columns.amount'),
+        flex: 0.7,
+        minWidth: 140,
+        disableColumnMenu: true,
+        hideable: false,
+      },
+      {
+        field: 'startDate',
+        headerName: t('columns.startDate'),
+        flex: 0.7,
+        minWidth: 130,
+        disableColumnMenu: true,
+        hideable: false,
+      },
+      {
+        field: 'endDate',
+        headerName: t('columns.endDate'),
+        flex: 0.8,
+        minWidth: 150,
+        disableColumnMenu: true,
+        hideable: false,
+      },
+      {
+        field: 'status',
+        headerName: t('columns.status'),
+        flex: 0.7,
+        minWidth: 150,
+        disableColumnMenu: true,
+        hideable: false,
+        renderCell: ({ row }) => <ContractStatusCell status={row.status} />,
+      },
+      {
+        field: 'actions',
+        headerName: t('columns.actions'),
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        hideable: false,
+        width: 104,
+        align: 'right',
+        headerAlign: 'right',
+        cellClassName: 'contracts-actions-column',
+        headerClassName: 'contracts-actions-column',
+        renderCell: ({ row }) => (
+          <ContractActionsCell contract={row} onContractAction={onContractAction} />
+        ),
+      },
+    ]
+    return readOnly ? allColumns.filter((column) => column.field !== 'actions') : allColumns
+  }, [t, onContractAction, readOnly])
 
   return (
     <Box sx={styles.box2}>
@@ -249,7 +252,7 @@ export function ContractsTable({
         onPaginationModelChange={onPaginationModelChange}
         sortModel={sortModel}
         onSortModelChange={onSortModelChange}
-        columns={readOnly ? columns.filter((column) => column.field !== 'actions') : columns}
+        columns={columns}
         autoHeight
         rowHeight={82}
         disableRowSelectionOnClick

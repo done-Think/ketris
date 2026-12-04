@@ -1,10 +1,14 @@
+import {
+  unsupportedImageFormatMessage,
+  uploadedImageMaxBytes,
+  uploadedImageTooLargeMessage,
+} from '@server/shared/config/uploaded-images'
+import { isUploadedImageContentType } from '@server/shared/images/uploaded-image-content-type'
+import type { ImageSanitizer } from '@server/shared/images/image-sanitizer.port'
 import { ProfileMediaValidationError } from '../../domain/errors'
 import { assertAgencyProfileAccess, assertBrokerProfileAccess } from '../authorization'
 import type { ProfileMediaStoragePort } from '../ports/profile-media-storage.port'
 import type { UploadProfileMediaUseCaseInput } from '../../types/use-case-inputs'
-
-const allowedContentTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
-const maxFileSizeBytes = 8 * 1024 * 1024
 
 function buildKeyPrefix(input: UploadProfileMediaUseCaseInput): string {
   switch (input.target) {
@@ -20,7 +24,10 @@ function buildKeyPrefix(input: UploadProfileMediaUseCaseInput): string {
 }
 
 export class UploadProfileMediaUseCase {
-  constructor(private readonly mediaStorage: ProfileMediaStoragePort) {}
+  constructor(
+    private readonly mediaStorage: ProfileMediaStoragePort,
+    private readonly images: ImageSanitizer,
+  ) {}
 
   async execute(input: UploadProfileMediaUseCaseInput) {
     if (input.target === 'broker-avatar' || input.target === 'broker-banner') {
@@ -33,21 +40,22 @@ export class UploadProfileMediaUseCase {
       throw new ProfileMediaValidationError('Arquivo vazio.')
     }
 
-    if (input.body.byteLength > maxFileSizeBytes) {
-      throw new ProfileMediaValidationError('Imagem muito grande. O limite é 8MB.')
+    if (input.body.byteLength > uploadedImageMaxBytes) {
+      throw new ProfileMediaValidationError(uploadedImageTooLargeMessage)
     }
 
-    if (!allowedContentTypes.has(input.contentType)) {
-      throw new ProfileMediaValidationError(
-        'Formato de imagem não suportado. Use JPEG, PNG ou WebP.',
-      )
+    if (!isUploadedImageContentType(input.contentType)) {
+      throw new ProfileMediaValidationError(unsupportedImageFormatMessage)
     }
+
+    const image = await this.images.sanitize({ filename: input.filename, body: input.body })
+    if (!image) throw new ProfileMediaValidationError(unsupportedImageFormatMessage)
 
     return this.mediaStorage.upload({
       keyPrefix: buildKeyPrefix(input),
-      filename: input.filename,
-      contentType: input.contentType,
-      body: input.body,
+      filename: image.filename,
+      contentType: image.contentType,
+      body: image.body,
     })
   }
 }

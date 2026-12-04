@@ -46,8 +46,8 @@ export class PrismaInquiryRepository implements InquiryRepository {
       const store = new PostgresRateLimitStore(tx)
       const result = await store
         .consume({ key, policy: inquiryContactRateLimitPolicy() })
-        .catch(() => {
-          throw new InquiryRateLimitUnavailableError()
+        .catch((error: unknown) => {
+          throw new InquiryRateLimitUnavailableError(error)
         })
       if (!result.allowed) throw new InquiryQuotaExceededError(result.retryAfter)
       const opportunity = await tx.opportunity.create({

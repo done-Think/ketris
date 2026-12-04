@@ -20,6 +20,15 @@ export class InvalidStatusTransitionError extends AppError {
   }
 }
 
+export class OpportunityStatusChangedError extends AppError {
+  constructor() {
+    super('A oportunidade mudou de status enquanto você a editava. Atualize e tente de novo.', {
+      status: 409,
+      code: 'OPPORTUNITY_STATUS_CHANGED',
+    })
+  }
+}
+
 export class OpportunityNotAnswerableError extends AppError {
   constructor(status: OpportunityStatus) {
     super(`Não é possível responder a uma oportunidade com status ${status}.`, {

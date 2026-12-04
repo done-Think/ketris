@@ -37,7 +37,7 @@ function Wrapper({
   })
 
   onValuesChange(watch('mainValue'))
-  onObservationChange(watch('negotiationTerm'))
+  onObservationChange(watch('negotiationTerm') ?? '')
 
   return (
     <CreatePropertyStepFields

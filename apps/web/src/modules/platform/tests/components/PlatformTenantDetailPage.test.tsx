@@ -11,7 +11,7 @@ import type { PlatformTenant, TenantUser } from '../../types/tenant'
 
 const { useTenant, useTenantUsers, createAdmin, enqueueSnackbar, actor } = vi.hoisted(() => ({
   useTenant: vi.fn(),
-  actor: { key: 'admin-1:ADMIN', enabled: true, canManage: true },
+  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true },
   useTenantUsers: vi.fn(),
   createAdmin: vi.fn(),
   enqueueSnackbar: vi.fn(),

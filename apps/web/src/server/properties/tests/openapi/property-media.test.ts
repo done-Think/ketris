@@ -27,7 +27,7 @@ describe('property media OpenAPI contract', () => {
         media: {
           properties: {
             url: { type: 'string' },
-            contentType: { enum: ['image/jpeg', 'image/png', 'image/webp'] },
+            contentType: { enum: ['image/jpeg', 'image/webp'] },
           },
         },
       },

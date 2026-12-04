@@ -11,7 +11,7 @@ const { useTenantUsers, useTenantsPage } = vi.hoisted(() => ({
 }))
 vi.mock('../../hooks/use-tenants', () => ({ useTenantUsers, useTenantsPage }))
 vi.mock('../../hooks/use-platform-actor', () => ({
-  usePlatformActor: () => ({ key: 'admin-1:AGENT', enabled: true, canManage: false }),
+  usePlatformActor: () => ({ key: ['admin-1', 'AGENT'], enabled: true, canManage: false }),
 }))
 
 describe('existing Platform list behavior', () => {

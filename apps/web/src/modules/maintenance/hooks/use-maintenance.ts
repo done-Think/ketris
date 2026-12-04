@@ -1,3 +1,4 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocale } from 'next-intl'
@@ -29,7 +30,7 @@ function normalizeFilters(filters: MaintenanceTicketListFilters) {
 }
 
 export const maintenanceQueryKeys = {
-  all: ['maintenance'] as const,
+  all: queryDomainKeys.maintenance,
   tenant: (tenantId: string | undefined) => [...maintenanceQueryKeys.all, tenantId] as const,
   lists: (tenantId: string | undefined) =>
     [...maintenanceQueryKeys.tenant(tenantId), 'list'] as const,
@@ -43,6 +44,8 @@ export const maintenanceQueryKeys = {
     [...maintenanceQueryKeys.detail(tenantId, ticketId), 'activities'] as const,
   contract: (tenantId: string | undefined, contractId: string, locale: string) =>
     [...maintenanceQueryKeys.lists(tenantId), 'contract', contractId, locale] as const,
+  options: (tenantId: string | undefined, userId: string | undefined, role: string | undefined) =>
+    [...queryDomainKeys.maintenanceOptions, tenantId, userId, role] as const,
 }
 
 export function useMaintenanceTickets(filters: MaintenanceTicketListFilters = {}) {
@@ -182,7 +185,7 @@ export function useMaintenanceOptions() {
   const scope = useTenantSessionScope()
   const session = scope.session
   return useQuery({
-    queryKey: ['maintenance-options', session?.tenantId, session?.user?.id, session?.role],
+    queryKey: maintenanceQueryKeys.options(session?.tenantId, session?.user?.id, session?.role),
     queryFn: () => maintenanceService.options(),
     enabled: scope.enabled,
   })
@@ -209,7 +212,7 @@ export function useRegularizeMaintenanceLinks() {
     mutationFn: (input: import('../types/service').MaintenanceUserLinkInput) =>
       maintenanceService.linkUsers(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['maintenance-options'] })
+      await queryClient.invalidateQueries({ queryKey: queryDomainKeys.maintenanceOptions })
       await queryClient.invalidateQueries({ queryKey: maintenanceQueryKeys.all })
     },
   })

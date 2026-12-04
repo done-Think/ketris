@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import ChargesRoute from '@/app/[locale]/(maintenance-preview)/dashboard/finance/charges/page'
-import ChargeDetailsRoute from '@/app/[locale]/(maintenance-preview)/dashboard/finance/charges/[id]/page'
+import ChargesRoute from '@/app/[locale]/(dashboard-preview)/dashboard/finance/charges/page'
+import ChargeDetailsRoute from '@/app/[locale]/(dashboard-preview)/dashboard/finance/charges/[id]/page'
 import FinancialRoute from '@/app/[locale]/(dashboard)/dashboard/finance/page'
 
 const state = vi.hoisted(() => ({ role: 'RENTER', replace: vi.fn() }))

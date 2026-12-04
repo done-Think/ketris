@@ -10,10 +10,14 @@ import {
   propertyAddressInputSchema,
   propertyMediaInputSchema,
 } from '@server/properties/schemas/property-input.schema'
+import type { Property } from '../../types/property'
+
+const submittedValues = (source: Property) =>
+  createDashboardPropertySchema((key) => key).parse(buildEditPropertyFormValues(source))
 
 describe('property form roundtrip', () => {
   it('restores broker grants, sends explicit revocation for managers and omits grants for other roles', () => {
-    const values = buildEditPropertyFormValues({ ...property, brokerIds: ['broker-a', 'broker-b'] })
+    const values = submittedValues({ ...property, brokerIds: ['broker-a', 'broker-b'] })
     const managed = toPropertyPayload(values, { canManageBrokers: true })
     expect(toCreatePayload(managed).brokerIds).toEqual(['broker-a', 'broker-b'])
     expect(toUpdatePayload(managed).brokerIds).toEqual(['broker-a', 'broker-b'])
@@ -31,7 +35,7 @@ describe('property form roundtrip', () => {
         negotiationConditions: ['ACCEPTS_FINANCING', 'REQUIRES_DEPOSIT'] as const,
       },
     }
-    const values = buildEditPropertyFormValues({
+    const values = submittedValues({
       ...original,
       listing: {
         ...original.listing,
@@ -48,7 +52,7 @@ describe('property form roundtrip', () => {
     ).toEqual(['REQUIRES_DEPOSIT'])
   })
   it('sends a CEP with only digits without clearing coordinates when only its presentation changes', () => {
-    const values = { ...buildEditPropertyFormValues(property), zipCode: '80.000-000' }
+    const values = { ...submittedValues(property), zipCode: '80.000-000' }
     const payload = toPropertyPayload(values, { existingAddress: property.address })
     expect(payload.address).toMatchObject({
       zipCode: '80000000',
@@ -71,7 +75,7 @@ describe('property form roundtrip', () => {
   )
 
   it('sends only supported API fields without silently discarding current form data', () => {
-    const payload = toPropertyPayload(buildEditPropertyFormValues(property), {
+    const payload = toPropertyPayload(submittedValues(property), {
       canChooseOwner: true,
       existingAddress: property.address,
     })
@@ -87,7 +91,7 @@ describe('property form roundtrip', () => {
     }
   })
   it('preserves listing options and dual-purpose prices when editing', () => {
-    const payload = toPropertyPayload(buildEditPropertyFormValues(property), {
+    const payload = toPropertyPayload(submittedValues(property), {
       existingAddress: property.address,
     })
     expect(payload.listing).toEqual(property.listing)
@@ -115,7 +119,7 @@ describe('property form roundtrip', () => {
   })
 
   it('allows clearing amenities and publication options', () => {
-    const values = buildEditPropertyFormValues(property)
+    const values = submittedValues(property)
     const payload = toPropertyPayload({ ...values, features: [], publishingOptions: [] })
     expect(payload.listing).toMatchObject({
       amenities: [],
@@ -125,7 +129,7 @@ describe('property form roundtrip', () => {
     })
   })
   it('clears stale coordinates when the address changes and preserves them for complement-only changes', () => {
-    const values = buildEditPropertyFormValues(property)
+    const values = submittedValues(property)
     const stale = toPropertyPayload(
       { ...values, street: 'Outro endereço' },
       { existingAddress: property.address },
@@ -139,7 +143,7 @@ describe('property form roundtrip', () => {
   })
 
   it('saves media in the displayed order so the first image remains the cover', () => {
-    const values = buildEditPropertyFormValues(property)
+    const values = submittedValues(property)
     const result = toPropertyPayload({
       ...values,
       media: [

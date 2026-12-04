@@ -1,0 +1,65 @@
+import type { SxProps, Theme } from '@mui/material'
+import { iconSize, motion, radius } from '@shared/theme/tokens'
+
+export const styles = {
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))' },
+    gap: 1.5,
+  },
+  card: {
+    position: 'relative',
+    minWidth: 0,
+    border: '1px solid',
+    borderColor: 'divider',
+    borderRadius: `${radius.sm}px`,
+    p: 1,
+    transition: motion.transition.sortableItem,
+  },
+  selected: { borderColor: 'primary.main' },
+  coverBadge: { position: 'absolute', top: 16, left: 16, pointerEvents: 'none' },
+  dragging: { opacity: 0.5 },
+  dropTarget: { outline: '2px dashed', outlineColor: 'primary.main', outlineOffset: 2 },
+  controls: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 1,
+  },
+  actions: { display: 'flex', gap: 0.5, ml: 'auto' },
+  actionWrapper: { display: 'inline-flex' },
+  arrowButton: {
+    width: 40,
+    height: 40,
+    p: 0,
+    border: '1px solid',
+    borderColor: 'primary.main',
+    borderRadius: `${radius.full}px`,
+    bgcolor: 'primary.main',
+    color: 'primary.contrastText',
+    transition: motion.transition.bordered,
+    '&:hover': { bgcolor: 'primary.dark', borderColor: 'primary.dark' },
+    '&.Mui-disabled': {
+      bgcolor: 'action.disabledBackground',
+      borderColor: 'divider',
+      color: 'action.disabled',
+    },
+  },
+  arrowIcon: {
+    fontSize: iconSize.sm,
+    fill: 'currentColor',
+  },
+  selection: { minWidth: 0, mr: 0 },
+  liveRegion: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+    border: 0,
+  },
+} satisfies Record<string, SxProps<Theme>>

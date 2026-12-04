@@ -13,6 +13,7 @@ import { sessionLeaseMs } from './infrastructure/prisma-session-repository'
 import { clearCapture } from './verification/domain/session-rules'
 import { evidenceRetentionMs } from './verification/domain/evidence-policy'
 import { FaceCheckError } from './http/errors'
+import { reportFaceCheckFailure } from './http/telemetry'
 
 type DeleteSessionPhotos = (
   tenantId: string,
@@ -135,8 +136,9 @@ export class FaceCheckEvidencePurger {
         })
         if (finished.count !== 1) throw new FaceCheckError('PHOTO_PURGE_FAILED', 503)
         deleted += 1
-      } catch {
+      } catch (error) {
         failed += 1
+        reportFaceCheckFailure('evidence_purge', error)
         // Keep the purge queue durable; do not return object keys, capture tokens or SDK errors.
         await this.database.faceCheckSession
           .updateMany({

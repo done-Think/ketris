@@ -1,4 +1,5 @@
 import { BaseService } from '@shared/lib/api/base-service'
+import { fetchAllPages, totalPagesOf } from '@shared/lib/api/fetch-all-pages'
 import type { SharePortfolioPayload, TeamPortfolioShareResponse } from '../types/team'
 
 import type {
@@ -28,17 +29,17 @@ class TeamService extends BaseService {
     return this.http.get<TeamOverview>(this.path)
   }
 
-  async membershipRequests(): Promise<TeamMembershipRequest[]> {
-    const users: TeamMembershipRequest[] = []
-    let page = 1
-    while (true) {
-      const result = await this.http.get<TeamMembershipRequestsResponse>('/auth/users', {
-        params: { pendingApproval: true, page, pageSize: 100 },
-      })
-      users.push(...result.users)
-      if (!result.users.length || page * result.pageSize >= result.total) return users
-      page += 1
-    }
+  membershipRequests(): Promise<TeamMembershipRequest[]> {
+    return fetchAllPages((page) =>
+      this.http
+        .get<TeamMembershipRequestsResponse>('/auth/users', {
+          params: { pendingApproval: true, page, pageSize: 100 },
+        })
+        .then((result) => ({
+          items: result.users,
+          totalPages: totalPagesOf(result.total, result.pageSize),
+        })),
+    )
   }
 
   approveMembership(userId: string): Promise<TeamMembershipRequest> {

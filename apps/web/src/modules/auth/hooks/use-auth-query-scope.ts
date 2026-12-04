@@ -1,12 +1,9 @@
-import { useSession } from 'next-auth/react'
+import { useQueryScope } from '@shared/hooks/use-query-scope'
 
 import type { AuthQueryScope } from '../types/query'
+import type { Role } from '../types/role'
 
 export function useAuthQueryScope(): AuthQueryScope {
-  const { data: session } = useSession()
-  return {
-    tenantId: session?.tenantId,
-    userId: session?.user?.id,
-    role: session?.role,
-  }
+  const { tenantId, userId, role } = useQueryScope()
+  return { tenantId, userId, role: role as Role | undefined }
 }

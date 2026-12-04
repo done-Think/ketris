@@ -69,6 +69,22 @@ describe('createDashboardPropertySchema', () => {
     })
   })
 
+  it('submits the text typed in the masked characteristics as numbers', () => {
+    const typed = {
+      ...buildEditPropertyFormValues(editableProperty),
+      bedrooms: '3',
+      bathrooms: '2',
+      parkingSpaces: '1',
+      area: '72.5',
+    }
+    expect(schema.parse(typed)).toMatchObject({
+      bedrooms: 3,
+      bathrooms: 2,
+      parkingSpaces: 1,
+      area: 72.5,
+    })
+  })
+
   it('accepts only a Brazilian state as UF', () => {
     const values = buildEditPropertyFormValues(editableProperty)
     const issue = (state: string) =>

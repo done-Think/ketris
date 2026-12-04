@@ -1,14 +1,21 @@
+import {
+  unsupportedImageFormatMessage,
+  uploadedImageMaxBytes,
+  uploadedImageTooLargeMessage,
+} from '@server/shared/config/uploaded-images'
+import { isUploadedImageContentType } from '@server/shared/images/uploaded-image-content-type'
+import type { ImageSanitizer } from '@server/shared/images/image-sanitizer.port'
 import type { UploadPropertyMediaUseCaseInput } from '../../types/use-case-inputs'
 
 import { assertCanEditProperties } from '../authorization'
 import { PropertyMediaValidationError } from '../../domain/errors'
 import type { PropertyMediaStoragePort } from '../ports/property-media-storage.port'
 
-const allowedContentTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
-const maxFileSizeBytes = 8 * 1024 * 1024
-
 export class UploadPropertyMediaUseCase {
-  constructor(private readonly mediaStorage: PropertyMediaStoragePort) {}
+  constructor(
+    private readonly mediaStorage: PropertyMediaStoragePort,
+    private readonly images: ImageSanitizer,
+  ) {}
 
   async execute(input: UploadPropertyMediaUseCaseInput) {
     assertCanEditProperties(input.actorRole)
@@ -17,21 +24,22 @@ export class UploadPropertyMediaUseCase {
       throw new PropertyMediaValidationError('Arquivo vazio.')
     }
 
-    if (input.body.byteLength > maxFileSizeBytes) {
-      throw new PropertyMediaValidationError('Imagem muito grande. O limite é 8MB.')
+    if (input.body.byteLength > uploadedImageMaxBytes) {
+      throw new PropertyMediaValidationError(uploadedImageTooLargeMessage)
     }
 
-    if (!allowedContentTypes.has(input.contentType)) {
-      throw new PropertyMediaValidationError(
-        'Formato de imagem não suportado. Use JPEG, PNG ou WebP.',
-      )
+    if (!isUploadedImageContentType(input.contentType)) {
+      throw new PropertyMediaValidationError(unsupportedImageFormatMessage)
     }
+
+    const image = await this.images.sanitize({ filename: input.filename, body: input.body })
+    if (!image) throw new PropertyMediaValidationError(unsupportedImageFormatMessage)
 
     return this.mediaStorage.upload({
       tenantId: input.actorTenantId,
-      filename: input.filename,
-      contentType: input.contentType,
-      body: input.body,
+      filename: image.filename,
+      contentType: image.contentType,
+      body: image.body,
     })
   }
 }

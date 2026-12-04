@@ -1,13 +1,15 @@
+import { queryDomainKeys, tenantDomainKey } from '@shared/config/query-domains'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 
+import { teamQueryKeys } from '../config/team-query-keys'
 import { teamService } from '../services/team-service'
 
 export function useTeamMembershipRequests(enabled = true) {
   const scope = useTenantSessionScope()
   return useQuery({
-    queryKey: ['team-memberships', scope.tenantId, ...scope.actorKey],
+    queryKey: teamQueryKeys.membershipRequests(scope.tenantId, scope.actorKey),
     queryFn: () => teamService.membershipRequests(),
     enabled: enabled && scope.enabled && scope.role === 'OWNER',
   })
@@ -20,9 +22,9 @@ function useMembershipDecision<TResult>(decide: (userId: string) => Promise<TRes
     mutationFn: decide,
     onSuccess: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: ['team-memberships', scope.tenantId] }),
-        client.invalidateQueries({ queryKey: ['team'] }),
-        client.invalidateQueries({ queryKey: ['auth', scope.tenantId] }),
+        client.invalidateQueries({ queryKey: tenantDomainKey('teamMemberships', scope.tenantId) }),
+        client.invalidateQueries({ queryKey: queryDomainKeys.team }),
+        client.invalidateQueries({ queryKey: tenantDomainKey('auth', scope.tenantId) }),
       ]),
   })
 }

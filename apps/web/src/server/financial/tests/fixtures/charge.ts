@@ -53,6 +53,7 @@ export function createRepository(overrides: Partial<ChargeRepository> = {}): Cha
     findById: vi.fn().mockResolvedValue(charge),
     findReadableById: vi.fn().mockResolvedValue(charge),
     hasMovement: vi.fn().mockResolvedValue(false),
+    findStatusBeforePayment: vi.fn().mockResolvedValue('PENDING'),
     update: vi.fn().mockResolvedValue(charge),
     registerPayment: vi.fn().mockResolvedValue(storedCharge({ storedStatus: 'PAID' })),
     reversePayment: vi.fn().mockResolvedValue(charge),

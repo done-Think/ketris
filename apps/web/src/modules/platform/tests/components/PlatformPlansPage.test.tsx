@@ -17,7 +17,7 @@ vi.mock('../../hooks/use-platform-billing', () => ({
   usePlatformPlans,
   useUpdatePlatformPlan: () => ({ mutateAsync, isPending: false }),
 }))
-const actor = vi.hoisted(() => ({ key: 'admin-1:ADMIN', enabled: true, canManage: true }))
+const actor = vi.hoisted(() => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }))
 vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor: () => actor }))
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }))
 

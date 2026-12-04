@@ -2,7 +2,6 @@ export { AppShell } from './AppShell'
 export { DashboardHeaderActionButton } from './DashboardHeaderActionButton'
 export { DashboardStatusFilterButton } from './DashboardStatusFilterButton'
 export { DashboardPageHeader } from './DashboardPageHeader'
-export { DashboardMonthSelector } from './DashboardMonthSelector'
 export { DashboardTablePagination } from './DashboardTablePagination'
 export { DashboardNotificationsButton } from './DashboardNotificationsButton'
 export {
@@ -19,3 +18,7 @@ export { RoleGuard } from './RoleGuard'
 export { SidebarCollapseButton } from './SidebarCollapseButton'
 export { SiteFooter } from './SiteFooter'
 export { TenantSessionBoundary } from './TenantSessionBoundary'
+export {
+  DashboardNotificationsProvider,
+  type DashboardNotificationsSource,
+} from './DashboardNotificationsSource'

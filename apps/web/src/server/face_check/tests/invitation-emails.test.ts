@@ -41,6 +41,7 @@ function harness(currentJob = job) {
     retry: vi.fn(async () => {}),
   } satisfies FaceCheckInvitationRepository
   const mailer = { send: vi.fn(async () => {}) }
+  const reportFailure = vi.fn()
   const render = vi.fn(() => ({
     subject: 'Invitation',
     text: 'Private link',
@@ -57,8 +58,9 @@ function harness(currentJob = job) {
     link,
     () => now,
     () => 0.5,
+    reportFailure,
   )
-  return { repository, mailer, render, link, processor }
+  return { repository, mailer, render, link, processor, reportFailure }
 }
 
 afterEach(() => vi.useRealTimers())
@@ -172,6 +174,16 @@ describe('FaceCheck durable invitation delivery', () => {
     )
   })
 
+  it('reports each failed delivery and schedules its retry', async () => {
+    const h = harness()
+    const failure = new Error('SES unavailable for candidate@example.test')
+    h.mailer.send.mockRejectedValue(failure)
+
+    expect(await h.processor.execute()).toEqual({ sent: 0, failed: 1, cancelled: 0 })
+    expect(h.reportFailure).toHaveBeenCalledWith('invitation_email', failure)
+    expect(h.repository.retry).toHaveBeenCalledTimes(1)
+  })
+
   it('reports a lost post-send CAS without issuing another send in the same execution', async () => {
     const h = harness()
     h.repository.complete.mockResolvedValue(false)
@@ -184,10 +196,12 @@ describe('FaceCheck durable invitation delivery', () => {
     const process = vi.fn(async () => {
       throw new Error('SES or persistence unavailable')
     })
+    const report = vi.fn()
     await expect(
-      attemptCreatedFaceCheckInvitationEmail('created-session', process),
+      attemptCreatedFaceCheckInvitationEmail('created-session', process, report),
     ).resolves.toBeUndefined()
     expect(process).toHaveBeenCalledWith({ sessionId: 'created-session', limit: 1, budgetMs: 3000 })
+    expect(report).toHaveBeenCalledWith('invitation_email', expect.any(Error))
   })
 })
 

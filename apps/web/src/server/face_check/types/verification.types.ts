@@ -17,6 +17,7 @@ import type {
   IssuedChallenges,
   RejectionCounts,
 } from './face-match.types'
+import type { FaceCheckDiagnosticOperation } from './telemetry.types'
 
 export type { VerificationErrorCode }
 
@@ -84,6 +85,7 @@ export interface AnalysisRunner {
 export interface VerificationDependencies {
   actorId?: string
   purgeEvidence?: (sessionId: string) => Promise<void>
+  reportFailure?: (operation: FaceCheckDiagnosticOperation, error: unknown) => void
   sessions: SessionRepository
   photos: PhotoStore
   settings: SettingsRepository

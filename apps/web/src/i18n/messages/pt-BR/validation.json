@@ -62,6 +62,7 @@
     "cancellationStatusRequired": "O motivo exige status CANCELLED.",
     "visitInterestRequiresCompleted": "O interesse do cliente só pode ser informado em evento realizado.",
     "periodEndAfterStart": "\"to\" deve ser depois de \"from\".",
+    "paymentDateFuture": "A data do pagamento não pode ser no futuro.",
     "descriptionRequired": "Informe uma descrição para uma cobrança avulsa (sem contrato).",
     "fileRequired": "Envie um arquivo em \"file\".",
     "singleFileRequired": "Envie somente um arquivo no campo file.",

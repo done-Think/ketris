@@ -4,6 +4,8 @@ import { useSession } from 'next-auth/react'
 
 import type { AppLocale } from '@/i18n/types/locale.types'
 
+import { useQueryScope } from '@shared/hooks/use-query-scope'
+
 import { teamQueryKeys } from '../config/team-query-keys'
 import { teamService } from '../services/team-service'
 import type { TransferPortfolioPayload } from '../types/team'
@@ -11,9 +13,10 @@ import type { SharePortfolioPayload } from '../types/team'
 
 function useTeamScope() {
   const { data: session } = useSession()
+  const { scope } = useQueryScope()
 
   return {
-    key: `${session?.tenantId ?? ''}:${session?.user?.id ?? ''}`,
+    key: scope,
     enabled: Boolean(session?.accessToken) && session?.role === 'OWNER',
   }
 }

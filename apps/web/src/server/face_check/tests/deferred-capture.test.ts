@@ -197,6 +197,62 @@ describe('session-bound deferred capture', () => {
     expect((await h.sessions.read({ id: h.session.id }))?.session.status).toBe('REVIEW')
   })
 
+  it('reports engine failures of the deferred analysis without their content', async () => {
+    const h = await prepared()
+    const reportFailure = vi.fn()
+    h.deps.reportFailure = reportFailure
+    h.engine.inspect = async () => {
+      throw new Error('engine offline')
+    }
+    h.engine.verifyLiveness = async () => {
+      throw new Error('engine offline')
+    }
+    await uploadPhotos(h)
+    await h.cases.startLivenessUseCase.execute(h.session.token, h.plan.planId)
+    for (const challenge of h.plan.challenges)
+      await h.cases.verifyLivenessFrameUseCase.execute(
+        h.session.token,
+        challenge,
+        photo(4),
+        h.plan.planId,
+      )
+    await h.cases.submitCaptureUseCase.execute(h.session.token, h.plan.planId)
+
+    const unavailable = expect.objectContaining({ code: 'ANALYSIS_UNAVAILABLE' })
+    expect(reportFailure.mock.calls).toEqual([
+      ['photo_inspect', unavailable],
+      ['photo_inspect', unavailable],
+      ['photo_inspect', unavailable],
+      ['liveness_check', unavailable],
+      ['liveness_check', unavailable],
+      ['liveness_check', unavailable],
+    ])
+    expect((await h.sessions.read({ id: h.session.id }))?.session.status).toBe('REVIEW')
+  })
+
+  it('does not report a movement the engine analyzed and refused', async () => {
+    const h = await prepared()
+    const reportFailure = vi.fn()
+    h.deps.reportFailure = reportFailure
+    h.engine.verifyLiveness = async () => ({
+      passed: false,
+      issues: ['livenessNotTurned'],
+      liveScore: 0.9,
+    })
+    await uploadPhotos(h)
+    await h.cases.startLivenessUseCase.execute(h.session.token, h.plan.planId)
+    for (const challenge of h.plan.challenges)
+      await h.cases.verifyLivenessFrameUseCase.execute(
+        h.session.token,
+        challenge,
+        photo(4),
+        h.plan.planId,
+      )
+    await h.cases.submitCaptureUseCase.execute(h.session.token, h.plan.planId)
+
+    expect(reportFailure).not.toHaveBeenCalled()
+  })
+
   it('resumes received movements without making the user wait for their analysis', async () => {
     const h = await prepared()
     await uploadPhotos(h)

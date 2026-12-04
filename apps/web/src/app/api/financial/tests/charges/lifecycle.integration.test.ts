@@ -279,6 +279,120 @@ describe('ciclo de vida da cobrança (integração)', () => {
     expect(deleted.status).toBe(409)
   })
 
+  async function payAndReverse(chargeId: string, reason: string) {
+    const paid = await registerPayment(
+      request(tokens.owner, `charges/${chargeId}/payment`, 'POST', {
+        paidAt: '2026-10-20',
+        paymentMethod: 'PIX',
+      }),
+      params(chargeId),
+    )
+    expect(paid.status).toBe(200)
+    expect((await paid.json()).charge.status).toBe('PAID')
+    const reversed = await reversePayment(
+      request(tokens.owner, `charges/${chargeId}/payment-reversal`, 'POST', { reason }),
+      params(chargeId),
+    )
+    expect(reversed.status).toBe(200)
+    return (await reversed.json()).charge as { status: string; paidAt: string | null }
+  }
+
+  async function storedStatus(chargeId: string) {
+    return (await prisma.charge.findUniqueOrThrow({ where: { id: chargeId } })).status
+  }
+
+  it('estornar uma cobrança agendada a devolve para agendada, também no segundo estorno', async () => {
+    const charge = await newCharge({ dueDate: '2093-05-10', status: 'SCHEDULED' })
+
+    expect(await payAndReverse(charge.id, 'Pix devolvido pelo banco')).toMatchObject({
+      status: 'SCHEDULED',
+      paidAt: null,
+    })
+    expect(await storedStatus(charge.id)).toBe('SCHEDULED')
+    expect((await payAndReverse(charge.id, 'Boleto compensado em duplicidade')).status).toBe(
+      'SCHEDULED',
+    )
+    expect(await storedStatus(charge.id)).toBe('SCHEDULED')
+
+    const list = await (
+      await listCharges(request(tokens.owner, 'charges?dueMonth=2093-05&status=SCHEDULED'))
+    ).json()
+    expect(list.items.map((item: { id: string }) => item.id)).toEqual([charge.id])
+    expect(list.statusCounts).toMatchObject({ ALL: 1, SCHEDULED: 1, PENDING: 0, PAID: 0 })
+
+    const { events } = await (
+      await getHistory(request(tokens.owner, `charges/${charge.id}/history`), params(charge.id))
+    ).json()
+    expect(
+      events.map((event: { action: string; fromStatus: string; toStatus: string }) => [
+        event.action,
+        event.fromStatus,
+        event.toStatus,
+      ]),
+    ).toEqual([
+      ['PAYMENT_REVERSED', 'PAID', 'SCHEDULED'],
+      ['PAYMENT_REGISTERED', 'SCHEDULED', 'PAID'],
+      ['PAYMENT_REVERSED', 'PAID', 'SCHEDULED'],
+      ['PAYMENT_REGISTERED', 'SCHEDULED', 'PAID'],
+      ['CREATED', null, 'SCHEDULED'],
+    ])
+  })
+
+  it('estornar uma cobrança agendada já vencida a mostra como atrasada e a grava como agendada', async () => {
+    const charge = await newCharge({ dueDate: '2020-02-10', status: 'SCHEDULED' })
+
+    expect((await payAndReverse(charge.id, 'Pix devolvido pelo banco')).status).toBe('OVERDUE')
+    expect(await storedStatus(charge.id)).toBe('SCHEDULED')
+
+    const cancelled = await cancelCharge(
+      request(tokens.owner, `charges/${charge.id}/cancel`, 'POST', { reason: 'Fim do teste' }),
+      params(charge.id),
+    )
+    expect(cancelled.status).toBe(200)
+  })
+
+  it('estornar uma cobrança paga sem registro de pagamento no histórico a devolve para pendente', async () => {
+    const charge = await newCharge({ status: 'SCHEDULED' })
+    const foreignTenant = await prisma.tenant.create({
+      data: { name: 'Tenant Estorno', slug: `financial-reversal-${randomUUID()}` },
+    })
+    tenantIds.push(foreignTenant.id)
+    await prisma.$transaction([
+      prisma.chargeAuditEvent.deleteMany({ where: { chargeId: charge.id } }),
+      prisma.chargeAuditEvent.create({
+        data: {
+          tenantId: foreignTenant.id,
+          chargeId: charge.id,
+          chargeCode: charge.code,
+          action: 'PAYMENT_REGISTERED',
+          fromStatus: 'SCHEDULED',
+          toStatus: 'PAID',
+        },
+      }),
+      prisma.charge.update({
+        where: { id: charge.id },
+        data: { status: 'PAID', paidAt: new Date('2026-10-20T00:00:00.000Z') },
+      }),
+    ])
+
+    const reversed = await reversePayment(
+      request(tokens.owner, `charges/${charge.id}/payment-reversal`, 'POST', {
+        reason: 'Pagamento lançado por engano',
+      }),
+      params(charge.id),
+    )
+
+    expect(reversed.status).toBe(200)
+    expect((await reversed.json()).charge.status).toBe('PENDING')
+    expect(await storedStatus(charge.id)).toBe('PENDING')
+    expect(
+      await prisma.chargeAuditEvent.findFirst({
+        where: { tenantId, chargeId: charge.id, action: 'PAYMENT_REVERSED' },
+        select: { fromStatus: true, toStatus: true },
+      }),
+    ).toEqual({ fromStatus: 'PAID', toStatus: 'PENDING' })
+  })
+
   it('recusa comprovante cujo conteúdo não bate com o tipo declarado', async () => {
     const charge = await newCharge()
     const uploadToken = await uploadReceipt(charge.id, png, 'application/pdf', 'falso.pdf')

@@ -1,5 +1,6 @@
 import type { EvidenceKind } from '../../types/session.types'
 import type { SessionRecord, VerificationDependencies } from '../../types/verification.types'
+import type { FaceCheckDiagnosticOperation } from '../../types/telemetry.types'
 import { evidenceOrder, iso, livenessPool, pushEvent, addAlerts } from '../domain/session-rules'
 import {
   checkLiveness,
@@ -48,6 +49,7 @@ export async function analyzeDeferredStage(deps: VerificationDependencies, recor
       evidence.reason = result.passed ? null : (result.issues[0] ?? 'livenessNotTurned')
     } catch (error) {
       failEvidence(deps, record, evidence, error)
+      reportEngineFailure(deps, 'liveness_check', error)
     }
     deferred.checkedMovements += 1
     if (deferred.checkedMovements === livenessPool.length) {
@@ -95,8 +97,22 @@ async function inspectStoredPhoto(
     } else finishEvidence(deps, record, evidence, 'accepted')
   } catch (error) {
     failEvidence(deps, record, evidence, error)
+    reportEngineFailure(deps, 'photo_inspect', error)
     if (kind !== 'selfie') updateDocumentReading(record, kind, null)
   }
   if (kind !== 'selfie' && evidence.status !== 'accepted')
     addAlerts(record.session, ['documentManualReview'])
+}
+
+function reportEngineFailure(
+  deps: VerificationDependencies,
+  operation: FaceCheckDiagnosticOperation,
+  error: unknown,
+) {
+  if (
+    error instanceof VerificationError &&
+    ['PHOTO_REJECTED', 'LIVENESS_FAILED'].includes(error.code)
+  )
+    return
+  deps.reportFailure?.(operation, error)
 }

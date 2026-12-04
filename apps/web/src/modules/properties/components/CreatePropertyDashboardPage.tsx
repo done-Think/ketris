@@ -6,7 +6,6 @@ import { useRef, useState } from 'react'
 import { styles } from '../styles/create-property-dashboard-page.styles'
 
 import { useForm, useWatch } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Divider } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
@@ -22,9 +21,12 @@ import {
   usePropertyMediaUploadsPending,
   usePublishProperty,
 } from '../hooks/use-properties'
-import { useDashboardPropertySchema } from '../hooks/use-dashboard-property-schema'
+import { useDashboardPropertyResolver } from '../hooks/use-dashboard-property-schema'
 import { createDashboardPropertyDefaultValues } from '../schemas/create-dashboard-property-schema'
-import type { CreateDashboardPropertyFormValues } from '../types/dashboard-property'
+import type {
+  CreateDashboardPropertyFormOutput,
+  CreateDashboardPropertyFormValues,
+} from '../types/dashboard-property'
 import { extractErrorMessage } from '@shared/utils/error-message'
 import { toPropertyPayload } from '../utils/to-property-payload'
 import { CreatePropertyActions } from './CreatePropertyActions'
@@ -42,12 +44,15 @@ export function CreatePropertyDashboardPage() {
   const publishProperty = usePublishProperty()
   const instagramT = useTranslations('properties.instagram')
   const [submitting, setSubmitting] = useState(false)
-  const propertySchema = useDashboardPropertySchema()
-  const { control, handleSubmit, trigger, setValue, getValues } =
-    useForm<CreateDashboardPropertyFormValues>({
-      defaultValues: createDashboardPropertyDefaultValues,
-      resolver: zodResolver(propertySchema),
-    })
+  const propertyResolver = useDashboardPropertyResolver()
+  const { control, handleSubmit, trigger, setValue, getValues } = useForm<
+    CreateDashboardPropertyFormValues,
+    unknown,
+    CreateDashboardPropertyFormOutput
+  >({
+    defaultValues: createDashboardPropertyDefaultValues,
+    resolver: propertyResolver,
+  })
   const wizard = usePropertyFormWizard({ trigger, isUploading })
   const {
     activeStepIndex,
@@ -64,7 +69,7 @@ export function CreatePropertyDashboardPage() {
   // after success, so the button cannot create a second property before the redirect.
   const submitPending = useRef(false)
 
-  const handleCreateSubmit = async (values: CreateDashboardPropertyFormValues) => {
+  const handleCreateSubmit = async (values: CreateDashboardPropertyFormOutput) => {
     if (isUploading || submitPending.current) return
     submitPending.current = true
     setSubmitting(true)
@@ -85,6 +90,9 @@ export function CreatePropertyDashboardPage() {
             await instagramService.queue(property.id, {
               caption: values.instagramCaption,
               imageUrls: values.instagramImageUrls,
+              imageCrops: values.instagramImageCrops.filter((crop) =>
+                values.instagramImageUrls.includes(crop.url),
+              ),
             })
             enqueueSnackbar(instagramT('queued'), { variant: 'info' })
           } catch {
@@ -135,7 +143,7 @@ export function CreatePropertyDashboardPage() {
         onPreviousStep={goToPreviousStep}
         onNextStep={goToNextStep}
         submitLabel={
-          publishingOptions.includes(createPropertyPublishingOptions[0])
+          publishingOptions?.includes(createPropertyPublishingOptions[0])
             ? t('publish')
             : t('saveDraft')
         }

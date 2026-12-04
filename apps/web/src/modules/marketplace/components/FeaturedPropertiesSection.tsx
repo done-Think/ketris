@@ -4,7 +4,9 @@ import { Box, Container, Skeleton } from '@mui/material'
 import NorthEastOutlinedIcon from '@mui/icons-material/NorthEastOutlined'
 import { useTranslations } from 'next-intl'
 
-import { ActionTextLink, PropertyCard, SectionHeader } from '@shared/components/ui'
+import { ActionTextLink, SectionHeader } from '@shared/components/ui'
+
+import { PropertyCard } from './PropertyCard'
 
 import { useFeaturedProperties } from '../hooks/use-featured-properties'
 import { defaultSearchPurpose } from '../config/home'
