@@ -85,7 +85,9 @@ Respostas bloqueadas retornam 429 (`RATE_LIMIT_EXCEEDED`) com headers `RateLimit
 `RateLimit-Remaining`, `RateLimit-Reset` e `Retry-After`. Os contadores ficam no PostgreSQL e são compartilhados entre instâncias, com incremento
 atômico e limpeza limitada de janelas expiradas. Na Vercel, a identidade usa apenas o cabeçalho de IP
 controlado pela plataforma; fora dela, ignora cabeçalhos forjáveis e usa o agrupamento local. Uma falha
-do contador retorna 503 sem liberar a tentativa. A política geral da API também usa
+do contador retorna 503 em autenticação, propostas e escritas. Leituras da política `api`
+têm contingência local limitada, com pool isolado e prazo curto para o contador; ver
+[resiliência do banco](../../../../docs/database-resilience.md). A política geral também usa
 armazenamento compartilhado; os ensaios estão registrados na
 [documentação de infraestrutura](../../../../docs/technical-debt/api-distributed-rate-limit.md).
 Nenhum serviço Redis/Upstash é necessário.

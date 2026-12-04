@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 
 import { getDatabaseUrl } from '../src/server/db/database-url'
 import { createPostgresAdapter } from '../src/server/db/postgres-adapter'
+import { databasePoolOptions } from '../src/server/db/connection-options'
 import { RENTER_TENANT_SLUG } from '../src/server/shared/domain/system-tenants'
 
 // Seed mínimo: cria o platform admin do Ketris e o tenant de sistema dos locatários (sem imobiliárias,
@@ -17,7 +18,7 @@ import { RENTER_TENANT_SLUG } from '../src/server/shared/domain/system-tenants'
 const SALT_ROUNDS = 10
 
 const prisma = new PrismaClient({
-  adapter: createPostgresAdapter({ connectionString: getDatabaseUrl() }),
+  adapter: createPostgresAdapter({ connectionString: getDatabaseUrl(), ...databasePoolOptions }),
 })
 
 // Tenant de sistema que abriga as contas de locatário (RegisterRenterUseCase o procura pelo slug).

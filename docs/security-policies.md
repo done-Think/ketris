@@ -76,9 +76,16 @@ e-mail, o intervalo de reenvio e o limite de tentativas do código continuam val
 | `MARKETPLACE_CONTACT_INQUIRY_LIMIT` / `MARKETPLACE_CONTACT_INQUIRY_WINDOW_MS`     | 3 por 86.400.000 ms por imóvel e e-mail |
 
 O proxy mantém os cabeçalhos `RateLimit-*` e `Retry-After`. Quando o armazenamento está indisponível,
-recusa a operação com 503 e `Retry-After: 60`; autenticação conserva o código
-`AUTH_RATE_LIMIT_UNAVAILABLE`, e as demais políticas retornam `API_RATE_LIMIT_UNAVAILABLE`.
-Não há fallback para contadores locais que permitiriam contornar a cota entre instâncias.
+autenticação, recuperação, propostas e escritas retornam 503 e `Retry-After: 60`.
+Autenticação conserva `AUTH_RATE_LIMIT_UNAVAILABLE`; as demais políticas usam `API_RATE_LIMIT_UNAVAILABLE`.
+Somente leituras `GET`/`HEAD` da política geral `api` têm contingência limitada a 30 requisições
+por dez segundos para a instância inteira. Esse orçamento não substitui uma cota distribuída.
+O contador tem pool isolado e prazo curto, para não ocupar as conexões das leituras.
+Leituras saudáveis aguardam na fila do contador; a quarta chamada não ativa contingência.
+A fila admite até 128 chamadas, com espera máxima de dez segundos. Esgotá-la retorna 503,
+sem abrir o circuito nem consumir a cota local de contingência.
+O prazo da operação começa após sair da fila.
+Consulte [resiliência do banco](database-resilience.md) para limites, testes e restrições operacionais.
 
 Na Vercel, a identidade de rede usa `x-vercel-forwarded-for`. Em outro hosting, configure
 `TRUSTED_CLIENT_IP_HEADER` apenas para um cabeçalho sobrescrito pelo proxy confiável, como
