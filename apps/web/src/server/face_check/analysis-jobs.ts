@@ -1,6 +1,7 @@
 import { prisma } from '@server/db/prisma'
 import { faceCheckContainer } from './container'
 import { resolveFaceCheckActor } from './require-face-check-actor'
+import { reportFaceCheckFailure } from './http/telemetry'
 
 export async function processPendingFaceCheckAnalyses() {
   const startedAt = Date.now()
@@ -25,8 +26,9 @@ export async function processPendingFaceCheckAnalyses() {
       const container = await faceCheckContainer({ actor })
       await container.analyzeSessionUseCase.execute(row.id)
       processed += 1
-    } catch {
+    } catch (error) {
       failed += 1
+      reportFaceCheckFailure('analysis_job', error)
     }
   }
   return { processed, failed }

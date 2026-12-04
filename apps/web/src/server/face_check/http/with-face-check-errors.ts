@@ -26,7 +26,7 @@ export function withFaceCheckErrors<Args extends [Request, ...unknown[]]>(
             : 'INTERNAL_ERROR'
       const status =
         error instanceof ZodError ? 400 : error instanceof AppError ? error.status : 500
-      if (code === 'INTERNAL_ERROR') reportUnexpectedFaceCheckFailure()
+      if (status >= 500) reportUnexpectedFaceCheckFailure({ code })
       const reason =
         error && typeof error === 'object' && 'reason' in error && typeof error.reason === 'string'
           ? error.reason

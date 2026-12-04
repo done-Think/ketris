@@ -2,21 +2,14 @@ import * as Sentry from '@sentry/nextjs'
 
 import { describeFailure } from './describe-failure'
 import type { FailureReport, FailureReporter } from './failure-reporter.port'
-
-const THROTTLE_WINDOW_MS = 60_000
-const MAX_TRACKED_FAILURES = 500
+import { FailureThrottle } from './failure-throttle'
 
 export class SentryFailureReporter implements FailureReporter {
-  private readonly lastReportedAt = new Map<string, number>()
+  private readonly throttle = new FailureThrottle()
 
   report({ module, operation, error }: FailureReport): void {
     const { name, code } = describeFailure(error)
-    const key = `${module}:${operation}:${name}:${code}`
-    const now = Date.now()
-    const last = this.lastReportedAt.get(key)
-    if (last !== undefined && now - last < THROTTLE_WINDOW_MS) return
-    if (this.lastReportedAt.size >= MAX_TRACKED_FAILURES) this.lastReportedAt.clear()
-    this.lastReportedAt.set(key, now)
+    if (!this.throttle.allows(`${module}:${operation}:${name}:${code}`)) return
 
     const message = `${module}.${operation}_failed`
     try {
