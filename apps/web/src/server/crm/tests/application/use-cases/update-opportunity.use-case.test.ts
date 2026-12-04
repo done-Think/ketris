@@ -63,7 +63,7 @@ describe('UpdateOpportunityUseCase', () => {
       changes: { leadName: 'Maria Silva' },
     })
 
-    expect(update).toHaveBeenCalledWith('op-1', { leadName: 'Maria Silva' })
+    expect(update).toHaveBeenCalledWith('op-1', { leadName: 'Maria Silva' }, undefined)
     expect(result.leadName).toBe('Maria Silva')
   })
 
@@ -118,6 +118,27 @@ describe('UpdateOpportunityUseCase', () => {
         authorName: 'Ana',
       }),
     )
+    expect(update).toHaveBeenCalledWith('op-1', { status: 'IN_NEGOTIATION' }, 'SENT')
+  })
+
+  it('não exige status esperado quando o PATCH repete o status atual', async () => {
+    const update = vi.fn().mockResolvedValue(opportunity)
+    const deps = createDeps({ update })
+    const useCase = new UpdateOpportunityUseCase(
+      deps.opportunityRepository,
+      deps.activityRepository,
+      {} as ContactRepository,
+    )
+
+    await useCase.execute({
+      actorTenantId: 'tenant-1',
+      actorRole: 'OWNER',
+      opportunityId: 'op-1',
+      changes: { status: 'SENT' },
+    })
+
+    expect(update).toHaveBeenCalledWith('op-1', { status: 'SENT' }, undefined)
+    expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
   it('rejeita uma transição de status inválida e não toca no repositório', async () => {

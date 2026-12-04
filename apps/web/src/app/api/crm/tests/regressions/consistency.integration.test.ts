@@ -1,5 +1,6 @@
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { PrismaActivityRepository } from '@server/crm/infrastructure/prisma-activity.repository'
+import { PrismaOpportunityRepository } from '@server/crm/infrastructure/prisma-opportunity.repository'
 import { prisma } from '@server/db/prisma'
 import { NextRequest } from 'next/server'
 import { randomUUID } from 'node:crypto'
@@ -282,6 +283,74 @@ describe('CRM consistency, pagination and authorization', () => {
     expect(await prisma.crmAuditEvent.count({ where: { entityId: id } })).toBe(audits)
   })
 
+  async function changeStatusConcurrentlyAfterBothRead(targets: readonly string[]) {
+    const created = await (
+      await createOpportunity(
+        request(ownerToken, 'POST', 'opportunities', payload({ status: 'SENT' })),
+      )
+    ).json()
+    const id: string = created.opportunity.id
+    const findById = PrismaOpportunityRepository.prototype.findById
+    let reads = 0
+    let releaseReads = () => {}
+    const bothRead = new Promise<void>((resolve) => {
+      releaseReads = resolve
+    })
+    vi.spyOn(PrismaOpportunityRepository.prototype, 'findById').mockImplementation(async function (
+      this: PrismaOpportunityRepository,
+      opportunityId: string,
+    ) {
+      const found = await findById.call(this, opportunityId)
+      reads += 1
+      if (reads === 2) releaseReads()
+      if (reads <= 2)
+        await Promise.race([bothRead, new Promise((resolve) => setTimeout(resolve, 300))])
+      return found
+    })
+
+    const responses = await Promise.all(
+      targets.map((status) =>
+        editOpportunity(
+          request(ownerToken, 'PATCH', 'opportunities/' + id, { status }),
+          context(id),
+        ),
+      ),
+    )
+    const transitions = await prisma.opportunityActivity.findMany({
+      where: { opportunityId: id, type: 'STATUS_CHANGE' },
+      select: { previousStatus: true, newStatus: true },
+    })
+    const stored = (await prisma.opportunity.findUniqueOrThrow({ where: { id } })).status
+    return { responses, transitions, stored }
+  }
+
+  it('accepts only one of two concurrent status changes and records only the real transition', async () => {
+    const targets = ['ACCEPTED', 'REJECTED'] as const
+
+    const { responses, transitions, stored } = await changeStatusConcurrentlyAfterBothRead(targets)
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
+    const winner = targets[responses.findIndex((response) => response.status === 200)]
+    const loser = responses.find((response) => response.status === 409)
+    expect(['INVALID_STATUS_TRANSITION', 'OPPORTUNITY_STATUS_CHANGED']).toContain(
+      (await loser?.json()).error.code,
+    )
+    expect(stored).toBe(winner)
+    expect(transitions).toEqual([{ previousStatus: 'SENT', newStatus: winner }])
+  })
+
+  it('records the transition once when two concurrent requests move to the same status', async () => {
+    const { responses, transitions, stored } = await changeStatusConcurrentlyAfterBothRead([
+      'ACCEPTED',
+      'ACCEPTED',
+    ])
+
+    expect(responses.map((response) => response.status)).toContain(200)
+    expect(responses.every((response) => [200, 409].includes(response.status))).toBe(true)
+    expect(stored).toBe('ACCEPTED')
+    expect(transitions).toEqual([{ previousStatus: 'SENT', newStatus: 'ACCEPTED' }])
+  })
+
   it('requires a real email and converts a lead exactly once under concurrent requests', async () => {
     const lead = await prisma.lead.create({
       data: {
@@ -334,6 +403,7 @@ describe('CRM consistency, pagination and authorization', () => {
       ).status,
     ).toBe(200)
     expect(saved.email).toBe(email)
+    expect(await prisma.opportunity.count({ where: { tenantId, interestedEmail: email } })).toBe(1)
     expect(saved.opportunity?.interestedEmail).toBe(email)
     expect(saved.opportunity?.proposedValue.toNumber()).toBe(1800.45)
     expect(

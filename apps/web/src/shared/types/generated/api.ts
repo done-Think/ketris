@@ -4966,7 +4966,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse']
           }
         }
-        /** @description Transição de status inválida para o funil. */
+        /** @description Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED). */
         409: {
           headers: {
             [name: string]: unknown
