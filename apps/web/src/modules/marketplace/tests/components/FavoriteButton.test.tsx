@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as navigation from '@/i18n/navigation'
 
 import { FavoriteButton } from '../../components/favorites/FavoriteButton'
+import { marketplaceQueryKeys } from '../../config/marketplace-query-keys'
 import { favoritePropertiesService } from '../../services/favorite-properties-service'
 import type { FavoriteButtonVariant } from '../../types/favorite-property'
 
@@ -205,6 +206,26 @@ describe('FavoriteButton', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  it('cancels and refreshes the favorites list of every session scope when saving', async () => {
+    const user = userEvent.setup()
+    renderButton()
+    await waitFor(() => expect(service.list).toHaveBeenCalledTimes(1))
+    const previousScope = marketplaceQueryKeys.favorites([null, 'user-1', 'RENTER'])
+    void renderedClient?.prefetchQuery({
+      queryKey: previousScope,
+      queryFn: () => new Promise(() => {}),
+    })
+    expect(renderedClient?.getQueryState(previousScope)?.fetchStatus).toBe('fetching')
+
+    await user.click(screen.getByRole('button', { name: 'Favoritar' }))
+    await waitFor(() => expect(renderedClient?.isMutating()).toBe(0))
+
+    expect(renderedClient?.getQueryState(previousScope)).toMatchObject({
+      fetchStatus: 'idle',
+      isInvalidated: true,
+    })
   })
 
   it('saves the property from the card heart when the person comes back from login', async () => {
