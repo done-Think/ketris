@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertyInstagramPanel } from '../../components/PropertyInstagramPanel'
@@ -9,6 +9,10 @@ const mocks = vi.hoisted(() => ({
   role: 'AGENT',
   publications: [] as InstagramPublicationState[],
   connection: vi.fn(),
+  queue: vi.fn(),
+}))
+vi.mock('@shared/lib/api/instagram-service', () => ({
+  instagramService: { queue: mocks.queue },
 }))
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: { role: mocks.role } }) }))
 vi.mock('@shared/hooks/use-instagram', () => ({
@@ -26,9 +30,11 @@ vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQue
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) }))
 
 const property = { ...dashboardProperties[0], apiStatus: 'PUBLISHED' as const }
+const photoUrls = [...new Set(property.media.map((photo) => photo.url))]
 beforeEach(() => {
   mocks.role = 'AGENT'
   mocks.publications = []
+  mocks.queue.mockReset().mockResolvedValue(undefined)
   mocks.connection.mockReset().mockReturnValue({
     data: {
       configured: true,
@@ -41,6 +47,121 @@ beforeEach(() => {
 })
 
 describe('Personal Instagram publication panel', () => {
+  function loadPhoto(photo: HTMLElement, width = 1200, height = 900) {
+    Object.defineProperties(photo, {
+      naturalWidth: { configurable: true, value: width },
+      naturalHeight: { configurable: true, value: height },
+    })
+    fireEvent.load(photo)
+  }
+
+  async function openReview() {
+    const user = userEvent.setup()
+    render(<PropertyInstagramPanel property={property} />)
+    await user.click(screen.getByRole('button', { name: 'Revisar publicação no Instagram' }))
+    const dialog = screen.getByRole('dialog')
+    return {
+      user,
+      dialog,
+      photos: within(dialog).getAllByRole('img'),
+      confirm: within(dialog).getByRole('button', { name: 'Confirmar publicação' }),
+    }
+  }
+
+  it('waits for the first photo and prepared crops before confirming on a slow connection', async () => {
+    const { user, photos, confirm } = await openReview()
+    expect(confirm).toBeDisabled()
+    loadPhoto(photos[1])
+    expect(confirm).toBeDisabled()
+    fireEvent.click(confirm)
+    expect(mocks.queue).not.toHaveBeenCalled()
+
+    loadPhoto(photos[0])
+    await waitFor(() => expect(confirm).toBeEnabled())
+    await user.click(confirm)
+    expect(mocks.queue).toHaveBeenCalledOnce()
+    expect(mocks.queue).toHaveBeenCalledWith(
+      property.id,
+      expect.objectContaining({
+        imageUrls: photoUrls,
+        imageCrops: photoUrls.map((url) => ({
+          url,
+          x: 0.5,
+          y: 0.5,
+          zoom: 1,
+          aspectRatio: 4 / 3,
+        })),
+      }),
+    )
+  })
+
+  it('keeps confirmation disabled for a failed or zero-size first photo until it loads', async () => {
+    const { photos, confirm } = await openReview()
+    loadPhoto(photos[0], 0, 0)
+    fireEvent.error(photos[0])
+    expect(confirm).toBeDisabled()
+    expect(mocks.queue).not.toHaveBeenCalled()
+
+    loadPhoto(photos[0])
+    await waitFor(() => expect(confirm).toBeEnabled())
+    fireEvent.error(photos[0])
+    expect(confirm).toBeDisabled()
+    loadPhoto(photos[0])
+    await waitFor(() => expect(confirm).toBeEnabled())
+  })
+
+  it('waits for a new first photo after reordering and submits its aspect ratio', async () => {
+    const { user, dialog, photos, confirm } = await openReview()
+    loadPhoto(photos[0])
+    await waitFor(() => expect(confirm).toBeEnabled())
+
+    const actions = within(dialog).getByRole('group', { name: 'Foto 1 de 3' })
+    await user.click(within(actions).getByRole('button', { name: 'Mover em direção ao fim' }))
+    expect(confirm).toBeDisabled()
+    loadPhoto(photos[1], 900, 1200)
+    await waitFor(() => expect(confirm).toBeEnabled())
+    await user.click(confirm)
+    expect(mocks.queue).toHaveBeenCalledWith(
+      property.id,
+      expect.objectContaining({
+        imageUrls: [photoUrls[1], photoUrls[0], photoUrls[2]],
+        imageCrops: expect.arrayContaining(
+          photoUrls.map((url) => expect.objectContaining({ url, aspectRatio: 0.8 })),
+        ),
+      }),
+    )
+  })
+
+  it('allows confirmation after reordering photos already loaded with the same aspect ratio', async () => {
+    const { user, dialog, photos, confirm } = await openReview()
+    photos.forEach((photo) => loadPhoto(photo))
+    await waitFor(() => expect(confirm).toBeEnabled())
+
+    const actions = within(dialog).getByRole('group', { name: 'Foto 1 de 3' })
+    await user.click(within(actions).getByRole('button', { name: 'Mover em direção ao fim' }))
+    await waitFor(() => expect(confirm).toBeEnabled())
+    await user.click(confirm)
+    expect(mocks.queue).toHaveBeenCalledWith(
+      property.id,
+      expect.objectContaining({ imageUrls: [photoUrls[1], photoUrls[0], photoUrls[2]] }),
+    )
+  })
+
+  it('waits for loading again when reopening a review with previously prepared crops', async () => {
+    const { user, dialog, photos, confirm } = await openReview()
+    loadPhoto(photos[0])
+    await waitFor(() => expect(confirm).toBeEnabled())
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: 'Revisar publicação no Instagram' }))
+    const reopened = screen.getByRole('dialog')
+    const reopenedConfirm = within(reopened).getByRole('button', { name: 'Confirmar publicação' })
+    expect(reopenedConfirm).toBeDisabled()
+    loadPhoto(within(reopened).getAllByRole('img')[0])
+    await waitFor(() => expect(reopenedConfirm).toBeEnabled())
+  })
+
   it.each(['OWNER', 'AGENT', 'PROPERTY_OWNER'])('shows the review to an eligible %s', (role) => {
     mocks.role = role
     render(<PropertyInstagramPanel property={property} />)

@@ -17,7 +17,7 @@ vi.mock('@server/db/prisma', () => ({
 const repository = new PrismaInstagramRepository()
 const sample = {
   ...publication(),
-  imageCrops: [{ url: publication().imageUrls[0], x: 1, y: 0, zoom: 2 }],
+  imageCrops: [{ url: publication().imageUrls[0], x: 1, y: 0, zoom: 2, aspectRatio: 1.5 }],
   lockedUntil: null,
   nextAttemptAt: new Date(),
   updatedAt: new Date(),

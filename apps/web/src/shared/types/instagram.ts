@@ -39,6 +39,7 @@ export type InstagramPostEditorProps = {
   caption: string
   onSelectionChange: (images: string[]) => void
   onCaptionChange: (caption: string) => void
+  onReadyChange?: (ready: boolean) => void
   disabled?: boolean
 }
 

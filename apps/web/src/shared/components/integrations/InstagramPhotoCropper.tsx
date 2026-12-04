@@ -15,10 +15,17 @@ import { styles } from '@shared/styles/instagram-photo-crop.styles'
 
 const corners: InstagramCropCorner[] = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']
 
-export function InstagramPhotoCropper({ url, crop, onSave, onClose }: InstagramPhotoCropperProps) {
+export function InstagramPhotoCropper({
+  url,
+  crop,
+  onSave,
+  onClose,
+  onSize,
+}: InstagramPhotoCropperProps) {
   const t = useTranslations('properties.instagram')
   const instructionsId = useId()
   const [draft, setDraft] = useState<InstagramCrop>(() => crop ?? { ...defaultInstagramCrop })
+  const currentCrop = { ...draft, aspectRatio: crop?.aspectRatio }
   const [size, setSize] = useState<InstagramImageSize | null>(null)
   const [failed, setFailed] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
@@ -38,7 +45,7 @@ export function InstagramPhotoCropper({ url, crop, onSave, onClose }: InstagramP
       startX: event.clientX,
       startY: event.clientY,
       frameWidth,
-      crop: draft,
+      crop: currentCrop,
     }
   }
 
@@ -65,7 +72,7 @@ export function InstagramPhotoCropper({ url, crop, onSave, onClose }: InstagramP
       Math.max(1, Math.round(Math.min(size.width, size.height) / 100)) * (event.shiftKey ? 10 : 1)
     const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0
     const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0
-    setDraft(adjustInstagramCrop(size, draft, dx, dy, corner))
+    setDraft(adjustInstagramCrop(size, currentCrop, dx, dy, corner))
   }
 
   return (
@@ -106,12 +113,13 @@ export function InstagramPhotoCropper({ url, crop, onSave, onClose }: InstagramP
             const { naturalWidth: width, naturalHeight: height } = event.currentTarget
             if (width && height) {
               setSize({ width, height })
+              onSize?.({ width, height })
             }
           }}
           onError={() => setFailed(true)}
         />
         {size && !failed && (
-          <Box sx={styles.cropSelection(size, draft)}>
+          <Box sx={styles.cropSelection(size, currentCrop)}>
             <Box
               component="button"
               type="button"
@@ -156,7 +164,7 @@ export function InstagramPhotoCropper({ url, crop, onSave, onClose }: InstagramP
           size="small"
           variant="contained"
           disabled={!size || failed}
-          onClick={() => onSave(draft)}
+          onClick={() => onSave(currentCrop)}
         >
           {t('cropApply')}
         </Button>

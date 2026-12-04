@@ -18,6 +18,219 @@ afterEach(() => vi.unstubAllEnvs())
 describe('Tenant-scoped Instagram photos', () => {
   it.each([
     {
+      width: 120,
+      height: 80,
+      aspectRatio: 1.5,
+      left: 0,
+      top: 0,
+      cropWidth: 120,
+      cropHeight: 80,
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+      outputHeight: 720,
+      orientation: 1,
+    },
+    {
+      width: 120,
+      height: 90,
+      aspectRatio: 4 / 3,
+      left: 0,
+      top: 0,
+      cropWidth: 120,
+      cropHeight: 90,
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+      outputHeight: 810,
+      orientation: 1,
+    },
+    {
+      width: 160,
+      height: 90,
+      aspectRatio: 1080 / 608,
+      left: 0,
+      top: 0,
+      cropWidth: 160,
+      cropHeight: 90,
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+      outputHeight: 608,
+      orientation: 1,
+    },
+    {
+      width: 80,
+      height: 120,
+      aspectRatio: 0.8,
+      left: 0,
+      top: 10,
+      cropWidth: 80,
+      cropHeight: 100,
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+      outputHeight: 1350,
+      orientation: 1,
+    },
+    {
+      width: 120,
+      height: 80,
+      aspectRatio: 1.5,
+      left: 60,
+      top: 40,
+      cropWidth: 60,
+      cropHeight: 40,
+      zoom: 2,
+      x: 1,
+      y: 1,
+      outputHeight: 720,
+      orientation: 1,
+    },
+    {
+      width: 120,
+      height: 80,
+      aspectRatio: 0.8,
+      left: 10,
+      top: 0,
+      cropWidth: 100,
+      cropHeight: 80,
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+      outputHeight: 1350,
+      orientation: 6,
+    },
+  ])(
+    'prepares ratio $aspectRatio with no padding, including EXIF $orientation',
+    async ({
+      width,
+      height,
+      aspectRatio,
+      left,
+      top,
+      cropWidth,
+      cropHeight,
+      zoom,
+      x,
+      y,
+      outputHeight,
+      orientation,
+    }) => {
+      const patch = await sharp({
+        create: {
+          width: cropWidth,
+          height: cropHeight,
+          channels: 3,
+          background: { r: 0, g: 100, b: 0 },
+        },
+      })
+        .png()
+        .toBuffer()
+      const original = await sharp({
+        create: { width, height, channels: 3, background: { r: 200, g: 0, b: 0 } },
+      })
+        .composite([{ input: patch, left, top }])
+        .withMetadata({ orientation })
+        .png()
+        .toBuffer()
+      send
+        .mockResolvedValueOnce({
+          ContentLength: original.length,
+          Body: { transformToByteArray: async () => original },
+        })
+        .mockResolvedValueOnce({})
+      const url = '/api/properties/media/properties/tenant-a/photo.png'
+      await new S3InstagramMedia().prepare(
+        'tenant-a',
+        'job',
+        [url],
+        [{ url, x, y, zoom, aspectRatio }],
+      )
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(send.mock.calls[1][0]).toBeInstanceOf(PutObjectCommand)
+      expect(send.mock.calls[1][0].input.Key).toBe('properties/tenant-a/instagram/job/0.jpg')
+      const output = send.mock.calls[1][0].input.Body
+      expect(await sharp(output).metadata()).toMatchObject({
+        width: 1080,
+        height: outputHeight,
+        format: 'jpeg',
+      })
+      const { data, info } = await sharp(output).raw().toBuffer({ resolveWithObject: true })
+      for (const [px, py] of [
+        [10, 10],
+        [1069, 10],
+        [540, Math.floor(outputHeight / 2)],
+        [10, outputHeight - 11],
+        [1069, outputHeight - 11],
+      ]) {
+        const offset = (py * info.width + px) * info.channels
+        expect(data[offset]).toBeLessThan(15)
+        expect(data[offset + 1]).toBeGreaterThan(85)
+        expect(data[offset + 2]).toBeLessThan(15)
+      }
+    },
+  )
+
+  it('uses one landscape output size for mixed carousel photos', async () => {
+    const urls = [
+      '/api/properties/media/properties/tenant-a/landscape.png',
+      '/api/properties/media/properties/tenant-a/portrait.png',
+    ]
+    for (const [width, height] of [
+      [120, 80],
+      [80, 120],
+    ]) {
+      const original = await sharp({
+        create: { width, height, channels: 3, background: { r: 0, g: 100, b: 0 } },
+      })
+        .png()
+        .toBuffer()
+      send
+        .mockResolvedValueOnce({
+          ContentLength: original.length,
+          Body: { transformToByteArray: async () => original },
+        })
+        .mockResolvedValueOnce({})
+    }
+    await new S3InstagramMedia().prepare(
+      'tenant-a',
+      'job',
+      urls,
+      urls.map((url) => ({ url, x: 0.5, y: 0.5, zoom: 1, aspectRatio: 1.5 })),
+    )
+    const writes = send.mock.calls
+      .map(([command]) => command)
+      .filter((command) => command instanceof PutObjectCommand)
+    expect(send).toHaveBeenCalledTimes(4)
+    expect(writes).toHaveLength(2)
+    for (const command of writes) {
+      const output = command.input.Body
+      if (!Buffer.isBuffer(output)) throw new Error('Expected the derived JPEG as a Buffer')
+      expect(await sharp(output).metadata()).toMatchObject({ width: 1080, height: 720 })
+    }
+  })
+
+  it('rejects inconsistent carousel ratios before accessing storage', async () => {
+    const urls = ['/first', '/second']
+    await expect(
+      new S3InstagramMedia().prepare(
+        'tenant-a',
+        'job',
+        urls,
+        urls.map((url, index) => ({
+          url,
+          x: 0.5,
+          y: 0.5,
+          zoom: 1,
+          aspectRatio: index ? 0.8 : 1.5,
+        })),
+      ),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_INVALID_MEDIA' })
+    expect(send).not.toHaveBeenCalled()
+  })
+  it.each([
+    {
       name: 'left',
       width: 120,
       height: 60,

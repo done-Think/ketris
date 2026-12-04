@@ -4,7 +4,7 @@ import type { InstagramActor } from '../../types/instagram'
 import type { InstagramRepository } from '../ports/instagram-repository.port'
 import type { InstagramTokenVault } from '../ports/instagram-api.port'
 import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
-import { isValidInstagramCrop } from '@shared/utils/instagram-crop'
+import { isValidInstagramPhotoCrops } from '@shared/utils/instagram-crop'
 
 export class QueueInstagramPublicationUseCase {
   constructor(
@@ -20,11 +20,7 @@ export class QueueInstagramPublicationUseCase {
     imageCrops: InstagramPhotoCrop[] = [],
   ) {
     assertInstagramActor(actor)
-    if (
-      imageCrops.length > imageUrls.length ||
-      new Set(imageCrops.map((crop) => crop.url)).size !== imageCrops.length ||
-      imageCrops.some((crop) => !imageUrls.includes(crop.url) || !isValidInstagramCrop(crop))
-    )
+    if (!isValidInstagramPhotoCrops(imageUrls, imageCrops))
       throw new InstagramError(
         'INSTAGRAM_INVALID_MEDIA',
         'Revise o enquadramento das fotos selecionadas.',

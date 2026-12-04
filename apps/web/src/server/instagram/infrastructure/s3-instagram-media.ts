@@ -6,7 +6,11 @@ import { InstagramError } from '../domain/errors'
 import { mediaSignature } from './token-vault'
 import type { InstagramMedia } from '../application/ports/instagram-api.port'
 import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
-import { getInstagramCropRectangle } from '@shared/utils/instagram-crop'
+import {
+  getInstagramCropRectangle,
+  getInstagramOutputSize,
+  isValidInstagramPhotoCrops,
+} from '@shared/utils/instagram-crop'
 
 export class S3InstagramMedia implements InstagramMedia {
   async remove(keys: string[]) {
@@ -22,6 +26,11 @@ export class S3InstagramMedia implements InstagramMedia {
     }
   }
   async prepare(tenantId: string, jobId: string, urls: string[], crops: InstagramPhotoCrop[] = []) {
+    if (!isValidInstagramPhotoCrops(urls, crops))
+      throw new InstagramError('INSTAGRAM_INVALID_MEDIA')
+    const outputSize = getInstagramOutputSize(
+      crops.find((crop) => crop.url === urls[0])?.aspectRatio,
+    )
     const config = getInstagramConfig()
     const keys: string[] = []
     for (const [index, source] of urls.entries()) {
@@ -56,7 +65,7 @@ export class S3InstagramMedia implements InstagramMedia {
       )
       const output = await sharp(oriented.data, { raw: oriented.info })
         .extract(crop)
-        .resize(1080, 1080, { fit: 'fill' })
+        .resize(outputSize.width, outputSize.height, { fit: 'fill' })
         .jpeg({ quality: 85 })
         .toBuffer()
       if (output.length > 8 * 1024 * 1024) throw new InstagramError('INSTAGRAM_IMAGE_TOO_LARGE')

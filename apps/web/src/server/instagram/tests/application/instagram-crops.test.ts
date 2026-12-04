@@ -5,7 +5,7 @@ import { instagramPublicationSchema } from '../../schemas/publication.schema'
 import { actor, dependencies, publication } from '../fixtures/instagram'
 
 const url = publication().imageUrls[0]
-const crop = { url, x: 1, y: 0.25, zoom: 2 }
+const crop = { url, x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }
 
 describe('Reviewed Instagram photo crops', () => {
   it('queues the exact crop chosen for a photo', async () => {
@@ -26,6 +26,9 @@ describe('Reviewed Instagram photo crops', () => {
     [{ ...crop, y: 1.1 }],
     [{ ...crop, zoom: 4 }],
     [{ ...crop, zoom: Infinity }],
+    [{ ...crop, aspectRatio: 0.75 }],
+    [{ ...crop, aspectRatio: 2 }],
+    [{ ...crop, aspectRatio: NaN }],
     [{ ...crop, url: '/another-photo' }],
     [crop, crop],
   ])('rejects invalid, unrelated or duplicate crops: %j', async (...crops) => {
@@ -58,5 +61,22 @@ describe('Reviewed Instagram photo crops', () => {
     d.repository.claim.mockResolvedValue({ ...publication(), imageCrops: [crop] })
     await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
     expect(d.media.prepare).toHaveBeenCalledWith('tenant-a', 'job-1', [url], [crop])
+  })
+  it.each([
+    [{ ...crop }, { ...crop, url: '/second', aspectRatio: 0.8 }],
+    [{ ...crop }],
+    [{ url: '/second', x: 0.5, y: 0.5, zoom: 1, aspectRatio: 1.5 }],
+  ])('rejects incomplete or inconsistent carousel proportions: %j', async (...crops) => {
+    const d = dependencies()
+    await expect(
+      new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+        actor,
+        'property-a',
+        'Caption',
+        [url, '/second'],
+        crops,
+      ),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_INVALID_MEDIA' })
+    expect(d.repository.enqueue).not.toHaveBeenCalled()
   })
 })

@@ -19,6 +19,8 @@ import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types
 import { styles } from '@shared/styles/instagram-post-editor.styles'
 import { InstagramPhotoPreview } from './InstagramPhotoPreview'
 import { InstagramPhotoCropper } from './InstagramPhotoCropper'
+import { defaultInstagramCrop, getInstagramAspectRatio } from '@shared/utils/instagram-crop'
+import type { InstagramImageSize } from '@shared/types/instagram-crop'
 
 function PhotoMoveIcon({ direction }: { direction: 'earlier' | 'later' }) {
   return (
@@ -40,6 +42,7 @@ export function InstagramPostEditor({
   disabled,
   crops,
   onCropsChange,
+  onReadyChange,
 }: InstagramPostEditorProps) {
   const t = useTranslations('properties.instagram')
   const gridRef = useRef<HTMLDivElement>(null)
@@ -51,8 +54,56 @@ export function InstagramPostEditor({
   const [announcement, setAnnouncement] = useState('')
   const [editingUrl, setEditingUrl] = useState<string | null>(null)
   const lastEditingUrl = useRef<string | null>(null)
+  const [imageSizes, setImageSizes] = useState<Record<string, InstagramImageSize>>({})
   const instructionsId = useId()
   const ordered = [...selected, ...images.filter((url) => !selected.includes(url))]
+  const firstSize = imageSizes[selected[0]]
+  const aspectRatio = firstSize
+    ? getInstagramAspectRatio(firstSize)
+    : (crops.find((crop) => crop.url === selected[0])?.aspectRatio ?? 1)
+  const ready =
+    Boolean(firstSize) &&
+    editingUrl === null &&
+    selected.every((url) => crops.find((crop) => crop.url === url)?.aspectRatio === aspectRatio)
+
+  useEffect(() => {
+    onReadyChange?.(ready)
+  }, [onReadyChange, ready, selected])
+
+  function rememberSize(url: string, size: InstagramImageSize) {
+    setImageSizes((previous) =>
+      previous[url]?.width === size.width && previous[url]?.height === size.height
+        ? previous
+        : { ...previous, [url]: size },
+    )
+  }
+
+  function forgetSize(url: string) {
+    setImageSizes((previous) => {
+      if (!previous[url]) return previous
+      const next = { ...previous }
+      delete next[url]
+      return next
+    })
+  }
+
+  useEffect(() => {
+    if (
+      disabled ||
+      !firstSize ||
+      selected.every((url) => crops.find((crop) => crop.url === url)?.aspectRatio === aspectRatio)
+    )
+      return
+    onCropsChange([
+      ...crops.filter((crop) => !selected.includes(crop.url)),
+      ...selected.map((url) => ({
+        ...defaultInstagramCrop,
+        ...crops.find((crop) => crop.url === url),
+        url,
+        aspectRatio,
+      })),
+    ])
+  }, [aspectRatio, crops, disabled, firstSize, onCropsChange, selected])
 
   useLayoutEffect(() => {
     const target = moveFocus.current
@@ -239,7 +290,12 @@ export function InstagramPostEditor({
                 <InstagramPhotoCropper
                   key={url}
                   url={url}
-                  crop={crops.find((crop) => crop.url === url)}
+                  crop={{
+                    ...defaultInstagramCrop,
+                    ...crops.find((crop) => crop.url === url),
+                    aspectRatio,
+                  }}
+                  onSize={(size) => rememberSize(url, size)}
                   onClose={() => setEditingUrl(null)}
                   onSave={(crop) => {
                     onCropsChange([...crops.filter((item) => item.url !== url), { url, ...crop }])
@@ -250,9 +306,15 @@ export function InstagramPostEditor({
                 <InstagramPhotoPreview
                   url={url}
                   reorderable={!disabled && !editingUrl && index >= 0 && selected.length > 1}
-                  crop={crops.find((crop) => crop.url === url)}
+                  crop={{
+                    ...defaultInstagramCrop,
+                    ...crops.find((crop) => crop.url === url),
+                    aspectRatio,
+                  }}
+                  onSize={(size) => rememberSize(url, size)}
                   imageProps={{
                     alt: t('photo'),
+                    onError: () => forgetSize(url),
                     onPointerDown: (event) => startDrag(event, url, event.pointerType === 'touch'),
                     onPointerMove: updateDrag,
                     onPointerUp: finishDrag,

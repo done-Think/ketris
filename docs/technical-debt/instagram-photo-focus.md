@@ -13,8 +13,10 @@ Fotos em retrato também perdem conteúdo nas bordas superior e inferior.
 
 O botão Editar enquadramento ativa uma moldura na própria foto. O centro move
 o recorte e os quatro cantos ajustam seu tamanho, com suporte a toque e teclado.
-O recorte permanece quadrado. A publicação salva as coordenadas por URL no JSON
-para o processamento posterior.
+A primeira foto selecionada define a proporção de toda a publicação, limitada
+ao intervalo de 4:5 a 1,91:1. Reordenar ou desmarcar a primeira foto recalcula
+as prévias, preservando posição e zoom individuais. A publicação salva a proporção
+e as coordenadas por URL no JSON existente para o processamento posterior.
 Prévia e backend compartilham a geometria do recorte e preservam os arquivos originais.
 
 ## Critérios de aceite
@@ -23,7 +25,9 @@ Prévia e backend compartilham a geometria do recorte e preservam os arquivos or
 - A ordem e a seleção das fotos continuam funcionando com os ajustes de foco.
 - A prévia e a imagem publicada usam o mesmo recorte, inclusive após orientação EXIF.
 - A preparação escreve apenas cópias derivadas; não sobrescreve os originais.
-- Fotos sem foco definido mantêm o recorte central quadrado atual.
+- Novas publicações sem foco manual usam o centro na proporção da primeira foto.
+- Registros antigos sem proporção salva mantêm o formato quadrado.
+- Fotos do mesmo carrossel usam uma única proporção, sem margens adicionadas.
 - Não usar `sharp.attention` nem outro recorte automático que divirja da prévia.
 - Incluir testes de correspondência entre prévia e imagem preparada.
 

@@ -26,6 +26,8 @@ O tema é o mesmo do app; a fonte usa Roboto, quando instalada, ou Arial como al
    Use as setas do teclado no centro ou nos cantos para ajustar sem arrastar.
 4. Aplique o enquadramento e veja a miniatura atualizada. Cancelar descarta o rascunho.
 5. Reordene as fotos e reabra o ajuste: o enquadramento acompanha a foto. Durante a edição, a reordenação fica bloqueada.
+   A primeira foto selecionada define o formato do conjunto. Ao trocar ou desmarcar
+   a primeira foto, todas as prévias assumem o novo formato, dentro dos limites do Instagram.
 6. Selecione, desmarque fotos e edite a legenda.
 7. Troque o idioma entre português, inglês e espanhol.
 8. Abra a visualização de celular, com viewport próprio de até 390 px.

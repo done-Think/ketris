@@ -44,6 +44,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
   const [selected, setSelected] = useState<string[]>([])
   const [caption, setCaption] = useState('')
   const [crops, setCrops] = useState<InstagramPhotoCrop[]>([])
+  const [editorReady, setEditorReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const job = publications.data?.publications.find(
     (item) => item.accountId === connection.data?.accountId,
@@ -57,6 +58,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
     !publications.isPending &&
     !publications.isError
   async function submit() {
+    if (!editorReady) return
     setBusy(true)
     try {
       await instagramService.queue(property.id, {
@@ -126,6 +128,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
             variant="outlined"
             disabled={!canSubmit}
             onClick={() => {
+              setEditorReady(false)
               setSelected(images.slice(0, 20))
               setCaption(
                 `${property.title}\n${property.location}\n${property.price}`.slice(0, 2200),
@@ -153,8 +156,12 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
             images={images}
             selected={selected}
             caption={caption}
-            onSelectionChange={setSelected}
+            onSelectionChange={(urls) => {
+              setEditorReady(false)
+              setSelected(urls)
+            }}
             onCaptionChange={setCaption}
+            onReadyChange={setEditorReady}
             disabled={busy}
           />
         </DialogContent>
@@ -165,7 +172,11 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
           <Button
             variant="contained"
             disabled={
-              busy || !selected.length || !connection.data?.connected || connection.data.expired
+              busy ||
+              !editorReady ||
+              !selected.length ||
+              !connection.data?.connected ||
+              connection.data.expired
             }
             onClick={submit}
           >
