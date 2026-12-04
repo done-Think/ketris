@@ -18,7 +18,10 @@ import { getRestrictedRoleAccess } from '@shared/lib/auth/restricted-role-access
 
 import type { AppShellProps } from '@shared/types/app-shell'
 import { getInitials } from '@shared/utils/get-initials'
-import { useSidebarPreferencesStore } from '@shared/stores/sidebar-preferences-store'
+import {
+  useRehydrateSidebarPreferences,
+  useSidebarPreferencesStore,
+} from '@shared/stores/sidebar-preferences-store'
 import { useRetainedAuthContent } from '@shared/hooks/use-retained-auth-content'
 import { useFaceCheckNavigation } from '@shared/hooks/use-face-check-navigation'
 import { navigationHrefsFor, resolveAccessProfile } from '@shared/lib/auth/access-policy'
@@ -55,6 +58,7 @@ export function AppShell({ children, allowLocalDashboardPreview = false }: AppSh
       router.replace(restrictedAccess.home)
     }
   }, [restrictedAccess, isRestrictedRouteBlocked, isSigningOut, router])
+  useRehydrateSidebarPreferences()
   const sidebarCollapsed = useSidebarPreferencesStore((state) => state.isCollapsed)
   const toggleSidebarCollapsed = useSidebarPreferencesStore((state) => state.toggleCollapsed)
   const isPublicCrmRoute = pathname === '/crm' || pathname === '/crm/contacts'

@@ -80,7 +80,11 @@ export class UpdateOpportunityUseCase {
       }
     }
 
-    const opportunity = await this.opportunityRepository.update(current.id, changes)
+    const opportunity = await this.opportunityRepository.update(
+      current.id,
+      changes,
+      nextStatus && nextStatus !== current.status ? current.status : undefined,
+    )
 
     if (nextStatus && nextStatus !== current.status) {
       await this.recordStatusChange(current, nextStatus, input)

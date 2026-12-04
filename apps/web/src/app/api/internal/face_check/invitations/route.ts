@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { processFaceCheckInvitationEmails } from '@server/face_check/invitation-emails'
+import { flushFaceCheckReports, reportFaceCheckFailure } from '@server/face_check/http/telemetry'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -16,8 +17,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401, headers })
   try {
     const result = await processFaceCheckInvitationEmails({ limit: 25, budgetMs: 20000 })
+    if (result.failed > 0) flushFaceCheckReports()
     return NextResponse.json(result, { status: result.failed > 0 ? 503 : 200, headers })
-  } catch {
+  } catch (error) {
+    reportFaceCheckFailure('invitation_email', error)
+    flushFaceCheckReports()
     return NextResponse.json(
       { error: { code: 'INVITATION_EMAIL_UNAVAILABLE' } },
       { status: 503, headers },

@@ -13,7 +13,7 @@ import type {
   StoredChargeListItem,
 } from '../../types/charge-entity'
 import type { ChargeReadScope } from '../../types/charge-read-scope'
-import type { ChargeEditableField } from '../../types/charge'
+import type { ChargeEditableField, StoredChargeStatus } from '../../types/charge'
 import type { StoredChargeReceiptFile } from '../../types/charge-receipt'
 
 export interface ChargeRepository {
@@ -23,6 +23,7 @@ export interface ChargeRepository {
   findById(tenantId: string, chargeId: string): Promise<StoredCharge | null>
   findReadableById(scope: ChargeReadScope, chargeId: string): Promise<StoredCharge | null>
   hasMovement(tenantId: string, chargeId: string): Promise<boolean>
+  findStatusBeforePayment(tenantId: string, chargeId: string): Promise<StoredChargeStatus | null>
   update(
     current: StoredCharge,
     changes: ChargeChanges,
@@ -37,6 +38,7 @@ export interface ChargeRepository {
   reversePayment(
     current: StoredCharge,
     reason: string,
+    restoredStatus: StoredChargeStatus,
     actor: ChargeMutationActor,
   ): Promise<StoredCharge>
   cancel(current: StoredCharge, reason: string, actor: ChargeMutationActor): Promise<StoredCharge>

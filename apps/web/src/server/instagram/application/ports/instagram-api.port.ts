@@ -1,4 +1,5 @@
 import type { InstagramIdentity, InstagramToken } from '../../types/instagram'
+import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
 
 export interface InstagramApi {
   authorizeUrl(state: string): string
@@ -20,6 +21,11 @@ export interface InstagramApi {
   containerStatus(id: string, token: string): Promise<string>
   publish(accountId: string, token: string, containerId: string): Promise<string>
   permalink(id: string, token: string): Promise<string | null>
+  checkPublication(
+    accountId: string,
+    id: string,
+    token: string,
+  ): Promise<{ available: boolean; permalink: string | null }>
   checkLimit(accountId: string, token: string): Promise<void>
 }
 
@@ -31,7 +37,12 @@ export interface InstagramTokenVault {
 }
 
 export interface InstagramMedia {
-  prepare(tenantId: string, jobId: string, urls: string[]): Promise<string[]>
+  prepare(
+    tenantId: string,
+    jobId: string,
+    urls: string[],
+    crops?: InstagramPhotoCrop[],
+  ): Promise<string[]>
   url(jobId: string, index: number): string
   remove(keys: string[]): Promise<void>
 }

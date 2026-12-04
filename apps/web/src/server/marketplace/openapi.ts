@@ -4,6 +4,8 @@ import { registerProfileAddressOpenApi } from './profile-address-openapi'
 import { registerFavoritePropertyOpenApi } from './favorite-property-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
+import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
 
 import {
   getAgencyProfileResponseSchema,
@@ -251,6 +253,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -274,6 +281,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -302,6 +314,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Faltam campos obrigatórios para publicar.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -324,6 +341,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Perfil ainda não foi salvo nenhuma vez.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -340,6 +362,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -365,6 +392,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -393,6 +425,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Faltam campos obrigatórios para publicar.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -415,6 +452,11 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
         description: 'Perfil ainda não foi salvo nenhuma vez.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      403: {
+        description:
+          'Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -426,7 +468,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     description:
       'broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem ' +
       'gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL ' +
-      'pública para salvar no perfil.',
+      'pública para salvar no perfil. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -435,13 +478,15 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
+      ...imageUploadSizeResponses,
       201: {
         description: 'Imagem enviada.',
         content: { 'application/json': { schema: profileMediaUploadResponseSchema } },
       },
       400: {
         description:
-          'Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado ou destino inválido.',
+          'Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado, com conteúdo que não é uma ' +
+          'imagem válida ou destino inválido.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {
@@ -467,7 +512,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     request: { params: profileMediaKeyParamsSchema },
     responses: {
       200: {
-        description: 'Conteúdo binário com cache público imutável por um ano.',
+        description:
+          'Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox.',
         content: {
           'image/jpeg': { schema: profileMediaBinarySchema },
           'image/png': { schema: profileMediaBinarySchema },

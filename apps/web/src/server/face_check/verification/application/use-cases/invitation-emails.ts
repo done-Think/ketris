@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { AppLocale } from '@/i18n/types/locale.types'
+import type { FaceCheckDiagnosticOperation } from '../../../types/telemetry.types'
 import type {
   FaceCheckInvitationEmailResult,
   FaceCheckInvitationMailer,
@@ -16,6 +17,10 @@ export class FaceCheckInvitationEmailProcessor {
     private readonly captureUrl: (locale: AppLocale, token: string) => string,
     private readonly clock = Date.now,
     private readonly random = Math.random,
+    private readonly reportFailure: (
+      operation: FaceCheckDiagnosticOperation,
+      error: unknown,
+    ) => void = () => undefined,
   ) {}
 
   async execute(
@@ -80,8 +85,9 @@ export class FaceCheckInvitationEmailProcessor {
           if (await this.invitations.complete(job, leaseId, new Date(this.clock())))
             result.sent += 1
           else result.failed += 1
-        } catch {
+        } catch (error) {
           result.failed += 1
+          this.reportFailure('invitation_email', error)
           const now = this.clock()
           const delay = Math.min(
             3_600_000,

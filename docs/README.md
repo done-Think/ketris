@@ -11,6 +11,7 @@ Comece pelo [README do repositório](../README.md) para preparar o ambiente loca
 | [Especificações](../specs/)                              | Requisitos e planos de implementação por funcionalidade |
 | [Decisões de arquitetura](adr/)                          | Contexto e justificativas das decisões adotadas         |
 | [Internacionalização](../I18N_NEXT_INTL_DECISION.md)     | Idiomas, traduções, rotas e SEO                         |
+| [Chaves de query](frontend-query-keys.md)                | Fábricas de chaves e mapa de invalidação entre módulos  |
 | [Nomenclatura](naming-glossary.md)                       | Identificadores e contratos em inglês                   |
 | [Políticas de segurança](security-policies.md)           | Permissões, proteção de contas e dados                  |
 | [Publicação em staging](staging-release.md)              | Pipeline, migrations, verificações e recuperação        |

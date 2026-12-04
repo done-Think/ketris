@@ -1,5 +1,6 @@
 import type { MaintenancePrepareUploadResponseDTO } from '@shared/types/generated/maintenance/dto'
 import { BaseService } from '@shared/lib/api/base-service'
+import { fetchAllPages, totalPagesOf } from '@shared/lib/api/fetch-all-pages'
 import { HttpClient, httpClient } from '@shared/lib/api/http-client'
 import { uploadToSignedUrl } from '@shared/lib/api/signed-upload'
 import type {
@@ -58,16 +59,16 @@ export class MaintenanceService extends BaseService {
     return this.http.get<ListMaintenanceTicketsResponse>(this.path, { params })
   }
 
-  async listContractTickets(
+  listContractTickets(
     contractId: string,
     locale: MaintenanceTicketListFilters['locale'],
   ): Promise<ApiMaintenanceTicketListItem[]> {
-    const items: ApiMaintenanceTicketListItem[] = []
-    for (let page = 1; ; page += 1) {
-      const result = await this.list({ locale, contractId, page, pageSize: 100 })
-      items.push(...result.items)
-      if (!result.items.length || items.length >= result.totalCount) return items
-    }
+    return fetchAllPages((page) =>
+      this.list({ locale, contractId, page, pageSize: 100 }).then((result) => ({
+        items: result.items,
+        totalPages: totalPagesOf(result.totalCount, result.items.length),
+      })),
+    )
   }
 
   get(id: string): Promise<ApiMaintenanceTicket> {

@@ -16,6 +16,8 @@ import type { FaceCheckDatabase } from '../types/access'
 import { newSessionRecord } from '../verification/domain/session-rules'
 
 vi.mock('@server/db/prisma', () => ({ prisma: {} }))
+const report = vi.hoisted(() => vi.fn())
+vi.mock('../http/telemetry', () => ({ reportFaceCheckFailure: report }))
 
 const tenantId = 'tenant-a'
 const sessionId = 'a16d4200-88a1-4f05-8834-09bfd34b8856'
@@ -561,6 +563,23 @@ describe('versioned S3 session photo purge', () => {
 })
 
 describe('durable purge lease guard', () => {
+  it('reports a failed purge and keeps the session queued for the next run', async () => {
+    report.mockClear()
+    const fixture = purgerFixture()
+    const failure = new Error('private object key')
+    const purger = new FaceCheckEvidencePurger(
+      fixture.database,
+      fixture.cipher,
+      vi.fn().mockRejectedValue(failure),
+      fixture.clock,
+    )
+
+    expect(await purger.execute({ sessionId })).toEqual({ deleted: 0, failed: 1 })
+    expect(report).toHaveBeenCalledTimes(1)
+    expect(report).toHaveBeenCalledWith('evidence_purge', failure)
+    expect(fixture.state.evidencePurgePending).toBe(true)
+  })
+
   it('scopes fresh ownership checks to the tenant, revision, lease and pending state', async () => {
     const fixture = purgerFixture()
     const remove = vi.fn(

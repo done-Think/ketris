@@ -1,10 +1,12 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import type { ContractListFilters } from '../types/service'
 
 export const contractsQueryKeys = {
-  all: ['contracts'] as const,
-  tenant: (tenantId: string | undefined | undefined) => ['contracts', tenantId] as const,
+  all: queryDomainKeys.contracts,
+  tenant: (tenantId: string | undefined | undefined) =>
+    [...queryDomainKeys.contracts, tenantId] as const,
   actor: (tenantId: string | undefined | undefined, userId?: string, role?: string) =>
-    ['contracts', tenantId, userId ?? null, role ?? null] as const,
+    [...queryDomainKeys.contracts, tenantId, userId ?? null, role ?? null] as const,
   list: (
     tenantId: string | undefined | undefined,
     userId: string | undefined,

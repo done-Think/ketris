@@ -8,7 +8,7 @@ import { PublicProfileAddressPanel } from '../../components/public-profile-edito
 import { profileAddressService } from '../../services/profile-address-service'
 
 vi.mock('../../hooks/use-marketplace-actor-key', () => ({
-  useMarketplaceActorKey: () => 'tenant:user:AGENT',
+  useMarketplaceActorKey: () => ['tenant', 'user', 'AGENT'],
 }))
 vi.mock('../../services/profile-address-service', () => ({
   profileAddressService: { getOwn: vi.fn(), save: vi.fn(), availability: vi.fn() },

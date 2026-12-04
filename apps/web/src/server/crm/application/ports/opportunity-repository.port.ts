@@ -21,7 +21,11 @@ export interface OpportunityRepository {
     filters?: OpportunityListFilters,
   ): Promise<CrmPage<Opportunity>>
   findById(id: string): Promise<Opportunity | null>
-  update(id: string, changes: OpportunityUpdate): Promise<Opportunity>
+  update(
+    id: string,
+    changes: OpportunityUpdate,
+    expectedStatus?: Opportunity['status'],
+  ): Promise<Opportunity>
   syncContactDetails(
     tenantId: string,
     contactId: string,

@@ -18,7 +18,10 @@ import { Link, usePathname } from '@/i18n/navigation'
 import ketrisLogoFooter from '@shared/assets/ketris-logo-footer.png'
 import { DashboardNotificationsButton, SidebarCollapseButton } from '@shared/components/layout'
 import { AppLogo } from '@shared/components/ui'
-import { useSidebarPreferencesStore } from '@shared/stores/sidebar-preferences-store'
+import {
+  useRehydrateSidebarPreferences,
+  useSidebarPreferencesStore,
+} from '@shared/stores/sidebar-preferences-store'
 import { alpha, brand, radius, surface } from '@shared/theme/tokens'
 
 import type { NavigationItem, PlatformShellProps } from '../types/platform-shell'
@@ -49,6 +52,7 @@ export function PlatformShell({ children }: PlatformShellProps) {
   const commonT = useTranslations('common.appShell')
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  useRehydrateSidebarPreferences()
   const sidebarCollapsed = useSidebarPreferencesStore((state) => state.isCollapsed)
   const toggleSidebarCollapsed = useSidebarPreferencesStore((state) => state.toggleCollapsed)
 

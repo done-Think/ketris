@@ -77,7 +77,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
   })
 
   async function createOpportunity(
-    status: 'DRAFT' | 'SENT' | 'IN_NEGOTIATION' | 'ACCEPTED' = 'SENT',
+    status: 'DRAFT' | 'SENT' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' = 'SENT',
   ) {
     return prisma.opportunity.create({
       data: {
@@ -228,6 +228,45 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     )
 
     expect(response.status).toBe(409)
+  })
+
+  it.each(['ACCEPT', 'REJECT'])(
+    'retorna 409 ao responder %s numa proposta recusada, sem mudar o status nem registrar atividade',
+    async (action) => {
+      const opportunity = await createOpportunity('REJECTED')
+
+      const response = await POST(
+        buildRequest(opportunity.id, { action }, actorToken),
+        context(opportunity.id),
+      )
+
+      expect(response.status).toBe(409)
+      expect((await response.json()).error.code).toBe('INVALID_STATUS_TRANSITION')
+      expect(
+        (await prisma.opportunity.findUniqueOrThrow({ where: { id: opportunity.id } })).status,
+      ).toBe('REJECTED')
+      expect(
+        await prisma.opportunityActivity.count({ where: { opportunityId: opportunity.id } }),
+      ).toBe(0)
+    },
+  )
+
+  it('pedir informações numa proposta recusada reabre a negociação', async () => {
+    const opportunity = await createOpportunity('REJECTED')
+
+    const response = await POST(
+      buildRequest(opportunity.id, { action: 'REQUEST_INFORMATION' }, actorToken),
+      context(opportunity.id),
+    )
+    const json = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(json.opportunity.status).toBe('IN_NEGOTIATION')
+    expect(json.activity).toMatchObject({
+      previousStatus: 'REJECTED',
+      newStatus: 'IN_NEGOTIATION',
+      systemAction: 'REQUEST_INFORMATION',
+    })
   })
 
   it('retorna 400 para uma action inválida', async () => {

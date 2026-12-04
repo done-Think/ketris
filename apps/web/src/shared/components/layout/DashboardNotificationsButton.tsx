@@ -11,8 +11,8 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { useRouter } from '@/i18n/navigation'
-import { useDashboardAgendaNotifications } from '@shared/hooks/use-dashboard-agenda-notifications'
-import { useDashboardFaceCheckNotifications } from '@shared/hooks/use-dashboard-face-check-notifications'
+
+import { useDashboardNotificationsSource } from './DashboardNotificationsSource'
 
 import type {
   DashboardNotificationItem,
@@ -120,14 +120,8 @@ function NotificationsView({
 }
 
 function DefaultNotifications(props: Omit<DashboardNotificationsButtonProps, 'notifications'>) {
-  const faceCheckNotifications = useDashboardFaceCheckNotifications()
-  const agendaNotifications = useDashboardAgendaNotifications()
-  return (
-    <NotificationsView
-      {...props}
-      notifications={[...faceCheckNotifications, ...agendaNotifications]}
-    />
-  )
+  const notifications = useDashboardNotificationsSource()
+  return <NotificationsView {...props} notifications={notifications} />
 }
 
 export function DashboardNotificationsButton(props: DashboardNotificationsButtonProps) {

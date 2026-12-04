@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
 import { useMemo } from 'react'
 
+import { toCreateAgendaPayload } from '@modules/agenda'
 import { AgendaEventFormDialog } from '@modules/agenda/components/AgendaEventFormDialog'
 import { useCreateAgendaEvent } from '@modules/agenda/hooks/use-agenda-events'
 import { agendaOtherPropertyValue } from '@modules/agenda/schemas/agenda-event-form-schema'
@@ -15,6 +16,7 @@ import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 
 function MeetingDialog({ member, onClose }: TeamMeetingDialogProps) {
   const t = useTranslations('dashboard.team')
+  const agendaT = useTranslations('agenda.dashboard')
   const { enqueueSnackbar } = useSnackbar()
   const scope = useTenantSessionScope()
   const createEvent = useCreateAgendaEvent(scope.tenantId)
@@ -33,18 +35,7 @@ function MeetingDialog({ member, onClose }: TeamMeetingDialogProps) {
 
   const schedule = async (values: AgendaEventFormValues) => {
     try {
-      await createEvent.mutateAsync({
-        title: values.title,
-        kind: values.kind || undefined,
-        ...(values.propertyId === agendaOtherPropertyValue
-          ? { propertyReference: values.customProperty.trim() }
-          : { propertyId: values.propertyId }),
-        start: dayjs(`${values.scheduledDate}T${values.scheduledTime}`).toISOString(),
-        durationMinutes: values.durationMinutes,
-        participantName: values.participant,
-        participantPhone: values.phone,
-        notes: values.notes.trim(),
-      })
+      await createEvent.mutateAsync(toCreateAgendaPayload(values, agendaT('defaultEventNotes')))
       onClose()
       enqueueSnackbar(t('dialogs.scheduled'), { variant: 'success' })
     } catch {

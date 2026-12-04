@@ -259,7 +259,9 @@ export function registerCrmOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'Transição de status inválida para o funil.',
+        description:
+          'Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou ' +
+          'depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -301,10 +303,11 @@ export function registerCrmOpenApi(registry: OpenAPIRegistry): void {
     tags: ['CRM'],
     summary: 'Responde a uma proposta: aceitar, recusar ou pedir mais informações',
     description:
-      'Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida — só uma ' +
-      'oportunidade em SENT, IN_NEGOTIATION ou REJECTED pode ser respondida (DRAFT ainda não foi ' +
-      'enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada ' +
-      'na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.',
+      'Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida e segue as ' +
+      'mesmas transições do PATCH. SENT e IN_NEGOTIATION aceitam qualquer ação; REJECTED só aceita ' +
+      'REQUEST_INFORMATION, que reabre a negociação (DRAFT ainda não foi enviada; ACCEPTED já teve ' +
+      'desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da ' +
+      'oportunidade como uma atividade PROPOSAL_ANSWERED.',
     security: [{ bearerAuth: [] }],
     request: {
       params: opportunityIdParamsSchema,
@@ -329,7 +332,9 @@ export function registerCrmOpenApi(registry: OpenAPIRegistry): void {
       },
       409: {
         description:
-          'A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT).',
+          'A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ' +
+          'ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: ' +
+          'INVALID_STATUS_TRANSITION).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

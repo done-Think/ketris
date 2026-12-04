@@ -10,6 +10,7 @@ dev.log
 .gitignore.tmp
 cypress/videos
 cypress/screenshots
+cypress/downloads
 .turbo
 .vercel/
 .local

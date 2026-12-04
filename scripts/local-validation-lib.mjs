@@ -184,6 +184,7 @@ const e2eSpecs = [
   'marketplace',
   'platform',
   'team',
+  'journey',
 ]
 export const e2eSpecGlob = [
   ...e2eSpecs.map((name) => `cypress/e2e/${name}/**/*.cy.ts`),

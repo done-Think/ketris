@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl'
 
 import {
   DashboardHeaderActionButton,
-  DashboardMonthSelector,
   DashboardNotificationsButton,
 } from '@shared/components/layout'
 
 import { styles } from '../styles/financial-dashboard-header-actions.styles'
+import { DashboardMonthSelector } from './DashboardMonthSelector'
 import type { FinancialDashboardHeaderActionsProps } from '../types/financial-entry'
 
 export function FinancialDashboardHeaderActions({

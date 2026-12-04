@@ -201,7 +201,31 @@ export const theme = createTheme({
 - Semânticas só para feedback — o vermelho de erro é distinto do magenta de propósito.
 - Combinação de assinatura: **magenta sobre grafite** (e vice-versa) — o par mais forte, para heros e destaques.
 
-## 12. Pendências para validar
+## 12. Convenções dos arquivos `*.styles.ts`
+
+Vale para arquivos novos e para todo arquivo de estilo editado (migração incremental, sem
+mutirão). A revisão de PR confere.
+
+- **Nome da chave pelo papel do elemento**, não pelo componente MUI nem por número:
+  `panel`, `header`, `identity`, `accountCard`, `actionLabel`. Evite `box2`, `typography3`,
+  `iconButtonSx2`. Exemplo aplicado: `shared/styles/profile-modal.styles.ts`.
+- **Estilo que depende de estado** é uma função com nome de papel e parâmetros explícitos:
+  `action(isDanger)`, `panelPosition(top, right)`, nunca `getBoxStyles(...)`.
+- **Cores vêm do tema ou dos tokens**, nunca hexadecimal no componente. Quando a cor depende do
+  tema ou do tenant (dark mode, white-label), use `sx` em função e `theme.palette.*`:
+
+  ```ts
+  export const statusDot: SxProps<Theme> = (theme) => ({
+    bgcolor: theme.palette.primary.main,
+    borderRadius: '50%',
+  })
+  ```
+
+  Tokens importados (`@shared/theme/tokens`) continuam valendo para valores que não mudam com o
+  tema (raio, sombra, tamanho de ícone).
+- `style=` inline só para casos fora do MUI (hoje, o MapLibre).
+
+## 13. Pendências para validar
 - [ ] Confirmar fonte display (Space Grotesk vs Sora)
 - [ ] Validar dark mode (grafite protagonista)
 - [ ] Validar cores semânticas contra a nova paleta

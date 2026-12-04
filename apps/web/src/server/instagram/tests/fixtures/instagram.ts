@@ -74,6 +74,12 @@ export function dependencies() {
     enqueue: vi.fn<InstagramRepository['enqueue']>().mockResolvedValue(publication()),
     publications: vi.fn<InstagramRepository['publications']>().mockResolvedValue([]),
     publication: vi.fn<InstagramRepository['publication']>().mockResolvedValue(publication()),
+    claimPublicationCheck: vi
+      .fn<InstagramRepository['claimPublicationCheck']>()
+      .mockImplementation(async (job) => ({ ...job, leaseToken: 'check-lease' })),
+    finishPublicationCheck: vi
+      .fn<InstagramRepository['finishPublicationCheck']>()
+      .mockResolvedValue(undefined),
     claim: vi.fn<InstagramRepository['claim']>().mockResolvedValue(publication()),
     patch: vi.fn<InstagramRepository['patch']>().mockImplementation(async (job, patch) => {
       Object.assign(job, patch)
@@ -104,6 +110,9 @@ export function dependencies() {
       .fn<InstagramApi['permalink']>()
       .mockResolvedValue('https://www.instagram.com/p/example/'),
     checkLimit: vi.fn<InstagramApi['checkLimit']>().mockResolvedValue(undefined),
+    checkPublication: vi
+      .fn<InstagramApi['checkPublication']>()
+      .mockResolvedValue({ available: true, permalink: 'https://www.instagram.com/p/example/' }),
   } satisfies InstagramApi
   const vault = {
     random: vi.fn<InstagramTokenVault['random']>().mockImplementation(() => randomUUID()),

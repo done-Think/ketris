@@ -7,7 +7,9 @@ import { profileAddressService } from '../../services/profile-address-service'
 import { marketplaceQueryKeys } from '../../config/marketplace-query-keys'
 import type { OwnPublicProfileAddress } from '../../types/profile-address'
 
-const actor = vi.hoisted(() => ({ key: 'tenant:first:AGENT' }))
+const actor = vi.hoisted(() => ({
+  key: ['tenant', 'first', 'AGENT'] as readonly [string, string, string],
+}))
 vi.mock('../../hooks/use-marketplace-actor-key', () => ({
   useMarketplaceActorKey: () => actor.key,
 }))
@@ -16,7 +18,7 @@ vi.mock('../../services/profile-address-service', () => ({
 }))
 beforeEach(() => {
   vi.clearAllMocks()
-  actor.key = 'tenant:first:AGENT'
+  actor.key = ['tenant', 'first', 'AGENT']
 })
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -32,7 +34,7 @@ it('does not display the previous account’s address after switching actors', a
   const { wrapper } = setup()
   const hook = renderHook(() => useOwnProfileAddress('broker'), { wrapper })
   await waitFor(() => expect(hook.result.current.data?.handle).toBe('first-name'))
-  actor.key = 'tenant:second:AGENT'
+  actor.key = ['tenant', 'second', 'AGENT']
   hook.rerender()
   expect(hook.result.current.data?.handle).not.toBe('first-name')
   await waitFor(() => expect(hook.result.current.data?.handle).toBe('second-name'))
@@ -49,7 +51,7 @@ it('writes a pending save into the initiating actor’s cache after an account s
   const hook = renderHook(() => useSaveProfileAddress('broker'), { wrapper })
   act(() => hook.result.current.mutate('changed-name'))
   await waitFor(() => expect(profileAddressService.save).toHaveBeenCalled())
-  actor.key = 'tenant:second:AGENT'
+  actor.key = ['tenant', 'second', 'AGENT']
   hook.rerender()
   act(() => complete({ kind: 'broker', profileId: 'first', handle: 'changed-name' }))
   await waitFor(() =>

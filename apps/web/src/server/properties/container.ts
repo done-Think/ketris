@@ -20,6 +20,7 @@ import { S3PropertyMediaStorage } from './infrastructure/s3-property-media-stora
 import { LocalPropertyMediaStorage } from './infrastructure/local-property-media-storage'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import { addressGeocoder } from '@server/shared/location/geocoder'
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const propertyRepository = new PrismaPropertyRepository()
 const propertyBrokers = new PrismaPropertyBrokerDirectory()
@@ -55,5 +56,8 @@ export const propertiesContainer = {
   deletePropertyUseCase: new DeletePropertyUseCase(propertyRepository),
   publishPropertyUseCase: new PublishPropertyUseCase(propertyRepository),
   unpublishPropertyUseCase: new UnpublishPropertyUseCase(propertyRepository),
-  uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(propertyMediaStorage),
+  uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(
+    propertyMediaStorage,
+    new SharpImageSanitizer(),
+  ),
 }

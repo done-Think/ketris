@@ -1,3 +1,4 @@
+import { queryDomainKeys, tenantDomainKey } from '@shared/config/query-domains'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -19,7 +20,7 @@ function normalizeFilters(filters: OpportunityFilters) {
 }
 
 export const crmQueryKeys = {
-  all: ['crm'] as const,
+  all: queryDomainKeys.crm,
   opportunities: () => [...crmQueryKeys.all, 'opportunities'] as const,
   tenant: (tenantId: string | undefined) => [...crmQueryKeys.opportunities(), tenantId] as const,
   lists: (tenantId: string | undefined) => [...crmQueryKeys.tenant(tenantId), 'list'] as const,
@@ -102,8 +103,8 @@ export function useCreateOpportunity() {
     mutationFn: (payload: CreateOpportunityPayload) => crmService.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['crm', 'contacts', tenantId] })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: tenantDomainKey('crmContacts', tenantId) })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }
@@ -121,8 +122,8 @@ export function useUpdateOpportunity() {
       const { tenantId, actorKey } = originalScope
       queryClient.setQueryData(crmQueryKeys.detail(tenantId, opportunity.id, actorKey), opportunity)
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['crm', 'contacts', tenantId] })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: tenantDomainKey('crmContacts', tenantId) })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }
@@ -140,8 +141,8 @@ export function useArchiveOpportunity() {
       const { tenantId, actorKey } = originalScope
       queryClient.setQueryData(crmQueryKeys.detail(tenantId, opportunity.id, actorKey), opportunity)
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['crm', 'contacts', tenantId] })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: tenantDomainKey('crmContacts', tenantId) })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }
@@ -222,9 +223,9 @@ export function useRecordOpportunityActivity(opportunityId: string) {
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: crmQueryKeys.tenant(scope.tenantId) }),
-        client.invalidateQueries({ queryKey: ['crm', 'contacts', scope.tenantId] }),
-        client.invalidateQueries({ queryKey: ['team'] }),
-        client.invalidateQueries({ queryKey: ['dashboard'] }),
+        client.invalidateQueries({ queryKey: tenantDomainKey('crmContacts', scope.tenantId) }),
+        client.invalidateQueries({ queryKey: queryDomainKeys.team }),
+        client.invalidateQueries({ queryKey: queryDomainKeys.dashboard }),
       ]),
   })
 }
@@ -246,7 +247,7 @@ export function useCrmProperty(propertyId: string | null | undefined) {
   const scope = useTenantSessionScope()
   const tenantId = scope.tenantId
   return useQuery({
-    queryKey: ['crm', 'published-property', tenantId, propertyId ?? '', scope.actorKey],
+    queryKey: [...queryDomainKeys.crmPublishedProperty, tenantId, propertyId ?? '', scope.actorKey],
     queryFn: () => crmService.getPublishedProperty(propertyId!),
     enabled: scope.enabled && Boolean(propertyId),
   })

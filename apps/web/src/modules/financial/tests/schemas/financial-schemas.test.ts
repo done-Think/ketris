@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RECEIPT_MAX_BYTES } from '../../config/receipt-limits'
 import { createChargeFormSchema } from '../../schemas/charge-form-schema'
@@ -58,6 +58,31 @@ describe('register payment schema', () => {
       'dateInvalid',
       'paymentMethodRequired',
     ])
+  })
+
+  describe('payment date in São Paulo', () => {
+    afterEach(() => vi.useRealTimers())
+
+    it('accepts today and rejects tomorrow when it is already the next day in UTC', () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-02T02:30:00.000Z'))
+      expect(schema.safeParse({ ...base, paymentDate: '2026-12-01' }).success).toBe(true)
+      expect(errorsOf(schema.safeParse({ ...base, paymentDate: '2026-12-02' }))).toEqual([
+        'paymentDateFuture',
+      ])
+    })
+
+    it('reports only the invalid date for a malformed future date', () => {
+      expect(errorsOf(schema.safeParse({ ...base, paymentDate: '2099-02-30' }))).toEqual([
+        'dateInvalid',
+      ])
+    })
+
+    it('accepts the new day right after midnight in São Paulo', () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-02T03:00:00.000Z'))
+      expect(schema.safeParse({ ...base, paymentDate: '2026-12-02' }).success).toBe(true)
+    })
   })
 
   it('accepts PDF, JPG and PNG up to 10 MB', () => {

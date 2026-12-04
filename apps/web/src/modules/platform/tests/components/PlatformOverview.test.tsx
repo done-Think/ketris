@@ -24,20 +24,13 @@ vi.mock('@mui/x-charts/LineChart', () => ({
 
 vi.mock('../../hooks/use-tenants', () => ({ useTenantsPage }))
 vi.mock('../../hooks/use-platform-actor', () => ({
-  usePlatformActor: () => ({ key: 'admin-1:ADMIN', enabled: true, canManage: true }),
+  usePlatformActor: () => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }),
 }))
 
 vi.mock('../../hooks/use-platform-overview', () => ({ usePlatformOverview }))
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: { tenantId: 'tenant-1' }, status: 'authenticated' }),
-}))
-
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
 }))
 
 vi.mock('@/i18n/navigation', async () => {

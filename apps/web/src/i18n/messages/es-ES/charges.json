@@ -120,7 +120,7 @@
     },
     "reverse": {
       "title": "Revertir pago",
-      "description": "El cobro vuelve a pendiente. El pago y el comprobante quedan en el historial.",
+      "description": "El cobro vuelve al estado que tenía antes del pago (pendiente o programado). El pago y el comprobante quedan en el historial.",
       "reason": "Motivo de la reversión",
       "cancel": "Volver",
       "confirm": "Revertir pago"
@@ -150,6 +150,7 @@
     "receiptHint": "PDF, JPG o PNG hasta 10 MB.",
     "errors": {
       "dateInvalid": "Indica una fecha válida",
+      "paymentDateFuture": "La fecha del pago no puede ser futura",
       "paymentMethodRequired": "Indica la forma de pago",
       "paymentMethodTooLong": "Usa hasta 100 caracteres",
       "receiptType": "Envía un PDF, JPG o PNG",

@@ -2,8 +2,8 @@ export class AppError extends Error {
   readonly status: number
   readonly code: string
 
-  constructor(message: string, options: { status: number; code: string }) {
-    super(message)
+  constructor(message: string, options: { status: number; code: string; cause?: unknown }) {
+    super(message, options.cause === undefined ? undefined : { cause: options.cause })
     this.name = new.target.name
     this.status = options.status
     this.code = options.code

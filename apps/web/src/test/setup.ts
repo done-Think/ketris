@@ -38,13 +38,23 @@ async function loadRealMessages() {
 vi.mock('next-intl', async () => {
   const actual = await vi.importActual<typeof import('next-intl')>('next-intl')
   const { messages, locale, timeZone } = await loadRealMessages()
+  // Like the real hooks, return the same instance on every render so memoized values stay stable.
+  const translators = new Map<string, ReturnType<typeof actual.createTranslator>>()
+  const formatter = actual.createFormatter({ locale, timeZone, formats })
 
   return {
     ...actual,
     useLocale: () => locale,
-    useTranslations: (namespace?: string) =>
-      actual.createTranslator({ locale, messages, namespace, formats }),
-    useFormatter: () => actual.createFormatter({ locale, timeZone, formats }),
+    useTranslations: (namespace?: string) => {
+      const key = namespace ?? ''
+      let translator = translators.get(key)
+      if (!translator) {
+        translator = actual.createTranslator({ locale, messages, namespace, formats })
+        translators.set(key, translator)
+      }
+      return translator
+    },
+    useFormatter: () => formatter,
   }
 })
 

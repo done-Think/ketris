@@ -15,11 +15,15 @@ export const GET = withErrorHandling(
     const actor = await instagramActor(request)
     getInstagramConfig()
     const { propertyId } = await context.params
+    const jobs = await instagramContainer.list.execute(actor, propertyId)
+    after(async () => {
+      try {
+        await instagramContainer.checkPublications.execute(actor, propertyId)
+      } catch {}
+    })
     return NextResponse.json(
       {
-        publications: (await instagramContainer.list.execute(actor, propertyId)).map(
-          publicationResponse,
-        ),
+        publications: jobs.map(publicationResponse),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     )
@@ -37,6 +41,7 @@ export const POST = withErrorHandling(
       propertyId,
       body.caption,
       body.imageUrls,
+      body.imageCrops,
     )
     after(async () => {
       try {

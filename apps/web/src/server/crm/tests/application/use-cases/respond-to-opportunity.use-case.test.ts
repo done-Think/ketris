@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ActivityRepository } from '../../../application/ports/activity-repository.port'
 import type { OpportunityRepository } from '../../../application/ports/opportunity-repository.port'
 import { RespondToOpportunityUseCase } from '../../../application/use-cases/respond-to-opportunity.use-case'
-import { OpportunityNotAnswerableError, OpportunityNotFoundError } from '../../../domain/errors'
+import {
+  InvalidStatusTransitionError,
+  OpportunityNotAnswerableError,
+  OpportunityNotFoundError,
+} from '../../../domain/errors'
 import type { Opportunity } from '../../../domain/opportunity.entity'
 
 const opportunity: Opportunity = {
@@ -215,6 +219,48 @@ describe('RespondToOpportunityUseCase', () => {
     })
 
     expect(result.opportunity.status).toBe('IN_NEGOTIATION')
+  })
+
+  it.each(['ACCEPT', 'REJECT'] as const)(
+    'lança InvalidStatusTransitionError ao responder %s numa oportunidade recusada, sem gravar nada',
+    async (action) => {
+      const deps = createDeps({ status: 'REJECTED' })
+      const useCase = new RespondToOpportunityUseCase(
+        deps.opportunityRepository,
+        deps.activityRepository,
+      )
+
+      await expect(
+        useCase.execute({
+          actorTenantId: 'tenant-1',
+          actorRole: 'OWNER',
+          opportunityId: 'op-1',
+          action,
+        }),
+      ).rejects.toThrow(InvalidStatusTransitionError)
+      expect(deps.opportunityRepository.update).not.toHaveBeenCalled()
+      expect(deps.activityRepository.create).not.toHaveBeenCalled()
+    },
+  )
+
+  it('pedir informações numa negociação mantém EM_NEGOCIACAO e registra a resposta', async () => {
+    const deps = createDeps({ status: 'IN_NEGOTIATION' })
+    const useCase = new RespondToOpportunityUseCase(
+      deps.opportunityRepository,
+      deps.activityRepository,
+    )
+
+    const result = await useCase.execute({
+      actorTenantId: 'tenant-1',
+      actorRole: 'OWNER',
+      opportunityId: 'op-1',
+      action: 'REQUEST_INFORMATION',
+    })
+
+    expect(result.opportunity.status).toBe('IN_NEGOTIATION')
+    expect(deps.activityRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ previousStatus: 'IN_NEGOTIATION', newStatus: 'IN_NEGOTIATION' }),
+    )
   })
 
   it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não responde', async () => {

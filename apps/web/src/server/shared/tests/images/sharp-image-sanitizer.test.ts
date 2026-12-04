@@ -1,0 +1,106 @@
+// @vitest-environment node
+import sharp from 'sharp'
+import { describe, expect, it } from 'vitest'
+
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
+
+import {
+  createAnimatedWebp,
+  createPhotoWithGps,
+  createSidewaysPhoto,
+  createTestImage,
+  createTransparentPng,
+  disguisedFiles,
+  gpsIfdPointerTags,
+} from '../fixtures/uploaded-image-files'
+
+const sanitizer = new SharpImageSanitizer()
+
+function sanitize(body: Uint8Array, filename = 'photo') {
+  return sanitizer.sanitize({ filename, body })
+}
+
+describe('SharpImageSanitizer', () => {
+  it.each([
+    ['jpeg', 'casa.jpeg', 'image/jpeg', 'casa.jpeg', 'jpeg'],
+    ['png', 'logo.png', 'image/webp', 'logo.webp', 'webp'],
+    ['webp', 'banner.webp', 'image/webp', 'banner.webp', 'webp'],
+  ] as const)(
+    're-encodes a real %s image as %s',
+    async (format, filename, contentType, storedName, storedFormat) => {
+      const image = await sanitize(await createTestImage(format, 80, 60), filename)
+
+      expect(image).toMatchObject({ filename: storedName, contentType })
+      await expect(sharp(image!.body).metadata()).resolves.toMatchObject({
+        format: storedFormat,
+        width: 80,
+        height: 60,
+      })
+    },
+  )
+
+  it('removes EXIF, including the GPS location, from the stored photo', async () => {
+    const photo = await createPhotoWithGps()
+    const original = await sharp(photo).metadata()
+    expect(gpsIfdPointerTags.some((tag) => original.exif?.includes(tag))).toBe(true)
+
+    const image = await sanitize(photo)
+    const stored = await sharp(image!.body).metadata()
+
+    expect(stored.exif).toBeUndefined()
+    expect(image!.body.includes(Buffer.from('Test Camera'))).toBe(false)
+  })
+
+  it('applies the EXIF orientation before removing it, so the photo stays upright', async () => {
+    const image = await sanitize(await createSidewaysPhoto())
+    const stored = await sharp(image!.body).metadata()
+
+    expect(stored).toMatchObject({ width: 40, height: 80 })
+    expect(stored.orientation).toBeUndefined()
+  })
+
+  it('keeps the transparency of a PNG converted to WebP', async () => {
+    const image = await sanitize(await createTransparentPng(), 'logo.png')
+
+    await expect(sharp(image!.body).metadata()).resolves.toMatchObject({
+      format: 'webp',
+      hasAlpha: true,
+    })
+  })
+
+  it.each(Object.entries(disguisedFiles))('rejects %s content', async (_name, body) => {
+    await expect(sanitize(body)).resolves.toBeNull()
+  })
+
+  it.each(['gif', 'tiff', 'avif'] as const)(
+    'rejects a real %s image outside the allowed formats',
+    async (format) => {
+      await expect(sanitize(await createTestImage(format))).resolves.toBeNull()
+    },
+  )
+
+  it('rejects empty and random bytes', async () => {
+    await expect(sanitize(new Uint8Array())).resolves.toBeNull()
+    await expect(sanitize(new Uint8Array(256).fill(7))).resolves.toBeNull()
+  })
+
+  it.each(['jpeg', 'png', 'webp'] as const)('rejects a truncated %s image', async (format) => {
+    const image = await createTestImage(format, 400, 300)
+
+    await expect(sanitize(image.subarray(0, image.length - 40))).resolves.toBeNull()
+  })
+
+  it('rejects an animated image', async () => {
+    await expect(sanitize(await createAnimatedWebp())).resolves.toBeNull()
+  })
+
+  it('rejects an image above the pixel limit', async () => {
+    const limited = new SharpImageSanitizer({ maxPixels: 100 })
+    const body = (size: number) => createTestImage('png', size, size)
+
+    await expect(limited.sanitize({ filename: 'a.png', body: await body(20) })).resolves.toBeNull()
+    await expect(
+      limited.sanitize({ filename: 'a.png', body: await body(10) }),
+    ).resolves.toMatchObject({ contentType: 'image/webp' })
+  })
+})

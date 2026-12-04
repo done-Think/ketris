@@ -7,8 +7,17 @@ import {
   MaintenanceAttachmentValidationError,
   MaintenanceTicketNotFoundError,
 } from '../../../domain/errors'
+import { unsupportedImageFormatMessage } from '@server/shared/config/uploaded-images'
+import { createImageSanitizer } from '@server/shared/tests/fixtures/image-sanitizer'
 import { renter, repository } from '../../fixtures/maintenance-ticket'
 
+const cleanImage = {
+  filename: 'repair.webp',
+  contentType: 'image/webp',
+  body: Buffer.from('clean'),
+} as const
+const storedKey = 'maintenance/tenant-1/00000000-0000-4000-8000-000000000001-repair.png'
+const sanitizedKey = 'maintenance/tenant-1/clean/00000000-0000-4000-8000-000000000001-repair.webp'
 const descriptor = {
   uploadId: '00000000-0000-4000-8000-000000000001',
   actorId: 'renter',
@@ -31,7 +40,11 @@ function ports() {
         contentType: descriptor.contentType,
         sha256: descriptor.sha256,
       }),
+      read: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3])),
+      store: vi.fn().mockResolvedValue(undefined),
+      remove: vi.fn().mockResolvedValue(undefined),
     },
+    images: createImageSanitizer(cleanImage),
     tickets: {
       issue: vi.fn().mockResolvedValue('signed-upload'),
       verify: vi.fn().mockResolvedValue(descriptor),
@@ -92,13 +105,19 @@ describe('Maintenance direct attachment authorization', () => {
       const p = ports()
       p.tickets.verify.mockResolvedValue({ ...descriptor, ...changed })
       await expect(
-        new CompleteMaintenanceAttachmentUploadUseCase(p.repository, p.storage, p.tickets).execute({
+        new CompleteMaintenanceAttachmentUploadUseCase(
+          p.repository,
+          p.storage,
+          p.tickets,
+          p.images,
+        ).execute({
           ...renter,
           ticketId: 'ticket-1',
           token: 'signed-upload',
         }),
       ).rejects.toBeInstanceOf(MaintenanceTicketNotFoundError)
       expect(p.storage.inspect).not.toHaveBeenCalled()
+      expect(p.storage.read).not.toHaveBeenCalled()
       expect(p.repository.addAttachment).not.toHaveBeenCalled()
     }
   })
@@ -106,7 +125,12 @@ describe('Maintenance direct attachment authorization', () => {
     const p = ports()
     const tickets = repository({ status: 'RESOLVED' })
     await expect(
-      new CompleteMaintenanceAttachmentUploadUseCase(tickets, p.storage, p.tickets).execute({
+      new CompleteMaintenanceAttachmentUploadUseCase(
+        tickets,
+        p.storage,
+        p.tickets,
+        p.images,
+      ).execute({
         ...renter,
         ticketId: 'ticket-1',
         token: 'signed-upload',
@@ -124,12 +148,38 @@ describe('Maintenance direct attachment authorization', () => {
     const p = ports()
     p.storage.inspect.mockResolvedValue({ ...descriptor, ...changed } as never)
     await expect(
-      new CompleteMaintenanceAttachmentUploadUseCase(p.repository, p.storage, p.tickets).execute({
+      new CompleteMaintenanceAttachmentUploadUseCase(
+        p.repository,
+        p.storage,
+        p.tickets,
+        p.images,
+      ).execute({
         ...renter,
         ticketId: 'ticket-1',
         token: 'signed-upload',
       }),
     ).rejects.toBeInstanceOf(MaintenanceAttachmentValidationError)
+    expect(p.storage.read).not.toHaveBeenCalled()
+    expect(p.repository.addAttachment).not.toHaveBeenCalled()
+  })
+  it('refuses to link a stored file whose content is not an image and deletes it', async () => {
+    const p = ports()
+    const images = createImageSanitizer(null)
+    await expect(
+      new CompleteMaintenanceAttachmentUploadUseCase(
+        p.repository,
+        p.storage,
+        p.tickets,
+        images,
+      ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
+    ).rejects.toThrow(new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage))
+    expect(p.storage.read).toHaveBeenCalledWith(storedKey)
+    expect(images.sanitize).toHaveBeenCalledWith({
+      filename: 'repair.png',
+      body: new Uint8Array([1, 2, 3]),
+    })
+    expect(p.storage.store).not.toHaveBeenCalled()
+    expect(p.storage.remove).toHaveBeenCalledWith(storedKey)
     expect(p.repository.addAttachment).not.toHaveBeenCalled()
   })
   it('records only the private API URL after storage integrity and authorization succeed', async () => {
@@ -138,16 +188,74 @@ describe('Maintenance direct attachment authorization', () => {
       p.repository,
       p.storage,
       p.tickets,
+      p.images,
     ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' })
     expect(p.repository.addAttachment).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'ticket-1' }),
       {
         uploadId: descriptor.uploadId,
         name: 'repair.png',
-        url: `/api/maintenance/media/maintenance/tenant-1/${descriptor.uploadId}-repair.png`,
+        url: `/api/maintenance/media/${sanitizedKey}`,
         authorId: renter.actorId,
         authorName: renter.actorName,
       },
     )
+  })
+  it('stores the sanitized image outside the upload key, links it and only then deletes the original', async () => {
+    const p = ports()
+    await new CompleteMaintenanceAttachmentUploadUseCase(
+      p.repository,
+      p.storage,
+      p.tickets,
+      p.images,
+    ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' })
+    expect(sanitizedKey).not.toBe(storedKey)
+    expect(p.storage.store).toHaveBeenCalledWith(sanitizedKey, cleanImage)
+    expect(p.storage.remove).toHaveBeenCalledOnce()
+    expect(p.storage.remove).toHaveBeenCalledWith(storedKey)
+    const linked = vi.mocked(p.repository.addAttachment).mock.invocationCallOrder[0]
+    expect(p.storage.store.mock.invocationCallOrder[0]).toBeLessThan(linked)
+    expect(p.storage.remove.mock.invocationCallOrder[0]).toBeGreaterThan(linked)
+  })
+  it('keeps the original upload when linking fails so the confirmation can be retried', async () => {
+    const p = ports()
+    vi.mocked(p.repository.addAttachment).mockRejectedValue(new Error('database'))
+    await expect(
+      new CompleteMaintenanceAttachmentUploadUseCase(
+        p.repository,
+        p.storage,
+        p.tickets,
+        p.images,
+      ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
+    ).rejects.toThrow('database')
+    expect(p.storage.remove).not.toHaveBeenCalled()
+  })
+  it('returns the attachment already linked to the upload without touching the storage again', async () => {
+    const p = ports()
+    const linked = {
+      id: 'attachment-1',
+      ticketId: 'ticket-1',
+      name: 'repair.png',
+      url: `/api/maintenance/media/${sanitizedKey}`,
+      createdAt: new Date(0),
+    }
+    vi.mocked(p.repository.findUploadedAttachment).mockResolvedValue(linked)
+    expect(
+      await new CompleteMaintenanceAttachmentUploadUseCase(
+        p.repository,
+        p.storage,
+        p.tickets,
+        p.images,
+      ).execute({ ...renter, ticketId: 'ticket-1', token: 'signed-upload' }),
+    ).toBe(linked)
+    expect(p.repository.findUploadedAttachment).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'ticket-1' }),
+      descriptor.uploadId,
+    )
+    expect(p.storage.inspect).not.toHaveBeenCalled()
+    expect(p.images.sanitize).not.toHaveBeenCalled()
+    expect(p.storage.store).not.toHaveBeenCalled()
+    expect(p.storage.remove).not.toHaveBeenCalled()
+    expect(p.repository.addAttachment).not.toHaveBeenCalled()
   })
 })

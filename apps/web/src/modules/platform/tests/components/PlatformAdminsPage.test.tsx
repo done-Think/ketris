@@ -15,7 +15,7 @@ const { usePlatformAdmins, activate, deactivate, update, enqueueSnackbar, actor 
     deactivate: vi.fn(),
     update: vi.fn(),
     enqueueSnackbar: vi.fn(),
-    actor: { key: 'admin-1:ADMIN', enabled: true, canManage: true },
+    actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true },
   }),
 )
 vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor: () => actor }))

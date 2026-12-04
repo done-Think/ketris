@@ -7,7 +7,7 @@ import { authContainer } from '@server/auth/container'
 import { requireBearerAuth } from '@server/auth/require-bearer-auth'
 import { marketplaceContainer } from '@server/marketplace/container'
 import type { ProfileMediaTarget } from '@server/marketplace/types/use-case-inputs'
-import { RequestValidationError, withErrorHandling } from '@server/shared/http'
+import { readImageUploadForm, RequestValidationError, withErrorHandling } from '@server/shared/http'
 
 const validTargets = new Set<ProfileMediaTarget>([
   'broker-avatar',
@@ -22,7 +22,7 @@ function isProfileMediaTarget(value: unknown): value is ProfileMediaTarget {
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const actor = await requireBearerAuth(request, authContainer.tokenService)
-  const formData = await request.formData()
+  const formData = await readImageUploadForm(request)
   const file = formData.get('file')
   const target = formData.get('target')
 
