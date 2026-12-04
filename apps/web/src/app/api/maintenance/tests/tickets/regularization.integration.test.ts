@@ -120,6 +120,10 @@ describe('/api/maintenance regularization (database integration)', () => {
     },
   )
 
+  async function setContractStatus(contractId: string, status: 'ACTIVE' | 'CLOSED') {
+    await prisma.contract.update({ where: { id: contractId }, data: { status } })
+  }
+
   it('regularization rejects unauthorized actors, missing/foreign contracts and another property without audit or mutation', async () => {
     const before = await legacyTicket()
     const property = await prisma.property.create({
@@ -163,6 +167,8 @@ describe('/api/maintenance regularization (database integration)', () => {
 
   it('regularization requires an explicit choice among contracts and grants access only to the selected contract renter', async () => {
     const before = await legacyTicket()
+    // A property has at most one ACTIVE contract: the original lease ends before the new one starts.
+    await setContractStatus(env.fixture.contract.id, 'CLOSED')
     const selected = await anotherContract()
     expect(
       (await action(before.id, env.fixture.admin.token, { action: 'linkContract' })).status,
@@ -217,6 +223,8 @@ describe('/api/maintenance regularization (database integration)', () => {
       ).status,
     ).toBe(404)
     // Also audit explicit correction of an existing association, without reopening the call.
+    await setContractStatus(selected.id, 'CLOSED')
+    await setContractStatus(env.fixture.contract.id, 'ACTIVE')
     expect(
       (
         await action(before.id, env.fixture.admin.token, {
@@ -256,8 +264,7 @@ describe('/api/maintenance regularization (database integration)', () => {
 
   it('links a ticket only to an active contract of its property', async () => {
     const before = await legacyTicket()
-    const closed = await anotherContract()
-    await prisma.contract.update({ where: { id: closed.id }, data: { status: 'CLOSED' } })
+    const closed = await anotherContract(undefined, 'CLOSED')
     expect(
       (
         await action(before.id, env.fixture.admin.token, {

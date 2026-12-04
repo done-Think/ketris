@@ -188,7 +188,10 @@ export function setupMaintenanceIntegration() {
     })
   }
 
-  async function anotherContract(propertyId = fixture.property.id) {
+  async function anotherContract(
+    propertyId = fixture.property.id,
+    status: 'ACTIVE' | 'CLOSED' = 'ACTIVE',
+  ) {
     const renter = await prisma.user.create({
       data: {
         tenantId: fixture.tenant.id,
@@ -215,7 +218,7 @@ export function setupMaintenanceIntegration() {
         propertyId: propertyId,
         sourceOpportunityId: opportunity.id,
         code: `TEST-${randomUUID()}`,
-        status: 'ACTIVE',
+        status,
         amount: 2500,
         dueDay: 5,
         startDate: new Date('2027-01-01'),

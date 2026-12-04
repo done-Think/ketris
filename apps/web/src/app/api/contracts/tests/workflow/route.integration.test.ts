@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 import {
   contractRequest,
   createContractWorkflowFixture,
+  createSecondContractForProperty,
   createVerifiedContractProof,
   cleanupContractWorkflowFixture,
 } from '@server/contracts/tests/fixtures/workflow-database'
@@ -382,4 +383,62 @@ it('ativa e gera somente uma cobrança quando as duas últimas assinaturas chega
     (await prisma.contract.findUniqueOrThrow({ where: { id: fixture.contractId } })).status,
   ).toBe('ACTIVE')
   expect(await prisma.charge.count({ where: { contractId: fixture.contractId } })).toBe(1)
+})
+
+async function signParty(contractId: string, partyId: string, documentId: string) {
+  return sign(
+    contractRequest(
+      fixture.ownerToken,
+      '/' + contractId + '/parties/' + partyId + '/sign',
+      'POST',
+      {
+        documentId,
+      },
+    ),
+    { params: Promise.resolve({ id: contractId, partyId }) },
+  )
+}
+
+it('recusa com 409 ativar um segundo contrato no imóvel que já tem contrato ativo', async () => {
+  await signAll()
+  const second = await createSecondContractForProperty(fixture)
+  const proof = await createVerifiedContractProof(second.contractId, fixture.actorId)
+  expect((await signParty(second.contractId, second.ownerPartyId, proof.id)).status).toBe(200)
+  const response = await signParty(second.contractId, second.tenantPartyId, proof.id)
+  expect(response.status).toBe(409)
+  expect((await response.json()).error.code).toBe('CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT')
+  const contracts = await prisma.contract.findMany({
+    where: { propertyId: fixture.propertyId },
+    select: { id: true, status: true },
+  })
+  expect(contracts.filter((contract) => contract.status === 'ACTIVE')).toEqual([
+    { id: fixture.contractId, status: 'ACTIVE' },
+  ])
+  expect(await prisma.charge.count({ where: { contractId: second.contractId } })).toBe(0)
+  expect(
+    await prisma.contractSignature.count({
+      where: { contractPartyId: second.tenantPartyId, status: 'SIGNED' },
+    }),
+  ).toBe(0)
+})
+
+it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem juntos', async () => {
+  const second = await createSecondContractForProperty(fixture)
+  const firstProof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
+  const secondProof = await createVerifiedContractProof(second.contractId, fixture.actorId)
+  expect((await signParty(fixture.contractId, fixture.ownerPartyId, firstProof.id)).status).toBe(
+    200,
+  )
+  expect((await signParty(second.contractId, second.ownerPartyId, secondProof.id)).status).toBe(200)
+  const responses = await Promise.all([
+    signParty(fixture.contractId, fixture.tenantPartyId, firstProof.id),
+    signParty(second.contractId, second.tenantPartyId, secondProof.id),
+  ])
+  expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
+  expect(
+    await prisma.contract.count({ where: { propertyId: fixture.propertyId, status: 'ACTIVE' } }),
+  ).toBe(1)
+  expect(
+    await prisma.charge.count({ where: { contract: { propertyId: fixture.propertyId } } }),
+  ).toBe(1)
 })

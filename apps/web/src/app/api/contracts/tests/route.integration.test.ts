@@ -200,6 +200,22 @@ describe('/api/contracts (integração)', () => {
     },
   }
 
+  async function createAvailableProperty(title: string) {
+    const source = await prisma.property.findUniqueOrThrow({ where: { id: propertyId } })
+    const property = await prisma.property.create({
+      data: {
+        tenantId,
+        responsibleId: source.responsibleId,
+        title,
+        purpose: 'RENT',
+        type: 'APARTMENT',
+        price: 2500,
+        status: 'PUBLISHED',
+      },
+    })
+    return property.id
+  }
+
   async function createContractForNewOpportunity() {
     const opportunity = await prisma.opportunity.create({
       data: {
@@ -644,11 +660,12 @@ describe('/api/contracts (integração)', () => {
   })
 
   it('quando duas pessoas assinam a mesma parte ao mesmo tempo, só uma assina e o contrato ativa uma vez', async () => {
+    const concurrentPropertyId = await createAvailableProperty('Apartamento Paula Reis')
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
-        propertyId: propertyId,
-        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        propertyId: concurrentPropertyId,
+        responsibleId: await propertyResponsibleId(prisma, concurrentPropertyId),
         interestedName: 'Paula Reis',
         interestedEmail: 'paula@example.com',
         proposedValue: 3100,
@@ -699,11 +716,12 @@ describe('/api/contracts (integração)', () => {
   })
 
   it('quando as duas últimas partes assinam ao mesmo tempo, o contrato ativa uma única vez', async () => {
+    const concurrentPropertyId = await createAvailableProperty('Apartamento Lucas Prado')
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
-        propertyId: propertyId,
-        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        propertyId: concurrentPropertyId,
+        responsibleId: await propertyResponsibleId(prisma, concurrentPropertyId),
         interestedName: 'Lucas Prado',
         interestedEmail: 'lucas@example.com',
         proposedValue: 2800,

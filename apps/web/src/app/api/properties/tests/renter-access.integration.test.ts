@@ -130,7 +130,7 @@ describe('Renter property access (database integration)', () => {
       tenantId,
       agent.id,
       renter.id,
-      'ACTIVE',
+      'CLOSED',
       'RENTER',
       own.property.id,
     )
@@ -150,7 +150,7 @@ describe('Renter property access (database integration)', () => {
       (await contract(tenantId, agent.id, null, 'ACTIVE')).property.id,
       (await contract(tenantId, agent.id, renter.id, 'ACTIVE', 'LANDLORD')).property.id,
     ]
-    const foreignProperty = (await contract(foreignTenantId, foreignAgent.id, null, 'ACTIVE'))
+    const foreignProperty = (await contract(foreignTenantId, foreignAgent.id, null, 'CLOSED'))
       .property
     const mismatched = await contract(tenantId, agent.id, renter.id, 'ACTIVE')
     await prisma.contract.update({

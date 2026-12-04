@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  assertPropertyFreeForActivation,
   decideManualSignature,
   planContractActivation,
   propertyStatusOnClosure,
@@ -11,6 +12,7 @@ import {
   ContractEvidenceRequiredError,
   ContractPartyAlreadySignedError,
   ContractPartyNotFoundError,
+  ContractPropertyHasActiveContractError,
   ContractTransitionNotAllowedError,
 } from '../../domain/errors'
 import { CONTRACT_DOCUMENT_MAX_BYTES } from '../../config/document-limits'
@@ -236,5 +238,17 @@ describe('propertyStatusOnClosure', () => {
   })
   it('não decide nada quando o imóvel não existe', () => {
     expect(propertyStatusOnClosure(null, { hasOtherActiveContracts: false })).toBeNull()
+  })
+})
+
+describe('assertPropertyFreeForActivation', () => {
+  it('permite ativar quando o imóvel não tem outro contrato ativo', () => {
+    expect(() => assertPropertyFreeForActivation({ otherActiveContracts: 0 })).not.toThrow()
+  })
+
+  it('recusa ativar quando o imóvel já tem outro contrato ativo', () => {
+    expect(() => assertPropertyFreeForActivation({ otherActiveContracts: 1 })).toThrow(
+      ContractPropertyHasActiveContractError,
+    )
   })
 })
