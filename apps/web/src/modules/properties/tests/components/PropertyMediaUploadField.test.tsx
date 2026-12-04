@@ -37,7 +37,7 @@ function Wrapper({
         onClick={() =>
           setValue(
             'media',
-            getValues('media').filter((item) => item.url !== '/second.png'),
+            (getValues('media') ?? []).filter((item) => item.url !== '/second.png'),
           )
         }
       >

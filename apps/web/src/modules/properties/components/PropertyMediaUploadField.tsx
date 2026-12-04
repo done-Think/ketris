@@ -57,7 +57,7 @@ export function PropertyMediaUploadField({ control, getValues }: PropertyMediaUp
       control={control}
       name="media"
       render={({ field }) => {
-        const items = field.value
+        const items = field.value ?? []
 
         return (
           <MediaDropzone
@@ -87,7 +87,10 @@ export function PropertyMediaUploadField({ control, getValues }: PropertyMediaUp
 
               if (uploaded.length > 0) {
                 field.onChange(
-                  [...getValues('media'), ...uploaded].map((item, order) => ({ ...item, order })),
+                  [...(getValues('media') ?? []), ...uploaded].map((item, order) => ({
+                    ...item,
+                    order,
+                  })),
                 )
               }
             }}

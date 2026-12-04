@@ -5,7 +5,6 @@ import { useSession } from 'next-auth/react'
 import { styles } from '../styles/edit-property-form.styles'
 
 import { useForm, useWatch } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Divider } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
@@ -15,8 +14,9 @@ import { useRouter } from '@/i18n/navigation'
 import { createPropertySteps } from '../config/dashboard-property-ui'
 import { usePropertyFormWizard } from '../hooks/use-property-form-wizard'
 import { useUpdateProperty, usePropertyMediaUploadsPending } from '../hooks/use-properties'
-import { useDashboardPropertySchema } from '../hooks/use-dashboard-property-schema'
+import { useDashboardPropertyResolver } from '../hooks/use-dashboard-property-schema'
 import type {
+  CreateDashboardPropertyFormOutput,
   CreateDashboardPropertyFormValues,
   EditPropertyFormProps,
 } from '../types/dashboard-property'
@@ -37,12 +37,15 @@ export function EditPropertyForm({ property }: EditPropertyFormProps) {
   const propertyId = property.id
   const updateProperty = useUpdateProperty(propertyId)
   const isUploading = usePropertyMediaUploadsPending()
-  const propertySchema = useDashboardPropertySchema()
-  const { control, handleSubmit, trigger, setValue, getValues } =
-    useForm<CreateDashboardPropertyFormValues>({
-      defaultValues: buildEditPropertyFormValues(property),
-      resolver: zodResolver(propertySchema),
-    })
+  const propertyResolver = useDashboardPropertyResolver()
+  const { control, handleSubmit, trigger, setValue, getValues } = useForm<
+    CreateDashboardPropertyFormValues,
+    unknown,
+    CreateDashboardPropertyFormOutput
+  >({
+    defaultValues: buildEditPropertyFormValues(property),
+    resolver: propertyResolver,
+  })
   const wizard = usePropertyFormWizard({
     trigger,
     isUploading,
@@ -59,7 +62,7 @@ export function EditPropertyForm({ property }: EditPropertyFormProps) {
   } = wizard
   const propertyPurpose = useWatch({ control, name: 'purpose' })
 
-  const handleEditSubmit = async (values: CreateDashboardPropertyFormValues) => {
+  const handleEditSubmit = async (values: CreateDashboardPropertyFormOutput) => {
     if (isUploading) return
     try {
       const updatedProperty = await updateProperty.mutateAsync(

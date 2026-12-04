@@ -51,7 +51,8 @@ export function createDashboardPropertySchema(
   { isPostalCodeNotFound = () => false }: DashboardPropertySchemaOptions = {},
 ) {
   const numberField = z.coerce.number().nonnegative(t('numberInvalid'))
-  const countField = numberField.int(t('integerRequired'))
+  const maskedNumber = z.union([z.string(), z.number()])
+  const countField = maskedNumber.pipe(numberField.int(t('integerRequired')))
 
   return z
     .object({
@@ -81,11 +82,16 @@ export function createDashboardPropertySchema(
         .min(1, t('zipCodeRequired'))
         .refine(isValidPostalCode, t('zipCodeInvalid'))
         .refine((value) => !isPostalCodeNotFound(value), t('zipCodeNotFound'))
-        .transform((value) => normalizePostalCode(value)!),
+        .transform((value, context) => {
+          const postalCode = normalizePostalCode(value)
+          if (postalCode) return postalCode
+          context.addIssue({ code: z.ZodIssueCode.custom, message: t('zipCodeInvalid') })
+          return z.NEVER
+        }),
       bedrooms: countField,
       bathrooms: countField,
       parkingSpaces: countField,
-      area: z.coerce.number().positive(t('areaRequired')),
+      area: maskedNumber.pipe(z.coerce.number().positive(t('areaRequired'))),
       features: z.array(z.enum(createPropertyFeatureOptions)).default([]),
       media: z
         .array(

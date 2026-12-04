@@ -43,7 +43,8 @@ export function CreatePropertyFeaturesStepFields({
           control={control}
           name="features"
           render={({ field }) => {
-            const checked = field.value.includes(feature)
+            const selected = field.value ?? []
+            const checked = selected.includes(feature)
 
             return (
               <FormControlLabel
@@ -54,8 +55,8 @@ export function CreatePropertyFeaturesStepFields({
                     onChange={(event) => {
                       field.onChange(
                         event.target.checked
-                          ? [...field.value, feature]
-                          : field.value.filter((item) => item !== feature),
+                          ? [...selected, feature]
+                          : selected.filter((item) => item !== feature),
                       )
                     }}
                   />
