@@ -58,6 +58,7 @@ try {
     'src/app/api/financial/tests/charges/route.integration.test.ts',
     'src/app/api/agenda/tests/team-events/route.integration.test.ts',
     'src/app/api/agenda/tests/events/route.integration.test.ts',
+    'src/app/api/team/tests/share-portfolio.integration.test.ts',
   ])
 } finally {
   if (created) await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`)
