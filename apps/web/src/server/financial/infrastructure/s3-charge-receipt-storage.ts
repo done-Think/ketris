@@ -32,7 +32,7 @@ export class S3ChargeReceiptStorage implements ChargeReceiptStorage {
       if (error instanceof AppError) throw error
       if (error instanceof Error && ['NoSuchKey', 'NotFound'].includes(error.name))
         throw new ChargeReceiptNotFoundError()
-      throw new ChargeReceiptStorageUnavailableError()
+      throw new ChargeReceiptStorageUnavailableError(error)
     }
   }
 

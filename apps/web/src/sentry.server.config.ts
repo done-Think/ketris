@@ -21,5 +21,4 @@ Sentry.init({
     beforeSendLog: beforeFaceCheckLog,
   }),
   integrations: [faceCheckPrivacyIntegration()],
-  includeLocalVariables: true,
 })

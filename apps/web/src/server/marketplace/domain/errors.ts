@@ -25,10 +25,11 @@ export class InquiryQuotaExceededError extends AppError {
 }
 
 export class InquiryRateLimitUnavailableError extends AppError {
-  constructor() {
+  constructor(cause?: unknown) {
     super('Serviço temporariamente indisponível.', {
       status: 503,
       code: 'INQUIRY_RATE_LIMIT_UNAVAILABLE',
+      cause,
     })
   }
 }

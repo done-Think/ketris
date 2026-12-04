@@ -76,10 +76,11 @@ export class ChargeReceiptInvalidError extends AppError {
 }
 
 export class ChargeReceiptStorageUnavailableError extends AppError {
-  constructor() {
+  constructor(cause?: unknown) {
     super('Serviço de comprovantes indisponível.', {
       status: 503,
       code: 'CHARGE_RECEIPT_STORAGE_UNAVAILABLE',
+      cause,
     })
   }
 }

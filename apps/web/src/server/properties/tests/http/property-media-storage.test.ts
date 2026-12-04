@@ -226,5 +226,9 @@ describe('property media storage through the actual composition and HTTP handler
     expect(response.status).toBe(503)
     expect((await response.json()).error.code).toBe('PROPERTY_MEDIA_STORAGE_UNAVAILABLE')
     expect(captureException).toHaveBeenCalledTimes(1)
+    expect(captureException.mock.calls[0][0]).toMatchObject({
+      code: 'PROPERTY_MEDIA_STORAGE_UNAVAILABLE',
+      cause: expect.any(Error),
+    })
   })
 })

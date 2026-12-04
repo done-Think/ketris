@@ -33,6 +33,7 @@ export class S3ContractDocumentStorage implements ContractDocumentStorage {
       throw new AppError('Serviço de documentos indisponível.', {
         status: 503,
         code: 'CONTRACT_DOCUMENT_STORAGE_UNAVAILABLE',
+        cause: error,
       })
     }
   }
