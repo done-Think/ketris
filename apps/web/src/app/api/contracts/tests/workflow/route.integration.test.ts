@@ -231,6 +231,7 @@ it('registra a assinatura como manual com evidência, ativa ao final e encerra s
   const charges = await prisma.charge.findMany({ where: { contractId: fixture.contractId } })
   expect(charges).toHaveLength(1)
   expect(charges[0].amount.toNumber()).toBe(1750.75)
+  expect(charges[0].dueDate).toEqual(new Date('2031-01-05T00:00:00.000Z'))
   const response = await close(
     contractRequest(fixture.ownerToken, '/close', 'POST', { reason: 'Locação encerrada' }),
     context(),
