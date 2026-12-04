@@ -81,7 +81,12 @@ export class ProcessInstagramPublicationUseCase {
       if (!job.containerId) {
         await this.repository.patch(job, { status: 'PREPARING' })
         if (!job.preparedKeys.length) {
-          const preparedKeys = await this.media.prepare(job.tenantId, job.id, job.imageUrls)
+          const preparedKeys = await this.media.prepare(
+            job.tenantId,
+            job.id,
+            job.imageUrls,
+            job.imageCrops ?? [],
+          )
           await this.repository.patch(job, { preparedKeys })
         }
         await this.api.checkLimit(job.accountId, token)

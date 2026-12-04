@@ -10940,6 +10940,13 @@ export interface paths {
         content: {
           'application/json': {
             caption: string
+            /** @default [] */
+            imageCrops?: {
+              url: string
+              x: number
+              y: number
+              zoom: number
+            }[]
             imageUrls: string[]
           }
         }

@@ -1,4 +1,5 @@
 import type { InstagramIdentity, InstagramToken } from '../../types/instagram'
+import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
 
 export interface InstagramApi {
   authorizeUrl(state: string): string
@@ -31,7 +32,12 @@ export interface InstagramTokenVault {
 }
 
 export interface InstagramMedia {
-  prepare(tenantId: string, jobId: string, urls: string[]): Promise<string[]>
+  prepare(
+    tenantId: string,
+    jobId: string,
+    urls: string[],
+    crops?: InstagramPhotoCrop[],
+  ): Promise<string[]>
   url(jobId: string, index: number): string
   remove(keys: string[]): Promise<void>
 }

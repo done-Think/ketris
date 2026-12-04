@@ -1,5 +1,6 @@
 import { isBrazilianState } from '@shared/config/brazilian-states'
 import { z } from 'zod'
+import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
 import {
   propertyNegotiationConditions,
   conditionsForPurpose,
@@ -112,6 +113,7 @@ export function createDashboardPropertySchema(
       instagramEnabled: z.boolean().default(false),
       instagramCaption: z.string().max(2200).default(''),
       instagramImageUrls: z.array(z.string()).max(20).default([]),
+      instagramImageCrops: instagramPhotoCropsSchema.default([]),
     })
     .superRefine((values, context) => {
       const purpose =
@@ -187,4 +189,5 @@ export const createDashboardPropertyDefaultValues: CreateDashboardPropertyFormVa
   instagramEnabled: false,
   instagramCaption: '',
   instagramImageUrls: [],
+  instagramImageCrops: [],
 }

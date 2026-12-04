@@ -90,6 +90,9 @@ export function CreatePropertyDashboardPage() {
             await instagramService.queue(property.id, {
               caption: values.instagramCaption,
               imageUrls: values.instagramImageUrls,
+              imageCrops: values.instagramImageCrops.filter((crop) =>
+                values.instagramImageUrls.includes(crop.url),
+              ),
             })
             enqueueSnackbar(instagramT('queued'), { variant: 'info' })
           } catch {

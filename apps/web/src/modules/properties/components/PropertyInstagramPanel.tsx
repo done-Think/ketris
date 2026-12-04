@@ -25,6 +25,7 @@ import { useInstagramConnection, useInstagramPublications } from '@shared/hooks/
 import { instagramService } from '@shared/lib/api/instagram-service'
 import { styles } from '../styles/property-instagram-panel.styles'
 import type { PropertyInstagramPanelProps } from '../types/instagram'
+import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
 
 export function PropertyInstagramPanel({ property }: PropertyInstagramPanelProps) {
   const { data: session } = useSession()
@@ -42,6 +43,7 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [caption, setCaption] = useState('')
+  const [crops, setCrops] = useState<InstagramPhotoCrop[]>([])
   const [busy, setBusy] = useState(false)
   const job = publications.data?.publications.find(
     (item) => item.accountId === connection.data?.accountId,
@@ -57,7 +59,11 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
   async function submit() {
     setBusy(true)
     try {
-      await instagramService.queue(property.id, { caption, imageUrls: selected })
+      await instagramService.queue(property.id, {
+        caption,
+        imageUrls: selected,
+        imageCrops: crops.filter((crop) => selected.includes(crop.url)),
+      })
       await client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
       enqueueSnackbar(t('queued'), { variant: 'info' })
       setOpen(false)
@@ -142,6 +148,8 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
         <DialogTitle>{t('target', { username: connection.data?.username ?? '' })}</DialogTitle>
         <DialogContent>
           <InstagramPostEditor
+            crops={crops}
+            onCropsChange={setCrops}
             images={images}
             selected={selected}
             caption={caption}

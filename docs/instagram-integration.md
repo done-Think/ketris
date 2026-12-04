@@ -44,10 +44,20 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
 - Imagens JPEG, até 8 MB, proporção entre 4:5 e 1,91:1. A referência atual permite até
   20 itens no carrossel. Legenda limitada a 2.200 caracteres nesta implementação.
 - A Meta precisa baixar as imagens sem login no Ketris. O backend lê somente fotos do
-  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com recorte central
-  que preenche o quadrado sem adicionar margens. A revisão mostra esse enquadramento;
-  partes próximas das bordas podem ficar fora da publicação. Os originais não são
-  modificados. Links assinados duram 48 horas.
+  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com o recorte escolhido
+  pelo usuário para cada foto, sem adicionar margens. O botão Editar enquadramento ativa
+  uma moldura na própria foto: o centro move o recorte e os cantos alteram seu tamanho.
+  A edição tem suporte a toque e teclado. Os originais não são modificados.
+  Links assinados duram 48 horas.
+- O payload inclui `imageCrops`, uma lista de `{ url, x, y, zoom }`. A URL mantém a
+  associação ao reordenar fotos. `x` e `y` variam de 0 a 1 e representam a posição
+  no intervalo disponível de movimento. `zoom` varia de 1 a 3. A orientação EXIF é
+  aplicada antes do recorte. Prévia e backend usam a mesma geometria e arredondamento
+  em pixels. Fotos sem ajuste continuam com recorte central e zoom 1.
+- `InstagramPublication.imageCrops` guarda o ajuste para o worker e suas tentativas.
+  A migration `20261201120000_instagram_photo_crops` adiciona apenas essa coluna JSONB,
+  com padrão `[]`. Aplicá-la exige autorização separada e deve anteceder o deploy do
+  código que lê a coluna. A demo local funciona sem essa aplicação.
 - O recorte se aplica às novas cópias preparadas. Fotos já preparadas para trabalhos
   em andamento e posts já publicados não são alterados automaticamente. Margens que
   já fazem parte da foto original não são detectadas nem removidas especificamente.

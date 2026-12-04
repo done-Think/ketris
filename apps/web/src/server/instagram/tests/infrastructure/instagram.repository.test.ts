@@ -17,6 +17,7 @@ vi.mock('@server/db/prisma', () => ({
 const repository = new PrismaInstagramRepository()
 const sample = {
   ...publication(),
+  imageCrops: [{ url: publication().imageUrls[0], x: 1, y: 0, zoom: 2 }],
   lockedUntil: null,
   nextAttemptAt: new Date(),
   updatedAt: new Date(),
@@ -91,6 +92,7 @@ describe('Instagram publication deduplication recovery', () => {
           },
           data: expect.objectContaining({
             caption: 'Reviewed caption',
+            imageCrops: sample.imageCrops,
             status: 'QUEUED',
             attempts: 0,
             containerId: null,

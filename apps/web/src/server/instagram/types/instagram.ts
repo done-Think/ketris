@@ -1,4 +1,5 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
+import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
 
 export type InstagramActor = { tenantId: string; id: string; role: UserRole }
 export type InstagramConnection = {
@@ -40,6 +41,7 @@ export type InstagramPublication = {
   dedupeKey: string
   caption: string
   imageUrls: string[]
+  imageCrops?: InstagramPhotoCrop[]
   preparedKeys: string[]
   status: InstagramStatus
   containerId: string | null
@@ -61,6 +63,7 @@ export type NewInstagramPublication = Pick<
   | 'dedupeKey'
   | 'caption'
   | 'imageUrls'
+  | 'imageCrops'
 >
 export type InstagramPublicationPatch = Partial<
   Pick<

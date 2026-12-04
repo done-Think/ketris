@@ -20,13 +20,6 @@ export const styles = {
   coverBadge: { position: 'absolute', top: 16, left: 16, pointerEvents: 'none' },
   dragging: { opacity: 0.5 },
   dropTarget: { outline: '2px dashed', outlineColor: 'primary.main', outlineOffset: 2 },
-  image: {
-    width: '100%',
-    aspectRatio: '1',
-    objectFit: 'cover',
-    objectPosition: 'center',
-    display: 'block',
-  },
   controls: {
     display: 'flex',
     alignItems: 'center',
@@ -56,12 +49,6 @@ export const styles = {
   arrowIcon: {
     fontSize: iconSize.sm,
     fill: 'currentColor',
-  },
-  draggableImage: {
-    cursor: 'grab',
-    userSelect: 'none',
-    WebkitTouchCallout: 'none',
-    '&:active': { cursor: 'grabbing' },
   },
   selection: { minWidth: 0, mr: 0 },
   liveRegion: {

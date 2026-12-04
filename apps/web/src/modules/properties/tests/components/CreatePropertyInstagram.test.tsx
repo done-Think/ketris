@@ -38,6 +38,7 @@ vi.mock('../../schemas/create-dashboard-property-schema', async (importOriginal)
       instagramEnabled: true,
       instagramCaption: 'Confirmed caption',
       instagramImageUrls: ['/photo.jpg'],
+      instagramImageCrops: [{ url: '/photo.jpg', x: 1, y: 0, zoom: 2 }],
       media: [{ url: '/photo.jpg' }],
     },
   }
@@ -61,6 +62,7 @@ describe('Property website publication independent of Instagram', () => {
     expect(mocks.queue).toHaveBeenCalledWith('new-property', {
       caption: 'Confirmed caption',
       imageUrls: ['/photo.jpg'],
+      imageCrops: [{ url: '/photo.jpg', x: 1, y: 0, zoom: 2 }],
     })
     expect(mocks.publish.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.queue.mock.invocationCallOrder[0],
