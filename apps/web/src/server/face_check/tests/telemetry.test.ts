@@ -8,9 +8,18 @@ import { beforeSendFaceCheckEvent } from '@shared/lib/face-check-telemetry-priva
 const sentry = vi.hoisted(() => ({
   processors: [] as ((event: object) => object)[],
   captured: [] as object[],
+  unavailable: false,
+  flush: vi.fn(),
+  after: vi.fn(),
+}))
+vi.mock('next/server', async (actual) => ({
+  ...(await actual<typeof import('next/server')>()),
+  after: sentry.after,
 }))
 vi.mock('@sentry/nextjs', () => ({
+  flush: sentry.flush,
   withScope: (callback: (scope: object) => void) => {
+    if (sentry.unavailable) throw new Error('Sentry transport down')
     const processors: ((event: object) => object)[] = []
     sentry.processors = processors
     callback({
@@ -32,11 +41,13 @@ vi.mock('@sentry/nextjs', () => ({
 }))
 
 import { withFaceCheckErrors } from '../http/with-face-check-errors'
-import { reportFaceCheckFailure } from '../http/telemetry'
+import { flushFaceCheckReports, reportFaceCheckFailure } from '../http/telemetry'
 import { FaceCheckError } from '../http/errors'
 
 beforeEach(() => {
   sentry.captured.length = 0
+  sentry.unavailable = false
+  vi.clearAllMocks()
 })
 
 function delivered() {
@@ -82,6 +93,44 @@ describe('face_check failure telemetry', () => {
         tags: { module: 'face_check', code: 'STORAGE_UNAVAILABLE' },
       }),
     ])
+  })
+
+  it('keeps the route answer when the report itself fails', async () => {
+    sentry.unavailable = true
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const handler = withFaceCheckErrors(async () => {
+      throw new FaceCheckError('ENGINE_UNAVAILABLE', 503)
+    })
+
+    const response = await handler(new Request('https://app.test/api/face_check/sessions'))
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ error: { code: 'ENGINE_UNAVAILABLE' } })
+    expect(() =>
+      reportFaceCheckFailure('liveness_check', new FaceCheckError('ENGINE_DOWN', 503)),
+    ).not.toThrow()
+  })
+
+  it('sends the same failure once per minute', () => {
+    vi.useFakeTimers()
+    const failure = new FaceCheckError('SES_UNAVAILABLE', 503)
+
+    reportFaceCheckFailure('invitation_email', failure)
+    reportFaceCheckFailure('invitation_email', failure)
+    expect(sentry.captured).toHaveLength(1)
+
+    vi.advanceTimersByTime(60_000)
+    reportFaceCheckFailure('invitation_email', failure)
+    expect(sentry.captured).toHaveLength(2)
+    vi.useRealTimers()
+  })
+
+  it('waits for the reports to be sent before the worker function ends', () => {
+    flushFaceCheckReports()
+
+    expect(sentry.flush).not.toHaveBeenCalled()
+    sentry.after.mock.calls[0][0]()
+    expect(sentry.flush).toHaveBeenCalledWith(2000)
   })
 
   it('does not report a face_check route refusal below 500', async () => {

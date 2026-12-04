@@ -4,7 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const purge = vi.hoisted(() => vi.fn())
 const report = vi.hoisted(() => vi.fn())
-vi.mock('@server/face_check/http/telemetry', () => ({ reportFaceCheckFailure: report }))
+const flush = vi.hoisted(() => vi.fn())
+vi.mock('@server/face_check/http/telemetry', () => ({
+  reportFaceCheckFailure: report,
+  flushFaceCheckReports: flush,
+}))
 vi.mock('@server/face_check/purge', () => ({ purgeFaceCheckEvidence: purge }))
 import { GET } from '../../../app/api/internal/face_check/cleanup/route'
 
@@ -41,6 +45,7 @@ it('confirms deletion counts only for the authorized scheduler without caching',
 it('reports partial failure and sanitizes storage exceptions for scheduler retries', async () => {
   purge.mockResolvedValueOnce({ deleted: 1, failed: 1 })
   expect((await GET(request('Bearer retention-test-secret-with-32-bytes'))).status).toBe(503)
+  expect(flush).toHaveBeenCalledTimes(1)
   purge.mockRejectedValueOnce(new Error('private object key or credentials'))
   const response = await GET(request('Bearer retention-test-secret-with-32-bytes'))
   expect(response.status).toBe(503)
@@ -53,10 +58,12 @@ it('reports an unexpected worker failure to telemetry', async () => {
   const response = await GET(request('Bearer retention-test-secret-with-32-bytes'))
   expect(response.status).toBe(503)
   expect(report).toHaveBeenCalledTimes(1)
+  expect(flush).toHaveBeenCalledTimes(1)
   expect(report).toHaveBeenCalledWith('evidence_purge', failure)
 })
 
 it('does not report a worker run that completes', async () => {
   await GET(request('Bearer retention-test-secret-with-32-bytes'))
   expect(report).not.toHaveBeenCalled()
+  expect(flush).not.toHaveBeenCalled()
 })

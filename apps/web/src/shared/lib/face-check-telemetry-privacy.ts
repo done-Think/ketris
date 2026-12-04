@@ -14,6 +14,8 @@ export const faceCheckPrivateSelector = '[data-face-check-private]'
 export const faceCheckDiagnosticMessage = 'face_check.unexpected_failure'
 export const faceCheckDiagnosticOperations = [
   'photo_match',
+  'photo_inspect',
+  'liveness_check',
   'analysis_job',
   'evidence_purge',
   'invitation_email',
