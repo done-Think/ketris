@@ -1,7 +1,8 @@
-import { captureException } from '@sentry/nextjs'
 import { z } from 'zod'
 
 import type { RateLimitStore } from '@server/security/types/rate-limit.types'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import type { AddressGeocoder, AddressLocation, GeocodingAddress } from './address-geocoder.port'
 import { brazilianStates } from './brazilian-states'
 
@@ -42,6 +43,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
     private readonly searchUrl: string,
     private readonly userAgent: string,
     private readonly quota: RateLimitStore,
+    private readonly failures: FailureReporter = failureReporter,
   ) {}
 
   async locate(address: GeocodingAddress): Promise<AddressLocation> {
@@ -131,7 +133,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
       }
       return this.remember(key, { status: 'notFound' }, 900000)
     } catch (error) {
-      captureException(error)
+      this.failures.report({ module: 'location', operation: 'geocoding', error })
       return this.remember(key, { status: 'unavailable' }, 10000)
     }
   }
