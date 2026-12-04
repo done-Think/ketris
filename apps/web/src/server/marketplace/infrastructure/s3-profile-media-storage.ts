@@ -40,7 +40,13 @@ export class S3ProfileMediaStorage implements ProfileMediaStoragePort {
       )
       const body = object.Body?.transformToWebStream()
 
-      return body ? { body, contentType: object.ContentType ?? 'application/octet-stream' } : null
+      return body
+        ? {
+            body,
+            contentType: object.ContentType ?? 'application/octet-stream',
+            contentLength: object.ContentLength,
+          }
+        : null
     } catch (error) {
       if (error instanceof Error && error.name === 'NoSuchKey') return null
       throw error

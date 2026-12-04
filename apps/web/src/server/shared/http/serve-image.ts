@@ -2,7 +2,7 @@ import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { NextResponse } from 'next/server'
 
 import { getS3Client, getUploadsBucketName } from '../storage/s3-client'
-import { storedMediaSecurityHeaders } from './stored-media-headers'
+import { storedMediaLengthHeader, storedMediaSecurityHeaders } from './stored-media-headers'
 
 export async function serveStoredImage(key: string): Promise<NextResponse> {
   try {
@@ -15,6 +15,7 @@ export async function serveStoredImage(key: string): Promise<NextResponse> {
       headers: {
         'Content-Type': object.ContentType ?? 'application/octet-stream',
         'Cache-Control': 'public, max-age=31536000, immutable',
+        ...storedMediaLengthHeader(object.ContentLength),
         ...storedMediaSecurityHeaders,
       },
     })

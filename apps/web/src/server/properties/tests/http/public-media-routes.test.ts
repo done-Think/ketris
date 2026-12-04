@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET as avatarMedia } from '@/app/api/auth/media/[...key]/route'
 import { GET as propertyMedia } from '@/app/api/properties/media/[...key]/route'
 import { GET as profileMedia } from '@/app/api/marketplace/media/[...key]/route'
-import { streamingOnlyS3Body } from '@server/shared/tests/fixtures/streaming-only-s3-body'
+import {
+  s3BodyFailingMidStream,
+  streamingOnlyS3Body,
+} from '@server/shared/tests/fixtures/streaming-only-s3-body'
 
 const { send, readLocalUpload, useLocal } = vi.hoisted(() => ({
   send: vi.fn(),
@@ -30,6 +33,7 @@ beforeEach(() => {
   send.mockResolvedValue({
     Body: streamingOnlyS3Body([1, 2, 3]),
     ContentType: 'image/jpeg',
+    ContentLength: 3,
   })
 })
 
@@ -75,9 +79,23 @@ describe.each([
     expect(response.status).toBe(200)
     expect(send.mock.calls[0][0].input.Key).toBe(allowed.join('/'))
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
+    expect(response.headers.get('Content-Length')).toBe('3')
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(response.headers.get('Content-Security-Policy')).toBe("default-src 'none'; sandbox")
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2, 3])
+  })
+
+  it('fails the download when storage breaks in the middle of the stream', async () => {
+    send.mockResolvedValue({
+      Body: s3BodyFailingMidStream([1, 2]),
+      ContentType: 'image/jpeg',
+      ContentLength: 3,
+    })
+
+    const response = await handler(request, { params: Promise.resolve({ key: allowed }) })
+
+    expect(response.headers.get('Content-Length')).toBe('3')
+    await expect(response.arrayBuffer()).rejects.toThrow('S3 connection reset')
   })
 })
 

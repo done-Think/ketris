@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { storedMediaLengthHeader } from '@server/shared/http/stored-media-headers'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
 import { instagramContainer } from '@server/instagram/container'
 import { mediaSignature, safeEqual } from '@server/instagram/infrastructure/token-vault'
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest, context: InstagramMediaContext) 
       headers: {
         'Content-Type': 'image/jpeg',
         'Cache-Control': 'private, no-store',
+        ...storedMediaLengthHeader(object.ContentLength),
         'X-Content-Type-Options': 'nosniff',
       },
     })

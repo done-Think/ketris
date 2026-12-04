@@ -19,7 +19,9 @@ beforeEach(() => {
     preparedKeys: ['properties/tenant-a/instagram/job/0.jpg'],
     status: 'READY',
   })
-  mocks.send.mockReset().mockResolvedValue({ Body: streamingOnlyS3Body([1, 2, 3]) })
+  mocks.send
+    .mockReset()
+    .mockResolvedValue({ Body: streamingOnlyS3Body([1, 2, 3]), ContentLength: 3 })
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -36,6 +38,7 @@ describe('Expiring media URL for Meta', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('image/jpeg')
     expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(response.headers.get('content-length')).toBe('3')
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2, 3])
   })
   it('rejects expired and tampered URLs before reading any tenant data', async () => {
