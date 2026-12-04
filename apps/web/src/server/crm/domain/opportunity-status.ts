@@ -33,3 +33,14 @@ export function statusForResponse(action: OpportunityResponseAction): Opportunit
 export function canRespond(status: OpportunityStatus): boolean {
   return status === 'SENT' || status === 'IN_NEGOTIATION' || status === 'REJECTED'
 }
+
+export function canRespondWith(
+  status: OpportunityStatus,
+  action: OpportunityResponseAction,
+): boolean {
+  if (!canRespond(status)) return false
+  const nextStatus = statusForResponse(action)
+  if (status === nextStatus) return action === 'REQUEST_INFORMATION'
+
+  return canTransition(status, nextStatus)
+}

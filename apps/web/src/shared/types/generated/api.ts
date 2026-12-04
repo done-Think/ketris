@@ -5212,7 +5212,7 @@ export interface paths {
     put?: never
     /**
      * Responde a uma proposta: aceitar, recusar ou pedir mais informações
-     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida — só uma oportunidade em SENT, IN_NEGOTIATION ou REJECTED pode ser respondida (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
+     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida e segue as mesmas transições do PATCH. SENT e IN_NEGOTIATION aceitam qualquer ação; REJECTED só aceita REQUEST_INFORMATION, que reabre a negociação (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
      */
     post: {
       parameters: {
@@ -5268,7 +5268,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse']
           }
         }
-        /** @description A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT). */
+        /** @description A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: INVALID_STATUS_TRANSITION). */
         409: {
           headers: {
             [name: string]: unknown
