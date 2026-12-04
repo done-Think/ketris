@@ -7,10 +7,17 @@ import { authOptions } from '@server/auth/session/auth-options'
 import { instagramContainer } from '@server/instagram/container'
 import { getInstagramConfig } from '@server/instagram/config'
 import { InstagramError } from '@server/instagram/domain/errors'
+import { handleRouteError } from '@server/shared/http'
 
 export const runtime = 'nodejs'
 export async function GET(request: NextRequest) {
-  const config = getInstagramConfig()
+  let config: ReturnType<typeof getInstagramConfig>
+  try {
+    config = getInstagramConfig()
+  } catch (error) {
+    // Integração desligada ou mal configurada: sem origem confiável para redirecionar.
+    return handleRouteError(error, request)
+  }
   const redirect = new URL('/pt/dashboard/profile', config.mediaOrigin)
   try {
     const session = await getServerSession(authOptions)

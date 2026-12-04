@@ -7,6 +7,7 @@ import {
   uploadedImageTooLargeMessage,
 } from '@server/shared/config/uploaded-images'
 import {
+  InvalidMultipartBodyError,
   readImageUploadForm,
   UploadLengthRequiredError,
   UploadTooLargeError,
@@ -26,6 +27,22 @@ function requestDeclaring(contentLength?: string) {
 }
 
 describe('readImageUploadForm', () => {
+  it.each([
+    ['JSON', 'application/json', '{}'],
+    ['multipart malformado', 'multipart/form-data; boundary=x', 'not multipart'],
+  ])('responde 400 para corpo %s em vez de erro de servidor', async (_, contentType, body) => {
+    const request = new Request('http://localhost/upload', {
+      method: 'POST',
+      headers: { 'content-type': contentType, 'content-length': String(body.length) },
+      body,
+    })
+
+    const error = await readImageUploadForm(request).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(InvalidMultipartBodyError)
+    expect(error).toMatchObject({ status: 400, code: 'INVALID_MULTIPART_BODY' })
+  })
+
   it('reads the form when the declared size is within the limit', async () => {
     const form = new FormData()
     form.set('file', new File([new Uint8Array(10)], 'photo.jpg', { type: 'image/jpeg' }))
