@@ -5,8 +5,7 @@ import { unavailableAddressGeocoder } from '../../location/address-geocoder.port
 import { NominatimAddressGeocoder } from '../../location/nominatim-address-geocoder'
 import { resolveAddressCoordinates } from '../../location/resolve-address-coordinates'
 
-const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
-vi.mock('@sentry/nextjs', () => ({ captureException }))
+const failures = { report: vi.fn() }
 
 const address = {
   street: 'Rua Padre Júlio Chevalier',
@@ -38,6 +37,7 @@ function setup(payload: unknown = [result]) {
     'https://geocoder.example/search',
     'Ketris/1.0',
     quota,
+    failures,
   )
   return { fetch, quota, geocoder }
 }
@@ -145,7 +145,12 @@ describe('address geocoding', () => {
     })
     expect(await geocoder.locate(address)).toEqual({ status: 'unavailable' })
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(captureException).toHaveBeenCalledTimes(1)
+    expect(failures.report).toHaveBeenCalledTimes(1)
+    expect(failures.report).toHaveBeenCalledWith({
+      module: 'location',
+      operation: 'geocoding',
+      error: new Error('Network unavailable'),
+    })
   })
 
   it('handles upstream 429 and shared-quota failure without breaking property access', async () => {
