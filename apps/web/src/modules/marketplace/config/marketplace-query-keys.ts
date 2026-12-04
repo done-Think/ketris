@@ -34,6 +34,7 @@ export const marketplaceQueryKeys = {
     [...marketplaceQueryKeys.own(actorKey), 'tenant-agents'] as const,
   profileMediaUpload: () => [...marketplaceQueryKeys.all, 'profile-media-upload'] as const,
   logoPalette: (logoUrl: string) => [...marketplaceQueryKeys.all, 'logo-palette', logoUrl] as const,
+  favoritesAll: () => [...marketplaceQueryKeys.all, 'favorites'] as const,
   favorites: (actorKey: QueryScope) =>
-    [...marketplaceQueryKeys.own(actorKey), 'favorites'] as const,
+    [...marketplaceQueryKeys.favoritesAll(), ...actorKey] as const,
 }
