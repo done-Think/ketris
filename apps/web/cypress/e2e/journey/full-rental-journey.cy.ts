@@ -1,5 +1,7 @@
 import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '../../../src/shared/config/api-contract'
 import { randomCnpj, randomCpf, saoPauloDate } from '../../support/journey-data'
+import { sha256, signedPut } from '../../support/journey-seed'
+import { api, journeyPassword } from '../../support/journey-ui'
 import type { AuthTestEmail } from '../../types/auth-mailbox'
 import type { JourneyEvidence } from '../../types/journey-fixtures'
 import type { TeamInvitationEmail } from '../../types/team-fixtures'
@@ -10,11 +12,8 @@ import type { TeamInvitationEmail } from '../../types/team-fixtures'
 // abre e conclui uma manutenção, pede verificação de identidade e encerra a locação. Cada passo
 // usa o resultado do anterior, então uma regressão em qualquer módulo quebra a jornada inteira.
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
-type Body = Record<string, unknown>
-
 const run = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-const password = 'jornada-local-e2e-senha-123'
+const password = journeyPassword
 const people = {
   agency: { name: 'Gestora Jornada', email: `gestora-${run}@journey.example.test` },
   broker: { name: 'Corretor Jornada', email: `corretor-${run}@journey.example.test` },
@@ -29,60 +28,14 @@ const documents = {
   renter: randomCpf(),
 }
 
-function api<T = Body>(
-  method: Method,
-  url: string,
-  token?: string,
-  body?: unknown,
-  status = 0,
-): Cypress.Chainable<T> {
-  return cy
-    .request<T>({
-      method,
-      url: `/api${url}`,
-      body: body as Cypress.RequestBody,
-      // Rotas de escrita conferem a origem, como acontece no navegador.
-      headers: {
-        Origin: Cypress.config('baseUrl') ?? '',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      failOnStatusCode: false,
-      log: false,
-    })
-    .then((response) => {
-      const ok = status ? response.status === status : response.status < 400
-      expect(ok, `${method} ${url} → ${response.status} ${JSON.stringify(response.body)}`).to.eq(
-        true,
-      )
-    })
-    .its('body', { log: false })
-}
 function login(email: string) {
   return api<{ accessToken: string; user: { id: string } }>('POST', '/auth/login', undefined, {
     email,
     password,
   })
 }
-async function sha256(bytes: Uint8Array<ArrayBuffer>) {
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
-}
 function pdf(name: string) {
   return new TextEncoder().encode(`%PDF-1.7\n% ${name} ${run}\n%%EOF\n`)
-}
-// Envia o arquivo para a URL assinada (simulador S3 local) como o navegador faz.
-function signedPut(
-  target: { uploadUrl: string; headers?: Record<string, string> },
-  bytes: Uint8Array<ArrayBuffer>,
-) {
-  return cy
-    .wrap(
-      fetch(target.uploadUrl, { method: 'PUT', headers: target.headers ?? {}, body: bytes }).then(
-        (response) => response.status,
-      ),
-      { log: false },
-    )
-    .should('eq', 200)
 }
 const isoDate = saoPauloDate
 // Próximo dia útil às 10h (São Paulo), com folga para a antecedência mínima da agenda.

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
+import { RENTER_TENANT_SLUG } from '../../src/server/shared/domain/system-tenants'
 import type { JourneyEvidence, JourneyEvidenceInput } from '../types/journey-fixtures'
 
 // The journey creates real data through the API on a disposable database; these helpers only
@@ -121,5 +122,17 @@ export async function cleanupJourney(prisma: PrismaClient, tenantIds: string[]) 
     prisma.contract.deleteMany({ where }),
     prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } }),
   ])
+  return null
+}
+
+// Renter sign-up needs the system tenant that `prisma db seed` creates; the E2E database only runs
+// the migrations, so the journeys ensure it the same way the seed does.
+export async function ensureRenterSystemTenant(prisma: PrismaClient) {
+  assertIsolatedDatabase()
+  await prisma.tenant.upsert({
+    where: { slug: RENTER_TENANT_SLUG },
+    update: {},
+    create: { slug: RENTER_TENANT_SLUG, name: 'Locatários Ketris' },
+  })
   return null
 }

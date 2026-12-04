@@ -45,6 +45,7 @@ import type { TeamFixtureInput } from './cypress/types/team-fixtures'
 import {
   cleanupJourney,
   moveJourneyEventToPast,
+  ensureRenterSystemTenant,
   readJourneyEvidence,
 } from './cypress/support/journey-fixtures'
 import type { JourneyEvidenceInput } from './cypress/types/journey-fixtures'
@@ -156,6 +157,7 @@ export default defineConfig({
         readJourneyEvidence: (input: JourneyEvidenceInput) => readJourneyEvidence(prisma, input),
         cleanupJourney: (tenantIds: string[]) => cleanupJourney(prisma, tenantIds),
         moveJourneyEventToPast: (eventId: string) => moveJourneyEventToPast(prisma, eventId),
+        ensureRenterSystemTenant: () => ensureRenterSystemTenant(prisma),
         readTeamInvitationEmail(email: string) {
           if (!mailbox)
             throw new Error('O simulador de e-mail Auth não foi habilitado para esta execução.')

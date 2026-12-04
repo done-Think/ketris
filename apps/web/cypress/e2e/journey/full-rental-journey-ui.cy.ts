@@ -1,4 +1,5 @@
 import { nextBusinessDay, randomCnpj, randomCpf, saoPauloDate } from '../../support/journey-data'
+import { dialog, enterCode, open, uiLogin } from '../../support/journey-ui'
 import type { AuthTestEmail } from '../../types/auth-mailbox'
 import type { JourneyEvidence } from '../../types/journey-fixtures'
 import type { TeamInvitationEmail } from '../../types/team-fixtures'
@@ -24,38 +25,6 @@ const propertyTitle = `Apartamento Jornada UI ${run}`
 const ticketTitle = `Torneira pingando ${run}`
 const documents = { agency: randomCnpj(), broker: randomCpf(), owner: randomCpf() }
 
-function dialog() {
-  return cy.get('[role="dialog"]').filter(':visible').last()
-}
-function enterCode(code: string) {
-  cy.get('input[autocomplete="one-time-code"]')
-    .closest('[role="group"]')
-    .find('input')
-    .each(($input, index) => {
-      cy.wrap($input, { log: false }).type(`{selectall}${code[index]}`, { log: false })
-    })
-}
-// Digita só depois de a página carregar a sessão (hidratada); senão o React apaga o que já foi
-// digitado e o e-mail fica cortado.
-function login(email: string) {
-  cy.intercept('GET', '**/api/auth/session').as('loginSession')
-  cy.visit('/pt/login')
-  cy.wait('@loginSession')
-  cy.get('input[name="email"]').type(email).should('have.value', email)
-  cy.get('input[name="password"]').type(password, { log: false })
-  cy.get('button')
-    .filter(':visible')
-    .contains(/^Entrar$/)
-    .click()
-  cy.location('pathname', { timeout: 90000 }).should('not.include', '/login')
-}
-// Abre a tela e só segue depois da primeira busca de dados dela: é o sinal de que o React já
-// assumiu a página. Antes disso, cliques e digitação se perdem na hidratação.
-function open(path: string, firstRequest: string) {
-  cy.intercept('GET', firstRequest).as('screenData')
-  cy.visit(path)
-  cy.wait('@screenData', { timeout: 120000 })
-}
 function pickTime(time: string) {
   const [hour, minute] = time.split(':')
   cy.get('input[name="scheduledTime"]').click()
@@ -115,7 +84,7 @@ describeIsolated(
     })
 
     it('2. convida o corretor pela tela de equipe e ele define a senha pelo link do e-mail', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       open('/pt/dashboard/team', '**/api/team*')
       cy.contains('button', 'Convidar corretor').click()
       dialog().find('input[name="name"]').type(broker.name)
@@ -136,7 +105,7 @@ describeIsolated(
     })
 
     it('3. cadastra a proprietária no CRM', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       open('/pt/crm/contacts', '**/api/crm/contacts?*')
       cy.contains('button', 'Novo Contato').click()
       dialog().find('input[name="name"]').type(owner.name)
@@ -153,7 +122,7 @@ describeIsolated(
     })
 
     it('4. cadastra o imóvel pelo assistente, com foto real, e publica', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       open('/pt/dashboard/properties/new', '**/api/properties/brokers*')
       cy.intercept('POST', '**/api/properties/media').as('upload')
       cy.intercept('POST', '**/api/properties').as('createProperty')
@@ -227,7 +196,7 @@ describeIsolated(
     })
 
     it('6. agenda a visita pela agenda', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       open('/pt/dashboard/agenda', '**/api/agenda/events?*')
       cy.intercept('POST', '**/api/agenda/events').as('event')
       cy.get('button').filter(':visible').contains('Novo Evento').click()
@@ -247,7 +216,7 @@ describeIsolated(
     })
 
     it('7. fecha a proposta movendo a oportunidade para a etapa final', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       cy.intercept('PATCH', '**/api/crm/opportunities/*').as('stage')
       cy.then(() =>
         open('/pt/crm/opportunities/' + state.opportunityId, '**/api/crm/opportunities/*'),
@@ -260,7 +229,7 @@ describeIsolated(
     })
 
     it('8. gera o contrato pelo assistente, anexa o PDF e registra as duas assinaturas', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       cy.intercept('POST', '**/api/contracts').as('createContract')
       open('/pt/dashboard/contracts', '**/api/contracts?*')
       cy.contains('button', /Novo Contrato/i).click()
@@ -324,7 +293,7 @@ describeIsolated(
     })
 
     it('9. registra o pagamento do primeiro aluguel com comprovante', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       cy.intercept('POST', '**/payment').as('payment')
       cy.then(() =>
         cy
@@ -358,7 +327,7 @@ describeIsolated(
     })
 
     it('10. abre um chamado de manutenção e conversa com a equipe', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       open('/pt/dashboard/maintenance', '**/api/maintenance/tickets?*')
       cy.intercept('POST', '**/api/maintenance/tickets').as('ticket')
       cy.contains('button', /Novo Chamado|Novo chamado/).click()
@@ -385,7 +354,7 @@ describeIsolated(
     })
 
     it('11. encerra a locação pela tela do contrato e confere o que ficou gravado', () => {
-      login(agency.email)
+      uiLogin(agency.email, password)
       cy.intercept('POST', '**/api/contracts/*/close').as('close')
       cy.then(() => open('/pt/dashboard/contracts/' + state.contractId, '**/api/contracts/*'))
       cy.contains('button', 'Encerrar contrato').click()
