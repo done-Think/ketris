@@ -1,6 +1,7 @@
 import type { GetContractInput } from '../../types/use-case-inputs'
 import { resolveContractReadScope } from '../../domain/contract-access-rules'
 import { ContractNotFoundError } from '../../domain/errors'
+import { redactPartyCpfsForReader } from '../../domain/contract-party-privacy'
 import type { Contract } from '../../domain/contract.entity'
 import type { ContractRepository } from '../ports/contract-repository.port'
 
@@ -15,6 +16,6 @@ export class GetContractUseCase {
       throw new ContractNotFoundError()
     }
 
-    return contract
+    return redactPartyCpfsForReader(contract, scope)
   }
 }
