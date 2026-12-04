@@ -2,19 +2,20 @@ import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { NextResponse } from 'next/server'
 
 import { getS3Client, getUploadsBucketName } from '../storage/s3-client'
-import { storedMediaSecurityHeaders } from './stored-media-headers'
+import { storedMediaLengthHeader, storedMediaSecurityHeaders } from './stored-media-headers'
 
 export async function serveStoredImage(key: string): Promise<NextResponse> {
   try {
     const object = await getS3Client().send(
       new GetObjectCommand({ Bucket: getUploadsBucketName(), Key: key }),
     )
-    const body = await object.Body?.transformToByteArray()
+    const body = object.Body?.transformToWebStream()
     if (!body) return new NextResponse(null, { status: 404 })
-    return new NextResponse(Buffer.from(body), {
+    return new NextResponse(body, {
       headers: {
         'Content-Type': object.ContentType ?? 'application/octet-stream',
         'Cache-Control': 'public, max-age=31536000, immutable',
+        ...storedMediaLengthHeader(object.ContentLength),
         ...storedMediaSecurityHeaders,
       },
     })
