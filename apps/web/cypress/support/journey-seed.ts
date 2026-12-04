@@ -69,11 +69,15 @@ export function uploadPropertyPhoto(token: string): Cypress.Chainable<string> {
 }
 
 // `landlordEmail` puts another person as the contract's landlord, such as an independent owner
-// account that the agency will link to the contract.
+// account that the agency will link to the contract. `extraLeads` send more proposals while the
+// property is still on the market (a rented property leaves the marketplace).
 export function seedActiveLease(
   run: string,
   label = 'Gestora',
-  { landlordEmail }: { landlordEmail?: string } = {},
+  {
+    landlordEmail,
+    extraLeads = [],
+  }: { landlordEmail?: string; extraLeads?: { name: string; email: string }[] } = {},
 ): Cypress.Chainable<ActiveLease> {
   const mail = (who: string) => `${who}-${run}@journey.example.test`
   const lease = {
@@ -181,6 +185,16 @@ export function seedActiveLease(
       notes: 'Tenho interesse.',
     }),
   )
+  for (const lead of extraLeads)
+    cy.then(() =>
+      api('POST', `/marketplace/properties/${lease.propertyId}/inquiries`, undefined, {
+        leadName: lead.name,
+        leadEmail: lead.email,
+        leadPhone: '11944443333',
+        proposedValue: 2500,
+        notes: 'Só consigo pagar 2.500.',
+      }),
+    )
   cy.then(() =>
     api<{ opportunities: { id: string }[] }>(
       'GET',
