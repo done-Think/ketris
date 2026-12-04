@@ -4,7 +4,14 @@ import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '@shared/config/api-co
 type OpenAPIObject = ReturnType<OpenApiGeneratorV3['generateDocument']>
 type PathItem = NonNullable<OpenAPIObject['paths'][string]>
 type OperationObject = NonNullable<PathItem['get']>
-type ResponseObject = { description: string; content?: Record<string, unknown> }
+type Responses = NonNullable<OperationObject['responses']>
+type ResponseEntry = Responses[string]
+type InlineResponse = Exclude<ResponseEntry, { $ref: string }>
+
+/** A response may be a `$ref` to a shared component; only inline ones carry description/content. */
+function isInlineResponse(response: ResponseEntry | undefined): response is InlineResponse {
+  return response !== undefined && !('$ref' in response)
+}
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const
 const ERROR_RESPONSE = { $ref: '#/components/schemas/ErrorResponse' }
@@ -85,7 +92,7 @@ export function standardizeOpenApiDocument(
       operation.operationId ??= toOperationId(method, pathname, usedIds)
       operation.security ??= []
 
-      const responses = (operation.responses ??= {}) as unknown as Record<string, ResponseObject>
+      const responses: Responses = (operation.responses ??= {})
       if (hasBearer(operation) && !responses['401'])
         responses['401'] = {
           description: isPlatformPath(pathname)
@@ -107,19 +114,20 @@ export function standardizeOpenApiDocument(
           },
         ]
         const conflict = responses['409']
-        responses['409'] = conflict
-          ? {
-              ...conflict,
-              description: conflict.description.includes('CLIENT_UPDATE_REQUIRED')
-                ? conflict.description
-                : `${conflict.description} Também usado para ${CLIENT_UPDATE_DESCRIPTION}`,
-            }
-          : { description: CLIENT_UPDATE_DESCRIPTION }
+        if (conflict === undefined || isInlineResponse(conflict))
+          responses['409'] = conflict
+            ? {
+                ...conflict,
+                description: conflict.description.includes('CLIENT_UPDATE_REQUIRED')
+                  ? conflict.description
+                  : `${conflict.description} Também usado para ${CLIENT_UPDATE_DESCRIPTION}`,
+              }
+            : { description: CLIENT_UPDATE_DESCRIPTION }
       }
 
       if (!isBinaryMediaPath(pathname))
         for (const [status, response] of Object.entries(responses))
-          if (Number(status) >= 400 && !response.content)
+          if (Number(status) >= 400 && isInlineResponse(response) && !response.content)
             response.content = { 'application/json': { schema: ERROR_RESPONSE } }
     }
   }
