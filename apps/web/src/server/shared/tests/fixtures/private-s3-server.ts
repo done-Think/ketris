@@ -26,8 +26,12 @@ export async function startPrivateS3Server(port = 0, allowedOrigin?: string) {
       for await (const chunk of request) chunks.push(Buffer.from(chunk))
       const bytes = Buffer.concat(chunks)
       const checksum = createHash('sha256').update(bytes).digest('base64')
+      // Signed uploads (contracts, receipts) always carry SHA-256 and must match it. Direct
+      // PutObject calls (property media) use the SDK's default checksum instead.
+      const declared = request.headers['x-amz-checksum-sha256']
+      const signedUpload = declared !== undefined || url.searchParams.has('X-Amz-Signature')
       if (
-        request.headers['x-amz-checksum-sha256'] !== checksum ||
+        (signedUpload && declared !== checksum) ||
         Number(request.headers['content-length']) !== bytes.length
       ) {
         response.writeHead(400).end()

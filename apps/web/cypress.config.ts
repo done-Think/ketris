@@ -42,6 +42,12 @@ import {
   readTeamEvidence,
 } from './cypress/support/team-fixtures'
 import type { TeamFixtureInput } from './cypress/types/team-fixtures'
+import {
+  cleanupJourney,
+  moveJourneyEventToPast,
+  readJourneyEvidence,
+} from './cypress/support/journey-fixtures'
+import type { JourneyEvidenceInput } from './cypress/types/journey-fixtures'
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { defineConfig } from 'cypress'
@@ -147,6 +153,9 @@ export default defineConfig({
         cleanupTeamFixtures: (tenantIds: string[]) => cleanupTeamFixtures(prisma, tenantIds),
         readTeamEvidence: (input: Parameters<typeof readTeamEvidence>[1]) =>
           readTeamEvidence(prisma, input),
+        readJourneyEvidence: (input: JourneyEvidenceInput) => readJourneyEvidence(prisma, input),
+        cleanupJourney: (tenantIds: string[]) => cleanupJourney(prisma, tenantIds),
+        moveJourneyEventToPast: (eventId: string) => moveJourneyEventToPast(prisma, eventId),
         readTeamInvitationEmail(email: string) {
           if (!mailbox)
             throw new Error('O simulador de e-mail Auth não foi habilitado para esta execução.')
