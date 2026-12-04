@@ -30,7 +30,6 @@ function createRepository(): PropertyRepository {
     findByTenantAndId: vi.fn().mockResolvedValue(property),
     update: vi.fn(),
     setStatus: vi.fn(),
-    findContractProperty: vi.fn(),
     findRenterContractProperty: vi.fn(),
   }
 }

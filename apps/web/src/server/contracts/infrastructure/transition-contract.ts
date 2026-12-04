@@ -1,5 +1,6 @@
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractTransition, ContractWorkflowScope } from '../types/workflow'
+import { propertyStatusOnClosure } from '../domain/contract-activation-rules'
 import { assertContractTransition } from '../domain/contract-workflow-rules'
 import { readContractAfterWrite, runManagedContractMutation } from './contract-write-transaction'
 import { toDomainContract } from './prisma-contract.mapper'
@@ -49,17 +50,20 @@ export function transitionContract(
           where: { id: contract.propertyId, tenantId: scope.tenantId },
           select: { purpose: true, status: true },
         })
-        if (property?.purpose === 'RENT' && property.status !== 'SOLD') {
+        const nextStatus = propertyStatusOnClosure(property, {
+          hasOtherActiveContracts: others > 0,
+        })
+        if (property && nextStatus) {
           await tx.property.update({
             where: { id: contract.propertyId, tenantId: scope.tenantId },
-            data: { status: 'INACTIVE', updatedById: scope.actorId },
+            data: { status: nextStatus, updatedById: scope.actorId },
           })
           await recordPropertyFieldHistory(tx, {
             tenantId: scope.tenantId,
             propertyId: contract.propertyId,
             actorId: scope.actorId,
             action: 'STATUS_CHANGED',
-            changes: [{ field: 'status', before: property.status, after: 'INACTIVE' }],
+            changes: [{ field: 'status', before: property.status, after: nextStatus }],
           })
         }
       }
