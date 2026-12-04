@@ -1,5 +1,5 @@
 import type { ChargeChanges, StoredCharge } from '../types/charge-entity'
-import type { ChargeEditableField } from '../types/charge'
+import type { ChargeEditableField, StoredChargeStatus } from '../types/charge'
 import { isOpenChargeStatus } from './charge-status'
 import {
   ChargeAlreadySettledError,
@@ -35,6 +35,14 @@ export function assertCanSettleCharge(charge: StoredCharge): void {
 
 export function assertCanReversePayment(charge: StoredCharge): void {
   if (charge.storedStatus !== 'PAID') throw new ChargeNotPaidError()
+}
+
+export function statusAfterPaymentReversal(
+  statusBeforePayment: StoredChargeStatus | null,
+): StoredChargeStatus {
+  return statusBeforePayment && isOpenChargeStatus(statusBeforePayment)
+    ? statusBeforePayment
+    : 'PENDING'
 }
 
 export function assertCanDeleteCharge(charge: StoredCharge, hasMovement: boolean): void {

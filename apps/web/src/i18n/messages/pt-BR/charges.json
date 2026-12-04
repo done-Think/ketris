@@ -120,7 +120,7 @@
     },
     "reverse": {
       "title": "Estornar pagamento",
-      "description": "A cobrança volta para pendente. O pagamento e o comprovante ficam no histórico.",
+      "description": "A cobrança volta ao status de antes do pagamento (pendente ou agendada). O pagamento e o comprovante ficam no histórico.",
       "reason": "Motivo do estorno",
       "cancel": "Voltar",
       "confirm": "Estornar pagamento"

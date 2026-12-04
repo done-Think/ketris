@@ -120,7 +120,7 @@
     },
     "reverse": {
       "title": "Revertir pago",
-      "description": "El cobro vuelve a pendiente. El pago y el comprobante quedan en el historial.",
+      "description": "El cobro vuelve al estado que tenía antes del pago (pendiente o programado). El pago y el comprobante quedan en el historial.",
       "reason": "Motivo de la reversión",
       "cancel": "Volver",
       "confirm": "Revertir pago"

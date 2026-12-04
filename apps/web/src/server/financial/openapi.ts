@@ -174,8 +174,9 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
     method: 'post',
     path: '/financial/charges/{id}/payment-reversal',
     tags: ['Financial'],
-    summary: 'Estorna o pagamento (paga volta a pendente)',
-    description: 'Motivo obrigatório. O comprovante continua acessível pelo histórico.',
+    summary: 'Estorna o pagamento (volta ao status de antes do pagamento)',
+    description:
+      'Motivo obrigatório. A cobrança volta a pendente ou agendada, conforme estava quando o pagamento foi registrado (pendente se não houver registro). O comprovante continua acessível pelo histórico.',
     security: [{ bearerAuth: [] }],
     request: { params: chargeIdParamsSchema, body: { content: json(chargeReasonRequestSchema) } },
     responses: {
