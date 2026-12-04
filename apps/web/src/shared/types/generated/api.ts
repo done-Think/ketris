@@ -17661,7 +17661,11 @@ export interface components {
       amount: number
       contractId?: string
       description?: string
-      dueDate: string | null
+      /**
+       * Format: date
+       * @example 2026-12-10
+       */
+      dueDate: string
       /** @enum {string} */
       status: 'PENDING' | 'SCHEDULED'
       /** @enum {string} */
@@ -19671,7 +19675,12 @@ export interface components {
       refreshToken: string
     }
     RegisterChargePaymentRequest: {
-      paidAt: string | null
+      /**
+       * Format: date
+       * @description Data do pagamento (AAAA-MM-DD), no máximo hoje no fuso de São Paulo.
+       * @example 2026-12-01
+       */
+      paidAt: string
       paymentMethod: string
       receiptUploadToken?: string
     }
@@ -20256,7 +20265,11 @@ export interface components {
     UpdateChargeRequest: {
       amount?: number
       description?: string | null
-      dueDate?: string | null
+      /**
+       * Format: date
+       * @example 2026-12-10
+       */
+      dueDate?: string
       /** @enum {string} */
       type?: 'RECEIVABLE' | 'PAYABLE'
     }

@@ -127,6 +127,20 @@ describe('ChargeDetailsPage', () => {
     expect(service.registerPayment).not.toHaveBeenCalled()
   })
 
+  it('does not send a payment dated after today in São Paulo', async () => {
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar pagamento' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Data do pagamento'), '2099-01-01')
+    await userEvent.type(within(dialog).getByLabelText('Forma de pagamento'), 'PIX')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmar pagamento' }))
+
+    expect(
+      await within(dialog).findByText('A data do pagamento não pode ser no futuro'),
+    ).toBeVisible()
+    expect(service.registerPayment).not.toHaveBeenCalled()
+  })
+
   it('reverses a paid charge with a reason and downloads the current receipt', async () => {
     service.getCharge.mockResolvedValue(paidCharge)
     service.reversePayment.mockResolvedValue(apiCharge())
