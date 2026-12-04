@@ -2,6 +2,7 @@
 
 import {
   Box,
+  Button,
   Checkbox,
   Chip,
   FormControlLabel,
@@ -16,6 +17,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent 
 import { useTranslations } from 'next-intl'
 import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types/instagram'
 import { styles } from '@shared/styles/instagram-post-editor.styles'
+import { InstagramPhotoPreview } from './InstagramPhotoPreview'
+import { InstagramPhotoCropper } from './InstagramPhotoCropper'
+import { defaultInstagramCrop, getInstagramAspectRatio } from '@shared/utils/instagram-crop'
+import type { InstagramImageSize } from '@shared/types/instagram-crop'
 
 function PhotoMoveIcon({ direction }: { direction: 'earlier' | 'later' }) {
   return (
@@ -35,6 +40,9 @@ export function InstagramPostEditor({
   onSelectionChange,
   onCaptionChange,
   disabled,
+  crops,
+  onCropsChange,
+  onReadyChange,
 }: InstagramPostEditorProps) {
   const t = useTranslations('properties.instagram')
   const gridRef = useRef<HTMLDivElement>(null)
@@ -44,8 +52,58 @@ export function InstagramPostEditor({
   const moveFocus = useRef<HTMLElement | null>(null)
   const [drag, setDrag] = useState<InstagramPhotoDrag | null>(null)
   const [announcement, setAnnouncement] = useState('')
+  const [editingUrl, setEditingUrl] = useState<string | null>(null)
+  const lastEditingUrl = useRef<string | null>(null)
+  const [imageSizes, setImageSizes] = useState<Record<string, InstagramImageSize>>({})
   const instructionsId = useId()
   const ordered = [...selected, ...images.filter((url) => !selected.includes(url))]
+  const firstSize = imageSizes[selected[0]]
+  const aspectRatio = firstSize
+    ? getInstagramAspectRatio(firstSize)
+    : (crops.find((crop) => crop.url === selected[0])?.aspectRatio ?? 1)
+  const ready =
+    Boolean(firstSize) &&
+    editingUrl === null &&
+    selected.every((url) => crops.find((crop) => crop.url === url)?.aspectRatio === aspectRatio)
+
+  useEffect(() => {
+    onReadyChange?.(ready)
+  }, [onReadyChange, ready, selected])
+
+  function rememberSize(url: string, size: InstagramImageSize) {
+    setImageSizes((previous) =>
+      previous[url]?.width === size.width && previous[url]?.height === size.height
+        ? previous
+        : { ...previous, [url]: size },
+    )
+  }
+
+  function forgetSize(url: string) {
+    setImageSizes((previous) => {
+      if (!previous[url]) return previous
+      const next = { ...previous }
+      delete next[url]
+      return next
+    })
+  }
+
+  useEffect(() => {
+    if (
+      disabled ||
+      !firstSize ||
+      selected.every((url) => crops.find((crop) => crop.url === url)?.aspectRatio === aspectRatio)
+    )
+      return
+    onCropsChange([
+      ...crops.filter((crop) => !selected.includes(crop.url)),
+      ...selected.map((url) => ({
+        ...defaultInstagramCrop,
+        ...crops.find((crop) => crop.url === url),
+        url,
+        aspectRatio,
+      })),
+    ])
+  }, [aspectRatio, crops, disabled, firstSize, onCropsChange, selected])
 
   useLayoutEffect(() => {
     const target = moveFocus.current
@@ -59,6 +117,16 @@ export function InstagramPostEditor({
         : target
     focusTarget?.focus({ preventScroll: true })
   }, [selected])
+
+  useEffect(() => {
+    if (!editingUrl && lastEditingUrl.current) {
+      const card = Array.from(gridRef.current?.children ?? []).find(
+        (node) => node.getAttribute('data-photo-url') === lastEditingUrl.current,
+      )
+      card?.querySelector<HTMLButtonElement>('[data-crop-edit]')?.focus()
+    }
+    lastEditingUrl.current = editingUrl
+  }, [editingUrl])
 
   useEffect(() => {
     const grid = gridRef.current
@@ -78,6 +146,7 @@ export function InstagramPostEditor({
     const index = selected.indexOf(url)
     if (
       disabled ||
+      editingUrl !== null ||
       index < 0 ||
       targetIndex < 0 ||
       targetIndex >= selected.length ||
@@ -115,6 +184,7 @@ export function InstagramPostEditor({
   function startDrag(event: PointerEvent<HTMLElement>, url: string, touchPending = false) {
     if (
       disabled ||
+      editingUrl !== null ||
       event.button !== 0 ||
       dragRef.current ||
       selected.length < 2 ||
@@ -216,24 +286,46 @@ export function InstagramPostEditor({
               {index === 0 && (
                 <Chip label={t('cover')} size="small" color="primary" sx={styles.coverBadge} />
               )}
-              <Box
-                component="img"
-                src={url}
-                alt={t('photo')}
-                draggable={false}
-                sx={[
-                  styles.image,
-                  !disabled && index >= 0 && selected.length > 1 ? styles.draggableImage : {},
-                ]}
-                onPointerDown={(event) => startDrag(event, url, event.pointerType === 'touch')}
-                onPointerMove={updateDrag}
-                onPointerUp={finishDrag}
-                onPointerCancel={cancelDrag}
-                onLostPointerCapture={cancelDrag}
-                onContextMenu={(event) => {
-                  if (!disabled && index >= 0 && selected.length > 1) event.preventDefault()
-                }}
-              />
+              {editingUrl === url && !disabled ? (
+                <InstagramPhotoCropper
+                  key={url}
+                  url={url}
+                  crop={{
+                    ...defaultInstagramCrop,
+                    ...crops.find((crop) => crop.url === url),
+                    aspectRatio,
+                  }}
+                  onSize={(size) => rememberSize(url, size)}
+                  onClose={() => setEditingUrl(null)}
+                  onSave={(crop) => {
+                    onCropsChange([...crops.filter((item) => item.url !== url), { url, ...crop }])
+                    setEditingUrl(null)
+                  }}
+                />
+              ) : (
+                <InstagramPhotoPreview
+                  url={url}
+                  reorderable={!disabled && !editingUrl && index >= 0 && selected.length > 1}
+                  crop={{
+                    ...defaultInstagramCrop,
+                    ...crops.find((crop) => crop.url === url),
+                    aspectRatio,
+                  }}
+                  onSize={(size) => rememberSize(url, size)}
+                  imageProps={{
+                    alt: t('photo'),
+                    onError: () => forgetSize(url),
+                    onPointerDown: (event) => startDrag(event, url, event.pointerType === 'touch'),
+                    onPointerMove: updateDrag,
+                    onPointerUp: finishDrag,
+                    onPointerCancel: cancelDrag,
+                    onLostPointerCapture: cancelDrag,
+                    onContextMenu: (event) => {
+                      if (!disabled && index >= 0 && selected.length > 1) event.preventDefault()
+                    },
+                  }}
+                />
+              )}
               <Box sx={styles.controls}>
                 <FormControlLabel
                   sx={styles.selection}
@@ -268,7 +360,7 @@ export function InstagramPostEditor({
                           size="small"
                           sx={styles.arrowButton}
                           aria-label={t('moveEarlier')}
-                          disabled={disabled || index === 0}
+                          disabled={disabled || editingUrl !== null || index === 0}
                           onClick={() => move(url, index - 1)}
                         >
                           <PhotoMoveIcon direction="earlier" />
@@ -281,7 +373,9 @@ export function InstagramPostEditor({
                           size="small"
                           sx={styles.arrowButton}
                           aria-label={t('moveLater')}
-                          disabled={disabled || index === selected.length - 1}
+                          disabled={
+                            disabled || editingUrl !== null || index === selected.length - 1
+                          }
                           onClick={() => move(url, index + 1)}
                         >
                           <PhotoMoveIcon direction="later" />
@@ -291,6 +385,19 @@ export function InstagramPostEditor({
                   </Box>
                 )}
               </Box>
+              {editingUrl !== url && (
+                <Button
+                  data-crop-edit
+                  size="small"
+                  disabled={disabled || editingUrl !== null}
+                  onClick={() => {
+                    cancelDrag()
+                    setEditingUrl(url)
+                  }}
+                >
+                  {t('adjustCrop')}
+                </Button>
+              )}
             </Box>
           )
         })}

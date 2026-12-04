@@ -1027,7 +1027,7 @@ export interface paths {
     put?: never
     /**
      * Responde a uma proposta: aceitar, recusar ou pedir mais informações
-     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida — só uma oportunidade em SENT, IN_NEGOTIATION ou REJECTED pode ser respondida (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
+     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida e segue as mesmas transições do PATCH. SENT e IN_NEGOTIATION aceitam qualquer ação; REJECTED só aceita REQUEST_INFORMATION, que reabre a negociação (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
      */
     post: operations['postCrmOpportunitiesByIdRespond']
     delete?: never
@@ -1738,8 +1738,8 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Estorna o pagamento (paga volta a pendente)
-     * @description Motivo obrigatório. O comprovante continua acessível pelo histórico.
+     * Estorna o pagamento (volta ao status de antes do pagamento)
+     * @description Motivo obrigatório. A cobrança volta a pendente ou agendada, conforme estava quando o pagamento foi registrado (pendente se não houver registro). O comprovante continua acessível pelo histórico.
      */
     post: operations['postFinancialChargesByIdPaymentReversal']
     delete?: never
@@ -1817,7 +1817,7 @@ export interface paths {
     }
     /**
      * Resumo financeiro do tenant (só OWNER)
-     * @description monthlyReceivable soma RECEIVABLE não canceladas com vencimento no mês (month, padrão o atual) e monthlySeries os 6 meses que terminam nele. overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.
+     * @description monthlyReceivable soma as RECEIVABLE ainda em aberto (PENDING ou SCHEDULED) com vencimento no mês (month, padrão o atual). monthlySeries traz os 6 meses que terminam nele com o total faturado de cada um (RECEIVABLE não canceladas, pagas ou em aberto). overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.
      */
     get: operations['getFinancialSummary']
     put?: never
@@ -2219,7 +2219,7 @@ export interface paths {
     put?: never
     /**
      * Confirma imagem enviada, revalidando acesso e integridade
-     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade.
+     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. Depois da conferência, a imagem limpa é gravada em outro caminho, que o envio direto não alcança, e o objeto original é apagado; um arquivo recusado também é apagado. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
     post: operations['postMaintenanceTicketsByIdAttachmentsComplete']
     delete?: never
@@ -4042,7 +4042,11 @@ export interface components {
       amount: number
       contractId?: string
       description?: string
-      dueDate: string | null
+      /**
+       * Format: date
+       * @example 2026-12-10
+       */
+      dueDate: string
       /** @enum {string} */
       status: 'PENDING' | 'SCHEDULED'
       /** @enum {string} */
@@ -6082,7 +6086,12 @@ export interface components {
       refreshToken: string
     }
     RegisterChargePaymentRequest: {
-      paidAt: string | null
+      /**
+       * Format: date
+       * @description Data do pagamento (AAAA-MM-DD), no máximo hoje no fuso de São Paulo.
+       * @example 2026-12-01
+       */
+      paidAt: string
       paymentMethod: string
       receiptUploadToken?: string
     }
@@ -6667,7 +6676,11 @@ export interface components {
     UpdateChargeRequest: {
       amount?: number
       description?: string | null
-      dueDate?: string | null
+      /**
+       * Format: date
+       * @example 2026-12-10
+       */
+      dueDate?: string
       /** @enum {string} */
       type?: 'RECEIVABLE' | 'PAYABLE'
     }
@@ -10995,7 +11008,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Transição de status inválida para o funil. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11250,7 +11263,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: INVALID_STATUS_TRANSITION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -16434,6 +16447,14 @@ export interface operations {
       content: {
         'application/json': {
           caption: string
+          /** @default [] */
+          imageCrops?: {
+            aspectRatio?: number
+            url: string
+            x: number
+            y: number
+            zoom: number
+          }[]
           imageUrls: string[]
         }
       }
@@ -17589,7 +17610,7 @@ export interface operations {
           'application/json': components['schemas']['MaintenanceAttachmentResponse']
         }
       }
-      /** @description Arquivo divergente ou autorização inválida. */
+      /** @description Arquivo divergente, autorização inválida ou conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática (o arquivo não é vinculado ao chamado). */
       400: {
         headers: {
           [name: string]: unknown

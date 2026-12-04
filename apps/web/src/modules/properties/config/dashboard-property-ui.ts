@@ -72,7 +72,13 @@ export const propertyFormStepFields: Record<
     'negotiationTerm',
     'negotiationConditions',
   ],
-  publishing: ['publishingOptions', 'instagramEnabled', 'instagramCaption', 'instagramImageUrls'],
+  publishing: [
+    'publishingOptions',
+    'instagramEnabled',
+    'instagramCaption',
+    'instagramImageUrls',
+    'instagramImageCrops',
+  ],
 }
 
 export const propertyMediaAcceptedTypes = {

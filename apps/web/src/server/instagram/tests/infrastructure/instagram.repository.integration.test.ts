@@ -101,6 +101,7 @@ describe('Instagram persistence and concurrency', () => {
   })
   it('deduplicates concurrent requests and grants only one worker lease', async () => {
     const sample = publication()
+    const imageCrops = [{ url: sample.imageUrls[0], x: 1, y: 0, zoom: 2, aspectRatio: 1.5 }]
     for (let round = 0; round < 3; round++) {
       const input = {
         tenantId: tenantA,
@@ -112,9 +113,11 @@ describe('Instagram persistence and concurrency', () => {
         dedupeKey: randomUUID(),
         caption: sample.caption,
         imageUrls: sample.imageUrls,
+        imageCrops,
       }
       const jobs = await Promise.all(Array.from({ length: 8 }, () => repository.enqueue(input)))
       expect(new Set(jobs.map((job) => job.id)).size).toBe(1)
+      for (const job of jobs) expect(job.imageCrops).toEqual(imageCrops)
       expect(
         await prisma.instagramPublication.count({
           where: { tenantId: tenantA, dedupeKey: input.dedupeKey },
@@ -125,6 +128,7 @@ describe('Instagram persistence and concurrency', () => {
         repository.claim(jobs[0].id),
       ])
       expect(claimed.filter(Boolean)).toHaveLength(1)
+      expect(claimed.find(Boolean)?.imageCrops).toEqual(imageCrops)
       expect(
         await repository.publications(tenantB, 'property-test', connection().connectedBy),
       ).toEqual([])

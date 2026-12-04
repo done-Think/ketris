@@ -1,7 +1,10 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useDashboardPropertySchema } from '../../hooks/use-dashboard-property-schema'
+import {
+  useDashboardPropertyResolver,
+  useDashboardPropertySchema,
+} from '../../hooks/use-dashboard-property-schema'
 import { isPostalCodeNotFound } from '../../services/postal-code-service'
 import { buildEditPropertyFormValues } from '../../utils/build-edit-property-form-values'
 import { editableProperty } from '../fixtures/editable-property'
@@ -33,5 +36,16 @@ describe('useDashboardPropertySchema', () => {
 
   it('accepts a CEP the lookup found', () => {
     expect(zipCodeMessages('37502-330')).toEqual([])
+  })
+
+  it('hands the parsed output to the submit, not the typed input', async () => {
+    const { result } = renderHook(() => useDashboardPropertyResolver())
+    const submitted = await result.current(
+      { ...values, zipCode: '37502-330', bedrooms: '3', area: '72.5' },
+      undefined,
+      { fields: {}, shouldUseNativeValidation: false },
+    )
+    expect(submitted.errors).toEqual({})
+    expect(submitted.values).toMatchObject({ zipCode: '37502330', bedrooms: 3, area: 72.5 })
   })
 })

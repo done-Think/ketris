@@ -17,6 +17,7 @@ export function PropertyInstagramReview({ control }: CreatePropertyPublishingSte
   const enabled = useController({ control, name: 'instagramEnabled' })
   const caption = useController({ control, name: 'instagramCaption' })
   const images = useController({ control, name: 'instagramImageUrls' })
+  const crops = useController({ control, name: 'instagramImageCrops' })
   const values = useWatch({ control })
   if (!canConnectInstagram(session?.role)) return null
   const canPublish =
@@ -59,6 +60,8 @@ export function PropertyInstagramReview({ control }: CreatePropertyPublishingSte
             {t('target', { username: connection.data?.username ?? '' })}
           </Alert>
           <InstagramPostEditor
+            crops={crops.field.value ?? []}
+            onCropsChange={crops.field.onChange}
             images={availableImages}
             selected={images.field.value ?? []}
             caption={caption.field.value ?? ''}

@@ -83,6 +83,7 @@ describe('GetAgencyOverviewUseCase', () => {
         findById: vi.fn(),
         findReadableById: vi.fn(),
         hasMovement: vi.fn(),
+        findStatusBeforePayment: vi.fn(),
         update: vi.fn(),
         registerPayment: vi.fn(),
         reversePayment: vi.fn(),

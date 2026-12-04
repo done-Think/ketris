@@ -1,10 +1,15 @@
+import { unsupportedImageFormatMessage } from '@server/shared/config/uploaded-images'
+import type { ImageSanitizer } from '@server/shared/images/image-sanitizer.port'
 import {
   MaintenanceAttachmentValidationError,
   MaintenanceTicketNotFoundError,
 } from '../../domain/errors'
 import { assertPermission } from '../../domain/maintenance-policy'
 import type { CompleteMaintenanceUploadInput } from '../../types/maintenance-upload'
-import { maintenanceAttachmentKey } from '../maintenance-attachment-key'
+import {
+  maintenanceAttachmentKey,
+  maintenanceSanitizedAttachmentKey,
+} from '../maintenance-attachment-key'
 import { loadTicket } from '../maintenance-ticket-context'
 import type {
   MaintenanceDirectUploadStorage,
@@ -17,6 +22,7 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
     private readonly repository: MaintenanceTicketRepository,
     private readonly storage: MaintenanceDirectUploadStorage,
     private readonly tickets: MaintenanceUploadTickets,
+    private readonly images: ImageSanitizer,
   ) {}
   async execute(input: CompleteMaintenanceUploadInput) {
     const ticket = await loadTicket(this.repository, input, input.ticketId)
@@ -28,6 +34,8 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
       descriptor.tenantId !== ticket.tenantId
     )
       throw new MaintenanceTicketNotFoundError()
+    const linked = await this.repository.findUploadedAttachment(ticket, descriptor.uploadId)
+    if (linked) return linked
     const key = maintenanceAttachmentKey(descriptor)
     const stored = await this.storage.inspect(key)
     if (
@@ -36,12 +44,24 @@ export class CompleteMaintenanceAttachmentUploadUseCase {
       stored.sha256 !== descriptor.sha256
     )
       throw new MaintenanceAttachmentValidationError('O arquivo enviado diverge da autorização.')
-    return this.repository.addAttachment(ticket, {
+    const image = await this.images.sanitize({
+      filename: descriptor.filename,
+      body: await this.storage.read(key),
+    })
+    if (!image) {
+      await this.storage.remove(key)
+      throw new MaintenanceAttachmentValidationError(unsupportedImageFormatMessage)
+    }
+    const sanitizedKey = maintenanceSanitizedAttachmentKey(descriptor, image)
+    await this.storage.store(sanitizedKey, image)
+    const attachment = await this.repository.addAttachment(ticket, {
       uploadId: descriptor.uploadId,
       name: descriptor.filename,
-      url: `/api/maintenance/media/${key}`,
+      url: `/api/maintenance/media/${sanitizedKey}`,
       authorId: input.actorId,
       authorName: input.actorName,
     })
+    await this.storage.remove(key)
+    return attachment
   }
 }

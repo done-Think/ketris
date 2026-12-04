@@ -1,5 +1,6 @@
 import { isBrazilianState } from '@shared/config/brazilian-states'
 import { z } from 'zod'
+import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
 import {
   propertyNegotiationConditions,
   conditionsForPurpose,
@@ -51,7 +52,8 @@ export function createDashboardPropertySchema(
   { isPostalCodeNotFound = () => false }: DashboardPropertySchemaOptions = {},
 ) {
   const numberField = z.coerce.number().nonnegative(t('numberInvalid'))
-  const countField = numberField.int(t('integerRequired'))
+  const maskedNumber = z.union([z.string(), z.number()])
+  const countField = maskedNumber.pipe(numberField.int(t('integerRequired')))
 
   return z
     .object({
@@ -81,11 +83,16 @@ export function createDashboardPropertySchema(
         .min(1, t('zipCodeRequired'))
         .refine(isValidPostalCode, t('zipCodeInvalid'))
         .refine((value) => !isPostalCodeNotFound(value), t('zipCodeNotFound'))
-        .transform((value) => normalizePostalCode(value)!),
+        .transform((value, context) => {
+          const postalCode = normalizePostalCode(value)
+          if (postalCode) return postalCode
+          context.addIssue({ code: z.ZodIssueCode.custom, message: t('zipCodeInvalid') })
+          return z.NEVER
+        }),
       bedrooms: countField,
       bathrooms: countField,
       parkingSpaces: countField,
-      area: z.coerce.number().positive(t('areaRequired')),
+      area: maskedNumber.pipe(z.coerce.number().positive(t('areaRequired'))),
       features: z.array(z.enum(createPropertyFeatureOptions)).default([]),
       media: z
         .array(
@@ -106,6 +113,7 @@ export function createDashboardPropertySchema(
       instagramEnabled: z.boolean().default(false),
       instagramCaption: z.string().max(2200).default(''),
       instagramImageUrls: z.array(z.string()).max(20).default([]),
+      instagramImageCrops: instagramPhotoCropsSchema.default([]),
     })
     .superRefine((values, context) => {
       const purpose =
@@ -181,4 +189,5 @@ export const createDashboardPropertyDefaultValues: CreateDashboardPropertyFormVa
   instagramEnabled: false,
   instagramCaption: '',
   instagramImageUrls: [],
+  instagramImageCrops: [],
 }

@@ -32,6 +32,10 @@ export interface MaintenanceTicketRepository {
     request?: MaintenanceRequestMutation,
   ): Promise<MaintenanceTicket>
   addNote(ticket: MaintenanceTicket, activity: NewMaintenanceActivity): Promise<MaintenanceActivity>
+  findUploadedAttachment(
+    ticket: MaintenanceTicket,
+    uploadId: string,
+  ): Promise<MaintenanceAttachment | null>
   addAttachment(
     ticket: MaintenanceTicket,
     attachment: NewMaintenanceAttachment,

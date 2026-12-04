@@ -15,9 +15,10 @@ export function PropertyBrokersSelect({ control }: CreatePropertyBasicStepFields
     <Controller
       control={control}
       name="brokerIds"
-      render={({ field: { ref, ...field }, fieldState }) => (
+      render={({ field: { ref, value = [], ...field }, fieldState }) => (
         <TextField
           {...field}
+          value={value}
           inputRef={ref}
           select
           fullWidth
@@ -34,8 +35,8 @@ export function PropertyBrokersSelect({ control }: CreatePropertyBasicStepFields
               multiple: true,
               displayEmpty: true,
               renderValue: () =>
-                field.value.length
-                  ? field.value
+                value.length
+                  ? value
                       .map(
                         (id) =>
                           brokers.data?.find((broker) => broker.id === id)?.name ??
@@ -47,7 +48,7 @@ export function PropertyBrokersSelect({ control }: CreatePropertyBasicStepFields
           }}
         >
           {!brokers.data?.length ? <MenuItem disabled>{t('noAvailableBrokers')}</MenuItem> : null}
-          {field.value
+          {value
             .filter((id) => !brokers.data?.some((broker) => broker.id === id))
             .map((id) => (
               <MenuItem key={id} value={id}>
@@ -57,7 +58,7 @@ export function PropertyBrokersSelect({ control }: CreatePropertyBasicStepFields
             ))}
           {(brokers.data ?? []).map((broker) => (
             <MenuItem key={broker.id} value={broker.id}>
-              <Checkbox checked={field.value.includes(broker.id)} />
+              <Checkbox checked={value.includes(broker.id)} />
               <ListItemText primary={broker.name} />
             </MenuItem>
           ))}

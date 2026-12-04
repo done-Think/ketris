@@ -40,6 +40,7 @@ export function buildEditPropertyFormValues(property: Property): CreateDashboard
     instagramEnabled: false,
     instagramCaption: '',
     instagramImageUrls: [],
+    instagramImageCrops: [],
     negotiationTerm: property.listing.negotiationTerms ?? '',
     negotiationConditions: property.listing.negotiationConditions ?? [],
     publishingOptions: createPropertyPublishingOptions.filter(

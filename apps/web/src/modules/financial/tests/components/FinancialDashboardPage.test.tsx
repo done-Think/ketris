@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FinancialDashboardPage } from '../../components/FinancialDashboardPage'
 import { monthKey, recentMonths } from '../../utils/month'
@@ -31,7 +31,7 @@ vi.mock('../../components/FinancialMovementChart', () => ({
 
 const { financialServiceMock: service } = await import('../fixtures/mocks')
 const currentMonth = monthKey(new Date())
-const previousMonth = recentMonths(new Date(), 2)[1]
+const previousMonth = recentMonths(currentMonth, 2)[1]
 const monthLabel = (month: string) =>
   new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month}-01T12:00:00Z`),
@@ -58,6 +58,7 @@ beforeEach(() => {
   )
   service.listCharges.mockResolvedValue(listResponse([apiListItem()]))
 })
+afterEach(() => vi.useRealTimers())
 
 describe('FinancialDashboardPage', () => {
   it('loads the summary and entries of the current month in BRL', async () => {
@@ -82,6 +83,37 @@ describe('FinancialDashboardPage', () => {
 
     await waitFor(() => expect(service.getSummary).toHaveBeenCalledWith(previousMonth))
     expect(service.listCharges).toHaveBeenCalledWith({ dueMonth: previousMonth, pageSize: 8 })
+  })
+
+  it('offers the new month when the tab comes back after the month turns in São Paulo', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-01T02:30:00.000Z'))
+    renderWithProviders(<FinancialDashboardPage />)
+    const options = async () => {
+      await userEvent.click(screen.getByRole('button', { name: /de 2026/ }))
+      const names = within(await screen.findByRole('menu'))
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent)
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+      return names
+    }
+
+    expect(service.getSummary).toHaveBeenCalledWith('2026-11')
+    const before = await options()
+    expect(before).toHaveLength(12)
+    expect(before.slice(0, 2)).toEqual(['novembro de 2026', 'outubro de 2026'])
+    expect(before).not.toContain('dezembro de 2026')
+
+    vi.setSystemTime(new Date('2026-12-01T03:30:00.000Z'))
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+
+    const after = await options()
+    expect(after).toHaveLength(12)
+    expect(after.slice(0, 2)).toEqual(['dezembro de 2026', 'novembro de 2026'])
+    expect(screen.getByRole('button', { name: 'novembro de 2026' })).toBeVisible()
   })
 
   it('opens the charge detail from an upcoming due', async () => {

@@ -1,6 +1,7 @@
 import { crmRecordAccess } from './crm-record-access'
 import { Prisma } from '@prisma/client'
-import { OpportunityLinkedToContractError } from '../domain/errors'
+import { isRecordNotFound } from '@server/shared/prisma-record-not-found'
+import { OpportunityLinkedToContractError, OpportunityStatusChangedError } from '../domain/errors'
 import type { CrmPage } from '../types/pagination'
 import { crmChangedFields } from './crm-changed-fields'
 import { crmMutationAuthor } from './crm-mutation-author'
@@ -116,32 +117,43 @@ export class PrismaOpportunityRepository implements OpportunityRepository {
     return row ? toDomain(row) : null
   }
 
-  async update(id: string, changes: OpportunityUpdate): Promise<Opportunity> {
+  async update(
+    id: string,
+    changes: OpportunityUpdate,
+    expectedStatus?: Opportunity['status'],
+  ): Promise<Opportunity> {
     const authorId = await crmMutationAuthor(this.db, this.scope)
     const current = await this.findById(id)
     const changedFields = current ? crmChangedFields(current, changes) : []
-    const row = await this.db.opportunity.update({
-      where: {
-        id,
-        tenantId: this.scope.actorTenantId,
-        ...crmRecordAccess(this.scope),
-      },
-      data: {
-        updatedById: authorId,
-        contactId: changes.contactId,
-        interestedName: changes.leadName,
-        interestedEmail: changes.leadEmail,
-        interestedPhone: changes.leadPhone,
-        proposedValue: changes.proposedValue,
-        contractTermMonths: changes.contractTermMonths,
-        desiredStart: changes.desiredStartDate,
-        contractGuarantee: changes.guaranteeType,
-        specialConditions: changes.specialConditions,
-        notes: changes.notes,
-        status: changes.status,
-      },
-      include: responsibleInclude,
-    })
+    const row = await this.db.opportunity
+      .update({
+        where: {
+          id,
+          tenantId: this.scope.actorTenantId,
+          ...crmRecordAccess(this.scope),
+          ...(expectedStatus ? { status: expectedStatus } : {}),
+        },
+        data: {
+          updatedById: authorId,
+          contactId: changes.contactId,
+          interestedName: changes.leadName,
+          interestedEmail: changes.leadEmail,
+          interestedPhone: changes.leadPhone,
+          proposedValue: changes.proposedValue,
+          contractTermMonths: changes.contractTermMonths,
+          desiredStart: changes.desiredStartDate,
+          contractGuarantee: changes.guaranteeType,
+          specialConditions: changes.specialConditions,
+          notes: changes.notes,
+          status: changes.status,
+        },
+        include: responsibleInclude,
+      })
+      .catch((error: unknown) => {
+        if (expectedStatus && current && isRecordNotFound(error))
+          throw new OpportunityStatusChangedError()
+        throw error
+      })
 
     await recordCrmAudit(this.db, this.scope, 'OPPORTUNITY', row.id, 'UPDATED', changedFields)
     return toDomain(row)

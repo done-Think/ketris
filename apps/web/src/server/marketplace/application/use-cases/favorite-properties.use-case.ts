@@ -39,11 +39,10 @@ export class FavoritePropertiesUseCase {
     const property = await this.properties.findPublishedById(key.propertyId)
     if (!property) throw new PropertyNotFoundError()
 
-    if ((await this.favorites.count(key)) >= favoritePropertyLimit) {
-      throw new FavoriteLimitReachedError(favoritePropertyLimit)
-    }
+    const saved = await this.favorites.saveWithinLimit(key, favoritePropertyLimit)
+    if (!saved) throw new FavoriteLimitReachedError(favoritePropertyLimit)
 
-    return this.favorites.save(key)
+    return saved
   }
 
   async remove(input: FavoritePropertyInput): Promise<void> {

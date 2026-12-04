@@ -44,10 +44,28 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
 - Imagens JPEG, até 8 MB, proporção entre 4:5 e 1,91:1. A referência atual permite até
   20 itens no carrossel. Legenda limitada a 2.200 caracteres nesta implementação.
 - A Meta precisa baixar as imagens sem login no Ketris. O backend lê somente fotos do
-  imóvel autorizado no S3 e prepara cópias sRGB JPEG de 1080x1080, com recorte central
-  que preenche o quadrado sem adicionar margens. A revisão mostra esse enquadramento;
-  partes próximas das bordas podem ficar fora da publicação. Os originais não são
+  imóvel autorizado no S3 e prepara cópias sRGB JPEG com largura de 1080 pixels e altura
+  proporcional, com o recorte escolhido pelo usuário para cada foto, sem adicionar margens.
+  A primeira foto selecionada define o formato de toda a publicação, limitado a 4:5–1,91:1.
+  O formato é ajustado à resolução de saída para manter o JPEG nos limites da API.
+  Trocar a primeira foto recalcula as prévias e mantém posição e zoom individuais.
+  O botão Editar enquadramento ativa uma moldura na própria foto: arrastar o centro
+  move a seleção e os cantos alteram seu tamanho, com suporte a toque e teclado.
+  Os originais não são
   modificados. Links assinados duram 48 horas.
+- O payload inclui `imageCrops`, uma lista de `{ url, x, y, zoom, aspectRatio? }`. A URL mantém a
+  associação ao reordenar fotos. `x` e `y` variam de 0 a 1 e representam a posição
+  no intervalo disponível de movimento. `zoom` varia de 1 a 3. A orientação EXIF é
+  aplicada antes do recorte. Prévia e backend usam a mesma geometria e arredondamento
+  em pixels. Fotos sem ajuste manual usam o centro e zoom 1 na proporção do conjunto.
+  Quando há `aspectRatio`, todas as fotos selecionadas devem ter um recorte com a mesma
+  proporção. O servidor rejeita conjuntos incompletos ou com proporções diferentes.
+  Registros antigos sem `aspectRatio` continuam quadrados. A proporção fica no JSON
+  existente, sem uma nova coluna ou migration adicional.
+- `InstagramPublication.imageCrops` guarda o ajuste para o worker e suas tentativas.
+  A migration `20261201120000_instagram_photo_crops` adiciona apenas essa coluna JSONB,
+  com padrão `[]`. Aplicá-la exige autorização separada e deve anteceder o deploy do
+  código que lê a coluna. A demo local funciona sem essa aplicação.
 - O recorte se aplica às novas cópias preparadas. Fotos já preparadas para trabalhos
   em andamento e posts já publicados não são alterados automaticamente. Margens que
   já fazem parte da foto original não são detectadas nem removidas especificamente.
@@ -168,6 +186,38 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   de infraestrutura não foi ativada automaticamente.
 
 ## Segurança e prevenção de duplicidade
+
+- O detalhe do imóvel verifica as publicações da conta conectada ao abrir a tela e a
+  cada minuto enquanto ela estiver aberta. "Atualizar status" usa a mesma consulta.
+  O GET retorna o estado persistido; a checagem ocorre em `after()`, após a resposta,
+  sem aguardar a Meta nem gravar o resultado durante a leitura. O resultado atualizado
+  aparece em uma consulta seguinte.
+  A consulta de rotina respeita um intervalo mínimo de 60 segundos no banco, com lease
+  por publicação para evitar consultas simultâneas entre processos. Não usa webhook
+  de exclusão nem executa sincronização contínua enquanto a tela estiver fechada.
+- O resultado histórico `PUBLISHED` permanece registrado. `lastErrorCode` informa
+  indisponibilidade, consulta em andamento, falha de verificação ou necessidade de
+  reconexão. `nextAttemptAt` controla a próxima consulta dos registros publicados;
+  esses registros não entram na fila de processamento. Não há alteração de schema.
+- A consulta usa o `mediaId` publicado e solicita `id,permalink`. Um erro 100/subcode 33
+  sem indicação transitória só vira indisponibilidade depois de validar a identidade
+  da conta e a permissão `instagram_business_basic`. Outros erros, falta de ID ou
+  credencial inválida impedem confirmar a disponibilidade e não liberam reenvio.
+  Outros formatos de erro da Meta exigem nova análise; não são tratados como exclusão.
+- A tela retira "Ver publicação" somente quando a mídia é confirmada como indisponível.
+  Falhas temporárias e pedidos de reconexão preservam o link conhecido.
+  Uma publicação indisponível pode estar excluída ou arquivada. O Ketris não afirma
+  qual ação ocorreu e solicita conferência da conta antes de um novo envio.
+- "Publicar novamente" exige revisar fotos e legenda. Antes de reenfileirar, o servidor
+  consulta a mídia outra vez, mesmo dentro do intervalo de rotina. Se ela estiver
+  acessível ou a consulta falhar, bloqueia o reenvio. A gravação condicional exige o
+  mesmo `mediaId` indisponível e permite apenas um reinício concorrente do registro.
+  O reinício limpa IDs e link e reinicia `createdAt` para o limite de 24 horas da nova
+  tentativa. As referências às cópias anteriores permanecem até o worker obter seu
+  lease e removê-las do S3, antes de preparar novas cópias. Uma falha de exclusão mantém
+  as referências para nova tentativa e para exclusão de dados. Os arquivos originais
+  do imóvel permanecem preservados. O registro passa a acompanhar a nova tentativa.
+  Publicações restauradas após a última consulta ainda podem exigir conferência manual.
 
 - AES-256-GCM v2 com IV aleatório e tenant, usuário e conta como dado autenticado.
   A mesma cifra não pode ser aberta para outra identidade ou destino. A chave deve ser preservada e ter backup seguro; trocá-la

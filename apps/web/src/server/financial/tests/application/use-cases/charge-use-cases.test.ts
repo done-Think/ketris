@@ -309,9 +309,11 @@ describe('ReverseChargePaymentUseCase e CancelChargeUseCase', () => {
       reason: 'Pix devolvido',
     })
 
+    expect(repository.findStatusBeforePayment).toHaveBeenCalledWith('tenant-1', 'charge-1')
     expect(repository.reversePayment).toHaveBeenCalledWith(
       expect.objectContaining({ storedStatus: 'PAID' }),
       'Pix devolvido',
+      'PENDING',
       { tenantId: 'tenant-1', actorId: 'owner-1' },
     )
     await expect(
@@ -321,6 +323,32 @@ describe('ReverseChargePaymentUseCase e CancelChargeUseCase', () => {
         reason: 'x',
       }),
     ).rejects.toBeInstanceOf(ChargeNotPaidError)
+  })
+
+  it('devolve a cobrança ao status que tinha antes do pagamento', async () => {
+    const repository = createRepository({
+      findById: vi.fn().mockResolvedValue(storedCharge({ storedStatus: 'PAID' })),
+      findStatusBeforePayment: vi.fn().mockResolvedValue('SCHEDULED'),
+      reversePayment: vi.fn().mockResolvedValue(
+        storedCharge({
+          storedStatus: 'SCHEDULED',
+          dueDate: new Date('2026-12-10T00:00:00.000Z'),
+        }),
+      ),
+    })
+
+    const reversed = await new ReverseChargePaymentUseCase(
+      repository,
+      () => new Date('2026-12-11T02:30:00.000Z'),
+    ).execute({ ...owner, chargeId: 'charge-1', reason: 'Pix devolvido' })
+
+    expect(repository.reversePayment).toHaveBeenCalledWith(
+      expect.objectContaining({ storedStatus: 'PAID' }),
+      'Pix devolvido',
+      'SCHEDULED',
+      { tenantId: 'tenant-1', actorId: 'owner-1' },
+    )
+    expect(reversed.status).toBe('SCHEDULED')
   })
 
   it('cancela em aberto e não reabre cancelada', async () => {

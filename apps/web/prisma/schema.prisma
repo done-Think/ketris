@@ -1892,6 +1892,7 @@ model InstagramPublication {
   dedupeKey          String                     @unique
   caption            String
   imageUrls          String[]
+  imageCrops         Json                       @default("[]")
   preparedKeys       String[]                   @default([])
   status             InstagramPublicationStatus @default(QUEUED)
   containerId        String?

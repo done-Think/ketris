@@ -174,8 +174,9 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
     method: 'post',
     path: '/financial/charges/{id}/payment-reversal',
     tags: ['Financial'],
-    summary: 'Estorna o pagamento (paga volta a pendente)',
-    description: 'Motivo obrigatório. O comprovante continua acessível pelo histórico.',
+    summary: 'Estorna o pagamento (volta ao status de antes do pagamento)',
+    description:
+      'Motivo obrigatório. A cobrança volta a pendente ou agendada, conforme estava quando o pagamento foi registrado (pendente se não houver registro). O comprovante continua acessível pelo histórico.',
     security: [{ bearerAuth: [] }],
     request: { params: chargeIdParamsSchema, body: { content: json(chargeReasonRequestSchema) } },
     responses: {
@@ -252,7 +253,7 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Financial'],
     summary: 'Resumo financeiro do tenant (só OWNER)',
     description:
-      'monthlyReceivable soma RECEIVABLE não canceladas com vencimento no mês (month, padrão o atual) e monthlySeries os 6 meses que terminam nele. overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.',
+      'monthlyReceivable soma as RECEIVABLE ainda em aberto (PENDING ou SCHEDULED) com vencimento no mês (month, padrão o atual). monthlySeries traz os 6 meses que terminam nele com o total faturado de cada um (RECEIVABLE não canceladas, pagas ou em aberto). overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.',
     security: [{ bearerAuth: [] }],
     request: { query: financialSummaryQuerySchema },
     responses: {

@@ -1,3 +1,4 @@
+import type { SanitizedImage } from '@server/shared/types/uploaded-image'
 import type {
   MaintenanceUploadDescriptor,
   MaintenanceUploadedObject,
@@ -10,6 +11,9 @@ export interface MaintenanceDirectUploadStorage {
     descriptor: MaintenanceUploadDescriptor,
   ): Promise<MaintenanceUploadLocation>
   inspect(key: string): Promise<MaintenanceUploadedObject>
+  read(key: string): Promise<Uint8Array>
+  store(key: string, image: SanitizedImage): Promise<void>
+  remove(key: string): Promise<void>
 }
 export interface MaintenanceUploadTickets {
   issue(descriptor: MaintenanceUploadDescriptor): Promise<string>

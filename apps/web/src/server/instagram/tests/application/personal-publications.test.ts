@@ -14,7 +14,7 @@ describe('Personal Instagram permissions', () => {
       const d = dependencies()
       const user = { ...actor, role }
       await new ConnectInstagramUseCase(d.repository, d.api, d.vault).start(user)
-      await new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+      await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         user,
         'property-a',
         'Reviewed',
@@ -38,7 +38,7 @@ describe('Personal Instagram permissions', () => {
         mediaUrls: publication().imageUrls,
       })
       await expect(
-        new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+        new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
           user,
           'property-a',
           '',
@@ -83,7 +83,7 @@ describe('Personal Instagram permissions', () => {
 
   it('keeps deduplication per destination account', async () => {
     const d = dependencies()
-    const queue = new QueueInstagramPublicationUseCase(d.repository, d.vault)
+    const queue = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
     await queue.execute(actor, 'property-a', 'First', publication().imageUrls)
     d.repository.connection.mockResolvedValue({ ...connection(), accountId: 'different-account' })
     await queue.execute(actor, 'property-a', 'Second', publication().imageUrls)

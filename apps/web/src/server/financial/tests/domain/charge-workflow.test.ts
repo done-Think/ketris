@@ -6,6 +6,7 @@ import {
   assertCanReversePayment,
   assertCanSettleCharge,
   changedChargeFields,
+  statusAfterPaymentReversal,
 } from '../../domain/charge-workflow'
 import {
   ChargeAlreadySettledError,
@@ -63,5 +64,17 @@ describe('assertCanDeleteCharge', () => {
     expect(() => assertCanDeleteCharge(storedCharge({ storedStatus: 'PAID' }), false)).toThrow(
       ChargeHasMovementError,
     )
+  })
+})
+
+describe('statusAfterPaymentReversal', () => {
+  it.each([
+    ['PENDING', 'PENDING'],
+    ['SCHEDULED', 'SCHEDULED'],
+    ['PAID', 'PENDING'],
+    ['CANCELED', 'PENDING'],
+    [null, 'PENDING'],
+  ] as const)('volta de %s para %s', (statusBeforePayment, expected) => {
+    expect(statusAfterPaymentReversal(statusBeforePayment)).toBe(expected)
   })
 })

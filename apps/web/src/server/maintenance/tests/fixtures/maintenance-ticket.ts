@@ -85,6 +85,7 @@ export function repository(
     findAttachmentTicket: vi.fn().mockResolvedValue(current),
     mutate: vi.fn().mockImplementation(async (_ticket, changes) => ({ ...current, ...changes })),
     addNote: vi.fn(),
+    findUploadedAttachment: vi.fn().mockResolvedValue(null),
     addAttachment: vi.fn(),
     findActivities: vi.fn().mockResolvedValue([]),
     ...methods,
