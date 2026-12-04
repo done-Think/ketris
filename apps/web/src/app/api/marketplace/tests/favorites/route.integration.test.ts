@@ -186,6 +186,64 @@ describe('/api/marketplace/favorites (integração)', () => {
     expect(await savedIds(users.renter)).not.toContain(publishedId)
   })
 
+  async function createLimitFixture(saved: number, unsaved: number) {
+    const { user, token } = await createUser(renterTenantId, 'RENTER')
+    const propertyIds = Array.from({ length: saved + unsaved }, () => randomUUID())
+    await prisma.property.createMany({
+      data: propertyIds.map((id) => ({
+        id,
+        tenantId: agencyTenantId,
+        responsibleId: users.agent,
+        title: 'Apartamento no limite',
+        purpose: 'RENT' as const,
+        type: 'APARTMENT' as const,
+        price: 1199,
+        status: 'PUBLISHED' as const,
+        publishedAt: new Date(),
+      })),
+    })
+    await prisma.favoriteProperty.createMany({
+      data: propertyIds
+        .slice(0, saved)
+        .map((propertyId) => ({ userId: user.id, tenantId: renterTenantId, propertyId })),
+    })
+    return { userId: user.id, token, unsavedIds: propertyIds.slice(saved) }
+  }
+
+  it('refuses a new favorite once the person has 200 saved', async () => {
+    const { userId, token, unsavedIds } = await createLimitFixture(200, 1)
+
+    const response = await save(unsavedIds[0], token)
+
+    expect(response.status).toBe(422)
+    expect((await response.json()).error.code).toBe('FAVORITE_LIMIT_REACHED')
+    expect(await prisma.favoriteProperty.count({ where: { userId } })).toBe(200)
+  })
+
+  it('still returns the original date when an already saved favorite is saved again at the limit', async () => {
+    const { userId, token, unsavedIds } = await createLimitFixture(199, 1)
+
+    const first = await save(unsavedIds[0], token)
+    const second = await save(unsavedIds[0], token)
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect((await second.json()).savedAt).toBe((await first.json()).savedAt)
+    expect(await prisma.favoriteProperty.count({ where: { userId } })).toBe(200)
+  })
+
+  it('keeps the limit when several favorites are saved at the same time', async () => {
+    const { userId, token, unsavedIds } = await createLimitFixture(198, 6)
+
+    const statuses = await Promise.all(
+      unsavedIds.map((propertyId) => save(propertyId, token).then((response) => response.status)),
+    )
+
+    expect(statuses.filter((status) => status === 200)).toHaveLength(2)
+    expect(statuses.filter((status) => status === 422)).toHaveLength(4)
+    expect(await prisma.favoriteProperty.count({ where: { userId } })).toBe(200)
+  })
+
   async function list(token: string) {
     const response = await GET(request('GET', '', token))
     expect(response.status).toBe(200)

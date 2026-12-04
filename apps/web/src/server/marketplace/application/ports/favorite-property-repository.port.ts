@@ -8,7 +8,6 @@ import type {
 export interface FavoritePropertyRepository {
   list(owner: FavoritePropertyOwner, limit: number): Promise<FavoritePropertyEntry[]>
   find(key: FavoritePropertyKey): Promise<SavedFavoriteProperty | null>
-  count(owner: FavoritePropertyOwner): Promise<number>
-  save(key: FavoritePropertyKey): Promise<SavedFavoriteProperty>
+  saveWithinLimit(key: FavoritePropertyKey, limit: number): Promise<SavedFavoriteProperty | null>
   remove(key: FavoritePropertyKey): Promise<void>
 }
