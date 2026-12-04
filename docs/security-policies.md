@@ -117,6 +117,17 @@ por IP do proxy restringe o ritmo de cada origem, mas não impede vários IPs). 
 não o acesso à conta. Não há como distinguir o dono de um atacante antes de checar o código sem
 reabrir a força bruta, então o bloqueio vale também para o código correto.
 
+## Falhas de login por conta
+
+O login da imobiliária (`/auth/login` e o callback `credentials` do NextAuth) e o do admin da
+plataforma (`/platform/login` e o callback `platform-credentials`) também contam as **falhas** por
+e-mail, com o mesmo orçamento cumulativo dos códigos (10 por hora e 30 por dia, ajustáveis por
+`AUTH_CODE_ATTEMPTS_*`), nas chaves `LOGIN` e `PLATFORM_LOGIN`. Senha errada e e-mail inexistente
+contam igual, para que o bloqueio não revele quais e-mails têm conta. Com o orçamento esgotado, o login
+responde 429 (`RATE_LIMIT_EXCEEDED`) antes de conferir a senha, mesmo vindo de outro endereço;
+logins bem-sucedidos não gastam orçamento. Vale o mesmo trade-off dos códigos: quem conhece o e-mail
+de outra pessoa pode atrasar o login dela até a janela expirar, mas não ganha acesso.
+
 ## Enumeração de contas e imobiliárias
 
 Decisão do produto (F-11): mitigar apenas o que é barato e manter a experiência de cadastro.

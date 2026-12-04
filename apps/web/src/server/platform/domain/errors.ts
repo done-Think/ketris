@@ -6,6 +6,15 @@ export class InvalidPlatformCredentialsError extends AppError {
   }
 }
 
+export class TooManyPlatformLoginAttemptsError extends AppError {
+  constructor() {
+    super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
+      status: 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+    })
+  }
+}
+
 export class InvalidPlatformRefreshTokenError extends AppError {
   constructor() {
     super('Refresh token inválido, expirado ou revogado.', {
