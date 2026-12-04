@@ -8,7 +8,7 @@ import type {
   ManualSignatureDecision,
   ManualSignatureRequest,
 } from '../types/contract-activation'
-import { computeNextDueDate } from './contract-billing'
+import { computeFirstDueDate } from './contract-billing'
 import {
   ContractDocumentNotFoundError,
   ContractDocumentOutdatedError,
@@ -53,7 +53,7 @@ export function shouldActivateContract(
 }
 
 export function planContractActivation<Amount>(
-  contract: { amount: Amount; dueDay: number },
+  contract: { amount: Amount; dueDay: number; startDate: Date },
   property: { purpose: ActivationPropertyPurpose },
   now: Date,
 ): ContractActivationPlan<Amount> {
@@ -61,7 +61,7 @@ export function planContractActivation<Amount>(
     propertyStatus: property.purpose === 'RENT' ? 'RENTED' : 'SOLD',
     firstCharge: {
       amount: contract.amount,
-      dueDate: computeNextDueDate(contract.dueDay, now),
+      dueDate: computeFirstDueDate(contract.dueDay, contract.startDate, now),
     },
   }
 }
