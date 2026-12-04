@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractManualSignatureEvidence, ContractWorkflowScope } from '../types/workflow'
-import { insertCharge } from '@server/financial/infrastructure/charge-writes'
+import { createSystemCharge } from '@server/financial/public/create-system-charge'
 import { recordPropertyFieldHistory } from '@server/properties/infrastructure/record-property-history'
 import {
   ContractPartyAlreadySignedError,
@@ -100,16 +100,14 @@ export function registerManualContractSignature(
           updatedById: scope.actorId,
         },
       })
-      await insertCharge(tx, {
+      await createSystemCharge(tx, {
         tenantId: scope.tenantId,
         contractId,
         description: null,
         type: 'RECEIVABLE',
         amount: plan.firstCharge.amount,
         dueDate: plan.firstCharge.dueDate,
-        status: 'PENDING',
         createdById: scope.actorId,
-        actorType: 'SYSTEM',
       })
       await recordPropertyFieldHistory(tx, {
         tenantId: scope.tenantId,
