@@ -167,7 +167,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
       ),
     )
   }
-  async enqueue(input: NewInstagramPublication) {
+  async enqueue(input: NewInstagramPublication, unavailableMediaId?: string) {
     const job = await prisma.instagramPublication
       .upsert({
         where: { dedupeKey: input.dedupeKey },
@@ -186,12 +186,33 @@ export class PrismaInstagramRepository implements InstagramRepository {
         'Este imóvel já tem um envio nesta conta Instagram.',
         409,
       )
-    if (job.status !== 'FAILED' && job.status !== 'CANCELLED') return this.toPublication(job)
+    if (
+      job.status !== 'FAILED' &&
+      job.status !== 'CANCELLED' &&
+      !(
+        job.status === 'PUBLISHED' &&
+        job.lastErrorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE' &&
+        unavailableMediaId &&
+        job.mediaId === unavailableMediaId
+      )
+    )
+      return this.toPublication(job)
     await prisma.instagramPublication.updateMany({
       where: {
         id: job.id,
         requestedBy: input.requestedBy,
-        status: { in: ['FAILED', 'CANCELLED'] },
+        OR: [
+          { status: { in: ['FAILED', 'CANCELLED'] } },
+          ...(unavailableMediaId
+            ? [
+                {
+                  status: 'PUBLISHED' as const,
+                  lastErrorCode: 'INSTAGRAM_MEDIA_UNAVAILABLE',
+                  mediaId: unavailableMediaId,
+                },
+              ]
+            : []),
+        ],
       },
       data: {
         caption: input.caption,
@@ -201,8 +222,12 @@ export class PrismaInstagramRepository implements InstagramRepository {
         status: 'QUEUED',
         attempts: 0,
         containerId: null,
-        preparedKeys: [],
+        mediaId: null,
+        permalink: null,
+        leaseToken: null,
+        lockedUntil: null,
         lastErrorCode: null,
+        createdAt: new Date(),
         nextAttemptAt: new Date(),
       },
     })
@@ -221,6 +246,52 @@ export class PrismaInstagramRepository implements InstagramRepository {
   async publication(id: string) {
     const job = await prisma.instagramPublication.findUnique({ where: { id } })
     return job ? this.toPublication(job) : null
+  }
+  async claimPublicationCheck(job: InstagramPublication) {
+    const now = new Date()
+    const leaseToken = randomUUID()
+    const result = await prisma.instagramPublication.updateMany({
+      where: {
+        id: job.id,
+        tenantId: job.tenantId,
+        requestedBy: job.requestedBy,
+        accountId: job.accountId,
+        mediaId: job.mediaId,
+        status: 'PUBLISHED',
+        nextAttemptAt: { lte: now },
+        OR: [{ lockedUntil: null }, { lockedUntil: { lt: now } }],
+      },
+      data: {
+        leaseToken,
+        lockedUntil: new Date(Date.now() + 120_000),
+        nextAttemptAt: new Date(Date.now() + 60_000),
+        lastErrorCode: 'INSTAGRAM_CHECK_PENDING',
+      },
+    })
+    return result.count ? { ...job, leaseToken } : null
+  }
+  async finishPublicationCheck(
+    job: InstagramPublication,
+    errorCode: string | null,
+    permalink: string | null,
+  ) {
+    await prisma.instagramPublication.updateMany({
+      where: {
+        id: job.id,
+        tenantId: job.tenantId,
+        requestedBy: job.requestedBy,
+        accountId: job.accountId,
+        mediaId: job.mediaId,
+        status: 'PUBLISHED',
+        leaseToken: job.leaseToken,
+      },
+      data: {
+        lastErrorCode: errorCode,
+        ...(permalink !== null || errorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE' ? { permalink } : {}),
+        leaseToken: null,
+        lockedUntil: null,
+      },
+    })
   }
   async claim(id?: string) {
     const now = new Date()
@@ -293,6 +364,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
             attempts: 0,
             connectionRevision: connection.revision,
             containerId: null,
+            createdAt: new Date(),
             nextAttemptAt: new Date(),
             lastErrorCode: null,
           },

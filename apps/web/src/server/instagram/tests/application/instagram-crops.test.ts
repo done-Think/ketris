@@ -10,7 +10,7 @@ const crop = { url, x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }
 describe('Reviewed Instagram photo crops', () => {
   it('queues the exact crop chosen for a photo', async () => {
     const d = dependencies()
-    await new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+    await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
       actor,
       'property-a',
       'Caption',
@@ -34,7 +34,7 @@ describe('Reviewed Instagram photo crops', () => {
   ])('rejects invalid, unrelated or duplicate crops: %j', async (...crops) => {
     const d = dependencies()
     await expect(
-      new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+      new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
         'Caption',
@@ -69,7 +69,7 @@ describe('Reviewed Instagram photo crops', () => {
   ])('rejects incomplete or inconsistent carousel proportions: %j', async (...crops) => {
     const d = dependencies()
     await expect(
-      new QueueInstagramPublicationUseCase(d.repository, d.vault).execute(
+      new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
         'Caption',

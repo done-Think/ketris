@@ -21,6 +21,11 @@ export interface InstagramApi {
   containerStatus(id: string, token: string): Promise<string>
   publish(accountId: string, token: string, containerId: string): Promise<string>
   permalink(id: string, token: string): Promise<string | null>
+  checkPublication(
+    accountId: string,
+    id: string,
+    token: string,
+  ): Promise<{ available: boolean; permalink: string | null }>
   checkLimit(accountId: string, token: string): Promise<void>
 }
 

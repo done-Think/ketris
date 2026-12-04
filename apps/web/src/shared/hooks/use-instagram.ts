@@ -32,13 +32,16 @@ export function useInstagramPublications(propertyId: string, enabled: boolean) {
       propertyId,
     ],
     queryFn: () => instagramService.publications(propertyId),
+    refetchOnMount: 'always',
     enabled: enabled && canConnectInstagram(session?.role) && Boolean(session?.tenantId),
     refetchInterval: (query) =>
       query.state.data?.publications.some((p) =>
         ['QUEUED', 'PREPARING', 'READY', 'PUBLISHING', 'VERIFYING'].includes(p.status),
       )
         ? 5000
-        : false,
+        : query.state.data?.publications.some((p) => p.status === 'PUBLISHED')
+          ? 60_000
+          : false,
   })
 }
 

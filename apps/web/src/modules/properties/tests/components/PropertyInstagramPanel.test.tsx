@@ -9,10 +9,8 @@ const mocks = vi.hoisted(() => ({
   role: 'AGENT',
   publications: [] as InstagramPublicationState[],
   connection: vi.fn(),
+  refetch: vi.fn(),
   queue: vi.fn(),
-}))
-vi.mock('@shared/lib/api/instagram-service', () => ({
-  instagramService: { queue: mocks.queue },
 }))
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: { role: mocks.role } }) }))
 vi.mock('@shared/hooks/use-instagram', () => ({
@@ -21,6 +19,8 @@ vi.mock('@shared/hooks/use-instagram', () => ({
     data: { publications: mocks.publications },
     isPending: false,
     isError: false,
+    isFetching: false,
+    refetch: mocks.refetch,
   }),
 }))
 vi.mock('@shared/components/integrations/InstagramConnectionCard', () => ({
@@ -28,13 +28,15 @@ vi.mock('@shared/components/integrations/InstagramConnectionCard', () => ({
 }))
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }))
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) }))
+vi.mock('@shared/lib/api/instagram-service', () => ({ instagramService: { queue: mocks.queue } }))
 
 const property = { ...dashboardProperties[0], apiStatus: 'PUBLISHED' as const }
 const photoUrls = [...new Set(property.media.map((photo) => photo.url))]
 beforeEach(() => {
   mocks.role = 'AGENT'
   mocks.publications = []
-  mocks.queue.mockReset().mockResolvedValue(undefined)
+  mocks.refetch.mockReset().mockResolvedValue({})
+  mocks.queue.mockReset().mockResolvedValue({ publication: { id: 'reposted' } })
   mocks.connection.mockReset().mockReturnValue({
     data: {
       configured: true,
@@ -162,6 +164,58 @@ describe('Personal Instagram publication panel', () => {
     await waitFor(() => expect(reopenedConfirm).toBeEnabled())
   })
 
+  it('hides unavailable links and requires a reviewed confirmation to publish again', async () => {
+    mocks.publications = [
+      {
+        id: 'removed-post',
+        propertyId: property.id,
+        accountId: 'current-account',
+        status: 'PUBLISHED',
+        permalink: 'https://www.instagram.com/p/removed/',
+        errorCode: 'INSTAGRAM_MEDIA_UNAVAILABLE',
+        createdAt: new Date().toISOString(),
+      },
+    ]
+    render(<PropertyInstagramPanel property={property} />)
+    expect(screen.getByText('Publicação indisponível no Instagram.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver publicação' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar novamente' }))
+    expect(mocks.queue).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Confira sua conta antes de confirmar um novo envio para evitar duplicações.',
+    )
+    expect(screen.getByRole('button', { name: 'Confirmar publicação' })).toBeInTheDocument()
+    loadPhoto(screen.getAllByRole('img')[0])
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar publicação' }))
+    expect(mocks.queue).toHaveBeenCalledWith(
+      property.id,
+      expect.objectContaining({ imageUrls: expect.any(Array), caption: expect.any(String) }),
+    )
+  })
+  it.each(['INSTAGRAM_CHECK_FAILED', 'INSTAGRAM_RECONNECT_REQUIRED', 'INSTAGRAM_CHECK_PENDING'])(
+    'does not release reposting when verification fails: %s',
+    async (errorCode) => {
+      mocks.publications = [
+        {
+          id: 'uncertain-post',
+          propertyId: property.id,
+          accountId: 'current-account',
+          status: 'PUBLISHED',
+          permalink: 'https://www.instagram.com/p/example/',
+          errorCode,
+          createdAt: new Date().toISOString(),
+        },
+      ]
+      render(<PropertyInstagramPanel property={property} />)
+      expect(screen.queryByRole('button', { name: 'Publicar novamente' })).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Ver publicação' })).toHaveAttribute(
+        'href',
+        'https://www.instagram.com/p/example/',
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Atualizar status' }))
+      expect(mocks.refetch).toHaveBeenCalledOnce()
+    },
+  )
   it.each(['OWNER', 'AGENT', 'PROPERTY_OWNER'])('shows the review to an eligible %s', (role) => {
     mocks.role = role
     render(<PropertyInstagramPanel property={property} />)

@@ -25,13 +25,22 @@ export interface InstagramRepository {
   deletionMediaKeys(userId: string): Promise<string[]>
   expiringConnections(): Promise<InstagramConnection[]>
   property(tenantId: string, propertyId: string): Promise<InstagramProperty | null>
-  enqueue(input: NewInstagramPublication): Promise<InstagramPublication>
+  enqueue(
+    input: NewInstagramPublication,
+    unavailableMediaId?: string,
+  ): Promise<InstagramPublication>
   publications(
     tenantId: string,
     propertyId: string,
     userId: string,
   ): Promise<InstagramPublication[]>
   publication(id: string): Promise<InstagramPublication | null>
+  claimPublicationCheck(job: InstagramPublication): Promise<InstagramPublication | null>
+  finishPublicationCheck(
+    job: InstagramPublication,
+    errorCode: string | null,
+    permalink: string | null,
+  ): Promise<void>
   claim(id?: string): Promise<InstagramPublication | null>
   patch(job: InstagramPublication, patch: InstagramPublicationPatch): Promise<void>
   release(job: InstagramPublication): Promise<void>
