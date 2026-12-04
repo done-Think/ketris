@@ -163,11 +163,14 @@ export function crmListSql(
     filters.sortDirection === 'asc' || (!filters.sortBy && kind === 'contact')
       ? Prisma.sql`ASC`
       : Prisma.sql`DESC`
+  const nullOrder = ['createdAt', 'updatedAt'].includes(sortKey)
+    ? Prisma.empty
+    : Prisma.sql`NULLS LAST`
   return {
     from,
     base: join(base),
     filter: join([...base, ...extra]),
-    order: Prisma.sql`${sort} ${direction} NULLS LAST, r."createdAt" DESC, r.id ASC`,
+    order: Prisma.sql`${sort} ${direction} ${nullOrder}, r."createdAt" DESC, r.id ASC`,
     group,
     amount,
     purpose,

@@ -28,6 +28,7 @@
     "db:deploy": "npm run db:deploy -w @ketris/web",
     "db:studio": "npm run db:studio -w @ketris/web",
     "db:seed": "npm run db:seed -w @ketris/web",
+    "db:test:search-indexes": "node scripts/test-database-search-indexes.mjs",
     "db:rehearse-english-rename": "node scripts/rehearse-english-rename.mjs",
     "prepare": "node .husky/install.mjs",
     "postinstall": "node scripts/patch-next-dev-performance.mjs",
