@@ -71,20 +71,23 @@ sensíveis de autenticação e cadastro usam uma política mais restrita que a A
 
 O fluxo “Esqueci minha senha” tem uma quota própria (`auth-password-recovery`), usando
 os mesmos valores de `AUTH_RATE_LIMIT_*`. Solicitação de código, validação e redefinição
-compartilham esse contador. Login, callbacks e refresh usam o contador de autenticação;
-esgotar um dos fluxos não bloqueia o outro. O intervalo de reenvio e a validação do código
+compartilham esse contador. Login e callbacks usam o contador de autenticação, e o refresh
+tem um contador próprio e mais alto (`auth-refresh`); esgotar um dos fluxos não bloqueia os outros. O intervalo de reenvio e a validação do código
 no backend continuam independentes do limite do proxy.
 
 O endereço do cliente vem de `x-vercel-forwarded-for` na Vercel. Fora da Vercel, só é confiável o
 cabeçalho que o proxy da frente do app define e sobrescreve (ex.: `CloudFront-Viewer-Address` no
 CloudFront, `X-Real-IP` num Nginx próprio), informado em `TRUSTED_CLIENT_IP_HEADER`. Sem essa variável,
-todos os clientes dividem o mesmo contador (`local`), o que só serve para desenvolvimento.
+todos os clientes dividem o mesmo contador (`local`), o que só serve para desenvolvimento: em produção
+fora da Vercel, o servidor não inicia sem ela.
 
 Respostas bloqueadas retornam 429 (`RATE_LIMIT_EXCEEDED`) com headers `RateLimit-Limit`,
 `RateLimit-Remaining`, `RateLimit-Reset` e `Retry-After`. Os contadores ficam no PostgreSQL e são compartilhados entre instâncias, com incremento
 atômico e limpeza limitada de janelas expiradas. Na Vercel, a identidade usa apenas o cabeçalho de IP
 controlado pela plataforma; fora dela, ignora cabeçalhos forjáveis e usa o agrupamento local. Uma falha
-do contador retorna 503 sem liberar a tentativa. A política geral da API também usa
+do contador retorna 503 em autenticação, propostas e escritas. Leituras da política `api`
+têm contingência local limitada, com pool isolado e prazo curto para o contador; ver
+[resiliência do banco](../../../../docs/database-resilience.md). A política geral também usa
 armazenamento compartilhado; os ensaios estão registrados na
 [documentação de infraestrutura](../../../../docs/technical-debt/api-distributed-rate-limit.md).
 Nenhum serviço Redis/Upstash é necessário.
@@ -207,6 +210,11 @@ expõe mais rotas de gestão de propostas.
 `registry` — cada domínio registra seus paths em `src/server/<dominio>/openapi.ts`, chamado explicitamente
 por `src/server/openapi/registry.ts` (recebe o `registry` por parâmetro, não como singleton importado, pra
 evitar import circular).
+
+Em produção (`NEXT_PUBLIC_ENV=production` fora de um deploy Vercel Preview, a mesma regra da indexação
+pública) as três rotas respondem 404 (`NOT_FOUND`), para não publicar o mapa completo da API.
+Desenvolvimento, staging e prévias continuam com o Swagger aberto. O contrato segue versionado em
+`apps/web/openapi.json` no repositório.
 
 ## Limites de entrada e documentação
 

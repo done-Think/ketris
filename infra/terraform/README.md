@@ -151,7 +151,9 @@ A configuração de role OIDC proposta para essa opção foi removida antes de q
   `uselibpqcompat`).
 - **Backend remoto do Terraform**: state hoje é local (não commitado). Migrar para S3+DynamoDB
   lock assim que mais de uma pessoa passar a rodar `apply`.
-- **Ajuste de código, fora deste diretório**: `apps/web/src/server/db/prisma.ts` não passa `max`
-  para o `PrismaPg` hoje (usa o default do driver `pg`, que é 10). Quando ligar o app ao RDS de
-  verdade, considere um `max` baixo (2-5) por instância de função serverless, para não somar mais
-  rápido que o `max_connections` do `db.t4g.micro` (~87) suporta.
+- **Orçamento de conexões**: o pool principal usa `max: 3`; o contador tem uma conexão isolada.
+  Os clientes são reutilizados no mesmo contexto Node.js, inclusive em produção. Processos,
+  workers e funções isoladas podem criar pools próprios; quatro conexões não são um teto
+  global por máquina. Dimensione a soma dos pools usando o
+  `max_connections` efetivo do RDS, com reserva administrativa; o valor histórico aproximado
+  de 87 não substitui a medição do destino. Ver [resiliência do banco](../../docs/database-resilience.md).

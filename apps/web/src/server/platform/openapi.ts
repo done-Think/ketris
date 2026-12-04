@@ -110,6 +110,12 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         description: 'Credenciais inválidas ou conta desativada.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      429: {
+        description:
+          'Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas ' +
+          'falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
