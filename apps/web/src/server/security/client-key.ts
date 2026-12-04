@@ -17,6 +17,14 @@ export function getTrustedClientAddress(headers: Headers): string {
   return trustedHeader ? firstAddress(headers.get(trustedHeader)) : 'local'
 }
 
+export function assertTrustedClientAddressSource(): void {
+  if (process.env.NODE_ENV !== 'production') return
+  if (process.env.VERCEL === '1' || process.env.TRUSTED_CLIENT_IP_HEADER?.trim()) return
+  throw new Error(
+    'Rate limiting needs a trusted client IP in production: deploy on Vercel or set TRUSTED_CLIENT_IP_HEADER to the header your proxy overwrites.',
+  )
+}
+
 export function getAuthRateLimitKey(headers: Headers): string {
   const secret = process.env.AUTH_TOKEN_SECRET
   if (!secret) throw new Error('Auth rate limit secret is unavailable.')

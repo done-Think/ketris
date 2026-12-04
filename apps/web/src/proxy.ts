@@ -39,6 +39,12 @@ const authPolicy = createRateLimitPolicy(
   toPositiveInteger(process.env.AUTH_RATE_LIMIT_WINDOW_MS, 15 * 60_000),
 )
 
+const refreshPolicy = createRateLimitPolicy(
+  'auth-refresh',
+  toPositiveInteger(process.env.AUTH_REFRESH_RATE_LIMIT_MAX, 120),
+  toPositiveInteger(process.env.AUTH_REFRESH_RATE_LIMIT_WINDOW_MS, 15 * 60_000),
+)
+
 // Recovery must remain available when login/callback/refresh attempts exhaust their quota.
 // Its steps share one budget so switching endpoints cannot bypass the recovery limit.
 const passwordRecoveryPolicy = createRateLimitPolicy(
@@ -61,11 +67,11 @@ const passwordRecoveryPaths = new Set([
   '/api/auth/password-reset-codes/verify',
 ])
 
+const refreshPaths = new Set(['/api/auth/refresh', '/api/platform/refresh'])
+
 const authPaths = new Set([
   '/api/auth/login',
-  '/api/auth/refresh',
   '/api/platform/login',
-  '/api/platform/refresh',
   '/api/register',
   '/api/auth/email-verification-codes',
   '/api/auth/email-verification-codes/verify',
@@ -95,7 +101,7 @@ export async function proxy(request: NextRequest) {
       {
         error: {
           code:
-            policy === authPolicy || policy === passwordRecoveryPolicy
+            policy === authPolicy || policy === passwordRecoveryPolicy || policy === refreshPolicy
               ? 'AUTH_RATE_LIMIT_UNAVAILABLE'
               : 'API_RATE_LIMIT_UNAVAILABLE',
           message: validationMessage(locale, 'rateLimitUnavailable'),
@@ -155,6 +161,7 @@ function selectPolicy(pathname: string): RateLimitPolicy {
 
   if (inquiryPathPattern.test(normalizedPathname)) return inquiryPolicy
   if (passwordRecoveryPaths.has(normalizedPathname)) return passwordRecoveryPolicy
+  if (refreshPaths.has(normalizedPathname)) return refreshPolicy
 
   return authPaths.has(normalizedPathname) ||
     normalizedPathname.startsWith('/api/auth/callback/') ||
