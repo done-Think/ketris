@@ -16,9 +16,14 @@ export type ActiveLease = {
   propertyId: string
   propertyTitle: string
   opportunityId: string
+  // Empty when the seed stops before that step (see `stage`).
   contractId: string
   chargeId: string
 }
+
+// How far the lease goes: the accepted proposal, the contract waiting for signatures, or the
+// signed contract with its first rent charge.
+export type LeaseStage = 'accepted' | 'draft' | 'active'
 
 export function pdfBytes(label: string) {
   return new TextEncoder().encode(`%PDF-1.7\n% ${label} ${Date.now()}\n%%EOF\n`)
@@ -122,7 +127,12 @@ export function seedActiveLease(
   {
     landlordEmail,
     extraLeads = [],
-  }: { landlordEmail?: string; extraLeads?: { name: string; email: string }[] } = {},
+    stage = 'active',
+  }: {
+    landlordEmail?: string
+    extraLeads?: { name: string; email: string }[]
+    stage?: LeaseStage
+  } = {},
 ): Cypress.Chainable<ActiveLease> {
   const mail = (who: string) => `${who}-${run}@journey.example.test`
   const lease = {
@@ -131,6 +141,8 @@ export function seedActiveLease(
     owner: { email: mail('proprietaria'), name: `Proprietária ${run}` },
     renter: { email: mail('inquilino'), name: `Inquilino ${run}`, cpf: randomCpf() },
     propertyTitle: `Apartamento Jornada ${run}`,
+    contractId: '',
+    chargeId: '',
   } as ActiveLease
   const documents = { owner: randomCpf(), renter: lease.renter.cpf, broker: randomCpf() }
 
@@ -225,6 +237,8 @@ export function seedActiveLease(
     }),
   )
 
+  if (stage === 'accepted') return cy.then(() => lease)
+
   const start = new Date()
   start.setUTCDate(1)
   start.setUTCMonth(start.getUTCMonth() + 1)
@@ -261,6 +275,7 @@ export function seedActiveLease(
     ),
   ).then(({ contract }) => {
     lease.contractId = contract.id
+    if (stage === 'draft') return
     const bytes = pdfBytes('Contrato')
     cy.wrap(sha256(bytes), { log: false })
       .then((hash) =>
@@ -287,6 +302,7 @@ export function seedActiveLease(
           })
       })
   })
+  if (stage === 'draft') return cy.then(() => lease)
   cy.then(() =>
     api<{ items: { id: string; type: string }[] }>(
       'GET',
