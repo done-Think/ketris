@@ -442,3 +442,18 @@ it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem
     await prisma.charge.count({ where: { contract: { propertyId: fixture.propertyId } } }),
   ).toBe(1)
 })
+
+it('mostra ao locatário só o próprio CPF e mantém todos os CPFs para a imobiliária', async () => {
+  await prisma.contractParty.update({
+    where: { id: fixture.tenantPartyId },
+    data: { userId: fixture.renterId },
+  })
+  const asRenter = await getContract(contractRequest(fixture.renterToken, ''), context())
+  expect(asRenter.status).toBe(200)
+  const renterView = (await asRenter.json()).contract.parties as { role: string; cpf: string }[]
+  expect(renterView.find((party) => party.role === 'LANDLORD')?.cpf).toBe('***.***.***-25')
+  expect(renterView.find((party) => party.role === 'RENTER')?.cpf).toBe('98765432100')
+  const asAgency = await getContract(contractRequest(fixture.ownerToken, ''), context())
+  const agencyView = (await asAgency.json()).contract.parties as { role: string; cpf: string }[]
+  expect(agencyView.find((party) => party.role === 'LANDLORD')?.cpf).toBe('52998224725')
+})
