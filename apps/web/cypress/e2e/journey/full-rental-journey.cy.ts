@@ -1,4 +1,5 @@
 import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '../../../src/shared/config/api-contract'
+import { randomCnpj, randomCpf, saoPauloDate } from '../../support/journey-data'
 import type { AuthTestEmail } from '../../types/auth-mailbox'
 import type { JourneyEvidence } from '../../types/journey-fixtures'
 import type { TeamInvitationEmail } from '../../types/team-fixtures'
@@ -21,27 +22,12 @@ const people = {
   renter: { name: 'Inquilino Jornada', email: `inquilino-${run}@journey.example.test` },
 }
 
-function checkDigits(base: number[], weights: number[]) {
-  const sum = base.reduce((total, digit, index) => total + digit * weights[index], 0)
-  const rest = sum % 11
-  return rest < 2 ? 0 : 11 - rest
+const documents = {
+  agency: randomCnpj(),
+  broker: randomCpf(),
+  owner: randomCpf(),
+  renter: randomCpf(),
 }
-function randomDigits(length: number) {
-  return Array.from({ length }, () => Math.floor(Math.random() * 10))
-}
-function cpf() {
-  const base = randomDigits(9)
-  const first = checkDigits(base, [10, 9, 8, 7, 6, 5, 4, 3, 2])
-  const second = checkDigits([...base, first], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2])
-  return [...base, first, second].join('')
-}
-function cnpj() {
-  const base = [...randomDigits(8), 0, 0, 0, 1]
-  const first = checkDigits(base, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
-  const second = checkDigits([...base, first], [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
-  return [...base, first, second].join('')
-}
-const documents = { agency: cnpj(), broker: cpf(), owner: cpf(), renter: cpf() }
 
 function api<T = Body>(
   method: Method,
@@ -98,10 +84,7 @@ function signedPut(
     )
     .should('eq', 200)
 }
-// Datas de negócio (vencimento, pagamento) seguem o calendário de São Paulo, não o UTC.
-function isoDate(date: Date) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date)
-}
+const isoDate = saoPauloDate
 // Próximo dia útil às 10h (São Paulo), com folga para a antecedência mínima da agenda.
 function nextBusinessMorning() {
   const date = new Date()
