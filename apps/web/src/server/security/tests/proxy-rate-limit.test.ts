@@ -231,7 +231,7 @@ describe('proxy rate limit', () => {
       expect((await proxy(request())).status).not.toBe(429)
     },
   )
-  it('fails closed with 503 when any shared counter is unavailable', async () => {
+  it('fails closed with 503 for auth and writes when the shared counter is unavailable', async () => {
     unavailable.mockImplementation(() => {
       throw new Error('database unavailable')
     })
@@ -296,6 +296,28 @@ describe('proxy rate limit', () => {
     await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
 
     expect(report).not.toHaveBeenCalled()
+  })
+
+  it('allows bounded general reads during counter failure but keeps inquiry closed', async () => {
+    unavailable.mockImplementation(() => {
+      throw new Error('database unavailable')
+    })
+    const { proxy } = await import('../../../proxy')
+    const reads = await Promise.all(
+      Array.from({ length: 100 }, () =>
+        proxy(
+          new NextRequest('http://localhost/api/marketplace/stats', {
+            headers: { 'X-Ketris-Api-Version': '3' },
+          }),
+        ),
+      ),
+    )
+    expect(reads.filter((response) => response.status === 200)).toHaveLength(30)
+    expect(reads.filter((response) => response.status === 429)).toHaveLength(70)
+    expect(reads[0].headers.get('X-RateLimit-Mode')).toBe('local-fallback')
+    expect(reads[0].headers.get('Cache-Control')).toBe('no-store')
+    const inquiry = await proxy(postFrom('203.0.113.10', '/api/marketplace/properties/p/inquiries'))
+    expect(inquiry.status).toBe(503)
   })
 
   it.each([

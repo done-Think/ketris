@@ -1,5 +1,11 @@
 # Infraestrutura — limite distribuído da API
 
+Atualização F-46 (código local, 03/12/2026): leituras da política `api` passam a ter
+contingência limitada, e o contador ganha uma conexão isolada com prazo curto.
+Auth, recuperação, propostas e escritas continuam fechados em falhas.
+O [ensaio de resiliência](../database-resilience.md) registra o comportamento atual e seus limites.
+Os resultados de publicação abaixo são históricos e não comprovam a publicação desta alteração.
+
 Status: implementado em 27/10/2026; versão instrumentada publicada em 29/10 no SHA `4105c505`.
 Amostra sequencial e exploração limitada concluídas. Carga representativa, critérios de aceite
 e comprovação de múltiplas instâncias do hosting permanecem pendentes.

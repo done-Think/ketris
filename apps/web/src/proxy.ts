@@ -8,6 +8,7 @@ import { createRateLimitPolicy } from '@server/security/rate-limit'
 import type { RateLimitPolicy, RateLimitResult } from '@server/security/types/rate-limit.types'
 import { getAuthRateLimitKey } from '@server/security/client-key'
 import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
+import { ApiReadRateLimiter } from '@server/security/api-read-rate-limit'
 import { validateApiContract } from '@server/shared/http/api-contract'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { resolveRequestLocale } from '@server/shared/http/request-locale'
@@ -19,6 +20,7 @@ import {
 } from '@shared/config/api-contract'
 
 const store = new PostgresRateLimitStore()
+const apiReadLimiter = new ApiReadRateLimiter(store)
 const handleI18nRouting = createMiddleware(routing)
 // Shareable root addresses negotiate locale without changing /@handle in the browser.
 const handlePublicAddressRouting = createMiddleware({
@@ -86,8 +88,16 @@ export async function proxy(request: NextRequest) {
   const locale = resolveRequestLocale(request)
   const startedAt = performance.now()
   let result: RateLimitResult
+  let degraded = false
   try {
-    result = await store.consume({ key: getAuthRateLimitKey(request.headers), policy })
+    const input = { key: getAuthRateLimitKey(request.headers), policy }
+    if (policy === apiPolicy && ['GET', 'HEAD'].includes(request.method)) {
+      const readResult = await apiReadLimiter.consume(input)
+      result = readResult
+      degraded = Boolean(readResult.degraded)
+    } else {
+      result = await store.consume(input)
+    }
   } catch (error) {
     failureReporter.report({ module: 'rate_limit', operation: policy.name, error })
     after(() => Sentry.flush(2000))
@@ -113,9 +123,11 @@ export async function proxy(request: NextRequest) {
     )
   }
   const duration = performance.now() - startedAt
-  after(async () => {
-    await store.cleanupExpired()
-  })
+  if (!degraded) {
+    after(async () => {
+      await store.cleanupExpired()
+    })
+  }
 
   if (!result.allowed) {
     return withRateLimitHeaders(
@@ -130,6 +142,7 @@ export async function proxy(request: NextRequest) {
       ),
       result,
       duration,
+      degraded,
     )
   }
 
@@ -139,7 +152,7 @@ export async function proxy(request: NextRequest) {
     response.headers.set(API_CONTRACT_HEADER, API_CONTRACT_VERSION)
     response.headers.append('Vary', API_CONTRACT_HEADER)
   }
-  return withRateLimitHeaders(response, result, duration)
+  return withRateLimitHeaders(response, result, duration, degraded)
 }
 
 export const config = {
@@ -167,7 +180,12 @@ function withRateLimitHeaders(
   response: NextResponse,
   result: RateLimitResult,
   duration: number,
+  degraded = false,
 ): NextResponse {
+  if (degraded) {
+    response.headers.set('X-RateLimit-Mode', 'local-fallback')
+    response.headers.set('Cache-Control', 'no-store')
+  }
   response.headers.append('Server-Timing', `rate-limit;dur=${duration.toFixed(2)}`)
   const releaseSha = process.env.KETRIS_RELEASE_SHA
   if (releaseSha && /^[a-f0-9]{40}$/.test(releaseSha)) {
