@@ -71,6 +71,51 @@ export function uploadPropertyPhoto(token: string): Cypress.Chainable<string> {
 // `landlordEmail` puts another person as the contract's landlord, such as an independent owner
 // account that the agency will link to the contract. `extraLeads` send more proposals while the
 // property is still on the market (a rented property leaves the marketplace).
+// Creates a rental property with a real photo and publishes it on the marketplace.
+export function publishProperty(
+  token: string,
+  people: { title: string; ownerId?: string; ownerContactId?: string; brokerIds?: string[] },
+): Cypress.Chainable<string> {
+  return uploadPropertyPhoto(token)
+    .then((mediaUrl) =>
+      api<{ property: { id: string } }>('POST', '/properties', token, {
+        ...people,
+        description: 'Apartamento de dois quartos criado pela jornada E2E.',
+        purpose: 'RENT',
+        type: 'APARTMENT',
+        bedrooms: 2,
+        bathrooms: 1,
+        parkingSpots: 1,
+        areaSqm: 68,
+        price: 3200,
+        rentalPrice: 3200,
+        condoFee: 650,
+        propertyTax: 120,
+        listing: {
+          amenities: ['FURNISHED'],
+          negotiationTerms: 'Aceita negociação.',
+          negotiationConditions: ['RENT_NEGOTIABLE'],
+          publishAfterReview: false,
+          allowWhatsappContact: true,
+          featured: false,
+        },
+        address: {
+          street: 'Rua da Jornada',
+          number: '100',
+          complement: 'Apto 42',
+          neighborhood: 'Pinheiros',
+          city: 'São Paulo',
+          state: 'SP',
+          zipCode: '05422000',
+        },
+        media: [{ url: mediaUrl, type: 'photo', position: 0 }],
+      }),
+    )
+    .then(({ property }) =>
+      api('POST', `/properties/${property.id}/publish`, token).then(() => property.id),
+    )
+}
+
 export function seedActiveLease(
   run: string,
   label = 'Gestora',
@@ -133,48 +178,16 @@ export function seedActiveLease(
     lease.owner.contactId = contact.id
   })
 
-  cy.then(() => uploadPropertyPhoto(lease.agency.token))
-    .then((mediaUrl) =>
-      api<{ property: { id: string } }>('POST', '/properties', lease.agency.token, {
-        ownerId: lease.owner.userId,
-        ownerContactId: lease.owner.contactId,
-        brokerIds: [lease.broker.userId],
-        title: lease.propertyTitle,
-        description: 'Apartamento de dois quartos criado pela jornada E2E.',
-        purpose: 'RENT',
-        type: 'APARTMENT',
-        bedrooms: 2,
-        bathrooms: 1,
-        parkingSpots: 1,
-        areaSqm: 68,
-        price: 3200,
-        rentalPrice: 3200,
-        condoFee: 650,
-        propertyTax: 120,
-        listing: {
-          amenities: ['FURNISHED'],
-          negotiationTerms: 'Aceita negociação.',
-          negotiationConditions: ['RENT_NEGOTIABLE'],
-          publishAfterReview: false,
-          allowWhatsappContact: true,
-          featured: false,
-        },
-        address: {
-          street: 'Rua da Jornada',
-          number: '100',
-          complement: 'Apto 42',
-          neighborhood: 'Pinheiros',
-          city: 'São Paulo',
-          state: 'SP',
-          zipCode: '05422000',
-        },
-        media: [{ url: mediaUrl, type: 'photo', position: 0 }],
-      }),
-    )
-    .then(({ property }) => {
-      lease.propertyId = property.id
-      return api('POST', `/properties/${property.id}/publish`, lease.agency.token)
-    })
+  cy.then(() =>
+    publishProperty(lease.agency.token, {
+      title: lease.propertyTitle,
+      ownerId: lease.owner.userId,
+      ownerContactId: lease.owner.contactId,
+      brokerIds: [lease.broker.userId],
+    }),
+  ).then((propertyId) => {
+    lease.propertyId = propertyId
+  })
 
   cy.then(() =>
     api('POST', `/marketplace/properties/${lease.propertyId}/inquiries`, undefined, {
