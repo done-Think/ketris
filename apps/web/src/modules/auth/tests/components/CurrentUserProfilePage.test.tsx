@@ -137,6 +137,16 @@ describe('CurrentUserProfilePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
     expect(await screen.findByText('Já existe uma conta com este CPF.')).toBeVisible()
   })
+  it('shows the user updated on the server in the fields that were not edited', async () => {
+    const client = await renderPage()
+    expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue(profile.name)
+    await act(async () => {
+      client.setQueryData(authQueryKeys.currentUser(scope), { ...profile, name: 'Server update' })
+    })
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('Server update'),
+    )
+  })
   it('preserves local edits during refetch and resets only on cancel', async () => {
     const client = await renderPage()
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), {
