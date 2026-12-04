@@ -13,6 +13,20 @@ import {
 } from '../ci-validation-lib.mjs'
 import { runCli } from '../ci-validation.mjs'
 
+// Git hooks export the repository location (GIT_DIR and friends, e.g. on a pre-push from a
+// worktree). These tests build throwaway repositories, so those variables must not point git back
+// at the real one: `git init` and `git config` would rewrite its config (core.bare, author, hooks).
+for (const name of [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_COMMON_DIR',
+  'GIT_INDEX_FILE',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_PREFIX',
+])
+  delete process.env[name]
+
 const sha = 'a'.repeat(40)
 const before = 'b'.repeat(40)
 const head = 'c'.repeat(40)
