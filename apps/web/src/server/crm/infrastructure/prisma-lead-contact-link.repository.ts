@@ -2,6 +2,7 @@ import type { LeadContactLinkPort } from '../application/ports/lead-contact-link
 import { ContactNotFoundError, LeadContactConflictError, LeadNotFoundError } from '../domain/errors'
 import type { CrmDatabase, CrmScope } from '../types/prisma'
 import { contactAccess } from './contact-access'
+import { crmRecordAccess } from './crm-record-access'
 import { recordLeadEvent } from './record-lead-event'
 import { recordCrmAudit } from './record-crm-audit'
 
@@ -15,7 +16,7 @@ export class PrismaLeadContactLinkRepository implements LeadContactLinkPort {
       where: {
         id: leadId,
         tenantId: this.scope.actorTenantId,
-        ...(this.scope.actorRole === 'AGENT' ? { responsibleId: this.scope.actorId ?? '' } : {}),
+        ...crmRecordAccess(this.scope),
       },
       include: { opportunity: { select: { id: true, contactId: true } } },
     })
