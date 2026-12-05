@@ -14,7 +14,8 @@ Comece pelo [README do repositório](../README.md) para preparar o ambiente loca
 | [Chaves de query](frontend-query-keys.md)                | Fábricas de chaves e mapa de invalidação entre módulos  |
 | [Nomenclatura](naming-glossary.md)                       | Identificadores e contratos em inglês                   |
 | [Políticas de segurança](security-policies.md)           | Permissões, proteção de contas e dados                  |
-| [Resiliência do banco](database-resilience.md)           | Pool, rate limit e ensaio de carga local       |
+| [Resiliência do banco](database-resilience.md)           | Pool, rate limit e ensaio de carga local                |
+| [Índices e buscas](database-search-indexes.md)           | Consultas, índices e ensaio da F-48                     |
 | [Publicação em staging](staging-release.md)              | Pipeline, migrations, verificações e recuperação        |
 | [Configuração dos consoles](staging-console-setup.md)    | Configuração de GitHub e Vercel para staging            |
 | [Infraestrutura Terraform](../infra/terraform/README.md) | Recursos AWS e procedimentos de infraestrutura          |
