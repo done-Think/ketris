@@ -39,7 +39,7 @@ para evitar DDL sem benefício funcional. Sem tráfego não há crescimento por 
 o processamento é oportunista e sua capacidade agregada ainda exige medição no hosting.
 
 O proxy publica `Server-Timing: rate-limit;dur=...`, medindo a consulta do contador e excluindo
-a manutenção agendada. Use `node scripts/measure-staging-rate-limit.mjs 20` para uma
+a manutenção agendada. Use `node scripts/archive/measure-staging-rate-limit.mjs 20` para uma
 amostra anônima sequencial, com intervalo e limite de 60 requisições. O script retorna SHA,
 p50/p95 HTTP e p50/p95 do contador quando o artefato instrumentado estiver publicado.
 

@@ -8,7 +8,7 @@ import { Client } from 'pg'
 
 // This rehearsal upgrades a disposable clone. The synthetic rehearsal separately
 // proves English rename rollback/reapply against the frozen reference schemas.
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const web = path.join(root, 'apps/web')
 const suffix = randomBytes(8).toString('hex')
 const name = `ketris_local_upgrade_${suffix}`

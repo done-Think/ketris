@@ -118,11 +118,6 @@ jobs:
       - name: Valida a conta de smoke no schema real em database descartável
         run: node --test scripts/tests/staging-release-db.test.mjs
 
-      - name: Ensaia renome e recuperação em databases descartáveis
-        env:
-          RENAME_REHEARSAL_SERVER_URL: postgresql://ketris:ketris@127.0.0.1:55432/postgres
-        run: npm run db:rehearse-english-rename
-
       - name: Typecheck
         run: npm run typecheck -w @ketris/web
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import { Client } from 'pg'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const web = path.join(root, 'apps/web')
 const candidate = path.join(web, 'prisma/english-rename')
 const prismaCli = path.join(root, 'node_modules/prisma/build/index.js')
