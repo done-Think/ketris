@@ -70,7 +70,7 @@ Para parar o banco: `docker compose down` (mantém os dados) ou `docker compose 
 
 ```bash
 npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # next typegen + tsc --noEmit; já define --max-old-space-size=6144 (usa ~3 GB), sem configurar NODE_OPTIONS
 npm run test        # Vitest
 npm run e2e         # Cypress
 npm run format      # Prettier
@@ -240,5 +240,5 @@ Host github.com
 
 **Limites:** o hook roda na máquina do desenvolvedor, então ele não é uma barreira inviolável. Para
 garantir, proteja `dev` e `main` no GitHub (PR obrigatório, checks obrigatórios e sem force push). A
-validação local não cobre o ensaio de renome (`db:rehearse-english-rename`) nem
-`staging-release-db.test.mjs`; mudanças que dependem deles ficam a cargo do CI.
+validação local não cobre o `staging-release-db.test.mjs`; mudanças que dependem dele ficam a
+cargo do CI. O ensaio de renome para inglês foi arquivado em `scripts/archive/` (DTK-264).

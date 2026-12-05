@@ -22,6 +22,7 @@ export function useSelfieFraming({
   })
   useEffect(() => {
     if (!enabled || !geometry) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restarts the framing feedback for a new token before the sampling loop begins
     setFeedback({ token, status: 'checking' })
     let cancelled = false
     let readySamples = 0

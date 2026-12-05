@@ -20,6 +20,7 @@ export function useLivenessSequence(options: LivenessSequenceOptions) {
   }, [clear])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the running sequence when the token or enabled flag changes, together with the visibility subscription
     stop()
     const onVisibility = () => {
       if (document.hidden) stop()

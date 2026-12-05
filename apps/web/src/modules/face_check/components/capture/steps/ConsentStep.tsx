@@ -47,6 +47,7 @@ export function ConsentStep({ session }: CaptureStepProps) {
     defaultValues: { accepted: false },
   })
   const [privacyOpen, setPrivacyOpen] = useState(false)
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const accepted = watch('accepted')
 
   const onSubmit = handleSubmit(() =>

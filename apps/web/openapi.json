@@ -1349,7 +1349,8 @@
           "guaranteeType": { "$ref": "#/components/schemas/GuaranteeType" },
           "specialConditions": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "maxItems": 50
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "status": { "type": "string", "enum": ["DRAFT", "SENT"] }
@@ -3313,7 +3314,8 @@
           "guaranteeType": { "$ref": "#/components/schemas/GuaranteeType" },
           "specialConditions": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "maxItems": 50
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "status": { "$ref": "#/components/schemas/OpportunityStatus" }

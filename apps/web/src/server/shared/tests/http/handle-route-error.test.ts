@@ -102,4 +102,21 @@ describe('handleRouteError reporting', () => {
     expect(captureException).toHaveBeenCalledTimes(1)
     expect(captureException).toHaveBeenCalledWith(error)
   })
+
+  it('does not print the message or payload of an unmapped error to the console', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const error = Object.assign(
+      new Error('login failed for maria@example.com cpf 123.456.789-09'),
+      {
+        input: { password: 'S3nha-secreta' },
+      },
+    )
+
+    handleRouteError(error)
+
+    const printed = JSON.stringify(log.mock.calls)
+    for (const secret of ['maria@example.com', '123.456.789-09', 'S3nha-secreta'])
+      expect(printed).not.toContain(secret)
+    expect(printed).toContain('Error')
+  })
 })

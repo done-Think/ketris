@@ -42,6 +42,7 @@ function SettingsForm({ settings }: SettingsFormProps) {
     resolver: zodResolver(settingsSchema),
     defaultValues: settings,
   })
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const galleryOn = watch('allowGalleryUpload')
   const saved = save.isSuccess && !formState.isDirty
 

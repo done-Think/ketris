@@ -29,6 +29,23 @@ function withoutCauseDetails(error: AppError): Error {
   return Object.assign(reported, { code: error.code })
 }
 
+/**
+ * Logs only the error name, code and stack frames. The error object and its message can carry
+ * request data (e-mail, CPF, tokens), so they never reach the console or log drains (DTK-262).
+ */
+function logUnmappedError(error: unknown) {
+  const { name, code } = describeFailure(error)
+  const frames =
+    error instanceof Error
+      ? (error.stack ?? '')
+          .split('\n')
+          .filter((line) => line.trim().startsWith('at '))
+          .slice(0, 10)
+          .join('\n')
+      : ''
+  console.error(`[BFF] erro não mapeado: ${name} (code=${code})${frames ? `\n${frames}` : ''}`)
+}
+
 export function handleRouteError(error: unknown, request?: Request): NextResponse {
   if (error instanceof ZodError) {
     return handleRouteError(
@@ -58,7 +75,7 @@ export function handleRouteError(error: unknown, request?: Request): NextRespons
     )
   }
 
-  console.error('[BFF] erro não mapeado:', error)
+  logUnmappedError(error)
   Sentry.captureException(error)
 
   return NextResponse.json(

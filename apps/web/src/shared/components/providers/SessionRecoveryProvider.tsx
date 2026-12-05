@@ -115,6 +115,7 @@ function RecoverSession({
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the confirmed end when a new access token arrives from the parent session
     if (parent.data?.accessToken) setConfirmedEnd(null)
     if (recovering) void confirm()
     return () => {
@@ -123,6 +124,7 @@ function RecoverSession({
   }, [recovering, key, parent.data?.accessToken, confirm])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the failed-update flag when the parent session data refreshes
     if (parent.data) setFailedUpdate(false)
   }, [parent.data])
 
@@ -182,6 +184,7 @@ export function SessionRecoveryProvider({ children, ...props }: SessionProviderP
     [],
   )
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- detaches the provider for one commit so a recovered session seeds a fresh SessionProvider instance
     if (!seed.attached) setSeed((current) => ({ ...current, attached: true }))
   }, [seed.attached])
   return (
