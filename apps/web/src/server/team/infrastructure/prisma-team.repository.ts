@@ -31,7 +31,7 @@ const staffRoles = ['AGENT', 'OWNER'] as const
 const openOpportunityWhere = {
   archivedAt: null,
   status: { not: 'REJECTED' },
-  contract: { is: null },
+  contracts: { none: { status: { not: 'CANCELED' } } },
 } satisfies Prisma.OpportunityWhereInput
 
 function countMap(rows: { key: string | null; count: number }[]): Map<string, number> {

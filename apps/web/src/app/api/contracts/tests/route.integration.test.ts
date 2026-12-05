@@ -788,6 +788,47 @@ describe('/api/contracts (integração)', () => {
     expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(1)
   })
 
+  it('permite novo contrato para a proposta cujo contrato foi cancelado e volta a bloquear um terceiro', async () => {
+    const opportunity = await prisma.opportunity.create({
+      data: {
+        tenantId,
+        propertyId: propertyId,
+        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        interestedName: 'Reemissão',
+        interestedEmail: 'reissue@example.test',
+        proposedValue: 2500,
+        status: 'ACCEPTED',
+      },
+    })
+    const create = () =>
+      POST(
+        buildRequest(
+          'http://localhost/api/contracts',
+          'POST',
+          { ...createPayload, opportunityId: opportunity.id },
+          actorToken,
+        ),
+      )
+
+    const first = await create()
+    expect(first.status).toBe(201)
+    const firstId = (await first.json()).contract.id
+    await prisma.contract.update({ where: { id: firstId }, data: { status: 'CANCELED' } })
+
+    const catalogBefore = await prisma.opportunity.count({
+      where: { id: opportunity.id, contracts: { none: { status: { not: 'CANCELED' } } } },
+    })
+    expect(catalogBefore).toBe(1)
+
+    const second = await create()
+    expect(second.status).toBe(201)
+
+    const third = await create()
+    expect(third.status).toBe(409)
+    expect((await third.json()).error.code).toBe('CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT')
+    expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(2)
+  })
+
   it('gera um código livre após excluir um contrato anterior da sequência', async () => {
     const first = await createContractForNewOpportunity()
     const second = await createContractForNewOpportunity()

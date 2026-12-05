@@ -28,7 +28,7 @@ export async function updateCrmPortfolioAccess(
                   : {
                       archivedAt: null,
                       status: { not: 'REJECTED' as const },
-                      contract: { is: null },
+                      contracts: { none: { status: { not: 'CANCELED' as const } } },
                     }),
               },
             ]
