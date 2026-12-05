@@ -30,8 +30,13 @@ export class PrismaLeadContactLinkRepository implements LeadContactLinkPort {
       (lead.opportunity?.contactId && lead.opportunity.contactId !== contact.id)
     )
       throw new LeadContactConflictError()
-    await this.db.lead.update({
-      where: { id: lead.id, tenantId: this.scope.actorTenantId },
+    // Only the request that still finds the lead without another contact wins the link.
+    const updated = await this.db.lead.updateMany({
+      where: {
+        id: lead.id,
+        tenantId: this.scope.actorTenantId,
+        OR: [{ contactId: null }, { contactId: contact.id }],
+      },
       data: {
         contactId: contact.id,
         name: contact.name,
@@ -40,9 +45,10 @@ export class PrismaLeadContactLinkRepository implements LeadContactLinkPort {
         updatedById: this.scope.actorId,
       },
     })
+    if (updated.count === 0) throw new LeadContactConflictError()
     if (lead.opportunity && !lead.opportunity.contactId) {
-      await this.db.opportunity.update({
-        where: { id: lead.opportunity.id, tenantId: this.scope.actorTenantId },
+      const linkedOpportunity = await this.db.opportunity.updateMany({
+        where: { id: lead.opportunity.id, tenantId: this.scope.actorTenantId, contactId: null },
         data: {
           contactId: contact.id,
           interestedName: contact.name,
@@ -51,6 +57,7 @@ export class PrismaLeadContactLinkRepository implements LeadContactLinkPort {
           updatedById: this.scope.actorId,
         },
       })
+      if (linkedOpportunity.count === 0) throw new LeadContactConflictError()
       await recordCrmAudit(this.db, this.scope, 'OPPORTUNITY', lead.opportunity.id, 'UPDATED', [
         'contactId',
       ])

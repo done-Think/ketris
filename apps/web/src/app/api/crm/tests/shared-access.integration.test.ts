@@ -89,4 +89,34 @@ describe('CRM interactions and contact link on a shared lead', () => {
       ).status,
     ).toBe(404)
   })
+
+  it('lets only one of two concurrent links of different contacts win the lead', async () => {
+    const record = await api.lead()
+    const contacts = await Promise.all(
+      [1, 2].map((n) =>
+        prisma.contact.create({
+          data: {
+            tenantId: api.fixture.tenant.id,
+            createdById: api.fixture.agent.user.id,
+            name: `Concurrent contact ${n}`,
+            email: `${randomUUID()}@concurrent.example.test`,
+          },
+        }),
+      ),
+    )
+    const responses = await Promise.all(
+      contacts.map((contact) =>
+        link(record.lead.id, { contactId: contact.id }, api.fixture.agent.token),
+      ),
+    )
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
+    const saved = await prisma.lead.findUniqueOrThrow({ where: { id: record.lead.id } })
+    const winner = contacts[responses.findIndex((response) => response.status === 200)]
+    expect(saved.contactId).toBe(winner.id)
+    expect(
+      await prisma.crmInteraction.count({
+        where: { leadId: record.lead.id, kind: 'CONTACT_LINKED' },
+      }),
+    ).toBe(1)
+  })
 })
