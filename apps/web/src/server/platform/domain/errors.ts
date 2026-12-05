@@ -86,3 +86,12 @@ export class TenantAccountChangedConcurrentlyError extends AppError {
     })
   }
 }
+
+export class SystemTenantProtectedError extends AppError {
+  constructor() {
+    super('Este tenant é do sistema e não pode ser alterado por esta ação.', {
+      status: 409,
+      code: 'SYSTEM_TENANT_PROTECTED',
+    })
+  }
+}
