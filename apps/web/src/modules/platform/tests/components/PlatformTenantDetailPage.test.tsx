@@ -102,6 +102,27 @@ describe('PlatformTenantDetailPage', () => {
     )
   })
 
+  it('não oferece editar a conta nem criar admin no tenant de sistema dos locatários', () => {
+    vi.mocked(useTenant).mockReturnValue({
+      data: { ...tenant, id: 'locatarios', name: 'Locatários', slug: 'locatarios' },
+      isPending: false,
+      isError: false,
+      error: null,
+    })
+    renderPage('locatarios')
+
+    expect(screen.getByRole('heading', { name: 'Locatários', level: 1 })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Editar conta' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /administrador/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Cadastrar|Criar/ })).not.toBeInTheDocument()
+  })
+
+  it('mantém editar conta em uma imobiliária comum', () => {
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'Editar conta' })).toBeVisible()
+  })
+
   it('resume a conta com mensalidade, extras e uso do plano', () => {
     renderPage()
 
