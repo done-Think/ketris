@@ -150,7 +150,7 @@ export async function runCli(mode, env = process.env, job, { cwd = root, fetchIm
           : found?.scope === 'full'
             ? `A validação local completa de ${found.user} <${found.email}> não corresponde ao conteúdo enviado. Suíte completa executada.`
             : found
-              ? `Validação local rápida de ${found.user} <${found.email}> (typecheck, lint e unit). A suíte completa, com E2E, roda no CI; \`npm run validate:local\` antes do push a dispensa.`
+              ? `Validação local rápida de ${found.user} <${found.email}> (typecheck, lint e unit). A suíte completa (integração e Face Check) roda no CI; \`npm run validate:local\` antes do push a dispensa.`
               : `Sem validação local registrada para ${audited} (enviado por ${actor}; hooks ignorados ou --no-verify). Suíte completa executada.`
       // Só skip e ausência são alerta; a validação rápida é o fluxo normal e vai apenas ao resumo.
       if (!found || found.kind === 'skipped')
@@ -200,7 +200,6 @@ export async function runCli(mode, env = process.env, job, { cwd = root, fetchIm
       reuse: env.CI_REUSE,
       kind: env.CI_REUSE_KIND,
       qualityResult: env.CI_QUALITY_RESULT,
-      e2eResult: env.CI_E2E_RESULT,
       eventName: env.GITHUB_EVENT_NAME,
       ref: env.GITHUB_REF,
       sourceRun: env.CI_SOURCE_RUN,
@@ -209,7 +208,7 @@ export async function runCli(mode, env = process.env, job, { cwd = root, fetchIm
     })
     output({ validated: 'true' }, env)
     summary(
-      `### Validação aprovada\n\n- Modo: ${result}\n- Conteúdo Git: \`${tree}\`\n${result === 'reused' ? `- Execução aprovada do PR: ${env.CI_SOURCE_RUN}\n` : result === 'attested' ? '- Validação local aprovada (pre-push) para este conteúdo.\n' : '- Quality e E2E completos aprovados nesta execução.\n'}`,
+      `### Validação aprovada\n\n- Modo: ${result}\n- Conteúdo Git: \`${tree}\`\n${result === 'reused' ? `- Execução aprovada do PR: ${env.CI_SOURCE_RUN}\n` : result === 'attested' ? '- Validação local aprovada (pre-push) para este conteúdo.\n' : '- Quality completo aprovado nesta execução.\n'}`,
       env,
     )
     return result

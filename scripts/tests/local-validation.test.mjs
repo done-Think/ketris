@@ -398,13 +398,24 @@ test('pre-push: padrão é rápido, grava atestação "fast" e envia a nota', ()
   assert.ok(h.calls.git.some((line) => line.startsWith('push --no-verify origin')))
 })
 
-test('pre-push: escopo completo (validate:local) roda integração e E2E e grava "full"', () => {
+test('pre-push: escopo completo (validate:local) roda integração sem E2E e grava "full"', () => {
   const h = harness({ input: pushLine(), env: { KETRIS_VALIDATE_SCOPE: 'full' } })
   assert.equal(h.execute(), 0)
-  for (const id of ['unit', 'integration', 'face-check', 'e2e']) {
+  for (const id of ['unit', 'integration', 'face-check']) {
     assert.ok(h.calls.run.includes(id), id)
   }
+  // E2E fora da validação padrão até o MVP (DTK-407).
+  assert.equal(h.calls.run.includes('e2e'), false)
   assert.match(noteWrites(h.calls)[0], /"scope":"full"/)
+})
+
+test('pre-push: KETRIS_VALIDATE_E2E=1 ainda roda o E2E no escopo completo', () => {
+  const h = harness({
+    input: pushLine(),
+    env: { KETRIS_VALIDATE_SCOPE: 'full', KETRIS_VALIDATE_E2E: '1' },
+  })
+  assert.equal(h.execute(), 0)
+  assert.ok(h.calls.run.includes('e2e'))
 })
 
 test('pre-push: escopo completo não roda E2E quando o diff não toca o app', () => {

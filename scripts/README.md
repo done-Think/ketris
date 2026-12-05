@@ -29,7 +29,7 @@ database informado na URL. Não aceita host remoto. Ambos os testes rodam no CI.
 ## Reaproveitamento do CI
 
 `ci-validation.mjs` tem três modos usados por `ci.yml`: `plan` decide se existe evidência
-válida do PR, `record quality|auth-e2e` registra o conteúdo testado por cada job e `gate`
+válida do PR, `record quality` registra o conteúdo testado por cada job e `gate`
 confere os resultados antes do release. Não instala pacotes, baixa artefatos nem executa
 código de outro workflow. A consulta ao GitHub usa o token automático com acesso de leitura.
 

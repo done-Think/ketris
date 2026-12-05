@@ -172,7 +172,8 @@ export function runPrePush({ input, env, remote, git, run, log, now }) {
   const known = files.filter(Boolean)
   const checks = buildChecks({
     scope,
-    e2e: unknown || needsE2E(known),
+    // E2E fora da validação padrão até o MVP (DTK-407); KETRIS_VALIDATE_E2E=1 ainda o executa.
+    e2e: env.KETRIS_VALIDATE_E2E === '1' && (unknown || needsE2E(known)),
     engine: unknown || known.some((file) => file.startsWith(engineDir)),
   })
 
