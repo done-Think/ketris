@@ -68,7 +68,7 @@ function fixture() {
     repository: { id: 10, full_name: repository },
     head_repository: { id: 10, full_name: repository },
   }
-  const jobs = ['quality', 'auth-e2e'].map((name) => ({
+  const jobs = ['quality'].map((name) => ({
     name,
     run_id: run.id,
     run_attempt: 1,
@@ -156,9 +156,9 @@ for (const [name, change] of [
   [
     'different source tree',
     (d) => {
-      d.artifacts[1].name = evidenceName({
+      d.artifacts[0].name = evidenceName({
         number: 177,
-        job: 'auth-e2e',
+        job: 'quality',
         tree: head,
         attempt: 1,
       })
@@ -179,12 +179,6 @@ for (const [name, change] of [
     'missing quality proof',
     (d) => {
       d.artifacts.shift()
-    },
-  ],
-  [
-    'missing E2E proof',
-    (d) => {
-      d.artifacts.pop()
     },
   ],
   [
@@ -248,18 +242,6 @@ for (const [name, change] of [
     },
   ],
   [
-    'failed E2E',
-    (d) => {
-      d.jobs[1].conclusion = 'failure'
-    },
-  ],
-  [
-    'incomplete E2E',
-    (d) => {
-      d.jobs[1].status = 'in_progress'
-    },
-  ],
-  [
     'missing job',
     (d) => {
       d.jobs.pop()
@@ -274,7 +256,7 @@ for (const [name, change] of [
   [
     'mixed job attempts',
     (d) => {
-      d.jobs[1].run_attempt = 2
+      d.jobs[0].run_attempt = 2
     },
   ],
   [
@@ -365,7 +347,6 @@ const fullGate = {
   planResult: 'success',
   reuse: 'false',
   qualityResult: 'success',
-  e2eResult: 'success',
   eventName: 'push',
   ref: 'refs/heads/dev',
   tree,
@@ -375,7 +356,6 @@ const reusedGate = {
   ...fullGate,
   reuse: 'true',
   qualityResult: 'skipped',
-  e2eResult: 'skipped',
   sourceRun: '100',
 }
 test('the release gate accepts full CI or verified reuse with skipped redundant jobs', () => {
@@ -386,8 +366,8 @@ for (const changes of [
   { planResult: 'failure' },
   { actualTree: head },
   { qualityResult: 'skipped' },
-  { e2eResult: 'failure' },
-  { e2eResult: 'cancelled' },
+  { qualityResult: 'failure' },
+  { qualityResult: 'cancelled' },
   { reuse: '' },
 ])
   test(`the release gate refuses unproven full CI: ${JSON.stringify(changes)}`, () =>
@@ -398,7 +378,7 @@ for (const changes of [
   { eventName: 'pull_request' },
   { ref: 'refs/heads/main' },
   { qualityResult: 'failure' },
-  { e2eResult: 'success' },
+  { qualityResult: 'success' },
 ])
   test(`the release gate refuses invalid reuse: ${JSON.stringify(changes)}`, () =>
     assert.throws(() => validateGate({ ...reusedGate, ...changes })))
@@ -537,7 +517,7 @@ test('rejects an evidence checkout different from the event SHA', async () => {
   const repo = temporaryRepo()
   try {
     await assert.rejects(
-      runCli('record', { ...repo.env, GITHUB_SHA: sha }, 'auth-e2e', {
+      runCli('record', { ...repo.env, GITHUB_SHA: sha }, 'quality', {
         cwd: repo.cwd,
       }),
       /CHECKOUT_SHA_MISMATCH/,
@@ -569,12 +549,11 @@ test('the CLI gate proves the current checkout and emits validation only on succ
       CI_REUSE: 'false',
       CI_TREE: repo.git('rev-parse', 'HEAD^{tree}'),
       CI_QUALITY_RESULT: 'success',
-      CI_E2E_RESULT: 'success',
     }
     assert.equal(await runCli('gate', env, undefined, { cwd: repo.cwd }), 'full')
     assert.match(readFileSync(env.GITHUB_OUTPUT, 'utf8'), /validated=true/)
     await assert.rejects(
-      runCli('gate', { ...env, CI_E2E_RESULT: 'failure' }, undefined, {
+      runCli('gate', { ...env, CI_QUALITY_RESULT: 'failure' }, undefined, {
         cwd: repo.cwd,
       }),
       /FULL_CI_NOT_SUCCESSFUL/,
@@ -611,14 +590,12 @@ test('actual Git checkouts and GitHub metadata connect producer, planner and rel
       GITHUB_TOKEN: 'test-only-read-token',
     }
     const quality = await runCli('record', env, 'quality', { cwd: repo.cwd })
-    const e2e = await runCli('record', env, 'auth-e2e', { cwd: repo.cwd })
     repo.git('checkout', '--detach', commit)
     const { data } = fixture()
     data.pr.merge_commit_sha = commit
     data.pr.head.sha = commit
     data.run.head_sha = commit
     data.artifacts[0].name = quality.name
-    data.artifacts[1].name = e2e.name
     for (const artifact of data.artifacts) {
       artifact.workflow_run.head_sha = commit
       artifact.created_at = new Date(Date.now() - 1_000).toISOString()
@@ -664,7 +641,6 @@ test('actual Git checkouts and GitHub metadata connect producer, planner and rel
           CI_TREE: actualTree,
           CI_SOURCE_RUN: '100',
           CI_QUALITY_RESULT: 'skipped',
-          CI_E2E_RESULT: 'skipped',
         },
         undefined,
         { cwd: repo.cwd },

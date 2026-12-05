@@ -161,9 +161,14 @@ Essa consulta não fornece coordenadas nem confirma a posição exata do imóvel
 
 ## Validação local (Husky + commitlint)
 
+> **E2E fora do CI até o MVP (DTK-407).** O job `auth-e2e` foi retirado do CI e o
+> `validate:local` não roda mais o Cypress por padrão. As specs continuam em `apps/web/cypress`:
+> rode com `npm run e2e` ou com `KETRIS_VALIDATE_E2E=1 npm run validate:local`. A volta, com o CI
+> paralelizado, está na DTK-406.
+
 O fluxo tem três camadas: o **commit** valida a mensagem em segundos, o **pre-push** roda uma
 validação rápida (1 a 2 minutos) e o **CI do GitHub** continua sendo a fonte de verdade, com a suíte
-completa e o E2E (Cypress) como portão do PR. Os hooks são instalados pelo `npm install` (script
+completa como portão do PR. Os hooks são instalados pelo `npm install` (script
 `prepare`).
 
 **No commit** (`.husky/pre-commit` e `.husky/commit-msg`):
@@ -195,14 +200,14 @@ alterações rastreadas sem commit. Ao passar, o hook grava uma atestação `fas
 
 **Antes de abrir o PR (opcional): `npm run validate:local`** roda a suíte **completa** no commit
 atual: o que o pre-push roda, mais integração, Face Check, o motor Python (quando o diff toca
-`services/face_check_engine`) e o **E2E (build + Cypress)**, que só roda quando o diff toca o app
-(`apps/web`, exceto `.md`, ou `package*.json`). Leva vários minutos (cerca de 8 com E2E); precisa das
-portas 3000, 3101 e 3102 livres e de memória sobrando (o build usa até 4 GB). Ao passar, grava uma
-atestação `full` e a envia.
+`services/face_check_engine`). Com `KETRIS_VALIDATE_E2E=1`, também roda o **E2E (build + Cypress)**
+quando o diff toca o app (`apps/web`, exceto `.md`, ou `package*.json`); nesse caso precisa das portas
+3000, 3101 e 3102 livres e de memória sobrando (o build usa até 4 GB). Ao passar, grava uma atestação
+`full` e a envia.
 
-**Como o CI usa isso:** o CI continua rodando a suíte completa, inclusive o E2E, em todo PR; esse é
+**Como o CI usa isso:** o CI continua rodando a suíte completa (`quality`) em todo PR; esse é
 o portão obrigatório. A única exceção é uma atestação `full` do mesmo conteúdo (_tree_) do PR ou da
-`dev`: nesse caso o CI pula `quality` e `auth-e2e`. A atestação `fast` do pre-push **não** dispensa o
+`dev`: nesse caso o CI pula `quality`. A atestação `fast` do pre-push **não** dispensa o
 CI, e só aparece no resumo da execução. No merge para a `dev`, o CI reaproveita a evidência do PR,
 como antes. Mudanças em `.github/`, `.husky/` ou nos scripts de validação sempre rodam a suíte
 completa.

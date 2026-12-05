@@ -119,7 +119,8 @@ export function parseAttestation(text) {
 }
 
 // Só uma atestação "passed" e "full", do mesmo commit e do mesmo conteúdo (tree), dispensa a suíte
-// do CI. A rápida do pre-push comprova typecheck, lint e unit, mas o E2E segue sendo o portão do PR.
+// do CI. A rápida do pre-push comprova typecheck, lint e unit; integração e Face Check seguem
+// sendo o portão do PR.
 export function attestationReusable(attestation, { commit, tree }) {
   return (
     attestation?.kind === 'passed' &&
@@ -200,7 +201,8 @@ const withDatabase = (...command) => ({
   args: ['scripts/run-with-temp-db.mjs', '--', ...command],
 })
 
-// Mesma ordem do job `quality` + `auth-e2e` do CI. Cada passo é um único comando.
+// Mesma ordem do job `quality` do CI; o E2E saiu do CI até o MVP (DTK-407).
+// Cada passo é um único comando.
 // `scope: 'fast'` (padrão do pre-push) cabe em 1 a 2 minutos; `scope: 'full'` (npm run
 // validate:local) acrescenta integração, Face Check e, conforme o diff, o motor Python e o E2E.
 export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}) {
