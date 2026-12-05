@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   useCrmAuthorizedProperty: vi.fn(),
   useUpdateOpportunity: vi.fn(),
   useArchiveOpportunity: vi.fn(),
+  useRespondToOpportunity: vi.fn(),
+  respond: vi.fn(),
   update: vi.fn(),
   archive: vi.fn(),
   refetchOpportunity: vi.fn(),
@@ -64,6 +66,7 @@ vi.mock('../../hooks/use-opportunities', () => ({
   useCrmAuthorizedProperty: mocks.useCrmAuthorizedProperty,
   useUpdateOpportunity: mocks.useUpdateOpportunity,
   useArchiveOpportunity: mocks.useArchiveOpportunity,
+  useRespondToOpportunity: mocks.useRespondToOpportunity,
   useRecordOpportunityActivity: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -161,6 +164,11 @@ describe('OpportunityDetail', () => {
       mutateAsync: mocks.archive,
       isPending: false,
     })
+    mocks.useRespondToOpportunity.mockReturnValue({
+      mutateAsync: mocks.respond,
+      isPending: false,
+    })
+    mocks.respond.mockResolvedValue({ opportunity, activity: {} })
     mocks.update.mockResolvedValue(opportunity)
     mocks.archive.mockResolvedValue({
       ...opportunity,
@@ -224,6 +232,77 @@ describe('OpportunityDetail', () => {
     expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Oportunidade movida para Negociação.', {
       variant: 'success',
     })
+  })
+
+  it('responds to the proposal with a message through the respond endpoint', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderDetail()
+
+    await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Responder proposta' })
+    expect(within(dialog).getByRole('button', { name: 'Enviar resposta' })).toBeDisabled()
+
+    await user.click(within(dialog).getByRole('radio', { name: 'Recusar a proposta' }))
+    await user.type(
+      within(dialog).getByLabelText(/Mensagem ao interessado/),
+      '  Valor abaixo do mínimo  ',
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar resposta' }))
+
+    await waitFor(() =>
+      expect(mocks.respond).toHaveBeenCalledWith({
+        id: opportunity.id,
+        payload: { action: 'REJECT', message: 'Valor abaixo do mínimo' },
+      }),
+    )
+    expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Proposta recusada.', {
+      variant: 'success',
+    })
+  })
+
+  it('requires a message to request more information and accepts without one', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderDetail()
+
+    await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Responder proposta' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Pedir mais informações' }))
+    expect(within(dialog).getByRole('button', { name: 'Enviar resposta' })).toBeDisabled()
+
+    await user.click(within(dialog).getByRole('radio', { name: 'Aceitar a proposta' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar resposta' }))
+    await waitFor(() =>
+      expect(mocks.respond).toHaveBeenCalledWith({
+        id: opportunity.id,
+        payload: { action: 'ACCEPT', message: null },
+      }),
+    )
+  })
+
+  it('shows the API error and keeps the dialog open when the answer fails', async () => {
+    mocks.respond.mockRejectedValue(new Error('falhou'))
+    const user = userEvent.setup({ delay: null })
+    renderDetail()
+
+    await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Responder proposta' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Aceitar a proposta' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar resposta' }))
+
+    await waitFor(() =>
+      expect(mocks.enqueueSnackbar).toHaveBeenCalledWith(expect.any(String), { variant: 'error' }),
+    )
+    expect(screen.getByRole('dialog', { name: 'Responder proposta' })).toBeInTheDocument()
+  })
+
+  it('does not offer to respond once the proposal is accepted', () => {
+    mocks.useOpportunity.mockReturnValue({
+      data: { ...opportunity, status: 'ACCEPTED' },
+      isError: false,
+      isLoading: false,
+    })
+    renderDetail()
+    expect(screen.getByRole('button', { name: 'Responder proposta' })).toBeDisabled()
   })
 
   it('edits API-compatible fields and observations', async () => {

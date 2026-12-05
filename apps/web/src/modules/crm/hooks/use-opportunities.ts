@@ -6,6 +6,7 @@ import { crmService } from '../services/crm-service'
 import type {
   CreateOpportunityPayload,
   OpportunityFilters,
+  RespondOpportunityPayload,
   UpdateOpportunityInput,
 } from '../types/opportunity'
 import type { CrmPropertySearchFilters } from '../types/property'
@@ -123,6 +124,28 @@ export function useUpdateOpportunity() {
       queryClient.setQueryData(crmQueryKeys.detail(tenantId, opportunity.id, actorKey), opportunity)
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
       queryClient.invalidateQueries({ queryKey: tenantDomainKey('crmContacts', tenantId) })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
+    },
+  })
+}
+
+export function useRespondToOpportunity() {
+  const scope = useTenantSessionScope()
+  const tenantId = scope.tenantId
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: RespondOpportunityPayload }) =>
+      crmService.respond(id, payload),
+    onMutate: () => ({ tenantId, actorKey: scope.actorKey }),
+    onSuccess: (result, _input, originalScope) => {
+      if (!originalScope) return
+      const { tenantId, actorKey } = originalScope
+      queryClient.setQueryData(
+        crmQueryKeys.detail(tenantId, result.opportunity.id, actorKey),
+        result.opportunity,
+      )
+      queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
       queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
