@@ -239,7 +239,10 @@ Cada migration pendente deve declarar sua compatibilidade em `infra/deploy/stagi
 Preservar os demais campos do arquivo. A declaração é feita no mesmo PR, sem aprovação manual
 na execução. Revisar leitores/escritores anteriores e usar expansão/contração em entregas
 separadas. A checagem bloqueia SQL com DROP, TRUNCATE, RENAME, DELETE ou ALTER COLUMN; é uma
-barreira conservadora, não um parser ou prova de compatibilidade. DDL incompatível permanece
+barreira conservadora, não um parser ou prova de compatibilidade. Exceção: `DROP INDEX` é aceito
+quando a mesma migration o substitui por um índice único parcial (`CREATE UNIQUE INDEX ... WHERE`),
+pois a restrição fica mais fraca e nenhuma linha existente pode violá-la; cada `DROP INDEX` precisa
+de um índice parcial correspondente. DDL incompatível permanece
 bloqueado até existir um caminho de manutenção/drenagem efetivamente implementado e testado.
 
 O ledger é conferido por checksum e migrations falhas/desconhecidas são recusadas. Depois da
