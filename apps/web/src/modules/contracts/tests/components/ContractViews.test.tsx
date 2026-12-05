@@ -113,6 +113,11 @@ it('mostra para a imobiliária o botão de vínculo do locador e confirma pelo e
   expect(
     screen.getByText(/O dono do imóvel vai acompanhar este contrato.*owner@example\.test/),
   ).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      /dono cadastrado pela imobiliária já acompanha pelo imóvel e não precisa dele/,
+    ),
+  ).toBeInTheDocument()
   fireEvent.click(
     within(screen.getByRole('dialog')).getByRole('button', {
       name: 'Confirmar vínculo do locador',
