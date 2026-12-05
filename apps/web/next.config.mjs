@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { withSentryConfig } from '@sentry/nextjs'
 import createNextIntlPlugin from 'next-intl/plugin'
+import { globalSecurityHeaders } from './src/server/security/security-headers.mjs'
 
 const configuredBuildWorkers = process.env.KETRIS_BUILD_WORKERS
   ? Number(process.env.KETRIS_BUILD_WORKERS)
@@ -20,15 +21,19 @@ const nextConfig = {
   allowedDevOrigins: ['*.trycloudflare.com'],
   async headers() {
     return [
-      {
-        source: '/:locale/face_check/verify/:path*',
+      { source: '/:path*', headers: globalSecurityHeaders() },
+      ...[
+        '/:locale/face_check/verify/:path*',
+        '/:locale/dashboard/face_check/my-verifications/:path*',
+      ].map((source) => ({
+        source,
         headers: [
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=()' },
           { key: 'Referrer-Policy', value: 'no-referrer' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
         ],
-      },
+      })),
     ]
   },
   async redirects() {

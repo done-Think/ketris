@@ -28,6 +28,91 @@ Listas, detalhes e estatísticas públicas devolvem `Cache-Control: no-store`. C
 uma aba muda no próximo refetch/recarregamento; essa política não afirma remoção instantânea do
 estado já carregado pelo navegador.
 
+## Headers globais e CSP (F-04 / DTK-255)
+
+`apps/web/next.config.mjs` aplica os headers a todas as rotas. A política completa
+começa em `Content-Security-Policy-Report-Only`; ela observa violações, mas não
+bloqueia scripts ou recursos. Uma CSP separada com `frame-ancestors 'none'` e
+`X-Frame-Options: DENY` bloqueia o enquadramento desde o início, inclusive por
+páginas da mesma origem. Login e dashboard recebem também `nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin` e uma Permissions-Policy que
+nega câmera, microfone, pagamentos e USB, mantendo geolocalização na própria origem.
+O prefixo português existente é `/pt`, portanto a tela de login é `/pt/login`.
+O endereço `/pt-BR/login` também recebe headers no redirecionamento de idioma, mas
+não é uma rota de login válida no roteamento atual. Esta entrega não cria aliases.
+
+O face_check mantém suas regras específicas: câmera apenas na própria origem,
+microfone negado, `no-referrer`, `noindex, nofollow` e enquadramento proibido.
+A mesma exceção cobre `/pt/dashboard/face_check/my-verifications/*`, onde também
+existe captura autenticada. As regras usam o parâmetro de idioma para todos os locales.
+HSTS usa `max-age=31536000` no build de produção. Navegadores só o aceitam por HTTPS;
+conferir a resposta do domínio customizado após o deploy. Não são ativados
+`includeSubDomains` nem `preload` sem revisão separada dos domínios.
+
+O proxy gera um nonce aleatório por resposta e substitui qualquer nonce recebido
+do cliente. Ele encaminha a política ao renderizador do Next.js e o nonce ao cache
+do Emotion. Scripts inline arbitrários não são liberados; `unsafe-eval` só existe
+no desenvolvimento. Atributos de estilo inline continuam permitidos para os
+componentes e mapas. MapLibre pode criar workers `blob:`. As origens de conexão
+incluem CARTO e as URLs configuradas de API, mapa e DSN público do Sentry, sem chaves
+do DSN. Provedores de tiles/glyphs adicionais devem informar suas origens HTTP(S)
+em `CSP_CONNECT_ORIGINS`, separadas por espaço, sem tokens ou wildcards. Imagens e
+mídia HTTPS permanecem permitidas para os arquivos dos usuários e as imagens públicas.
+
+Nonces exigem renderização por requisição. O layout passa a ler `headers()` e as
+respostas de páginas recebem `Cache-Control: private, no-store`; não reutilizar HTML
+com nonce via CDN ou cache público. Isso aumenta o trabalho de SSR das páginas
+públicas e deve ser acompanhado no ambiente de destino. A navegação e os providers
+existentes continuam responsáveis pela sessão e pelos dados da aplicação.
+
+### Coleta e janela de observação
+
+O navegador envia relatórios para `POST /api/security/csp-report` via `report-uri`
+ou Reporting API. Esse endpoint público recebe os formatos dos navegadores sem
+exigir o header de versão do cliente nem gravar contadores no Postgres. O corpo tem
+limite de 8 KiB e prazo de leitura de dois segundos, com até oito relatórios por
+lote e orçamento de 60 requisições por minuto por instância. Relatórios repetidos
+são reduzidos a um por combinação de rótulos por minuto. Não usar essa coleta como
+contador exato ou como prova de um ataque; o conteúdo é fornecido pelo cliente e
+pode ser forjado, bloqueado por extensões ou limitado pelo orçamento.
+
+Somente diretiva conhecida, classe da origem bloqueada (`inline`, `eval`, `data`,
+`blob`, `same-origin`, `external` ou `other`), área (`login`, `dashboard`, `public`)
+e disposição (`report`/`enforce`) chegam aos logs e ao evento Sentry
+`security.csp_violation`. Não são registrados corpo bruto, trechos de script,
+URLs, query strings, cookies, IPs, usuários ou o nonce. Documentos de outra origem
+e páginas do face_check são descartados. O coletor não faz requisições às URLs
+informadas nos relatórios. Sem DSN, usar os logs sanitizados da aplicação.
+
+Após o deploy, validar login, dashboard, estilos, navegação, mapas e face_check,
+incluindo os serviços externos e o domínio HTTPS reais. Confirmar que um relatório
+de teste aparece na coleta, sem dados privados. Registrar data, ambiente, release,
+responsável e evidências de início da observação. Aguardar sete dias consecutivos
+sem violações legítimas; corrigir recursos legítimos identificados antes de iniciar
+ou reiniciar essa janela. Não ampliar a política com `*` ou scripts inline livres
+para esconder violações. A documentação interativa de API e extensões do navegador
+também podem gerar relatórios e precisam ser classificadas durante a revisão.
+
+A passagem para enforce exige uma alteração revisada após essa janela, preservando
+o nonce por requisição e as exceções do face_check, além de nova execução dos E2E.
+Não existe promoção automática por data. Sem deploy e sete dias de evidências, esse
+critério de aceite permanece pendente. A F-06 de refresh tokens tem escopo separado.
+
+### Validação local da implementação
+
+Em 2026-12-04, passaram o build de produção, 108 testes unitários selecionados de
+segurança, providers e privacidade, 195 testes de scripts, ESLint, formatação e
+verificações de nomes, convenções e contrato da API. Os cinco E2E de login validam
+os headers HTTP reais, o nonce nos scripts do Next.js e estilos do Emotion e as
+exceções de câmera.
+
+Nos 39 arquivos E2E executados, 174 testes passaram e um teste de enquadramento do
+mapa falhou: o limite direito do marcador foi 1416,8359375 px para um limite de
+1416 px. O mesmo teste falhou com os mesmos valores em uma cópia isolada do commit
+`3daca9fc`, sem a DTK-255. O mapa e seu teste foram mantidos fora desta alteração.
+Esse resultado não representa uma suíte E2E inteiramente verde nem substitui a
+janela de observação no ambiente de destino.
+
 ## Sessão no navegador e refresh tokens
 
 O refresh token (30 dias) fica apenas no cookie criptografado do NextAuth. `/api/auth/session`

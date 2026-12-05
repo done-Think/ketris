@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getMessages, getTranslations } from 'next-intl/server'
 import { Roboto, Space_Grotesk } from 'next/font/google'
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
 import { locale as getRootLocale } from 'next/root-params'
 
 import { defaultTimeZone } from '@/i18n/formats'
@@ -53,6 +54,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale: routeLocale } = await params
   const locale = getValidatedLocale(routeLocale)
   const messages = selectMessages(await getMessages({ locale }), [])
+  const nonce = (await headers()).get('x-nonce') ?? undefined
 
   return (
     <html
@@ -61,7 +63,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     >
       <body suppressHydrationWarning>
         <LocaleProviders i18n={{ locale, messages, timeZone: defaultTimeZone }}>
-          <Providers>{children}</Providers>
+          <Providers nonce={nonce}>{children}</Providers>
         </LocaleProviders>
       </body>
     </html>

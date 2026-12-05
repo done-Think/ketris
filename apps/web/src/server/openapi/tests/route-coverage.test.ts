@@ -15,6 +15,8 @@ const INTENTIONALLY_UNDOCUMENTED: Record<string, string> = {
   'GET /docs': 'Swagger UI.',
   'GET /docs/openapi.json': 'O próprio documento OpenAPI.',
   'GET /docs/assets/{path}': 'Arquivos estáticos do Swagger UI.',
+  'POST /security/csp-report':
+    'Coleta automática de relatórios CSP do navegador, fora do contrato da API de negócio.',
   'POST /platform/admins': 'Criação de platform admin fora da doc pública (spec 003, FR-005).',
   'POST /platform/tenants/{id}/admins': 'Criação de admin de tenant fora da doc pública (FR-005).',
   'GET /cron/instagram': 'Job agendado autenticado por CRON_SECRET, não é cliente da API.',
