@@ -87,7 +87,7 @@ const leadPhone = crmPhoneSchema.nullable()
 const proposedValue = crmProposedValueSchema
 const contractTermMonths = z.number().int().positive().max(2_147_483_647).nullable()
 const desiredStartDate = crmDateSchema.nullable()
-const specialConditions = z.array(crmShortTextSchema)
+const specialConditions = z.array(crmShortTextSchema).max(50)
 const notes = crmNotesSchema.nullable()
 const contactId = z.string().min(1).nullable()
 

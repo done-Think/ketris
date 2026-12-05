@@ -41,7 +41,10 @@ const nextConfig = {
     ...(process.env.KETRIS_BUILD_LOW_MEMORY === '1' ? { webpackMemoryOptimizations: true } : {}),
   },
   serverExternalPackages: ['swagger-ui-dist'],
+  // The image optimizer is not used (no remote or next/image sources); disabling it removes the
+  // /_next/image endpoint and its advisories (DTK-260).
   images: {
+    unoptimized: true,
     remotePatterns: [],
   },
   transpilePackages: ['@mui/x-charts', '@mui/x-data-grid'],
