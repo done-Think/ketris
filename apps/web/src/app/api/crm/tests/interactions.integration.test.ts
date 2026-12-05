@@ -234,6 +234,9 @@ describe('Lead contact interactions', () => {
         .size,
     ).toBe(10)
     expect((await page(1)).interactions).toEqual(first.interactions)
+    const beyond = await page(99)
+    expect(beyond.pagination).toMatchObject({ totalCount: 12, pageCount: 3, page: 3 })
+    expect(beyond.interactions).toHaveLength(2)
   })
 
   it('does not match a lead to a contact just because the email is the same', async () => {
