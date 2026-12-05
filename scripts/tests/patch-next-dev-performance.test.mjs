@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import vm from 'node:vm'
 
-import { patchFlightPerformanceSource } from '../patch-next-dev-performance.mjs'
+import {
+  patchFlightPerformanceSource,
+  patchInstalledNextSafely,
+} from '../patch-next-dev-performance.mjs'
 
 const source = `
   if (supportsUserTiming) {
@@ -43,4 +46,10 @@ test('is idempotent and refuses an unexpected bundled source', () => {
   const patched = patchFlightPerformanceSource(source)
   assert.equal(patchFlightPerformanceSource(patched), patched)
   assert.throws(() => patchFlightPerformanceSource('new bundle format'), /Formato inesperado/)
+})
+
+test('the installed Next is patched without a version pin and without warnings', async () => {
+  const warnings = []
+  await patchInstalledNextSafely((message) => warnings.push(message))
+  assert.deepEqual(warnings, [])
 })

@@ -3,7 +3,6 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const expectedVersion = '16.3.1'
 const require = createRequire(import.meta.url)
 
 export function patchFlightPerformanceSource(source) {
@@ -33,10 +32,6 @@ export function patchFlightPerformanceSource(source) {
 export async function patchInstalledNext() {
   const packagePath = require.resolve('next/package.json')
   const pkg = JSON.parse(await readFile(packagePath, 'utf8'))
-  if (pkg.version !== expectedVersion)
-    throw new Error(
-      `Revise ou remova o patch de desempenho: esperado Next ${expectedVersion}, instalado ${pkg.version}.`,
-    )
   const root = path.dirname(packagePath)
   const changes = []
   for (const bundler of ['webpack', 'turbopack']) {
@@ -52,8 +47,23 @@ export async function patchInstalledNext() {
   for (const change of changes) {
     if (change.source !== change.patched) await writeFile(change.file, change.patched)
   }
-  process.stdout.write('Next dev: proteção de medições RSC negativas verificada.\n')
+  process.stdout.write(`Next ${pkg.version} dev: proteção de medições RSC negativas verificada.\n`)
+}
+
+/**
+ * The patch only touches development bundles. It must never block an install or a Next upgrade:
+ * when a new Next release changes the bundle layout, warn and leave the files untouched.
+ */
+export async function patchInstalledNextSafely(log = (message) => process.stderr.write(message)) {
+  try {
+    await patchInstalledNext()
+  } catch (error) {
+    log(
+      `Aviso: patch de desempenho do Next dev não aplicado (${error instanceof Error ? error.message : error}). ` +
+        'O desenvolvimento segue funcionando; revise scripts/patch-next-dev-performance.mjs.\n',
+    )
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  await patchInstalledNext()
+  await patchInstalledNextSafely()
