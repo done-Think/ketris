@@ -463,7 +463,7 @@ describeIsolated('Jornada completa — do cadastro da imobiliária ao fim da loc
     cy.then(() => api('GET', `/financial/charges/${state.chargeId}/history`, tokens.agency))
     api('GET', '/financial/summary', tokens.agency)
     cy.request({
-      url: `/api/financial/charges/export?month=${new Date().toISOString().slice(0, 7)}&locale=pt-BR`,
+      url: `/api/financial/charges/export?month=${saoPauloDate(new Date()).slice(0, 7)}&locale=pt-BR`,
       headers: { Authorization: `Bearer ${tokens.agency}` },
       log: false,
     })
