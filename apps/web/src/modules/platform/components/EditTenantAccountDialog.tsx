@@ -40,6 +40,7 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
     resolver: zodResolver(schema),
     defaultValues: { accountType: tenant.accountType, status: tenant.status },
   })
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const status = watch('status')
 
   async function onSubmit(values: TenantAccountFormValues) {

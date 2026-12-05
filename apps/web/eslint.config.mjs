@@ -17,7 +17,16 @@ const eslintConfig = defineConfig([
       'no-unused-vars': 'off',
       '@next/next/no-html-link-for-pages': 'off',
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-      'react-hooks/immutability': 'off',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/incompatible-library': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
+  {
+    // Test helpers wire react-hook-form and effects to exercise components; the rules target
+    // production code, where each exception is justified in place.
+    files: ['**/tests/**', '**/*.test.{ts,tsx}'],
+    rules: {
       'react-hooks/incompatible-library': 'off',
       'react-hooks/set-state-in-effect': 'off',
     },

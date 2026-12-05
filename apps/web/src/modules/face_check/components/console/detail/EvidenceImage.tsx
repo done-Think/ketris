@@ -11,16 +11,29 @@ import { detailStyles as styles } from '../../../styles/console.styles'
 import { ErrorNotice } from '../../ui'
 import { ApiError } from '../../../services/api-error'
 
-export function EvidenceImage({
+export function EvidenceImage(props: { sessionId: string; reference: string; label: string }) {
+  const { tenantId, userId, role, enabled } = useTenantSessionScope()
+  // Remount when the evidence or the session scope changes, so state resets without an effect.
+  return (
+    <EvidenceImageContent
+      key={`${props.sessionId}:${props.reference}:${tenantId}:${userId}:${role}:${enabled}`}
+      {...props}
+      enabled={enabled}
+    />
+  )
+}
+
+function EvidenceImageContent({
   sessionId,
   reference,
   label,
+  enabled,
 }: {
   sessionId: string
   reference: string
   label: string
+  enabled: boolean
 }) {
-  const { tenantId, userId, role, enabled } = useTenantSessionScope()
   const t = useTranslations('face_check.console.detail.evidence')
   const [url, setUrl] = useState<string>()
   const [error, setError] = useState<unknown>()
@@ -28,8 +41,6 @@ export function EvidenceImage({
     let active = true
     let objectUrl: string | undefined
     const controller = new AbortController()
-    setUrl(undefined)
-    setError(undefined)
     if (enabled)
       void consoleService
         .getEvidence(sessionId, reference, controller.signal)
@@ -47,7 +58,7 @@ export function EvidenceImage({
       controller.abort()
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [sessionId, reference, tenantId, userId, role, enabled])
+  }, [sessionId, reference, enabled])
   if (error instanceof ApiError && (error.code === 'EVIDENCE_NOT_FOUND' || error.status === 410))
     return <Typography role="status">{t('deleted')}</Typography>
   if (error) return <ErrorNotice error={error} />

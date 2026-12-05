@@ -115,6 +115,7 @@ function MaintenanceCreateTicketForm({
   })
   useEffect(() => {
     if (!open || mode !== 'create') return
+    // eslint-disable-next-line react-hooks/incompatible-library -- watch(callback) is a subscription that schedules draft persistence and does not read values during render
     const subscription = watch((values) => draftWriter.schedule(values))
     const flushWhenHidden = () => {
       if (document.visibilityState === 'hidden') draftWriter.flush()

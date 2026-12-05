@@ -77,6 +77,7 @@ export function LiveSelfieStep({ session }: CaptureStepProps) {
     }
   }, [session.token, stopSelfie])
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- stops the media capture when the live state ends, synchronizing with the camera stream
     if (!live) stopSelfie()
   }, [live, stopSelfie])
 
