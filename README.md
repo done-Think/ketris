@@ -121,7 +121,11 @@ API_SMOKE_PLATFORM_EMAIL=... API_SMOKE_PLATFORM_PASSWORD=... make api-smoke
 Leituras usam IDs reais; escritas são sondas sem efeito (ID inexistente e corpo vazio). O script
 recusa URLs que não sejam locais.
 
-O seed cria apenas o platform admin do Ketris, com `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`
+O seed exige `PLATFORM_ADMIN_EMAIL` válido, sem endereço padrão. Em produção
+(`NODE_ENV` ou `VERCEL_ENV`), exige também a autorização pontual `KETRIS_ALLOW_PRODUCTION_SEED=1`.
+As guardas executam antes de qualquer consulta ou escrita. Ver [integridade do banco](docs/database-integrity.md).
+
+O seed cria apenas o platform admin do Ketris e o tenant de sistema dos locatários, com `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`
 e `PLATFORM_ADMIN_PASSWORD` do `.env` (a senha é obrigatória; o seed para com erro se faltar). Se já
 existir um platform admin, nada é alterado. O platform admin não tem etapa de confirmação de
 e-mail: a conta nasce ativa e já pode entrar. Imobiliárias, corretores e imóveis são criados pelo

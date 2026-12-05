@@ -5,6 +5,7 @@ import { getDatabaseUrl } from '../src/server/db/database-url'
 import { createPostgresAdapter } from '../src/server/db/postgres-adapter'
 import { databasePoolOptions } from '../src/server/db/connection-options'
 import { RENTER_TENANT_SLUG } from '../src/server/shared/domain/system-tenants'
+import { readSeedSettings } from '../src/server/db/seed-settings'
 
 // Seed mínimo: cria o platform admin do Ketris e o tenant de sistema dos locatários (sem imobiliárias,
 // corretores, imóveis ou CRM).
@@ -35,23 +36,21 @@ async function ensureRenterSystemTenant() {
 }
 
 async function main() {
-  await ensureRenterSystemTenant()
-
+  const { name, email } = readSeedSettings(process.env)
   const platformAdminCount = await prisma.platformAdmin.count()
+  const password = process.env.PLATFORM_ADMIN_PASSWORD
 
   if (platformAdminCount > 0) {
+    await ensureRenterSystemTenant()
     console.log('Platform admin já existe — nada a fazer.')
     return
   }
 
-  // Chaves vazias no .env chegam como string vazia (não undefined) — `||` cobre os dois casos.
-  const name = process.env.PLATFORM_ADMIN_NAME || 'Admin Ketris'
-  const email = process.env.PLATFORM_ADMIN_EMAIL || 'admin@ketris.local'
-  const password = process.env.PLATFORM_ADMIN_PASSWORD
-
   if (!password) {
     throw new Error('Defina PLATFORM_ADMIN_PASSWORD no .env antes de rodar o seed.')
   }
+
+  await ensureRenterSystemTenant()
 
   const platformAdmin = await prisma.platformAdmin.create({
     data: {

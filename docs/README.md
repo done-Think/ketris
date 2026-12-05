@@ -14,6 +14,7 @@ Comece pelo [README do repositório](../README.md) para preparar o ambiente loca
 | [Chaves de query](frontend-query-keys.md)                | Fábricas de chaves e mapa de invalidação entre módulos  |
 | [Nomenclatura](naming-glossary.md)                       | Identificadores e contratos em inglês                   |
 | [Políticas de segurança](security-policies.md)           | Permissões, proteção de contas e dados                  |
+| [Integridade do banco](database-integrity.md)            | Rascunho da F-69: migrations, CHECKs e seed             |
 | [Resiliência do banco](database-resilience.md)           | Pool, rate limit e ensaio de carga local                |
 | [Índices e buscas](database-search-indexes.md)           | Consultas, índices e ensaio da F-48                     |
 | [Publicação em staging](staging-release.md)              | Pipeline, migrations, verificações e recuperação        |
