@@ -11,6 +11,15 @@ export const BILLING_EDITOR_ROLES: readonly PlatformAdminRole[] = ['ADMIN']
 
 export const PLATFORM_MANAGER_ROLES: readonly PlatformAdminRole[] = ['ADMIN']
 
+/** Operational reads (overview, tenants, plans, health): every active platform admin. */
+export const PLATFORM_READER_ROLES: readonly PlatformAdminRole[] = ['ADMIN', 'ADMIN_AGENT', 'AGENT']
+
+/** Reads that expose PII or money (tenant users, finance, platform admins). AGENT is excluded. */
+export const PLATFORM_SENSITIVE_READER_ROLES: readonly PlatformAdminRole[] = [
+  'ADMIN',
+  'ADMIN_AGENT',
+]
+
 export async function requirePlatformAdminRole(
   request: NextRequest,
   tokenService: PlatformTokenService,
