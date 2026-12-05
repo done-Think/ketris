@@ -139,7 +139,12 @@ describe('properties use cases', () => {
   })
   it('resolves and persists the address coordinates when creating without manual coordinates', async () => {
     const repository = createRepository()
-    const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -25.42, longitude: -49.27 }) }
+    const geocoder = {
+      locate: vi.fn().mockResolvedValue({
+        status: 'found',
+        coordinates: { latitude: -25.42, longitude: -49.27 },
+      }),
+    }
     await new CreatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
       actorTenantId: 'tenant-1',
       actorUserId: 'user-1',
@@ -159,13 +164,54 @@ describe('properties use cases', () => {
     )
   })
 
+  it.each([
+    ['unavailable', true],
+    ['notFound', false],
+  ] as const)(
+    'saves the property without coordinates when the geocoder answers %s',
+    async (status, locationPending) => {
+      const repository = createRepository()
+      const geocoder = { locate: vi.fn().mockResolvedValue({ status }) }
+      const saved = await new CreatePropertyUseCase(
+        repository,
+        createOwnerDirectory(),
+        geocoder,
+      ).execute({
+        actorTenantId: 'tenant-1',
+        actorUserId: 'user-1',
+        actorRole: 'AGENT',
+        title: property.title,
+        purpose: property.purpose,
+        type: property.type,
+        price: property.values.price,
+        address: { ...property.address!, latitude: null, longitude: null },
+      })
+      expect(saved.locationPending).toBe(locationPending)
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: expect.objectContaining({ latitude: null, longitude: null }),
+        }),
+        'user-1',
+      )
+    },
+  )
+
   it('geocodes a changed address instead of retaining its old coordinates', async () => {
     const oldAddress = { ...property.address!, latitude: -23.55, longitude: -46.63 }
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue({ ...property, address: oldAddress }),
     })
-    const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -22.43, longitude: -45.45 }) }
-    await new UpdatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
+    const geocoder = {
+      locate: vi.fn().mockResolvedValue({
+        status: 'found',
+        coordinates: { latitude: -22.43, longitude: -45.45 },
+      }),
+    }
+    const saved = await new UpdatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      geocoder,
+    ).execute({
       actorTenantId: 'tenant-1',
       actorId: 'user-1',
       actorRole: 'AGENT',
@@ -181,6 +227,7 @@ describe('properties use cases', () => {
       }),
       'user-1',
     )
+    expect(saved.locationPending).toBe(false)
   })
 
   it('cria imóvel sempre no tenant e responsável do ator autenticado', async () => {

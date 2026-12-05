@@ -6611,6 +6611,11 @@ export interface components {
     TenantPropertyResponse: {
       property: components['schemas']['TenantProperty']
     }
+    TenantPropertySaveResponse: {
+      /** @description Verdadeiro quando o serviço de mapas estava indisponível e o endereço ficou sem coordenadas. */
+      locationPending: boolean
+      property: components['schemas']['TenantProperty']
+    }
     TenantPropertyValues: {
       condoFee: number | null
       price: number
@@ -20155,7 +20160,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['TenantPropertyResponse']
+          'application/json': components['schemas']['TenantPropertySaveResponse']
         }
       }
       /** @description Corpo da requisição inválido. */
@@ -20313,7 +20318,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['TenantPropertyResponse']
+          'application/json': components['schemas']['TenantPropertySaveResponse']
         }
       }
       /** @description Corpo da requisição inválido. */

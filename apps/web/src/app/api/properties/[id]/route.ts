@@ -31,7 +31,7 @@ export const PATCH = withErrorHandling(
     const { id } = await parseRouteParams(context.params, propertyIdParamsSchema)
     const body = await parseJsonBody(request, updatePropertyRequestSchema)
 
-    const property = await propertiesContainer.updatePropertyUseCase.execute({
+    const saved = await propertiesContainer.updatePropertyUseCase.execute({
       actorTenantId: actor.tenantId,
       actorId: actor.sub,
       id,
@@ -52,7 +52,8 @@ export const PATCH = withErrorHandling(
         : undefined,
     })
 
-    return NextResponse.json({ property }, { status: 200 })
+    const { locationPending, ...property } = saved
+    return NextResponse.json({ property, locationPending }, { status: 200 })
   },
 )
 

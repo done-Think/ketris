@@ -210,6 +210,8 @@ describe('/api/properties (integração)', () => {
     expect(json.property.tenantId).toBe(tenantId)
     expect(json.property.status).toBe('DRAFT')
     expect(json.property.address.city).toBe('Curitiba')
+    expect(json.property.address.latitude).toBeNull()
+    expect(json.locationPending).toBe(true)
     expect(json.property.media).toHaveLength(1)
     expect(json.property.listing.amenities).toEqual(['FURNISHED'])
     createdPropertyId = json.property.id
