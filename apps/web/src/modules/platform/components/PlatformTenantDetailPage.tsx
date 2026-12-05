@@ -26,6 +26,8 @@ import type { PlatformTenant } from '../types/tenant'
 import { accountInitials } from '../utils/account-type-icons'
 import { isNotFoundError } from '../utils/is-not-found-error'
 import { tenantStatusChipColor } from '../utils/tenant-status'
+import { isSystemTenant } from '@server/shared/domain/system-tenants'
+
 import { CreateTenantAdminForm } from './CreateTenantAdminForm'
 import { EditTenantAccountDialog } from './EditTenantAccountDialog'
 import { TenantUsersList } from './TenantUsersList'
@@ -38,6 +40,8 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
   const tenantQuery = useTenant(tenantId)
   const tenant = tenantQuery.data
   const [editing, setEditing] = useState(false)
+  // The system tenant (all renters) cannot be suspended, retyped or given an owner (DTK-364).
+  const canManageTenant = canManage && !!tenant && !isSystemTenant(tenant.slug)
 
   return (
     <Box sx={styles.box}>
@@ -94,7 +98,7 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
                 </Stack>
               </Box>
             </Stack>
-            {canManage ? (
+            {canManageTenant ? (
               <Button
                 variant="outlined"
                 color="secondary"
@@ -112,7 +116,7 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
 
             <Stack spacing={2.4}>
               <TenantAccountCard tenant={tenant} />
-              {canManage ? (
+              {canManageTenant ? (
                 <Card
                   component="section"
                   aria-labelledby="tenant-new-admin-title"
@@ -133,7 +137,7 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
             </Stack>
           </Box>
 
-          {editing && canManage ? (
+          {editing && canManageTenant ? (
             <EditTenantAccountDialog tenant={tenant} onClose={() => setEditing(false)} />
           ) : null}
         </>

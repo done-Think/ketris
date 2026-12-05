@@ -32,7 +32,7 @@ export class ListInteractionsUseCase {
     if (input.target.kind === 'lead') {
       const lead = await this.leads.findById(id)
       if (!lead || lead.tenantId !== input.actorTenantId) throw new LeadNotFoundError()
-      assertLeadAccess(lead.responsibleId, input.actorId ?? '', input.actorRole)
+      assertLeadAccess(lead.responsibleId, input.actorId ?? '', input.actorRole, lead.accessUserIds)
     } else if (input.target.kind === 'contact') {
       await this.contacts.execute({ ...input, contactId: id, actorId: input.actorId ?? '' })
     } else {

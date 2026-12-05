@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import type { CrmDatabase, CrmScope } from '../types/prisma'
 import type { InteractionTarget } from '../types/interaction'
 import { contactAccess } from './contact-access'
+import { crmRecordAccess } from './crm-record-access'
 
 export const interactionInclude = {
   lead: {
@@ -23,7 +24,7 @@ export function interactionAccess(scope: CrmScope): Prisma.CrmInteractionWhereIn
       {
         lead: {
           tenantId: scope.actorTenantId,
-          ...(scope.actorRole === 'AGENT' ? { responsibleId: scope.actorId ?? '' } : {}),
+          ...crmRecordAccess(scope),
         },
       },
       { leadId: null, contact: contactAccess(scope) },
@@ -46,7 +47,7 @@ export async function interactionTarget(
             opportunity: {
               contactId: target.id,
               tenantId: scope.actorTenantId,
-              ...(scope.actorRole === 'AGENT' ? { responsibleId: scope.actorId ?? '' } : {}),
+              ...crmRecordAccess(scope),
             },
           },
         },
@@ -57,7 +58,7 @@ export async function interactionTarget(
       where: {
         id: target.id,
         tenantId: scope.actorTenantId,
-        ...(scope.actorRole === 'AGENT' ? { responsibleId: scope.actorId ?? '' } : {}),
+        ...crmRecordAccess(scope),
       },
       select: { contactId: true },
     })
@@ -72,7 +73,7 @@ export async function interactionTarget(
     where: {
       id: target.id,
       tenantId: scope.actorTenantId,
-      ...(scope.actorRole === 'AGENT' ? { responsibleId: scope.actorId ?? '' } : {}),
+      ...crmRecordAccess(scope),
     },
     select: { contactId: true },
   })
