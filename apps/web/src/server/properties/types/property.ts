@@ -153,14 +153,6 @@ export interface RentedProperty {
   tenantId: string
 }
 
-export interface ActiveContractProperty {
-  contractId: string
-  propertyId: string
-  contractStatus:
-    'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
-  purpose: PropertyPurpose
-}
-
 export interface PropertyOwnerOption {
   id: string
   name: string

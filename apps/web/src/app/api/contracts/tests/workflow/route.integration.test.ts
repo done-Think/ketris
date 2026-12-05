@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 import {
   contractRequest,
   createContractWorkflowFixture,
+  createSecondContractForProperty,
   createVerifiedContractProof,
   cleanupContractWorkflowFixture,
 } from '@server/contracts/tests/fixtures/workflow-database'
@@ -231,6 +232,7 @@ it('registra a assinatura como manual com evidência, ativa ao final e encerra s
   const charges = await prisma.charge.findMany({ where: { contractId: fixture.contractId } })
   expect(charges).toHaveLength(1)
   expect(charges[0].amount.toNumber()).toBe(1750.75)
+  expect(charges[0].dueDate).toEqual(new Date('2031-01-05T00:00:00.000Z'))
   const response = await close(
     contractRequest(fixture.ownerToken, '/close', 'POST', { reason: 'Locação encerrada' }),
     context(),
@@ -381,4 +383,77 @@ it('ativa e gera somente uma cobrança quando as duas últimas assinaturas chega
     (await prisma.contract.findUniqueOrThrow({ where: { id: fixture.contractId } })).status,
   ).toBe('ACTIVE')
   expect(await prisma.charge.count({ where: { contractId: fixture.contractId } })).toBe(1)
+})
+
+async function signParty(contractId: string, partyId: string, documentId: string) {
+  return sign(
+    contractRequest(
+      fixture.ownerToken,
+      '/' + contractId + '/parties/' + partyId + '/sign',
+      'POST',
+      {
+        documentId,
+      },
+    ),
+    { params: Promise.resolve({ id: contractId, partyId }) },
+  )
+}
+
+it('recusa com 409 ativar um segundo contrato no imóvel que já tem contrato ativo', async () => {
+  await signAll()
+  const second = await createSecondContractForProperty(fixture)
+  const proof = await createVerifiedContractProof(second.contractId, fixture.actorId)
+  expect((await signParty(second.contractId, second.ownerPartyId, proof.id)).status).toBe(200)
+  const response = await signParty(second.contractId, second.tenantPartyId, proof.id)
+  expect(response.status).toBe(409)
+  expect((await response.json()).error.code).toBe('CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT')
+  const contracts = await prisma.contract.findMany({
+    where: { propertyId: fixture.propertyId },
+    select: { id: true, status: true },
+  })
+  expect(contracts.filter((contract) => contract.status === 'ACTIVE')).toEqual([
+    { id: fixture.contractId, status: 'ACTIVE' },
+  ])
+  expect(await prisma.charge.count({ where: { contractId: second.contractId } })).toBe(0)
+  expect(
+    await prisma.contractSignature.count({
+      where: { contractPartyId: second.tenantPartyId, status: 'SIGNED' },
+    }),
+  ).toBe(0)
+})
+
+it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem juntos', async () => {
+  const second = await createSecondContractForProperty(fixture)
+  const firstProof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
+  const secondProof = await createVerifiedContractProof(second.contractId, fixture.actorId)
+  expect((await signParty(fixture.contractId, fixture.ownerPartyId, firstProof.id)).status).toBe(
+    200,
+  )
+  expect((await signParty(second.contractId, second.ownerPartyId, secondProof.id)).status).toBe(200)
+  const responses = await Promise.all([
+    signParty(fixture.contractId, fixture.tenantPartyId, firstProof.id),
+    signParty(second.contractId, second.tenantPartyId, secondProof.id),
+  ])
+  expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
+  expect(
+    await prisma.contract.count({ where: { propertyId: fixture.propertyId, status: 'ACTIVE' } }),
+  ).toBe(1)
+  expect(
+    await prisma.charge.count({ where: { contract: { propertyId: fixture.propertyId } } }),
+  ).toBe(1)
+})
+
+it('mostra ao locatário só o próprio CPF e mantém todos os CPFs para a imobiliária', async () => {
+  await prisma.contractParty.update({
+    where: { id: fixture.tenantPartyId },
+    data: { userId: fixture.renterId },
+  })
+  const asRenter = await getContract(contractRequest(fixture.renterToken, ''), context())
+  expect(asRenter.status).toBe(200)
+  const renterView = (await asRenter.json()).contract.parties as { role: string; cpf: string }[]
+  expect(renterView.find((party) => party.role === 'LANDLORD')?.cpf).toBe('***.***.***-25')
+  expect(renterView.find((party) => party.role === 'RENTER')?.cpf).toBe('98765432100')
+  const asAgency = await getContract(contractRequest(fixture.ownerToken, ''), context())
+  const agencyView = (await asAgency.json()).contract.parties as { role: string; cpf: string }[]
+  expect(agencyView.find((party) => party.role === 'LANDLORD')?.cpf).toBe('52998224725')
 })

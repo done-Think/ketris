@@ -2,7 +2,6 @@ import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  ContractPropertyTransitionError,
   PropertyNotFoundError,
   PropertyPublishValidationError,
   PropertyPublicationForbiddenError,
@@ -14,7 +13,6 @@ import { DeletePropertyUseCase } from '../../../application/use-cases/delete-pro
 import { GetPropertyUseCase } from '../../../application/use-cases/get-property.use-case'
 import { ListPropertiesUseCase } from '../../../application/use-cases/list-properties.use-case'
 import { PublishPropertyUseCase } from '../../../application/use-cases/publish-property.use-case'
-import { TransitionPropertyFromActiveContractUseCase } from '../../../application/use-cases/transition-property-from-active-contract.use-case'
 import { UnpublishPropertyUseCase } from '../../../application/use-cases/unpublish-property.use-case'
 import { UpdatePropertyUseCase } from '../../../application/use-cases/update-property.use-case'
 
@@ -86,12 +84,6 @@ function createRepository(overrides?: Partial<PropertyRepository>): PropertyRepo
     update: vi.fn().mockResolvedValue(property),
     setStatus: vi.fn().mockResolvedValue(property),
     findRenterContractProperty: vi.fn(),
-    findContractProperty: vi.fn().mockResolvedValue({
-      contractId: 'contract-1',
-      propertyId: property.id,
-      contractStatus: 'ACTIVE',
-      purpose: 'RENT',
-    }),
     ...overrides,
   }
 }
@@ -663,48 +655,5 @@ describe('properties use cases', () => {
         }),
       ).rejects.toThrow(PropertyNotFoundError)
     })
-  })
-
-  it('marca imóvel como alugado quando contrato ativo de aluguel é processado', async () => {
-    const repository = createRepository()
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-1' })
-
-    expect(repository.findContractProperty).toHaveBeenCalledWith('tenant-1', 'contract-1')
-    expect(repository.setStatus).toHaveBeenCalledWith('tenant-1', 'property-1', 'RENTED', null)
-  })
-
-  it('marca imóvel como vendido quando contrato ativo de venda é processado', async () => {
-    const repository = createRepository({
-      findContractProperty: vi.fn().mockResolvedValue({
-        contractId: 'contract-2',
-        propertyId: 'property-2',
-        contractStatus: 'ACTIVE',
-        purpose: 'SALE',
-      }),
-    })
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-2' })
-
-    expect(repository.setStatus).toHaveBeenCalledWith('tenant-1', 'property-2', 'SOLD', null)
-  })
-
-  it('não altera imóvel quando contrato associado ainda não está ativo', async () => {
-    const repository = createRepository({
-      findContractProperty: vi.fn().mockResolvedValue({
-        contractId: 'contract-1',
-        propertyId: 'property-1',
-        contractStatus: 'AWAITING_SIGNATURE',
-        purpose: 'RENT',
-      }),
-    })
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await expect(
-      useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-1' }),
-    ).rejects.toThrow(ContractPropertyTransitionError)
-    expect(repository.setStatus).not.toHaveBeenCalled()
   })
 })

@@ -21,18 +21,6 @@ const dates = contractPeriodDates()
 beforeAll(async () => {
   fixture = await createContractWorkflowFixture()
   const responsibleId = await propertyResponsibleId(prisma, fixture.propertyId)
-  await prisma.opportunity.createMany({
-    data: Array.from({ length: 103 }, (_, index) => ({
-      id: prefix + '-opp-' + index,
-      tenantId: fixture.tenantId,
-      propertyId: fixture.propertyId,
-      responsibleId,
-      interestedName: 'Pessoa ' + index,
-      interestedEmail: 'person' + index + '@example.test',
-      proposedValue: 2000,
-      status: 'ACCEPTED',
-    })),
-  })
   const statuses = [
     'DRAFT',
     'IN_REVIEW',
@@ -42,11 +30,42 @@ beforeAll(async () => {
     'CLOSED',
     'CANCELED',
   ] as const
+  const statusAt = (index: number) => statuses[index % statuses.length]
+  const property = await prisma.property.findUniqueOrThrow({ where: { id: fixture.propertyId } })
+  const activeIndexes = Array.from({ length: 103 }, (_, index) => index).filter(
+    (index) => statusAt(index) === 'ACTIVE',
+  )
+  await prisma.property.createMany({
+    data: activeIndexes.map((index) => ({
+      id: prefix + '-property-' + index,
+      tenantId: fixture.tenantId,
+      responsibleId: property.responsibleId,
+      title: property.title,
+      type: property.type,
+      purpose: property.purpose,
+      price: property.price,
+      status: 'RENTED',
+    })),
+  })
+  const propertyAt = (index: number) =>
+    statusAt(index) === 'ACTIVE' ? prefix + '-property-' + index : fixture.propertyId
+  await prisma.opportunity.createMany({
+    data: Array.from({ length: 103 }, (_, index) => ({
+      id: prefix + '-opp-' + index,
+      tenantId: fixture.tenantId,
+      propertyId: propertyAt(index),
+      responsibleId,
+      interestedName: 'Pessoa ' + index,
+      interestedEmail: 'person' + index + '@example.test',
+      proposedValue: 2000,
+      status: 'ACCEPTED',
+    })),
+  })
   await prisma.contract.createMany({
     data: Array.from({ length: 103 }, (_, index) => ({
       id: prefix + '-contract-' + index,
       tenantId: fixture.tenantId,
-      propertyId: fixture.propertyId,
+      propertyId: propertyAt(index),
       sourceOpportunityId: prefix + '-opp-' + index,
       code: 'LST-' + String(index).padStart(3, '0'),
       type: 'RESIDENTIAL',
@@ -59,7 +78,7 @@ beforeAll(async () => {
           : new Date('2021-01-01'),
       adjustmentIndex: 'IPCA',
       guaranteeType: 'DEPOSIT',
-      status: statuses[index % statuses.length],
+      status: statusAt(index),
     })),
   })
 })

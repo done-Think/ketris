@@ -96,6 +96,15 @@ export class ContractEditingLockedError extends AppError {
   }
 }
 
+export class ContractPropertyHasActiveContractError extends AppError {
+  constructor() {
+    super('O imóvel já tem um contrato ativo. Encerre-o antes de ativar outro.', {
+      status: 409,
+      code: 'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT',
+    })
+  }
+}
+
 export class ContractTransitionNotAllowedError extends AppError {
   constructor() {
     super('O estado atual do contrato não permite essa operação.', {

@@ -391,7 +391,9 @@ export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'Esta parte já assinou o contrato.',
+        description:
+          'Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo ' +
+          'contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

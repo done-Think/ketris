@@ -4,7 +4,8 @@
 // (docs/adr/0001-bff-banco-orm.md) para o racional de PostgreSQL + Prisma + multi-tenancy por coluna.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -1019,6 +1020,7 @@ model Contract {
   @@index([updatedById])
   @@index([tenantId])
   @@index([tenantId, status])
+  @@unique([propertyId], map: "contracts_one_active_per_property", where: raw("status = 'ACTIVE'"))
   @@index([tenantId, createdAt(sort: Desc), id], map: "contracts_tenant_created_at_id_idx")
   @@index([tenantId, updatedAt(sort: Desc), id], map: "contracts_tenant_updated_at_id_idx")
   @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "contracts_code_trgm_idx")

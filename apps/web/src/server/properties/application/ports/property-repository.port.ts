@@ -1,5 +1,4 @@
 import type {
-  ActiveContractProperty,
   NewProperty,
   Property,
   PropertyPage,
@@ -34,6 +33,5 @@ export interface PropertyRepository {
     actorId?: string,
     action?: PropertyStatusMutationAction,
   ): Promise<Property | null>
-  findContractProperty(tenantId: string, contractId: string): Promise<ActiveContractProperty | null>
   findRenterContractProperty(renterId: string, propertyId: string): Promise<RentedProperty | null>
 }
