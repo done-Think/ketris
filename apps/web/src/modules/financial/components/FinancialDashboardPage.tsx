@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { Box, Stack } from '@mui/material'
 import { useLocale, useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
@@ -21,10 +22,23 @@ import {
 } from '../utils/financial-summary-adapter'
 import { recentMonths } from '../utils/month'
 import { FinancialDashboardHeaderActions } from './FinancialDashboardHeaderActions'
-import { FinancialEntriesTable } from './FinancialEntriesTable'
 import { FinancialKpiCards } from './FinancialKpiCards'
-import { FinancialMovementChart } from './FinancialMovementChart'
 import { FinancialUpcomingDueList } from './FinancialUpcomingDueList'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const FinancialEntriesTable = dynamic(
+  () => import('./FinancialEntriesTable').then((panel) => panel.FinancialEntriesTable),
+  {
+    loading: () => <PanelSkeleton height={420} />,
+  },
+)
+const FinancialMovementChart = dynamic(
+  () => import('./FinancialMovementChart').then((panel) => panel.FinancialMovementChart),
+  {
+    loading: () => <PanelSkeleton height={300} />,
+  },
+)
 
 export function FinancialDashboardPage() {
   const t = useTranslations('dashboard.finance')

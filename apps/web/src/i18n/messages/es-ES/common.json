@@ -17,7 +17,8 @@
     "backHome": "Volver al inicio",
     "notFound": "Página no encontrada.",
     "unexpectedTitle": "Algo salió mal.",
-    "unexpectedDescription": "Nuestro equipo fue notificado. Inténtalo nuevamente en unos instantes."
+    "unexpectedDescription": "Nuestro equipo fue notificado. Inténtalo nuevamente en unos instantes.",
+    "retry": "Intentar de nuevo"
   },
   "apiErrors": {
     "rateLimited": "Demasiadas solicitudes en poco tiempo. Inténtalo de nuevo en {seconds} s.",

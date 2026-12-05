@@ -7,6 +7,8 @@ import {
 } from '@shared/lib/telemetry/api-failure-telemetry'
 import { describeApiError } from '@shared/utils/api-error'
 
+import { trackUnmountedQueries } from './unmounted-queries'
+
 export const MAX_QUERY_RETRIES = 2
 const MIN_RETRY_DELAY_MS = 1_000
 const MAX_RETRY_DELAY_MS = 30_000
@@ -55,7 +57,7 @@ function moduleOf(key: readonly unknown[] | undefined): string {
 export function makeQueryClient({
   reportError = reportApiFailure,
 }: QueryClientOptions = {}): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
         if (shouldReportError(error))
@@ -77,4 +79,7 @@ export function makeQueryClient({
       },
     },
   })
+  // Lives as long as the client: one client per browser session (Providers).
+  trackUnmountedQueries(client.getQueryCache())
+  return client
 }

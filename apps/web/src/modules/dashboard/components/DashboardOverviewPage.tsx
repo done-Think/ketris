@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { Box, Stack } from '@mui/material'
 import { useSession } from 'next-auth/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -16,13 +17,22 @@ import { formatDashboardDate } from '../utils/format-dashboard-date'
 import { ActivityDetailModal } from './ActivityDetailModal'
 import { AgencyOverviewKpiGrid } from './AgencyOverviewKpiGrid'
 import { AgencyRecentActivityPanel } from './AgencyRecentActivityPanel'
-import { AgencyRevenuePerformancePanel } from './AgencyRevenuePerformancePanel'
 import { AgencyTopBrokersPanel } from './AgencyTopBrokersPanel'
 import { DashboardMetricGrid } from './DashboardMetricGrid'
 import { LeadDetailsModal } from './LeadDetailsModal'
 import { RecentLeadsTable } from './RecentLeadsTable'
 import { UpcomingActivitiesPanel } from './UpcomingActivitiesPanel'
 import { styles } from '../styles/dashboard-overview-page.styles'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const AgencyRevenuePerformancePanel = dynamic(
+  () =>
+    import('./AgencyRevenuePerformancePanel').then((panel) => panel.AgencyRevenuePerformancePanel),
+  {
+    loading: () => <PanelSkeleton height={320} />,
+  },
+)
 
 export function DashboardOverviewPage() {
   const locale = useLocale()

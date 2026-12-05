@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import type { PropertySortField } from '../types/property'
 
 import { styles } from '../styles/properties-dashboard-page.styles'
@@ -19,8 +20,16 @@ import type {
 } from '../types/dashboard-property'
 import { toDashboardProperty } from '../utils/map-dashboard-property'
 import { PropertiesDashboardHeader } from './PropertiesDashboardHeader'
-import { PropertiesTable } from './PropertiesTable'
 import { PropertyStatusFilters } from './PropertyStatusFilters'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const PropertiesTable = dynamic(
+  () => import('./PropertiesTable').then((panel) => panel.PropertiesTable),
+  {
+    loading: () => <PanelSkeleton height={420} />,
+  },
+)
 
 export function PropertiesDashboardPage() {
   const t = useTranslations('properties.dashboard.renter')

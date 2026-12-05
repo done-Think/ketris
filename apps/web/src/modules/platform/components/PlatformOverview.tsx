@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { Box, Chip, Stack, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
@@ -10,11 +11,24 @@ import {
   mapRecentTenants,
 } from '../utils/platform-overview-adapter'
 import { LiveUtcClock } from './LiveUtcClock'
-import { PlatformGrowthChart } from './PlatformGrowthChart'
 import { PlatformMetricCards } from './PlatformMetricCards'
-import { RecentTenantsTable } from './RecentTenantsTable'
 import { TenantsList } from './TenantsList'
 import { styles } from '../styles/platform-overview.styles'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const RecentTenantsTable = dynamic(
+  () => import('./RecentTenantsTable').then((panel) => panel.RecentTenantsTable),
+  {
+    loading: () => <PanelSkeleton height={420} />,
+  },
+)
+const PlatformGrowthChart = dynamic(
+  () => import('./PlatformGrowthChart').then((panel) => panel.PlatformGrowthChart),
+  {
+    loading: () => <PanelSkeleton height={300} />,
+  },
+)
 
 export function PlatformOverview() {
   const t = useTranslations('platform.overview')

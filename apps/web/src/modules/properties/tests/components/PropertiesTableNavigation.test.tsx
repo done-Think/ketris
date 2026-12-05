@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createTheme, ThemeProvider } from '@mui/material'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
 import { PropertiesDashboardPage } from '../../components/PropertiesDashboardPage'
@@ -19,6 +19,9 @@ vi.mock('next-auth/react', () => ({
 }))
 
 describe('property table navigation', () => {
+  // The panel is lazy (next/dynamic). Load its chunk once so the first test does not wait on it.
+  beforeAll(() => Promise.all([import('../../components/PropertiesTable')]), 30_000)
+
   beforeEach(() => {
     vi.mocked(usePropertyPage).mockReturnValue({
       data: {
@@ -41,7 +44,7 @@ describe('property table navigation', () => {
     expect(usePropertyPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1, pageSize: 5, locale: 'pt-BR' }),
     )
-    await user.click(screen.getByRole('button', { name: /next page|próxima página/i }))
+    await user.click(await screen.findByRole('button', { name: /next page|próxima página/i }))
     await waitFor(() =>
       expect(usePropertyPage).toHaveBeenLastCalledWith(
         expect.objectContaining({ page: 2, pageSize: 5 }),
@@ -65,14 +68,14 @@ describe('property table navigation', () => {
         <PropertiesDashboardPage />
       </ThemeProvider>,
     )
-    await user.click(screen.getByRole('combobox', { name: /Linhas por página/ }))
+    await user.click(await screen.findByRole('combobox', { name: /Linhas por página/ }))
     await user.click(screen.getByRole('option', { name: '10' }))
     await waitFor(() =>
       expect(usePropertyPage).toHaveBeenLastCalledWith(expect.objectContaining({ pageSize: 10 })),
     )
   })
 
-  it('marks the properties managed by another agency with its name', () => {
+  it('marks the properties managed by another agency with its name', async () => {
     vi.mocked(usePropertyPage).mockReturnValue({
       data: {
         properties: [
@@ -89,6 +92,6 @@ describe('property table navigation', () => {
         <PropertiesDashboardPage />
       </ThemeProvider>,
     )
-    expect(screen.getByText('Administrado por Imobiliária Parceira')).toBeInTheDocument()
+    expect(await screen.findByText('Administrado por Imobiliária Parceira')).toBeInTheDocument()
   })
 })
