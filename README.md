@@ -70,7 +70,7 @@ Para parar o banco: `docker compose down` (mantém os dados) ou `docker compose 
 
 ```bash
 npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # next typegen + tsc --noEmit; já define --max-old-space-size=6144 (usa ~3 GB), sem configurar NODE_OPTIONS
 npm run test        # Vitest
 npm run e2e         # Cypress
 npm run format      # Prettier
