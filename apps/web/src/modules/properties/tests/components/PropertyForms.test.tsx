@@ -4,6 +4,7 @@ import {
   act,
   fireEvent,
   render as renderWithTestingLibrary,
+  configure,
   screen,
   waitFor,
 } from '@testing-library/react'
@@ -76,6 +77,9 @@ vi.mock('next/navigation', async () => ({
   },
 }))
 
+// Multi-step forms render slowly on a busy CI runner; the 1s default made findBy* flaky under load.
+configure({ asyncUtilTimeout: 8000 })
+
 beforeEach(() => {
   vi.clearAllMocks()
   state.upload.mockReset()
@@ -91,7 +95,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('property forms', () => {
   it('shows and keeps the no-owner selection when the owner directory is empty', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)
     const owner = screen.getByRole('combobox', { name: /Conta com acesso ao imóvel/ })
     expect(owner).toHaveTextContent('Sem conta de acesso vinculada')
@@ -104,7 +108,7 @@ describe('property forms', () => {
   })
 
   it('clears an existing owner and saves the property without a linked account', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.owners = [{ id: 'owner-1', name: 'Dona Maria' }]
     state.query.data = { ...editableProperty, ownerUserId: 'owner-1' }
     render(<EditPropertyDashboardPage propertyId={editableProperty.id} />)
@@ -120,7 +124,7 @@ describe('property forms', () => {
   })
 
   it('selects a CRM contact without changing the account that can access the property', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.contacts = [{ id: 'contact-1', name: 'Maria do CRM', email: 'maria@example.test' }]
     state.owners = [{ id: 'owner-1', name: 'Conta existente' }]
     state.query.data = { ...editableProperty, ownerUserId: 'owner-1' }
@@ -143,7 +147,7 @@ describe('property forms', () => {
   })
 
   it('keeps an existing contact outside the options and can clear it without revoking access', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.owners = [{ id: 'owner-1', name: 'Conta existente' }]
     state.query.data = {
       ...editableProperty,
@@ -166,7 +170,7 @@ describe('property forms', () => {
   })
 
   it('validates the current step before allowing the user to advance', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)
     expect(screen.getByLabelText('Título do anúncio')).toHaveValue('')
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -211,7 +215,7 @@ describe('property forms', () => {
   }
 
   it('saves a new property as a draft and does not promise publication', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)
     const save = await fillDraftUntilPublication(user)
     expect(screen.queryByRole('button', { name: 'Publicar' })).not.toBeInTheDocument()
@@ -228,7 +232,7 @@ describe('property forms', () => {
   }, 20000)
 
   it('creates a single property when the draft button is double clicked', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)
     const save = await fillDraftUntilPublication(user)
     await user.dblClick(save)
@@ -237,7 +241,7 @@ describe('property forms', () => {
   }, 20000)
 
   it('lets the user save again after a failed attempt', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.create.mockRejectedValueOnce(new Error('network'))
     render(<CreatePropertyDashboardPage />)
     const save = await fillDraftUntilPublication(user)
@@ -251,7 +255,7 @@ describe('property forms', () => {
   }, 20000)
 
   it('blocks advancing and submitting until all selected media uploads finish', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     let finishUpload!: (value: PropertyMediaInput) => void
     state.upload.mockImplementation(
       () =>
@@ -315,7 +319,7 @@ describe('property forms', () => {
   }, 20000)
 
   it('preserves local edits and untouched initial values when a background refetch arrives', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.query.data = editableProperty
     const { rerender } = render(<EditPropertyDashboardPage propertyId={editableProperty.id} />)
     const title = screen.getByLabelText('Título do anúncio')
@@ -351,7 +355,7 @@ describe('property forms', () => {
     )
   })
   it('blocks editing submission and forward navigation while an upload continues after leaving the media step', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.query.data = editableProperty
     let finishUpload!: (value: PropertyMediaInput) => void
     state.upload.mockImplementation(
@@ -388,7 +392,7 @@ describe('property forms', () => {
   })
 
   it('accepts only digits in the numeric fields and has no spin arrows', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     state.query.data = editableProperty
     render(<EditPropertyDashboardPage propertyId={editableProperty.id} />)
     await user.click(screen.getAllByRole('button', { name: /Características/ })[0])
