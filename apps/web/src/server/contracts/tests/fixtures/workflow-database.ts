@@ -101,7 +101,7 @@ export async function createContractWorkflowFixture() {
     await prisma.tenant.delete({ where: { id: tenant.id } })
     throw new Error('Falha ao preparar contrato válido para integração.')
   }
-  const row = await prisma.contract.findUniqueOrThrow({
+  const row = await prisma.contract.findFirstOrThrow({
     where: { sourceOpportunityId: opportunity.id },
     include: { parties: true },
   })
@@ -154,7 +154,7 @@ export async function createSecondContractForProperty(
     }),
   )
   if (response.status !== 201) throw new Error('Falha ao preparar o segundo contrato do imóvel.')
-  const row = await prisma.contract.findUniqueOrThrow({
+  const row = await prisma.contract.findFirstOrThrow({
     where: { sourceOpportunityId: opportunity.id },
     include: { parties: true },
   })

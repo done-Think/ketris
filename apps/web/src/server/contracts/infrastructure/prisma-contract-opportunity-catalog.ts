@@ -10,7 +10,7 @@ export class PrismaContractOpportunityCatalog implements ContractOpportunityCata
       tenantId: query.tenantId,
       status: 'ACCEPTED',
       archivedAt: null,
-      contract: { is: null },
+      contracts: { none: { status: { not: 'CANCELED' } } },
       ...(query.responsibleId ? { responsibleId: query.responsibleId } : {}),
       ...(search
         ? {
