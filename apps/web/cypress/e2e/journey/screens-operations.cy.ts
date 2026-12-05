@@ -1,4 +1,4 @@
-import { randomCpf } from '../../support/journey-data'
+import { randomCpf, saoPauloDate } from '../../support/journey-data'
 import { seedActiveLease, type ActiveLease } from '../../support/journey-seed'
 import {
   api,
@@ -113,6 +113,17 @@ describeIsolated('Operações pelas telas — o dia a dia sobre uma locação at
   })
 
   it('4. mostra o financeiro do mês e exporta as movimentações', () => {
+    // The seeded rent is due next month once day 5 has passed, so the month on screen would export
+    // an empty CSV. A charge due today (São Paulo calendar) keeps the test valid on any day.
+    const today = saoPauloDate(new Date())
+    api('POST', '/financial/charges', lease.agency.token, {
+      contractId: lease.contractId,
+      description: `Cobrança do mês ${run}`,
+      type: 'RECEIVABLE',
+      amount: 150,
+      dueDate: today,
+      status: 'PENDING',
+    })
     uiLogin(lease.agency.email)
     open('/pt/dashboard/finance', '**/api/financial/**')
     cy.contains('Financeiro').should('be.visible')
@@ -121,7 +132,7 @@ describeIsolated('Operações pelas telas — o dia a dia sobre uma locação at
     cy.contains('Próximos vencimentos').should('be.visible')
     cy.contains(/3\.000,00/).should('be.visible')
     cy.contains('button', 'Exportar').click()
-    const month = new Date().toISOString().slice(0, 7)
+    const month = today.slice(0, 7)
     cy.readFile(`cypress/downloads/cobrancas-${month}.csv`, { timeout: 30000 }).should(
       'contain',
       'COB-',
