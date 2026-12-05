@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import type { Instrumentation } from 'next'
 
+import { assertTrustedClientAddressSource } from '@server/security/client-key'
 import { sanitizeInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
 
 export async function register() {
@@ -12,6 +13,7 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
 
   await import('./sentry.server.config')
+  assertTrustedClientAddressSource()
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 

@@ -29,6 +29,7 @@ import type {
   ReceivableMonthTotalsRow,
 } from '../types/prisma-charge-repository'
 import { insertCharge, recordChargeAudit } from './charge-writes'
+import { readChargeSearchPage } from './charge-search-page'
 
 const countedStatuses = [undefined, 'PENDING', 'OVERDUE', 'PAID', 'SCHEDULED', 'CANCELED'] as const
 
@@ -254,17 +255,30 @@ export class PrismaChargeRepository implements ChargeRepository {
     const countFor = (status?: ChargeStatus) =>
       prisma.charge.count({ where: { AND: [...base, statusWhere(status, filters.today)] } })
 
-    const [charges, totalCount, ...counts] = await Promise.all([
-      prisma.charge.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-        include: chargeInclude,
-      }),
-      prisma.charge.count({ where }),
-      ...countedStatuses.map((status) => countFor(status)),
-    ])
+    const searchPage = filters.search?.trim()
+      ? await readChargeSearchPage(filters, page, pageSize)
+      : null
+    const [charges, totalCount, ...counts] = searchPage
+      ? ([
+          await prisma.charge.findMany({
+            where: { AND: [where, { id: { in: searchPage.ids } }] },
+            orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+            include: chargeInclude,
+          }),
+          searchPage.totalCount,
+          ...countedStatuses.map((status) => searchPage[status ?? 'ALL']),
+        ] as const)
+      : await Promise.all([
+          prisma.charge.findMany({
+            where,
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+            orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+            include: chargeInclude,
+          }),
+          prisma.charge.count({ where }),
+          ...countedStatuses.map((status) => countFor(status)),
+        ])
     const statusCounts = Object.fromEntries(
       countedStatuses.map((status, index) => [status ?? 'ALL', counts[index]]),
     ) as ChargeStatusCounts

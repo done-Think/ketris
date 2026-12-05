@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import type { CodeAttemptLimiter } from '@server/auth/application/ports/code-attempt-limiter.port'
 import type { PasswordHasher } from '@server/auth/application/ports/password-hasher.port'
 
-import { InvalidPlatformCredentialsError } from '../../../domain/errors'
+import {
+  InvalidPlatformCredentialsError,
+  TooManyPlatformLoginAttemptsError,
+} from '../../../domain/errors'
 import type { PlatformAdmin } from '../../../types/platform-admin'
 import type { PlatformAdminRepository } from '../../../application/ports/platform-admin-repository.port'
 import type { PlatformRefreshTokenRepository } from '../../../application/ports/platform-refresh-token-repository.port'
@@ -49,7 +53,12 @@ function createDeps(overrides?: {
     revokeAllForPlatformAdmin: vi.fn(),
   }
 
-  return { platformAdminRepository, passwordHasher, tokenService, refreshTokenRepository }
+  const attempts = {
+    isBlocked: vi.fn<CodeAttemptLimiter['isBlocked']>().mockResolvedValue(false),
+    recordFailure: vi.fn<CodeAttemptLimiter['recordFailure']>().mockResolvedValue(undefined),
+  }
+
+  return { platformAdminRepository, passwordHasher, tokenService, refreshTokenRepository, attempts }
 }
 
 function buildUseCase(deps: ReturnType<typeof createDeps>): LoginPlatformAdminUseCase {
@@ -58,8 +67,45 @@ function buildUseCase(deps: ReturnType<typeof createDeps>): LoginPlatformAdminUs
     deps.passwordHasher,
     deps.tokenService,
     deps.refreshTokenRepository,
+    deps.attempts,
   )
 }
+
+describe('LoginPlatformAdminUseCase failure budget per account', () => {
+  it('refuses a blocked account before reading the admin or comparing the password', async () => {
+    const deps = createDeps()
+    deps.attempts.isBlocked.mockResolvedValue(true)
+
+    await expect(
+      buildUseCase(deps).execute({ email: ' Dono@Ketris.dev', password: 'senha-correta' }),
+    ).rejects.toBeInstanceOf(TooManyPlatformLoginAttemptsError)
+
+    expect(deps.attempts.isBlocked).toHaveBeenCalledWith('PLATFORM_LOGIN', 'dono@ketris.dev')
+    expect(deps.platformAdminRepository.findByEmail).not.toHaveBeenCalled()
+    expect(deps.passwordHasher.compare).not.toHaveBeenCalled()
+  })
+
+  it('records wrong passwords and unknown e-mails but not a successful login', async () => {
+    const wrong = createDeps({ compare: vi.fn().mockResolvedValue(false) })
+    await expect(
+      buildUseCase(wrong).execute({ email: admin.email, password: 'x' }),
+    ).rejects.toBeInstanceOf(InvalidPlatformCredentialsError)
+    expect(wrong.attempts.recordFailure).toHaveBeenCalledWith('PLATFORM_LOGIN', admin.email)
+
+    const unknown = createDeps({ findByEmail: vi.fn().mockResolvedValue(null) })
+    await expect(
+      buildUseCase(unknown).execute({ email: 'ghost@ketris.dev', password: 'x' }),
+    ).rejects.toBeInstanceOf(InvalidPlatformCredentialsError)
+    expect(unknown.attempts.recordFailure).toHaveBeenCalledWith(
+      'PLATFORM_LOGIN',
+      'ghost@ketris.dev',
+    )
+
+    const success = createDeps()
+    await buildUseCase(success).execute({ email: admin.email, password: 'senha-correta' })
+    expect(success.attempts.recordFailure).not.toHaveBeenCalled()
+  })
+})
 
 describe('LoginPlatformAdminUseCase', () => {
   it('retorna admin autenticado (sem senhaHash), access token e refresh token em credenciais válidas', async () => {

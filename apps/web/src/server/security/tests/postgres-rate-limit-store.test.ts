@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { prisma } from '@server/db/prisma'
+import { rateLimitPrisma as prisma } from '@server/db/rate-limit-prisma'
 import { PostgresRateLimitStore } from '../postgres-rate-limit-store'
 import { createRateLimitPolicy } from '../rate-limit'
 
-vi.mock('@server/db/prisma', () => ({ prisma: { $queryRaw: vi.fn(), $executeRaw: vi.fn() } }))
+vi.mock('@server/db/rate-limit-prisma', () => ({
+  rateLimitPrisma: { $queryRaw: vi.fn(), $executeRaw: vi.fn() },
+}))
 
 describe('counter housekeeping', () => {
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { prisma } from '@server/db/prisma'
+import { rateLimitPrisma } from '@server/db/rate-limit-prisma'
 
 import type {
   RateLimitDatabase,
@@ -11,7 +11,7 @@ import type {
 export class PostgresRateLimitStore implements RateLimitCounterStore {
   private nextCleanupAt = 0
 
-  constructor(private readonly database: RateLimitDatabase = prisma) {}
+  constructor(private readonly database: RateLimitDatabase = rateLimitPrisma) {}
 
   async consume(input: RateLimitInput): Promise<RateLimitResult> {
     const key = `${input.policy.name}:${input.key}`

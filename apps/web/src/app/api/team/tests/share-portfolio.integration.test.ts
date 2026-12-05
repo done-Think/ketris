@@ -155,7 +155,13 @@ describe('Share broker portfolio', () => {
     const destination = await user('Read-only agenda recipient')
     const token = await tokens.sign(destination)
     const event = await prisma.agendaEvent.findFirstOrThrow({
-      where: { tenantId, responsibleId: sourceId, status: 'CONFIRMED' },
+      where: {
+        tenantId,
+        responsibleId: sourceId,
+        status: 'CONFIRMED',
+        audience: 'ASSIGNED_AGENT',
+        start: { gt: now },
+      },
     })
     const context = { params: Promise.resolve({ id: event.id }) }
     const read = () =>

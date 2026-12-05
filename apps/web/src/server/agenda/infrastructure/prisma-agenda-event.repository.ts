@@ -3,7 +3,9 @@ import type { AgendaEventWithLinks } from '../types/prisma-agenda-event'
 import { assertResponsibleReservation } from './agenda-responsible-reservation'
 import { recordAgendaAudit } from './agenda-audit'
 import type { AgendaCancellation } from '../types/audit'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
+import { normalizeEmail } from '@server/shared/normalize-email'
+import type { AgendaLinkedUserCandidate } from '../types/linked-user'
 
 import { prisma } from '@server/db/prisma'
 
@@ -432,19 +434,10 @@ async function resolveLinkedUserIds(
     return new Map()
   }
 
-  const users = await transaction.user.findMany({
-    where: {
-      OR: [...emails].map((email) => ({ email: { equals: email, mode: 'insensitive' as const } })),
-    },
-    select: {
-      id: true,
-      email: true,
-      tenantId: true,
-      role: true,
-      active: true,
-      membershipApprovedAt: true,
-    },
-  })
+  const users = await transaction.$queryRaw<AgendaLinkedUserCandidate[]>(Prisma.sql`
+    SELECT id, email, "tenantId", role, active, "membershipApprovedAt" FROM users
+    WHERE lower(btrim(email)) IN (${Prisma.join([...emails].map(normalizeEmail))})
+  `)
   const linkedUserIds = new Map<string, string>()
 
   for (const email of emails) {

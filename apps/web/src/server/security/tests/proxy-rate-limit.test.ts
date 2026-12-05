@@ -145,14 +145,44 @@ describe('proxy rate limit', () => {
     expect((await proxy(postFrom(ip, '/api/auth/callback/credentials'))).status).toBe(429)
   })
 
-  it('keeps password recovery available after login, callbacks and refresh exhaust their budget', async () => {
+  it('gives session refresh its own higher budget that login does not consume', async () => {
+    const { proxy } = await import('../../../proxy')
+    const ip = '203.0.113.13'
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      expect((await proxy(postFrom(ip, '/api/auth/login'))).status).not.toBe(429)
+    }
+    expect((await proxy(postFrom(ip, '/api/auth/login'))).status).toBe(429)
+
+    for (const [index, pathname] of [
+      '/api/auth/refresh',
+      '/api/platform/refresh',
+      '/api/auth/refresh/',
+    ].entries()) {
+      const response = await proxy(postFrom(ip, pathname))
+      expect(response.status).not.toBe(429)
+      expect(response.headers.get('RateLimit-Limit')).toBe('120')
+      expect(response.headers.get('RateLimit-Remaining')).toBe(String(119 - index))
+    }
+  })
+
+  it('does not let a burst of refreshes lock out login', async () => {
+    vi.stubEnv('AUTH_REFRESH_RATE_LIMIT_MAX', '3')
+    const { proxy } = await import('../../../proxy')
+    const ip = '203.0.113.14'
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect((await proxy(postFrom(ip, '/api/auth/refresh'))).status).not.toBe(429)
+    }
+    expect((await proxy(postFrom(ip, '/api/platform/refresh'))).status).toBe(429)
+
+    const login = await proxy(postFrom(ip, '/api/auth/login'))
+    expect(login.status).not.toBe(429)
+    expect(login.headers.get('RateLimit-Remaining')).toBe('9')
+  })
+
+  it('keeps password recovery available after login and callbacks exhaust their budget', async () => {
     const { proxy } = await import('../../../proxy')
     const ip = '203.0.113.12'
-    const authentication = [
-      '/api/auth/login',
-      '/api/auth/callback/token-session',
-      '/api/auth/refresh',
-    ]
+    const authentication = ['/api/auth/login', '/api/auth/callback/token-session']
     for (let attempt = 0; attempt < 10; attempt += 1) {
       expect(
         (await proxy(postFrom(ip, authentication[attempt % authentication.length]))).status,
@@ -231,7 +261,7 @@ describe('proxy rate limit', () => {
       expect((await proxy(request())).status).not.toBe(429)
     },
   )
-  it('fails closed with 503 when any shared counter is unavailable', async () => {
+  it('fails closed with 503 for auth and writes when the shared counter is unavailable', async () => {
     unavailable.mockImplementation(() => {
       throw new Error('database unavailable')
     })
@@ -246,6 +276,9 @@ describe('proxy rate limit', () => {
     expect(recovery.status).toBe(503)
     expect(recovery.headers.get('Retry-After')).toBe('60')
     expect(await recovery.json()).toMatchObject({ error: { code: 'AUTH_RATE_LIMIT_UNAVAILABLE' } })
+    const refresh = await proxy(postFrom('203.0.113.10', '/api/auth/refresh'))
+    expect(refresh.status).toBe(503)
+    expect(await refresh.json()).toMatchObject({ error: { code: 'AUTH_RATE_LIMIT_UNAVAILABLE' } })
     const general = await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
     expect(general.status).toBe(503)
     expect(await general.json()).toMatchObject({ error: { code: 'API_RATE_LIMIT_UNAVAILABLE' } })
@@ -296,6 +329,28 @@ describe('proxy rate limit', () => {
     await proxy(postFrom('203.0.113.10', '/api/crm/leads'))
 
     expect(report).not.toHaveBeenCalled()
+  })
+
+  it('allows bounded general reads during counter failure but keeps inquiry closed', async () => {
+    unavailable.mockImplementation(() => {
+      throw new Error('database unavailable')
+    })
+    const { proxy } = await import('../../../proxy')
+    const reads = await Promise.all(
+      Array.from({ length: 100 }, () =>
+        proxy(
+          new NextRequest('http://localhost/api/marketplace/stats', {
+            headers: { 'X-Ketris-Api-Version': '3' },
+          }),
+        ),
+      ),
+    )
+    expect(reads.filter((response) => response.status === 200)).toHaveLength(30)
+    expect(reads.filter((response) => response.status === 429)).toHaveLength(70)
+    expect(reads[0].headers.get('X-RateLimit-Mode')).toBe('local-fallback')
+    expect(reads[0].headers.get('Cache-Control')).toBe('no-store')
+    const inquiry = await proxy(postFrom('203.0.113.10', '/api/marketplace/properties/p/inquiries'))
+    expect(inquiry.status).toBe(503)
   })
 
   it.each([
