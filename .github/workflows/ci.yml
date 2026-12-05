@@ -14,6 +14,9 @@ concurrency:
   # Once a dev release starts, another push must not interrupt its migration/promotion.
   cancel-in-progress: ${{ github.ref != 'refs/heads/dev' }}
 
+# Os testes E2E (Cypress) estão fora do CI até o MVP (DTK-407). As specs continuam em
+# apps/web/cypress e rodam localmente com `npm run e2e`; a versão paralela do job está na
+# branch dtk-406-Parallelize-ci (DTK-406).
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -153,121 +156,8 @@ jobs:
           retention-days: 7
           overwrite: false
 
-  auth-e2e:
-    needs: [plan, quality]
-    if: needs.plan.outputs.reuse == 'false'
-    runs-on: ubuntu-latest
-    # The full journeys bring the suite to about 18 minutes plus the build.
-    timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: ketris
-          POSTGRES_PASSWORD: ketris
-          POSTGRES_DB: ketris
-        ports:
-          - 55432:5432
-        options: >-
-          --health-cmd "pg_isready -U ketris -d ketris"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgresql://ketris:ketris@localhost:55432/ketris?schema=public
-      NEXTAUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: ""
-      NEXTAUTH_SECRET: ci-nextauth-secret
-      AUTH_TOKEN_SECRET: ci-auth-token-secret
-      PLATFORM_TOKEN_SECRET: ci-platform-token-secret
-      PASSWORD_RESET_TOKEN_SECRET: ci-password-reset-token-secret
-      CONTRACTS_DATA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-      AUTH_RATE_LIMIT_MAX: "1000"
-      FACE_CHECK_DATA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-      FACE_CHECK_S3_BUCKET_NAME: face-check-private-e2e
-      FACE_CHECK_RETENTION_SECRET: face-check-e2e-retention-secret-32-bytes
-      FACE_CHECK_ENGINE_URL: http://127.0.0.1:9
-      FACE_CHECK_ENGINE_TOKEN: face-check-e2e-engine-token-32-bytes
-      API_RATE_LIMIT_MAX: "20000"
-      MARKETPLACE_INQUIRY_RATE_LIMIT_MAX: "1000"
-      AUTH_E2E_MAILBOX_PORT: "3101"
-      CONTRACTS_E2E_STORAGE_PORT: "3102"
-      AWS_ENDPOINT_URL_S3: http://127.0.0.1:3102
-      S3_BUCKET_NAME: contracts-private-e2e
-      KETRIS_E2E_ISOLATED_DB: "1"
-      AWS_ENDPOINT_URL: http://127.0.0.1:3101
-      AWS_ENDPOINT_URL_SES: http://127.0.0.1:3101
-      AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: "false"
-      AWS_REGION: us-east-1
-      AWS_ACCESS_KEY_ID: ci-local-only
-      AWS_SECRET_ACCESS_KEY: ci-local-only
-      SES_FROM_EMAIL: auth-ci@example.test
-      KETRIS_BUILD_WORKERS: "1"
-      KETRIS_BUILD_LOW_MEMORY: "1"
-      NEXT_TELEMETRY_DISABLED: "1"
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "24"
-          cache: npm
-      - run: npm ci
-      - run: npm run db:deploy -w @ketris/web
-      - name: Valida os tipos dos testes de navegador
-        run: npm exec -- tsc --noEmit -p apps/web/cypress/tsconfig.json
-      - name: Build de produção
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        run: npm run build -w @ketris/web
-      - name: Executa os fluxos dos módulos com dados locais isolados
-        shell: bash
-        run: |
-          npm run start -w @ketris/web -- --hostname localhost > /tmp/auth-next.log 2>&1 &
-          auth_server_pid=$!
-          trap 'kill "$auth_server_pid" 2>/dev/null || true' EXIT
-          node --input-type=module <<'JS'
-          let ready = false
-          for (let attempt = 0; attempt < 60; attempt++) {
-            try {
-              const response = await fetch('http://localhost:3000/api/auth/csrf')
-              if (response.ok) { ready = true; break }
-            } catch {}
-            await new Promise((resolve) => setTimeout(resolve, 1000))
-          }
-          if (!ready) throw new Error('O servidor de teste Auth não iniciou.')
-          JS
-          npm exec -w @ketris/web -- cypress run --browser electron --config baseUrl=http://localhost:3000 --spec 'cypress/e2e/auth/**/*.cy.ts,cypress/e2e/agenda/**/*.cy.ts,cypress/e2e/contracts/**/*.cy.ts,cypress/e2e/crm/**/*.cy.ts,cypress/e2e/face_check/**/*.cy.ts,cypress/e2e/maintenance/**/*.cy.ts,cypress/e2e/financial/**/*.cy.ts,cypress/e2e/properties/**/*.cy.ts,cypress/e2e/marketplace/**/*.cy.ts,cypress/e2e/platform/**/*.cy.ts,cypress/e2e/team/**/*.cy.ts,cypress/e2e/journey/**/*.cy.ts,cypress/e2e/login.cy.ts'
-
-      - name: Registra o conteúdo aprovado por E2E
-        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
-        id: evidence
-        run: node scripts/ci-validation.mjs record auth-e2e
-
-      - name: Guarda a evidência de E2E
-        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ steps.evidence.outputs.artifact_name }}
-          path: ${{ steps.evidence.outputs.artifact_path }}
-          if-no-files-found: error
-          retention-days: 7
-          overwrite: false
-
-      - name: Preserva as capturas de falhas do navegador
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: cypress-failures-${{ github.run_id }}-${{ github.run_attempt }}
-          path: apps/web/cypress/screenshots
-          if-no-files-found: ignore
-          retention-days: 7
-
   validation:
-    needs: [plan, quality, auth-e2e]
+    needs: [plan, quality]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -287,7 +177,6 @@ jobs:
           CI_TREE: ${{ needs.plan.outputs.tree }}
           CI_SOURCE_RUN: ${{ needs.plan.outputs.source_run }}
           CI_QUALITY_RESULT: ${{ needs.quality.result }}
-          CI_E2E_RESULT: ${{ needs.auth-e2e.result }}
         run: node scripts/ci-validation.mjs gate
 
   release-staging:

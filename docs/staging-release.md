@@ -64,9 +64,13 @@ expôs a ausência do repasse dos secrets. Nenhum deploy, reset ou apply AWS foi
 nessa tentativa. O PR #163 corrigiu o repasse nominal dos secrets e a duplicação de CI nas
 branches de trabalho; a execução bem-sucedida de 29/10 está registrada acima.
 
+> **E2E fora do CI até o MVP (DTK-407).** Desde 05/12/2026 o job `auth-e2e` não existe mais:
+> `plan` exige só a evidência de `quality` e `validation` aprova com `quality`. Onde esta página
+> cita `auth-e2e` ou "ambas as evidências", leia apenas `quality`. A volta está na DTK-406.
+
 ```text
-PR → quality + auth-e2e → evidências do conteúdo testado
-Merge na dev → plan → reutiliza evidências ou executa quality + auth-e2e
+PR → quality → evidência do conteúdo testado
+Merge na dev → plan → reutiliza a evidência ou executa quality
              → validation → deployment candidato sem promoção
              → migrations pendentes → diff do schema → conta de smoke isolada
              → login no candidato → promoção → login no domínio público

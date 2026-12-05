@@ -18,6 +18,7 @@ const e2eEnv = {
   NEXT_PUBLIC_APP_URL: `http://localhost:${ports.app}`,
   NEXT_PUBLIC_API_URL: '',
   AUTH_RATE_LIMIT_MAX: '1000',
+  TRUSTED_CLIENT_IP_HEADER: 'x-ketris-e2e-client-ip',
   FACE_CHECK_DATA_ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
   FACE_CHECK_S3_BUCKET_NAME: 'face-check-private-e2e',
   FACE_CHECK_RETENTION_SECRET: 'face-check-e2e-retention-secret-32-bytes',

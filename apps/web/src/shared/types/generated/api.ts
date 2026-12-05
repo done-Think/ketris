@@ -7669,6 +7669,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   postAuthLogout: {
@@ -19474,6 +19483,15 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. */
+      429: {
         headers: {
           [name: string]: unknown
         }

@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { seedTenants } from '../../../../prisma/seed-data'
-import { seedPublicProfiles } from '../../../../prisma/seed-public-profiles'
+import { seedTenants } from './fixtures/seed-data'
+import { seedPublicProfiles } from './fixtures/seed-public-profiles'
 import { isolatedPrismaSchema } from './isolated-prisma-schema'
 
 describe('demonstration public profile seed', () => {

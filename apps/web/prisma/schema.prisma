@@ -282,6 +282,7 @@ model User {
   @@unique([id, tenantId])
   @@index([email])
   @@index([tenantId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_name_trgm_idx")
   @@map("users")
 }
 
@@ -511,6 +512,9 @@ model Property {
   @@index([tenantId, ownerId])
   @@index([tenantId, ownerContactId])
   @@index([updatedById])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "properties_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "properties_tenant_updated_at_id_idx")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "properties_title_trgm_idx")
   @@map("properties")
 }
 
@@ -570,6 +574,10 @@ model PropertyAddress {
 
   @@unique([propertyId, tenantId])
   @@index([tenantId])
+  @@index([street(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_street_trgm_idx")
+  @@index([number(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_number_trgm_idx")
+  @@index([neighborhood(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_neighborhood_trgm_idx")
+  @@index([city(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_city_trgm_idx")
   @@map("property_addresses")
 }
 
@@ -783,6 +791,10 @@ model Opportunity {
   @@index([updatedById])
   @@index([archivedById])
   @@index([tenantId, responsibleId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "opportunities_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "opportunities_tenant_updated_at_id_idx")
+  @@index([interestedName(ops: raw("gin_trgm_ops"))], type: Gin, map: "opportunities_interested_name_trgm_idx")
+  @@index([interestedEmail(ops: raw("gin_trgm_ops"))], type: Gin, map: "opportunities_interested_email_trgm_idx")
   @@map("opportunities")
 }
 
@@ -840,6 +852,7 @@ model Lead {
   @@index([tenantId, stage])
   @@index([tenantId, propertyId])
   @@index([tenantId, contactId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "leads_tenant_created_at_id_idx")
   @@map("leads")
 }
 
@@ -888,6 +901,7 @@ model Contact {
   @@index([tenantId, archivedAt])
   @@index([updatedById])
   @@index([archivedById])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "contacts_tenant_created_at_id_idx")
   @@map("contacts")
 }
 
@@ -1007,6 +1021,10 @@ model Contract {
   @@index([tenantId])
   @@index([tenantId, status])
   @@unique([propertyId], map: "contracts_one_active_per_property", where: raw("status = 'ACTIVE'"))
+  @@index([tenantId, createdAt(sort: Desc), id], map: "contracts_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "contracts_tenant_updated_at_id_idx")
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "contracts_code_trgm_idx")
+  @@index([propertyId], map: "contracts_property_id_idx")
   @@map("contracts")
 }
 
@@ -1057,6 +1075,7 @@ model ContractParty {
   @@index([tenantId])
   @@index([contractId])
   @@index([userId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "contract_parties_name_trgm_idx")
   @@map("contract_parties")
 }
 
@@ -1246,6 +1265,7 @@ model AgendaEvent {
   @@index([ownerUserId])
   @@index([propertyId])
   @@index([outcomeRecordedById])
+  @@index([tenantId, start, id], map: "agenda_events_tenant_start_id_idx")
   @@map("agenda_events")
 }
 
@@ -1337,6 +1357,10 @@ model Charge {
   @@index([tenantId, status])
   @@index([tenantId, dueDate])
   @@index([contractId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "charges_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "charges_tenant_updated_at_id_idx")
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "charges_code_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "charges_description_trgm_idx")
   @@map("charges")
 }
 

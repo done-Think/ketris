@@ -53,6 +53,15 @@ export class TooManyCodeAttemptsError extends AppError {
   }
 }
 
+export class TooManyLoginAttemptsError extends AppError {
+  constructor() {
+    super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
+      status: 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+    })
+  }
+}
+
 export class TenantSelectionRequiredError extends AppError {
   constructor(readonly tenants: TenantLoginChoice[]) {
     super('Selecione a conta que deseja acessar.', {
