@@ -10,6 +10,7 @@ import type { RateLimitPolicy, RateLimitResult } from '@server/security/types/ra
 import { getAuthRateLimitKey } from '@server/security/client-key'
 import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
 import { ApiReadRateLimiter } from '@server/security/api-read-rate-limit'
+import { BatchedRateLimitStore } from '@server/security/batched-rate-limit-store'
 import { validateApiContract } from '@server/shared/http/api-contract'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { resolveRequestLocale } from '@server/shared/http/request-locale'
@@ -20,7 +21,10 @@ import {
   requiresApiContract,
 } from '@shared/config/api-contract'
 
-const store = new PostgresRateLimitStore()
+const store = new BatchedRateLimitStore(new PostgresRateLimitStore(), {
+  policyNames: new Set(['api']),
+  batchSize: toPositiveInteger(process.env.API_RATE_LIMIT_BATCH_SIZE, 10),
+})
 const apiReadLimiter = new ApiReadRateLimiter(store)
 const handleI18nRouting = createMiddleware(routing)
 // Shareable root addresses negotiate locale without changing /@handle in the browser.
