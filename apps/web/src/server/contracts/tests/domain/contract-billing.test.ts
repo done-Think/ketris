@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { computeFirstDueDate } from '../../domain/contract-billing'
+import {
+  computeFirstDueDate,
+  computeRentDueDates,
+  MAX_RENT_CHARGES_PER_CONTRACT,
+} from '../../domain/contract-billing'
 
 const day = (year: number, month: number, date: number) => new Date(Date.UTC(year, month - 1, date))
 
@@ -78,5 +82,48 @@ describe('computeFirstDueDate', () => {
   it('devolve a data à meia-noite UTC, como as cobranças manuais', () => {
     const dueDate = computeFirstDueDate(16, startedLongAgo, new Date('2026-11-16T13:00:00Z'))
     expect(dueDate.toISOString()).toBe('2026-11-16T00:00:00.000Z')
+  })
+})
+
+describe('computeRentDueDates', () => {
+  const now = new Date('2026-12-03T15:00:00Z')
+
+  it('gera um vencimento por mês do primeiro até o fim do contrato', () => {
+    const dates = computeRentDueDates(10, day(2027, 1, 1), day(2027, 12, 31), now)
+    expect(dates).toHaveLength(12)
+    expect(dates[0]).toEqual(day(2027, 1, 10))
+    expect(dates[11]).toEqual(day(2027, 12, 10))
+  })
+
+  it('não gera vencimento depois do fim do contrato', () => {
+    const dates = computeRentDueDates(20, day(2027, 1, 1), day(2027, 3, 15), now)
+    expect(dates).toEqual([day(2027, 1, 20), day(2027, 2, 20)])
+  })
+
+  it('mantém o dia do vencimento nos meses curtos e volta ao dia nos longos', () => {
+    const dates = computeRentDueDates(31, day(2027, 1, 1), day(2027, 4, 30), now)
+    expect(dates).toEqual([day(2027, 1, 31), day(2027, 2, 28), day(2027, 3, 31), day(2027, 4, 30)])
+  })
+
+  it('atravessa a virada de ano', () => {
+    const dates = computeRentDueDates(5, day(2026, 11, 1), day(2027, 2, 28), now)
+    expect(dates).toEqual([day(2026, 12, 5), day(2027, 1, 5), day(2027, 2, 5)])
+  })
+
+  it('começa no próximo vencimento quando o contrato já começou', () => {
+    const dates = computeRentDueDates(5, day(2026, 6, 1), day(2027, 1, 31), now)
+    expect(dates[0]).toEqual(day(2026, 12, 5))
+    expect(dates).toHaveLength(2)
+  })
+
+  it('devolve ao menos a primeira cobrança quando o contrato já terminou', () => {
+    expect(computeRentDueDates(5, day(2020, 1, 1), day(2020, 12, 31), now)).toEqual([
+      day(2026, 12, 5),
+    ])
+  })
+
+  it('limita a quantidade de cobranças geradas', () => {
+    const dates = computeRentDueDates(5, day(2027, 1, 1), day(2200, 1, 1), now)
+    expect(dates).toHaveLength(MAX_RENT_CHARGES_PER_CONTRACT)
   })
 })

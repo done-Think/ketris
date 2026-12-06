@@ -21,3 +21,27 @@ export function computeFirstDueDate(dueDay: number, startDate: Date, now: Date):
   const start = toCalendarDate(startDate)
   return nextDueDateOnOrAfter(dueDay, start > today ? start : today)
 }
+
+/** Longest run of monthly charges created at activation (10 years), so a typo in the end date cannot create thousands of rows. */
+export const MAX_RENT_CHARGES_PER_CONTRACT = 120
+
+/**
+ * Due dates of every monthly rent of the contract: from the first due date up to the end date,
+ * one per month on the due day. A contract whose period already ended still gets its first one.
+ */
+export function computeRentDueDates(
+  dueDay: number,
+  startDate: Date,
+  endDate: Date,
+  now: Date,
+): Date[] {
+  const first = computeFirstDueDate(dueDay, startDate, now)
+  const end = toCalendarDate(endDate)
+  const dueDates = [first]
+  for (let month = 1; dueDates.length < MAX_RENT_CHARGES_PER_CONTRACT; month += 1) {
+    const next = dueDateInMonth(dueDay, first.getUTCFullYear(), first.getUTCMonth() + month)
+    if (next > end) break
+    dueDates.push(next)
+  }
+  return dueDates
+}
