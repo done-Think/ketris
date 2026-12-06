@@ -141,6 +141,19 @@ Todos os contadores da API usam a tabela `auth_rate_limit_buckets` existente. Os
 separam os orçamentos geral, autenticação, propostas por cliente e propostas por imóvel/contato.
 A atualização por UPSERT é atômica entre instâncias e a expiração usa o relógio do PostgreSQL.
 
+A política geral (`api`) reserva a quota em lotes de `API_RATE_LIMIT_BATCH_SIZE` por instância,
+numa gravação atômica: a soma liberada entre instâncias nunca passa do limite, lotes não usados
+expiram com a janela e um cliente bloqueado não grava até a janela virar. As demais políticas
+continuam com uma gravação por requisição; `API_RATE_LIMIT_BATCH_SIZE=1` desliga os lotes.
+As leituras (`GET` e `HEAD`) passam pelo `ApiReadRateLimiter`, que consome do mesmo lote e mantém
+o fallback local quando o banco está lento.
+
+Efeito colateral dos lotes: cada instância que atende o cliente reserva até
+`API_RATE_LIMIT_BATCH_SIZE` vagas, e as vagas que ela não usar ficam presas até o fim da janela.
+Com `N` instâncias atendendo o mesmo cliente, ele pode receber 429 até `N × (lote − 1)` requisições
+antes do limite (com o padrão, 9 por instância numa janela de 300). Quanto maior o lote, menos
+gravações e maior essa perda; para limite exato, use `API_RATE_LIMIT_BATCH_SIZE=1`.
+
 A recuperação de senha tem um orçamento próprio por cliente (`auth-password-recovery`),
 com o mesmo limite e janela configurados em `AUTH_RATE_LIMIT_*`. Solicitar o código,
 validá-lo e concluir a redefinição compartilham essa quota, inclusive em caminhos
@@ -155,6 +168,7 @@ e-mail, o intervalo de reenvio e o limite de tentativas do código continuam val
 | Configuração                                                                      | Padrão                                  |
 | --------------------------------------------------------------------------------- | --------------------------------------- |
 | `API_RATE_LIMIT_MAX` / `API_RATE_LIMIT_WINDOW_MS`                                 | 300 por 60.000 ms                       |
+| `API_RATE_LIMIT_BATCH_SIZE`                                                       | 10 requisições por gravação             |
 | `AUTH_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_WINDOW_MS`                               | 10 por 900.000 ms                       |
 | `AUTH_REFRESH_RATE_LIMIT_MAX` / `AUTH_REFRESH_RATE_LIMIT_WINDOW_MS`               | 120 por 900.000 ms                      |
 | `MARKETPLACE_INQUIRY_RATE_LIMIT_MAX` / `MARKETPLACE_INQUIRY_RATE_LIMIT_WINDOW_MS` | 5 por 600.000 ms por cliente            |

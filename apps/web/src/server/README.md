@@ -63,7 +63,8 @@ Os demais (`crm`, `contracts`, `financial`) seguem incrementalmente junto das ta
 `src/proxy.ts` aplica rate limit em todas as rotas `/api/**` antes dos Route Handlers. Os endpoints
 sensíveis de autenticação e cadastro usam uma política mais restrita que a API geral, conforme a seleção centralizada em `src/proxy.ts`. Defaults:
 
-- `API_RATE_LIMIT_MAX=300` em `API_RATE_LIMIT_WINDOW_MS=60000`.
+- `API_RATE_LIMIT_MAX=300` em `API_RATE_LIMIT_WINDOW_MS=60000`, reservados no banco em lotes de
+  `API_RATE_LIMIT_BATCH_SIZE=10` por instância (`BatchedRateLimitStore`).
 - `AUTH_RATE_LIMIT_MAX=10` em `AUTH_RATE_LIMIT_WINDOW_MS=900000`.
 - `MARKETPLACE_INQUIRY_RATE_LIMIT_MAX=5` em `MARKETPLACE_INQUIRY_RATE_LIMIT_WINDOW_MS=600000`, para o
   envio público de proposta (`POST /api/marketplace/properties/{id}/inquiries`), por endereço do cliente e
