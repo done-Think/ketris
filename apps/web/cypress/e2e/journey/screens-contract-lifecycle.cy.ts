@@ -155,7 +155,7 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
     })
   })
 
-  it('3. vários meses: atraso, inadimplência, pagamento em atraso e reajuste do próximo aluguel', () => {
+  it('3. vários meses: atraso, inadimplência, pagamento em atraso e reajuste registrado no contrato', () => {
     seed('Meses', 'active').then((lease: ActiveLease) => {
       const charges: Record<'late' | 'lastMonth' | 'next' | 'afterNext', string> = {
         late: '',
@@ -208,25 +208,36 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
       openContract(lease.contractId)
       cy.contains(/1 cobrança atrasada, somando R\$\s?3\.000,00/).should('be.visible')
 
-      // Yearly adjustment (IPCA 4,62%) applied by hand to the next rent.
-      open('/pt/dashboard/finance/charges', '**/api/financial/charges*')
-      cy.then(() =>
-        api<{ charge: { code: string } }>(
+      // Yearly adjustment (IPCA 4,62%) decided by the agency and registered on the contract: only
+      // the pending rent due from the effective date on changes, and every party is told by e-mail.
+      openContract(lease.contractId)
+      cy.intercept('POST', `**/api/contracts/${lease.contractId}/rent-adjustment`).as('adjustRent')
+      cy.contains('button', 'Reajustar aluguel').click()
+      dialog().find('input[name="amount"]').clear().type('313860').should('have.value', '3.138,60')
+      dialog().find('input[name="effectiveFrom"]').type(daysFromNow(60))
+      dialog().contains('button', 'Registrar reajuste').click()
+      cy.wait('@adjustRent').then(({ response }) => {
+        expect(response?.statusCode).to.eq(200)
+        expect(response?.body.contract.amount).to.eq(3138.6)
+        expect(response?.body.adjustedCharges).to.be.greaterThan(0)
+      })
+      cy.then(() => {
+        api<{ charge: { amount: number } }>(
           'GET',
           `/financial/charges/${charges.afterNext}`,
           lease.agency.token,
-        ),
-      ).then(({ charge }) => {
-        cy.contains('tr', charge.code).find('button[aria-label^="Ações"]').click()
+        )
+          .its('charge.amount')
+          .should('eq', 3138.6)
+        api<{ charge: { amount: number } }>(
+          'GET',
+          `/financial/charges/${charges.next}`,
+          lease.agency.token,
+        )
+          .its('charge.amount')
+          .should('eq', 3000)
       })
-      cy.contains('[role="menuitem"]', 'Editar').click()
-      dialog().find('input[name="amount"]').clear().type('313860').should('have.value', '3.138,60')
-      cy.intercept('PATCH', '**/api/financial/charges/*').as('updateCharge')
-      dialog().contains('button', 'Salvar alterações').click()
-      cy.wait('@updateCharge').its('response.body.charge.amount').should('eq', 3138.6)
-      snackbar('Cobrança atualizada').should('exist')
       openContract(lease.contractId)
-      openTab('Pagamentos')
       cy.contains('3.138,60').should('be.visible')
 
       // The property owner sees the late rent on the contract too.

@@ -16,7 +16,7 @@ import {
 } from '@mui/material'
 import { notFound, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
 import { Link, useRouter } from '@/i18n/navigation'
 import { canAccessFeature, resolveAccessProfile } from '@shared/lib/auth/access-policy'
@@ -29,6 +29,7 @@ import { ContractPartiesPanel } from './contract-detail/ContractPartiesPanel'
 import { ContractDocumentUpload } from './contract-detail/ContractDocumentUpload'
 import { ContractManualSignatureDialog } from './contract-detail/ContractManualSignatureDialog'
 import { ContractTransitionDialog } from './contract-detail/ContractTransitionDialog'
+import { ContractRentAdjustmentDialog } from './contract-detail/ContractRentAdjustmentDialog'
 import { ContractEditDialog } from './contract-detail/ContractEditDialog'
 import { ContractHistoryPanel } from './contract-detail/ContractHistoryPanel'
 import { ContractDetailTabs } from './contract-detail/ContractDetailTabs'
@@ -37,6 +38,7 @@ import {
   useContract,
   useSignContractParty,
   useTransitionContract,
+  useAdjustContractRent,
   useLinkContractParty,
 } from '../hooks/use-contracts'
 import { useContractPresentation } from '../hooks/use-contract-presentation'
@@ -61,10 +63,13 @@ export function ContractDetailDashboardPage({
   const signature = useSignContractParty(contractId)
   const transition = useTransitionContract(contractId)
   const link = useLinkContractParty(contractId)
+  const adjustRent = useAdjustContractRent(contractId)
+  const locale = useLocale()
   const [signParty, setSignParty] = useState<ApiContractParty | null>(null)
   const [linkParty, setLinkParty] = useState<ApiContractParty | null>(null)
   const [transitionAction, setTransitionAction] = useState<'cancel' | 'close' | null>(null)
   const searchParams = useSearchParams()
+  const [adjusting, setAdjusting] = useState(false)
   const [editing, setEditing] = useState(() => searchParams.get('edit') === '1')
   const [uploading, setUploading] = useState(false)
   const isRenter = session?.role === 'RENTER'
@@ -110,7 +115,12 @@ export function ContractDetailDashboardPage({
   const canEdit =
     ['DRAFT', 'IN_REVIEW', 'AWAITING_SIGNATURE'].includes(data.status) &&
     !data.parties.some((party) => party.signatureStatus === 'SIGNED')
-  const busy = uploading || signature.isPending || transition.isPending || link.isPending
+  const busy =
+    uploading ||
+    signature.isPending ||
+    transition.isPending ||
+    link.isPending ||
+    adjustRent.isPending
 
   return (
     <Box sx={styles.box}>
@@ -128,6 +138,7 @@ export function ContractDetailDashboardPage({
           canEdit={canEdit}
           canCancel={beforeActivation}
           canClose={data.status === 'ACTIVE'}
+          canAdjustRent={data.status === 'ACTIVE'}
           busy={busy}
           onEdit={() => setEditing(true)}
           onCancel={() => {
@@ -137,6 +148,10 @@ export function ContractDetailDashboardPage({
           onClose={() => {
             transition.reset()
             setTransitionAction('close')
+          }}
+          onAdjustRent={() => {
+            adjustRent.reset()
+            setAdjusting(true)
           }}
         />
         {landlordView && (
@@ -254,6 +269,35 @@ export function ContractDetailDashboardPage({
               transition.mutate(
                 { action: transitionAction, reason },
                 { onSuccess: () => setTransitionAction(null) },
+              )
+            }
+          />
+        )}
+        {adjusting && canManage && data.status === 'ACTIVE' && (
+          <ContractRentAdjustmentDialog
+            contract={data}
+            pending={adjustRent.isPending}
+            error={adjustRent.error}
+            onClose={() => setAdjusting(false)}
+            onConfirm={(values) =>
+              adjustRent.mutate(
+                {
+                  amount: values.amount,
+                  effectiveFrom: values.effectiveFrom,
+                  reason: values.reason.trim() || null,
+                  locale,
+                },
+                {
+                  onSuccess: (result) => {
+                    setAdjusting(false)
+                    enqueueSnackbar(
+                      result.emailsNotSent
+                        ? t('rentAdjusted.partial', { count: result.emailsNotSent })
+                        : t('rentAdjusted.success'),
+                      { variant: result.emailsNotSent ? 'warning' : 'success' },
+                    )
+                  },
+                },
               )
             }
           />

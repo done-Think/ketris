@@ -14,10 +14,12 @@ export interface ContractDetailHeaderProps {
   canEdit: boolean
   canCancel: boolean
   canClose: boolean
+  canAdjustRent: boolean
   busy: boolean
   onEdit: () => void
   onCancel: () => void
   onClose: () => void
+  onAdjustRent: () => void
 }
 export interface ContractInfoPanelProps {
   contract: ContractListItem

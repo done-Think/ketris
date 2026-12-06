@@ -713,6 +713,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/rent-adjustment': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra o reajuste do aluguel de um contrato ativo
+     * @description O valor é decidido por corretor, imobiliária ou proprietário; o sistema não o calcula. Atualiza o valor do contrato e as cobranças a receber ainda pendentes com vencimento a partir da vigência (pagas, canceladas e anteriores não mudam), registra no histórico e avisa por e-mail todas as partes. Uma falha no envio não desfaz o reajuste: `emailsNotSent` informa quantos e-mails falharam.
+     */
+    post: operations['postContractsByIdRentAdjustment']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/opportunities': {
     parameters: {
       query?: never
@@ -3385,6 +3405,27 @@ export interface components {
     }
     AddMaintenanceTicketNoteRequest: {
       message: string
+    }
+    AdjustContractRentRequest: {
+      amount: number
+      /**
+       * Format: date
+       * @example 2027-02-05
+       */
+      effectiveFrom: string
+      /**
+       * @default pt-BR
+       * @example pt-BR
+       * @enum {string}
+       */
+      locale?: 'pt-BR' | 'en-US' | 'es-ES'
+      reason?: string | null
+    }
+    AdjustContractRentResponse: {
+      adjustedCharges: number
+      /** @description Contrato atualizado. */
+      contract?: unknown
+      emailsNotSent: number
     }
     /** @enum {string} */
     AdjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
@@ -9607,6 +9648,80 @@ export interface operations {
         }
       }
       /** @description Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdRentAdjustment: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AdjustContractRentRequest']
+      }
+    }
+    responses: {
+      /** @description Reajuste registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdjustContractRentResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
