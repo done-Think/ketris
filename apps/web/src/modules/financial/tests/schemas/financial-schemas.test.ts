@@ -10,6 +10,7 @@ const errorsOf = (result: { success: boolean; error?: { issues: { message: strin
   result.error?.issues.map(({ message }) => message) ?? []
 
 const validCharge = {
+  contract: null,
   description: 'Aluguel',
   amount: '2800',
   dueDate: '2026-10-10',
@@ -26,6 +27,12 @@ describe('charge form schema', () => {
     const blank = { ...validCharge, description: '  ' }
     expect(errorsOf(createChargeFormSchema(t).safeParse(blank))).toEqual(['descriptionRequired'])
     expect(createChargeFormSchema(t, false).safeParse(blank).success).toBe(true)
+  })
+
+  it('does not require a description when a contract is chosen', () => {
+    const contract = { id: 'contract-1', code: 'CTR-1', propertyTitle: 'Studio', tenantName: null }
+    const linked = { ...validCharge, contract, description: '' }
+    expect(createChargeFormSchema(t).safeParse(linked).success).toBe(true)
   })
 
   it('rejects zero amounts, invalid dates and long descriptions', () => {

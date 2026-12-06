@@ -120,6 +120,7 @@ describe('financial mutations', () => {
       result.current.update.mutateAsync({
         charge: mapChargeListItemFromApi(apiListItem()),
         values: {
+          contract: null,
           description: 'Atualizada',
           amount: 2800,
           dueDate: '2026-10-10',

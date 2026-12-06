@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import { RhfMoneyField, RhfTextField } from '@shared/components/form'
 
@@ -19,6 +19,7 @@ import { createChargeFormSchema } from '../schemas/charge-form-schema'
 import { styles } from '../styles/financial-dialog.styles'
 import type { ChargeFormDialogProps, ChargeFormValues } from '../types/charge'
 import { chargeToFormValues, isLockedCharge } from '../utils/charge-adapter'
+import { ChargeContractPicker } from './ChargeContractPicker'
 import { FinancialDialogTitle } from './FinancialDialogTitle'
 
 export function ChargeFormDialog(props: ChargeFormDialogProps) {
@@ -58,6 +59,17 @@ function ChargeForm({ charge, pending, onClose, onSubmit }: ChargeFormDialogProp
       />
       <DialogContent sx={styles.content}>
         <Box sx={styles.grid}>
+          {creating ? (
+            <Box sx={styles.fullRow}>
+              <Controller
+                control={control}
+                name="contract"
+                render={({ field }) => (
+                  <ChargeContractPicker value={field.value} onChange={field.onChange} />
+                )}
+              />
+            </Box>
+          ) : null}
           <RhfTextField
             control={control}
             name="description"
