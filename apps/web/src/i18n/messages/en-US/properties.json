@@ -176,7 +176,8 @@
       "renter": "Tenant",
       "guarantor": "Guarantor"
     },
-    "managedBy": "This property is managed by {agency}. You follow it as the landlord, without editing."
+    "managedBy": "This property is managed by {agency}. You follow it as the landlord, without editing.",
+    "locationMissing": "This property does not appear on the map because its address has not been located yet. Check the address and save the property again."
   },
   "create": {
     "postalCode": {
@@ -300,6 +301,7 @@
     "ownerAccessHelp": "This account can access the property. This link is independent of the owner contact.",
     "addressLocationHint": "We use this address to locate the property automatically on the map.",
     "addressLocationUnavailable": "The property was saved, but the map service has not found this address yet. Please check the address details.",
+    "addressLocationPending": "The property was saved, but the map service is unavailable right now. Its location is pending: save the property again later so it shows on the map.",
     "brokersAccessHelp": "Select brokers who can manage this property in their portfolio. The primary responsible user retains access. Only agency management can change these grants.",
     "brokersLoadError": "Could not load brokers. Please try again.",
     "noBrokerAccess": "No additional access granted",

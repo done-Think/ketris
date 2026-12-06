@@ -5279,6 +5279,17 @@
         },
         "required": ["properties", "pagination", "counts"]
       },
+      "TenantPropertySaveResponse": {
+        "type": "object",
+        "properties": {
+          "property": { "$ref": "#/components/schemas/TenantProperty" },
+          "locationPending": {
+            "type": "boolean",
+            "description": "Verdadeiro quando o serviço de mapas estava indisponível e o endereço ficou sem coordenadas."
+          }
+        },
+        "required": ["property", "locationPending"]
+      },
       "TenantPropertyResponse": {
         "type": "object",
         "properties": { "property": { "$ref": "#/components/schemas/TenantProperty" } },
@@ -10236,7 +10247,7 @@
             "description": "Imóvel criado.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TenantPropertyResponse" }
+                "schema": { "$ref": "#/components/schemas/TenantPropertySaveResponse" }
               }
             }
           },
@@ -10353,7 +10364,7 @@
             "description": "Imóvel atualizado.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TenantPropertyResponse" }
+                "schema": { "$ref": "#/components/schemas/TenantPropertySaveResponse" }
               }
             }
           },

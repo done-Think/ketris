@@ -7,6 +7,7 @@ import type { PropertyOwnerContactDirectory } from '../ports/property-owner-cont
 import type { PropertyOwnerDirectory } from '../ports/property-owner-directory.port'
 import { PropertyOwnerValidationError } from '../../domain/errors'
 import type { CreatePropertyInput } from '../../types/use-case-inputs'
+import type { SavedProperty } from '../../types/property'
 import { isPropertyOwner } from '@server/auth/domain/roles'
 
 import { assertCanEditProperties } from '../authorization'
@@ -26,12 +27,12 @@ export class CreatePropertyUseCase {
     private readonly brokers?: PropertyBrokerDirectory,
   ) {}
 
-  execute(input: CreatePropertyInput) {
+  execute(input: CreatePropertyInput): Promise<SavedProperty> {
     assertCanEditProperties(input.actorRole)
     return this.createProperty(input)
   }
 
-  private async createProperty(input: CreatePropertyInput) {
+  private async createProperty(input: CreatePropertyInput): Promise<SavedProperty> {
     await assertPropertyBrokerChange(
       input.actorTenantId,
       input.actorRole,
@@ -53,7 +54,11 @@ export class CreatePropertyUseCase {
     if (ownerId && !(await this.ownerDirectory.findActiveOwner(input.actorTenantId, ownerId))) {
       throw new PropertyOwnerValidationError()
     }
-    return this.propertyRepository.create(
+    const { address, locationPending } = await resolveAddressCoordinates(
+      input.address,
+      this.geocoder,
+    )
+    const property = await this.propertyRepository.create(
       {
         tenantId: input.actorTenantId,
         responsibleId: input.actorUserId,
@@ -73,10 +78,11 @@ export class CreatePropertyUseCase {
         rentalPrice: input.rentalPrice,
         condoFee: input.condoFee,
         propertyTax: input.propertyTax,
-        address: await resolveAddressCoordinates(input.address, this.geocoder),
+        address,
         media: input.media,
       },
       input.actorUserId,
     )
+    return { ...property, locationPending }
   }
 }

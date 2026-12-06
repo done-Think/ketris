@@ -176,7 +176,8 @@
       "renter": "Locatário",
       "guarantor": "Fiador"
     },
-    "managedBy": "Este imóvel é administrado pela {agency}. Você acompanha como locador, sem editar."
+    "managedBy": "Este imóvel é administrado pela {agency}. Você acompanha como locador, sem editar.",
+    "locationMissing": "Este imóvel não aparece no mapa porque o endereço ainda não foi localizado. Confira o endereço e salve o imóvel de novo."
   },
   "create": {
     "postalCode": {
@@ -300,6 +301,7 @@
     "ownerAccessHelp": "Esta conta poderá acessar o imóvel. O vínculo é independente do contato proprietário.",
     "addressLocationHint": "Usamos este endereço para localizar o imóvel automaticamente no mapa.",
     "addressLocationUnavailable": "O imóvel foi salvo, mas o serviço de mapas ainda não encontrou este endereço. Confira os dados do endereço.",
+    "addressLocationPending": "O imóvel foi salvo, mas o serviço de mapas está indisponível agora. A localização ficou pendente: salve o imóvel de novo mais tarde para que ele apareça no mapa.",
     "brokersAccessHelp": "Selecione os corretores que poderão gerenciar este imóvel na própria carteira. O responsável principal mantém seu acesso. Apenas a gestão altera estes vínculos.",
     "brokersLoadError": "Não foi possível carregar os corretores. Tente novamente.",
     "noBrokerAccess": "Nenhum acesso adicional concedido",

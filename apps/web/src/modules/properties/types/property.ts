@@ -67,6 +67,8 @@ export interface Property {
   listing: PropertyListing
 }
 
+export type SavedProperty = Property & { locationPending: boolean }
+
 export interface PropertyFormValues {
   brokerIds?: string[]
   ownerUserId?: string | null

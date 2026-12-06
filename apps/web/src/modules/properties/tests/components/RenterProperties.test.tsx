@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
@@ -223,4 +224,47 @@ describe('Renter properties', () => {
       expect(refetch).toHaveBeenCalledOnce()
     },
   )
+})
+
+describe('Property address missing from the map', () => {
+  const warning =
+    'Este imóvel não aparece no mapa porque o endereço ainda não foi localizado. Confira o endereço e salve o imóvel de novo.'
+
+  function renderDetail() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    return render(
+      <QueryClientProvider client={client}>
+        <PropertyDetailDashboardPage propertyId={property.id} />
+      </QueryClientProvider>,
+    )
+  }
+
+  function signInAsAgent() {
+    vi.mocked(useSession).mockReturnValue({
+      data: { scope: 'tenant', tenantId: 'tenant-1', role: 'AGENT', user: { id: 'renter-1' } },
+      status: 'authenticated',
+      update: vi.fn(),
+    } as unknown as ReturnType<typeof useSession>)
+  }
+
+  it('warns the broker that a property without coordinates is not on the map', () => {
+    signInAsAgent()
+    renderDetail()
+    expect(screen.getByText(warning)).toBeVisible()
+  })
+
+  it('does not warn once the address is located or for a read-only renter', () => {
+    const { unmount } = renderDetail()
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+    unmount()
+
+    signInAsAgent()
+    vi.mocked(useProperty).mockReturnValue({
+      data: { ...property, address: { ...property.address!, latitude: -23.5, longitude: -46.6 } },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useProperty>)
+    renderDetail()
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+  })
 })
