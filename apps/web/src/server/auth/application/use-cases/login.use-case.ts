@@ -26,7 +26,8 @@ export class LoginUseCase {
 
   async execute(input: LoginInput): Promise<LoginOutput> {
     const email = normalizeEmail(input.email)
-    if (await this.attempts.isBlocked('LOGIN', email)) throw new TooManyLoginAttemptsError()
+    const blockedFor = await this.attempts.blockedForSeconds('LOGIN', email)
+    if (blockedFor > 0) throw new TooManyLoginAttemptsError(blockedFor)
     try {
       return await this.authenticate(input)
     } catch (error) {

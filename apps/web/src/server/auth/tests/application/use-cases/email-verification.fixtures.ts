@@ -76,6 +76,7 @@ export function verificationDeps() {
   }
   const attempts: CodeAttemptLimiter = {
     isBlocked: vi.fn().mockResolvedValue(false),
+    blockedForSeconds: vi.fn().mockResolvedValue(0),
     recordFailure: vi.fn().mockResolvedValue(undefined),
   }
   return { users, codes, mailer, tokens, refresh, attempts }

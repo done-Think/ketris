@@ -63,6 +63,7 @@ function createDeps(overrides?: {
 
   const attempts = {
     isBlocked: vi.fn<CodeAttemptLimiter['isBlocked']>().mockResolvedValue(false),
+    blockedForSeconds: vi.fn<CodeAttemptLimiter['blockedForSeconds']>().mockResolvedValue(0),
     recordFailure: vi.fn<CodeAttemptLimiter['recordFailure']>().mockResolvedValue(undefined),
   }
 
@@ -82,14 +83,14 @@ function buildUseCase(deps: ReturnType<typeof createDeps>): LoginUseCase {
 describe('LoginUseCase failure budget per account', () => {
   it('refuses a blocked account before reading users or comparing the password', async () => {
     const deps = createDeps()
-    deps.attempts.isBlocked.mockResolvedValue(true)
+    deps.attempts.blockedForSeconds.mockResolvedValue(1200)
     const findManyByEmail = vi.spyOn(deps.userRepository, 'findManyByEmail')
 
     await expect(
       buildUseCase(deps).execute({ email: ' Ana@Ketris.dev ', password: 'correct' }),
-    ).rejects.toBeInstanceOf(TooManyLoginAttemptsError)
+    ).rejects.toMatchObject({ constructor: TooManyLoginAttemptsError, retryAfter: 1200 })
 
-    expect(deps.attempts.isBlocked).toHaveBeenCalledWith('LOGIN', 'ana@ketris.dev')
+    expect(deps.attempts.blockedForSeconds).toHaveBeenCalledWith('LOGIN', 'ana@ketris.dev')
     expect(findManyByEmail).not.toHaveBeenCalled()
     expect(deps.passwordHasher.compare).not.toHaveBeenCalled()
     expect(deps.tokenService.sign).not.toHaveBeenCalled()

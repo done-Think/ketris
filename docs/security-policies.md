@@ -230,8 +230,9 @@ plataforma (`/platform/login` e o callback `platform-credentials`) também conta
 e-mail, com o mesmo orçamento cumulativo dos códigos (10 por hora e 30 por dia, ajustáveis por
 `AUTH_CODE_ATTEMPTS_*`), nas chaves `LOGIN` e `PLATFORM_LOGIN`. Senha errada e e-mail inexistente
 contam igual, para que o bloqueio não revele quais e-mails têm conta. Com o orçamento esgotado, o login
-responde 429 (`RATE_LIMIT_EXCEEDED`) antes de conferir a senha, mesmo vindo de outro endereço;
-logins bem-sucedidos não gastam orçamento. Vale o mesmo trade-off dos códigos: quem conhece o e-mail
+responde 429 (`RATE_LIMIT_EXCEEDED`) antes de conferir a senha, mesmo vindo de outro endereço,
+com `Retry-After` nos segundos que faltam para a janela esgotada mais longa acabar (pelo relógio do
+banco) e `Cache-Control: no-store`; logins bem-sucedidos não gastam orçamento. Vale o mesmo trade-off dos códigos: quem conhece o e-mail
 de outra pessoa pode atrasar o login dela até a janela expirar, mas não ganha acesso.
 
 ## Enumeração de contas e imobiliárias

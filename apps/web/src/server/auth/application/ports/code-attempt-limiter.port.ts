@@ -3,5 +3,6 @@ export type CodeAttemptScope =
 
 export interface CodeAttemptLimiter {
   isBlocked(scope: CodeAttemptScope, email: string): Promise<boolean>
+  blockedForSeconds(scope: CodeAttemptScope, email: string): Promise<number>
   recordFailure(scope: CodeAttemptScope, email: string): Promise<void>
 }
