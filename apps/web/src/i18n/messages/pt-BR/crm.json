@@ -482,6 +482,27 @@
       "required": "Descreva a atividade.",
       "success": "Atividade registrada.",
       "error": "Não foi possível registrar a atividade."
+    },
+    "respond": {
+      "open": "Responder proposta",
+      "title": "Responder proposta",
+      "description": "Registre a resposta da imobiliária à proposta de {name}. A resposta muda a etapa e fica na linha do tempo.",
+      "actionLabel": "Resposta",
+      "actions": {
+        "ACCEPT": "Aceitar a proposta",
+        "REJECT": "Recusar a proposta",
+        "REQUEST_INFORMATION": "Pedir mais informações"
+      },
+      "messageLabel": "Mensagem ao interessado",
+      "messageHint": "Opcional. Aparece na linha do tempo da oportunidade.",
+      "messageRequired": "Descreva o que você precisa do interessado.",
+      "confirm": "Enviar resposta",
+      "success": {
+        "ACCEPT": "Proposta aceita.",
+        "REJECT": "Proposta recusada.",
+        "REQUEST_INFORMATION": "Pedido de informações registrado."
+      },
+      "error": "Não foi possível responder a proposta."
     }
   },
   "proposalManagement": {

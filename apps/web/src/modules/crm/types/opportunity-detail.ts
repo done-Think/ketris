@@ -5,6 +5,7 @@ import type {
   Opportunity,
   OpportunityEditFormValues,
   OpportunityStatus,
+  RespondOpportunityPayload,
 } from './opportunity'
 import type { OpportunityStage } from './opportunity-stage'
 import type { CrmPropertyDetail, CrmPropertySummary } from './property'
@@ -72,6 +73,7 @@ export type OpportunityActionsFooterProps = {
   isMutating: boolean
   onStageMenuOpen: (event: MouseEvent<HTMLButtonElement>) => void
   onDiscardLead: () => void
+  onRespond: () => void
   onEdit: () => void
   onArchive: () => void
 }
@@ -131,4 +133,12 @@ export type OpportunityResponsiblePanelProps = {
 
 export type OpportunityActivityComposerProps = {
   opportunityId: string
+}
+
+export type RespondOpportunityDialogProps = {
+  open: boolean
+  opportunity: Opportunity
+  isPending: boolean
+  onClose: () => void
+  onConfirm: (payload: RespondOpportunityPayload) => void
 }

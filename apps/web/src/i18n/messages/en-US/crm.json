@@ -482,6 +482,27 @@
       "required": "Describe the activity.",
       "success": "Activity recorded.",
       "error": "Could not record the activity."
+    },
+    "respond": {
+      "open": "Respond to proposal",
+      "title": "Respond to proposal",
+      "description": "Record the agency's answer to {name}'s proposal. The answer changes the stage and appears in the timeline.",
+      "actionLabel": "Answer",
+      "actions": {
+        "ACCEPT": "Accept the proposal",
+        "REJECT": "Reject the proposal",
+        "REQUEST_INFORMATION": "Request more information"
+      },
+      "messageLabel": "Message to the interested party",
+      "messageHint": "Optional. Appears in the opportunity timeline.",
+      "messageRequired": "Describe what you need from the interested party.",
+      "confirm": "Send answer",
+      "success": {
+        "ACCEPT": "Proposal accepted.",
+        "REJECT": "Proposal rejected.",
+        "REQUEST_INFORMATION": "Information request recorded."
+      },
+      "error": "Could not respond to the proposal."
     }
   },
   "proposalManagement": {

@@ -215,17 +215,24 @@ describeIsolated(
       cy.get('button').filter(':visible').contains(`Visita ${renter.name}`).should('exist')
     })
 
-    it('7. fecha a proposta movendo a oportunidade para a etapa final', () => {
+    it('7. aceita a proposta pela ação Responder proposta, com mensagem ao interessado', () => {
       uiLogin(agency.email, password)
-      cy.intercept('PATCH', '**/api/crm/opportunities/*').as('stage')
+      cy.intercept('POST', '**/api/crm/opportunities/*/respond').as('respond')
       cy.then(() =>
         open('/pt/crm/opportunities/' + state.opportunityId, '**/api/crm/opportunities/*'),
       )
       cy.contains(renter.name).should('be.visible')
-      cy.contains('button', 'Mover de etapa').click()
-      cy.contains('[role="menuitem"]', /^Fechado$/).click()
-      dialog().contains('button', 'Confirmar mudança').click()
-      cy.wait('@stage').its('response.body.opportunity.status').should('eq', 'ACCEPTED')
+      cy.contains('button', 'Responder proposta').click()
+      dialog().contains('label', 'Aceitar a proposta').click()
+      dialog().find('textarea').first().type('Proposta aprovada pela imobiliária.')
+      dialog().contains('button', 'Enviar resposta').click()
+      cy.wait('@respond').then(({ request, response }) => {
+        expect(request.body).to.deep.equal({
+          action: 'ACCEPT',
+          message: 'Proposta aprovada pela imobiliária.',
+        })
+        expect(response?.body.opportunity.status).to.eq('ACCEPTED')
+      })
     })
 
     it('8. gera o contrato pelo assistente, anexa o PDF e registra as duas assinaturas', () => {

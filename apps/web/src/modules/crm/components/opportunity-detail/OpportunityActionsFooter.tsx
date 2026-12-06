@@ -1,9 +1,10 @@
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined'
 import SellOutlinedIcon from '@mui/icons-material/SellOutlined'
 import { Button, Paper, Stack } from '@mui/material'
-import { canTransition } from '@server/crm/domain/opportunity-status'
+import { canRespond, canTransition } from '@server/crm/domain/opportunity-status'
 import { useTranslations } from 'next-intl'
 import { opportunityStages } from '../../config/opportunity-stages'
 import * as crmStyles from '../../styles/opportunity-actions-footer.styles'
@@ -15,6 +16,7 @@ export function OpportunityActionsFooter({
   isMutating,
   onStageMenuOpen,
   onDiscardLead,
+  onRespond,
   onEdit,
   onArchive,
 }: OpportunityActionsFooterProps) {
@@ -42,6 +44,16 @@ export function OpportunityActionsFooter({
             onClick={onStageMenuOpen}
           >
             {t('moveStage')}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<QuestionAnswerOutlinedIcon />}
+            disabled={
+              isMutating || Boolean(opportunity.archivedAt) || !canRespond(opportunity.status)
+            }
+            onClick={onRespond}
+          >
+            {t('respond.open')}
           </Button>
           {opportunity.status !== 'REJECTED' && (
             <Button
