@@ -317,6 +317,31 @@ describe('PrismaRegistrationRepository', () => {
       ).rejects.toBeInstanceOf(RegistrationCreciAlreadyInUseError)
     })
 
+    it('lets renters share a phone while every other role keeps it unique', async () => {
+      const tenant = await agency('renter-phone')
+      const phone = '(35) 97777-6666'
+      const renter = (cpf: string) => ({
+        ...memberInput(tenant.id),
+        role: 'RENTER' as const,
+        pendingApproval: false,
+        createBrokerProfile: false,
+        creci: undefined,
+        phone,
+        cpf,
+      })
+
+      await repository.createMember(renter('52998224725'))
+      await expect(repository.createMember(renter('11144477735'))).resolves.toBeDefined()
+      await expect(repository.createMember(renter('52998224725'))).rejects.toBeInstanceOf(
+        RegistrationCpfAlreadyInUseError,
+      )
+
+      await repository.createMember({ ...memberInput(tenant.id), phone })
+      await expect(
+        repository.createMember({ ...memberInput(tenant.id), phone }),
+      ).rejects.toBeInstanceOf(RegistrationPhoneAlreadyInUseError)
+    })
+
     it('allows the same phone, CRECI and CPF in another tenant', async () => {
       const first = await agency('contacts-a')
       const second = await agency('contacts-b')

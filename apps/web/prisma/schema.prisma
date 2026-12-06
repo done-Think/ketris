@@ -188,7 +188,7 @@ model User {
   email                   String
   phone                   String?
   creci                   String?
-  // Normalized copies used only to enforce uniqueness inside a tenant (digits, upper-case).
+  // Normalized copies used only to enforce uniqueness inside a tenant (digits, upper-case). The phone is not unique for renters.
   phoneKey                String?
   creciKey                String?
   cpf                     String?
@@ -275,7 +275,8 @@ model User {
   candidateFaceChecks       FaceCheckSession[]            @relation("FaceCheckCandidate")
 
   @@unique([tenantId, email])
-  @@unique([tenantId, phoneKey])
+  // Renters all live in one system tenant, so a phone shared by family or reassigned cannot be unique there.
+  @@unique([tenantId, phoneKey], map: "users_tenantId_phoneKey_not_renter_key", where: raw("role <> 'RENTER'"))
   @@unique([tenantId, creciKey])
   @@unique([tenantId, cpf])
   @@unique([tenantId, cnpj])
