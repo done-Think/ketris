@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountDeactivatedError, InvalidCredentialsError } from '@server/auth/domain/errors'
-import { InvalidPlatformCredentialsError } from '@server/platform/domain/errors'
+import {
+  InvalidPlatformCredentialsError,
+  TooManyPlatformLoginAttemptsError,
+} from '@server/platform/domain/errors'
 import { UnauthorizedError } from '@server/shared/errors'
 
 const executeMock = vi.fn()
@@ -240,6 +243,16 @@ describe('authOptions — platform-credentials.authorize', () => {
     const result = await authorize({ email: 'dono@ketris.dev', password: 'senha-errada' })
 
     expect(result).toBeNull()
+  })
+
+  it('devolve só o código RATE_LIMIT_EXCEEDED quando a conta está bloqueada', async () => {
+    platformExecuteMock.mockRejectedValueOnce(new TooManyPlatformLoginAttemptsError())
+
+    const authorize = await getPlatformAuthorize()
+
+    await expect(authorize({ email: 'dono@ketris.dev', password: 'segredo123' })).rejects.toThrow(
+      /^RATE_LIMIT_EXCEEDED$/,
+    )
   })
 })
 

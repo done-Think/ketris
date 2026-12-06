@@ -53,7 +53,9 @@ export function PlatformSignInForm() {
       })
 
       if (!result || result.error) {
-        setFormError(t('genericError'))
+        setFormError(
+          result?.error === 'RATE_LIMIT_EXCEEDED' ? loginT('rateLimited') : t('genericError'),
+        )
         return
       }
 
@@ -68,7 +70,7 @@ export function PlatformSignInForm() {
       router.push('/platform')
       router.refresh()
     },
-    [router, t],
+    [loginT, router, t],
   )
 
   return (
