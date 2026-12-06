@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { notFound } from 'next/navigation'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PropertiesDashboardPage } from '../../components/PropertiesDashboardPage'
 import { PropertyDetailDashboardPage } from '../../components/PropertyDetailDashboardPage'
@@ -113,12 +113,15 @@ beforeEach(() => {
 })
 
 describe('Renter properties', () => {
-  it('shows real linked properties without portfolio management controls', () => {
+  // The panel is lazy (next/dynamic). Load its chunk once so the first test does not wait on it.
+  beforeAll(() => Promise.all([import('../../components/PropertiesTable')]), 30_000)
+
+  it('shows real linked properties without portfolio management controls', async () => {
     render(<PropertiesDashboardPage />)
     expect(
       screen.getByText('Consulte os imóveis vinculados aos seus contratos ativos.'),
     ).toBeVisible()
-    expect(screen.getByText('My rented apartment')).toBeVisible()
+    expect(await screen.findByText('My rented apartment')).toBeVisible()
     expect(screen.queryByRole('button', { name: /Novo Imóvel|Mais ações/ })).not.toBeInTheDocument()
     expect(
       screen.queryByRole('group', { name: 'Filtrar imóveis por status' }),
@@ -126,7 +129,7 @@ describe('Renter properties', () => {
     expect(screen.queryByRole('columnheader', { name: 'Corretor' })).not.toBeInTheDocument()
   })
 
-  it('explains an empty rental list without asking the renter to create property records', () => {
+  it('explains an empty rental list without asking the renter to create property records', async () => {
     vi.mocked(useProperties).mockReturnValue({
       data: {
         properties: [],
@@ -137,7 +140,7 @@ describe('Renter properties', () => {
       isError: false,
     } as unknown as ReturnType<typeof useProperties>)
     render(<PropertiesDashboardPage />)
-    expect(screen.getByText('Nenhum imóvel vinculado')).toBeVisible()
+    expect(await screen.findByText('Nenhum imóvel vinculado')).toBeVisible()
     expect(screen.queryByRole('button', { name: /Novo Imóvel/ })).not.toBeInTheDocument()
   })
 

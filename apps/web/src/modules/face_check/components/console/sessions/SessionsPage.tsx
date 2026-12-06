@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import { Button, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -21,7 +22,12 @@ import {
 import { sessionsStyles } from '../../../styles/console.styles'
 import { NewVerificationDialog } from '../new-verification/NewVerificationDialog'
 import { SessionsFilters } from './SessionsFilters'
-import { SessionsGrid } from './SessionsGrid'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const SessionsGrid = dynamic(() => import('./SessionsGrid').then((panel) => panel.SessionsGrid), {
+  loading: () => <PanelSkeleton height={420} />,
+})
 
 export function SessionsPage() {
   const t = useTranslations('face_check.console.sessions')
