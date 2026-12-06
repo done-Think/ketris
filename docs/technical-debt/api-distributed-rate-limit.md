@@ -48,6 +48,12 @@ Referência anterior à alteração, SHA `87ead6ce`, 29/10/2026 às 13:26 (São 
 7.750,96 ms. Essa amostra inclui rede, possíveis partidas frias e contenção no cliente durante validações locais; a versão não tinha a métrica
 do contador. Não permite atribuir a latência ao PostgreSQL nem provar ganho deste refinamento.
 
+## Reserva em lotes (03/12/2026)
+
+A reauditoria de 28/11 apontou que a política geral gravava no PostgreSQL a cada requisição (F-46).
+`BatchedRateLimitStore` passou a reservar a quota da política `api` em lotes, com o mesmo UPSERT
+atômico; regras e configuração estão em [políticas de segurança](../security-policies.md).
+
 ## Medições após a publicação — 29/10/2026
 
 Às 21:04 (São Paulo), 20 respostas 200 em `/api/auth/session`, concorrência 1, no SHA `4105c505`:
