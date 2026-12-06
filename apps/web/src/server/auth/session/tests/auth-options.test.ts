@@ -246,7 +246,7 @@ describe('authOptions — platform-credentials.authorize', () => {
   })
 
   it('devolve só o código RATE_LIMIT_EXCEEDED quando a conta está bloqueada', async () => {
-    platformExecuteMock.mockRejectedValueOnce(new TooManyPlatformLoginAttemptsError())
+    platformExecuteMock.mockRejectedValueOnce(new TooManyPlatformLoginAttemptsError(60))
 
     const authorize = await getPlatformAuthorize()
 

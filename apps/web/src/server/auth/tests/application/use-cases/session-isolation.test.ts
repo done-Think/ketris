@@ -61,7 +61,7 @@ it('keeps the owner session valid when another user logs in and out through a se
     { compare: async () => true, hash: vi.fn() },
     tokens,
     repository,
-    { isBlocked: async () => false, recordFailure: vi.fn() },
+    { isBlocked: async () => false, blockedForSeconds: async () => 0, recordFailure: vi.fn() },
   )
   const validate = new ValidateSessionTokensUseCase(tokens, repository)
   const agencySession = await login.execute({ email: owner.email, password: 'synthetic-password' })

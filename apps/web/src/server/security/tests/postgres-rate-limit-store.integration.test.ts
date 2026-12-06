@@ -6,6 +6,28 @@ import { PostgresRateLimitStore } from '../postgres-rate-limit-store'
 import { createRateLimitPolicy } from '../rate-limit'
 
 describe('Postgres shared rate limit', () => {
+  it('peeks the count and the seconds left from the database clock without spending', async () => {
+    const key = `peek-${randomUUID()}`
+    const policy = createRateLimitPolicy('auth-code-attempts-hour', 10, 60 * 60_000)
+    const store = new PostgresRateLimitStore()
+    try {
+      expect(await store.peek({ key, policy })).toEqual({ count: 0, retryAfter: 0 })
+      await store.consume({ key, policy })
+      await store.consume({ key, policy })
+      await prisma.$executeRaw`UPDATE "auth_rate_limit_buckets" SET "resetAt" = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + INTERVAL '90 seconds' WHERE "key" = ${`${policy.name}:${key}`}`
+
+      const first = await store.peek({ key, policy })
+      const second = await store.peek({ key, policy })
+
+      expect(first.count).toBe(2)
+      expect(second.count).toBe(2)
+      expect(first.retryAfter).toBeGreaterThanOrEqual(89)
+      expect(first.retryAfter).toBeLessThanOrEqual(90)
+    } finally {
+      await prisma.$executeRaw`DELETE FROM "auth_rate_limit_buckets" WHERE "key" = ${`${policy.name}:${key}`}`
+    }
+  })
+
   it('cleans 500 expired counters while preserving active counters', async () => {
     const prefix = `cleanup-${randomUUID()}:`
     const activeKey = `${prefix}active`

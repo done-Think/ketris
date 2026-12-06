@@ -28,8 +28,8 @@ export class LoginPlatformAdminUseCase {
 
   async execute(input: LoginPlatformAdminInput): Promise<LoginPlatformAdminOutput> {
     const email = normalizeEmail(input.email)
-    if (await this.attempts.isBlocked('PLATFORM_LOGIN', email))
-      throw new TooManyPlatformLoginAttemptsError()
+    const blockedFor = await this.attempts.blockedForSeconds('PLATFORM_LOGIN', email)
+    if (blockedFor > 0) throw new TooManyPlatformLoginAttemptsError(blockedFor)
     try {
       return await this.authenticate(input)
     } catch (error) {

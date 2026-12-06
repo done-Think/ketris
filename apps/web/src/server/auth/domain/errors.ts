@@ -54,7 +54,7 @@ export class TooManyCodeAttemptsError extends AppError {
 }
 
 export class TooManyLoginAttemptsError extends AppError {
-  constructor() {
+  constructor(readonly retryAfter: number) {
     super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
       status: 429,
       code: 'RATE_LIMIT_EXCEEDED',

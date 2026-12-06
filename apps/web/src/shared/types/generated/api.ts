@@ -7715,7 +7715,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. */
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. Retry-After indica quando tentar novamente. */
       429: {
         headers: {
           [name: string]: unknown
@@ -19610,7 +19610,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. */
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. Retry-After indica quando tentar novamente. */
       429: {
         headers: {
           [name: string]: unknown

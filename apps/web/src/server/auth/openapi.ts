@@ -136,7 +136,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       429: {
         description:
           'Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas ' +
-          'falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços.',
+          'falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. ' +
+          'Retry-After indica quando tentar novamente.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
