@@ -42,3 +42,26 @@ export interface ContractLinkMutationInput {
   partyId: string
   email: string
 }
+export interface ContractRentAdjustmentPayload {
+  amount: number
+  effectiveFrom: string
+  reason: string | null
+  locale: string
+}
+export interface ContractRentAdjustmentResponse {
+  contract: ApiContract
+  adjustedCharges: number
+  emailsNotSent: number
+}
+export interface ContractRentAdjustmentFormValues {
+  amount: number
+  effectiveFrom: string
+  reason: string
+}
+export interface ContractRentAdjustmentDialogProps {
+  contract: Pick<ApiContract, 'amount' | 'startDate' | 'endDate'>
+  pending: boolean
+  error: unknown
+  onClose: () => void
+  onConfirm: (values: ContractRentAdjustmentFormValues) => void
+}

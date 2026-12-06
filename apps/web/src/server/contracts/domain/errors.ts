@@ -149,3 +149,18 @@ export class ContractDocumentInvalidError extends AppError {
     })
   }
 }
+
+export class ContractRentAdjustmentNotAllowedError extends AppError {
+  constructor() {
+    super('Só é possível reajustar o aluguel de um contrato ativo.', {
+      status: 409,
+      code: 'CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED',
+    })
+  }
+}
+
+export class ContractRentAdjustmentInvalidError extends AppError {
+  constructor(message: string) {
+    super(message, { status: 422, code: 'CONTRACT_RENT_ADJUSTMENT_INVALID' })
+  }
+}

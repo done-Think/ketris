@@ -1,8 +1,17 @@
 import { normalizeEmail } from '@server/shared/normalize-email'
 import type { Contract } from './contract.entity'
 import type { NewContractParty } from '../types/contract-entity'
-import type { ContractEditData, ContractEditableState } from '../types/workflow'
-import { ContractEditingLockedError, ContractTransitionNotAllowedError } from './errors'
+import type {
+  ContractEditData,
+  ContractEditableState,
+  ContractRentAdjustment,
+} from '../types/workflow'
+import {
+  ContractEditingLockedError,
+  ContractRentAdjustmentInvalidError,
+  ContractRentAdjustmentNotAllowedError,
+  ContractTransitionNotAllowedError,
+} from './errors'
 
 export function assertContractEditable(contract: ContractEditableState) {
   if (
@@ -15,6 +24,23 @@ export function assertContractEditable(contract: ContractEditableState) {
 export function assertContractTransition(status: Contract['status'], action: 'CANCEL' | 'CLOSE') {
   if (action === 'CLOSE' ? status !== 'ACTIVE' : ['ACTIVE', 'CANCELED', 'CLOSED'].includes(status))
     throw new ContractTransitionNotAllowedError()
+}
+
+/**
+ * The adjustment value is decided by the people involved (broker, agency, owner), never computed
+ * from the index. The system only checks that it can be applied to this contract.
+ */
+export function assertRentAdjustable(
+  contract: Pick<Contract, 'status' | 'amount' | 'startDate' | 'endDate'>,
+  adjustment: ContractRentAdjustment,
+) {
+  if (contract.status !== 'ACTIVE') throw new ContractRentAdjustmentNotAllowedError()
+  if (adjustment.amount === contract.amount)
+    throw new ContractRentAdjustmentInvalidError('O novo valor é igual ao aluguel atual.')
+  if (adjustment.effectiveFrom < contract.startDate || adjustment.effectiveFrom > contract.endDate)
+    throw new ContractRentAdjustmentInvalidError(
+      'A vigência do reajuste deve estar dentro do período do contrato.',
+    )
 }
 
 function partyValues(party: NewContractParty) {

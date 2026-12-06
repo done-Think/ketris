@@ -19,6 +19,9 @@ import { AesContractDataProtector } from './infrastructure/aes-contract-data-pro
 import { PrismaContractOpportunityCatalog } from './infrastructure/prisma-contract-opportunity-catalog'
 import { PrismaContractWorkflowRepository } from './infrastructure/prisma-contract-workflow.repository'
 import { EditContractUseCase } from './application/use-cases/edit-contract.use-case'
+import { AdjustContractRentUseCase } from './application/use-cases/adjust-contract-rent.use-case'
+import { SesMailer } from '@server/shared/email/ses-mailer'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { TransitionContractUseCase } from './application/use-cases/transition-contract.use-case'
 import { ListContractHistoryUseCase } from './application/use-cases/list-contract-history.use-case'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
@@ -48,6 +51,11 @@ export const contractsContainer = {
   ),
   editContractUseCase: new EditContractUseCase(workflowRepository),
   transitionContractUseCase: new TransitionContractUseCase(workflowRepository),
+  adjustContractRentUseCase: new AdjustContractRentUseCase(
+    workflowRepository,
+    new SesMailer(),
+    failureReporter,
+  ),
   listContractHistoryUseCase: new ListContractHistoryUseCase(workflowRepository),
   createContractPartyLinkUseCase: (tx: Prisma.TransactionClient) =>
     new LinkContractPartyUserUseCase(new PrismaContractPartyLinkTransaction(tx)),

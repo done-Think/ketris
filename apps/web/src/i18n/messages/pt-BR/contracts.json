@@ -280,6 +280,11 @@
       "payments": "Pagamentos",
       "documents": "Documentos",
       "tickets": "Chamados"
+    },
+    "adjustRent": "Reajustar aluguel",
+    "rentAdjusted": {
+      "success": "Reajuste registrado. As partes foram avisadas por e-mail.",
+      "partial": "Reajuste registrado, mas {count, plural, one {# e-mail não foi enviado} other {# e-mails não foram enviados}}. Avise as partes diretamente."
     }
   },
   "documents": {
@@ -381,12 +386,42 @@
     "CONTRACT_OPPORTUNITY_NOT_ACCEPTED": "A proposta precisa estar aceita para gerar contrato.",
     "FORBIDDEN": "Seu perfil não permite essa operação.",
     "UNAUTHORIZED": "Confirme seu acesso e tente novamente.",
-    "CONFLICT": "O vínculo conflita com os dados atuais ou há contas ambíguas. Revise os dados antes de tentar novamente."
+    "CONFLICT": "O vínculo conflita com os dados atuais ou há contas ambíguas. Revise os dados antes de tentar novamente.",
+    "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Só é possível reajustar o aluguel de um contrato ativo.",
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise o novo valor e a vigência do reajuste."
   },
   "edit": {
     "title": "Editar contrato",
     "notice": "Proposta e imóvel permanecem fixos. Após salvar alterações nos dados, envie um novo PDF atualizado antes de registrar assinaturas. Alterar o e-mail do locatário remove o vínculo anterior de acesso.",
     "back": "Voltar",
     "save": "Salvar alterações"
+  },
+  "rentAdjustmentEmail": {
+    "subject": "O aluguel do contrato {code} foi reajustado",
+    "title": "Reajuste do aluguel",
+    "greeting": "Olá, {name}.",
+    "intro": "O aluguel do contrato {code}, do imóvel {property}, foi reajustado e o contrato foi alterado.",
+    "values": "Valor anterior: {previous}. Novo valor: {amount}.",
+    "effective": "O novo valor vale para os aluguéis com vencimento a partir de {date}.",
+    "reason": "Observação: {reason}",
+    "charges": "As cobranças já pagas e as anteriores a essa data não mudam.",
+    "questions": "Em caso de dúvida, fale com o corretor ou a imobiliária responsável.",
+    "team": "Equipe Ketris"
+  },
+  "rentAdjustment": {
+    "title": "Reajustar aluguel",
+    "notice": "O valor é decidido por você, pela imobiliária ou pelo proprietário. Ao confirmar, o contrato é alterado, as cobranças pendentes a partir da vigência recebem o novo valor e todas as partes são avisadas por e-mail.",
+    "amount": "Novo valor do aluguel",
+    "effectiveFrom": "Vigência",
+    "effectiveFromHelp": "Primeiro vencimento com o novo valor. Cobranças pagas ou anteriores não mudam.",
+    "reason": "Observação (opcional)",
+    "reasonHelp": "Aparece no histórico e no e-mail enviado às partes.",
+    "amountRequired": "Informe o novo valor.",
+    "amountSame": "O novo valor é igual ao aluguel atual.",
+    "dateRequired": "Informe a vigência.",
+    "dateOutOfPeriod": "A vigência deve estar dentro do período do contrato.",
+    "reasonTooLong": "Use até 1.000 caracteres.",
+    "back": "Voltar",
+    "confirm": "Registrar reajuste"
   }
 }

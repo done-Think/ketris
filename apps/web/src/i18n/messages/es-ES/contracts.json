@@ -280,6 +280,11 @@
       "payments": "Pagos",
       "documents": "Documentos",
       "tickets": "Solicitudes"
+    },
+    "adjustRent": "Reajustar alquiler",
+    "rentAdjusted": {
+      "success": "Reajuste registrado. Se avisó a las partes por correo.",
+      "partial": "Reajuste registrado, pero {count, plural, one {# correo no se envió} other {# correos no se enviaron}}. Avise a las partes directamente."
     }
   },
   "documents": {
@@ -381,12 +386,42 @@
     "CONTRACT_OPPORTUNITY_NOT_ACCEPTED": "La propuesta debe estar aceptada para generar un contrato.",
     "FORBIDDEN": "Su perfil no permite esta operación.",
     "UNAUTHORIZED": "Compruebe su acceso y reinténtelo.",
-    "CONFLICT": "El vínculo entra en conflicto con los datos actuales o coincide con varias cuentas. Revise los datos antes de reintentarlo."
+    "CONFLICT": "El vínculo entra en conflicto con los datos actuales o coincide con varias cuentas. Revise los datos antes de reintentarlo.",
+    "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Solo se puede reajustar el alquiler de un contrato activo.",
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise el nuevo valor y la vigencia del reajuste."
   },
   "edit": {
     "title": "Editar contrato",
     "notice": "La propuesta y el inmueble permanecen fijos. Tras guardar cambios, cargue un PDF actualizado antes de registrar firmas. Cambiar el correo del arrendatario elimina el vínculo de acceso anterior.",
     "back": "Volver",
     "save": "Guardar cambios"
+  },
+  "rentAdjustmentEmail": {
+    "subject": "Se reajustó el alquiler del contrato {code}",
+    "title": "Reajuste del alquiler",
+    "greeting": "Hola, {name}.",
+    "intro": "El alquiler del contrato {code}, del inmueble {property}, fue reajustado y el contrato fue modificado.",
+    "values": "Valor anterior: {previous}. Nuevo valor: {amount}.",
+    "effective": "El nuevo valor se aplica a los alquileres con vencimiento a partir del {date}.",
+    "reason": "Observación: {reason}",
+    "charges": "Los cobros ya pagados y los anteriores a esa fecha no cambian.",
+    "questions": "Si tiene dudas, hable con el corredor o la inmobiliaria responsable.",
+    "team": "Equipo Ketris"
+  },
+  "rentAdjustment": {
+    "title": "Reajustar alquiler",
+    "notice": "El valor lo deciden usted, la inmobiliaria o el propietario. Al confirmar, se modifica el contrato, los cobros pendientes desde la vigencia reciben el nuevo valor y se avisa a todas las partes por correo.",
+    "amount": "Nuevo valor del alquiler",
+    "effectiveFrom": "Vigencia",
+    "effectiveFromHelp": "Primer vencimiento con el nuevo valor. Los cobros pagados o anteriores no cambian.",
+    "reason": "Observación (opcional)",
+    "reasonHelp": "Aparece en el historial y en el correo enviado a las partes.",
+    "amountRequired": "Indique el nuevo valor.",
+    "amountSame": "El nuevo valor es igual al alquiler actual.",
+    "dateRequired": "Indique la vigencia.",
+    "dateOutOfPeriod": "La vigencia debe estar dentro del período del contrato.",
+    "reasonTooLong": "Use hasta 1.000 caracteres.",
+    "back": "Volver",
+    "confirm": "Registrar reajuste"
   }
 }

@@ -16,10 +16,12 @@ export function ContractDetailHeader({
   canEdit,
   canCancel,
   canClose,
+  canAdjustRent,
   busy,
   onEdit,
   onCancel,
   onClose,
+  onAdjustRent,
 }: ContractDetailHeaderProps) {
   const t = useTranslations('contracts.detail')
   const status = useTranslations('contracts.status')
@@ -53,6 +55,11 @@ export function ContractDetailHeader({
               startIcon={<EditOutlinedIcon />}
             >
               {t('edit')}
+            </Button>
+          )}
+          {canAdjustRent && (
+            <Button variant="outlined" color="secondary" disabled={busy} onClick={onAdjustRent}>
+              {t('adjustRent')}
             </Button>
           )}
           {canCancel && (

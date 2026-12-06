@@ -9,6 +9,8 @@ import {
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import {
   editContractRequestSchema,
+  adjustContractRentRequestSchema,
+  adjustContractRentResponseSchema,
   transitionContractRequestSchema,
   signContractPartyRequestSchema,
   contractHistoryQuerySchema,
@@ -174,6 +176,26 @@ export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
       body: { content: { 'application/json': { schema: transitionContractRequestSchema } } },
     },
     responses: mutationResponses,
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/contracts/{id}/rent-adjustment',
+    tags: ['Contracts'],
+    summary: 'Registra o reajuste do aluguel de um contrato ativo',
+    description:
+      'O valor é decidido por corretor, imobiliária ou proprietário; o sistema não o calcula. Atualiza o valor do contrato e as cobranças a receber ainda pendentes com vencimento a partir da vigência (pagas, canceladas e anteriores não mudam), registra no histórico e avisa por e-mail todas as partes. Uma falha no envio não desfaz o reajuste: `emailsNotSent` informa quantos e-mails falharam.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: contractIdParamsSchema,
+      body: { content: { 'application/json': { schema: adjustContractRentRequestSchema } } },
+    },
+    responses: {
+      ...mutationResponses,
+      200: {
+        description: 'Reajuste registrado.',
+        content: { 'application/json': { schema: adjustContractRentResponseSchema } },
+      },
+    },
   })
   registry.registerPath({
     method: 'get',

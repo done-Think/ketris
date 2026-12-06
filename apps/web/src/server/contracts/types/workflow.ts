@@ -8,6 +8,8 @@ import type {
 } from './contract'
 import type { ContractAuditAction } from './audit'
 import type { ContractActor } from './contract-entity'
+import type { Contract } from '../domain/contract.entity'
+import type { AppLocale } from '@/i18n/types/locale.types'
 
 export interface ContractEditableState {
   status: ContractStatus
@@ -40,6 +42,23 @@ export interface ContractEditData {
 
 export interface EditContractInput extends ContractMutationActor {
   data: ContractEditData
+}
+
+export interface ContractRentAdjustment {
+  amount: number
+  /** Calendar date from which the new rent is due. */
+  effectiveFrom: Date
+  reason: string | null
+}
+
+export interface AdjustContractRentInput extends ContractMutationActor, ContractRentAdjustment {
+  locale: AppLocale
+}
+
+export interface ContractRentAdjustmentResult {
+  contract: Contract
+  previousAmount: number
+  adjustedCharges: number
 }
 
 export interface ContractTransition {
