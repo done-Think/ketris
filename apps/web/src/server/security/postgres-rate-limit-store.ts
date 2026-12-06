@@ -4,6 +4,7 @@ import type {
   RateLimitDatabase,
   RateLimitInput,
   RateLimitCounterStore,
+  RateLimitPeek,
   RateLimitResult,
   StoredRateLimitBucket,
 } from './types/rate-limit.types'
@@ -51,14 +52,22 @@ export class PostgresRateLimitStore implements RateLimitCounterStore {
     }
   }
 
-  async peek(input: Omit<RateLimitInput, 'now'>): Promise<number> {
+  async peek(input: Omit<RateLimitInput, 'now'>): Promise<RateLimitPeek> {
     const key = `${input.policy.name}:${input.key}`
-    const rows = await this.database.$queryRaw<Array<{ count: number }>>`
-      SELECT "count" FROM "auth_rate_limit_buckets"
+    const [bucket] = await this.database.$queryRaw<StoredRateLimitBucket[]>`
+      SELECT "count", "resetAt", date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS "observedAt"
+      FROM "auth_rate_limit_buckets"
       WHERE "key" = ${key}
         AND "resetAt" > date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
     `
-    return rows[0]?.count ?? 0
+    if (!bucket) return { count: 0, retryAfter: 0 }
+    return {
+      count: bucket.count,
+      retryAfter: Math.max(
+        Math.ceil((bucket.resetAt.getTime() - bucket.observedAt.getTime()) / 1000),
+        1,
+      ),
+    }
   }
 
   async cleanupExpired(): Promise<number> {

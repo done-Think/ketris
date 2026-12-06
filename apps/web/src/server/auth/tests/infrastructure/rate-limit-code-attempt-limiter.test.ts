@@ -46,7 +46,8 @@ describe('RateLimitCodeAttemptLimiter', () => {
     const memory = new InMemoryRateLimitStore()
     const store: RateLimitCounterStore = {
       consume: (input) => memory.consume(input),
-      peek: (input) => (input.policy.name.endsWith('hour') ? 0 : memory.peek(input)),
+      peek: (input) =>
+        input.policy.name.endsWith('hour') ? { count: 0, retryAfter: 0 } : memory.peek(input),
     }
     const limiter = new RateLimitCodeAttemptLimiter(store)
 
@@ -54,6 +55,33 @@ describe('RateLimitCodeAttemptLimiter', () => {
     expect(await limiter.isBlocked('PASSWORD_RESET', 'ana@example.test')).toBe(false)
     await fail(limiter, 'ana@example.test', 1)
     expect(await limiter.isBlocked('PASSWORD_RESET', 'ana@example.test')).toBe(true)
+  })
+
+  it('tells how many seconds remain until the hourly block ends', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-06T12:00:00.000Z') })
+    try {
+      const limiter = new RateLimitCodeAttemptLimiter(new InMemoryRateLimitStore())
+      expect(await limiter.blockedForSeconds('PASSWORD_RESET', 'ana@example.test')).toBe(0)
+
+      await fail(limiter, 'ana@example.test', 10)
+      vi.advanceTimersByTime(10 * 60 * 1000)
+
+      expect(await limiter.blockedForSeconds('PASSWORD_RESET', 'ana@example.test')).toBe(3000)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('waits for the longest window when both budgets are spent', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-06T12:00:00.000Z') })
+    try {
+      const limiter = new RateLimitCodeAttemptLimiter(new InMemoryRateLimitStore())
+      await fail(limiter, 'ana@example.test', 30)
+
+      expect(await limiter.blockedForSeconds('PASSWORD_RESET', 'ana@example.test')).toBe(86400)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('never stores the raw e-mail address in the counter key', async () => {
@@ -65,7 +93,7 @@ describe('RateLimitCodeAttemptLimiter', () => {
       },
       peek: (input) => {
         keys.push(input.key)
-        return 0
+        return { count: 0, retryAfter: 0 }
       },
     })
     await limiter.isBlocked('EMAIL_CHANGE', 'ana@example.test')
