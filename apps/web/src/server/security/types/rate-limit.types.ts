@@ -24,8 +24,13 @@ export interface RateLimitStore {
   consume(input: RateLimitInput): RateLimitResult | Promise<RateLimitResult>
 }
 
+export interface RateLimitPeek {
+  count: number
+  retryAfter: number
+}
+
 export interface RateLimitCounterStore extends RateLimitStore {
-  peek(input: Omit<RateLimitInput, 'now'>): number | Promise<number>
+  peek(input: Omit<RateLimitInput, 'now'>): RateLimitPeek | Promise<RateLimitPeek>
 }
 
 export interface StoredRateLimitBucket {

@@ -47,11 +47,17 @@ export class RateLimitCodeAttemptLimiter implements CodeAttemptLimiter {
   }
 
   async isBlocked(scope: CodeAttemptScope, email: string): Promise<boolean> {
+    return (await this.blockedForSeconds(scope, email)) > 0
+  }
+
+  async blockedForSeconds(scope: CodeAttemptScope, email: string): Promise<number> {
     const key = this.keyFor(scope, email)
+    let seconds = 0
     for (const policy of [this.hourly, this.daily]) {
-      if ((await this.store.peek({ key, policy })) >= policy.limit) return true
+      const { count, retryAfter } = await this.store.peek({ key, policy })
+      if (count >= policy.limit) seconds = Math.max(seconds, retryAfter)
     }
-    return false
+    return seconds
   }
 
   async recordFailure(scope: CodeAttemptScope, email: string): Promise<void> {

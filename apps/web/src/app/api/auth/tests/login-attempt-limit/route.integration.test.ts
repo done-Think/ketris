@@ -24,6 +24,13 @@ function post(url: string, body: unknown, ip: string) {
   })
 }
 
+function expectRetryAfterWithinTheHour(response: Response) {
+  const seconds = Number(response.headers.get('Retry-After'))
+  expect(seconds).toBeGreaterThan(3500)
+  expect(seconds).toBeLessThanOrEqual(3600)
+  expect(response.headers.get('Cache-Control')).toBe('no-store')
+}
+
 function uniqueEmail(label: string) {
   const email = `${label}-${randomUUID()}@login-attempts.example.test`
   emails.push(email)
@@ -83,6 +90,7 @@ describe('login failure budget per account (integration)', () => {
       post('http://localhost/api/auth/login', { email, password }, '198.51.100.99'),
     )
     expect(blocked.status).toBe(429)
+    expectRetryAfterWithinTheHour(blocked)
     const body = await blocked.json()
     expect(body.error.code).toBe('RATE_LIMIT_EXCEEDED')
     expect(body.accessToken).toBeUndefined()
@@ -176,6 +184,9 @@ describe('login failure budget per account (integration)', () => {
       post('http://localhost/api/platform/login', { email, password }, '198.51.100.98'),
     )
     expect(blocked.status).toBe(429)
-    expect((await blocked.json()).accessToken).toBeUndefined()
+    expectRetryAfterWithinTheHour(blocked)
+    const body = await blocked.json()
+    expect(body.error.code).toBe('RATE_LIMIT_EXCEEDED')
+    expect(body.accessToken).toBeUndefined()
   })
 })

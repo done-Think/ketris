@@ -55,6 +55,7 @@ function createDeps(overrides?: {
 
   const attempts = {
     isBlocked: vi.fn<CodeAttemptLimiter['isBlocked']>().mockResolvedValue(false),
+    blockedForSeconds: vi.fn<CodeAttemptLimiter['blockedForSeconds']>().mockResolvedValue(0),
     recordFailure: vi.fn<CodeAttemptLimiter['recordFailure']>().mockResolvedValue(undefined),
   }
 
@@ -74,13 +75,16 @@ function buildUseCase(deps: ReturnType<typeof createDeps>): LoginPlatformAdminUs
 describe('LoginPlatformAdminUseCase failure budget per account', () => {
   it('refuses a blocked account before reading the admin or comparing the password', async () => {
     const deps = createDeps()
-    deps.attempts.isBlocked.mockResolvedValue(true)
+    deps.attempts.blockedForSeconds.mockResolvedValue(1200)
 
     await expect(
       buildUseCase(deps).execute({ email: ' Dono@Ketris.dev', password: 'senha-correta' }),
-    ).rejects.toBeInstanceOf(TooManyPlatformLoginAttemptsError)
+    ).rejects.toMatchObject({ constructor: TooManyPlatformLoginAttemptsError, retryAfter: 1200 })
 
-    expect(deps.attempts.isBlocked).toHaveBeenCalledWith('PLATFORM_LOGIN', 'dono@ketris.dev')
+    expect(deps.attempts.blockedForSeconds).toHaveBeenCalledWith(
+      'PLATFORM_LOGIN',
+      'dono@ketris.dev',
+    )
     expect(deps.platformAdminRepository.findByEmail).not.toHaveBeenCalled()
     expect(deps.passwordHasher.compare).not.toHaveBeenCalled()
   })

@@ -7,7 +7,7 @@ export class InvalidPlatformCredentialsError extends AppError {
 }
 
 export class TooManyPlatformLoginAttemptsError extends AppError {
-  constructor() {
+  constructor(readonly retryAfter: number) {
     super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
       status: 429,
       code: 'RATE_LIMIT_EXCEEDED',

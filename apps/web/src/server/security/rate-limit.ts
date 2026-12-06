@@ -1,5 +1,6 @@
 import type {
   RateLimitInput,
+  RateLimitPeek,
   RateLimitPolicy,
   RateLimitResult,
   RateLimitCounterStore,
@@ -35,9 +36,14 @@ export class InMemoryRateLimitStore implements RateLimitCounterStore {
     return toResult(input.policy, entry, true, now)
   }
 
-  peek(input: Omit<RateLimitInput, 'now'>): number {
+  peek(input: Omit<RateLimitInput, 'now'>): RateLimitPeek {
     const current = this.entries.get(`${input.policy.name}:${input.key}`)
-    return current && current.resetAt > Date.now() ? current.count : 0
+    const now = Date.now()
+    if (!current || current.resetAt <= now) return { count: 0, retryAfter: 0 }
+    return {
+      count: current.count,
+      retryAfter: Math.max(Math.ceil((current.resetAt - now) / 1000), 1),
+    }
   }
 
   reset() {
