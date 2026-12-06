@@ -136,6 +136,23 @@ describe('PropertyDetailHeader', () => {
     expect(screen.getByRole('button', { name: /Publicar/ })).toBeVisible()
   })
 
+  it.each([
+    ['rented', 'RENTED'],
+    ['sold', 'SOLD'],
+  ] as const)('does not offer Publicar for a %s property', (status, apiStatus) => {
+    renderHeader({ property: { ...baseProperty, status, apiStatus } })
+
+    expect(screen.getByRole('button', { name: /Editar/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Publicar/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Despublicar/ })).not.toBeInTheDocument()
+  })
+
+  it('offers Publicar again for an inactive property', () => {
+    renderHeader({ property: { ...baseProperty, status: 'inactive', apiStatus: 'INACTIVE' } })
+
+    expect(screen.getByRole('button', { name: /Publicar/ })).toBeVisible()
+  })
+
   it('shows a Despublicar button instead when the property is published', () => {
     renderHeader({ property: { ...baseProperty, apiStatus: 'PUBLISHED' } })
 

@@ -1,8 +1,12 @@
 import type { PublishPropertyInput } from '../../types/use-case-inputs'
 
 import { assertCanEditProperties, assertPropertyAccess } from '../authorization'
-import { PropertyNotFoundError, PropertyPublishValidationError } from '../../domain/errors'
-import { getPublishMissingFields } from '../../domain/property-publication'
+import {
+  PropertyNotFoundError,
+  PropertyPublishStatusNotAllowedError,
+  PropertyPublishValidationError,
+} from '../../domain/errors'
+import { canPublishFromStatus, getPublishMissingFields } from '../../domain/property-publication'
 import type { PropertyRepository } from '../ports/property-repository.port'
 
 export class PublishPropertyUseCase {
@@ -18,6 +22,10 @@ export class PublishPropertyUseCase {
     }
 
     assertPropertyAccess(property, input.actorId, input.actorRole)
+
+    if (!canPublishFromStatus(property.status)) {
+      throw new PropertyPublishStatusNotAllowedError()
+    }
 
     const missingFields = getPublishMissingFields(property)
 

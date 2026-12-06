@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl'
 
 import { useRouter } from '@/i18n/navigation'
 
+import { canPublishStatus } from '../utils/property-publication'
 import { dashboardPropertyStatusStyles } from '../styles/property-status.styles'
 import type { PropertyDetailHeaderProps } from '../types/dashboard-property'
 
@@ -30,6 +31,7 @@ export function PropertyDetailHeader({
   const statusT = useTranslations('properties.dashboard.filters')
   const status = dashboardPropertyStatusStyles[property.status]
   const isPublished = property.apiStatus === 'PUBLISHED'
+  const showPublicationButton = isPublished ? canUnpublish : canPublishStatus(property.apiStatus)
   const activeContractId = property.activeContractId
   const isRented = property.status === 'rented'
   return (
@@ -93,7 +95,7 @@ export function PropertyDetailHeader({
             {t('edit')}
           </Button>
           <Stack spacing={1.1}>
-            {!isPublished || canUnpublish ? (
+            {showPublicationButton ? (
               <Button
                 variant="contained"
                 startIcon={
