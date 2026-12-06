@@ -20,7 +20,8 @@ export class ResolvePublishedPropertyLocationsUseCase {
     for (const candidate of candidates.slice(0, 2)) {
       let coordinates = null
       try {
-        coordinates = await this.geocoder.locate(candidate.address)
+        const location = await this.geocoder.locate(candidate.address)
+        if (location.status === 'found') coordinates = location.coordinates
       } catch (error) {
         captureException(error)
       }

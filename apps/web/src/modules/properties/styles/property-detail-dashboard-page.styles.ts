@@ -6,4 +6,5 @@ export const styles = {
   typography: { mb: 2 },
   box2: { flex: 1, minWidth: 0, width: '100%' },
   managedByAlert: { mb: 2 },
+  locationAlert: { mb: 2 },
 } satisfies Record<string, SxProps<Theme>>

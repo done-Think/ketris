@@ -11,15 +11,18 @@ import type {
   PropertyFormValues,
   PropertyListFilters,
   PropertyMediaInput,
+  SavedProperty,
 } from '../types/property'
 import type {
   PropertiesResponse,
   PropertyResponse,
+  PropertySaveResponse,
   UploadPropertyMediaResponse,
 } from '../types/service'
 import {
   mapProperty,
   toApiPurpose,
+  toSavedProperty,
   toCreatePayload,
   toUpdatePayload,
 } from '../utils/property-adapter'
@@ -65,16 +68,16 @@ export class PropertiesService extends BaseService {
     )
   }
 
-  create(payload: PropertyFormValues): Promise<Property> {
+  create(payload: PropertyFormValues): Promise<SavedProperty> {
     return this.http
-      .post<PropertyResponse>(this.path, toCreatePayload(payload))
-      .then((data) => mapProperty(data.property))
+      .post<PropertySaveResponse>(this.path, toCreatePayload(payload))
+      .then(toSavedProperty)
   }
 
-  update(id: string, payload: Partial<PropertyFormValues>): Promise<Property> {
+  update(id: string, payload: Partial<PropertyFormValues>): Promise<SavedProperty> {
     return this.http
-      .patch<PropertyResponse>(`${this.path}/${id}`, toUpdatePayload(payload))
-      .then((data) => mapProperty(data.property))
+      .patch<PropertySaveResponse>(`${this.path}/${id}`, toUpdatePayload(payload))
+      .then(toSavedProperty)
   }
 
   publish(id: string): Promise<Property> {

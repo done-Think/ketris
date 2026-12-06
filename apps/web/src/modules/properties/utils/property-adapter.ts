@@ -14,7 +14,9 @@ import type {
   PropertyListing,
   PropertyMediaInput,
   PropertyPurpose,
+  SavedProperty,
 } from '../types/property'
+import type { PropertySaveResponse } from '../types/service'
 
 const propertyTypeToApi: Record<PropertyType, ApiPropertyType> = {
   apartment: 'APARTMENT',
@@ -215,4 +217,23 @@ export function toUpdatePayload(
   if (payload.media !== undefined) body.media = toApiMedia(payload.media)
 
   return body
+}
+
+export function toSavedProperty(response: PropertySaveResponse): SavedProperty {
+  return { ...mapProperty(response.property), locationPending: response.locationPending }
+}
+
+export function hasUnmappedAddress(property: Pick<Property, 'address'>): boolean {
+  return (
+    property.address !== null &&
+    (property.address.latitude === null || property.address.longitude === null)
+  )
+}
+
+export function addressLocationNotice(
+  property: SavedProperty,
+): 'addressLocationPending' | 'addressLocationUnavailable' | null {
+  if (!property.address) return null
+  if (property.locationPending) return 'addressLocationPending'
+  return hasUnmappedAddress(property) ? 'addressLocationUnavailable' : null
 }

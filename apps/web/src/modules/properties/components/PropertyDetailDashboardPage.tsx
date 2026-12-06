@@ -25,6 +25,7 @@ import type {
 } from '../types/dashboard-property'
 import { extractErrorMessage } from '@shared/utils/error-message'
 import { isPropertyNotFound } from '../utils/is-property-not-found'
+import { hasUnmappedAddress } from '../utils/property-adapter'
 import { PropertyQueryFeedback } from './PropertyQueryFeedback'
 import { toDashboardProperty } from '../utils/map-dashboard-property'
 import { DeletePropertyDialog } from './DeletePropertyDialog'
@@ -137,6 +138,11 @@ export function PropertyDetailDashboardPage({ propertyId }: PropertyDetailDashbo
         <Typography color="text.secondary" sx={styles.typography}>
           {renterT('readOnly')}
         </Typography>
+      )}
+      {!isReadOnlyViewer && hasUnmappedAddress(propertyQuery.data) && (
+        <Alert severity="warning" sx={styles.locationAlert}>
+          {detailT('locationMissing')}
+        </Alert>
       )}
       {property.managedBy && (
         <Alert severity="info" sx={styles.managedByAlert}>

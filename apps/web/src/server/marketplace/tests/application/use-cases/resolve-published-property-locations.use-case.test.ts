@@ -25,7 +25,11 @@ function setup(candidates = [candidate]) {
     findCandidates: vi.fn().mockResolvedValue(candidates),
     saveResult: vi.fn().mockResolvedValue(true),
   }
-  const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -25.4, longitude: -49.2 }) }
+  const geocoder = {
+    locate: vi
+      .fn()
+      .mockResolvedValue({ status: 'found', coordinates: { latitude: -25.4, longitude: -49.2 } }),
+  }
   return {
     repository,
     geocoder,
@@ -57,12 +61,15 @@ describe('resolving published property locations', () => {
     expect(geocoder.locate).toHaveBeenCalledTimes(2)
     expect(repository.saveResult).toHaveBeenCalledTimes(2)
   })
-  it('records unsuccessful attempts without inventing coordinates', async () => {
-    const { repository, geocoder, useCase } = setup()
-    geocoder.locate.mockResolvedValue(null)
-    await useCase.execute(['property-1'])
-    expect(repository.saveResult).toHaveBeenCalledWith(candidate, null)
-  })
+  it.each(['notFound', 'unavailable'] as const)(
+    'records a %s attempt without inventing coordinates',
+    async (status) => {
+      const { repository, geocoder, useCase } = setup()
+      geocoder.locate.mockResolvedValue({ status })
+      await useCase.execute(['property-1'])
+      expect(repository.saveResult).toHaveBeenCalledWith(candidate, null)
+    },
+  )
   it('re-reads after an address conflict and skips disabled or empty work', async () => {
     const { repository, useCase } = setup()
     repository.saveResult.mockResolvedValue(false)

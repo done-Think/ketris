@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { unavailableAddressGeocoder } from '../../location/address-geocoder.port'
 import { NominatimAddressGeocoder } from '../../location/nominatim-address-geocoder'
 import { resolveAddressCoordinates } from '../../location/resolve-address-coordinates'
 
-const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
-vi.mock('@sentry/nextjs', () => ({ captureException }))
+const failures = { report: vi.fn() }
 
 const address = {
   street: 'Rua Padre Júlio Chevalier',
@@ -37,6 +37,7 @@ function setup(payload: unknown = [result]) {
     'https://geocoder.example/search',
     'Ketris/1.0',
     quota,
+    failures,
   )
   return { fetch, quota, geocoder }
 }
@@ -52,7 +53,10 @@ describe('address geocoding', () => {
     fetch
       .mockResolvedValueOnce(new Response('[]'))
       .mockResolvedValueOnce(new Response(JSON.stringify([result])))
-    expect(await geocoder.locate(address)).toEqual({ latitude: -22.43, longitude: -45.45 })
+    expect(await geocoder.locate(address)).toEqual({
+      status: 'found',
+      coordinates: { latitude: -22.43, longitude: -45.45 },
+    })
     expect(quota.consume).toHaveBeenCalledTimes(2)
     const url = fetch.mock.calls[1][0] as URL
     expect(url.searchParams.has('street')).toBe(false)
@@ -64,7 +68,10 @@ describe('address geocoding', () => {
   })
   it('queries street and number with city, state and country restrictions on the server', async () => {
     const { fetch, geocoder } = setup()
-    await expect(geocoder.locate(address)).resolves.toEqual({ latitude: -22.43, longitude: -45.45 })
+    await expect(geocoder.locate(address)).resolves.toEqual({
+      status: 'found',
+      coordinates: { latitude: -22.43, longitude: -45.45 },
+    })
     const [url, options] = fetch.mock.calls[0]
     expect(url.searchParams.get('street')).toBe('35 Rua Padre Júlio Chevalier')
     expect(url.searchParams.get('city')).toBe('Itajubá')
@@ -86,7 +93,7 @@ describe('address geocoding', () => {
   it('does not contact the provider when the application-wide quota is exhausted', async () => {
     const { fetch, quota, geocoder } = setup()
     quota.consume.mockResolvedValue({ allowed: false })
-    expect(await geocoder.locate(address)).toBeNull()
+    expect(await geocoder.locate(address)).toEqual({ status: 'unavailable' })
     expect(fetch).not.toHaveBeenCalled()
     expect(quota.consume).toHaveBeenCalledWith({
       key: 'application',
@@ -107,47 +114,68 @@ describe('address geocoding', () => {
     { city: 'Itajubá', state: 'Minas Gerais', country_code: 'br' },
   ])('rejects a result outside the requested address: %j', async (candidate) => {
     const { geocoder } = setup([{ ...result, address: candidate }])
-    expect(await geocoder.locate(address)).toBeNull()
+    expect(await geocoder.locate(address)).toEqual({ status: 'notFound' })
   })
 
   it('accepts a street location when the house number is not mapped', async () => {
     const candidate: Partial<typeof result.address> = { ...result.address }
     delete candidate.house_number
     const { geocoder } = setup([{ ...result, address: candidate }])
-    expect(await geocoder.locate(address)).toEqual({ latitude: -22.43, longitude: -45.45 })
+    expect(await geocoder.locate(address)).toEqual({
+      status: 'found',
+      coordinates: { latitude: -22.43, longitude: -45.45 },
+    })
   })
 
   it.each([
-    { payload: [] },
-    { payload: [{ ...result, lat: '91' }] },
-    { payload: [{ ...result, lon: '' }] },
-  ])('returns null for missing or invalid results', async ({ payload }) => {
+    { payload: [], status: 'notFound' },
+    { payload: [{ ...result, lat: '91' }], status: 'unavailable' },
+    { payload: [{ ...result, lon: '' }], status: 'unavailable' },
+  ])('reports $status for an empty or invalid provider answer', async ({ payload, status }) => {
     const { geocoder } = setup(payload)
-    expect(await geocoder.locate(address)).toBeNull()
+    expect(await geocoder.locate(address)).toEqual({ status })
   })
 
   it('keeps the address usable during provider failure and avoids hammering the failed service', async () => {
     const { fetch, geocoder } = setup()
     fetch.mockRejectedValue(new Error('Network unavailable'))
-    expect(await resolveAddressCoordinates(address, geocoder)).toEqual(address)
-    expect(await geocoder.locate(address)).toBeNull()
+    expect(await resolveAddressCoordinates(address, geocoder)).toEqual({
+      address,
+      locationPending: true,
+    })
+    expect(await geocoder.locate(address)).toEqual({ status: 'unavailable' })
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(captureException).toHaveBeenCalledTimes(1)
+    expect(failures.report).toHaveBeenCalledTimes(1)
+    expect(failures.report).toHaveBeenCalledWith({
+      module: 'location',
+      operation: 'geocoding',
+      error: new Error('Network unavailable'),
+    })
   })
 
   it('handles upstream 429 and shared-quota failure without breaking property access', async () => {
     const { fetch, quota, geocoder } = setup()
     fetch.mockResolvedValue(new Response('', { status: 429 }))
-    expect(await geocoder.locate(address)).toBeNull()
+    expect(await geocoder.locate(address)).toEqual({ status: 'unavailable' })
     quota.consume.mockRejectedValue(new Error('Database unavailable'))
-    expect(await geocoder.locate({ ...address, number: '36' })).toBeNull()
+    expect(await geocoder.locate({ ...address, number: '36' })).toEqual({ status: 'unavailable' })
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a location as pending when no geocoder is configured', async () => {
+    expect(await resolveAddressCoordinates(address, unavailableAddressGeocoder)).toEqual({
+      address,
+      locationPending: true,
+    })
   })
 
   it('preserves a complete manual position without an external lookup', async () => {
     const { fetch, geocoder } = setup()
     const manual = { ...address, latitude: -22.44, longitude: -45.44 }
-    expect(await resolveAddressCoordinates(manual, geocoder)).toEqual(manual)
+    expect(await resolveAddressCoordinates(manual, geocoder)).toEqual({
+      address: manual,
+      locationPending: false,
+    })
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -155,21 +183,28 @@ describe('address geocoding', () => {
     const { fetch, geocoder } = setup([])
     const previous = { ...address, latitude: -22.44, longitude: -45.44 }
     const current = { ...previous, zipCode: '37500000' }
-    expect(await resolveAddressCoordinates(current, geocoder, previous)).toEqual(current)
+    expect(await resolveAddressCoordinates(current, geocoder, previous)).toEqual({
+      address: current,
+      locationPending: false,
+    })
     expect(fetch).not.toHaveBeenCalled()
   })
 
   it('preserves saved coordinates for an unchanged address when the form omits them', async () => {
     const { fetch, geocoder } = setup([])
     const previous = { ...address, latitude: -22.44, longitude: -45.44 }
-    expect(await resolveAddressCoordinates(address, geocoder, previous)).toEqual(previous)
+    expect(await resolveAddressCoordinates(address, geocoder, previous)).toEqual({
+      address: previous,
+      locationPending: false,
+    })
     expect(fetch).not.toHaveBeenCalled()
   })
 
   it('does not reuse incomplete coordinates as a valid position', async () => {
     const { geocoder } = setup([])
-    expect(await resolveAddressCoordinates({ ...address, latitude: -23.55 }, geocoder)).toEqual(
+    expect(await resolveAddressCoordinates({ ...address, latitude: -23.55 }, geocoder)).toEqual({
       address,
-    )
+      locationPending: false,
+    })
   })
 })

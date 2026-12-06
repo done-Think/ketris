@@ -35,7 +35,10 @@ export class GetPropertyUseCase {
       return toPublicPropertyDetail(current)
     }
 
-    const address = await resolveAddressCoordinates(property.address ?? undefined, this.geocoder)
+    const { address } = await resolveAddressCoordinates(
+      property.address ?? undefined,
+      this.geocoder,
+    )
     return toPublicPropertyDetail({
       ...property,
       address: address ?? null,

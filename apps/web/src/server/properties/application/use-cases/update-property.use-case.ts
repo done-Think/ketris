@@ -8,6 +8,7 @@ import { isPropertyOwner } from '@server/auth/domain/roles'
 import type { PropertyOwnerDirectory } from '../ports/property-owner-directory.port'
 import { PropertyOwnerValidationError } from '../../domain/errors'
 import type { UpdatePropertyInput } from '../../types/use-case-inputs'
+import type { SavedProperty } from '../../types/property'
 
 import { assertCanEditProperties, assertPropertyAccess } from '../authorization'
 import { PropertyNotFoundError } from '../../domain/errors'
@@ -27,7 +28,7 @@ export class UpdatePropertyUseCase {
     private readonly brokers?: PropertyBrokerDirectory,
   ) {}
 
-  async execute(input: UpdatePropertyInput) {
+  async execute(input: UpdatePropertyInput): Promise<SavedProperty> {
     assertCanEditProperties(input.actorRole)
 
     const existing = await this.propertyRepository.findByTenantAndId(input.actorTenantId, input.id)
@@ -73,6 +74,11 @@ export class UpdatePropertyUseCase {
       throw new PropertyOwnerValidationError()
     }
 
+    const { address, locationPending } = await resolveAddressCoordinates(
+      input.address,
+      this.geocoder,
+      existing.address,
+    )
     const property = await this.propertyRepository.update(
       input.actorTenantId,
       input.id,
@@ -93,7 +99,7 @@ export class UpdatePropertyUseCase {
         rentalPrice: input.rentalPrice,
         condoFee: input.condoFee,
         propertyTax: input.propertyTax,
-        address: await resolveAddressCoordinates(input.address, this.geocoder, existing.address),
+        address,
         media: input.media,
       },
       input.actorId,
@@ -103,6 +109,6 @@ export class UpdatePropertyUseCase {
       throw new PropertyNotFoundError()
     }
 
-    return property
+    return { ...property, locationPending }
   }
 }
