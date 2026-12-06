@@ -317,6 +317,25 @@ describe('PrismaRegistrationRepository', () => {
       ).rejects.toBeInstanceOf(RegistrationCreciAlreadyInUseError)
     })
 
+    it('keeps the phone unique between renters and says the phone is taken, not "this account"', async () => {
+      const tenant = await agency('renter-phone')
+      const renter = (cpf: string) => ({
+        ...memberInput(tenant.id),
+        role: 'RENTER' as const,
+        pendingApproval: false,
+        createBrokerProfile: false,
+        creci: undefined,
+        phone: '(35) 97777-6666',
+        cpf,
+      })
+
+      await repository.createMember(renter('52998224725'))
+      const conflict = await repository.createMember(renter('11144477735')).catch((e: unknown) => e)
+
+      expect(conflict).toBeInstanceOf(RegistrationPhoneAlreadyInUseError)
+      expect((conflict as Error).message).toBe('Já existe uma conta com este telefone.')
+    })
+
     it('allows the same phone, CRECI and CPF in another tenant', async () => {
       const first = await agency('contacts-a')
       const second = await agency('contacts-b')

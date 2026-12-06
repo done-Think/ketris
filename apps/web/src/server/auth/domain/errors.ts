@@ -121,7 +121,7 @@ export class EmailAlreadyInUseError extends AppError {
 
 export class PhoneAlreadyInUseError extends AppError {
   constructor() {
-    super('Este telefone já está em uso nesta conta.', {
+    super('Já existe uma conta com este telefone.', {
       status: 409,
       code: 'PHONE_ALREADY_IN_USE',
     })
