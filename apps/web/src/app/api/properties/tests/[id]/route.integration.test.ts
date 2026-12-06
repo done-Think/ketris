@@ -320,6 +320,43 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.error.code).toBe('PROPERTY_PUBLISH_VALIDATION_ERROR')
   })
 
+  it.each(['RENTED', 'SOLD'] as const)(
+    'não publica um imóvel %s e mantém o status (409)',
+    async (status) => {
+      const property = await prisma.property.create({
+        data: {
+          tenantId,
+          responsibleId: actorId,
+          title: `Imóvel ${status}`,
+          purpose: 'RENT',
+          type: 'APARTMENT',
+          price: 2000,
+          status,
+          address: {
+            create: {
+              street: 'Rua A',
+              number: '1',
+              neighborhood: 'Centro',
+              city: 'Curitiba',
+              state: 'PR',
+              zipCode: '80000000',
+            },
+          },
+          media: { create: [{ url: 'https://cdn.ketris.dev/x.jpg', type: 'PHOTO', position: 0 }] },
+        },
+      })
+
+      const response = await publish(buildRequest('POST', property.id), context(property.id))
+      const json = await response.json()
+
+      expect(response.status).toBe(409)
+      expect(json.error.code).toBe('PROPERTY_PUBLISH_STATUS_NOT_ALLOWED')
+      expect((await prisma.property.findUniqueOrThrow({ where: { id: property.id } })).status).toBe(
+        status,
+      )
+    },
+  )
+
   it('permite que a gestão despublique o imóvel e bloqueia o corretor responsável', async () => {
     const beforeUnpublish = await prisma.property.findUniqueOrThrow({
       where: { id: completePropertyId },

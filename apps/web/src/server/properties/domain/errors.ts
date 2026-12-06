@@ -45,6 +45,15 @@ export class PropertyPublishValidationError extends AppError {
   readonly missingFields: string[]
 }
 
+export class PropertyPublishStatusNotAllowedError extends AppError {
+  constructor() {
+    super('Somente imóveis em rascunho ou inativos podem ser publicados.', {
+      status: 409,
+      code: 'PROPERTY_PUBLISH_STATUS_NOT_ALLOWED',
+    })
+  }
+}
+
 export class PropertyMediaValidationError extends AppError {
   constructor(message: string) {
     super(message, { status: 400, code: 'PROPERTY_MEDIA_VALIDATION_ERROR' })

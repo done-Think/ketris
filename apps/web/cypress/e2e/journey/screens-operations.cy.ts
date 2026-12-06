@@ -108,6 +108,7 @@ describeIsolated('Operações pelas telas — o dia a dia sobre uma locação at
     cy.contains(`${lease.propertyTitle} reformado`).should('be.visible')
     // Rented, the property stays out of the marketplace.
     cy.contains('Alugado').should('be.visible')
+    cy.contains('button', /^Publicar$/).should('not.exist')
     cy.contains('button, a, [role="tab"]', /^Valores$/).click()
     cy.contains(/3\.400/).should('be.visible')
   })

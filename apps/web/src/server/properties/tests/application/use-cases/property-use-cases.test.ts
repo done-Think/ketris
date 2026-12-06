@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   PropertyNotFoundError,
+  PropertyPublishStatusNotAllowedError,
   PropertyPublishValidationError,
   PropertyPublicationForbiddenError,
 } from '../../../domain/errors'
@@ -513,6 +514,46 @@ describe('properties use cases', () => {
       }),
     ).rejects.toThrow(PropertyPublishValidationError)
     expect(repository.setStatus).not.toHaveBeenCalled()
+  })
+
+  it.each(['RENTED', 'SOLD', 'PUBLISHED'] as const)(
+    'não publica um imóvel com status %s',
+    async (status) => {
+      const repository = createRepository({
+        findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status }),
+      })
+
+      await expect(
+        new PublishPropertyUseCase(repository).execute({
+          actorTenantId: 'tenant-1',
+          actorId: 'user-1',
+          id: 'property-1',
+          actorRole: 'OWNER',
+        }),
+      ).rejects.toThrow(PropertyPublishStatusNotAllowedError)
+      expect(repository.setStatus).not.toHaveBeenCalled()
+    },
+  )
+
+  it('publica um imóvel inativo de novo', async () => {
+    const repository = createRepository({
+      findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status: 'INACTIVE' }),
+    })
+
+    await new PublishPropertyUseCase(repository).execute({
+      actorTenantId: 'tenant-1',
+      actorId: 'user-1',
+      id: 'property-1',
+      actorRole: 'OWNER',
+    })
+
+    expect(repository.setStatus).toHaveBeenCalledWith(
+      'tenant-1',
+      'property-1',
+      'PUBLISHED',
+      expect.any(Date),
+      'user-1',
+    )
   })
 
   it('bloqueia RENTER ao tentar publicar imóvel', async () => {

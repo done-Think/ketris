@@ -152,6 +152,7 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
       cy.contains(/Vence em \d{2}\/\d{2}\/\d{4}/).should('contain', '10/')
       open(`/pt/dashboard/properties/${lease.propertyId}`, '**/api/properties/*')
       cy.contains('Alugado').should('be.visible')
+      cy.contains('button', /^Publicar$/).should('not.exist')
     })
   })
 

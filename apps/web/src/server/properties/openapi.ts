@@ -200,6 +200,12 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
         description: 'Imóvel não encontrado neste tenant.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      409: {
+        description:
+          'Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): ' +
+          'alugado, vendido ou já publicado não muda de status por aqui.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
