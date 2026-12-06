@@ -1,9 +1,10 @@
-import type { NextRequest } from 'next/server'
-import { after, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'node:crypto'
 import createMiddleware from 'next-intl/middleware'
 import * as Sentry from '@sentry/nextjs'
 
 import { routing } from './i18n/routing'
+import { contentSecurityPolicy } from '@server/security/security-headers.mjs'
 import { createRateLimitPolicy } from '@server/security/rate-limit'
 import type { RateLimitPolicy, RateLimitResult } from '@server/security/types/rate-limit.types'
 import { getAuthRateLimitKey } from '@server/security/client-key'
@@ -86,9 +87,23 @@ const authPaths = new Set([
 
 export async function proxy(request: NextRequest) {
   if (!request.nextUrl.pathname.startsWith('/api')) {
-    if (request.nextUrl.pathname.startsWith('/@')) return handlePublicAddressRouting(request)
-    return handleI18nRouting(request)
+    const nonce = randomBytes(16).toString('base64')
+    const policy = contentSecurityPolicy(nonce)
+    const headers = new Headers(request.headers)
+    headers.set('x-nonce', nonce)
+    headers.set('Content-Security-Policy', policy)
+    headers.set('Content-Security-Policy-Report-Only', policy)
+    const securedRequest = new NextRequest(request, { headers })
+    const response = request.nextUrl.pathname.startsWith('/@')
+      ? handlePublicAddressRouting(securedRequest)
+      : handleI18nRouting(securedRequest)
+    response.headers.set('Content-Security-Policy-Report-Only', policy)
+    response.headers.set('Cache-Control', 'private, no-store')
+    return response
   }
+
+  if (request.nextUrl.pathname.replace(/\/+$/, '') === '/api/security/csp-report')
+    return NextResponse.next()
 
   const policy = selectPolicy(request.nextUrl.pathname)
   const locale = resolveRequestLocale(request)

@@ -61,6 +61,17 @@ describe('proxy rate limit', () => {
     vi.useRealTimers()
   })
 
+  it('accepts browser CSP reports without API version headers or a database counter', async () => {
+    const { proxy } = await import('../../../proxy')
+    const response = await proxy(
+      new NextRequest('http://localhost/api/security/csp-report', {
+        method: 'POST',
+      }),
+    )
+    expect(response.status).toBe(200)
+    expect(unavailable).not.toHaveBeenCalled()
+  })
+
   it('identifies the deployed commit for release verification', async () => {
     vi.stubEnv('KETRIS_RELEASE_SHA', 'a'.repeat(40))
     const { proxy } = await import('../../../proxy')

@@ -11,6 +11,7 @@ export type I18nProviderConfig = {
 
 export type ProvidersProps = {
   children: ReactNode
+  nonce?: string
 }
 
 export type LocaleProvidersProps = {
