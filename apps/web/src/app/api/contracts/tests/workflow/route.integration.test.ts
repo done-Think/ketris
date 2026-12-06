@@ -230,9 +230,11 @@ it('registra a assinatura como manual com evidência, ativa ao final e encerra s
     ),
   ).toBe(true)
   const charges = await prisma.charge.findMany({ where: { contractId: fixture.contractId } })
-  expect(charges).toHaveLength(1)
-  expect(charges[0].amount.toNumber()).toBe(1750.75)
-  expect(charges[0].dueDate).toEqual(new Date('2031-01-05T00:00:00.000Z'))
+  expect(charges).toHaveLength(12)
+  expect(charges.every((charge) => charge.amount.toNumber() === 1750.75)).toBe(true)
+  const dueDates = charges.map((charge) => charge.dueDate.toISOString().slice(0, 10)).sort()
+  expect(dueDates[0]).toBe('2031-01-05')
+  expect(dueDates[11]).toBe('2031-12-05')
   const response = await close(
     contractRequest(fixture.ownerToken, '/close', 'POST', { reason: 'Locação encerrada' }),
     context(),
@@ -368,7 +370,7 @@ it('serializa edição e primeira assinatura para impedir uso de PDF desatualiza
   expect(signed).toBe(contract.dataRevision === 0 ? 1 : 0)
 })
 
-it('ativa e gera somente uma cobrança quando as duas últimas assinaturas chegam juntas', async () => {
+it('ativa e gera as cobranças uma única vez quando as duas últimas assinaturas chegam juntas', async () => {
   const proof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
   const responses = await Promise.all(
     [fixture.ownerPartyId, fixture.tenantPartyId].map((partyId) =>
@@ -382,7 +384,7 @@ it('ativa e gera somente uma cobrança quando as duas últimas assinaturas chega
   expect(
     (await prisma.contract.findUniqueOrThrow({ where: { id: fixture.contractId } })).status,
   ).toBe('ACTIVE')
-  expect(await prisma.charge.count({ where: { contractId: fixture.contractId } })).toBe(1)
+  expect(await prisma.charge.count({ where: { contractId: fixture.contractId } })).toBe(12)
 })
 
 async function signParty(contractId: string, partyId: string, documentId: string) {
@@ -440,7 +442,7 @@ it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem
   ).toBe(1)
   expect(
     await prisma.charge.count({ where: { contract: { propertyId: fixture.propertyId } } }),
-  ).toBe(1)
+  ).toBe(12)
 })
 
 it('mostra ao locatário só o próprio CPF e mantém todos os CPFs para a imobiliária', async () => {

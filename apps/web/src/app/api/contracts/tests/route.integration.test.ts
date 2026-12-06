@@ -13,6 +13,17 @@ import { GET as getContract } from '../[id]/route'
 import { GET, POST } from '../route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
+/** Rent is generated for the whole period: one charge a month on the due day, none after the end date. */
+function expectOneChargePerMonthUntilEnd(charges: { dueDate: Date }[], endDate: Date) {
+  const dueDates = charges.map((charge) => charge.dueDate).sort((a, b) => a.getTime() - b.getTime())
+  const months = dueDates.map((date) => date.getUTCFullYear() * 12 + date.getUTCMonth())
+  expect(dueDates.length).toBeGreaterThan(1)
+  expect(new Set(months).size).toBe(dueDates.length)
+  months.slice(1).forEach((month, index) => expect(month - months[index]).toBe(1))
+  expect(dueDates.every((date) => date.getUTCDate() === 5)).toBe(true)
+  expect(dueDates.every((date) => date <= endDate)).toBe(true)
+}
+
 describe('/api/contracts (integração)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -607,7 +618,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('CONTRACT_PARTY_ALREADY_SIGNED')
   })
 
-  it('ativa o contrato, aluga o imóvel e gera a primeira cobrança quando a última parte assina (pelo OWNER)', async () => {
+  it('ativa o contrato, aluga o imóvel e gera as cobranças de todo o período quando a última parte assina (pelo OWNER)', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${tenantPartyId}/sign`,
@@ -633,10 +644,10 @@ describe('/api/contracts (integração)', () => {
     expect(property.status).toBe('RENTED')
 
     const charges = await prisma.charge.findMany({ where: { contractId: contractId } })
-    expect(charges).toHaveLength(1)
-    expect(charges[0].status).toBe('PENDING')
-    expect(charges[0].type).toBe('RECEIVABLE')
-    expect(charges[0].amount.toNumber()).toBe(2500)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
+    expect(charges.every((charge) => charge.status === 'PENDING')).toBe(true)
+    expect(charges.every((charge) => charge.type === 'RECEIVABLE')).toBe(true)
+    expect(charges.every((charge) => charge.amount.toNumber() === 2500)).toBe(true)
   })
 
   it('consulta o contrato ativado pelo id', async () => {
@@ -712,7 +723,7 @@ describe('/api/contracts (integração)', () => {
     ).toMatchObject({ name: winnerName })
 
     const charges = await prisma.charge.findMany({ where: { contractId: contract.id } })
-    expect(charges).toHaveLength(1)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
   it('quando as duas últimas partes assinam ao mesmo tempo, o contrato ativa uma única vez', async () => {
@@ -756,7 +767,7 @@ describe('/api/contracts (integração)', () => {
     const stored = await prisma.contract.findUniqueOrThrow({ where: { id: contract.id } })
     expect(stored.status).toBe('ACTIVE')
     const charges = await prisma.charge.findMany({ where: { contractId: contract.id } })
-    expect(charges).toHaveLength(1)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
   it('recusa a segunda criação simultânea para a mesma proposta com conflito', async () => {

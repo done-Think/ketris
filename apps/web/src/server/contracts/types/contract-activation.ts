@@ -34,5 +34,6 @@ export type ActivationPropertyStatus = 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD'
 
 export interface ContractActivationPlan<Amount> {
   propertyStatus: 'RENTED' | 'SOLD'
-  firstCharge: { amount: Amount; dueDate: Date }
+  /** One charge per due date: every monthly rent for a rental, a single one otherwise. */
+  charges: { amount: Amount; dueDate: Date }[]
 }

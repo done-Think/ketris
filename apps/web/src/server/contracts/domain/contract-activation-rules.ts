@@ -8,7 +8,7 @@ import type {
   ManualSignatureDecision,
   ManualSignatureRequest,
 } from '../types/contract-activation'
-import { computeFirstDueDate } from './contract-billing'
+import { computeFirstDueDate, computeRentDueDates } from './contract-billing'
 import {
   ContractDocumentNotFoundError,
   ContractDocumentOutdatedError,
@@ -58,16 +58,17 @@ export function assertPropertyFreeForActivation(context: { otherActiveContracts:
 }
 
 export function planContractActivation<Amount>(
-  contract: { amount: Amount; dueDay: number; startDate: Date },
+  contract: { amount: Amount; dueDay: number; startDate: Date; endDate: Date },
   property: { purpose: ActivationPropertyPurpose },
   now: Date,
 ): ContractActivationPlan<Amount> {
+  const isRental = property.purpose === 'RENT'
+  const dueDates = isRental
+    ? computeRentDueDates(contract.dueDay, contract.startDate, contract.endDate, now)
+    : [computeFirstDueDate(contract.dueDay, contract.startDate, now)]
   return {
-    propertyStatus: property.purpose === 'RENT' ? 'RENTED' : 'SOLD',
-    firstCharge: {
-      amount: contract.amount,
-      dueDate: computeFirstDueDate(contract.dueDay, contract.startDate, now),
-    },
+    propertyStatus: isRental ? 'RENTED' : 'SOLD',
+    charges: dueDates.map((dueDate) => ({ amount: contract.amount, dueDate })),
   }
 }
 

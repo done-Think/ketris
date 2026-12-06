@@ -100,15 +100,16 @@ export function registerManualContractSignature(
           updatedById: scope.actorId,
         },
       })
-      await createSystemCharge(tx, {
-        tenantId: scope.tenantId,
-        contractId,
-        description: null,
-        type: 'RECEIVABLE',
-        amount: plan.firstCharge.amount,
-        dueDate: plan.firstCharge.dueDate,
-        createdById: scope.actorId,
-      })
+      for (const charge of plan.charges)
+        await createSystemCharge(tx, {
+          tenantId: scope.tenantId,
+          contractId,
+          description: null,
+          type: 'RECEIVABLE',
+          amount: charge.amount,
+          dueDate: charge.dueDate,
+          createdById: scope.actorId,
+        })
       await recordPropertyFieldHistory(tx, {
         tenantId: scope.tenantId,
         propertyId: contract.propertyId,

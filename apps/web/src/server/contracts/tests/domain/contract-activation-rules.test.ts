@@ -135,7 +135,8 @@ describe('shouldActivateContract', () => {
 
 describe('planContractActivation', () => {
   const startDate = new Date('2030-01-01T00:00:00.000Z')
-  const contract = { amount: 2450.75, dueDay: 5, startDate }
+  const endDate = new Date('2032-12-31T00:00:00.000Z')
+  const contract = { amount: 2450.75, dueDay: 5, startDate, endDate }
   const at = (iso: string) => new Date(iso)
 
   it.each([
@@ -150,44 +151,65 @@ describe('planContractActivation', () => {
 
   it('gera a primeira cobrança com valor do contrato e próximo vencimento', () => {
     expect(
-      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-01T15:00:00Z')).firstCharge,
+      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-01T15:00:00Z')).charges[0],
     ).toEqual({
       amount: 2450.75,
       dueDate: new Date('2031-01-05T00:00:00.000Z'),
     })
   })
 
+  it('gera uma cobrança por mês até o fim do contrato, todas com o valor do contrato', () => {
+    const { charges } = planContractActivation(
+      { ...contract, endDate: new Date('2031-04-30T00:00:00.000Z') },
+      { purpose: 'RENT' },
+      at('2031-01-01T15:00:00Z'),
+    )
+    expect(charges.map((charge) => charge.dueDate.toISOString().slice(0, 10))).toEqual([
+      '2031-01-05',
+      '2031-02-05',
+      '2031-03-05',
+      '2031-04-05',
+    ])
+    expect(charges.every((charge) => charge.amount === 2450.75)).toBe(true)
+  })
+
+  it.each(['SALE', 'BOTH'] as const)('imóvel %s gera uma única cobrança', (purpose) => {
+    expect(
+      planContractActivation(contract, { purpose }, at('2031-01-01T15:00:00Z')).charges,
+    ).toHaveLength(1)
+  })
+
   it('empurra o vencimento ao mês seguinte quando o dia já passou', () => {
     expect(
-      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-20T15:00:00Z')).firstCharge
-        .dueDate,
+      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-20T15:00:00Z')).charges[0]
+        ?.dueDate,
     ).toEqual(new Date('2031-02-05T00:00:00.000Z'))
   })
 
   it('limita o vencimento ao último dia de meses curtos', () => {
     expect(
       planContractActivation(
-        { amount: 1, dueDay: 31, startDate },
+        { amount: 1, dueDay: 31, startDate, endDate },
         { purpose: 'RENT' },
         at('2031-02-10T15:00:00Z'),
-      ).firstCharge.dueDate,
+      ).charges[0]?.dueDate,
     ).toEqual(new Date('2031-02-28T00:00:00.000Z'))
   })
 
   it('vence no mesmo dia quando assinado no próprio dia do vencimento (F-14)', () => {
     expect(
-      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-05T13:00:00Z')).firstCharge
-        .dueDate,
+      planContractActivation(contract, { purpose: 'RENT' }, at('2031-01-05T13:00:00Z')).charges[0]
+        ?.dueDate,
     ).toEqual(new Date('2031-01-05T00:00:00.000Z'))
   })
 
   it('não gera cobrança antes do início da locação (N-CR-1)', () => {
     expect(
       planContractActivation(
-        { amount: 1, dueDay: 10, startDate: new Date('2031-03-01T00:00:00.000Z') },
+        { amount: 1, dueDay: 10, startDate: new Date('2031-03-01T00:00:00.000Z'), endDate },
         { purpose: 'RENT' },
         at('2031-01-20T15:00:00Z'),
-      ).firstCharge.dueDate,
+      ).charges[0]?.dueDate,
     ).toEqual(new Date('2031-03-10T00:00:00.000Z'))
   })
 
@@ -195,10 +217,10 @@ describe('planContractActivation', () => {
     const amount = { decimal: '10.10' }
     expect(
       planContractActivation(
-        { amount, dueDay: 5, startDate },
+        { amount, dueDay: 5, startDate, endDate },
         { purpose: 'RENT' },
         at('2031-01-01T15:00:00Z'),
-      ).firstCharge.amount,
+      ).charges[0]?.amount,
     ).toBe(amount)
   })
 })
