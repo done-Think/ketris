@@ -176,7 +176,8 @@
       "renter": "Arrendatario",
       "guarantor": "Fiador"
     },
-    "managedBy": "Este inmueble lo administra {agency}. Lo sigues como arrendador, sin editar."
+    "managedBy": "Este inmueble lo administra {agency}. Lo sigues como arrendador, sin editar.",
+    "locationMissing": "Este inmueble no aparece en el mapa porque la dirección aún no se ha localizado. Revisa la dirección y guarda el inmueble de nuevo."
   },
   "create": {
     "postalCode": {

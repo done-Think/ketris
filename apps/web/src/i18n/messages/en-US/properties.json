@@ -176,7 +176,8 @@
       "renter": "Tenant",
       "guarantor": "Guarantor"
     },
-    "managedBy": "This property is managed by {agency}. You follow it as the landlord, without editing."
+    "managedBy": "This property is managed by {agency}. You follow it as the landlord, without editing.",
+    "locationMissing": "This property does not appear on the map because its address has not been located yet. Check the address and save the property again."
   },
   "create": {
     "postalCode": {
