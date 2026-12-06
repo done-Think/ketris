@@ -94,6 +94,16 @@
       "direction": "Type",
       "status": "Initial status"
     },
+    "contractPicker": {
+      "label": "Contract (optional)",
+      "help": "Link the charge to an active contract so it shows on the contract and for the tenant and the owner. Search by code, property or tenant.",
+      "loading": "Searching contracts…",
+      "empty": "No active contract found",
+      "loadError": "Could not load the contracts",
+      "clear": "Clear",
+      "open": "Open",
+      "close": "Close"
+    },
     "directions": {
       "receivable": "Receivable",
       "payable": "Payable"

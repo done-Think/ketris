@@ -94,6 +94,16 @@
       "direction": "Tipo",
       "status": "Estado inicial"
     },
+    "contractPicker": {
+      "label": "Contrato (opcional)",
+      "help": "Vincula el cobro a un contrato activo para que aparezca en el contrato y para el arrendatario y el propietario. Busca por código, inmueble o arrendatario.",
+      "loading": "Buscando contratos…",
+      "empty": "No se encontró ningún contrato activo",
+      "loadError": "No se pudieron cargar los contratos",
+      "clear": "Limpiar",
+      "open": "Abrir",
+      "close": "Cerrar"
+    },
     "directions": {
       "receivable": "A cobrar",
       "payable": "A pagar"

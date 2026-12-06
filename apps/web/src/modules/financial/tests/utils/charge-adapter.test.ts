@@ -123,6 +123,7 @@ describe('charge-adapter', () => {
   it('builds the create payload with API enums and a trimmed description', () => {
     expect(
       buildCreateChargePayload({
+        contract: null,
         description: '  Taxa extra  ',
         amount: 150,
         dueDate: '2026-11-05',
@@ -141,6 +142,7 @@ describe('charge-adapter', () => {
   it('never sends a status when editing', () => {
     const row = mapChargeListItemFromApi(apiListItem())
     const payload = buildUpdateChargePayload(row, {
+      contract: null,
       description: '',
       amount: 3000,
       dueDate: '2026-10-15',
@@ -161,6 +163,7 @@ describe('charge-adapter', () => {
       expect(isLockedCharge(row)).toBe(true)
       expect(
         buildUpdateChargePayload(row, {
+          contract: null,
           description: 'Nova descrição',
           amount: 1,
           dueDate: '2027-01-01',
@@ -177,8 +180,28 @@ describe('charge-adapter', () => {
     }
   })
 
+  it('links the charge to the chosen contract and omits a blank description', () => {
+    expect(
+      buildCreateChargePayload({
+        contract: { id: 'contract-1', code: 'CTR-1', propertyTitle: 'Studio', tenantName: null },
+        description: '   ',
+        amount: 150,
+        dueDate: '2026-11-05',
+        direction: 'receivable',
+        status: 'pending',
+      }),
+    ).toEqual({
+      contractId: 'contract-1',
+      type: 'RECEIVABLE',
+      amount: 150,
+      dueDate: '2026-11-05',
+      status: 'PENDING',
+    })
+  })
+
   it('prefills the form from a charge or with empty defaults', () => {
     expect(chargeToFormValues(null)).toEqual({
+      contract: null,
       description: '',
       amount: 0,
       dueDate: '',
@@ -188,6 +211,7 @@ describe('charge-adapter', () => {
     expect(
       chargeToFormValues(mapChargeListItemFromApi(apiListItem({ status: 'SCHEDULED' }))),
     ).toEqual({
+      contract: null,
       description: 'Aluguel outubro',
       amount: 2800,
       dueDate: '2026-10-10',

@@ -94,6 +94,16 @@
       "direction": "Tipo",
       "status": "Status inicial"
     },
+    "contractPicker": {
+      "label": "Contrato (opcional)",
+      "help": "Vincule a cobrança a um contrato ativo para ela aparecer no contrato e para o locatário e o proprietário. Busque por código, imóvel ou locatário.",
+      "loading": "Buscando contratos…",
+      "empty": "Nenhum contrato ativo encontrado",
+      "loadError": "Não foi possível carregar os contratos",
+      "clear": "Limpar",
+      "open": "Abrir",
+      "close": "Fechar"
+    },
     "directions": {
       "receivable": "A receber",
       "payable": "A pagar"
