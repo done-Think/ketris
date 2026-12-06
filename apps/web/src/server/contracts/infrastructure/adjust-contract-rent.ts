@@ -1,3 +1,4 @@
+import { formatCurrency } from '@shared/lib/utils/format'
 import { adjustContractRentCharges } from '@server/financial/public/adjust-contract-rent-charges'
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import { assertRentAdjustable } from '../domain/contract-workflow-rules'
@@ -10,12 +11,9 @@ import { recordContractAudit } from './contract-audit'
 import { readContractAfterWrite, runManagedContractMutation } from './contract-write-transaction'
 import { toDomainContract } from './prisma-contract.mapper'
 
-const money = (value: number) =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-
 function auditReason(previous: number, adjustment: ContractRentAdjustment) {
   const date = adjustment.effectiveFrom.toISOString().slice(0, 10).split('-').reverse().join('/')
-  const base = `Reajuste do aluguel de ${money(previous)} para ${money(adjustment.amount)}, com vigência em ${date}.`
+  const base = `Reajuste do aluguel de ${formatCurrency(previous, 'pt-BR')} para ${formatCurrency(adjustment.amount, 'pt-BR')}, com vigência em ${date}.`
   return adjustment.reason ? `${base} Motivo: ${adjustment.reason}` : base
 }
 

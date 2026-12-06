@@ -2,6 +2,7 @@ import { createTranslator } from 'next-intl'
 
 import type { AppLocale } from '@/i18n/types/locale.types'
 import type { SendEmailInput } from '@server/shared/email/mailer.port'
+import { formatCurrency } from '@shared/lib/utils/format'
 
 const colors = {
   page: '#F7F8FA',
@@ -40,14 +41,12 @@ export async function buildContractRentAdjustmentEmail(
     messages,
     namespace: 'rentAdjustmentEmail',
   })
-  const currency = (value: number) =>
-    new Intl.NumberFormat(input.locale, { style: 'currency', currency: 'BRL' }).format(value)
   const values = {
     name: input.partyName,
     code: input.contractCode,
     property: input.propertyTitle,
-    previous: currency(input.previousAmount),
-    amount: currency(input.newAmount),
+    previous: formatCurrency(input.previousAmount, input.locale),
+    amount: formatCurrency(input.newAmount, input.locale),
     date: new Intl.DateTimeFormat(input.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
       input.effectiveFrom,
     ),
