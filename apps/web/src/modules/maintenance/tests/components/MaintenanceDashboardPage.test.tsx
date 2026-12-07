@@ -356,8 +356,7 @@ describe('MaintenanceDashboardPage', () => {
     const user = userEvent.setup()
     render(<MaintenanceDashboardPage />)
 
-    const [propertySelect] = screen.getAllByRole('combobox')
-    await user.click(propertySelect)
+    await user.click(screen.getByRole('combobox', { name: 'Imóvel' }))
     await user.click(await screen.findByRole('option', { name: 'Casa Vila Madalena' }))
 
     expect(screen.getByText('Rachadura na parede')).toBeVisible()

@@ -94,6 +94,12 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('property forms', () => {
+  it('names the property type select with its visible title', () => {
+    render(<CreatePropertyDashboardPage />)
+
+    expect(screen.getByRole('combobox', { name: 'Tipo de imóvel' })).toBeVisible()
+  })
+
   it('shows and keeps the no-owner selection when the owner directory is empty', async () => {
     const user = userEvent.setup({ delay: null })
     render(<CreatePropertyDashboardPage />)

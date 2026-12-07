@@ -488,6 +488,7 @@
   "searchResults": {
     "toolbar": {
       "resultCount": "{count, plural, =0 {Nenhum imóvel encontrado} one {# imóvel encontrado} other {# imóveis encontrados}}",
+      "sortLabel": "Ordenar imóveis",
       "sortRelevance": "Ordenar por: Relevância",
       "sortLowerPrice": "Menor preço",
       "sortHigherPrice": "Maior preço",
