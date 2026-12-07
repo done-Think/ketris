@@ -8,7 +8,10 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
-import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
+import {
+  imageProcessingUnavailableResponses,
+  imageUploadSizeResponses,
+} from '@server/shared/http/image-upload-responses'
 
 import { createUserRequestSchema, createUserResponseSchema } from './schemas/create-user.schema'
 import {
@@ -59,6 +62,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     },
     responses: {
       ...imageUploadSizeResponses,
+      ...imageProcessingUnavailableResponses,
       201: {
         description: 'Avatar enviado para posterior atualização do perfil.',
         content: { 'application/json': { schema: avatarUploadResponseSchema } },
