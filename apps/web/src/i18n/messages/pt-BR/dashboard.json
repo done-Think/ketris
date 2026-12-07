@@ -360,6 +360,7 @@
       "validation": {
         "required": "Campo obrigatório.",
         "reasonTooLong": "Use até 5.000 caracteres.",
+        "reasonTooShort": "Use ao menos 10 caracteres.",
         "nameTooLong": "Use até 200 caracteres.",
         "phoneTooLong": "Use até 50 caracteres.",
         "emailTooLong": "Use até 254 caracteres.",
@@ -402,6 +403,7 @@
       "coordinationNotice": "Antes de marcar o atendimento aqui, combine a data e o horário com o prestador selecionado.",
       "required": "Informe a data e o horário do atendimento.",
       "invalid": "Informe uma data e um horário válidos.",
+      "inPast": "Escolha uma data e um horário a partir de agora.",
       "success": "Data do atendimento salva.",
       "error": "Não foi possível salvar a data do atendimento."
     },

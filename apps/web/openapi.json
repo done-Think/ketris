@@ -2634,7 +2634,7 @@
             "type": "object",
             "properties": {
               "action": { "type": "string", "enum": ["contest"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "reason"],
             "additionalProperties": false
@@ -2644,7 +2644,7 @@
             "properties": {
               "action": { "type": "string", "enum": ["reopen"] },
               "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "status"],
             "additionalProperties": false
@@ -2686,7 +2686,7 @@
             "type": "object",
             "properties": {
               "action": { "type": "string", "enum": ["requestReplacement"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "reason"],
             "additionalProperties": false
@@ -2721,7 +2721,7 @@
             "properties": {
               "action": { "type": "string", "enum": ["rejectReplacement"] },
               "requestId": { "type": "string", "minLength": 1 },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "requestId", "reason"],
             "additionalProperties": false
@@ -16503,7 +16503,7 @@
                     "type": "object",
                     "properties": {
                       "action": { "type": "string", "enum": ["contest"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "reason"],
                     "additionalProperties": false
@@ -16513,7 +16513,7 @@
                     "properties": {
                       "action": { "type": "string", "enum": ["reopen"] },
                       "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "status"],
                     "additionalProperties": false
@@ -16555,7 +16555,7 @@
                     "type": "object",
                     "properties": {
                       "action": { "type": "string", "enum": ["requestReplacement"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "reason"],
                     "additionalProperties": false
@@ -16590,7 +16590,7 @@
                     "properties": {
                       "action": { "type": "string", "enum": ["rejectReplacement"] },
                       "requestId": { "type": "string", "minLength": 1 },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "requestId", "reason"],
                     "additionalProperties": false

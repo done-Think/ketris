@@ -398,7 +398,7 @@ describe('Contracts, financial and maintenance share explicit renter links', () 
         await actOnTicket(
           request(`maintenance/tickets/${ticket.id}/actions`, renter.token, {
             action: 'schedule',
-            scheduledAt: '2026-10-24T14:00:00-03:00',
+            scheduledAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
           }),
           ctx,
         )

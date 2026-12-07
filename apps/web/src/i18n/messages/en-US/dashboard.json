@@ -360,6 +360,7 @@
       "validation": {
         "required": "This field is required.",
         "reasonTooLong": "Use up to 5,000 characters.",
+        "reasonTooShort": "Use at least 10 characters.",
         "nameTooLong": "Use up to 200 characters.",
         "phoneTooLong": "Use up to 50 characters.",
         "emailTooLong": "Use up to 254 characters.",
@@ -402,6 +403,7 @@
       "coordinationNotice": "Before recording the service here, agree on the date and time with the selected provider.",
       "required": "Enter the service date and time.",
       "invalid": "Enter a valid date and time.",
+      "inPast": "Choose a date and time from now on.",
       "success": "Service date saved.",
       "error": "Unable to save the service date."
     },

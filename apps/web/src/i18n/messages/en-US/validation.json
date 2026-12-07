@@ -58,6 +58,7 @@
     "participantPhoneRequired": "Enter the participant phone number.",
     "audienceRequired": "Select the agents who will receive the internal event.",
     "visitDuration": "Visits must last at least 30 minutes.",
+    "scheduleInPast": "Choose a date and time from now on.",
     "cancellationReasonRequired": "Enter the cancellation reason.",
     "cancellationStatusRequired": "A cancellation reason requires status CANCELLED.",
     "visitInterestRequiresCompleted": "Client interest can only be set when the event was completed.",

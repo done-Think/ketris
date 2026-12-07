@@ -114,6 +114,30 @@ describe('createMaintenanceWorkflowSchema', () => {
     expect(issuesFor('approveReplacement', { catalogProvider })).toEqual([])
   })
 
+  it('asks for at least ten characters in every reason it requires', () => {
+    for (const [action, role] of [
+      ['contest', 'RENTER'],
+      ['requestReplacement', 'RENTER'],
+      ['rejectReplacement', 'OWNER'],
+      ['reopen', 'RENTER'],
+    ] as const) {
+      expect(issuesFor(action, { reason: 'x' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor(action, { reason: '  123456789  ' }, role)).toEqual([
+        'reason:reasonTooShort',
+      ])
+      expect(issuesFor(action, { reason: '  1234567890  ' }, role)).toEqual([])
+      expect(issuesFor(action, { reason: 'Voltou a vazar' }, role)).toEqual([])
+    }
+  })
+
+  it('asks the team for at least ten characters when it fills the optional reopen reason', () => {
+    for (const role of ['OWNER', 'AGENT']) {
+      expect(issuesFor('reopen', {}, role)).toEqual([])
+      expect(issuesFor('reopen', { reason: 'Voltou' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor('reopen', { reason: 'Voltou a vazar' }, role)).toEqual([])
+    }
+  })
+
   it('requires the provider name and a valid email for a free provider', () => {
     expect(issuesFor('provider', {})).toEqual(['name:required'])
     expect(issuesFor('provider', { name: 'Silva', email: 'invalido' })).toEqual([

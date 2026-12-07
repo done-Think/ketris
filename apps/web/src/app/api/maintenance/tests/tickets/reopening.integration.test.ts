@@ -37,8 +37,13 @@ describe('/api/maintenance reopening (database integration)', () => {
     })
     for (const user of [env.fixture.unrelated, env.other.renter]) {
       expect(
-        (await action(id, user.token, { action: 'reopen', status: 'OPEN', reason: 'Denied' }))
-          .status,
+        (
+          await action(id, user.token, {
+            action: 'reopen',
+            status: 'OPEN',
+            reason: 'Denied by the test',
+          })
+        ).status,
       ).toBe(404)
       expect(
         (
@@ -66,7 +71,7 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'IN_PROGRESS',
-          reason: 'Denied',
+          reason: 'Denied by the test',
         })
       ).status,
     ).toBe(403)
@@ -122,10 +127,37 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'OPEN',
-          reason: 'Repeat',
+          reason: 'Repeated leak',
         })
       ).status,
     ).toBe(403)
+  })
+
+  it('rejects a short reason when the team reopens and accepts the reopen without one', async () => {
+    const id = await create(env.fixture.admin.token)
+    await prisma.maintenanceTicket.update({
+      where: { id },
+      data: {
+        status: 'RESOLVED',
+        resolvedAt: new Date(),
+        completedById: env.fixture.agent.id,
+        completedByRole: 'AGENT',
+      },
+    })
+    const short = await action(id, env.fixture.admin.token, {
+      action: 'reopen',
+      status: 'IN_PROGRESS',
+      reason: 'Voltou',
+    })
+    expect(short.status).toBe(400)
+    expect(JSON.stringify(await short.json())).toContain('Use ao menos 10 caracteres.')
+    expect((await prisma.maintenanceTicket.findUniqueOrThrow({ where: { id } })).status).toBe(
+      'RESOLVED',
+    )
+    expect(
+      (await action(id, env.fixture.admin.token, { action: 'reopen', status: 'IN_PROGRESS' }))
+        .status,
+    ).toBe(200)
   })
 
   it.each(['CANCELED', 'CLOSED'] as const)(
@@ -138,7 +170,7 @@ describe('/api/maintenance reopening (database integration)', () => {
           await action(id, env.fixture.renter.token, {
             action: 'reopen',
             status: 'OPEN',
-            reason: 'Denied',
+            reason: 'Denied by the test',
           })
         ).status,
       ).toBe(409)
@@ -156,7 +188,7 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'OPEN',
-          reason: 'Denied',
+          reason: 'Denied by the test',
         })
       ).status,
     ).toBe(404)

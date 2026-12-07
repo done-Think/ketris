@@ -112,7 +112,7 @@ describe('/api/maintenance access (database integration)', () => {
     const actions = [
       { action: 'assume' },
       { action: 'assign', responsibleId: env.fixture.agent.id },
-      { action: 'requestReplacement', reason: 'Denied' },
+      { action: 'requestReplacement', reason: 'Denied by the test' },
       { action: 'start' },
       { action: 'complete' },
       { action: 'cancel' },
