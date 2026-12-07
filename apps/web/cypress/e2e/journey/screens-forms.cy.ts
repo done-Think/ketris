@@ -104,12 +104,9 @@ describeIsolated('Formulários — dados inválidos e campos obrigatórios', () 
     cy.contains('Informe um CPF válido').should('be.visible')
     cy.get('input[name="ownerCpf"]').clear().type(cpf)
     cy.contains('button', 'Próximo passo').click()
-    expectMessages([
-      'Locador, locatário e fiador precisam ser pessoas diferentes',
-      'Informe o telefone',
-    ])
+    expectMessages(['Locador, locatário e fiador precisam ser pessoas diferentes'])
+    cy.get('input[name="ownerPhone"]').should('have.value', '(11) 97777-6666')
     cy.get('input[name="tenantCpf"]').clear().type(randomCpf())
-    cy.get('input[name="ownerPhone"]').type('11977776666')
     cy.contains('button', 'Próximo passo').click()
     cy.get('input[name="amount"]').should('be.visible')
     cy.get('input[name="amount"]').clear()
