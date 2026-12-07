@@ -7,6 +7,7 @@ import type {
 
 import type { VerificationDependencies } from '../../../types/verification.types'
 import { buildOverview } from '../../domain/overview'
+import { VerificationError } from '../../domain/verification-error'
 import { changeSession, currentSessions } from '../session-access'
 
 /** Agencies may only be stricter than the platform floor. */
@@ -28,6 +29,7 @@ export function getSettingsUseCase(deps: VerificationDependencies) {
 export function updateSettingsUseCase(deps: VerificationDependencies) {
   return {
     execute: async (input: VerificationSettings): Promise<VerificationSettings> => {
+      if (deps.actorRole !== 'OWNER') throw new VerificationError('FORBIDDEN')
       const saved = await deps.settings.save({
         agencyName: input.agencyName.trim(),
         faceMatchThreshold: effectiveThreshold(input.faceMatchThreshold),

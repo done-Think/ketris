@@ -3,10 +3,9 @@ import { prisma } from '@server/db/prisma'
 import { getTrustedClientAddress } from '@server/security/client-key'
 import { resolveRequestLocale } from '@server/shared/http/request-locale'
 import { requireFaceCheckActor } from '../require-face-check-actor'
-import { PrismaFaceCheckPropertyCatalog } from '../infrastructure/prisma-property-catalog'
 import { captureTokenHash, DataCipher } from '../infrastructure/data-cipher'
 import { CaptureRateLimit } from '../infrastructure/capture-rate-limit'
-import { faceCheckContainer } from '../container'
+import { faceCheckContainer, faceCheckPropertyContainer } from '../container'
 import { attemptCreatedFaceCheckInvitationEmail } from '../invitation-emails'
 import {
   alternativeBodySchema,
@@ -69,9 +68,9 @@ export function consoleHandler(operation: ConsoleOperation) {
     assertMutationOrigin(request, false)
     const actor = await requireFaceCheckActor(request)
     if (operation === 'properties')
-      return NextResponse.json(await new PrismaFaceCheckPropertyCatalog(prisma).list(actor))
-    if (operation === 'settings-put' && actor.role !== 'OWNER')
-      throw new FaceCheckError('FORBIDDEN', 403)
+      return NextResponse.json(
+        await faceCheckPropertyContainer(actor).listPropertiesUseCase.execute(),
+      )
     const container = await faceCheckContainer({ actor }, prisma, {
       invitationLocale: resolveRequestLocale(request),
       analyses: afterResponseAnalysis,

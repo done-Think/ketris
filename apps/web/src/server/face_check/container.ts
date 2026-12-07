@@ -3,8 +3,9 @@ import 'server-only'
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { prisma } from '@server/db/prisma'
 import type { AppLocale } from '@/i18n/types/locale.types'
-import type { FaceCheckScope, FaceCheckDatabase } from './types/access'
+import type { FaceCheckActor, FaceCheckScope, FaceCheckDatabase } from './types/access'
 import { FaceCheckAccessScope } from './infrastructure/access-scope'
+import { PrismaFaceCheckPropertyCatalog } from './infrastructure/prisma-property-catalog'
 import { DataCipher } from './infrastructure/data-cipher'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository'
 import { PrismaSettingsRepository } from './infrastructure/prisma-settings-repository'
@@ -17,6 +18,14 @@ import { buildVerificationUseCases } from './verification/container-factory'
 import { purgeFaceCheckEvidence } from './purge'
 import { reportFaceCheckFailure } from './http/telemetry'
 import type { AnalysisRunner } from './types/verification.types'
+
+export function faceCheckPropertyContainer(
+  actor: FaceCheckActor,
+  database: FaceCheckDatabase = prisma,
+) {
+  const catalog = new PrismaFaceCheckPropertyCatalog(database)
+  return { listPropertiesUseCase: { execute: () => catalog.list(actor) } }
+}
 
 export async function faceCheckContainer(
   scope: FaceCheckScope,
@@ -47,6 +56,7 @@ export async function faceCheckContainer(
     photos,
     faceEngine,
     actorId: 'actor' in scope ? scope.actor.actorId : undefined,
+    actorRole: 'actor' in scope ? scope.actor.role : undefined,
     purgeEvidence: async (sessionId) => {
       await purgeFaceCheckEvidence({ sessionId, limit: 1 }, database)
     },
