@@ -16,6 +16,8 @@ import { GET, POST } from '../../charges/route'
 import { GET as getSummary } from '../../summary/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
+const futureYear = new Date().getUTCFullYear() + 9
+
 describe('/api/financial/charges (integração)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -481,7 +483,7 @@ describe('/api/financial/charges (integração)', () => {
       buildRequest(
         `http://localhost/api/financial/charges/${avulsaChargeId}`,
         'PATCH',
-        { description: 'Conta de luz - atualizada', amount: 200, dueDate: '2099-10-15' },
+        { description: 'Conta de luz - atualizada', amount: 200, dueDate: `${futureYear}-10-15` },
         actorToken,
       ),
       { params: Promise.resolve({ id: avulsaChargeId }) },
@@ -615,7 +617,7 @@ describe('/api/financial/charges (integração)', () => {
           description: 'Lançada por engano',
           type: 'PAYABLE',
           amount: 50,
-          dueDate: '2099-01-01',
+          dueDate: `${futureYear}-01-01`,
           status: 'SCHEDULED',
         },
         actorToken,

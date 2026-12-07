@@ -5526,7 +5526,12 @@
             "maximum": 9999999999.99,
             "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" },
+          "dueDate": {
+            "type": "string",
+            "description": "Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.",
+            "format": "date",
+            "example": "2026-12-10"
+          },
           "status": { "type": "string", "enum": ["PENDING", "SCHEDULED"] }
         },
         "required": ["type", "amount", "dueDate", "status"],
@@ -5544,7 +5549,12 @@
             "maximum": 9999999999.99,
             "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" }
+          "dueDate": {
+            "type": "string",
+            "description": "Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.",
+            "format": "date",
+            "example": "2026-12-10"
+          }
         },
         "additionalProperties": false,
         "description": "Não troca status. Cobrança paga ou cancelada só aceita mudança de descrição (409 CHARGE_LOCKED)."
