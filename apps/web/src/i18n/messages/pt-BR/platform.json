@@ -280,6 +280,7 @@
       "emailRequired": "Informe o e-mail",
       "emailInvalid": "E-mail inválido",
       "passwordTooShort": "A senha deve ter pelo menos 8 caracteres",
+      "passwordTooLong": "Senha muito longa. Use menos caracteres.",
       "passwordConfirmationRequired": "Confirme a senha",
       "passwordsDoNotMatch": "As senhas não coincidem",
       "slugRequired": "Informe o slug",

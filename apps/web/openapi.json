@@ -1368,12 +1368,7 @@
             "format": "email",
             "example": "socio@ketris.dev"
           },
-          "password": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 128,
-            "example": "trocar-em-desenvolvimento"
-          },
+          "password": { "type": "string", "minLength": 8, "example": "trocar-em-desenvolvimento" },
           "role": {
             "type": "string",
             "enum": ["ADMIN", "ADMIN_AGENT", "AGENT"],
@@ -1403,12 +1398,7 @@
             "format": "email",
             "example": "admin@imobiliaria.dev"
           },
-          "password": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 128,
-            "example": "trocar-em-desenvolvimento"
-          }
+          "password": { "type": "string", "minLength": 8, "example": "trocar-em-desenvolvimento" }
         },
         "required": ["name", "email", "password"],
         "additionalProperties": false
