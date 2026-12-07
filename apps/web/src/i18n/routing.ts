@@ -129,7 +129,7 @@ export const routing = defineRouting({
 })
 
 export function isAppLocale(locale: string | undefined): locale is AppLocale {
-  return locales.includes(locale as AppLocale)
+  return locales.some((candidate) => candidate === locale)
 }
 
 export function resolveLocale(locale: string | undefined): AppLocale {

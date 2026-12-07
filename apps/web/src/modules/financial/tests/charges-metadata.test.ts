@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createLocalizedMetadata } from '@/i18n/metadata'
+import type { AppLocale } from '@/i18n/types/locale.types'
 import pt from '@/i18n/messages/pt-BR/charges.json'
 import en from '@/i18n/messages/en-US/charges.json'
 import es from '@/i18n/messages/es-ES/charges.json'
@@ -11,7 +12,7 @@ vi.mock('next-intl/server', async () => {
       locale,
       namespace,
     }: {
-      locale: string
+      locale: AppLocale
       namespace: 'charges.metadata'
     }) => {
       const messages = await import(`../../../i18n/messages/${locale}/charges.json`)

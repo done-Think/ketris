@@ -4,7 +4,7 @@ import { mapContractFromApi, buildCreateContractPayload } from '../../utils/cont
 import { contractEditValues, buildEditContractPayload } from '../../utils/contract-edit-values'
 import { apiContractFixture } from '../fixtures/contract'
 
-it.each(['pt-BR', 'en-US', 'es-ES'])(
+it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
   'apresenta valores em BRL e datas civis conforme %s sem deslocar o dia',
   (locale) => {
     const formatter = createFormatter({ locale, timeZone: 'America/Sao_Paulo' })

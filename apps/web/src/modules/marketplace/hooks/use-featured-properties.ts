@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
-
 import {
   featuredPropertiesCount,
   defaultSearchPurpose,
@@ -18,7 +16,7 @@ export function useRecentProperties(
   pageSize = featuredPropertiesCount,
   purpose: SearchResultPurposeParam = defaultSearchPurpose,
 ) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const tFeatures = useTranslations('marketplace.propertyFeatures')
   const query = useQuery({
     queryKey: marketplaceQueryKeys.recent(page, pageSize, apiPurposeBySearchPurpose[purpose]),

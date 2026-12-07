@@ -3,7 +3,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { getApiErrorCode } from '@shared/utils/error-message'
 
 import { authService } from '../services/auth-service'
@@ -12,7 +11,7 @@ import { useEstablishAuthSession } from './use-establish-auth-session'
 
 export function useLogin(callbackUrl: string) {
   const t = useTranslations('auth.login')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const completion = useEstablishAuthSession(callbackUrl)
   const mutation = useMutation({
     mutationKey: ['auth', 'login'],

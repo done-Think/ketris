@@ -5,13 +5,15 @@ import { getTranslations } from 'next-intl/server'
 
 import { getAgencyProfileHref, privateMetadata, publicMetadata } from '@/i18n/seo'
 
+import { isAppLocale } from '@/i18n/routing'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
+import type { AppLocale } from '@/i18n/types/locale.types'
 import { marketplaceContainer } from '@server/marketplace/container'
 import { AgencyProfileNotFoundError } from '@server/marketplace/domain/errors'
 import { AgencyPublicProfilePage } from '@modules/marketplace'
 import { toAgencyProfile } from '@modules/marketplace/utils/agency-profile-adapter'
 
-const getAgency = cache(async (slug: string, creci: string, locale: string) => {
+const getAgency = cache(async (slug: string, creci: string, locale: AppLocale) => {
   try {
     const profile = await marketplaceContainer.getAgencyProfileUseCase.execute({ slug, creci })
     const tFeatures = await getTranslations({ locale, namespace: 'marketplace.propertyFeatures' })
@@ -21,7 +23,7 @@ const getAgency = cache(async (slug: string, creci: string, locale: string) => {
         ...profile,
         publishedAt: profile.publishedAt?.toISOString() ?? null,
       },
-      locale as 'pt-BR' | 'en-US' | 'es-ES',
+      locale,
       tFeatures,
     )
   } catch (error) {
@@ -39,6 +41,7 @@ export async function generateMetadata({
   params,
 }: LocaleRoutePageProps<{ id: string; creci: string }>) {
   const { creci, id, locale } = await params
+  if (!isAppLocale(locale)) notFound()
   const t = await getTranslations({ locale, namespace: 'marketplace.metadata' })
   const agency = await getAgency(id, creci, locale)
 
@@ -70,6 +73,7 @@ export default async function AgencySlugPage({
   params,
 }: LocaleRoutePageProps<{ id: string; creci: string }>) {
   const { creci, id, locale } = await params
+  if (!isAppLocale(locale)) notFound()
   const agency = await getAgency(id, creci, locale)
 
   if (!agency) notFound()

@@ -2,7 +2,6 @@
 
 import { Box, Container } from '@mui/material'
 import { useLocale, useTranslations } from 'next-intl'
-import type { AppLocale } from '@/i18n/types/locale.types'
 
 import { SiteFooter } from '@shared/components/layout'
 
@@ -23,7 +22,7 @@ import { styles, getBoxStyles } from '../styles/brokers-page.styles'
 const directoryPageSize = 12
 
 export function BrokersPage() {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('marketplace')
   const tFeatures = useTranslations('marketplace.propertyFeatures')
   const directoryT = useTranslations('marketplace.directory.brokers')

@@ -24,7 +24,7 @@ export function LanguageSelector(props: LanguageSelectorProps) {
 }
 
 function LanguageSelectorContent({ variant = 'profile' }: LanguageSelectorProps) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const pathname = usePathname()
   const params = useParams() ?? {}
   const router = useRouter()

@@ -8,7 +8,6 @@ import { useForm } from 'react-hook-form'
 
 import { Link } from '@/i18n/navigation'
 import { getApiErrorCode } from '@shared/utils/error-message'
-import type { AppLocale } from '@/i18n/types/locale.types'
 
 import { authRoutes } from '../config/auth-routes'
 import { usePasswordReset } from '../hooks/use-password-reset'
@@ -34,7 +33,7 @@ import { VerificationCodeStep } from './VerificationCodeStep'
 export function PasswordRecoveryScreen() {
   const t = useTranslations('auth.passwordRecovery')
   const validation = useTranslations('validation')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const [state, setState] = useState<RecoveryState>({
     step: 'request',
     email: '',

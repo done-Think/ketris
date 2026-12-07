@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 
 import { privateMetadata, publicMetadata } from '@/i18n/seo'
 
+import { isAppLocale } from '@/i18n/routing'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
 import { marketplaceContainer } from '@server/marketplace/container'
 import { PropertyNotFoundError } from '@server/marketplace/domain/errors'
@@ -34,6 +35,7 @@ export async function generateMetadata({
   params,
 }: LocaleRoutePageProps<{ id: string }, PropertyPageSearchParams>) {
   const { id, locale } = await params
+  if (!isAppLocale(locale)) notFound()
   const t = await getTranslations({
     locale,
     namespace: 'marketplace.metadata.details',
@@ -79,6 +81,7 @@ export default async function PropertyPage({
   searchParams,
 }: LocaleRoutePageProps<{ id: string }, PropertyPageSearchParams>) {
   const { id, locale } = await params
+  if (!isAppLocale(locale)) notFound()
   const resolvedSearchParams = await searchParams
   const property = await getProperty(id)
 
@@ -95,7 +98,7 @@ export default async function PropertyPage({
       activePurpose={activePurpose}
       property={mapDetailToMarketplacePropertyDetail(
         { ...property, publishedAt: property.publishedAt?.toISOString() ?? null },
-        locale as 'pt-BR' | 'en-US' | 'es-ES',
+        locale,
         tFeatures,
         activePurpose,
       )}
