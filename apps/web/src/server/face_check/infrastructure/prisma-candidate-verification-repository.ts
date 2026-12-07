@@ -4,6 +4,7 @@ import { FaceCheckError } from '../http/errors'
 import type { FaceCheckDatabase } from '../types/access'
 import type {
   FaceCheckCandidate,
+  FaceCheckCandidateCaptureRepository,
   FaceCheckCandidateVerificationData,
   FaceCheckCandidateVerificationRepository,
 } from '../types/candidate'
@@ -37,7 +38,9 @@ const candidateSelect = {
 } satisfies Prisma.FaceCheckSessionSelect
 type CandidateRow = Prisma.FaceCheckSessionGetPayload<{ select: typeof candidateSelect }>
 
-export class PrismaCandidateVerificationRepository implements FaceCheckCandidateVerificationRepository {
+export class PrismaCandidateVerificationRepository
+  implements FaceCheckCandidateVerificationRepository, FaceCheckCandidateCaptureRepository
+{
   constructor(
     private readonly database: FaceCheckDatabase,
     private readonly cipher?: DataCipher,
