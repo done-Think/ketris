@@ -150,7 +150,7 @@
     "emailChangeConfirm": "Confirm and sign in again",
     "emailChangeSend": "Send code",
     "emailChangeRateLimit": "Please wait before requesting another code.",
-    "emailChangeDeliveryFailed": "We could not send the code to the new email. Wait 1 minute and try again.",
+    "emailChangeDeliveryFailed": "We could not send the confirmation code. Wait 1 minute and request a new one.",
     "emailAlreadyInUse": "This email is already in use.",
     "emailChangeError": "Unable to change your email. Try again.",
     "emailChange": {

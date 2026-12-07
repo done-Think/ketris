@@ -7322,6 +7322,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "502": {
+            "description": "O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postAuthMeEmailChange",
@@ -7466,6 +7472,12 @@
           },
           "429": {
             "description": "Intervalo mínimo entre solicitações não respeitado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "502": {
+            "description": "O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

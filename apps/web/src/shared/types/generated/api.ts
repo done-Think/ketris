@@ -7936,6 +7936,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   postAuthMeEmailChangeVerify: {
@@ -8786,6 +8795,15 @@ export interface operations {
       }
       /** @description Intervalo mínimo entre solicitações não respeitado. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
         headers: {
           [name: string]: unknown
         }

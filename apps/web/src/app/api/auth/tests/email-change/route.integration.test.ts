@@ -305,7 +305,11 @@ describe('Email change by manager with public confirmation', () => {
     const response = await requestSelf(request({ email, locale: 'pt-BR' }, token))
 
     expect(response.status).toBe(502)
-    expect((await response.json()).error.code).toBe('EMAIL_DELIVERY_FAILED')
+    expect((await response.json()).error).toMatchObject({
+      code: 'EMAIL_DELIVERY_FAILED',
+      message:
+        'Não foi possível enviar o código de confirmação. Aguarde 1 minuto e solicite um novo envio.',
+    })
     expect(Sentry.captureException).toHaveBeenCalledTimes(1)
     const reported = vi.mocked(Sentry.captureException).mock.calls[0][0] as Error
     expect((reported.cause as Error).name).toBe('MessageRejected')

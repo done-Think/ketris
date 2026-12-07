@@ -48,7 +48,7 @@ describe('EmailChangeDialog', () => {
 
     expect(
       await screen.findByText(
-        'Não foi possível enviar o código para o novo e-mail. Aguarde 1 minuto e tente novamente.',
+        'Não foi possível enviar o código de confirmação. Aguarde 1 minuto e solicite um novo envio.',
       ),
     ).toBeInTheDocument()
 

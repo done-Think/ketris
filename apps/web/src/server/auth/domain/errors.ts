@@ -4,11 +4,14 @@ import type { EmailVerificationIdentity } from '../types/pending-email-verificat
 
 export class EmailDeliveryFailedError extends AppError {
   constructor(cause?: unknown) {
-    super('Não foi possível enviar o código de confirmação. Solicite um novo envio.', {
-      status: 502,
-      code: 'EMAIL_DELIVERY_FAILED',
-      cause,
-    })
+    super(
+      'Não foi possível enviar o código de confirmação. Aguarde 1 minuto e solicite um novo envio.',
+      {
+        status: 502,
+        code: 'EMAIL_DELIVERY_FAILED',
+        cause,
+      },
+    )
   }
 }
 

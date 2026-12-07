@@ -150,7 +150,7 @@
     "emailChangeConfirm": "Confirmar e iniciar sesión de nuevo",
     "emailChangeSend": "Enviar código",
     "emailChangeRateLimit": "Espera antes de solicitar otro código.",
-    "emailChangeDeliveryFailed": "No se pudo enviar el código al nuevo correo. Espera 1 minuto e inténtalo de nuevo.",
+    "emailChangeDeliveryFailed": "No se pudo enviar el código de confirmación. Espera 1 minuto y solicita un nuevo envío.",
     "emailAlreadyInUse": "Este correo ya está en uso.",
     "emailChangeError": "No se pudo cambiar el correo. Inténtalo de nuevo.",
     "emailChange": {
