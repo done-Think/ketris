@@ -130,6 +130,14 @@ describe('createMaintenanceWorkflowSchema', () => {
     }
   })
 
+  it('asks the team for at least ten characters when it fills the optional reopen reason', () => {
+    for (const role of ['OWNER', 'AGENT']) {
+      expect(issuesFor('reopen', {}, role)).toEqual([])
+      expect(issuesFor('reopen', { reason: 'Voltou' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor('reopen', { reason: 'Voltou a vazar' }, role)).toEqual([])
+    }
+  })
+
   it('requires the provider name and a valid email for a free provider', () => {
     expect(issuesFor('provider', {})).toEqual(['name:required'])
     expect(issuesFor('provider', { name: 'Silva', email: 'invalido' })).toEqual([

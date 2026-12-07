@@ -133,6 +133,33 @@ describe('/api/maintenance reopening (database integration)', () => {
     ).toBe(403)
   })
 
+  it('rejects a short reason when the team reopens and accepts the reopen without one', async () => {
+    const id = await create(env.fixture.admin.token)
+    await prisma.maintenanceTicket.update({
+      where: { id },
+      data: {
+        status: 'RESOLVED',
+        resolvedAt: new Date(),
+        completedById: env.fixture.agent.id,
+        completedByRole: 'AGENT',
+      },
+    })
+    const short = await action(id, env.fixture.admin.token, {
+      action: 'reopen',
+      status: 'IN_PROGRESS',
+      reason: 'Voltou',
+    })
+    expect(short.status).toBe(400)
+    expect(JSON.stringify(await short.json())).toContain('Use ao menos 10 caracteres.')
+    expect((await prisma.maintenanceTicket.findUniqueOrThrow({ where: { id } })).status).toBe(
+      'RESOLVED',
+    )
+    expect(
+      (await action(id, env.fixture.admin.token, { action: 'reopen', status: 'IN_PROGRESS' }))
+        .status,
+    ).toBe(200)
+  })
+
   it.each(['CANCELED', 'CLOSED'] as const)(
     'blocks renter reopening of %s tickets',
     async (status) => {

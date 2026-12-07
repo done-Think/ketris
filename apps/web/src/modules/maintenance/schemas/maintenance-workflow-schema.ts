@@ -59,10 +59,7 @@ export function createMaintenanceWorkflowSchema(
         (action === 'reopen' && role === 'RENTER')
       )
         require('reason')
-      if (
-        ['contest', 'requestReplacement', 'rejectReplacement'].includes(action) ||
-        (action === 'reopen' && role === 'RENTER')
-      ) {
+      if (['contest', 'requestReplacement', 'rejectReplacement', 'reopen'].includes(action)) {
         if (values.reason && values.reason.length < 10)
           context.addIssue({
             code: z.ZodIssueCode.custom,
