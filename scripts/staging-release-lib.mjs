@@ -14,6 +14,13 @@ export function describeReleaseFailure(error) {
   const lines = [
     /^[A-Z][A-Z0-9_]+$/.test(prefix) ? prefix : "STAGING_RELEASE_FAILED",
   ];
+  // Migration file names are repository-defined, so they are safe to print next to the code.
+  const detail = (error?.message ?? "").slice(prefix.length + 1);
+  if (
+    /^MIGRATIONS?_/.test(prefix) &&
+    /^\d{14}_[a-z0-9_]+(,\d{14}_[a-z0-9_]+)*$/.test(detail)
+  )
+    lines.push(`migration: ${detail}`);
   const causeCode = error?.cause?.code;
   if (typeof causeCode === "string" && /^[A-Za-z0-9_]{2,40}$/.test(causeCode))
     lines.push(`cause: ${causeCode}`);
@@ -164,10 +171,12 @@ function withoutRelaxedIndexDrops(sql) {
 }
 
 export function planMigrations(files, ledger, compatible) {
-  requireValue(
-    !ledger.some((row) => !row.finished_at && !row.rolled_back_at),
-    "FAILED_MIGRATION",
-  );
+  const failed = ledger
+    .filter((row) => !row.finished_at && !row.rolled_back_at)
+    .map((row) => row.migration_name);
+  // Named so the log says which migration to recover (prisma migrate resolve) instead of only
+  // reporting a generic database failure.
+  requireValue(failed.length === 0, `MIGRATION_FAILED:${failed.join(",")}`);
   const applied = ledger.filter(
     (row) => row.finished_at && !row.rolled_back_at,
   );
