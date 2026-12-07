@@ -110,7 +110,6 @@ export class PrismaRegistrationRepository implements RegistrationRepository {
             })
             .catch((error: unknown) => {
               throw uniqueConflictError(error) ?? error
-              throw error
             })
           await transaction.userAuditEvent.create({
             data: {
@@ -168,7 +167,6 @@ export class PrismaRegistrationRepository implements RegistrationRepository {
         })
         .catch((error: unknown) => {
           throw uniqueConflictError(error) ?? error
-          throw error
         })
       await transaction.userAuditEvent.create({
         data: {
