@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import {
   checkAccessibility,
   describeViolations,
@@ -110,9 +111,8 @@ describeIsolated('Acessibilidade — verificação automática de cada tela', ()
     cy.then(() => expect(all, describeViolations(all)).to.deep.eq([]))
   })
   it('3. só com o teclado: entra pelo login e abre Meus Imóveis pelo menu', () => {
-    cy.intercept('GET', '**/api/auth/session').as('keyboardSession')
     cy.visit('/pt/login')
-    cy.wait('@keyboardSession')
+    waitForHydration('input[name="email"]')
     tabUntil((element) => element.getAttribute('name') === 'email', 'campo de e-mail')
     cy.focused().type(lease.agency.email)
     tabUntil((element) => element.getAttribute('name') === 'password', 'campo de senha')

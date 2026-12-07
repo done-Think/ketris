@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import {
   apiLogin,
   dialog,
@@ -42,9 +43,8 @@ describeIsolated('Telas da plataforma — planos, financeiro e situação das co
   })
   beforeEach(() => {
     cy.viewport(1440, 1000)
-    cy.intercept('GET', '**/api/auth/session').as('platformSession')
     cy.visit('/pt/platform/login')
-    cy.wait('@platformSession')
+    waitForHydration('input[name="email"]')
     typeUntilKept('input[name="email"]', adminEmail)
     typeUntilKept('input[name="password"]', journeyPassword)
     cy.get('button[type="submit"]').click()

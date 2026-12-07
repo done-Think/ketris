@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import { randomCpf } from '../../support/journey-data'
 import { seedActiveLease, type ActiveLease } from '../../support/journey-seed'
 import {
@@ -69,9 +70,8 @@ function registerThroughScreens(
   cpf = randomCpf(),
 ) {
   cy.intercept('POST', '**/api/register').as('register')
-  cy.intercept('GET', '**/api/auth/session').as('registerSession')
   cy.visit(`/pt/register/details?profile=${profile}`)
-  cy.wait('@registerSession')
+  waitForHydration('input[name="fullName"]')
   const names = { broker: 'Corretor Autônomo', owner: 'Dona Imóvel', renter: 'Inquilino Jornada' }
   typeUntilKept('input[name="fullName"]', names[profile])
   typeUntilKept('input[name="email"]', email)
