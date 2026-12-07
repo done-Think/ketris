@@ -184,7 +184,9 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao ' +
       'mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel ' +
-      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.',
+      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o ' +
+      'e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois ' +
+      'de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).',
     security: [{ bearerAuth: [] }],
     request: {
       body: {

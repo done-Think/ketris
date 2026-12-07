@@ -87,6 +87,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
   if (pendingEmailVerification)
     return (
       <EmailVerificationStep
+        firstAccess
         verification={pendingEmailVerification}
         onConfirmed={completeEmailVerification}
       />
