@@ -122,6 +122,10 @@ describe('createMaintenanceWorkflowSchema', () => {
       ['reopen', 'RENTER'],
     ] as const) {
       expect(issuesFor(action, { reason: 'x' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor(action, { reason: '  123456789  ' }, role)).toEqual([
+        'reason:reasonTooShort',
+      ])
+      expect(issuesFor(action, { reason: '  1234567890  ' }, role)).toEqual([])
       expect(issuesFor(action, { reason: 'Voltou a vazar' }, role)).toEqual([])
     }
   })

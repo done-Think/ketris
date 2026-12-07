@@ -80,6 +80,12 @@ it('asks for at least ten characters in every reason', () => {
     expect(maintenanceActionSchema.safeParse({ ...action, reason: '  curto   ' }).success).toBe(
       false,
     )
+    expect(maintenanceActionSchema.safeParse({ ...action, reason: '  123456789  ' }).success).toBe(
+      false,
+    )
+    expect(maintenanceActionSchema.safeParse({ ...action, reason: '  1234567890  ' }).success).toBe(
+      true,
+    )
     expect(
       maintenanceActionSchema.safeParse({ ...action, reason: 'Serviço mal feito' }).success,
     ).toBe(true)
