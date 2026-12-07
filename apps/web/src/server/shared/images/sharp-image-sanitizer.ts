@@ -6,6 +6,7 @@ import type {
   SharpImageSanitizerOptions,
   UploadedImageFile,
 } from '../types/uploaded-image'
+import { ImageProcessingUnavailableError, isImageDecodeError } from './image-processing-error'
 import { hasUploadedImageSignature } from './image-signatures'
 import type { ImageSanitizer } from './image-sanitizer.port'
 import { withStoredImageExtension } from './stored-image-filename'
@@ -30,8 +31,9 @@ export class SharpImageSanitizer implements ImageSanitizer {
         contentType: encoding.contentType,
         body,
       }
-    } catch {
-      return null
+    } catch (error) {
+      if (isImageDecodeError(error)) return null
+      throw new ImageProcessingUnavailableError(error)
     }
   }
 }

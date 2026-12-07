@@ -1,6 +1,6 @@
 // @vitest-environment node
 import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
@@ -21,6 +21,10 @@ function sanitize(body: Uint8Array, filename = 'photo') {
 }
 
 describe('SharpImageSanitizer', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it.each([
     ['jpeg', 'casa.jpeg', 'image/jpeg', 'casa.jpeg', 'jpeg'],
     ['png', 'logo.png', 'image/webp', 'logo.webp', 'webp'],
@@ -102,5 +106,18 @@ describe('SharpImageSanitizer', () => {
     await expect(
       limited.sanitize({ filename: 'a.png', body: await body(10) }),
     ).resolves.toMatchObject({ contentType: 'image/webp' })
+  })
+
+  it('reports a sharp failure that is not about the image as a 503 with its cause', async () => {
+    const outOfMemory = new Error('vips_malloc: out of memory --- size == 64MB')
+    vi.spyOn(sharp.prototype, 'metadata').mockRejectedValueOnce(outOfMemory)
+
+    const failure = sanitize(await createTestImage('png'), 'logo.png')
+
+    await expect(failure).rejects.toMatchObject({
+      status: 503,
+      code: 'IMAGE_PROCESSING_UNAVAILABLE',
+      cause: outOfMemory,
+    })
   })
 })
