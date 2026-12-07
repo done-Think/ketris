@@ -48,6 +48,7 @@ export function SearchResultsToolbar({
           value={sortOption}
           onChange={(event) => setSortOption(event.target.value as SortOption)}
           sx={styles.textField}
+          slotProps={{ htmlInput: { 'aria-label': t('sortLabel') } }}
         >
           <MenuItem value="relevancia">{t('sortRelevance')}</MenuItem>
           <MenuItem value="menor-preco">{t('sortLowerPrice')}</MenuItem>

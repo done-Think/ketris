@@ -13,12 +13,6 @@ import { journeyPassword, newRun, open, uiLogin } from '../../support/journey-ui
 const knownIssues: { rule: string; pages?: RegExp; card: string }[] = [
   // Theme colours (brand pink, secondary grey, status colours) below 4.5:1.
   { rule: 'color-contrast', card: 'DTK-358' },
-  // Search sort, maintenance property filter and the property type select have no name.
-  {
-    rule: 'aria-input-field-name',
-    pages: /^\/pt\/(imoveis|dashboard\/properties\/new|dashboard\/maintenance)/,
-    card: 'DTK-359',
-  },
 ]
 
 // Presses Tab until the focused element matches, as someone without a mouse would.

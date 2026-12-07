@@ -2,6 +2,7 @@ import { PropertyOwnerSelect } from './PropertyOwnerSelect'
 import { PropertyOwnerAccessSelect } from './PropertyOwnerAccessSelect'
 import { PropertyBrokersSelect } from './PropertyBrokersSelect'
 import { styles, getPurposeOptionStyles } from '../styles/create-property-basic-step-fields.styles'
+import { useId } from 'react'
 import { Controller } from 'react-hook-form'
 import {
   Box,
@@ -25,17 +26,25 @@ import type { CreatePropertyBasicStepFieldsProps } from '../types/dashboard-prop
 
 export function CreatePropertyBasicStepFields({ control }: CreatePropertyBasicStepFieldsProps) {
   const t = useTranslations('properties.create')
+  const propertyTypeLabelId = useId()
 
   return (
     <>
       <Box sx={styles.box}>
         <FormControl fullWidth>
-          <Typography sx={styles.typography}>{t('fields.propertyType')}</Typography>
+          <Typography id={propertyTypeLabelId} sx={styles.typography}>
+            {t('fields.propertyType')}
+          </Typography>
           <Controller
             control={control}
             name="type"
             render={({ field }) => (
-              <Select {...field} IconComponent={KeyboardArrowDownRoundedIcon} sx={styles.select}>
+              <Select
+                {...field}
+                labelId={propertyTypeLabelId}
+                IconComponent={KeyboardArrowDownRoundedIcon}
+                sx={styles.select}
+              >
                 {createPropertyTypeOptions.map((type) => (
                   <MenuItem key={type} value={type}>
                     {t(`propertyTypes.${type}`)}
