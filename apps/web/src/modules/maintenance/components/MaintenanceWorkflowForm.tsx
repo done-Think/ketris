@@ -130,7 +130,15 @@ export function MaintenanceWorkflowForm({
                 <MenuItem value="IN_PROGRESS">{t('inProgress')}</MenuItem>
               </RhfTextField>
             )}
-            {providerAction && <MaintenanceProviderPicker control={control} ticketId={ticket.id} />}
+            {providerAction && (
+              <MaintenanceProviderPicker
+                control={control}
+                ticketId={ticket.id}
+                replacedProviderId={
+                  selection.action === 'approveReplacement' ? ticket.provider?.id : undefined
+                }
+              />
+            )}
             {providerAction && !catalogProvider && (
               <>
                 <RhfTextField

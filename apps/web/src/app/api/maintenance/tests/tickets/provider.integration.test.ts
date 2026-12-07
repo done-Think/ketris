@@ -196,4 +196,38 @@ describe('/api/maintenance provider (database integration)', () => {
       after: { name: 'New vendor' },
     })
   })
+
+  it('reuses the catalog provider when the approval retypes it with another formatting', async () => {
+    const other = await create()
+    const first = await action(other, env.fixture.admin.token, {
+      action: 'provider',
+      provider: {
+        name: 'João Encanador',
+        phone: '(51) 99999-0000',
+        email: 'Joao@Example.test',
+        notes: 'Plumbing',
+      },
+    })
+    const existing = (await first.json()).ticket.provider
+    const id = await create()
+    await action(id, env.fixture.admin.token, {
+      action: 'provider',
+      provider: { name: 'Old vendor' },
+    })
+    const request = await action(id, env.fixture.owner.token, {
+      action: 'requestReplacement',
+      reason: 'Unreliable',
+    })
+    const pending = (await request.json()).ticket.replacementRequests[0]
+    const { tenantId } = await prisma.maintenanceTicket.findUniqueOrThrow({ where: { id } })
+    const catalogSize = await prisma.maintenanceProvider.count({ where: { tenantId } })
+    const response = await action(id, env.fixture.admin.token, {
+      action: 'approveReplacement',
+      requestId: pending.id,
+      provider: { name: '  JOÃO   encanador ', phone: '51 999990000', email: 'joao@example.TEST' },
+    })
+    expect(response.status).toBe(200)
+    expect((await response.json()).ticket.provider).toEqual(existing)
+    expect(await prisma.maintenanceProvider.count({ where: { tenantId } })).toBe(catalogSize)
+  })
 })
