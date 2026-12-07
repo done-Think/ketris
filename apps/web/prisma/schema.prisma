@@ -511,6 +511,7 @@ model Property {
   @@index([tenantId, status])
   @@index([tenantId, ownerId])
   @@index([tenantId, ownerContactId])
+  @@index([tenantId, responsibleId])
   @@index([updatedById])
   @@index([tenantId, createdAt(sort: Desc), id], map: "properties_tenant_created_at_id_idx")
   @@index([tenantId, updatedAt(sort: Desc), id], map: "properties_tenant_updated_at_id_idx")
@@ -853,6 +854,7 @@ model Lead {
   @@index([tenantId, stage])
   @@index([tenantId, propertyId])
   @@index([tenantId, contactId])
+  @@index([tenantId, responsibleId])
   @@index([tenantId, createdAt(sort: Desc), id], map: "leads_tenant_created_at_id_idx")
   @@map("leads")
 }
