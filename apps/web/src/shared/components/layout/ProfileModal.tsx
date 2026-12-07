@@ -28,7 +28,7 @@ export function ProfileModal({
   return (
     <Popover
       open={open}
-      anchorEl={() => anchorRef.current}
+      anchorEl={open ? () => anchorRef.current : null}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
