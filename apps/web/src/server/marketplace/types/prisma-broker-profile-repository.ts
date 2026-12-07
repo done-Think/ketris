@@ -1,3 +1,5 @@
+import type { PublicProfileStatus } from './public-profile-status'
+
 export type UserWithProfileRow = {
   id: string
   tenantId: string
@@ -20,7 +22,7 @@ export type UserWithProfileRow = {
     backgroundColor: string | null
     avatarUrl: string | null
     bannerUrl: string | null
-    status: 'DRAFT' | 'PUBLISHED'
+    status: PublicProfileStatus
     publishedAt: Date | null
   } | null
 }

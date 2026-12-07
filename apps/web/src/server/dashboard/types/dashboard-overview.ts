@@ -1,6 +1,7 @@
 import type { LeadSource } from '@shared/types/lead-source'
 import type { UserRole } from '@server/auth/domain/user.entity'
 import type { TimeRange } from '@shared/contracts/time/time-zone-calendar.types'
+import type { $Enums } from '@prisma/client'
 
 export interface DashboardScope {
   tenantId: string
@@ -53,7 +54,7 @@ export interface DashboardActivityProperty {
   address: DashboardActivityPropertyAddress | null
 }
 
-export type DashboardPropertyStatus = 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
+export type DashboardPropertyStatus = $Enums.PropertyStatus
 
 export interface DashboardActivityPropertySource extends DashboardActivityProperty {
   status: DashboardPropertyStatus

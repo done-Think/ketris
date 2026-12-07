@@ -1,4 +1,4 @@
-export type BrokerProfileStatus = 'DRAFT' | 'PUBLISHED'
+import type { PublicProfileStatus } from './public-profile-status'
 
 export interface BrokerListingSummary {
   id: string
@@ -34,7 +34,7 @@ export interface BrokerProfile {
   backgroundColor: string | null
   avatarUrl: string | null
   bannerUrl: string | null
-  status: BrokerProfileStatus
+  status: PublicProfileStatus
   publishedAt: Date | null
   stats: BrokerProfileStats
   recentListings: BrokerListingSummary[]

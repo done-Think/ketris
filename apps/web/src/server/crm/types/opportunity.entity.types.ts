@@ -1,6 +1,7 @@
 import type { CrmPropertySummary } from './property'
+import type { $Enums } from '@prisma/client'
 
-export type OpportunityStatus = 'DRAFT' | 'SENT' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED'
+export type OpportunityStatus = $Enums.OpportunityStatus
 
 export type GuaranteeType = 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'NONE'
 

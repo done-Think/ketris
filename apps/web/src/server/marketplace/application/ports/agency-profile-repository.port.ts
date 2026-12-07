@@ -1,5 +1,6 @@
 import type { DirectoryPage, DirectoryQuery } from '../../types/directory'
 import type { AgencyProfile, AgencyProfileDraft } from '../../types/agency-profile'
+import type { PublicProfileStatus } from '../../types/public-profile-status'
 
 export interface AgencyProfileRepository {
   findForEditor(tenantId: string, actorId: string): Promise<AgencyProfile | null>
@@ -10,7 +11,7 @@ export interface AgencyProfileRepository {
   save(tenantId: string, draft: AgencyProfileDraft, actorId?: string): Promise<AgencyProfile>
   setStatus(
     tenantId: string,
-    status: 'DRAFT' | 'PUBLISHED',
+    status: PublicProfileStatus,
     publishedAt: Date | null,
     actorId?: string,
   ): Promise<AgencyProfile | null>

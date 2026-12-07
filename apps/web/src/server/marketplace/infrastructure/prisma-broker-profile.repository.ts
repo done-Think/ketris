@@ -12,6 +12,7 @@ import type {
   BrokerProfileDraft,
 } from '../types/broker-profile'
 import type { UserWithProfileRow } from '../types/prisma-broker-profile-repository'
+import type { PublicProfileStatus } from '../types/public-profile-status'
 
 const userWithProfileInclude = {
   tenant: { select: { name: true } },
@@ -191,7 +192,7 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
 
   async setStatus(
     userId: string,
-    status: 'DRAFT' | 'PUBLISHED',
+    status: PublicProfileStatus,
     publishedAt: Date | null,
   ): Promise<BrokerProfile | null> {
     const existing = await prisma.brokerPublicProfile.findUnique({

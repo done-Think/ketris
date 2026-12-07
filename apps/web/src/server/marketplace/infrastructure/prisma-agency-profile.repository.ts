@@ -19,6 +19,7 @@ import type {
   AgencyTeamHighlight,
 } from '../types/agency-profile'
 import type { TenantWithProfileRow } from '../types/prisma-agency-profile-repository'
+import type { PublicProfileStatus } from '../types/public-profile-status'
 
 const tenantWithProfileInclude = {
   publicProfile: {
@@ -310,7 +311,7 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
 
   async setStatus(
     tenantId: string,
-    status: 'DRAFT' | 'PUBLISHED',
+    status: PublicProfileStatus,
     publishedAt: Date | null,
     actorId?: string,
   ): Promise<AgencyProfile | null> {

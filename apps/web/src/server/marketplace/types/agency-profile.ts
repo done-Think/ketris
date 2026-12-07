@@ -1,4 +1,4 @@
-export type AgencyProfileStatus = 'DRAFT' | 'PUBLISHED'
+import type { PublicProfileStatus } from './public-profile-status'
 
 export interface AgencyListingSummary {
   id: string
@@ -41,7 +41,7 @@ export interface AgencyProfile {
   backgroundColor: string | null
   logoUrl: string | null
   bannerUrl: string | null
-  status: AgencyProfileStatus
+  status: PublicProfileStatus
   publishedAt: Date | null
   stats: AgencyProfileStats
   team: AgencyTeamHighlight[]
