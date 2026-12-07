@@ -16,6 +16,7 @@ export function createChargeFormSchema(
     | 'descriptionTooLong'
   >,
   descriptionRequired = true,
+  currentDueDate?: string,
 ) {
   const description = z.string().trim().max(500, t('descriptionTooLong'))
 
@@ -31,7 +32,12 @@ export function createChargeFormSchema(
         .positive(t('amountPositive'))
         .max(9999999999.99, t('amountTooHigh')),
       dueDate: createChargeDateSchema(t).pipe(
-        z.string().refine((value) => isDueDateInRange(value), t('dueDateOutOfRange')),
+        z
+          .string()
+          .refine(
+            (value) => value === currentDueDate || isDueDateInRange(value),
+            t('dueDateOutOfRange'),
+          ),
       ),
       direction: z.enum(['receivable', 'payable']),
       status: z.enum(['pending', 'scheduled']),

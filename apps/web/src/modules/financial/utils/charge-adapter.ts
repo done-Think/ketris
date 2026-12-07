@@ -122,7 +122,7 @@ export function buildUpdateChargePayload(
     description,
     type: directionToApiType[values.direction],
     amount: values.amount,
-    dueDate: values.dueDate,
+    ...(values.dueDate !== charge.dueDate ? { dueDate: values.dueDate } : {}),
   }
 }
 

@@ -60,6 +60,14 @@ describe('charge form schema', () => {
       expect(createChargeFormSchema(t).safeParse({ ...validCharge, dueDate }).success).toBe(true)
   })
 
+  it('keeps an old due date that the user did not change when editing', () => {
+    const editing = createChargeFormSchema(t, true, '2019-03-10')
+    expect(editing.safeParse({ ...validCharge, dueDate: '2019-03-10' }).success).toBe(true)
+    expect(errorsOf(editing.safeParse({ ...validCharge, dueDate: '2019-03-11' }))).toEqual([
+      'dueDateOutOfRange',
+    ])
+  })
+
   it('does not accept paid or cancelled as an initial status', () => {
     expect(createChargeFormSchema(t).safeParse({ ...validCharge, status: 'paid' }).success).toBe(
       false,

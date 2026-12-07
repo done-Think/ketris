@@ -212,7 +212,6 @@ describe('ChargesPage', () => {
         description: 'Aluguel outubro',
         type: 'RECEIVABLE',
         amount: 3000,
-        dueDate: '2026-10-10',
       }),
     )
   })
@@ -233,6 +232,36 @@ describe('ChargesPage', () => {
 
     await waitFor(() =>
       expect(service.updateCharge).toHaveBeenCalledWith('charge-2', {
+        description: 'Aluguel outubro (pago)',
+      }),
+    )
+  })
+
+  it('edits the description of a paid charge due more than 5 years ago', async () => {
+    service.listCharges.mockResolvedValue({
+      ...listResponse(
+        [
+          apiListItem({
+            id: 'charge-old',
+            code: 'COB-2019-0001',
+            status: 'PAID',
+            dueDate: '2019-03-10T00:00:00.000Z',
+          }),
+        ],
+        1,
+      ),
+      statusCounts: { ALL: 1, PENDING: 0, OVERDUE: 0, PAID: 1, SCHEDULED: 0, CANCELED: 0 },
+    })
+    service.updateCharge.mockResolvedValue(apiCharge({ status: 'PAID' }))
+    renderWithProviders(<ChargesPage />)
+    const menu = await openRowMenu('COB-2019-0001')
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Descrição'), ' (pago)')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }))
+
+    await waitFor(() =>
+      expect(service.updateCharge).toHaveBeenCalledWith('charge-old', {
         description: 'Aluguel outubro (pago)',
       }),
     )

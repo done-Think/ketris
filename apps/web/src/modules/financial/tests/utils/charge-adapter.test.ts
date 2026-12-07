@@ -157,6 +157,20 @@ describe('charge-adapter', () => {
     })
   })
 
+  it('leaves the due date out of the edit when the user did not change it', () => {
+    const row = mapChargeListItemFromApi(apiListItem({ dueDate: '2019-03-10T00:00:00.000Z' }))
+    expect(
+      buildUpdateChargePayload(row, {
+        contract: null,
+        description: 'Aluguel antigo',
+        amount: 3100,
+        dueDate: row.dueDate,
+        direction: 'receivable',
+        status: 'pending',
+      }),
+    ).toEqual({ description: 'Aluguel antigo', type: 'RECEIVABLE', amount: 3100 })
+  })
+
   it('only sends the description when editing a paid or cancelled charge', () => {
     for (const status of ['PAID', 'CANCELED'] as const) {
       const row = mapChargeListItemFromApi(apiListItem({ status }))
