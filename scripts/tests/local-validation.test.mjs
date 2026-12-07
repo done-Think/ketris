@@ -17,7 +17,7 @@ import {
   skipTrailer,
   ticketFromBranch,
 } from '../local-validation-lib.mjs'
-import { runCheck, runPrePush } from '../pre-push-validate.mjs'
+import { npmCommand, runCheck, runPrePush, stopProcessTree } from '../pre-push-validate.mjs'
 import { enrichMessage } from '../commit-msg-hook.mjs'
 
 const commit = 'a'.repeat(40)
@@ -64,6 +64,47 @@ test('Unix keeps the original npm command', () => {
   )
   assert.equal(invocation[0], 'npm')
   assert.deepEqual(invocation[1], ['--version'])
+})
+
+test('Windows scripts call npm through Node with the npm CLI path', () => {
+  assert.deepEqual(
+    npmCommand(['run', 'build'], {
+      platform: 'win32',
+      env: { npm_execpath: 'C:\\npm\\npm-cli.js' },
+      execPath: 'C:\\node\\node.exe',
+    }),
+    { cmd: 'C:\\node\\node.exe', args: ['C:\\npm\\npm-cli.js', 'run', 'build'] },
+  )
+  assert.deepEqual(npmCommand(['run', 'build'], { platform: 'darwin' }), {
+    cmd: 'npm',
+    args: ['run', 'build'],
+  })
+})
+
+test('Windows stops the server process tree with taskkill', () => {
+  let invocation
+  stopProcessTree(4321, {
+    platform: 'win32',
+    kill: () => assert.fail('process.kill(-pid) does not exist on Windows'),
+    spawn: (...args) => {
+      invocation = args
+      return { status: 0 }
+    },
+  })
+  assert.equal(invocation[0], 'taskkill')
+  assert.deepEqual(invocation[1], ['/pid', '4321', '/T', '/F'])
+})
+
+test('Unix stops the server process group', () => {
+  let killed
+  stopProcessTree(4321, {
+    platform: 'linux',
+    kill: (pid) => {
+      killed = pid
+    },
+    spawn: () => assert.fail('taskkill is only for Windows'),
+  })
+  assert.equal(killed, -4321)
 })
 
 test('the real npm launcher works on the current platform', () => {
