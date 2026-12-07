@@ -4,7 +4,12 @@ import { SnackbarProvider } from 'notistack'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MutationErrorSnackbar } from '@shared/components/providers/MutationErrorSnackbar'
-import { makeQueryClient, queryRetryDelay, shouldRetryQuery } from '@shared/lib/query/query-client'
+import {
+  makeQueryClient,
+  queryRetryDelay,
+  shouldReportError,
+  shouldRetryQuery,
+} from '@shared/lib/query/query-client'
 
 function httpError(status: number, headers: Record<string, string> = {}) {
   return Object.assign(new Error(`HTTP ${status}`), {
@@ -105,6 +110,17 @@ describe('makeQueryClient error reporting', () => {
       source: 'query',
       module: 'contracts',
     })
+  })
+
+  it('leaves out Face Check 4xx and network drops and reports its server errors', () => {
+    const faceCheckError = (status: number) =>
+      Object.assign(new Error('Face Check request failed'), { code: 'X', status })
+
+    expect(shouldReportError(faceCheckError(403))).toBe(false)
+    expect(shouldReportError(faceCheckError(410))).toBe(false)
+    expect(shouldReportError(faceCheckError(0))).toBe(false)
+    expect(shouldReportError(faceCheckError(500))).toBe(true)
+    expect(shouldReportError(new TypeError('x is undefined'))).toBe(true)
   })
 })
 
