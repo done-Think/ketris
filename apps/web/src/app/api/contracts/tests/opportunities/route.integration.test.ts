@@ -170,3 +170,51 @@ it('recusa locatários e campos de query desconhecidos', async () => {
   expect((await GET(request(ownerToken, '?tenantId=other'))).status).toBe(400)
   expect((await GET(request(ownerToken, '?page=0'))).status).toBe(400)
 })
+it('preenche o locador com o contato de proprietário do CRM quando o imóvel tem um', async () => {
+  const tenantId = tenants[0]
+  const manager = await prisma.user.findFirstOrThrow({ where: { tenantId, role: 'OWNER' } })
+  const contact = await prisma.contact.create({
+    data: {
+      tenantId,
+      name: 'Proprietária do CRM',
+      email: `${randomUUID()}@example.test`,
+      phone: '11988887777',
+      type: 'OWNER',
+    },
+  })
+  const property = await prisma.property.create({
+    data: {
+      tenantId,
+      responsibleId: manager.id,
+      ownerId,
+      ownerContactId: contact.id,
+      title: 'Casa com proprietária no CRM',
+      purpose: 'RENT',
+      type: 'HOUSE',
+      price: 3000,
+    },
+  })
+  await prisma.opportunity.create({
+    data: {
+      tenantId,
+      propertyId: property.id,
+      responsibleId: manager.id,
+      status: 'ACCEPTED',
+      interestedName: 'Interessada na casa',
+      interestedEmail: `${randomUUID()}@example.test`,
+      proposedValue: 3000,
+    },
+  })
+
+  const body = await (
+    await GET(request(ownerToken, '?search=Casa%20com%20propriet%C3%A1ria'))
+  ).json()
+
+  expect(body.items).toHaveLength(1)
+  expect(body.items[0].owner).toEqual({
+    id: contact.id,
+    name: 'Proprietária do CRM',
+    email: contact.email,
+    phone: '11988887777',
+  })
+})
