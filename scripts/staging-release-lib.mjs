@@ -4,6 +4,22 @@ export function requireValue(condition, code) {
   if (!condition) throw new Error(code);
 }
 
+/**
+ * Lines the release logs when it fails. Only known codes are returned: upstream exception messages
+ * may contain a connection URL. The driver code (ECONNREFUSED, 28P01, ...) says what failed
+ * without any connection detail.
+ */
+export function describeReleaseFailure(error) {
+  const prefix = (error?.message ?? "").split(":")[0];
+  const lines = [
+    /^[A-Z][A-Z0-9_]+$/.test(prefix) ? prefix : "STAGING_RELEASE_FAILED",
+  ];
+  const causeCode = error?.cause?.code;
+  if (typeof causeCode === "string" && /^[A-Za-z0-9_]{2,40}$/.test(causeCode))
+    lines.push(`cause: ${causeCode}`);
+  return lines;
+}
+
 export function createReleaseDatabase(Client, config) {
   return async function withDatabase(operation) {
     const client = new Client({
