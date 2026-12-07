@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 
 import {
+  httpStatusOf,
   reportApiFailure,
   type ApiFailureContext,
 } from '@shared/lib/telemetry/api-failure-telemetry'
@@ -42,11 +43,9 @@ export function queryRetryDelay(attemptIndex: number, error: unknown): number {
  */
 export function shouldReportError(error: unknown): boolean {
   if (axios.isCancel(error)) return false
-  if (axios.isAxiosError(error)) {
-    const status = error.response?.status
-    return status !== undefined && status >= 500
-  }
-  return true
+  const status = httpStatusOf(error)
+  if (status !== undefined) return status >= 500
+  return !axios.isAxiosError(error)
 }
 
 function moduleOf(key: readonly unknown[] | undefined): string {

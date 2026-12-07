@@ -10,8 +10,15 @@ export interface ApiFailureContext {
 const message = 'api.request_failed'
 const sensitiveEventFields = ['request', 'user', 'breadcrumbs', 'extra'] as const
 
+export function httpStatusOf(error: unknown): number | undefined {
+  if (isAxiosError(error)) return error.response?.status
+  if (error instanceof Error && 'status' in error && typeof error.status === 'number')
+    return error.status
+  return undefined
+}
+
 export function reportApiFailure(error: unknown, context: ApiFailureContext): void {
-  const status = isAxiosError(error) ? error.response?.status : undefined
+  const status = httpStatusOf(error)
   const code = isAxiosError(error)
     ? readApiCode(error.response?.data)
     : error instanceof Error

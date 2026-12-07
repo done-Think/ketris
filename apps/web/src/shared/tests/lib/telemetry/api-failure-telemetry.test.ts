@@ -63,6 +63,15 @@ describe('reportApiFailure', () => {
     ])
   })
 
+  it('tags a non-axios server error with its own HTTP status', () => {
+    reportApiFailure(Object.assign(new Error('Face Check request failed'), { status: 500 }), {
+      source: 'query',
+      module: 'face_check',
+    })
+
+    expect(scope.fingerprint).toEqual(['api.request_failed', 'face_check', 'query', '500', 'Error'])
+  })
+
   it('keeps release and environment but strips request, user, breadcrumbs and extras', () => {
     reportApiFailure(
       { isAxiosError: true, response: { status: 500, data: {} } },
