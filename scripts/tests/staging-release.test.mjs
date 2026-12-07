@@ -7,6 +7,7 @@ import { command } from "../staging-release.mjs";
 import {
   createSmokeCredentials,
   createReleaseDatabase,
+  describeReleaseFailure,
   findAutomationBypass,
   geocodingDeploymentArgs,
   requiresAutomationBypass,
@@ -99,6 +100,38 @@ test("closes failed connections and does not leak provider diagnostics", async (
     { message: "STAGING_DATABASE_OPERATION_FAILED" },
   );
   assert.ok(clients[0].ended);
+});
+
+test("logs the safe driver code of a database failure and nothing else", async () => {
+  const { Client } = databaseFixture();
+  Client.prototype.connect = async function () {
+    throw Object.assign(new Error("password authentication failed for user admin"), {
+      code: "28P01",
+    });
+  };
+  const error = await createReleaseDatabase(Client, {})(() =>
+    assert.fail("Must not query"),
+  ).catch((caught) => caught);
+
+  assert.deepEqual(describeReleaseFailure(error), [
+    "STAGING_DATABASE_OPERATION_FAILED",
+    "cause: 28P01",
+  ]);
+});
+
+test("describes release failures without leaking driver messages", () => {
+  assert.deepEqual(describeReleaseFailure(new Error("postgres://user:secret@host/db")), [
+    "STAGING_RELEASE_FAILED",
+  ]);
+  assert.deepEqual(
+    describeReleaseFailure(
+      Object.assign(new Error("STAGING_DATABASE_OPERATION_FAILED"), {
+        cause: { code: "postgres://user:secret@host/db" },
+      }),
+    ),
+    ["STAGING_DATABASE_OPERATION_FAILED"],
+  );
+  assert.deepEqual(describeReleaseFailure(undefined), ["STAGING_RELEASE_FAILED"]);
 });
 
 test("does not retry database mutations and preserves migration/smoke guard errors", async () => {

@@ -6,6 +6,7 @@ import { ensureSmokeAccount } from './staging-smoke-account.mjs'
 import {
   createSmokeCredentials,
   createReleaseDatabase,
+  describeReleaseFailure,
   findAutomationBypass,
   geocodingDeploymentArgs,
   planMigrations,
@@ -277,10 +278,7 @@ export async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
-    // Only known codes are logged; upstream exception messages may contain a connection URL.
-    const prefix = (error.message ?? '').split(':')[0]
-    const code = /^[A-Z][A-Z0-9_]+$/.test(prefix) ? prefix : 'STAGING_RELEASE_FAILED'
-    console.error(code)
+    for (const line of describeReleaseFailure(error)) console.error(line)
     process.exitCode = 1
   })
 }
