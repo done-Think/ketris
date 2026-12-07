@@ -3,10 +3,11 @@ import type { TenantLoginChoice } from '../types/tenant-login'
 import type { EmailVerificationIdentity } from '../types/pending-email-verification'
 
 export class EmailDeliveryFailedError extends AppError {
-  constructor() {
+  constructor(cause?: unknown) {
     super('Não foi possível enviar o código de confirmação. Solicite um novo envio.', {
       status: 502,
       code: 'EMAIL_DELIVERY_FAILED',
+      cause,
     })
   }
 }

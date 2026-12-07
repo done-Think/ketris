@@ -40,8 +40,8 @@ export class RequestSignupVerificationUseCase {
         to: user.email,
         ...(await buildEmailVerificationEmail(code, input.locale, 'SIGNUP')),
       })
-    } catch {
-      throw new EmailDeliveryFailedError()
+    } catch (error) {
+      throw new EmailDeliveryFailedError(error)
     }
   }
 }
