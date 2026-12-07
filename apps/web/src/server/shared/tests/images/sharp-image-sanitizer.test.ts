@@ -2,6 +2,7 @@
 import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { handleRouteError } from '@server/shared/http/handle-route-error'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 import {
@@ -13,6 +14,9 @@ import {
   disguisedFiles,
   gpsIfdPointerTags,
 } from '../fixtures/uploaded-image-files'
+
+const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
+vi.mock('@sentry/nextjs', () => ({ captureException }))
 
 const sanitizer = new SharpImageSanitizer()
 
@@ -119,5 +123,23 @@ describe('SharpImageSanitizer', () => {
       code: 'IMAGE_PROCESSING_UNAVAILABLE',
       cause: outOfMemory,
     })
+  })
+
+  it('sends the 503 to Sentry with only the name of the sharp failure', async () => {
+    vi.spyOn(sharp.prototype, 'metadata').mockRejectedValueOnce(
+      new Error('vips_malloc: out of memory --- size == 64MB'),
+    )
+    const error = await sanitize(await createTestImage('png'), 'logo.png').catch(
+      (caught: unknown) => caught,
+    )
+
+    const response = handleRouteError(error)
+
+    expect(response.status).toBe(503)
+    expect(captureException).toHaveBeenCalledTimes(1)
+    const reported = captureException.mock.calls[0][0]
+    expect(reported).toMatchObject({ code: 'IMAGE_PROCESSING_UNAVAILABLE' })
+    expect(reported.cause).toMatchObject({ name: 'Error', message: 'none' })
+    expect(JSON.stringify(reported.cause)).not.toContain('vips_malloc')
   })
 })
