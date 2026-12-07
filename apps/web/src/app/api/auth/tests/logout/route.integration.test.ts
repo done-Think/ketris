@@ -9,6 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { POST as login } from '../../login/route'
 import { POST as refresh } from '../../refresh/route'
 import { POST as logout } from '../../logout/route'
+import { GET as listUsers } from '../../users/route'
 
 describe('POST /api/auth/logout (integração)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
@@ -69,6 +70,25 @@ describe('POST /api/auth/logout (integração)', () => {
 
     expect(refreshResponse.status).toBe(401)
     expect(refreshJson.error.code).toBe('INVALID_REFRESH_TOKEN')
+  })
+
+  it('invalida o access token emitido antes do logout (401 nas rotas protegidas)', async () => {
+    const loginResponse = await login(
+      buildRequest('http://localhost/api/auth/login', { email, password }),
+    )
+    const { accessToken, refreshToken } = await loginResponse.json()
+    const listWith = () =>
+      listUsers(
+        new NextRequest('http://localhost/api/auth/users', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }),
+      )
+
+    expect((await listWith()).status).toBe(200)
+
+    await logout(buildRequest('http://localhost/api/auth/logout', { refreshToken }))
+
+    expect((await listWith()).status).toBe(401)
   })
 
   it('retorna 204 mesmo para um refresh token que nunca existiu (idempotente)', async () => {

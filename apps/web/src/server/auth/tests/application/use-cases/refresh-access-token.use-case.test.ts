@@ -53,6 +53,8 @@ function createDeps(overrides?: {
     findRecentlyRotatedByTokenHash: vi.fn().mockResolvedValue(null),
     revokeById: vi.fn().mockResolvedValue(undefined),
     revokeAllForUser: vi.fn().mockResolvedValue(undefined),
+    findRotatedByTokenHash: vi.fn().mockResolvedValue(null),
+    invalidateAccessTokens: vi.fn().mockResolvedValue(undefined),
   }
 
   return { userRepository, tokenService, refreshTokenRepository }
@@ -225,6 +227,43 @@ describe('RefreshAccessTokenUseCase', () => {
         InvalidRefreshTokenError,
       )
       expect(deps.refreshTokenRepository.rotate).not.toHaveBeenCalled()
+    })
+
+    it('revokes every refresh token and invalidates access tokens when a rotated token is reused', async () => {
+      const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
+      vi.mocked(deps.refreshTokenRepository.findRotatedByTokenHash).mockResolvedValue({
+        ...stored,
+        rotatedTo: 'rt-2',
+      })
+      const useCase = new RefreshAccessTokenUseCase(
+        deps.userRepository,
+        deps.tokenService,
+        deps.refreshTokenRepository,
+      )
+
+      await expect(useCase.execute({ refreshToken: 'rotated-original' })).rejects.toThrow(
+        InvalidRefreshTokenError,
+      )
+      expect(deps.refreshTokenRepository.revokeAllForUser).toHaveBeenCalledWith(stored.userId)
+      expect(deps.refreshTokenRepository.invalidateAccessTokens).toHaveBeenCalledWith(
+        stored.userId,
+        stored.tenantId,
+      )
+    })
+
+    it('does not revoke sessions for an unknown refresh token', async () => {
+      const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
+      const useCase = new RefreshAccessTokenUseCase(
+        deps.userRepository,
+        deps.tokenService,
+        deps.refreshTokenRepository,
+      )
+
+      await expect(useCase.execute({ refreshToken: 'desconhecido' })).rejects.toThrow(
+        InvalidRefreshTokenError,
+      )
+      expect(deps.refreshTokenRepository.revokeAllForUser).not.toHaveBeenCalled()
+      expect(deps.refreshTokenRepository.invalidateAccessTokens).not.toHaveBeenCalled()
     })
   })
 })
