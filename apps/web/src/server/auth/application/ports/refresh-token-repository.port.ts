@@ -31,6 +31,9 @@ export interface RefreshTokenRepository {
     tokenHash: string,
     graceSeconds: number,
   ): Promise<StoredRefreshToken | null>
+  findRotatedByTokenHash(tokenHash: string): Promise<StoredRefreshToken | null>
   revokeById(id: string): Promise<void>
   revokeAllForUser(userId: string): Promise<void>
+  /** Incrementa o sessionVersion da conta: todos os access tokens já emitidos deixam de valer. */
+  invalidateAccessTokens(userId: string, tenantId: string): Promise<void>
 }

@@ -86,6 +86,25 @@ export class PrismaRefreshTokenRepository implements RefreshTokenRepository {
     }
   }
 
+  async findRotatedByTokenHash(tokenHash: string): Promise<StoredRefreshToken | null> {
+    const refreshToken = await prisma.refreshToken.findUnique({ where: { tokenHash } })
+    if (!refreshToken?.rotatedAt || !refreshToken.replacedById) return null
+
+    return {
+      id: refreshToken.id,
+      userId: refreshToken.userId,
+      tenantId: refreshToken.tenantId,
+      rotatedTo: refreshToken.replacedById,
+    }
+  }
+
+  async invalidateAccessTokens(userId: string, tenantId: string): Promise<void> {
+    await prisma.user.updateMany({
+      where: { id: userId, tenantId },
+      data: { sessionVersion: { increment: 1 } },
+    })
+  }
+
   async revokeById(id: string): Promise<void> {
     await prisma.refreshToken.update({ where: { id }, data: { revokedAt: new Date() } })
   }
