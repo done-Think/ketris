@@ -119,6 +119,24 @@ test("logs the safe driver code of a database failure and nothing else", async (
   ]);
 });
 
+test("names the failed migration instead of hiding it behind a database failure", async () => {
+  const { withDatabase } = databaseFixture();
+  const name = "20261203202431_contracts_tenant_created_at_id_idx";
+  const error = await withDatabase(async () =>
+    planMigrations([], [{ migration_name: name }], {}),
+  ).catch((caught) => caught);
+
+  assert.equal(error.message, `MIGRATION_FAILED:${name}`);
+  assert.deepEqual(describeReleaseFailure(error), [
+    "MIGRATION_FAILED",
+    `migration: ${name}`,
+  ]);
+  assert.deepEqual(
+    describeReleaseFailure(new Error("MIGRATION_FAILED:postgres://user:secret@host/db")),
+    ["MIGRATION_FAILED"],
+  );
+});
+
 test("describes release failures without leaking driver messages", () => {
   assert.deepEqual(describeReleaseFailure(new Error("postgres://user:secret@host/db")), [
     "STAGING_RELEASE_FAILED",
@@ -381,7 +399,7 @@ test("validates the ledger and requires a declared compatible migration", () => 
   assert.throws(() => planMigrations([], [applied], {}), /HISTORY_MISMATCH/);
   assert.throws(
     () => planMigrations([file], [{ migration_name: file.name }], {}),
-    /FAILED_MIGRATION/,
+    /MIGRATION_FAILED/,
   );
   assert.deepEqual(
     planMigrations(
