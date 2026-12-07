@@ -21,6 +21,9 @@ vi.mock('@/i18n/scoped-messages', () => ({
   ScopedMessages: ({ children }: { children: import('react').ReactNode }) => children,
 }))
 
+vi.mock('@server/auth/session/get-request-session', async () => ({
+  getRequestSession: (await import('next-auth')).getServerSession,
+}))
 vi.mock('next-auth', () => ({ getServerSession: getServerSessionMock }))
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
 vi.mock('@server/auth/session/auth-options', () => ({ authOptions: {} }))

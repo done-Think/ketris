@@ -22,6 +22,9 @@ vi.mock('@server/db/prisma', () => ({ prisma: { user: { findFirst: mocks.user } 
 vi.mock('@server/auth/container', () => ({ authContainer: { tokenService: {} } }))
 vi.mock('@server/auth/require-bearer-auth', () => ({ requireBearerAuth: mocks.token }))
 vi.mock('@server/auth/session/auth-options', () => ({ authOptions: {} }))
+vi.mock('@server/auth/session/get-request-session', async () => ({
+  getRequestSession: (await import('next-auth')).getServerSession,
+}))
 vi.mock('next-auth', () => ({ getServerSession: mocks.session }))
 
 import { requireFaceCheckCandidate } from '../require-face-check-candidate'

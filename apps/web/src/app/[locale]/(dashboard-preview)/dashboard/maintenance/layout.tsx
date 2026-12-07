@@ -1,7 +1,6 @@
 import { requireDashboardFeature } from '@server/auth/session/require-dashboard-feature'
 import type { ReactNode } from 'react'
 import { Box } from '@mui/material'
-import { getServerSession } from 'next-auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -12,7 +11,7 @@ import { privateMetadata } from '@/i18n/seo'
 
 import { resolveLocale } from '@/i18n/routing'
 import type { LocaleRouteParams } from '@/i18n/types/route.types'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { isLocalDashboardPreview } from '@server/auth/session/local-dashboard-preview'
 import { AppShell } from '@shared/components/layout/AppShell'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
@@ -30,7 +29,7 @@ export default async function MaintenancePreviewLayout({
   const allowLocalDashboardPreview = isLocalDashboardPreview(requestHeaders.get('host'))
 
   if (!allowLocalDashboardPreview) {
-    const session = await getServerSession(authOptions)
+    const session = await getRequestSession()
     if (session?.authUnavailable) return <AuthenticationUnavailable />
 
     if (!session || session.scope !== 'tenant') {

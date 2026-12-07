@@ -1,9 +1,8 @@
 import type { NextRequest } from 'next/server'
-import { getServerSession } from 'next-auth'
 import { authContainer } from '@server/auth/container'
 import { requireBearerAuth } from '@server/auth/require-bearer-auth'
 import { prisma } from '@server/db/prisma'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { FaceCheckError } from './http/errors'
 import type { FaceCheckActor, FaceCheckDatabase } from './types/access'
 
@@ -53,7 +52,7 @@ export async function readFaceCheckRequestIdentity(
     userId = token.sub
     tenantId = token.tenantId
   } else {
-    const session = await getServerSession(authOptions)
+    const session = await getRequestSession()
     if (session?.scope === 'tenant') {
       userId = session.user?.id
       tenantId = session.tenantId

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
-import { getServerSession } from 'next-auth'
 import { notFound } from 'next/navigation'
 
 import { privateMetadata } from '@/i18n/seo'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckActor } from '@server/face_check/require-face-check-actor'
 import { AppError } from '@server/shared/errors'
@@ -11,7 +10,7 @@ import { AppError } from '@server/shared/errors'
 export const metadata = privateMetadata
 
 export default async function FaceCheckManagementLayout({ children }: { children: ReactNode }) {
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   if (session?.authUnavailable) return <AuthenticationUnavailable />
   if (session?.scope !== 'tenant' || !session.tenantId || !session.user.id) notFound()
   try {

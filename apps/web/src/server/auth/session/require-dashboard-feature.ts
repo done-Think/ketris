@@ -1,10 +1,9 @@
-import { getServerSession } from 'next-auth'
 import { notFound } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 
 import { redirect } from '@/i18n/navigation'
 
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import {
   canAccessFeature,
   homeHrefFor,
@@ -17,7 +16,7 @@ import {
  * screen never receives it, even when the address is typed by hand.
  */
 export async function requireDashboardFeature(feature: DashboardFeature): Promise<void> {
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   // The dashboard layout already handles unauthenticated and auth-unavailable states.
   if (!session || session.scope !== 'tenant' || session.authUnavailable) return
   if (!canAccessFeature(resolveAccessProfile(session.role, session.accountType), feature))
@@ -29,7 +28,7 @@ export async function requireDashboardFeature(feature: DashboardFeature): Promis
  * instead of a 404.
  */
 export async function requireDashboardHome(): Promise<void> {
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   if (!session || session.scope !== 'tenant' || session.authUnavailable) return
   const profile = resolveAccessProfile(session.role, session.accountType)
   if (canAccessFeature(profile, 'dashboard')) return

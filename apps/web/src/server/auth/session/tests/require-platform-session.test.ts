@@ -5,6 +5,9 @@ const redirectMock = vi.fn(() => {
   throw new Error('NEXT_REDIRECT')
 })
 
+vi.mock('@server/auth/session/get-request-session', async () => ({
+  getRequestSession: (await import('next-auth')).getServerSession,
+}))
 vi.mock('next-auth', () => ({
   getServerSession: getServerSessionMock,
 }))

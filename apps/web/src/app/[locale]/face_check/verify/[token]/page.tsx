@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { FaceCheckCapturePage } from '@modules/face_check'
 import { ScopedMessages } from '@/i18n/scoped-messages'
 import { privateMetadata } from '@/i18n/seo'
 import { getPathname } from '@/i18n/navigation'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckCandidate } from '@server/face_check/require-face-check-candidate'
 import { PrismaCandidateVerificationRepository } from '@server/face_check/infrastructure/prisma-candidate-verification-repository'
@@ -22,7 +21,7 @@ export default async function FaceCheckCaptureRoute({
   params: Promise<{ token: string }>
 }) {
   const { token } = await params
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   if (session?.authUnavailable) return <AuthenticationUnavailable />
   let ownId: string | undefined
   if (session?.scope === 'tenant' && session.tenantId && session.user.id) {
