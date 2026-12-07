@@ -3,6 +3,7 @@ import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { handleRouteError } from '@server/shared/http/handle-route-error'
+import { isImageDecodeError } from '@server/shared/images/image-processing-error'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 import {
@@ -96,6 +97,26 @@ describe('SharpImageSanitizer', () => {
     const image = await createTestImage(format, 400, 300)
 
     await expect(sanitize(image.subarray(0, image.length - 40))).resolves.toBeNull()
+  })
+
+  it('rejects a webp whose header is intact but whose pixels are corrupted', async () => {
+    const image = await sharp({
+      create: { width: 64, height: 48, channels: 3, background: '#286edc' },
+    })
+      .webp({ lossless: true })
+      .toBuffer()
+    const corrupted = Buffer.from(image).fill(0, 25)
+
+    await expect(sharp(corrupted).metadata()).resolves.toMatchObject({ format: 'webp' })
+    await expect(sanitize(corrupted)).resolves.toBeNull()
+  })
+
+  it.each([
+    'webp2vips: unable to read pixels',
+    'jpeg2vips: out of order read',
+    'png2vips: bad chunk',
+  ])('treats the libvips pixel read failure "%s" as an invalid image', (message) => {
+    expect(isImageDecodeError(new Error(message))).toBe(true)
   })
 
   it('rejects an animated image', async () => {

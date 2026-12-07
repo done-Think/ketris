@@ -1,6 +1,7 @@
 import { AppError } from '../errors'
 
-const imageDecodeErrorPattern = /^(input buffer|input image exceeds|vipsjpeg:|vipspng:|webp:)/i
+const imageDecodeErrorPattern =
+  /^(input buffer|input image exceeds|vipsjpeg:|vipspng:|webp:|webp2vips:|jpeg2vips:|png2vips:)/i
 
 export function isImageDecodeError(error: unknown) {
   return error instanceof Error && imageDecodeErrorPattern.test(error.message)
