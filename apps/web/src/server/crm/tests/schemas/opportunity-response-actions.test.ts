@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { crmSystemActionKey } from '../../constants/translation-keys'
+import { crmSystemActionKey } from '@shared/contracts/crm/translation-keys'
 import { respondOpportunityRequestSchema } from '../../schemas/respond-opportunity.schema'
 
 const cases = [

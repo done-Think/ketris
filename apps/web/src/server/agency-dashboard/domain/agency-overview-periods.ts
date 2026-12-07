@@ -1,5 +1,5 @@
-import { monthBoundsInTimeZone } from '@server/shared/time-zone-calendar'
-import type { TimeRange } from '@server/shared/types/time-zone-calendar'
+import { monthBoundsInTimeZone } from '@shared/contracts/time/time-zone-calendar'
+import type { TimeRange } from '@shared/contracts/time/time-zone-calendar.types'
 
 export function currentMonthRange(referenceDate: Date): TimeRange {
   return monthBoundsInTimeZone(referenceDate)

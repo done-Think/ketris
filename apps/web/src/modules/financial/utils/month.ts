@@ -1,4 +1,4 @@
-import { calendarMonthInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarMonthInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 function keyOf(year: number, monthIndex: number): string {
   const date = new Date(Date.UTC(year, monthIndex, 1))

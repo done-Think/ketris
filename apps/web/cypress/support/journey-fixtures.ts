@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-import { RENTER_TENANT_SLUG } from '../../src/server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '../../src/shared/contracts/platform/system-tenants'
 import type { JourneyEvidence, JourneyEvidenceInput } from '../types/journey-fixtures'
 
 // The journey creates real data through the API on a disposable database; these helpers only

@@ -1,4 +1,4 @@
-import { calendarDateInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 function dueDateInMonth(dueDay: number, year: number, month: number): Date {
   const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()

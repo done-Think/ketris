@@ -1,6 +1,3 @@
-import type { ActivityType } from '../domain/activity.entity'
-import type { GuaranteeType, OpportunityStatus } from '../domain/opportunity.entity'
-
 export const CRM_STATUS_KEYS = {
   DRAFT: 'draft',
   SENT: 'sent',
@@ -39,13 +36,13 @@ const systemActionKeys: Record<
   RECUSAR: 'rejected',
   SOLICITAR_INFORMACOES: 'informationRequested',
 }
-export function crmStatusKey(status: OpportunityStatus) {
+export function crmStatusKey(status: keyof typeof CRM_STATUS_KEYS) {
   return CRM_STATUS_KEYS[status]
 }
-export function crmGuaranteeKey(guarantee: GuaranteeType) {
+export function crmGuaranteeKey(guarantee: keyof typeof CRM_GUARANTEE_KEYS) {
   return CRM_GUARANTEE_KEYS[guarantee]
 }
-export function crmActivityKey(type: ActivityType) {
+export function crmActivityKey(type: keyof typeof CRM_ACTIVITY_KEYS) {
   return CRM_ACTIVITY_KEYS[type]
 }
 export function crmSystemActionKey(action: string | null | undefined) {

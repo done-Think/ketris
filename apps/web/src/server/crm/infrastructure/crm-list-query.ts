@@ -3,7 +3,7 @@ import es from '@/i18n/messages/es-ES/crm.json'
 import pt from '@/i18n/messages/pt-BR/crm.json'
 import { Prisma } from '@prisma/client'
 import { LEAD_SOURCE_KEYS, LEAD_SOURCES } from '../constants/lead-sources'
-import { CRM_STATUS_KEYS } from '../constants/translation-keys'
+import { CRM_STATUS_KEYS } from '@shared/contracts/crm/translation-keys'
 import type { CrmListKind, CrmListQueryFilters, CrmListSql } from '../types/list-query'
 import type { CrmScope } from '../types/prisma'
 

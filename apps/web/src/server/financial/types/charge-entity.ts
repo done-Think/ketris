@@ -1,4 +1,4 @@
-import type { CalendarMonth } from '@server/shared/types/time-zone-calendar'
+import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
 import type { ChargeReadScope } from './charge-read-scope'
 import type {

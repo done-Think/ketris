@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isDueDateInRange } from '../../domain/charge-due-date'
+import { isDueDateInRange } from '@shared/contracts/financial/charge-due-date'
 
 describe('isDueDateInRange', () => {
   const lateEveningInSaoPaulo = new Date('2026-12-08T02:30:00.000Z')

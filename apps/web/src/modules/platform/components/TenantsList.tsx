@@ -45,7 +45,7 @@ import type { MonthlyCharge } from '../types/platform-plan'
 import { TENANT_ACCOUNT_TYPES, TENANT_STATUSES, type PlatformTenant } from '../types/tenant'
 import { accountInitials } from '../utils/account-type-icons'
 import { tenantStatusChipColor, toTenantTypeFilter } from '../utils/tenant-status'
-import { isSystemTenant } from '@server/shared/domain/system-tenants'
+import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import { EditTenantAccountDialog } from './EditTenantAccountDialog'
 import { styles } from '../styles/tenants-list.styles'

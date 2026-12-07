@@ -4,7 +4,7 @@ import { maintenanceCategories } from '@shared/lib/utils/maintenance-categories'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
-import { isPastMaintenanceSchedule } from '@server/maintenance/domain/maintenance-schedule'
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
 
 export function createMaintenanceTicketSchema(
   t: SchemaMessageTranslator<

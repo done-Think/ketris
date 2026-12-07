@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { RENTER_TENANT_SLUG } from '@server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 
 import { RegisterRenterUseCase } from '../../../application/use-cases/register-renter.use-case'
 import {

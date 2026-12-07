@@ -1,7 +1,7 @@
 import {
   uploadedImageContentTypes,
   uploadedImageMaxBytes,
-} from '@server/shared/config/uploaded-images'
+} from '@shared/contracts/images/uploaded-image-limits'
 
 export const MAINTENANCE_ATTACHMENT_MAX_BYTES = uploadedImageMaxBytes
 export const MAINTENANCE_ATTACHMENT_TYPES = uploadedImageContentTypes

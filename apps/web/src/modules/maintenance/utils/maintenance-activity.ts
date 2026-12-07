@@ -1,4 +1,4 @@
-import { maintenanceSystemActionKeys } from '@server/maintenance/constants/maintenance-system-actions'
+import { maintenanceSystemActionKeys } from '@shared/contracts/maintenance/system-actions'
 import { maintenanceHistoryStatuses } from '../config/maintenance-history-statuses'
 import type { ApiMaintenanceActivity } from '../types/service'
 

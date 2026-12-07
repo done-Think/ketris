@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { canRespondWith } from '@server/crm/domain/opportunity-status'
+import { canRespondWith } from '@shared/contracts/crm/opportunity-status'
 import { opportunityResponseActions } from '@shared/config/opportunity-response-actions'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'

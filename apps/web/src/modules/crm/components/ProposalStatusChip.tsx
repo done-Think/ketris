@@ -1,5 +1,5 @@
 import { Chip } from '@mui/material'
-import { crmStatusKey } from '@server/crm/constants/translation-keys'
+import { crmStatusKey } from '@shared/contracts/crm/translation-keys'
 import { useTranslations } from 'next-intl'
 import * as crmStyles from '../styles/proposal-status-chip.styles'
 

@@ -1,6 +1,6 @@
 import type { LeadSource } from '@shared/types/lead-source'
 import type { UserRole } from '@server/auth/domain/user.entity'
-import type { TimeRange } from '@server/shared/types/time-zone-calendar'
+import type { TimeRange } from '@shared/contracts/time/time-zone-calendar.types'
 
 export interface DashboardScope {
   tenantId: string

@@ -4,9 +4,13 @@ import type {
   UploadedImageContentType,
 } from '../types/uploaded-image'
 
-export const uploadedImageContentTypes = ['image/jpeg', 'image/png', 'image/webp'] as const
+import {
+  uploadedImageContentTypes,
+  uploadedImageMaxBytes,
+} from '@shared/contracts/images/uploaded-image-limits'
+
+export { uploadedImageContentTypes, uploadedImageMaxBytes }
 export const storedImageContentTypes = ['image/jpeg', 'image/webp'] as const
-export const uploadedImageMaxBytes = 8 * 1024 * 1024
 export const uploadedImageMultipartAllowanceBytes = 64 * 1024
 export const uploadedImageMaxPixels = 50_000_000
 export const uploadedImageTooLargeMessage = 'Imagem muito grande. O limite é 8MB.'

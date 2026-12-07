@@ -1,6 +1,7 @@
-import type { OpportunityResponseAction } from '../types/opportunity-status.types'
-import type { OpportunityStatus } from './opportunity.entity'
-export type { OpportunityResponseAction } from '../types/opportunity-status.types'
+import type { opportunityResponseActions } from '@shared/config/opportunity-response-actions'
+
+export type OpportunityResponseAction = (typeof opportunityResponseActions)[number]
+type OpportunityStatus = 'DRAFT' | 'SENT' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED'
 
 const allowedTransitions: Record<OpportunityStatus, readonly OpportunityStatus[]> = {
   DRAFT: ['SENT', 'REJECTED'],
