@@ -3,7 +3,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { getApiErrorCode } from '@shared/utils/error-message'
 import { registrationService } from '../services/registration-service'
 import type { RegistrationDetailsFormValues } from '../types/registration'
@@ -11,7 +10,7 @@ import { useEstablishAuthSession } from './use-establish-auth-session'
 
 export function useRegister() {
   const t = useTranslations('auth.registerDetails')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const completion = useEstablishAuthSession()
   const mutation = useMutation({
     mutationFn: (values: RegistrationDetailsFormValues) => {

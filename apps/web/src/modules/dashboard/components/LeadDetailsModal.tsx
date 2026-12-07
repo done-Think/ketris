@@ -15,7 +15,6 @@ import CloseIcon from '@mui/icons-material/Close'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { Link } from '@/i18n/navigation'
 import { formatLeadBudget } from '@shared/lib/utils/lead-budget'
 
@@ -26,7 +25,7 @@ import { LeadBriefingItem } from './LeadBriefingItem'
 import { styles } from '../styles/lead-details-modal.styles'
 
 export function LeadDetailsModal({ lead, onClose }: LeadDetailsModalProps) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('dashboard.overview.leadDetails')
   const sourceT = useTranslations('dashboard.leadSources')
 

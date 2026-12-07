@@ -6,7 +6,6 @@ import { useDebouncedValue } from '@shared/hooks/use-debounced-value'
 import { useListState } from '@shared/hooks/use-list-state'
 import { crmPageCounts } from '../utils/page-counts'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { useLocale, useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
@@ -32,7 +31,7 @@ import { LeadsTable } from './leads-list/LeadsTable'
 
 export function LeadsDashboardPage() {
   const format = useCrmFormatter()
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('crm.leads')
   const searchParams = useSearchParams()
   const { filters: list, setFilter } = useListState({

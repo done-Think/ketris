@@ -15,7 +15,7 @@ const locales = [
   { locale: 'pt-BR', messages: pt },
   { locale: 'en-US', messages: en },
   { locale: 'es-ES', messages: es },
-]
+] as const
 
 describe.each(locales)('property form options in $locale', ({ locale, messages }) => {
   it('translates every stable form value without using labels as identifiers', () => {

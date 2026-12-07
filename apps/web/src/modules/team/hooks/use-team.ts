@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocale } from 'next-intl'
 import { useSession } from 'next-auth/react'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
-
 import { useQueryScope } from '@shared/hooks/use-query-scope'
 
 import { teamQueryKeys } from '../config/team-query-keys'
@@ -84,7 +82,7 @@ export function useActivateBroker() {
 }
 
 export function useInviteBroker() {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
 
   return useTeamMutation(({ name, email }: { name: string; email: string }) =>
     teamService.invite({ name, email, locale }),
@@ -92,7 +90,7 @@ export function useInviteBroker() {
 }
 
 export function useResendInvitation() {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
 
   return useTeamMutation((memberId: string) => teamService.resendInvitation(memberId, locale))
 }

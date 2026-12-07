@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { isAppLocale } from '@/i18n/routing'
 import { publicMetadata, privateMetadata } from '@/i18n/seo'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
 import type { AppLocale } from '@/i18n/types/locale.types'
@@ -56,7 +57,8 @@ const getProfile = cache(async (handle: string, locale: AppLocale) => {
 
 export async function generateMetadata({ params }: LocaleRoutePageProps<{ handle: string }>) {
   const { handle, locale } = await params
-  const result = await getProfile(handle, locale as AppLocale)
+  if (!isAppLocale(locale)) notFound()
+  const result = await getProfile(handle, locale)
   if (!result) return privateMetadata
   const t = await getTranslations({ locale, namespace: 'marketplace.metadata' })
   const description =
@@ -82,7 +84,8 @@ export default async function PublicAddressPage({
   params,
 }: LocaleRoutePageProps<{ handle: string }>) {
   const { handle, locale } = await params
-  const result = await getProfile(handle, locale as AppLocale)
+  if (!isAppLocale(locale)) notFound()
+  const result = await getProfile(handle, locale)
   if (!result) notFound()
   return result.kind === 'broker' ? (
     <BrokerPublicProfilePage broker={result.profile} publicHandle={result.handle} />

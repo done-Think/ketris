@@ -4,7 +4,6 @@ import { Alert, Box, Button, Container } from '@mui/material'
 import { useSession } from 'next-auth/react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { SiteFooter } from '@shared/components/layout'
 
 import { useFavoriteProperties } from '../../hooks/use-favorite-properties'
@@ -24,7 +23,7 @@ import { FavoritesPurposeChips } from './FavoritesPurposeChips'
 import { UnavailableFavorites } from './UnavailableFavorites'
 
 export function FavoritesPage() {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('marketplace')
   const tPage = useTranslations('marketplace.favorites.page')
   const tFeatures = useTranslations('marketplace.propertyFeatures')
