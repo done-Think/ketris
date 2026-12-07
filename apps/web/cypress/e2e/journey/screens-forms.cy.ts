@@ -56,8 +56,12 @@ describeIsolated('Formulários — dados inválidos e campos obrigatórios', () 
     cy.get('textarea[name="description"]').type(' demais para o anúncio.')
     cy.contains('button', 'Próximo').click()
 
-    cy.get('input[name="zipCode"]').should('be.visible').type('12345678').blur()
+    cy.get('input[name="zipCode"]').should('be.visible')
+    cy.contains('button', 'Próximo').click()
+    cy.contains(/^Informe o CEP$/).should('be.visible')
+    cy.get('input[name="zipCode"]').type('12345678').blur()
     cy.wait('@unknownZip')
+    cy.contains(/^Informe o CEP$/).should('not.exist')
     cy.contains('CEP não encontrado. Confira o CEP informado para continuar.').should('be.visible')
     cy.contains('button', 'Próximo').click()
     expectMessages([
