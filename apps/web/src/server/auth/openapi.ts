@@ -619,6 +619,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       404: { description: 'Usuário não encontrado no tenant.', content: jsonError },
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: { description: 'Limite de solicitações de código excedido.', content: jsonError },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
+        content: jsonError,
+      },
     },
   })
 
@@ -675,6 +680,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: {
         description: 'Intervalo mínimo entre solicitações não respeitado.',
+        content: jsonError,
+      },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
         content: jsonError,
       },
     },

@@ -62,4 +62,17 @@ describe('RequestEmailChangeUseCase', () => {
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED' })
     expect(d.mailer.send).not.toHaveBeenCalled()
   })
+  it('converte a falha de envio em 502 com a causa, sem esconder falha do banco', async () => {
+    const d = setup()
+    const delivery = Object.assign(new Error('SES indisponível'), { name: 'MessageRejected' })
+    vi.mocked(d.mailer.send).mockRejectedValue(delivery)
+    await expect(d.useCase.execute(input)).rejects.toMatchObject({
+      status: 502,
+      code: 'EMAIL_DELIVERY_FAILED',
+      cause: delivery,
+    })
+    const failure = new Error('banco indisponível')
+    vi.mocked(d.codes.replace).mockRejectedValue(failure)
+    await expect(d.useCase.execute(input)).rejects.toBe(failure)
+  })
 })

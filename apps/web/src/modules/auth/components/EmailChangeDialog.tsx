@@ -52,7 +52,9 @@ export function EmailChangeDialog({ onClose }: EmailChangeDialogProps) {
           ? 'emailChangeRateLimit'
           : code === 'EMAIL_ALREADY_IN_USE'
             ? 'emailAlreadyInUse'
-            : 'emailChangeError',
+            : code === 'EMAIL_DELIVERY_FAILED'
+              ? 'emailChangeDeliveryFailed'
+              : 'emailChangeError',
     )
   }
 

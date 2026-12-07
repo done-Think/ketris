@@ -7,11 +7,17 @@ import { authContainer } from '@server/auth/container'
 import { toAuthenticatedUser } from '../../../../../server/auth/application/authenticated-user'
 import { prisma } from '@server/db/prisma'
 import { SesMailer } from '@server/shared/email/ses-mailer'
+import * as Sentry from '@sentry/nextjs'
 
 import { POST as confirmPublic } from '../../email-change/verify/route'
 import { POST as confirmSelf } from '../../me/email-change/verify/route'
 import { POST as requestSelf } from '../../me/email-change/route'
 import { POST as requestManager } from '../../users/[id]/email-change/route'
+
+vi.mock('@sentry/nextjs', async (original) => ({
+  ...(await original<typeof import('@sentry/nextjs')>()),
+  captureException: vi.fn(),
+}))
 
 const send = vi.spyOn(SesMailer.prototype, 'send').mockResolvedValue(undefined)
 let tenantId: string
@@ -283,6 +289,34 @@ describe('Email change by manager with public confirmation', () => {
     expect(
       (await confirmPublic(request({ requestId: second.stored.id, code: second.code }))).status,
     ).toBe(204)
+  })
+
+  it('answers 502 when the code cannot be sent and keeps the address out of Sentry', async () => {
+    const target = await createUser({ role: 'RENTER', emailVerifiedAt: new Date() })
+    const token = await tokenFor(target.id)
+    const email = `${randomUUID()}@undeliverable.example.test`
+    send.mockRejectedValueOnce(
+      Object.assign(new Error(`Email address is not verified: ${email}`), {
+        name: 'MessageRejected',
+      }),
+    )
+    vi.mocked(Sentry.captureException).mockClear()
+
+    const response = await requestSelf(request({ email, locale: 'pt-BR' }, token))
+
+    expect(response.status).toBe(502)
+    expect((await response.json()).error).toMatchObject({
+      code: 'EMAIL_DELIVERY_FAILED',
+      message:
+        'Não foi possível enviar o código de confirmação. Aguarde 1 minuto e solicite um novo envio.',
+    })
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1)
+    const reported = vi.mocked(Sentry.captureException).mock.calls[0][0] as Error
+    expect((reported.cause as Error).name).toBe('MessageRejected')
+    expect(
+      JSON.stringify({ reported, cause: reported.cause, stack: reported.stack }),
+    ).not.toContain(email)
+    expect(String((reported.cause as Error).message)).not.toContain(email)
   })
 
   it('keeps the existing authenticated self flow working', async () => {
