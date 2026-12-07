@@ -128,6 +128,9 @@ export function uiLogin(
   cy.get('button[type="submit"]').filter(':visible').first().click()
   if (confirmEmail) {
     cy.get('input[autocomplete="one-time-code"]', { timeout: 30000 }).should('be.visible')
+    cy.contains('[role="alert"]', /^(Primeiro acesso|First access|Primer acceso):/).should(
+      'be.visible',
+    )
     cy.task<AuthTestEmail>('readAuthEmail', email, { log: false }).then(({ code }) =>
       enterCode(code),
     )
