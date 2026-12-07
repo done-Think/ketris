@@ -44,4 +44,17 @@ describe('createTenantAdminSchema', () => {
       'translated:passwordTooShort',
     )
   })
+
+  it('rejects a password longer than 72 bytes with the translated message', () => {
+    const password = 'é'.repeat(40)
+    const result = schema.safeParse({
+      name: 'Admin da Imobiliária',
+      email: 'admin@imobiliaria.dev',
+      password,
+      confirmPassword: password,
+    })
+
+    expect(result.success).toBe(false)
+    expect(result.success ? undefined : result.error.issues[0]?.message).toBe('passwordTooLong')
+  })
 })
