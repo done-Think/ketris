@@ -1,5 +1,7 @@
 import type { MarketplaceFixtureResult } from '../../types/marketplace-fixtures'
 
+const SUBPIXEL_TOLERANCE = 1
+
 describe('Marketplace location and map', () => {
   const coordinates = { latitude: -22.425, longitude: -45.453 }
   let fixture: MarketplaceFixtureResult
@@ -51,10 +53,10 @@ describe('Marketplace location and map', () => {
         cy.wrap($marker).should(($element) => {
           const map = $element.closest('.maplibregl-map')[0].getBoundingClientRect()
           const marker = $element[0].getBoundingClientRect()
-          expect(marker.x).to.be.at.least(map.x)
-          expect(marker.right).to.be.at.most(map.right)
-          expect(marker.y).to.be.at.least(map.y)
-          expect(marker.bottom).to.be.at.most(map.bottom)
+          expect(marker.x).to.be.at.least(map.x - SUBPIXEL_TOLERANCE)
+          expect(marker.right).to.be.at.most(map.right + SUBPIXEL_TOLERANCE)
+          expect(marker.y).to.be.at.least(map.y - SUBPIXEL_TOLERANCE)
+          expect(marker.bottom).to.be.at.most(map.bottom + SUBPIXEL_TOLERANCE)
         })
       })
   }
