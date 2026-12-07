@@ -456,7 +456,6 @@
       "validation": "Revise los datos ingresados.",
       "ticketNotFound": "Llamado no encontrado o sin acceso.",
       "propertyNotFound": "Contrato o inmueble no encontrado para este usuario.",
-      "alreadyResolved": "Este llamado ya está cerrado.",
       "attachmentInvalid": "Use una imagen JPEG, PNG o WebP de hasta 8 MB.",
       "providerNotFound": "Prestador no encontrado en esta inmobiliaria.",
       "providerInactive": "Este prestador está inactivo. Solicite su reactivación a la gestión.",

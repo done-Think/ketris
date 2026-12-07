@@ -104,8 +104,6 @@ export type SimulatedOutcome = 'approve' | 'review' | 'redo'
 
 export type CaptureMode = 'simulated' | 'camera' | 'local'
 
-export type DemoCaptureMode = Exclude<CaptureMode, 'camera'>
-
 export type EvidenceKind = 'front' | 'back' | 'selfie'
 
 export type CaptureEvidenceStep = EvidenceKind | 'liveness'

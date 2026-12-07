@@ -263,11 +263,6 @@ export interface NewMaintenanceAttachment {
   authorName: string | null
 }
 
-export interface MaintenanceProperty {
-  id: string
-  title: string
-}
-
 export interface MaintenanceUserLinkInput {
   contractId: string
   ownerId?: string

@@ -23,8 +23,3 @@ export interface ChargedTenantPage {
   pageSize: number
   statusCounts: TenantStatusCounts
 }
-
-export interface PageQuery {
-  page: number
-  pageSize: number
-}

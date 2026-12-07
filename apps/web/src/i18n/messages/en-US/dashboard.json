@@ -456,7 +456,6 @@
       "validation": "Review the information you entered.",
       "ticketNotFound": "Ticket not found or access unavailable.",
       "propertyNotFound": "Contract or property not found for this user.",
-      "alreadyResolved": "This ticket is already closed.",
       "attachmentInvalid": "Use a JPEG, PNG or WebP image up to 8 MB.",
       "providerNotFound": "Provider not found in this agency.",
       "providerInactive": "This provider is inactive. Ask agency management to reactivate it.",

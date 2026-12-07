@@ -1,4 +1,3 @@
-import type { CreatedOpportunity, Opportunity } from '../types/opportunity.entity.types'
 export type {
   CreatedOpportunity,
   GuaranteeType,
@@ -7,12 +6,3 @@ export type {
   OpportunityStatus,
   OpportunityUpdate,
 } from '../types/opportunity.entity.types'
-
-export function toCreatedOpportunity(opportunity: Opportunity): CreatedOpportunity {
-  return {
-    id: opportunity.id,
-    propertyId: opportunity.propertyId,
-    status: opportunity.status,
-    createdAt: opportunity.createdAt,
-  }
-}

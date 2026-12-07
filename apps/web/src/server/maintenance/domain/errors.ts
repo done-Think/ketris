@@ -18,15 +18,6 @@ export class MaintenancePropertyNotFoundError extends AppError {
   }
 }
 
-export class MaintenanceTicketAlreadyResolvedError extends AppError {
-  constructor() {
-    super('Este chamado já foi resolvido ou fechado.', {
-      status: 409,
-      code: 'MAINTENANCE_TICKET_ALREADY_RESOLVED',
-    })
-  }
-}
-
 export class MaintenanceAttachmentValidationError extends AppError {
   constructor(message: string) {
     super(message, { status: 400, code: 'MAINTENANCE_ATTACHMENT_VALIDATION_ERROR' })
