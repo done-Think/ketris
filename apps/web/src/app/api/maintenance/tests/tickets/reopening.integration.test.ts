@@ -37,8 +37,13 @@ describe('/api/maintenance reopening (database integration)', () => {
     })
     for (const user of [env.fixture.unrelated, env.other.renter]) {
       expect(
-        (await action(id, user.token, { action: 'reopen', status: 'OPEN', reason: 'Denied' }))
-          .status,
+        (
+          await action(id, user.token, {
+            action: 'reopen',
+            status: 'OPEN',
+            reason: 'Denied by the test',
+          })
+        ).status,
       ).toBe(404)
       expect(
         (
@@ -66,7 +71,7 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'IN_PROGRESS',
-          reason: 'Denied',
+          reason: 'Denied by the test',
         })
       ).status,
     ).toBe(403)
@@ -122,7 +127,7 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'OPEN',
-          reason: 'Repeat',
+          reason: 'Repeated leak',
         })
       ).status,
     ).toBe(403)
@@ -138,7 +143,7 @@ describe('/api/maintenance reopening (database integration)', () => {
           await action(id, env.fixture.renter.token, {
             action: 'reopen',
             status: 'OPEN',
-            reason: 'Denied',
+            reason: 'Denied by the test',
           })
         ).status,
       ).toBe(409)
@@ -156,7 +161,7 @@ describe('/api/maintenance reopening (database integration)', () => {
         await action(id, env.fixture.renter.token, {
           action: 'reopen',
           status: 'OPEN',
-          reason: 'Denied',
+          reason: 'Denied by the test',
         })
       ).status,
     ).toBe(404)

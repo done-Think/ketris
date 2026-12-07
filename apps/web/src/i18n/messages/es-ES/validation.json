@@ -58,6 +58,7 @@
     "participantPhoneRequired": "Introduce el teléfono del participante.",
     "audienceRequired": "Selecciona los agentes destinatarios del evento interno.",
     "visitDuration": "Las visitas deben durar al menos 30 minutos.",
+    "scheduleInPast": "Elige una fecha y una hora a partir de ahora.",
     "cancellationReasonRequired": "Introduce el motivo de cancelación.",
     "cancellationStatusRequired": "El motivo de cancelación requiere el estado CANCELLED.",
     "visitInterestRequiresCompleted": "El interés del cliente solo se puede informar en un evento realizado.",

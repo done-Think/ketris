@@ -1,5 +1,5 @@
 import { ConflictError, ForbiddenError } from '@server/shared/errors'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CreateMaintenanceTicketUseCase } from '../../../application/use-cases/create-maintenance-ticket.use-case'
 import { UpdateMaintenanceTicketUseCase } from '../../../application/use-cases/update-maintenance-ticket.use-case'
 import { permissionsFor } from '../../../application/authorization'
@@ -17,6 +17,14 @@ import {
 } from '../../fixtures/maintenance-ticket'
 
 describe('Maintenance scheduling', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-01T12:00:00Z') })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('persists optional appointments and audits staff rescheduling without granting renter editing', async () => {
     const scheduledAt = new Date('2026-10-24T14:00:00Z')
     const repo = repository({ scheduledAt: null, provider: { name: 'Provider' } })
@@ -117,5 +125,25 @@ describe('Maintenance scheduling', () => {
         { action: 'schedule', scheduledAt },
       ),
     ).rejects.toBeInstanceOf(ConflictError)
+  })
+
+  it('refuses to schedule the service in the past, with five minutes of tolerance', async () => {
+    const repo = repository({ provider: { name: 'Provider' }, scheduledAt: null })
+    await expect(
+      actOnTicket(repo, admin, ticket.id, {
+        action: 'schedule',
+        scheduledAt: '2026-09-30T14:00:00.000Z',
+      }),
+    ).rejects.toThrow(new ConflictError('Escolha uma data e um horário a partir de agora.'))
+    expect(repo.mutate).not.toHaveBeenCalled()
+    await actOnTicket(repo, admin, ticket.id, {
+      action: 'schedule',
+      scheduledAt: '2026-10-01T11:57:00.000Z',
+    })
+    expect(repo.mutate).toHaveBeenCalledWith(
+      expect.anything(),
+      { scheduledAt: new Date('2026-10-01T11:57:00.000Z') },
+      expect.objectContaining({ type: 'EDIT' }),
+    )
   })
 })

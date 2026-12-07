@@ -60,15 +60,22 @@ export function createMaintenanceWorkflowSchema(
       )
         require('reason')
       if (
-        values.reason.length > 5000 &&
-        (['contest', 'requestReplacement', 'rejectReplacement'].includes(action) ||
-          (action === 'reopen' && role === 'RENTER'))
-      )
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['reason'],
-          message: t('reasonTooLong'),
-        })
+        ['contest', 'requestReplacement', 'rejectReplacement'].includes(action) ||
+        (action === 'reopen' && role === 'RENTER')
+      ) {
+        if (values.reason && values.reason.length < 10)
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['reason'],
+            message: t('reasonTooShort'),
+          })
+        if (values.reason.length > 5000)
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['reason'],
+            message: t('reasonTooLong'),
+          })
+      }
       if (action === 'assign') require('responsibleId')
       if (action === 'linkContract') require('contractId')
     })
