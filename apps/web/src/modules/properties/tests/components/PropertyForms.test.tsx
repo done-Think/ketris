@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CreatePropertyDashboardPage } from '../../components/CreatePropertyDashboardPage'
 import { EditPropertyDashboardPage } from '../../components/EditPropertyDashboardPage'
 import { editableProperty } from '../fixtures/editable-property'
+import { lookupPostalCode } from '../../services/postal-code-service'
 import type { Property, PropertyMediaInput, PropertyOwnerOption } from '../../types/property'
 
 const state = vi.hoisted(() => ({
@@ -39,6 +40,12 @@ vi.mock('@modules/crm/hooks/use-contacts', () => ({
 vi.mock('../../services/properties-service', () => ({
   propertiesService: { uploadMedia: state.upload },
 }))
+vi.mock('../../services/postal-code-service', async () => {
+  const actual = await vi.importActual<typeof import('../../services/postal-code-service')>(
+    '../../services/postal-code-service',
+  )
+  return { ...actual, lookupPostalCode: vi.fn(actual.lookupPostalCode) }
+})
 vi.mock('../../hooks/use-property-brokers', () => ({
   usePropertyBrokers: () => ({ data: [], isLoading: false, isError: false }),
 }))
@@ -192,6 +199,50 @@ describe('property forms', () => {
     expect(await screen.findByText('Informe o endereço')).toBeVisible()
     expect(screen.queryByLabelText('Área útil')).not.toBeInTheDocument()
   })
+
+  async function openAddressStepWithErrors(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(screen.getByLabelText('Título do anúncio'), 'Casa com jardim')
+    await user.type(screen.getByLabelText('Descrição'), 'Casa ampla com jardim e garagem')
+    await user.click(screen.getByRole('button', { name: 'Próximo' }))
+    await screen.findByLabelText('Endereço', { selector: 'input' })
+    await user.click(screen.getByRole('button', { name: 'Próximo' }))
+    expect(await screen.findByText('Informe o CEP')).toBeVisible()
+  }
+
+  it('clears the required postal code error once a valid postal code is typed', async () => {
+    vi.mocked(lookupPostalCode).mockResolvedValueOnce({
+      street: 'Avenida Paulista',
+      neighborhood: 'Bela Vista',
+      city: 'São Paulo',
+      state: 'SP',
+    })
+    const user = userEvent.setup({ delay: null })
+    render(<CreatePropertyDashboardPage />)
+    await openAddressStepWithErrors(user)
+
+    await user.type(screen.getByLabelText('CEP', { selector: 'input' }), '01310100')
+    await user.tab()
+
+    await waitFor(() => expect(screen.queryByText('Informe o CEP')).not.toBeInTheDocument())
+    expect(screen.getByLabelText('CEP', { selector: 'input' })).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.getByLabelText('Endereço', { selector: 'input' })).toHaveValue('Avenida Paulista')
+  }, 20000)
+
+  it('shows postal code not found instead of the stale required error', async () => {
+    vi.mocked(lookupPostalCode).mockResolvedValueOnce(null)
+    const user = userEvent.setup({ delay: null })
+    render(<CreatePropertyDashboardPage />)
+    await openAddressStepWithErrors(user)
+
+    await user.type(screen.getByLabelText('CEP', { selector: 'input' }), '01999000')
+    await user.tab()
+
+    expect(await screen.findByText(/^CEP não encontrado/)).toBeVisible()
+    expect(screen.queryByText('Informe o CEP')).not.toBeInTheDocument()
+  }, 20000)
 
   async function fillDraftUntilPublication(user: ReturnType<typeof userEvent.setup>) {
     await user.type(screen.getByLabelText('Título do anúncio'), 'Casa com jardim')

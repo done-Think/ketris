@@ -53,7 +53,10 @@ export function CreatePropertyAddressStepFields({
               }}
               onBlur={() => {
                 field.onBlur()
-                if (name === 'zipCode') void postalCode.lookup()
+                if (name !== 'zipCode') return
+                if (fieldState.error)
+                  setValue('zipCode', getValues('zipCode'), { shouldValidate: true })
+                void postalCode.lookup()
               }}
               label={t(`fields.${label}`)}
               select={name === 'state'}
