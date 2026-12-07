@@ -2,7 +2,8 @@ import { authContainer } from '@server/auth/container'
 import { assertInstagramActor } from '@server/instagram/domain/access'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
-import { getRequestSession } from '@server/auth/session/get-request-session'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@server/auth/session/auth-options'
 import { instagramContainer } from '@server/instagram/container'
 import { getInstagramConfig } from '@server/instagram/config'
 import { InstagramError } from '@server/instagram/domain/errors'
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   }
   const redirect = new URL('/pt/dashboard/profile', config.mediaOrigin)
   try {
-    const session = await getRequestSession()
+    const session = await getServerSession(authOptions)
     if (
       !session?.user?.id ||
       !session.tenantId ||
