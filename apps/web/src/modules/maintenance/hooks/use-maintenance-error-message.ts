@@ -23,5 +23,6 @@ export function useMaintenanceErrorMessage() {
           MAINTENANCE_PROVIDER_NOT_FOUND: t('providerNotFound'),
           MAINTENANCE_PROVIDER_INACTIVE: t('providerInactive'),
           MAINTENANCE_PROVIDER_ALREADY_EXISTS: t('providerExists'),
+          MAINTENANCE_REPLACEMENT_SAME_PROVIDER: t('replacementSameProvider'),
         })
 }

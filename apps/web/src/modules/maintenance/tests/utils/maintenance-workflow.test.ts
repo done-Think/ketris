@@ -4,7 +4,10 @@ import { createMaintenanceLinksSchema } from '../../schemas/maintenance-links-sc
 import { createMaintenanceWorkflowSchema } from '../../schemas/maintenance-workflow-schema'
 import type { MaintenanceProviderOption } from '../../types/maintenance-provider'
 import type { MaintenanceWorkflowFormValues } from '../../types/maintenance-workflow'
-import { buildMaintenanceWorkflowAction } from '../../utils/maintenance-workflow'
+import {
+  buildMaintenanceWorkflowAction,
+  withoutReplacedProvider,
+} from '../../utils/maintenance-workflow'
 
 const translate = (key: string) => key
 
@@ -102,6 +105,18 @@ describe('buildMaintenanceWorkflowAction', () => {
         { action: 'linkContract' },
       ),
     ).toEqual({ action: 'linkContract', contractId: 'c1' })
+  })
+})
+
+describe('withoutReplacedProvider', () => {
+  const other = { ...catalogProvider, id: 'p2', name: 'Elétrica' }
+
+  it('hides the provider being replaced and keeps the others', () => {
+    expect(withoutReplacedProvider([catalogProvider, other], 'p1')).toEqual([other])
+  })
+
+  it('keeps every option when no provider is being replaced', () => {
+    expect(withoutReplacedProvider([catalogProvider, other])).toEqual([catalogProvider, other])
   })
 })
 

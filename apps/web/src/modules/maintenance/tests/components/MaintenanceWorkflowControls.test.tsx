@@ -3,18 +3,29 @@ import {
   maintenanceTicketFixture,
 } from '../fixtures/maintenance-ticket'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MaintenanceWorkflowControls } from '../../components/MaintenanceWorkflowControls'
 import { useMaintenanceAction, useMaintenanceOptions } from '../../hooks/use-maintenance'
+import { useMaintenanceProviderOptions } from '../../hooks/use-maintenance-providers'
 import type { ApiMaintenanceTicket } from '../../types/service'
 
+const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }))
+
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
+
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }))
 
 vi.mock('../../hooks/use-maintenance', () => ({
   useMaintenanceAction: vi.fn(),
   useMaintenanceOptions: vi.fn(),
+}))
+
+vi.mock('../../hooks/use-maintenance-providers', () => ({
+  useMaintenanceProviderOptions: vi.fn(),
 }))
 
 const ticket: ApiMaintenanceTicket = maintenanceTicketFixture({
@@ -49,6 +60,12 @@ const ticket: ApiMaintenanceTicket = maintenanceTicketFixture({
   attachments: [],
 })
 
+const catalogEntry = {
+  active: true,
+  createdAt: '2025-02-20T00:00:00.000Z',
+  updatedAt: '2025-02-20T00:00:00.000Z',
+}
+
 function mockSession(role: 'OWNER' | 'AGENT') {
   vi.mocked(useSession).mockReturnValue({
     data: { tenantId: 'tenant-1', user: { id: 'user-1' }, role },
@@ -67,6 +84,21 @@ describe('MaintenanceWorkflowControls', () => {
       mutateAsync: vi.fn(),
       isPending: false,
     } as unknown as ReturnType<typeof useMaintenanceAction>)
+    vi.mocked(useMaintenanceProviderOptions).mockReturnValue({
+      data: {
+        pages: [
+          {
+            items: [
+              { ...catalogEntry, id: 'provider-1', name: 'Hidráulica Rápida' },
+              { ...catalogEntry, id: 'provider-2', name: 'Elétrica Central' },
+            ],
+          },
+        ],
+      },
+      isFetching: false,
+      isError: false,
+      hasNextPage: false,
+    } as unknown as ReturnType<typeof useMaintenanceProviderOptions>)
   })
 
   it('lets an OWNER session role decide a pending replacement request', () => {
@@ -75,6 +107,50 @@ describe('MaintenanceWorkflowControls', () => {
 
     expect(screen.getByRole('button', { name: 'Aprovar troca' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Rejeitar troca' })).toBeVisible()
+  })
+
+  it('leaves the replaced provider out of the catalog when approving a replacement', async () => {
+    mockSession('OWNER')
+    render(
+      <MaintenanceWorkflowControls
+        ticket={{ ...ticket, provider: { id: 'provider-1', name: 'Hidráulica Rápida' } }}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aprovar troca' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir opções' }))
+
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Elétrica Central',
+    ])
+  })
+
+  it('explains when the API refuses approving the replacement with the current provider', async () => {
+    mockSession('OWNER')
+    vi.mocked(useMaintenanceAction).mockReturnValue({
+      mutateAsync: vi.fn().mockRejectedValue(
+        new AxiosError('Conflict', '409', undefined, undefined, {
+          status: 409,
+          data: { error: { code: 'MAINTENANCE_REPLACEMENT_SAME_PROVIDER' } },
+        } as AxiosResponse),
+      ),
+      isPending: false,
+    } as unknown as ReturnType<typeof useMaintenanceAction>)
+    render(
+      <MaintenanceWorkflowControls
+        ticket={{ ...ticket, provider: { id: 'provider-1', name: 'Hidráulica Rápida' } }}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aprovar troca' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir opções' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Elétrica Central' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(enqueueSnackbar).toHaveBeenCalledWith(
+      'Escolha um prestador diferente do atual para aprovar a troca.',
+      { variant: 'error' },
+    )
   })
 
   it('hides the replacement decision from other session roles', () => {
