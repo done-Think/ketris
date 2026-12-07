@@ -7,10 +7,7 @@ import type { useMarketplaceSearch } from '../hooks/use-marketplace-search'
 import type { PropertyCardData } from '@shared/types'
 import type { MapLocation } from './map-location'
 import type { searchOptions } from '../config/search-filters'
-import type {
-  createMarketplaceSearchFormSchema,
-  createSearchResultsFiltersFormSchema,
-} from '../schemas/marketplace-search-schema'
+import type { createSearchResultsFiltersFormSchema } from '../schemas/marketplace-search-schema'
 
 export type SearchFilterKey = keyof typeof searchOptions
 
@@ -28,10 +25,6 @@ export type SearchResultProperty = PropertyCardData & {
     longitude: number
   }
 }
-
-export type MarketplaceSearchFormValues = z.infer<
-  ReturnType<typeof createMarketplaceSearchFormSchema>
->
 
 export type SearchResultsFiltersFormValues = z.infer<
   ReturnType<typeof createSearchResultsFiltersFormSchema>

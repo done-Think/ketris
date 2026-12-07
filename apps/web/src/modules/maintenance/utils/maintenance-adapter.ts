@@ -90,24 +90,6 @@ export function mapMaintenanceTicketListItemFromApi(
   }
 }
 
-export function mapMaintenanceTicketFromApi(
-  ticket: ApiMaintenanceTicket,
-  format: MaintenanceDateFormatter = formatDate,
-): MaintenanceTicket {
-  return {
-    id: ticket.id,
-    propertyId: ticket.propertyId,
-    property: ticket.propertyTitle,
-    category: ticket.category,
-    priority: mapMaintenancePriorityFromApi(ticket.priority),
-    tenant: ticket.openedByName,
-    openedAt: format(ticket.createdAt),
-    status: mapMaintenanceStatusFromApi(ticket.status),
-    title: ticket.title,
-    description: ticket.description,
-  }
-}
-
 export function mapMaintenanceTicketToFormValues(
   ticket: ApiMaintenanceTicket,
 ): MaintenanceTicketFormValues {

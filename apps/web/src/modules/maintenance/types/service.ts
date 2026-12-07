@@ -3,7 +3,6 @@ import type {
   ListMaintenanceTicketsQueryDTO,
   MaintenanceActionDTO,
   MaintenanceActivityDTO,
-  MaintenanceActivityTypeDTO,
   MaintenanceAttachmentDTO,
   MaintenanceLinksDTO,
   MaintenanceOptionsDTO,
@@ -23,7 +22,6 @@ export type MaintenanceOptions = MaintenanceOptionsDTO
 export type MaintenanceProvider = NonNullable<MaintenanceTicketDTO['provider']>
 export type ApiMaintenanceTicketStatus = MaintenanceTicketStatusDTO
 export type ApiMaintenanceTicketPriority = MaintenanceTicketPriorityDTO
-export type ApiMaintenanceActivityType = MaintenanceActivityTypeDTO
 export type ApiMaintenanceActivity = MaintenanceActivityDTO
 export type ApiMaintenanceAttachment = MaintenanceAttachmentDTO
 

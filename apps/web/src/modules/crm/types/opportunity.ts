@@ -1,7 +1,6 @@
 import type {
   ListOpportunityResponsiblesResponseDTO,
   CreateOpportunityRequestDTO,
-  OpportunityActivityDTO,
   OpportunityDTO,
   PatchOpportunityRequestDTO,
   RespondOpportunityRequestDTO,
@@ -9,14 +8,12 @@ import type {
 import type { z } from 'zod'
 
 import type {
-  contractGuaranteeSchema,
   createEditOpportunityFormSchema,
   createOpportunityFormSchema,
   opportunityStatusSchema,
 } from '../schemas/opportunity-schema'
 
 export type OpportunityStatus = z.infer<typeof opportunityStatusSchema>
-export type ContractGuarantee = z.infer<typeof contractGuaranteeSchema>
 export type OpportunityFilters = Omit<
   import('@shared/types/generated/crm/dto').ListOpportunitiesQueryDTO,
   'includeArchived' | 'statuses'
@@ -37,8 +34,6 @@ export type CreateOpportunityPayload = CreateOpportunityRequestDTO
 export type OpportunityResponseAction = RespondOpportunityRequestDTO['action']
 
 export type RespondOpportunityPayload = RespondOpportunityRequestDTO
-
-export type OpportunityActivityRecord = OpportunityActivityDTO
 
 export type OpportunityResponsibleOption =
   ListOpportunityResponsiblesResponseDTO['responsibles'][number]

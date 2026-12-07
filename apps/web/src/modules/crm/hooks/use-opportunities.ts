@@ -265,13 +265,3 @@ export function useInfiniteOpportunities(filters: OpportunityFilters, enabled = 
     enabled: scope.enabled && enabled,
   })
 }
-
-export function useCrmProperty(propertyId: string | null | undefined) {
-  const scope = useTenantSessionScope()
-  const tenantId = scope.tenantId
-  return useQuery({
-    queryKey: [...queryDomainKeys.crmPublishedProperty, tenantId, propertyId ?? '', scope.actorKey],
-    queryFn: () => crmService.getPublishedProperty(propertyId!),
-    enabled: scope.enabled && Boolean(propertyId),
-  })
-}
