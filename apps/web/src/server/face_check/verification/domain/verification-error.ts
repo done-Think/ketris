@@ -11,13 +11,15 @@ export class VerificationError extends AppError {
     super(code, {
       code,
       status:
-        code === 'SESSION_NOT_FOUND' || code === 'EVIDENCE_NOT_FOUND'
-          ? 404
-          : code === 'SESSION_EXPIRED' || code === 'EVIDENCE_DELETED'
-            ? 410
-            : code.startsWith('ANALYSIS_')
-              ? 503
-              : 409,
+        code === 'FORBIDDEN'
+          ? 403
+          : code === 'SESSION_NOT_FOUND' || code === 'EVIDENCE_NOT_FOUND'
+            ? 404
+            : code === 'SESSION_EXPIRED' || code === 'EVIDENCE_DELETED'
+              ? 410
+              : code.startsWith('ANALYSIS_')
+                ? 503
+                : 409,
     })
     this.name = 'VerificationError'
   }

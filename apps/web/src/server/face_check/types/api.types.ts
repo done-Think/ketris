@@ -23,6 +23,7 @@ export type VerificationErrorCode =
   | 'LIVENESS_FAILED'
   | 'SESSION_NOT_REJECTED'
   | 'VERIFICATION_INCOMPLETE'
+  | 'FORBIDDEN'
 
 export type ApiErrorCode =
   | VerificationErrorCode
