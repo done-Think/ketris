@@ -9,7 +9,7 @@ vi.mock('../../hooks/use-agenda-properties', () => ({
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SnackbarProvider } from 'notistack'
-import dayjs from 'dayjs'
+import { agendaWallClock } from '@shared/lib/utils/agenda-scheduling'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { AgendaEventFormDialog } from '../../components/AgendaEventFormDialog'
 import { AgendaEventDetailDialog } from '../../components/AgendaEventDetailDialog'
@@ -21,16 +21,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-// Form fields use browser-local time; their instants must still represent São Paulo hours.
-function localSchedule(instant: string) {
-  const date = dayjs(instant)
-  return {
-    scheduledDate: date.format('YYYY-MM-DD'),
-    scheduledTime: date.format('HH:mm'),
-  }
+function saoPauloSchedule(instant: string) {
+  const { date, time } = agendaWallClock(new Date(instant))
+  return { scheduledDate: date, scheduledTime: time }
 }
 
-const lateSchedule = localSchedule('2031-03-01T22:00:00-03:00')
+const lateSchedule = saoPauloSchedule('2031-03-01T22:00:00-03:00')
 
 function createForm() {
   const onCreate = vi.fn().mockResolvedValue(undefined)
@@ -94,7 +90,7 @@ it('cancels the pending submission when the form closes', async () => {
 
 it('revalidates changed values instead of saving the stale period shown before confirmation', async () => {
   const { onCreate } = createForm()
-  const daytimeSchedule = localSchedule('2031-03-01T12:00:00-03:00')
+  const daytimeSchedule = saoPauloSchedule('2031-03-01T12:00:00-03:00')
   await userEvent.click(screen.getByRole('button', { name: 'Criar evento' }))
   await screen.findByRole('button', { name: 'Continuar' })
   fireEvent.change(screen.getByLabelText('Data'), {
@@ -114,7 +110,7 @@ it('revalidates changed values instead of saving the stale period shown before c
 })
 
 it('warns when an edited duration extends past business hours', async () => {
-  const schedule = localSchedule('2031-03-01T17:30:00-03:00')
+  const schedule = saoPauloSchedule('2031-03-01T17:30:00-03:00')
   const event: AgendaEvent = {
     id: 'event',
     scheduledDate: schedule.scheduledDate,
