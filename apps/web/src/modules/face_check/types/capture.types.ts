@@ -45,8 +45,6 @@ export interface CaptureFlowState extends CaptureDraftState {
 }
 
 export type CaptureFlowStore = StoreApi<CaptureFlowState>
-
-export type DocumentGuide = 'idle' | 'warn' | 'ok'
 export type DocumentOrientation = 'landscape' | 'portrait'
 
 export type ViewportCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'
@@ -125,12 +123,6 @@ export interface CameraStream {
   grabPhoto: (crop?: NormalizedImageCrop) => Promise<Blob>
   sampleFrame: () => Promise<Blob>
   restart: () => void
-}
-
-export interface FaceProximityOptions {
-  token: string
-  enabled: boolean
-  grabFrame: () => Promise<Blob>
 }
 
 export interface CameraFallbackProps {

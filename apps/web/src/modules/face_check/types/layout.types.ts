@@ -2,10 +2,6 @@ import type { ReactNode } from 'react'
 
 import type { SessionStatus } from './session.types'
 
-export interface ChildrenProps {
-  children: ReactNode
-}
-
 export interface PageHeaderProps {
   title: ReactNode
   subtitle?: ReactNode
