@@ -26,7 +26,7 @@ import { DashboardNotificationsProvider } from '@shared/components/layout/Dashbo
 import { makeQueryClient } from '@shared/lib/query/query-client'
 import { getDatePickerLocaleText, getLocalizedTheme } from '@shared/theme/localized-theme'
 
-export function Providers({ children, nonce }: ProvidersProps) {
+export function Providers({ children, nonce, session }: ProvidersProps) {
   const [queryClient] = useState(() => makeQueryClient())
   const locale = useLocale()
   const theme = useMemo(() => getLocalizedTheme(locale), [locale])
@@ -35,7 +35,7 @@ export function Providers({ children, nonce }: ProvidersProps) {
     <AppRouterCacheProvider options={{ enableCssLayer: true, nonce }}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <SessionRecoveryProvider>
+        <SessionRecoveryProvider session={session}>
           <HttpClientSessionBridge />
           <QueryClientProvider client={queryClient}>
             <SnackbarProvider

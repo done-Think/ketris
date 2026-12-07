@@ -1,5 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Metadata } from 'next'
+import { getServerSession } from 'next-auth'
 import { getMessages, getTranslations } from 'next-intl/server'
 import { Roboto, Space_Grotesk } from 'next/font/google'
 import { notFound } from 'next/navigation'
@@ -12,6 +13,7 @@ import { selectMessages } from '@/i18n/message-selection'
 import { isAppLocale, locales } from '@/i18n/routing'
 import type { AppLocale } from '@/i18n/types/locale.types'
 import type { LocaleLayoutProps } from '@/i18n/types/route.types'
+import { authOptions } from '@server/auth/session/auth-options'
 import { LocaleProviders, Providers } from '../providers'
 
 const roboto = Roboto({
@@ -53,8 +55,13 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale: routeLocale } = await params
   const locale = getValidatedLocale(routeLocale)
-  const messages = selectMessages(await getMessages({ locale }), [])
-  const nonce = (await headers()).get('x-nonce') ?? undefined
+  const [allMessages, requestHeaders, session] = await Promise.all([
+    getMessages({ locale }),
+    headers(),
+    getServerSession(authOptions),
+  ])
+  const messages = selectMessages(allMessages, [])
+  const nonce = requestHeaders.get('x-nonce') ?? undefined
 
   return (
     <html
@@ -63,7 +70,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     >
       <body suppressHydrationWarning>
         <LocaleProviders i18n={{ locale, messages, timeZone: defaultTimeZone }}>
-          <Providers nonce={nonce}>{children}</Providers>
+          <Providers nonce={nonce} session={session}>
+            {children}
+          </Providers>
         </LocaleProviders>
       </body>
     </html>
