@@ -459,6 +459,7 @@
       "providerNotFound": "Provider not found in this agency.",
       "providerInactive": "This provider is inactive. Ask agency management to reactivate it.",
       "providerExists": "A provider with these details already exists in this agency.",
+      "replacementSameProvider": "Choose a provider other than the current one to approve the replacement.",
       "storageUnavailable": "Attachment storage is unavailable. Try again later.",
       "uploadExpired": "The upload authorization expired. Upload the file again.",
       "uploadInvalid": "Unable to confirm this upload. Upload the file again."

@@ -48,6 +48,15 @@ export class MaintenanceProviderInactiveError extends AppError {
   }
 }
 
+export class MaintenanceReplacementSameProviderError extends AppError {
+  constructor() {
+    super('Escolha um prestador diferente do atual para aprovar a troca.', {
+      status: 409,
+      code: 'MAINTENANCE_REPLACEMENT_SAME_PROVIDER',
+    })
+  }
+}
+
 export class MaintenanceProviderAlreadyExistsError extends AppError {
   constructor() {
     super('Já existe um prestador com esses dados nesta imobiliária.', {

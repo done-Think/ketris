@@ -459,6 +459,7 @@
       "providerNotFound": "Prestador no encontrado en esta inmobiliaria.",
       "providerInactive": "Este prestador está inactivo. Solicite su reactivación a la gestión.",
       "providerExists": "Ya existe un prestador con estos datos en esta inmobiliaria.",
+      "replacementSameProvider": "Elija un prestador distinto del actual para aprobar el cambio.",
       "storageUnavailable": "El servicio de archivos no está disponible. Intente más tarde.",
       "uploadExpired": "La autorización de envío expiró. Envíe el archivo de nuevo.",
       "uploadInvalid": "No se pudo confirmar este envío. Envíe el archivo de nuevo."
