@@ -1,7 +1,9 @@
 // @vitest-environment node
 import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { handleRouteError } from '@server/shared/http/handle-route-error'
+import { isImageDecodeError } from '@server/shared/images/image-processing-error'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 import {
@@ -14,6 +16,9 @@ import {
   gpsIfdPointerTags,
 } from '../fixtures/uploaded-image-files'
 
+const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
+vi.mock('@sentry/nextjs', () => ({ captureException }))
+
 const sanitizer = new SharpImageSanitizer()
 
 function sanitize(body: Uint8Array, filename = 'photo') {
@@ -21,6 +26,10 @@ function sanitize(body: Uint8Array, filename = 'photo') {
 }
 
 describe('SharpImageSanitizer', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it.each([
     ['jpeg', 'casa.jpeg', 'image/jpeg', 'casa.jpeg', 'jpeg'],
     ['png', 'logo.png', 'image/webp', 'logo.webp', 'webp'],
@@ -90,6 +99,26 @@ describe('SharpImageSanitizer', () => {
     await expect(sanitize(image.subarray(0, image.length - 40))).resolves.toBeNull()
   })
 
+  it('rejects a webp whose header is intact but whose pixels are corrupted', async () => {
+    const image = await sharp({
+      create: { width: 64, height: 48, channels: 3, background: '#286edc' },
+    })
+      .webp({ lossless: true })
+      .toBuffer()
+    const corrupted = Buffer.from(image).fill(0, 25)
+
+    await expect(sharp(corrupted).metadata()).resolves.toMatchObject({ format: 'webp' })
+    await expect(sanitize(corrupted)).resolves.toBeNull()
+  })
+
+  it.each([
+    'webp2vips: unable to read pixels',
+    'jpeg2vips: out of order read',
+    'png2vips: bad chunk',
+  ])('treats the libvips pixel read failure "%s" as an invalid image', (message) => {
+    expect(isImageDecodeError(new Error(message))).toBe(true)
+  })
+
   it('rejects an animated image', async () => {
     await expect(sanitize(await createAnimatedWebp())).resolves.toBeNull()
   })
@@ -102,5 +131,36 @@ describe('SharpImageSanitizer', () => {
     await expect(
       limited.sanitize({ filename: 'a.png', body: await body(10) }),
     ).resolves.toMatchObject({ contentType: 'image/webp' })
+  })
+
+  it('reports a sharp failure that is not about the image as a 503 with its cause', async () => {
+    const outOfMemory = new Error('vips_malloc: out of memory --- size == 64MB')
+    vi.spyOn(sharp.prototype, 'metadata').mockRejectedValueOnce(outOfMemory)
+
+    const failure = sanitize(await createTestImage('png'), 'logo.png')
+
+    await expect(failure).rejects.toMatchObject({
+      status: 503,
+      code: 'IMAGE_PROCESSING_UNAVAILABLE',
+      cause: outOfMemory,
+    })
+  })
+
+  it('sends the 503 to Sentry with only the name of the sharp failure', async () => {
+    vi.spyOn(sharp.prototype, 'metadata').mockRejectedValueOnce(
+      new Error('vips_malloc: out of memory --- size == 64MB'),
+    )
+    const error = await sanitize(await createTestImage('png'), 'logo.png').catch(
+      (caught: unknown) => caught,
+    )
+
+    const response = handleRouteError(error)
+
+    expect(response.status).toBe(503)
+    expect(captureException).toHaveBeenCalledTimes(1)
+    const reported = captureException.mock.calls[0][0]
+    expect(reported).toMatchObject({ code: 'IMAGE_PROCESSING_UNAVAILABLE' })
+    expect(reported.cause).toMatchObject({ name: 'Error', message: 'none' })
+    expect(JSON.stringify(reported.cause)).not.toContain('vips_malloc')
   })
 })

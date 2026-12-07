@@ -58,6 +58,10 @@ export function registerMaintenanceAttachmentsOpenApi(registry: OpenAPIRegistry)
       },
       404: { description: 'Chamado, tenant ou autor fora do escopo.' },
       409: { description: 'Autorização expirada, chamado encerrado ou alteração concorrente.' },
+      503: {
+        description:
+          'Storage indisponível ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). O arquivo enviado continua disponível para concluir de novo.',
+      },
     },
   })
   registry.registerPath({

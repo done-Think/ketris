@@ -9,7 +9,10 @@ import {
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
-import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
+import {
+  imageProcessingUnavailableResponses,
+  imageUploadSizeResponses,
+} from '@server/shared/http/image-upload-responses'
 
 import {
   addMaintenanceTicketNoteRequestSchema,
@@ -46,6 +49,7 @@ export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
     },
     responses: {
       ...imageUploadSizeResponses,
+      ...imageProcessingUnavailableResponses,
       201: {
         description: 'Anexo e atividade registrados.',
         content: { 'application/json': { schema: maintenanceAttachmentResponseSchema } },

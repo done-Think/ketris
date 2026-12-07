@@ -43,6 +43,7 @@ export class S3MaintenanceAttachmentStorage
       throw new AppError('Serviço de anexos indisponível.', {
         status: 503,
         code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+        cause: error,
       })
     }
   }

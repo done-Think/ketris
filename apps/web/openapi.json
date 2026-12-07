@@ -6363,6 +6363,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postAuthMeAvatar",
@@ -9800,6 +9806,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postMarketplaceProfilesMedia",
@@ -10618,7 +10630,7 @@
             }
           },
           "503": {
-            "description": "Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE).",
+            "description": "Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE) ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE).",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -16112,6 +16124,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Storage indisponível ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). O arquivo enviado continua disponível para concluir de novo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postMaintenanceTicketsByIdAttachmentsComplete"
@@ -16214,6 +16232,12 @@
           },
           "413": {
             "description": "Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
