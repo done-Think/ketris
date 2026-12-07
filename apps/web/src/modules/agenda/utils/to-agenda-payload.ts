@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import { agendaWallClockToDate } from '@shared/lib/utils/agenda-scheduling'
 import { agendaOtherPropertyValue } from '../schemas/agenda-event-form-schema'
 import type {
   AgendaEventFormValues,
@@ -11,7 +11,7 @@ function agendaFormPayload(values: AgendaEventFormValues) {
   return {
     ...toAgendaAudiencePayload(values),
     title: values.title,
-    start: dayjs(`${values.scheduledDate}T${values.scheduledTime}`).toISOString(),
+    start: agendaWallClockToDate(values.scheduledDate, values.scheduledTime).toISOString(),
     durationMinutes: values.durationMinutes,
     participantName: values.participant,
     participantPhone: values.phone,

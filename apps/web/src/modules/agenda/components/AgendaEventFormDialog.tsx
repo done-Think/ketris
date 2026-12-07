@@ -19,6 +19,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
+import { agendaWallClock } from '@shared/lib/utils/agenda-scheduling'
 
 import { buildAgendaEventFormSchema } from '../schemas/agenda-event-form-schema'
 import type { AgendaEventFormDialogProps, AgendaEventFormValues } from '../types/agenda-event'
@@ -28,7 +29,7 @@ import { AgendaEventFormFields } from './AgendaEventFormFields'
 import { useAgendaScheduleConfirmation } from '../hooks/use-agenda-schedule-confirmation'
 
 function buildDefaultValues(): AgendaEventFormValues {
-  const earliestSlot = computeEarliestSchedulableSlot()
+  const earliestSlot = agendaWallClock(computeEarliestSchedulableSlot().toDate())
 
   return {
     outsideBusinessHoursConfirmed: false,
@@ -42,8 +43,8 @@ function buildDefaultValues(): AgendaEventFormValues {
     participant: '',
     phone: '',
     propertyId: '',
-    scheduledDate: earliestSlot.format('YYYY-MM-DD'),
-    scheduledTime: earliestSlot.format('HH:mm'),
+    scheduledDate: earliestSlot.date,
+    scheduledTime: earliestSlot.time,
     title: '',
   }
 }

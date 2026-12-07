@@ -203,15 +203,18 @@ describeIsolated(
       cy.get('input[name="propertyId"]').type(propertyTitle)
       cy.contains('[role="option"]', propertyTitle).click()
       cy.get('input[name="title"]').clear().type(`Visita ${renter.name}`)
-      cy.get('input[name="scheduledDate"]').clear().type(saoPauloDate(nextBusinessDay()))
-      // O CI roda o navegador em UTC; 14h UTC = 11h em São Paulo, dentro do horário comercial.
-      pickTime('14:00')
+      const visitDate = saoPauloDate(nextBusinessDay())
+      cy.get('input[name="scheduledDate"]').clear().type(visitDate)
+      pickTime('10:00')
       cy.get('input[name="participant"]').type(renter.name)
       cy.get('input[name="phone"]').type('11966665555')
       cy.get('input[name="kind"]').parent().find('[role="combobox"]').click()
       cy.contains('[role="option"]', /^Visita$/).click()
       cy.contains('button', 'Criar evento').click()
-      cy.wait('@event').its('response.statusCode').should('eq', 201)
+      cy.wait('@event').then(({ request, response }) => {
+        expect(response?.statusCode).to.eq(201)
+        expect(request.body.start).to.eq(`${visitDate}T13:00:00.000Z`)
+      })
       cy.get('button').filter(':visible').contains(`Visita ${renter.name}`).should('exist')
     })
 
