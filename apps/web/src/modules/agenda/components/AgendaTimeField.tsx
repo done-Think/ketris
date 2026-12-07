@@ -72,7 +72,7 @@ export function AgendaTimeField({ control }: AgendaTimeFieldProps) {
         label={t('fields.time')}
         fullWidth
         error={Boolean(fieldState.error)}
-        helperText={fieldState.error?.message}
+        helperText={fieldState.error?.message ?? t('fields.timeZone')}
         onClick={() => setOpen(true)}
         onKeyDown={(event) => {
           if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {

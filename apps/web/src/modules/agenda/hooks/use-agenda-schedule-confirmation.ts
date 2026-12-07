@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import dayjs from 'dayjs'
+import { agendaWallClockToDate } from '@shared/lib/utils/agenda-scheduling'
 import type { AgendaEventFormValues } from '../types/agenda-event'
 import type { AgendaSchedule, AgendaScheduleConfirmationOptions } from '../types/agenda-schedule'
 import { agendaPeriod, sameAgendaPeriod } from '../utils/agenda-schedule'
@@ -17,7 +18,7 @@ export function useAgendaScheduleConfirmation({
 
   function outsideBusinessHours(values: AgendaSchedule) {
     return !isWithinBusinessHours(
-      dayjs(`${values.scheduledDate}T${values.scheduledTime}`),
+      dayjs(agendaWallClockToDate(values.scheduledDate, values.scheduledTime)),
       values.durationMinutes,
     )
   }

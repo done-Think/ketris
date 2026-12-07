@@ -1,5 +1,6 @@
 import dayjs, { type Dayjs } from 'dayjs'
 
+import { agendaWallClockToDate } from '@shared/lib/utils/agenda-scheduling'
 import {
   hasAgendaEventStarted,
   isAgendaOutcomeStatus,
@@ -20,7 +21,7 @@ import type {
 import { canEditAgendaEvent } from './can-edit-agenda-event'
 
 export function agendaEventStart(event: AgendaEvent): Dayjs {
-  return dayjs(`${event.scheduledDate}T${event.time}`)
+  return dayjs(agendaWallClockToDate(event.scheduledDate, event.time))
 }
 
 export function isAgendaEventClosed(event: AgendaEvent): boolean {

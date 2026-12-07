@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
+import { agendaWallClock } from '@shared/lib/utils/agenda-scheduling'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 
@@ -61,7 +62,7 @@ export function useDashboardAgendaNotifications(): DashboardNotificationItem[] {
         message: t('todayVisitMessage', {
           participant: event.participantName,
           property: event.propertyReference ?? event.propertyLabel ?? t('propertyNotInformed'),
-          time: dayjs(event.start).format('HH:mm'),
+          time: agendaWallClock(new Date(event.start)).time,
         }),
       }))
   }, [eventsQuery.data, session?.role, t])

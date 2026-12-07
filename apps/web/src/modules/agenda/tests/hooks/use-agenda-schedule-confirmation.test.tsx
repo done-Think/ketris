@@ -94,3 +94,21 @@ it('não abre confirmação para um horário comercial', async () => {
   expect(result.current.confirmation.waiting).toBe(false)
   expect(onSubmit).toHaveBeenCalledOnce()
 })
+it('não abre confirmação às 10h de São Paulo com o navegador em UTC', async () => {
+  const originalTimeZone = process.env.TZ
+  process.env.TZ = 'UTC'
+  try {
+    const { result, onSubmit } = setup({
+      ...values(),
+      scheduledDate: '2031-03-03',
+      scheduledTime: '10:00',
+    })
+    await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
+    expect(result.current.confirmation.waiting).toBe(false)
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ outsideBusinessHoursConfirmed: false }),
+    )
+  } finally {
+    process.env.TZ = originalTimeZone
+  }
+})

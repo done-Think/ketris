@@ -39,7 +39,7 @@ describe('buildAgendaEventFormSchema', () => {
   })
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-09-29T09:00:00'))
+    vi.setSystemTime(new Date('2026-09-29T09:00:00-03:00'))
   })
 
   afterEach(() => {

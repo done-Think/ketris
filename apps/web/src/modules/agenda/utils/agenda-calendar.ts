@@ -1,5 +1,9 @@
 import dayjs, { type Dayjs } from 'dayjs'
-import { AGENDA_BUSINESS_HOURS_START } from '@shared/lib/utils/agenda-scheduling'
+import {
+  AGENDA_BUSINESS_HOURS_START,
+  agendaWallClock,
+  agendaWallClockToDate,
+} from '@shared/lib/utils/agenda-scheduling'
 import { isAgendaOutcomeStatus } from '@shared/lib/utils/agenda-outcome'
 
 import type { DashboardNotificationItem } from '@shared/types/dashboard-notification'
@@ -47,9 +51,8 @@ export function buildAgendaCalendarDays(weekStartDate: Dayjs, locale: string): A
 export function getEventEndTime(
   event: Pick<AgendaEvent, 'durationMinutes' | 'scheduledDate' | 'time'>,
 ) {
-  return dayjs(`${event.scheduledDate}T${event.time}`)
-    .add(event.durationMinutes, 'minute')
-    .format('HH:mm')
+  const start = agendaWallClockToDate(event.scheduledDate, event.time)
+  return agendaWallClock(new Date(start.getTime() + event.durationMinutes * 60000)).time
 }
 
 export function getAgendaWeekRange(days: AgendaCalendarDay[]): AgendaWeekRange {

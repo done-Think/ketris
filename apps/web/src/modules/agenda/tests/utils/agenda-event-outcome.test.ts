@@ -11,9 +11,9 @@ import {
 } from '../../utils/agenda-event-outcome'
 import { agendaEventFixture } from '../fixtures/agenda-event'
 
-const startedAt = dayjs('2031-03-01T12:30:00')
-const endedAt = dayjs('2031-03-01T13:00:00')
-const beforeStart = dayjs('2031-03-01T11:59:00')
+const startedAt = dayjs('2031-03-01T12:30:00-03:00')
+const endedAt = dayjs('2031-03-01T13:00:00-03:00')
+const beforeStart = dayjs('2031-03-01T11:59:00-03:00')
 const agent = { role: 'AGENT' as const, userId: 'agent-1' }
 const owner = { role: 'OWNER' as const, userId: 'owner-1' }
 
