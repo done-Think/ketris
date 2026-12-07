@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
       include: ['src/**/*.integration.test.ts'],
       env,
       testTimeout: 15_000,
+      minWorkers: 1,
+      maxWorkers: 4,
     },
     resolve: {
       alias: {
@@ -21,7 +23,7 @@ export default defineConfig(({ mode }) => {
         '@shared': path.resolve(__dirname, './src/shared'),
         '@config': path.resolve(__dirname, './src/config'),
         '@server': path.resolve(__dirname, './src/server'),
-      'server-only': path.resolve(__dirname, './src/test/server-only.ts'),
+        'server-only': path.resolve(__dirname, './src/test/server-only.ts'),
       },
     },
   }
