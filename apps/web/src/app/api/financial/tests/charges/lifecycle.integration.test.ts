@@ -62,6 +62,11 @@ function request(token: string, path: string, method = 'GET', body?: unknown) {
 }
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) })
+const thisYear = new Date().getUTCFullYear()
+const pastYear = thisYear - 4
+const listedYear = thisYear + 7
+const scheduledYear = thisYear + 8
+const futureYear = thisYear + 9
 
 async function newCharge(body: Record<string, unknown> = {}) {
   const response = await createCharge(
@@ -69,7 +74,7 @@ async function newCharge(body: Record<string, unknown> = {}) {
       contractId,
       type: 'RECEIVABLE',
       amount: 1500,
-      dueDate: '2099-11-05',
+      dueDate: `${futureYear}-11-05`,
       status: 'PENDING',
       ...body,
     }),
@@ -302,7 +307,7 @@ describe('ciclo de vida da cobrança (integração)', () => {
   }
 
   it('estornar uma cobrança agendada a devolve para agendada, também no segundo estorno', async () => {
-    const charge = await newCharge({ dueDate: '2093-05-10', status: 'SCHEDULED' })
+    const charge = await newCharge({ dueDate: `${scheduledYear}-05-10`, status: 'SCHEDULED' })
 
     expect(await payAndReverse(charge.id, 'Pix devolvido pelo banco')).toMatchObject({
       status: 'SCHEDULED',
@@ -315,7 +320,9 @@ describe('ciclo de vida da cobrança (integração)', () => {
     expect(await storedStatus(charge.id)).toBe('SCHEDULED')
 
     const list = await (
-      await listCharges(request(tokens.owner, 'charges?dueMonth=2093-05&status=SCHEDULED'))
+      await listCharges(
+        request(tokens.owner, `charges?dueMonth=${scheduledYear}-05&status=SCHEDULED`),
+      )
     ).json()
     expect(list.items.map((item: { id: string }) => item.id)).toEqual([charge.id])
     expect(list.statusCounts).toMatchObject({ ALL: 1, SCHEDULED: 1, PENDING: 0, PAID: 0 })
@@ -339,7 +346,7 @@ describe('ciclo de vida da cobrança (integração)', () => {
   })
 
   it('estornar uma cobrança agendada já vencida a mostra como atrasada e a grava como agendada', async () => {
-    const charge = await newCharge({ dueDate: '2020-02-10', status: 'SCHEDULED' })
+    const charge = await newCharge({ dueDate: `${pastYear}-02-10`, status: 'SCHEDULED' })
 
     expect((await payAndReverse(charge.id, 'Pix devolvido pelo banco')).status).toBe('OVERDUE')
     expect(await storedStatus(charge.id)).toBe('SCHEDULED')
@@ -466,15 +473,15 @@ describe('ciclo de vida da cobrança (integração)', () => {
     )
     expect(pay.status).toBe(409)
     const locked = await PATCH(
-      request(tokens.owner, `charges/${charge.id}`, 'PATCH', { dueDate: '2099-12-01' }),
+      request(tokens.owner, `charges/${charge.id}`, 'PATCH', { dueDate: `${futureYear}-12-01` }),
       params(charge.id),
     )
     expect(locked.status).toBe(409)
   })
 
   it('marca como atrasada pela data, no filtro e nos KPIs', async () => {
-    const late = await newCharge({ dueDate: '2020-01-05', amount: 700 })
-    await newCharge({ dueDate: '2020-01-06', amount: 300, status: 'SCHEDULED' })
+    const late = await newCharge({ dueDate: `${pastYear}-01-05`, amount: 700 })
+    await newCharge({ dueDate: `${pastYear}-01-06`, amount: 300, status: 'SCHEDULED' })
 
     const detail = await getCharge(request(tokens.owner, `charges/${late.id}`), params(late.id))
     expect((await detail.json()).charge.status).toBe('OVERDUE')
@@ -506,7 +513,7 @@ describe('ciclo de vida da cobrança (integração)', () => {
         description: 'Primeira do outro tenant',
         type: 'PAYABLE',
         amount: 10,
-        dueDate: '2099-01-01',
+        dueDate: `${futureYear}-01-01`,
         status: 'PENDING',
       }),
     )
@@ -517,41 +524,45 @@ describe('ciclo de vida da cobrança (integração)', () => {
   })
 
   it('filtra por mês de vencimento, conta por status e exporta o mês em CSV', async () => {
-    await newCharge({ dueDate: '2091-03-10', amount: 100 })
-    await newCharge({ dueDate: '2091-03-20', amount: 200.5, status: 'SCHEDULED' })
-    const april = await newCharge({ dueDate: '2091-04-01', amount: 999 })
+    await newCharge({ dueDate: `${listedYear}-03-10`, amount: 100 })
+    await newCharge({ dueDate: `${listedYear}-03-20`, amount: 200.5, status: 'SCHEDULED' })
+    const april = await newCharge({ dueDate: `${listedYear}-04-01`, amount: 999 })
 
     const list = await (
-      await listCharges(request(tokens.owner, 'charges?dueMonth=2091-03&status=SCHEDULED'))
+      await listCharges(request(tokens.owner, `charges?dueMonth=${listedYear}-03&status=SCHEDULED`))
     ).json()
     expect(list.totalCount).toBe(1)
     expect(list.statusCounts).toMatchObject({ ALL: 2, PENDING: 1, SCHEDULED: 1, OVERDUE: 0 })
 
-    const summary = await (await getSummary(request(tokens.owner, 'summary?month=2091-03'))).json()
+    const summary = await (
+      await getSummary(request(tokens.owner, `summary?month=${listedYear}-03`))
+    ).json()
     expect(summary.monthlyReceivable).toBe(300.5)
-    expect(summary.monthlySeries.at(-1)).toEqual({ year: 2091, month: 3, total: 300.5 })
-    expect(summary.monthlySeries[0]).toMatchObject({ year: 2090, month: 10 })
+    expect(summary.monthlySeries.at(-1)).toEqual({ year: listedYear, month: 3, total: 300.5 })
+    expect(summary.monthlySeries[0]).toMatchObject({ year: listedYear - 1, month: 10 })
 
     const response = await exportCharges(
-      request(tokens.owner, 'charges/export?month=2091-03&locale=es-ES'),
+      request(tokens.owner, `charges/export?month=${listedYear}-03&locale=es-ES`),
     )
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8')
     expect(response.headers.get('content-disposition')).toBe(
-      'attachment; filename="cobrancas-2091-03.csv"',
+      `attachment; filename="cobrancas-${listedYear}-03.csv"`,
     )
     const csv = await response.text()
     const lines = csv.replace('\uFEFF', '').trim().split('\r\n')
     expect(lines[0]).toContain('Código;Descripción')
     expect(lines).toHaveLength(3)
-    expect(lines[2]).toContain(';A cobrar;20/03/2091;200,50;Programada;;')
+    expect(lines[2]).toContain(`;A cobrar;20/03/${listedYear};200,50;Programada;;`)
     expect(csv).not.toContain(april.code)
 
     for (const token of [tokens.renter, tokens.propertyOwner]) {
-      expect((await exportCharges(request(token, 'charges/export?month=2091-03'))).status).toBe(403)
+      expect(
+        (await exportCharges(request(token, `charges/export?month=${listedYear}-03`))).status,
+      ).toBe(403)
     }
     expect(
-      (await exportCharges(request(tokens.owner, 'charges/export?month=2091-13'))).status,
+      (await exportCharges(request(tokens.owner, `charges/export?month=${listedYear}-13`))).status,
     ).toBe(400)
   })
 })

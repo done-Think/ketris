@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
+import { isDueDateInRange } from '@server/financial/domain/charge-due-date'
+
 import { createChargeDateSchema } from './charge-date-schema'
 
 export function createChargeFormSchema(
@@ -10,6 +12,7 @@ export function createChargeFormSchema(
     | 'amountTooHigh'
     | 'dateInvalid'
     | 'descriptionRequired'
+    | 'dueDateOutOfRange'
     | 'descriptionTooLong'
   >,
   descriptionRequired = true,
@@ -27,7 +30,9 @@ export function createChargeFormSchema(
         .number()
         .positive(t('amountPositive'))
         .max(9999999999.99, t('amountTooHigh')),
-      dueDate: createChargeDateSchema(t),
+      dueDate: createChargeDateSchema(t).pipe(
+        z.string().refine((value) => isDueDateInRange(value), t('dueDateOutOfRange')),
+      ),
       direction: z.enum(['receivable', 'payable']),
       status: z.enum(['pending', 'scheduled']),
     })

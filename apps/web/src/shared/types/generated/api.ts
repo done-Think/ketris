@@ -4085,6 +4085,7 @@ export interface components {
       description?: string
       /**
        * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
        * @example 2026-12-10
        */
       dueDate: string
@@ -6724,6 +6725,7 @@ export interface components {
       description?: string | null
       /**
        * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
        * @example 2026-12-10
        */
       dueDate?: string

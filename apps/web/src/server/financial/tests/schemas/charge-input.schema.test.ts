@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   chargeReasonRequestSchema,
@@ -9,6 +9,12 @@ import {
 import { initChargeReceiptUploadRequestSchema } from '../../schemas/charge-receipt.schema'
 
 describe('schemas de entrada do financeiro', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-07T15:00:00.000Z') })
+  })
+
+  afterEach(() => vi.useRealTimers())
+
   it('a edição não aceita status nem campos desconhecidos', () => {
     expect(updateChargeRequestSchema.safeParse({ status: 'PAID' }).success).toBe(false)
     expect(updateChargeRequestSchema.safeParse({ amount: 10 }).success).toBe(true)
@@ -37,6 +43,26 @@ describe('schemas de entrada do financeiro', () => {
       (dueDate) => {
         expect(createChargeRequestSchema.safeParse({ ...valid, dueDate }).success).toBe(false)
         expect(updateChargeRequestSchema.safeParse({ dueDate }).success).toBe(false)
+      },
+    )
+
+    it.each(['0001-01-01', '2021-12-06', '2036-12-08', '9999-12-31'])(
+      'recusa o vencimento %s fora da faixa de 5 anos atrás a 10 anos à frente',
+      (dueDate) => {
+        const issue = createChargeRequestSchema.safeParse({ ...valid, dueDate }).error?.issues[0]
+        expect(issue).toMatchObject({
+          path: ['dueDate'],
+          params: { i18nKey: 'dueDateOutOfRange' },
+        })
+        expect(updateChargeRequestSchema.safeParse({ dueDate }).success).toBe(false)
+      },
+    )
+
+    it.each(['2021-12-07', '2036-12-07'])(
+      'aceita o vencimento %s no limite da faixa',
+      (dueDate) => {
+        expect(createChargeRequestSchema.safeParse({ ...valid, dueDate }).success).toBe(true)
+        expect(updateChargeRequestSchema.safeParse({ dueDate }).success).toBe(true)
       },
     )
 

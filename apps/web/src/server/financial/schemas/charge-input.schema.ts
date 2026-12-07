@@ -2,6 +2,7 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
+import { isDueDateInRange } from '../domain/charge-due-date'
 import { isFuturePaymentDate } from '../domain/charge-payment-date'
 import { chargeStatusSchema, chargeTypeSchema, newChargeStatusSchema } from './charge.schema'
 
@@ -14,9 +15,20 @@ const amountSchema = z.coerce
   .openapi({ multipleOf: 0.01 })
 const calendarDateSchema = z.string().date()
 const toCalendarDate = (value: string) => new Date(`${value}T00:00:00.000Z`)
-const dateSchema = calendarDateSchema
+const dueDateSchema = calendarDateSchema
+  .pipe(
+    z
+      .string()
+      .refine((value) => isDueDateInRange(value), validationRefinement('dueDateOutOfRange')),
+  )
   .transform(toCalendarDate)
-  .openapi({ type: 'string', format: 'date', example: '2026-12-10' })
+  .openapi({
+    type: 'string',
+    format: 'date',
+    example: '2026-12-10',
+    description:
+      'Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.',
+  })
 const paidAtSchema = calendarDateSchema
   .pipe(
     z
@@ -42,7 +54,7 @@ export const createChargeRequestSchema = z
     description: descriptionSchema.optional(),
     type: chargeTypeSchema,
     amount: amountSchema,
-    dueDate: dateSchema,
+    dueDate: dueDateSchema,
     status: newChargeStatusSchema,
   })
   .strict()
@@ -57,7 +69,7 @@ export const updateChargeRequestSchema = z
     description: descriptionSchema.nullable().optional(),
     type: chargeTypeSchema.optional(),
     amount: amountSchema.optional(),
-    dueDate: dateSchema.optional(),
+    dueDate: dueDateSchema.optional(),
   })
   .strict()
   .openapi('UpdateChargeRequest', {

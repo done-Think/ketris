@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RECEIPT_MAX_BYTES } from '../../config/receipt-limits'
 import { createChargeFormSchema } from '../../schemas/charge-form-schema'
@@ -19,6 +19,12 @@ const validCharge = {
 }
 
 describe('charge form schema', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-07T15:00:00.000Z') })
+  })
+
+  afterEach(() => vi.useRealTimers())
+
   it('accepts a valid charge and coerces the amount', () => {
     expect(createChargeFormSchema(t).parse(validCharge).amount).toBe(2800)
   })
@@ -43,6 +49,15 @@ describe('charge form schema', () => {
       dueDate: '10/10/2026',
     })
     expect(errorsOf(result)).toEqual(['descriptionTooLong', 'amountPositive', 'dateInvalid'])
+  })
+
+  it('rejects a due date outside 5 years back and 10 years ahead', () => {
+    for (const dueDate of ['0001-01-01', '2021-12-06', '2036-12-08'])
+      expect(errorsOf(createChargeFormSchema(t).safeParse({ ...validCharge, dueDate }))).toEqual([
+        'dueDateOutOfRange',
+      ])
+    for (const dueDate of ['2021-12-07', '2036-12-07'])
+      expect(createChargeFormSchema(t).safeParse({ ...validCharge, dueDate }).success).toBe(true)
   })
 
   it('does not accept paid or cancelled as an initial status', () => {
