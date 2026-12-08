@@ -1,5 +1,6 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, radius, surface } from '@shared/theme/tokens'
+import { mutedSmallCaptionSx } from '@shared/styles/muted-text.styles'
 
 export const boxSx: SxProps<Theme> = {
   display: 'grid',
@@ -15,11 +16,7 @@ export const boxSx2: SxProps<Theme> = {
   p: 1.2,
 }
 
-export const typographySx: SxProps<Theme> = {
-  color: brand.neutral[500],
-  fontSize: 11,
-  fontWeight: 800,
-}
+export const typographySx: SxProps<Theme> = mutedSmallCaptionSx
 
 export const typographySx2: SxProps<Theme> = {
   color: brand.graphite[500],

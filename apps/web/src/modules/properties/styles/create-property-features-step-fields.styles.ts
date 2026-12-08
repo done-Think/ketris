@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { radius } from '@shared/theme/tokens'
+import { optionFieldSx } from './property-option-field.styles'
 
 export const styles = {
   box: {
@@ -10,13 +10,5 @@ export const styles = {
     },
     gap: { xs: 1.2, md: 2 },
   },
-  formControlLabel: {
-    minHeight: 44,
-    border: '1px solid',
-    borderColor: 'divider',
-    borderRadius: `${radius.sm}px`,
-    mx: 0,
-    px: 1,
-    '& .MuiFormControlLabel-label': { fontSize: 14, fontWeight: 800 },
-  },
+  formControlLabel: optionFieldSx,
 } satisfies Record<string, SxProps<Theme>>

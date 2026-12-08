@@ -1,11 +1,8 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, dashboardLayout, iconSize, radius, surface } from '@shared/theme/tokens'
+import { listHeaderDisabledActionSx, listHeaderActionsSx } from './list-header.styles'
 
-export const stackSx: SxProps<Theme> = {
-  width: '100%',
-  alignItems: { xs: 'stretch', sm: 'center' },
-  [dashboardLayout.desktopMediaQuery]: { width: 'auto' },
-}
+export const stackSx: SxProps<Theme> = listHeaderActionsSx
 
 export const textFieldSx: SxProps<Theme> = {
   width: { xs: '100%', sm: 280 },
@@ -29,11 +26,7 @@ export const searchRoundedIconSx: SxProps<Theme> = {
 export const addRoundedIconSx: SxProps<Theme> = { fontSize: iconSize.sm }
 
 export const dashboardHeaderActionButtonSx: SxProps<Theme> = {
-  '&.Mui-disabled': {
-    bgcolor: brand.magenta[500],
-    color: surface.lightText,
-    opacity: 1,
-  },
+  '&.Mui-disabled': listHeaderDisabledActionSx,
 }
 
 export const boxSx: SxProps<Theme> = {

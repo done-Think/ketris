@@ -1,23 +1,17 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, radius, shadows, surface } from '@shared/theme/tokens'
+import { brand, radius, surface } from '@shared/theme/tokens'
+import {
+  statusFilterMenuPaperSx,
+  getStatusFilterMenuItemSx,
+} from '@shared/styles/status-filter.styles'
 
 export const stackSx: SxProps<Theme> = { display: { xs: 'none', md: 'flex' } }
 
 export function getMenuItemSx(active: boolean): SxProps<Theme> {
-  return {
-    minHeight: 42,
-    bgcolor: active ? alpha.magenta[8] : 'transparent',
-    '&:hover': {
-      bgcolor: alpha.magenta[8],
-    },
-  }
+  return getStatusFilterMenuItemSx(active)
 }
 
-export const extraStyleSx1: SxProps<Theme> = {
-  mt: 0.6,
-  borderRadius: `${radius.sm}px`,
-  boxShadow: shadows.popover,
-}
+export const extraStyleSx1: SxProps<Theme> = statusFilterMenuPaperSx
 
 export function extraStyleSx2(isDesktop: boolean, isColumn: boolean): SxProps<Theme> {
   return {

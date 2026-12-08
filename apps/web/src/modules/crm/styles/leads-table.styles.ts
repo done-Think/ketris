@@ -1,6 +1,7 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand, surface } from '@shared/theme/tokens'
 import { leadsTableColumnWidthsSx as columnWidthsSx } from './table-columns.styles'
+import { getStripedRowSx, tableNameTextSx } from './table-row.styles'
 
 export const tableContainerSx: SxProps<Theme> = { overflowX: 'auto' }
 
@@ -59,7 +60,7 @@ export const tableRowSx: SxProps<Theme> = { height: 44, bgcolor: surface.app }
 
 export const stackSx: SxProps<Theme> = { minWidth: 0 }
 
-export const typographySx: SxProps<Theme> = { minWidth: 0, fontSize: 16, fontWeight: 650 }
+export const typographySx: SxProps<Theme> = tableNameTextSx
 
 export const typographySx2: SxProps<Theme> = { color: 'text.secondary', fontSize: 15.5 }
 
@@ -67,13 +68,6 @@ export const typographySx3: SxProps<Theme> = { fontSize: 15.5, fontWeight: 800 }
 
 export const buttonSx: SxProps<Theme> = { minWidth: 0, px: 0.6, fontSize: 15.5, fontWeight: 800 }
 
-import { alpha } from '@shared/theme/tokens'
-
 export function getTableRowSx(index: number): SxProps<Theme> {
-  return {
-    height: 58,
-    bgcolor: index % 2 === 1 ? surface.app : surface.paper,
-    transition: 'background-color 160ms ease',
-    '&:hover': { bgcolor: alpha.graphite[6] },
-  }
+  return getStripedRowSx(index)
 }

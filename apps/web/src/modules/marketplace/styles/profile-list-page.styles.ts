@@ -1,17 +1,9 @@
 import type { SxProps, Theme } from '@mui/material'
 import type { ViewMode } from '../types/search'
-import { surface } from '@shared/theme/tokens'
+import { marketplacePageSx } from './marketplace-page.styles'
 
 export const styles = {
-  box: {
-    width: '100%',
-    maxWidth: '100vw',
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    overflowX: 'clip',
-    bgcolor: surface.app,
-  },
+  box: marketplacePageSx,
   box2: { py: { xs: 2.4, md: 4 } },
 } satisfies Record<string, SxProps<Theme>>
 

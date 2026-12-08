@@ -1,6 +1,7 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand } from '@shared/theme/tokens'
 import { priorityColors, statusStyles } from './maintenance-presentation.styles'
+import { largeHeadingSx } from '@shared/styles/heading.styles'
 
 export const boxSx: SxProps<Theme> = { width: '100%', p: 3.5 }
 
@@ -10,11 +11,7 @@ export const typographySx: SxProps<Theme> = {
   fontWeight: 700,
 }
 
-export const typographySx2: SxProps<Theme> = {
-  color: brand.graphite[500],
-  fontSize: 24,
-  fontWeight: 900,
-}
+export const typographySx2: SxProps<Theme> = largeHeadingSx
 
 export const stackSx: SxProps<Theme> = { width: '100%' }
 

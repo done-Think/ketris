@@ -1,5 +1,6 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, radius, shadows, surface, supportColor } from '@shared/theme/tokens'
+import { mutedSmallCaptionSx } from '@shared/styles/muted-text.styles'
 
 const searchSx = {
   flex: 1,
@@ -38,7 +39,7 @@ const tablePanelSx = {
 
 const cellSx = { color: brand.neutral[500], fontSize: 12.5 }
 
-const labelSx = { color: brand.neutral[500], fontSize: 11, fontWeight: 800 }
+const labelSx = mutedSmallCaptionSx
 
 const roleBadgeSx = {
   display: 'inline-flex',

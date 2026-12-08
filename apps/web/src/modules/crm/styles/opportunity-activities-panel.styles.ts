@@ -1,6 +1,7 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand, iconSize, radius, surface } from '@shared/theme/tokens'
 import { panelSx } from './opportunity-detail.styles'
+import { opportunityPanelListSx, opportunityPanelTitleSx } from './opportunity-panel.styles'
 
 export const boxSx: SxProps<Theme> = {
   position: 'relative',
@@ -19,24 +20,9 @@ export const paperSx: SxProps<Theme> = {
   p: { xs: 2, md: 2.5 },
 }
 
-export const typographySx: SxProps<Theme> = {
-  mb: 1.35,
-  fontSize: 16,
-  fontWeight: 800,
-  textAlign: 'center',
-}
+export const typographySx: SxProps<Theme> = opportunityPanelTitleSx
 
-export const boxSx2: SxProps<Theme> = {
-  display: 'flex',
-  minHeight: 0,
-  flex: 1,
-  flexDirection: 'column',
-  p: 1,
-  borderRadius: `${radius.sm}px`,
-  bgcolor: surface.app,
-  overflowY: 'auto',
-  scrollbarWidth: 'thin',
-}
+export const boxSx2: SxProps<Theme> = opportunityPanelListSx
 
 export const stackSx: SxProps<Theme> = {
   px: 1.45,

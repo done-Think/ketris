@@ -1,25 +1,13 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, iconSize, radius, shadows, surface } from '@shared/theme/tokens'
+import { alpha, brand, iconSize } from '@shared/theme/tokens'
+import { mutedCaptionSx } from '@shared/styles/muted-text.styles'
+import { platformHeadingSx, platformPanelSx } from './platform-page.styles'
 
-const panelSx = {
-  bgcolor: surface.paper,
-  border: '1px solid',
-  borderColor: alpha.graphite[6],
-  borderRadius: `${radius.sm}px`,
-  boxShadow: shadows.propertyCard,
-  p: { xs: 1.6, md: 2.2 },
-  minWidth: 0,
-}
+const panelSx = platformPanelSx
 
-const headingSx = {
-  color: brand.graphite[500],
-  fontFamily: 'var(--font-space-grotesk), system-ui, sans-serif',
-  fontSize: { xs: 26, sm: 30 },
-  fontWeight: 700,
-  lineHeight: 1.15,
-}
+const headingSx = platformHeadingSx
 
-const eyebrowSx = { color: brand.neutral[500], fontSize: 12, fontWeight: 800 }
+const eyebrowSx = mutedCaptionSx
 
 const cardTitleSx = { color: brand.graphite[500], fontSize: 16, fontWeight: 900, lineHeight: 1.25 }
 

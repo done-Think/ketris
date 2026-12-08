@@ -1,13 +1,8 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, iconSize, radius, shadows, surface } from '@shared/theme/tokens'
+import { platformHeadingSx } from './platform-page.styles'
 
-const headingSx = {
-  color: brand.graphite[500],
-  fontFamily: 'var(--font-space-grotesk), system-ui, sans-serif',
-  fontSize: { xs: 26, sm: 30 },
-  fontWeight: 700,
-  lineHeight: 1.15,
-}
+const headingSx = platformHeadingSx
 
 const panelSx = {
   bgcolor: surface.paper,

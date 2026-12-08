@@ -2,9 +2,13 @@ import type { SxProps, Theme } from '@mui/material'
 
 export const stackSx: SxProps<Theme> = { display: { xs: 'none', sm: 'flex' }, mb: -0.25 }
 
-export const boxSx: SxProps<Theme> = { display: 'flex', alignItems: 'center', gap: 0.8 }
+export const boxSx: SxProps<Theme> = statusFilterOptionLabelSx
 
-import { alpha, brand, radius, shadows, surface } from '@shared/theme/tokens'
+import { alpha, brand, radius, surface } from '@shared/theme/tokens'
+import {
+  statusFilterMenuPaperSx,
+  statusFilterOptionLabelSx,
+} from '@shared/styles/status-filter.styles'
 
 export const selectSx = {
   width: { xs: '100%', sm: 160 },
@@ -36,11 +40,7 @@ export const selectSx = {
 }
 export const menuProps = {
   PaperProps: {
-    sx: {
-      mt: 0.6,
-      borderRadius: `${radius.sm}px`,
-      boxShadow: shadows.popover,
-    },
+    sx: statusFilterMenuPaperSx,
   },
 }
 export function menuItemSx(active: boolean) {
