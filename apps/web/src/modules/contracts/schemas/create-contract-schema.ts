@@ -1,10 +1,21 @@
 import { z } from 'zod'
 import { parseContractFormDate } from '../utils/contract-date'
+import {
+  adjustmentIndexOptions,
+  contractTypeOptions,
+  guaranteeTypeOptions,
+} from '../config/contract-fields'
 import { createCpfSchema, isValidCpf } from '@shared/schemas/cpf-schema'
 import { createPhoneSchema } from '@shared/schemas/phone-schema'
 import type { SchemaMessageTranslator } from '@shared/types'
 import type { TranslationKey } from '@/i18n/types/messages.types'
 import { digitsOnly } from '@shared/lib/utils/digits'
+
+export const contractTypeSchema = z.enum(contractTypeOptions)
+
+export const guaranteeTypeSchema = z.enum(guaranteeTypeOptions)
+
+export const adjustmentIndexSchema = z.enum(adjustmentIndexOptions)
 
 function addGuarantorTextIssue(
   context: z.RefinementCtx,
@@ -75,7 +86,7 @@ export function createContractSchema(
       guarantorEmail: z.string().trim().max(254, t('emailTooLong')).default(''),
       guarantorPhone: z.string().max(32, t('phoneTooLong')).default(''),
       contractType: requiredText('contractTypeRequired').refine(
-        (value) => ['RESIDENTIAL', 'COMMERCIAL', 'SEASONAL'].includes(value),
+        (value) => contractTypeSchema.safeParse(value).success,
         t('contractTypeRequired'),
       ),
       dueDay: requiredText('dueDayRequired').refine(
@@ -91,11 +102,11 @@ export function createContractSchema(
         t('dateInvalid'),
       ),
       guaranteeType: requiredText('guaranteeTypeRequired').refine(
-        (value) => ['GUARANTOR', 'DEPOSIT', 'SURETY_BOND', 'CAPITALIZATION_BOND'].includes(value),
+        (value) => guaranteeTypeSchema.safeParse(value).success,
         t('guaranteeTypeRequired'),
       ),
       adjustmentIndex: requiredText('adjustmentIndexRequired').refine(
-        (value) => ['IPCA', 'IGPM', 'INPC'].includes(value),
+        (value) => adjustmentIndexSchema.safeParse(value).success,
         t('adjustmentIndexRequired'),
       ),
       notes: z.string().max(10000, t('notesTooLong')).default(''),

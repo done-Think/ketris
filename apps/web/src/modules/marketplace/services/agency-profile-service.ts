@@ -5,6 +5,7 @@ import type { DirectoryPage, DirectoryQuery } from '../types/directory'
 import type {
   AgencyProfileResponse,
   ListAgencyProfilesResponse,
+  GetOwnAgencyProfileResponse,
   OwnAgencyProfileResponse,
   PublicAgencyProfile,
   SaveAgencyProfileRequest,
@@ -29,25 +30,25 @@ export class AgencyProfileService extends BaseService {
   }
 
   getOwn(): Promise<PublicAgencyProfile | null> {
-    return this.http.get<OwnAgencyProfileResponse>(this.ownPath).then((data) => data.profile)
+    return this.http.get<GetOwnAgencyProfileResponse>(this.ownPath).then((data) => data.profile)
   }
 
   save(payload: SaveAgencyProfileRequest): Promise<PublicAgencyProfile> {
     return this.http
       .put<OwnAgencyProfileResponse>(this.ownPath, payload)
-      .then((data) => data.profile as PublicAgencyProfile)
+      .then((data) => data.profile)
   }
 
   publish(): Promise<PublicAgencyProfile> {
     return this.http
       .post<OwnAgencyProfileResponse>(`${this.ownPath}/publish`)
-      .then((data) => data.profile as PublicAgencyProfile)
+      .then((data) => data.profile)
   }
 
   unpublish(): Promise<PublicAgencyProfile> {
     return this.http
       .post<OwnAgencyProfileResponse>(`${this.ownPath}/unpublish`)
-      .then((data) => data.profile as PublicAgencyProfile)
+      .then((data) => data.profile)
   }
 }
 

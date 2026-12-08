@@ -1,5 +1,6 @@
-export type ContractStatus =
-  'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
+import type { $Enums } from '@prisma/client'
+
+export type ContractStatus = $Enums.ContractStatus
 
 export type ContractType = 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
 
@@ -9,4 +10,4 @@ export type ContractGuaranteeType = 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'C
 
 export type ContractPartyRole = 'LANDLORD' | 'RENTER' | 'GUARANTOR'
 
-export type SignatureStatus = 'PENDING' | 'SIGNED'
+export type SignatureStatus = $Enums.SignatureStatus

@@ -4686,6 +4686,12 @@ export interface components {
     GetBrokerProfileResponse: {
       broker: components['schemas']['PublicBrokerProfile']
     }
+    GetOwnAgencyProfileResponse: {
+      profile: components['schemas']['PublicAgencyProfile'] & unknown
+    }
+    GetOwnBrokerProfileResponse: {
+      profile: components['schemas']['PublicBrokerProfile'] & unknown
+    }
     GetPlatformAdminResponse: {
       admin: components['schemas']['AuthenticatedPlatformAdmin']
     }
@@ -18577,7 +18583,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['OwnAgencyProfileResponse']
+          'application/json': components['schemas']['GetOwnAgencyProfileResponse']
         }
       }
       /** @description Access token ausente, inválido ou expirado. */
@@ -18817,7 +18823,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['OwnBrokerProfileResponse']
+          'application/json': components['schemas']['GetOwnBrokerProfileResponse']
         }
       }
       /** @description Access token ausente, inválido ou expirado. */

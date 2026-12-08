@@ -9,6 +9,7 @@ import { captureTokenHash, DataCipher } from './data-cipher'
 import { PrismaFaceCheckCandidateLookup } from './prisma-candidate-lookup'
 import { evidenceRetentionMs, manualOverrideAllowed } from '../verification/domain/evidence-policy'
 import { invitationEmailSchema } from '../schemas/invitation-email.schemas'
+import { sessionRecordSchema } from '../schemas/stored-record.schemas'
 
 // Engine requests run while this expiring database lease is held. No interactive transaction
 // or PostgreSQL connection stays open across S3/OCR/HTTP awaits. Finalization uses revision CAS.
@@ -43,9 +44,10 @@ export class PrismaSessionRepository implements SessionRepository {
     evidenceDeletedAt?: Date | null
     evidencePurgePending?: boolean
   }): SessionRecord {
-    const record = this.cipher.decrypt<SessionRecord>(
+    const record = this.cipher.decrypt(
       row.encryptedRecord,
       `session:${row.tenantId}:${row.id}`,
+      sessionRecordSchema,
     )
     record.session.evidenceExpiresAt = row.evidenceExpiresAt?.toISOString() ?? null
     record.session.evidenceDeletedAt = row.evidenceDeletedAt?.toISOString() ?? null

@@ -44,3 +44,11 @@ it('preserva centavos, partes e datas ao preparar edição e não envia origem o
   expect(edit).not.toHaveProperty('propertyId')
   expect(edit.guarantor).toBeNull()
 })
+
+it.each([{ contractType: 'RURAL' }, { guaranteeType: 'UNKNOWN' }, { adjustmentIndex: 'SELIC' }])(
+  'não monta o payload com opção fora dos valores da API: %o',
+  (invalid) => {
+    const values = { ...contractEditValues(apiContractFixture()), ...invalid }
+    expect(() => buildCreateContractPayload(values)).toThrow()
+  },
+)

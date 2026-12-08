@@ -1,5 +1,6 @@
 import type { PropertyNegotiationCondition } from '@shared/types/property-negotiation'
 import type { AppLocale } from '@/i18n/types/locale.types'
+import type { $Enums } from '@prisma/client'
 export type PropertyType =
   'APARTMENT' | 'HOUSE' | 'STUDIO' | 'PENTHOUSE' | 'COMMERCIAL' | 'LOFT' | 'OTHER'
 
@@ -16,7 +17,7 @@ export interface PropertyListing {
 
 export type PropertyPurpose = 'RENT' | 'SALE' | 'BOTH'
 
-export type PropertyStatus = 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
+export type PropertyStatus = $Enums.PropertyStatus
 
 export interface PropertyAddress {
   street: string

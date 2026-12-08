@@ -1,6 +1,8 @@
+import type { $Enums } from '@prisma/client'
+
 export type ChargeType = 'RECEIVABLE' | 'PAYABLE'
 
-export type StoredChargeStatus = 'PENDING' | 'PAID' | 'SCHEDULED' | 'CANCELED'
+export type StoredChargeStatus = $Enums.ChargeStatus
 
 export type ChargeStatus = StoredChargeStatus | 'OVERDUE'
 

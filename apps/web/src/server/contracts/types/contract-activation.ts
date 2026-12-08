@@ -1,4 +1,5 @@
 import type { ContractStatus } from './contract'
+import type { $Enums } from '@prisma/client'
 
 export type ContractSignatureState = 'PENDING' | 'SIGNED'
 
@@ -30,7 +31,7 @@ export interface ManualSignatureDecision {
 }
 
 export type ActivationPropertyPurpose = 'RENT' | 'SALE' | 'BOTH'
-export type ActivationPropertyStatus = 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
+export type ActivationPropertyStatus = $Enums.PropertyStatus
 
 export interface ContractActivationPlan<Amount> {
   propertyStatus: 'RENTED' | 'SOLD'

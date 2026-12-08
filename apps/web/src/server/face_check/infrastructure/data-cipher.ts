@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { FaceCheckError } from '../http/errors'
+import type { z } from 'zod'
 
 export function captureTokenHash(token: string) {
   return createHash('sha256').update(token).digest('hex')
@@ -31,7 +32,7 @@ export class DataCipher {
     ].join('.')
   }
 
-  decrypt<T>(value: string, context: string): T {
+  decrypt<T>(value: string, context: string, schema: z.ZodType<T>): T {
     try {
       const [version, nonce, tag, body, extra] = value.split('.')
       if (version !== 'v1' || extra || !nonce || !tag || !body)
@@ -39,9 +40,14 @@ export class DataCipher {
       const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(nonce, 'base64'))
       decipher.setAAD(Buffer.from(`face_check:v1:${context}`))
       decipher.setAuthTag(Buffer.from(tag, 'base64'))
-      return JSON.parse(
-        Buffer.concat([decipher.update(Buffer.from(body, 'base64')), decipher.final()]).toString(),
-      ) as T
+      return schema.parse(
+        JSON.parse(
+          Buffer.concat([
+            decipher.update(Buffer.from(body, 'base64')),
+            decipher.final(),
+          ]).toString(),
+        ),
+      )
     } catch {
       throw new FaceCheckError('STORAGE_UNAVAILABLE', 503)
     }

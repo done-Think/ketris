@@ -5,6 +5,7 @@ import type { DirectoryPage, DirectoryQuery } from '../types/directory'
 import type {
   BrokerProfileResponse,
   ListBrokerProfilesResponse,
+  GetOwnBrokerProfileResponse,
   OwnBrokerProfileResponse,
   PublicBrokerProfile,
   SaveBrokerProfileRequest,
@@ -29,25 +30,25 @@ export class BrokerProfileService extends BaseService {
   }
 
   getOwn(): Promise<PublicBrokerProfile | null> {
-    return this.http.get<OwnBrokerProfileResponse>(this.ownPath).then((data) => data.profile)
+    return this.http.get<GetOwnBrokerProfileResponse>(this.ownPath).then((data) => data.profile)
   }
 
   save(payload: SaveBrokerProfileRequest): Promise<PublicBrokerProfile> {
     return this.http
       .put<OwnBrokerProfileResponse>(this.ownPath, payload)
-      .then((data) => data.profile as PublicBrokerProfile)
+      .then((data) => data.profile)
   }
 
   publish(): Promise<PublicBrokerProfile> {
     return this.http
       .post<OwnBrokerProfileResponse>(`${this.ownPath}/publish`)
-      .then((data) => data.profile as PublicBrokerProfile)
+      .then((data) => data.profile)
   }
 
   unpublish(): Promise<PublicBrokerProfile> {
     return this.http
       .post<OwnBrokerProfileResponse>(`${this.ownPath}/unpublish`)
-      .then((data) => data.profile as PublicBrokerProfile)
+      .then((data) => data.profile)
   }
 }
 

@@ -8,10 +8,10 @@ import type {
   FaceCheckCandidateVerificationData,
   FaceCheckCandidateVerificationRepository,
 } from '../types/candidate'
-import type { SessionStatus } from '../types/session.types'
-import type { SessionRecord } from '../types/verification.types'
+import { sessionStatusSchema } from '../schemas/api.schemas'
 import { pendingAdvance } from '../verification/domain/session-rules'
 import { captureTokenHash, DataCipher } from './data-cipher'
+import { sessionRecordSchema } from '../schemas/stored-record.schemas'
 
 const candidateSelect = {
   id: true,
@@ -99,7 +99,7 @@ export class PrismaCandidateVerificationRepository
     const pending = ['CREATED', 'IN_PROGRESS', 'RESUBMISSION_REQUESTED'].includes(row.status)
     const expired = pending && row.expiresAt.getTime() <= this.clock()
     const fallback = {
-      status: (expired ? 'EXPIRED' : row.status) as SessionStatus,
+      status: sessionStatusSchema.parse(expired ? 'EXPIRED' : row.status),
       captureToken: null,
     }
     const issuer = row.requestedBy
@@ -118,9 +118,10 @@ export class PrismaCandidateVerificationRepository
     )
       return fallback
     try {
-      const record = (this.cipher ?? DataCipher.fromEnvironment()).decrypt<SessionRecord>(
+      const record = (this.cipher ?? DataCipher.fromEnvironment()).decrypt(
         row.encryptedRecord,
         `session:${row.tenantId}:${row.id}`,
+        sessionRecordSchema,
       )
       if (
         record.session.id !== row.id ||

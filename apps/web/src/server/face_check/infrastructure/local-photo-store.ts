@@ -5,6 +5,7 @@ import type { CapturedImage } from '../types/face-match.types'
 import type { PhotoStore, SessionRepository } from '../types/verification.types'
 import { captureTokenHash, DataCipher } from './data-cipher'
 import { evidenceUnavailable } from '../verification/domain/evidence-policy'
+import { encryptedPhotoSchema } from '../schemas/stored-record.schemas'
 
 export class LocalPhotoStore implements PhotoStore {
   constructor(
@@ -51,9 +52,10 @@ export class LocalPhotoStore implements PhotoStore {
   async load(sessionId: string, evidenceId: string): Promise<CapturedImage | null> {
     const path = await this.path(sessionId, evidenceId)
     try {
-      const value = this.cipher.decrypt<{ contentType: string; bytes: string }>(
+      const value = this.cipher.decrypt(
         await readFile(path, 'utf8'),
         `photo:${this.tenantId}:${sessionId}:${evidenceId}`,
+        encryptedPhotoSchema,
       )
       await this.path(sessionId, evidenceId)
       return {

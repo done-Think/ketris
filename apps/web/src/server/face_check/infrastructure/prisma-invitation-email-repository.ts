@@ -6,10 +6,10 @@ import type {
   FaceCheckInvitationJob,
   FaceCheckInvitationRepository,
 } from '../types/invitation-email'
-import type { SessionRecord } from '../types/verification.types'
 import { pendingAdvance } from '../verification/domain/session-rules'
 import { faceCheckContactEmail } from '../utils/contact-email'
 import { captureTokenHash, DataCipher } from './data-cipher'
+import { sessionRecordSchema } from '../schemas/stored-record.schemas'
 
 export class PrismaFaceCheckInvitationRepository implements FaceCheckInvitationRepository {
   constructor(
@@ -130,9 +130,10 @@ export class PrismaFaceCheckInvitationRepository implements FaceCheckInvitationR
     )
       return null
     try {
-      const { session: payload } = this.cipher.decrypt<SessionRecord>(
+      const { session: payload } = this.cipher.decrypt(
         session.encryptedRecord,
         `session:${session.tenantId}:${session.id}`,
+        sessionRecordSchema,
       )
       const expiresAt = Date.parse(payload.expiresAt)
       const to = faceCheckContactEmail(payload.contact)

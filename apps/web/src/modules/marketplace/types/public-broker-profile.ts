@@ -9,4 +9,6 @@ export type BrokerProfileResponse = components['schemas']['GetBrokerProfileRespo
 
 export type OwnBrokerProfileResponse = components['schemas']['OwnBrokerProfileResponse']
 
+export type GetOwnBrokerProfileResponse = components['schemas']['GetOwnBrokerProfileResponse']
+
 export type SaveBrokerProfileRequest = components['schemas']['SaveBrokerProfileRequest']

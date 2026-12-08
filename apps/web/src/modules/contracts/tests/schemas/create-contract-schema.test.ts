@@ -1,5 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import {
+  adjustmentIndexOptions,
+  contractTypeOptions,
+  guaranteeTypeOptions,
+} from '../../config/contract-fields'
 import { createContractSchema } from '../../schemas/create-contract-schema'
+import type {
+  ApiAdjustmentIndex,
+  ApiContractGuaranteeType,
+  ApiContractType,
+} from '../../types/service'
 
 const schema = createContractSchema((key) => key)
 
@@ -161,6 +171,12 @@ describe('createContractSchema', () => {
     { adjustmentIndex: 'UNKNOWN' },
   ])('rejeita dados incompatíveis com as regras da API: %o', (invalid) => {
     expect(schema.safeParse({ ...validValues, ...invalid }).success).toBe(false)
+  })
+
+  it('oferece exatamente as opções que a API aceita', () => {
+    expectTypeOf<(typeof contractTypeOptions)[number]>().toEqualTypeOf<ApiContractType>()
+    expectTypeOf<(typeof guaranteeTypeOptions)[number]>().toEqualTypeOf<ApiContractGuaranteeType>()
+    expectTypeOf<(typeof adjustmentIndexOptions)[number]>().toEqualTypeOf<ApiAdjustmentIndex>()
   })
 
   it('preserva o valor máximo com centavos e datas válidas em ano bissexto', () => {

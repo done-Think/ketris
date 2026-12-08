@@ -4,6 +4,20 @@ import { maxCapturePhotoBytes } from '@server/face_check/config/upload-limits'
 import { similarityPolicy } from '@server/face_check/config/similarity-policy'
 import { isValidCpf } from '@shared/schemas/cpf-schema'
 import { invitationEmailSchema } from './invitation-email.schemas'
+import type { SessionStatus } from '../types/session.types'
+
+export const sessionStatusSchema = z.enum([
+  'CREATED',
+  'IN_PROGRESS',
+  'SUBMITTED',
+  'PROCESSING',
+  'RESUBMISSION_REQUESTED',
+  'REVIEW',
+  'APPROVED',
+  'REJECTED',
+  'EXPIRED',
+  'ABANDONED',
+] as const satisfies readonly SessionStatus[])
 
 const documentType = z.enum(['RG', 'CNH', 'RNE'])
 const capturePlanId = z.string().uuid().optional()

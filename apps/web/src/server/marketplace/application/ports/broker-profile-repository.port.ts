@@ -1,5 +1,6 @@
 import type { DirectoryPage, DirectoryQuery } from '../../types/directory'
 import type { BrokerProfile, BrokerProfileDraft } from '../../types/broker-profile'
+import type { PublicProfileStatus } from '../../types/public-profile-status'
 
 export interface BrokerProfileRepository {
   findPublishedById(userId: string): Promise<BrokerProfile | null>
@@ -8,7 +9,7 @@ export interface BrokerProfileRepository {
   save(userId: string, draft: BrokerProfileDraft): Promise<BrokerProfile>
   setStatus(
     userId: string,
-    status: 'DRAFT' | 'PUBLISHED',
+    status: PublicProfileStatus,
     publishedAt: Date | null,
   ): Promise<BrokerProfile | null>
 }

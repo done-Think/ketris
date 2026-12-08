@@ -30,8 +30,16 @@ import type {
 } from '../types/prisma-charge-repository'
 import { insertCharge, recordChargeAudit } from './charge-writes'
 import { readChargeSearchPage } from './charge-search-page'
+import { mapRecordValues, resolveRecordValues } from '@shared/lib/utils/record'
 
-const countedStatuses = [undefined, 'PENDING', 'OVERDUE', 'PAID', 'SCHEDULED', 'CANCELED'] as const
+const countedStatuses = {
+  ALL: undefined,
+  PENDING: 'PENDING',
+  OVERDUE: 'OVERDUE',
+  PAID: 'PAID',
+  SCHEDULED: 'SCHEDULED',
+  CANCELED: 'CANCELED',
+} as const satisfies Record<keyof ChargeStatusCounts, ChargeStatus | undefined>
 
 const receiptSelect = {
   id: true,
@@ -258,7 +266,7 @@ export class PrismaChargeRepository implements ChargeRepository {
     const searchPage = filters.search?.trim()
       ? await readChargeSearchPage(filters, page, pageSize)
       : null
-    const [charges, totalCount, ...counts] = searchPage
+    const [charges, totalCount, statusCounts] = searchPage
       ? ([
           await prisma.charge.findMany({
             where: { AND: [where, { id: { in: searchPage.ids } }] },
@@ -266,7 +274,7 @@ export class PrismaChargeRepository implements ChargeRepository {
             include: chargeInclude,
           }),
           searchPage.totalCount,
-          ...countedStatuses.map((status) => searchPage[status ?? 'ALL']),
+          mapRecordValues(countedStatuses, (_, key) => searchPage[key]),
         ] as const)
       : await Promise.all([
           prisma.charge.findMany({
@@ -277,11 +285,8 @@ export class PrismaChargeRepository implements ChargeRepository {
             include: chargeInclude,
           }),
           prisma.charge.count({ where }),
-          ...countedStatuses.map((status) => countFor(status)),
+          resolveRecordValues(mapRecordValues(countedStatuses, (status) => countFor(status))),
         ])
-    const statusCounts = Object.fromEntries(
-      countedStatuses.map((status, index) => [status ?? 'ALL', counts[index]]),
-    ) as ChargeStatusCounts
 
     return {
       items: charges.map((row) => {

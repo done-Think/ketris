@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { S3Client } from '@aws-sdk/client-s3'
 import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { DataCipher, captureTokenHash } from '../infrastructure/data-cipher'
 import { LocalPhotoStore } from '../infrastructure/local-photo-store'
 import { S3PhotoStore } from '../infrastructure/s3-photo-store'
@@ -27,12 +28,27 @@ describe('face_check encryption and evidence privacy', () => {
     expect(encrypted).not.toContain(payload.cpf)
     expect(encrypted).not.toContain(payload.token)
     expect(encrypted).not.toEqual(cipher.encrypt(payload, 'session:A:1'))
-    expect(cipher.decrypt(encrypted, 'session:A:1')).toEqual(payload)
-    expect(() => cipher.decrypt(encrypted, 'session:B:1')).toThrow()
-    expect(() => new DataCipher(randomBytes(32)).decrypt(encrypted, 'session:A:1')).toThrow()
+    const schema = z.object({ cpf: z.string(), token: z.string(), bytes: z.string() })
+    expect(cipher.decrypt(encrypted, 'session:A:1', schema)).toEqual(payload)
+    expect(() => cipher.decrypt(encrypted, 'session:B:1', schema)).toThrow()
+    expect(() =>
+      new DataCipher(randomBytes(32)).decrypt(encrypted, 'session:A:1', schema),
+    ).toThrow()
     const components = encrypted.split('.')
     components[3] = Buffer.from('tampered').toString('base64')
-    expect(() => cipher.decrypt(components.join('.'), 'session:A:1')).toThrow()
+    expect(() => cipher.decrypt(components.join('.'), 'session:A:1', schema)).toThrow()
+  })
+
+  it('refuses decrypted data that does not match the expected shape', () => {
+    const cipher = new DataCipher(randomBytes(32))
+    const encrypted = cipher.encrypt({ contentType: 'image/jpeg' }, 'photo:A:1')
+    expect(() =>
+      cipher.decrypt(
+        encrypted,
+        'photo:A:1',
+        z.object({ contentType: z.string(), bytes: z.string() }),
+      ),
+    ).toThrow(expect.objectContaining({ code: 'STORAGE_UNAVAILABLE', status: 503 }))
   })
 
   it('keeps S3 objects private and authorizes every evidence read before returning bytes', async () => {
