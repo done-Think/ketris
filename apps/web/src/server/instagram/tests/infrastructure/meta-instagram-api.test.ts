@@ -26,43 +26,50 @@ describe('Official Instagram Login adapter', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
+        Response.json(
+          { error: { code: 100, error_subcode: 33, type: 'IGApiException' } },
+          { status: 400 },
+        ),
       )
       .mockResolvedValueOnce(Response.json({ user_id: '123' }))
-      .mockResolvedValueOnce(
-        Response.json({ data: [{ permission: 'instagram_business_basic', status: 'granted' }] }),
+      .mockResolvedValue(
+        Response.json({ error: { code: 100, type: 'IGApiException' } }, { status: 400 }),
       )
     vi.stubGlobal('fetch', fetchMock)
     await expect(
       new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
     ).resolves.toEqual({ available: false, permalink: null })
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[1][0])).toContain('/me?fields=user_id')
   })
-  it.each([
-    { identity: 'other-account', permissions: 'granted' },
-    { identity: '123', permissions: 'declined' },
-  ])(
-    'rejects missing media when access is not confirmed: %o',
-    async ({ identity, permissions }) => {
-      vi.stubGlobal(
-        'fetch',
-        vi
-          .fn()
-          .mockResolvedValueOnce(
-            Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
-          )
-          .mockResolvedValueOnce(Response.json({ user_id: identity }))
-          .mockResolvedValueOnce(
-            Response.json({
-              data: [{ permission: 'instagram_business_basic', status: permissions }],
-            }),
-          ),
-      )
-      await expect(
-        new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
-      ).rejects.toMatchObject({ code: 'INSTAGRAM_RECONNECT_REQUIRED' })
-    },
-  )
+  it('rejects missing media when the token belongs to another account', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
+        )
+        .mockResolvedValueOnce(Response.json({ user_id: 'other-account' })),
+    )
+    await expect(
+      new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_RECONNECT_REQUIRED' })
+  })
+  it('rejects missing media when the account access was revoked', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json({ error: { code: 100, error_subcode: 33 } }, { status: 400 }),
+        )
+        .mockResolvedValueOnce(Response.json({ error: { code: 190 } }, { status: 400 })),
+    )
+    await expect(
+      new MetaInstagramApi().checkPublication('123', 'missing', 'token'),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_RECONNECT_REQUIRED' })
+  })
   it.each([
     { code: 190 },
     { code: 10 },

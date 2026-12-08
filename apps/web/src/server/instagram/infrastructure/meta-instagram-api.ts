@@ -220,21 +220,11 @@ export class MetaInstagramApi implements InstagramApi {
     } catch (error) {
       if (!(error instanceof InstagramError) || error.code !== 'INSTAGRAM_MEDIA_UNAVAILABLE')
         throw error
-      // A missing object can also mean missing access. Validate the account and its basic permission.
       const identity = this.parse(
         z.object({ user_id: z.union([z.string(), z.number()]).transform(String) }),
         await this.request('me?fields=user_id', token),
       )
-      const permissions = this.parse(
-        z.object({ data: z.array(z.object({ permission: z.string(), status: z.string() })) }),
-        await this.request('me/permissions', token),
-      )
-      if (
-        identity.user_id !== accountId ||
-        !permissions.data.some(
-          (p) => p.permission === 'instagram_business_basic' && p.status === 'granted',
-        )
-      ) {
+      if (identity.user_id !== accountId) {
         throw new InstagramError('INSTAGRAM_RECONNECT_REQUIRED', undefined, 502)
       }
       return { available: false, permalink: null }
