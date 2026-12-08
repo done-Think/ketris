@@ -1,5 +1,6 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand, alpha } from '@shared/theme/tokens'
+import { mutedLabelSx } from '@shared/styles/muted-text.styles'
 
 export const styles = {
   contractDetailPanel: { height: '100%' } satisfies SxProps<Theme>,
@@ -14,7 +15,7 @@ export const infoRowSx = {
   '&:last-child': { borderBottom: 0 },
 } as const
 
-export const infoLabelSx = { color: brand.neutral[500], fontSize: 15, fontWeight: 700 } as const
+export const infoLabelSx = mutedLabelSx
 
 export const infoValueSx = {
   color: brand.graphite[500],

@@ -1,21 +1,16 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, iconSize, radius, surface } from '@shared/theme/tokens'
+import { leadDialogContentSx, leadDialogEyebrowSx } from './lead-dialog.styles'
+import { largeHeadingSx } from '@shared/styles/heading.styles'
+import { dialogTitlePaddingSx } from '@shared/styles/dialog.styles'
 
-export const dialogTitleSx: SxProps<Theme> = { px: { xs: 2, md: 2.8 }, pb: 1.4, pt: 2.4 }
+export const dialogTitleSx: SxProps<Theme> = dialogTitlePaddingSx
 
 export const boxSx: SxProps<Theme> = { minWidth: 0 }
 
-export const typographySx: SxProps<Theme> = {
-  color: brand.magenta[600],
-  fontSize: 13,
-  fontWeight: 900,
-}
+export const typographySx: SxProps<Theme> = leadDialogEyebrowSx
 
-export const typographySx2: SxProps<Theme> = {
-  color: brand.graphite[500],
-  fontSize: 24,
-  fontWeight: 900,
-}
+export const typographySx2: SxProps<Theme> = largeHeadingSx
 
 export const closeRoundedIconSx: SxProps<Theme> = { fontSize: iconSize.lg }
 
@@ -31,7 +26,7 @@ export const boxSx2: SxProps<Theme> = {
   p: { xs: 1.6, md: 2 },
 }
 
-export const dialogActionsSx: SxProps<Theme> = { px: { xs: 2, md: 2.8 }, pb: 2.5, pt: 0 }
+export const dialogActionsSx: SxProps<Theme> = leadDialogContentSx
 
 export function getStepLabelSx(index: number, maxVisitedStepIndex: number): SxProps<Theme> {
   return {

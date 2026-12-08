@@ -3,7 +3,7 @@ import { Box, MenuItem, Stack, TextField } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
 import { DashboardStatusFilterButton } from '@shared/components/layout'
-import { getStatusFilterCountSx } from '@shared/styles/status-filter-count.styles'
+import { getStatusFilterCountSx } from '@shared/styles/status-filter.styles'
 
 import { propertyStatusFilters } from '../config/dashboard-property-ui'
 import type {

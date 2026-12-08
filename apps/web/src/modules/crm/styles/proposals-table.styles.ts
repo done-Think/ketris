@@ -1,5 +1,6 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand, surface } from '@shared/theme/tokens'
+import { getStripedRowSx } from './table-row.styles'
 
 export const tableContainerSx: SxProps<Theme> = {
   display: { xs: 'none', md: 'block' },
@@ -50,17 +51,10 @@ export const overflowTooltipTextSx4: SxProps<Theme> = { color: 'text.secondary',
 
 export const boxSx3: SxProps<Theme> = { transform: 'translateX(-30px)' }
 
-import { alpha } from '@shared/theme/tokens'
-
 export function getBoxSx(width: string): SxProps<Theme> {
   return { width }
 }
 
 export function getTableRowSx(index: number): SxProps<Theme> {
-  return {
-    height: 58,
-    bgcolor: index % 2 === 1 ? surface.app : surface.paper,
-    transition: 'background-color 160ms ease',
-    '&:hover': { bgcolor: alpha.graphite[6] },
-  }
+  return getStripedRowSx(index)
 }

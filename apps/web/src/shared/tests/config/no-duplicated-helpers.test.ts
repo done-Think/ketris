@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 const sourceRoot = path.resolve(__dirname, '../../..')
@@ -43,5 +44,28 @@ describe('shared helpers', () => {
     }
 
     expect([...byContent.values()].filter((group) => group.length > 1)).toEqual([])
+  })
+
+  it('keeps no style block repeated in the style files', () => {
+    const byBlock = new Map<string, string[]>()
+    for (const file of files.filter((file) => file.includes(`${path.sep}styles${path.sep}`))) {
+      const source = ts.createSourceFile(
+        file,
+        readFileSync(file, 'utf8'),
+        ts.ScriptTarget.Latest,
+        true,
+      )
+      const visit = (node: ts.Node): void => {
+        if (ts.isObjectLiteralExpression(node) && node.properties.length >= 3) {
+          const block = node.getText(source).replace(/[\s,]+/g, ' ')
+          byBlock.set(block, [...(byBlock.get(block) ?? []), relative(file)])
+          return
+        }
+        ts.forEachChild(node, visit)
+      }
+      visit(source)
+    }
+
+    expect([...byBlock.values()].filter((group) => group.length > 1)).toEqual([])
   })
 })

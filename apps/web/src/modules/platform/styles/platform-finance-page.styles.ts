@@ -1,23 +1,10 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, radius, shadows, surface } from '@shared/theme/tokens'
+import { alpha, brand, radius } from '@shared/theme/tokens'
+import { platformPanelSx, platformHeadingSx } from './platform-page.styles'
 
-const headingSx = {
-  color: brand.graphite[500],
-  fontFamily: 'var(--font-space-grotesk), system-ui, sans-serif',
-  fontSize: { xs: 26, sm: 30 },
-  fontWeight: 700,
-  lineHeight: 1.15,
-}
+const headingSx = platformHeadingSx
 
-const panelSx = {
-  bgcolor: surface.paper,
-  border: '1px solid',
-  borderColor: alpha.graphite[6],
-  borderRadius: `${radius.sm}px`,
-  boxShadow: shadows.propertyCard,
-  p: { xs: 1.6, md: 2.2 },
-  minWidth: 0,
-}
+const panelSx = platformPanelSx
 
 const sectionTitleSx = { color: brand.graphite[500], fontSize: 16, fontWeight: 900 }
 

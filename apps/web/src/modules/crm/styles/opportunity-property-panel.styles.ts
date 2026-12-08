@@ -1,15 +1,11 @@
 import type { SxProps, Theme } from '@mui/material'
 import { brand, radius, surface } from '@shared/theme/tokens'
 import { panelSx } from './opportunity-detail.styles'
+import { opportunityPanelTitleSx } from './opportunity-panel.styles'
 
 export const paperSx: SxProps<Theme> = { ...panelSx, p: { xs: 2, md: 2.5 } }
 
-export const typographySx: SxProps<Theme> = {
-  mb: 1.35,
-  fontSize: 16,
-  fontWeight: 800,
-  textAlign: 'center',
-}
+export const typographySx: SxProps<Theme> = opportunityPanelTitleSx
 
 export const stackSx: SxProps<Theme> = {
   p: 1.2,

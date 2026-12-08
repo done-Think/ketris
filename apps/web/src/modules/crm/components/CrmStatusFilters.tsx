@@ -2,7 +2,7 @@ import { Box, MenuItem, Stack, TextField } from '@mui/material'
 import * as crmStyles from '../styles/crm-status-filters.styles'
 
 import { DashboardStatusFilterButton } from '@shared/components/layout'
-import { getStatusFilterCountSx } from '@shared/styles/status-filter-count.styles'
+import { getStatusFilterCountSx } from '@shared/styles/status-filter.styles'
 
 import type { CrmFilterOptionLabelProps, CrmStatusFiltersProps } from '../types/status-filters'
 

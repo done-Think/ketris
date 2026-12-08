@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { getStatusFilterCountSx } from '@shared/styles/status-filter-count.styles'
+import { getStatusFilterCountSx } from '@shared/styles/status-filter.styles'
 import * as maintenanceStyles from '../styles/maintenance-filter-option-label.styles'
 
 import type { MaintenanceFilterOptionLabelProps } from '../types/maintenance'
