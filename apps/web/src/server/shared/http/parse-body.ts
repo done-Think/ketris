@@ -5,6 +5,7 @@ import { defaultLocale } from '@/i18n/routing'
 import type { AppLocale } from '@/i18n/types/locale.types'
 
 import { AppError } from '@server/shared/errors'
+import type { ApiErrorCode } from '@shared/types/api-error'
 import type { RequestValidationIssue } from '../types/request-validation'
 import { resolveRequestLocale } from './request-locale'
 import { localizeValidationIssues, localizeZodIssues } from './validation-issues'
@@ -18,7 +19,7 @@ export class RequestValidationError extends AppError {
 
   constructor(
     issues: RequestValidationIssue[],
-    code = 'VALIDATION_ERROR',
+    code: ApiErrorCode = 'VALIDATION_ERROR',
     locale: AppLocale = defaultLocale,
     zodIssues?: readonly ZodIssue[],
   ) {

@@ -1,18 +1,21 @@
 import axios from 'axios'
 
+import { apiErrorBodySchema, apiErrorCodeSchema } from '@shared/schemas/api-error-body-schema'
+import type { ApiErrorBody, ApiErrorCode } from '@shared/types/api-error'
+
 export type ApiErrorKind =
   'rateLimited' | 'temporarilyUnavailable' | 'unauthorized' | 'forbidden' | 'unknown'
 
 export interface ApiErrorDescription {
   kind: ApiErrorKind
   status?: number
-  code?: string
+  code?: ApiErrorCode
   /** Message localized by the server for the request locale. */
   serverMessage?: string
   retryAfterSeconds?: number
 }
 
-const RATE_LIMIT_UNAVAILABLE_CODES = new Set([
+const RATE_LIMIT_UNAVAILABLE_CODES = new Set<ApiErrorCode>([
   'API_RATE_LIMIT_UNAVAILABLE',
   'AUTH_RATE_LIMIT_UNAVAILABLE',
 ])
@@ -22,9 +25,9 @@ export function describeApiError(error: unknown, now: number = Date.now()): ApiE
   if (!axios.isAxiosError(error) || !error.response) return { kind: 'unknown' }
 
   const { status, data, headers } = error.response
-  const body = (data as { error?: { code?: unknown; message?: unknown } } | undefined)?.error
-  const code = typeof body?.code === 'string' ? body.code : undefined
-  const serverMessage = typeof body?.message === 'string' ? body.message : undefined
+  const body = parseApiErrorBody(data)
+  const code = apiErrorCodeOf(body)
+  const serverMessage = body?.message
   const retryAfterSeconds = parseRetryAfter(readHeader(headers, 'retry-after'), now)
 
   return {
@@ -36,7 +39,7 @@ export function describeApiError(error: unknown, now: number = Date.now()): ApiE
   }
 }
 
-function kindOf(status: number, code: string | undefined): ApiErrorKind {
+function kindOf(status: number, code: ApiErrorCode | undefined): ApiErrorKind {
   if (status === 429 || code === 'RATE_LIMIT_EXCEEDED') return 'rateLimited'
   if (status === 503 && code && RATE_LIMIT_UNAVAILABLE_CODES.has(code))
     return 'temporarilyUnavailable'
@@ -70,4 +73,18 @@ function parseRetryAfter(value: unknown, now: number): number | undefined {
   if (Number.isNaN(date)) return undefined
   const seconds = Math.ceil((date - now) / 1000)
   return seconds > 0 ? Math.min(seconds, MAX_RETRY_AFTER_SECONDS) : undefined
+}
+
+export function parseApiErrorBody(data: unknown): ApiErrorBody | undefined {
+  const parsed = apiErrorBodySchema.safeParse(data)
+  return parsed.success ? parsed.data.error : undefined
+}
+
+export function readApiErrorBody(error: unknown): ApiErrorBody | undefined {
+  return axios.isAxiosError(error) ? parseApiErrorBody(error.response?.data) : undefined
+}
+
+export function apiErrorCodeOf(body: ApiErrorBody | undefined): ApiErrorCode | undefined {
+  const parsed = apiErrorCodeSchema.safeParse(body?.code)
+  return parsed.success ? parsed.data : undefined
 }

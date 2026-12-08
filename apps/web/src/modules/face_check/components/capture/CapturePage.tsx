@@ -51,9 +51,7 @@ function CaptureFlow({ token }: CapturePageProps) {
             {t('unavailable')}
           </Typography>
           <Typography sx={resultStepStyles.body}>
-            {tErrors.has(extractErrorCode(session.error))
-              ? tErrors(extractErrorCode(session.error))
-              : tErrors('UNKNOWN')}
+            {tErrors(extractErrorCode(session.error) ?? 'UNKNOWN')}
           </Typography>
           <Button component={Link} href="/" variant="contained">
             {t('backHome')}

@@ -1,4 +1,5 @@
-import type { CaptureIssue, LivenessChallenge, VerificationSession } from './session.types'
+import type { ApiErrorCode as SharedApiErrorCode } from '@shared/types/api-error'
+import type { LivenessChallenge, VerificationSession } from './session.types'
 
 export type VerificationErrorCode =
   | 'SESSION_NOT_FOUND'
@@ -22,21 +23,7 @@ export type VerificationErrorCode =
   | 'SESSION_NOT_REJECTED'
   | 'VERIFICATION_INCOMPLETE'
 
-export type ApiErrorCode =
-  | VerificationErrorCode
-  | 'PAYLOAD_TOO_LARGE'
-  | 'VALIDATION_ERROR'
-  | 'RATE_LIMITED'
-  | 'NETWORK_ERROR'
-  | 'UNKNOWN'
-  | 'PERSISTENCE_BUSY'
-  | 'PERSISTENCE_UNAVAILABLE'
-  | 'STORAGE_UNAVAILABLE'
-
-export interface ApiErrorBody {
-  code?: ApiErrorCode
-  reason?: CaptureIssue
-}
+export type ApiErrorCode = SharedApiErrorCode | 'NETWORK_ERROR' | 'UNKNOWN'
 
 export type QueryParams = Record<string, string | number>
 

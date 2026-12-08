@@ -15,7 +15,6 @@ export function useMaintenanceErrorMessage() {
           UNAUTHORIZED: t('unauthorized'),
           CONFLICT: t('conflict'),
           VALIDATION_ERROR: t('validation'),
-          REQUEST_VALIDATION_ERROR: t('validation'),
           MAINTENANCE_TICKET_NOT_FOUND: t('ticketNotFound'),
           MAINTENANCE_PROPERTY_NOT_FOUND: t('propertyNotFound'),
           MAINTENANCE_TICKET_ALREADY_RESOLVED: t('alreadyResolved'),
