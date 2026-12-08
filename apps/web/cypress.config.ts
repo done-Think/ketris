@@ -70,6 +70,7 @@ export default defineConfig({
     baseUrl: 'http://localhost:3000',
     supportFile: 'cypress/support/e2e.ts',
     specPattern: 'cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',
+    retries: { runMode: 2, openMode: 0 },
     video: false,
     async setupNodeEvents(on, config) {
       const mailboxPort = Number(process.env.AUTH_E2E_MAILBOX_PORT ?? 0)

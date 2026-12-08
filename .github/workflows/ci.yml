@@ -124,11 +124,8 @@ jobs:
       - name: Lint
         run: npm run lint -w @ketris/web
 
-      - name: Testes unitários
-        run: npm run test:run -w @ketris/web
-
-      - name: Testes de integração
-        run: npm run test:integration -w @ketris/web
+      - name: Testes unitários e de integração com cobertura mínima
+        run: npm run test:coverage -w @ketris/web
 
       - name: Face Check em banco descartável isolado
         env:
