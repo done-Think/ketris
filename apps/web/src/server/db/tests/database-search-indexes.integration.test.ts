@@ -181,6 +181,18 @@ describe.skipIf(process.env.DATABASE_SEARCH_REVIEW_ISOLATED !== '1')(
       )
     })
 
+    it('counts a broker portfolio through the tenant and responsible indexes', async () => {
+      for (const table of ['leads', 'properties']) {
+        const plan = await database.query(
+          `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT count(*) FROM "${table}" WHERE "tenantId" = $1 AND "responsibleId" = $2`,
+          [tenantId, 'review-user-77'],
+        )
+        expect(indexes(plan.rows[0]['QUERY PLAN'][0].Plan)).toContain(
+          `${table}_tenantId_responsibleId_idx`,
+        )
+      }
+    })
+
     it('preserves tenant, renter, owner and broker scopes in optimized searches and totals', async () => {
       await prisma.tenant.create({
         data: { id: 'review-other', name: 'Other agency', slug: 'review-other' },
