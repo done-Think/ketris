@@ -7,9 +7,12 @@ export function buildAgendaTimeline(
   timeSlots: AgendaTimeSlot[],
   eventsByDay: Record<string, AgendaEvent[]> = {},
 ): AgendaTimeline {
-  const itemsByDay = Object.fromEntries(
-    days.map((day) => [day.key, { items: [], timedItems: [], allDayItems: [] }]),
-  ) as AgendaTimeline['itemsByDay']
+  const itemsByDay: AgendaTimeline['itemsByDay'] = Object.fromEntries(
+    days.map((day): [string, AgendaTimeline['itemsByDay'][string]] => [
+      day.key,
+      { items: [], timedItems: [], allDayItems: [] },
+    ]),
+  )
   const hours: number[] = []
   let hasAllDayItems = false
   for (const event of Object.values(eventsByDay).flat()) {

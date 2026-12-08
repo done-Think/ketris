@@ -3,6 +3,7 @@ import type { VerificationSettings } from '../types/session.types'
 import { defaultSettings } from '../verification/container-factory'
 import { FaceCheckAccessScope } from './access-scope'
 import { DataCipher } from './data-cipher'
+import { verificationSettingsSchema } from '../schemas/stored-record.schemas'
 
 export class PrismaSettingsRepository implements SettingsRepository {
   constructor(
@@ -14,7 +15,7 @@ export class PrismaSettingsRepository implements SettingsRepository {
     const { tenantId, agencyName } = await this.access.settings()
     const row = await this.access.database.faceCheckSettings.findUnique({ where: { tenantId } })
     const settings = row
-      ? this.cipher.decrypt<VerificationSettings>(row.encryptedRecord, `settings:${tenantId}`)
+      ? this.cipher.decrypt(row.encryptedRecord, `settings:${tenantId}`, verificationSettingsSchema)
       : defaultSettings(agencyName)
     return { ...settings, agencyName }
   }

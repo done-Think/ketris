@@ -110,3 +110,7 @@ export const getAgencyProfileResponseSchema = z
 export const ownAgencyProfileResponseSchema = z
   .object({ profile: publicAgencyProfileSchema })
   .openapi('OwnAgencyProfileResponse')
+
+export const getOwnAgencyProfileResponseSchema = z
+  .object({ profile: publicAgencyProfileSchema.nullable() })
+  .openapi('GetOwnAgencyProfileResponse')

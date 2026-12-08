@@ -13,12 +13,14 @@ import {
 import {
   getAgencyProfileResponseSchema,
   listAgenciesResponseSchema,
+  getOwnAgencyProfileResponseSchema,
   ownAgencyProfileResponseSchema,
   saveAgencyProfileRequestSchema,
 } from './schemas/agency-profile.schema'
 import {
   getBrokerProfileResponseSchema,
   listBrokersResponseSchema,
+  getOwnBrokerProfileResponseSchema,
   ownBrokerProfileResponseSchema,
   saveBrokerProfileRequestSchema,
 } from './schemas/broker-profile.schema'
@@ -250,7 +252,7 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     responses: {
       200: {
         description: 'Perfil (rascunho ou publicado) do tenant autenticado.',
-        content: { 'application/json': { schema: ownAgencyProfileResponseSchema } },
+        content: { 'application/json': { schema: getOwnAgencyProfileResponseSchema } },
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
@@ -361,7 +363,7 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     responses: {
       200: {
         description: 'Perfil (rascunho ou publicado) do usuário autenticado.',
-        content: { 'application/json': { schema: ownBrokerProfileResponseSchema } },
+        content: { 'application/json': { schema: getOwnBrokerProfileResponseSchema } },
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',

@@ -13,24 +13,14 @@ import {
   settingsBodySchema,
   tokenParamsSchema,
   prepareLivenessBodySchema,
+  sessionStatusSchema,
   startLivenessBodySchema,
 } from './schemas/api.schemas'
 import { documentRegionsResultSchema } from './schemas/document-import.schemas'
 import { faceFramingSchema, livenessProximitySchema } from './schemas/face-match.schemas'
 
 const timestamp = z.string().datetime()
-const status = z.enum([
-  'CREATED',
-  'IN_PROGRESS',
-  'SUBMITTED',
-  'PROCESSING',
-  'RESUBMISSION_REQUESTED',
-  'REVIEW',
-  'APPROVED',
-  'REJECTED',
-  'EXPIRED',
-  'ABANDONED',
-])
+const status = sessionStatusSchema
 const challenge = z.enum(['turnLeft', 'turnRight', 'closer'])
 const error = z
   .object({

@@ -33,12 +33,13 @@ export async function resolveFaceCheckActor(
       tenant: { select: { name: true, accountType: true } },
     },
   })
-  if (!user) throw new FaceCheckError('FORBIDDEN', 403)
+  if (!user || (user.role !== 'OWNER' && user.role !== 'AGENT'))
+    throw new FaceCheckError('FORBIDDEN', 403)
   return {
     actorId: user.id,
     tenantId: user.tenantId,
-    role: user.role as FaceCheckActor['role'],
-    accountType: user.tenant.accountType as FaceCheckActor['accountType'],
+    role: user.role,
+    accountType: user.tenant.accountType,
     agencyName: user.tenant.name,
   }
 }

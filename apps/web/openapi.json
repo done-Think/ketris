@@ -5047,9 +5047,27 @@
         "properties": { "broker": { "$ref": "#/components/schemas/PublicBrokerProfile" } },
         "required": ["broker"]
       },
+      "GetOwnAgencyProfileResponse": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "allOf": [{ "$ref": "#/components/schemas/PublicAgencyProfile" }, { "nullable": true }]
+          }
+        },
+        "required": ["profile"]
+      },
       "OwnAgencyProfileResponse": {
         "type": "object",
         "properties": { "profile": { "$ref": "#/components/schemas/PublicAgencyProfile" } },
+        "required": ["profile"]
+      },
+      "GetOwnBrokerProfileResponse": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "allOf": [{ "$ref": "#/components/schemas/PublicBrokerProfile" }, { "nullable": true }]
+          }
+        },
         "required": ["profile"]
       },
       "OwnBrokerProfileResponse": {
@@ -9340,7 +9358,7 @@
             "description": "Perfil (rascunho ou publicado) do tenant autenticado.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/OwnAgencyProfileResponse" }
+                "schema": { "$ref": "#/components/schemas/GetOwnAgencyProfileResponse" }
               }
             }
           },
@@ -9549,7 +9567,7 @@
             "description": "Perfil (rascunho ou publicado) do usuário autenticado.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/OwnBrokerProfileResponse" }
+                "schema": { "$ref": "#/components/schemas/GetOwnBrokerProfileResponse" }
               }
             }
           },

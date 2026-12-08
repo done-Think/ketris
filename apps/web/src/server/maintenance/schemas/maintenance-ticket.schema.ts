@@ -70,6 +70,8 @@ const replacementSchema = z.object({
   createdAt: z.string(),
 })
 
+export const maintenanceActivityDetailsSchema = z.record(z.unknown()).nullable()
+
 export const maintenanceActivitySchema = z
   .object({
     id: z.string(),
@@ -79,7 +81,7 @@ export const maintenanceActivitySchema = z
     systemAction: z.string().nullable().optional(),
     authorId: z.string().nullable(),
     authorName: z.string().nullable(),
-    details: z.record(z.unknown()).nullable().optional(),
+    details: maintenanceActivityDetailsSchema.optional(),
     createdAt: z.string(),
   })
   .openapi('MaintenanceActivity')

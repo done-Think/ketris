@@ -80,3 +80,7 @@ export const getBrokerProfileResponseSchema = z
 export const ownBrokerProfileResponseSchema = z
   .object({ profile: publicBrokerProfileSchema })
   .openapi('OwnBrokerProfileResponse')
+
+export const getOwnBrokerProfileResponseSchema = z
+  .object({ profile: publicBrokerProfileSchema.nullable() })
+  .openapi('GetOwnBrokerProfileResponse')

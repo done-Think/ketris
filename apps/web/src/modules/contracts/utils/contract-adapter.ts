@@ -1,6 +1,11 @@
 import type { ContractPresentation } from '../types/presentation'
 import type { ApiContract, ApiContractListItem, CreateContractPayload } from '../types/service'
 import type { ContractListItem, CreateContractFormValues } from '../types/contract'
+import {
+  adjustmentIndexSchema,
+  contractTypeSchema,
+  guaranteeTypeSchema,
+} from '../schemas/create-contract-schema'
 
 export function mapContractListItemFromApi(
   item: ApiContractListItem,
@@ -77,12 +82,12 @@ export function buildCreateContractPayload(
   return {
     opportunityId: values.opportunityId,
     amount: values.amount,
-    type: values.contractType as ApiContract['type'],
+    type: contractTypeSchema.parse(values.contractType),
     dueDay: Number(values.dueDay),
     startDate: parseBrDate(values.startDate),
     endDate: parseBrDate(values.endDate),
-    adjustmentIndex: values.adjustmentIndex as ApiContract['adjustmentIndex'],
-    guaranteeType: values.guaranteeType as ApiContract['guaranteeType'],
+    adjustmentIndex: adjustmentIndexSchema.parse(values.adjustmentIndex),
+    guaranteeType: guaranteeTypeSchema.parse(values.guaranteeType),
     notes: values.notes.trim() || null,
     owner: {
       name: values.ownerName,

@@ -9,4 +9,6 @@ export type AgencyProfileResponse = components['schemas']['GetAgencyProfileRespo
 
 export type OwnAgencyProfileResponse = components['schemas']['OwnAgencyProfileResponse']
 
+export type GetOwnAgencyProfileResponse = components['schemas']['GetOwnAgencyProfileResponse']
+
 export type SaveAgencyProfileRequest = components['schemas']['SaveAgencyProfileRequest']

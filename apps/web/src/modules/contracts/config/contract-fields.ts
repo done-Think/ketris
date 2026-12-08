@@ -1,11 +1,29 @@
 import type { ContractFieldMeta, CreateContractFieldName } from '../types/contract'
+import type {
+  ApiAdjustmentIndex,
+  ApiContractGuaranteeType,
+  ApiContractType,
+} from '../types/service'
 import { makePartyFieldsMeta } from '../utils/contract-fields'
 
-export const contractTypeOptions = ['RESIDENTIAL', 'COMMERCIAL', 'SEASONAL']
+export const contractTypeOptions = [
+  'RESIDENTIAL',
+  'COMMERCIAL',
+  'SEASONAL',
+] as const satisfies readonly ApiContractType[]
 
-export const guaranteeTypeOptions = ['GUARANTOR', 'DEPOSIT', 'SURETY_BOND', 'CAPITALIZATION_BOND']
+export const guaranteeTypeOptions = [
+  'GUARANTOR',
+  'DEPOSIT',
+  'SURETY_BOND',
+  'CAPITALIZATION_BOND',
+] as const satisfies readonly ApiContractGuaranteeType[]
 
-export const adjustmentIndexOptions = ['IPCA', 'IGPM', 'INPC']
+export const adjustmentIndexOptions = [
+  'IPCA',
+  'IGPM',
+  'INPC',
+] as const satisfies readonly ApiAdjustmentIndex[]
 
 export const conditionsStepFieldsMeta: ContractFieldMeta<
   TranslationKey<'contracts.wizard.conditions.fields'>
@@ -13,14 +31,14 @@ export const conditionsStepFieldsMeta: ContractFieldMeta<
   {
     name: 'contractType',
     labelKey: 'contractType',
-    options: contractTypeOptions,
+    options: [...contractTypeOptions],
     optionsNamespace: 'contractTypeOptions',
   },
   { name: 'dueDay', labelKey: 'dueDay', mask: '00' },
   {
     name: 'guaranteeType',
     labelKey: 'guaranteeType',
-    options: guaranteeTypeOptions,
+    options: [...guaranteeTypeOptions],
     optionsNamespace: 'guaranteeTypeOptions',
   },
   { name: 'startDate', labelKey: 'startDate', mask: '00/00/0000' },
@@ -28,7 +46,7 @@ export const conditionsStepFieldsMeta: ContractFieldMeta<
   {
     name: 'adjustmentIndex',
     labelKey: 'adjustmentIndex',
-    options: adjustmentIndexOptions,
+    options: [...adjustmentIndexOptions],
     optionsNamespace: 'adjustmentIndexOptions',
   },
 ]

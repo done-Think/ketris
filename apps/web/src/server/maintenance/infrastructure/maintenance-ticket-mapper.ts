@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { maintenanceActivityDetailsSchema } from '../schemas/maintenance-ticket.schema'
 import type {
   MaintenanceActivity,
   MaintenanceAttachment,
@@ -60,7 +61,7 @@ export function toActivity(row: MaintenanceTicketRow['activities'][number]): Mai
     authorId: row.authorId,
     authorName: row.authorName,
     createdAt: row.createdAt,
-    details: row.details as Record<string, unknown> | null,
+    details: maintenanceActivityDetailsSchema.parse(row.details),
   }
 }
 

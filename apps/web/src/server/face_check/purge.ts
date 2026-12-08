@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@server/db/prisma'
 import type { FaceCheckDatabase } from './types/access'
-import type { SessionRecord } from './types/verification.types'
 import { getFaceCheckS3Client } from './infrastructure/s3-client'
 import { DataCipher } from './infrastructure/data-cipher'
 import {
@@ -14,6 +13,7 @@ import { clearCapture } from './verification/domain/session-rules'
 import { evidenceRetentionMs } from './verification/domain/evidence-policy'
 import { FaceCheckError } from './http/errors'
 import { reportFaceCheckFailure } from './http/telemetry'
+import { sessionRecordSchema } from './schemas/stored-record.schemas'
 
 type DeleteSessionPhotos = (
   tenantId: string,
@@ -112,9 +112,10 @@ export class FaceCheckEvidencePurger {
         await guard.assertLease()
         await this.deletePhotos(row.tenantId, row.id, guard)
         await guard.assertLease()
-        const record = this.cipher.decrypt<SessionRecord>(
+        const record = this.cipher.decrypt(
           row.encryptedRecord,
           `session:${row.tenantId}:${row.id}`,
+          sessionRecordSchema,
         )
         const removedAt = new Date(this.clock())
         for (const evidence of record.session.evidenceHistory)

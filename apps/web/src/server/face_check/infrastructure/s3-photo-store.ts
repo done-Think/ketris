@@ -4,11 +4,7 @@ import type { CapturedImage } from '../types/face-match.types'
 import type { PhotoStore, SessionRepository } from '../types/verification.types'
 import { DataCipher } from './data-cipher'
 import { evidenceUnavailable } from '../verification/domain/evidence-policy'
-
-interface EncryptedPhoto {
-  contentType: string
-  bytes: string
-}
+import { encryptedPhotoSchema } from '../schemas/stored-record.schemas'
 
 export class S3PhotoStore implements PhotoStore {
   constructor(
@@ -70,9 +66,10 @@ export class S3PhotoStore implements PhotoStore {
         { abortSignal: AbortSignal.timeout(30_000) },
       )
       if (!object.Body) return null
-      const payload = this.cipher.decrypt<EncryptedPhoto>(
+      const payload = this.cipher.decrypt(
         await object.Body.transformToString(),
         key,
+        encryptedPhotoSchema,
       )
       await this.key(sessionId, evidenceId)
       // Never return a presigned URL; evidence bytes always pass the current backend authorization.

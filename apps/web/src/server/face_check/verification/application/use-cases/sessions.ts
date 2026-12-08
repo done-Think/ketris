@@ -1,7 +1,6 @@
 import type {
   CreateSessionInput,
   DecisionInput,
-  SessionFilter,
   SessionListQuery,
   SessionListResult,
   VerificationSession,
@@ -24,6 +23,7 @@ import {
 import { VerificationError } from '../../domain/verification-error'
 import { ensureEvidenceAvailable, manualOverrideAllowed } from '../../domain/evidence-policy'
 import { changeSession, currentSessions, readSession } from '../session-access'
+import { mapRecordValues } from '@shared/lib/utils/record'
 
 export function listSessionsUseCase(deps: VerificationDependencies) {
   return {
@@ -44,12 +44,10 @@ export function listSessionsUseCase(deps: VerificationDependencies) {
             : b.createdAt.localeCompare(a.createdAt),
         )
       const start = query.page * query.pageSize
-      const counts = Object.fromEntries(
-        (Object.keys(sessionFilterStatuses) as SessionFilter[]).map((filter) => [
-          filter,
-          searched.filter((session) => matchesFilter(session, filter)).length,
-        ]),
-      ) as Record<SessionFilter, number>
+      const counts = mapRecordValues(
+        sessionFilterStatuses,
+        (_, filter) => searched.filter((session) => matchesFilter(session, filter)).length,
+      )
 
       return {
         items: filtered.slice(start, start + query.pageSize),
