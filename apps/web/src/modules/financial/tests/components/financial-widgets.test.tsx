@@ -6,7 +6,7 @@ import { ChargeStatusChip } from '../../components/ChargeStatusChip'
 import { FinancialEntriesTable } from '../../components/FinancialEntriesTable'
 import { FinancialKpiCards } from '../../components/FinancialKpiCards'
 import { ReceiptFileField } from '../../components/ReceiptFileField'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('financial widgets', () => {
   it('labels every charge status, including the derived overdue one', () => {

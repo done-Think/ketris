@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loginPlatformRequestSchema } from './login-platform.schema'
+import { loginPlatformRequestSchema } from '../../schemas/login-platform.schema'
 
 describe('loginPlatformRequestSchema', () => {
   it('aceita payload válido', () => {

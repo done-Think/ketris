@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { DashboardMetricGrid } from '../../components/DashboardMetricGrid'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('DashboardMetricGrid', () => {
   it('mostra rótulo, valor e legenda de cada card', () => {
