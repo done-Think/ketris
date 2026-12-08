@@ -116,7 +116,3 @@ export interface NewSessionParams {
 }
 
 export type OutcomeBucket = 'approved' | 'rejected' | 'redo' | 'review'
-
-export type VerificationUseCases = ReturnType<
-  typeof import('../verification/container-factory').buildVerificationUseCases
->

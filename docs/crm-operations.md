@@ -22,7 +22,7 @@ O catálogo do CRM, o cadastro de Lead, a criação de oportunidade e a convers�
 
 A busca trata diferenças de caixa e acentuação. Tipos e status usam códigos canônicos na aplicação, com rótulos traduzidos. Datas e valores são apresentados por `next-intl`, preservando BRL e os centavos armazenados. A coluna de imóveis do contato conta imóveis distintos em oportunidades visíveis não arquivadas.
 
-`GET /api/crm/properties` e `/properties/{id}` fornecem o catálogo autorizado do CRM, incluindo imóveis não publicados. O seletor carrega páginas apenas quando o formulário abre. O lookup público antigo continua disponível pelo hook `useCrmProperty`, consumido pelo modal de atividades de Dashboard; as telas de CRM usam o lookup privado. O alias de endereço desse consumidor é preservado nesta branch.
+`GET /api/crm/properties` e `/properties/{id}` fornecem o catálogo autorizado do CRM, incluindo imóveis não publicados. O seletor carrega páginas apenas quando o formulário abre. As telas de CRM usam o lookup privado.
 
 O detalhe usa atividades reais. Alterações de status novas guardam códigos e status anterior/novo para tradução; descrições escritas por pessoas permanecem como conteúdo. Próximas ações são sugestões por etapa, sem datas inventadas. O GET de lead por ID atende links diretos, independentemente da página carregada. A edição usa PATCH; PUT foi retirado.
 

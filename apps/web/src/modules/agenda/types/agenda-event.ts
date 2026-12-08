@@ -214,8 +214,6 @@ export type AgendaBuildNotificationsOptions = {
   t: (key: TranslationKey<'agenda.dashboard'>, values?: Record<string, string | number>) => string
   today: Dayjs
 }
-
-export type AgendaEventApiStatus = AgendaEventResponseDTO['status']
 export type AgendaEventApiKind = NonNullable<AgendaEventResponseDTO['kind']>
 export type AgendaEventApi = AgendaEventResponseDTO
 export type AgendaEventResponse = { event: AgendaEventResponseDTO }

@@ -92,9 +92,3 @@ export type EmailVerificationStepProps = {
   firstAccess?: boolean
   onConfirmed: (response: ConfirmSignupVerificationResponseDTO) => Promise<unknown>
 }
-
-export interface RegisterErrorBody {
-  error?: { code?: string }
-}
-
-export type RegisterResponseBody = RegisterResponseDTO

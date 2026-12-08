@@ -1,9 +1,5 @@
 import dayjs, { type Dayjs } from 'dayjs'
-import {
-  AGENDA_BUSINESS_HOURS_START,
-  agendaWallClock,
-  agendaWallClockToDate,
-} from '@shared/lib/utils/agenda-scheduling'
+import { agendaWallClock, agendaWallClockToDate } from '@shared/lib/utils/agenda-scheduling'
 import { isAgendaOutcomeStatus } from '@shared/lib/utils/agenda-outcome'
 
 import type { DashboardNotificationItem } from '@shared/types/dashboard-notification'
@@ -16,7 +12,6 @@ import type {
 } from '../types/agenda-event'
 
 export const agendaVisibleDayCount = 5
-export const scheduleStartHour = AGENDA_BUSINESS_HOURS_START
 export const scheduleHourHeight = 62
 
 function resolveDayjsLocale(locale: string) {

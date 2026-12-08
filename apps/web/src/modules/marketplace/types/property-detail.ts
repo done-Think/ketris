@@ -53,13 +53,6 @@ export type PropertyPageSearchParams = {
   sourceName?: string
 }
 
-export type PropertyPageProps = {
-  params: {
-    id: string
-  }
-  searchParams?: PropertyPageSearchParams
-}
-
 export type PropertyDetailMapProps = {
   latitude: number
   longitude: number

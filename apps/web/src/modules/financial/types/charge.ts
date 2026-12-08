@@ -230,11 +230,6 @@ export interface FinancialDialogTitleProps {
   onClose: () => void
 }
 
-export interface ChargeFormFieldsProps {
-  locked: boolean
-  creating: boolean
-}
-
 export interface ChargeDetailHeaderProps {
   charge: Charge
   direction: ChargeDirection

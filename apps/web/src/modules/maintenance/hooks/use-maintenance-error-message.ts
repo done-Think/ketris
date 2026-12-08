@@ -17,7 +17,6 @@ export function useMaintenanceErrorMessage() {
           VALIDATION_ERROR: t('validation'),
           MAINTENANCE_TICKET_NOT_FOUND: t('ticketNotFound'),
           MAINTENANCE_PROPERTY_NOT_FOUND: t('propertyNotFound'),
-          MAINTENANCE_TICKET_ALREADY_RESOLVED: t('alreadyResolved'),
           MAINTENANCE_ATTACHMENT_VALIDATION_ERROR: t('attachmentInvalid'),
           MAINTENANCE_PROVIDER_NOT_FOUND: t('providerNotFound'),
           MAINTENANCE_PROVIDER_INACTIVE: t('providerInactive'),

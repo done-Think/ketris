@@ -31,9 +31,6 @@ export interface EditTenantAccountDialogProps {
   onClose: () => void
 }
 
-export type TenantUserRole =
-  components['schemas']['ListTenantUsersResponse']['users'][number]['role']
-
 export type TenantUser = components['schemas']['ListTenantUsersResponse']['users'][number]
 
 export type CreateTenantPayload = components['schemas']['CreateTenantRequest']
@@ -43,8 +40,6 @@ export type CreateTenantAdminPayload = components['schemas']['CreateTenantAdminR
 export type TenantStatusCounts = components['schemas']['ListTenantsResponse']['statusCounts']
 
 export type TenantListQuery = NonNullable<paths['/platform/tenants']['get']['parameters']['query']>
-
-export type PageMeta = Pick<ListTenantsResponse, 'totalCount' | 'page' | 'pageSize'>
 
 export type ListTenantsResponse = components['schemas']['ListTenantsResponse']
 
