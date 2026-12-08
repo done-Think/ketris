@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractManualSignatureEvidence, ContractWorkflowScope } from '../types/workflow'
 import { createSystemCharge } from '@server/financial/public/create-system-charge'
-import { recordPropertyFieldHistory } from '@server/properties/infrastructure/record-property-history'
+import { recordPropertyFieldHistory } from '@server/properties/public/property-history'
 import {
   ContractPartyAlreadySignedError,
   ContractPropertyHasActiveContractError,

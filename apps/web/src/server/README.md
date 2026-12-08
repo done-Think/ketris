@@ -313,3 +313,9 @@ O registro temporário de assinatura é manual e exige PDF comprobatório da rev
 Listagem, busca, paginação, ordenação e indicadores usam todo o conjunto autorizado. O indicador considera 30 dias e a aba Vencendo, 90. Dados de seleção e resumo de imóvel vêm dos endpoints próprios de Contracts. O cache inclui tenant, usuário e papel; mutações invalidam os dados relacionados.
 
 Consulte [operação de Contracts](../../../../docs/contracts-operations.md) para chave de criptografia, migrations/backfill, upload privado, CORS, recuperação e débitos aprovados. As fixtures de PDFs usam simulador local na porta 3102 quando CONTRACTS_E2E_STORAGE_PORT está configurada, com AWS_ENDPOINT_URL_S3 local e bucket fictício. Exigem banco isolado; nenhum teste usa S3 real.
+
+## Fronteiras entre módulos
+
+Um módulo de servidor só importa outro pela pasta `public/` dele (`@server/<modulo>/public/...`), nunca por `infrastructure/` nem por `container`. A regra de lint fica em `eslint.boundaries.mjs` e vale como `error`. O que sai de `public/` é o que o módulo aceita manter estável; a infraestrutura continua livre para mudar.
+
+A `auth` não depende de `properties`. Quando um usuário sai do papel de corretor ou é desativado, a `auth` roda os `UserDeactivationHook` que recebe no construtor do `PrismaUserRepository`. Quem decide quais hooks existem é `src/server/composition/user-deactivation-hooks.ts`, o único lugar que conhece os dois módulos. Todo `PrismaUserRepository` novo precisa receber `userDeactivationHooks`, senão o acesso de corretor a imóveis não é revogado.

@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { contractsContainer } from '@server/contracts/container'
+import { contractsContainer } from '@server/contracts/public/contracts-container'
 import { randomUUID } from 'node:crypto'
 import { ActOnMaintenanceTicketUseCase } from './application/use-cases/act-on-maintenance-ticket.use-case'
 import { AddMaintenanceTicketNoteUseCase } from './application/use-cases/add-maintenance-ticket-note.use-case'

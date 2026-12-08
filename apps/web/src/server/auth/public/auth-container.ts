@@ -1,0 +1,1 @@
+export { authContainer } from '../container'

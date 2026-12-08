@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { revokePropertyBrokerAccess } from '@server/properties/infrastructure/property-broker-access'
 import type { UserListRepository } from '../application/ports/user-list-repository.port'
 import type { UserListQuery, UserListPage } from '../types/user-list'
 import { recordUserAudit } from './user-audit'
@@ -19,6 +18,7 @@ import { creciKey, documentKey, phoneKey } from '@server/shared/contact-keys'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 import { normalizeEmail } from '@server/shared/normalize-email'
 import type { PrismaUserRecord } from '../types/prisma-user'
+import type { UserDeactivationHook, UserDeparture } from '../types/user-deactivation-hook'
 
 function uniqueConflictError(error: unknown): Error | null {
   const target = uniqueViolation(error)
@@ -56,6 +56,12 @@ function toDomainUser(user: PrismaUserRecord): User {
 }
 
 export class PrismaUserRepository implements UserRepository, UserListRepository {
+  constructor(private readonly deactivationHooks: readonly UserDeactivationHook[]) {}
+
+  private async runDeactivationHooks(tx: Prisma.TransactionClient, departure: UserDeparture) {
+    for (const hook of this.deactivationHooks) await hook(tx, departure)
+  }
+
   async findById(id: string): Promise<User | null> {
     const user = await prisma.user.findUnique({
       where: { id },
@@ -211,12 +217,11 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
           },
         })
         if (changes.role !== undefined && changes.role !== 'AGENT') {
-          await revokePropertyBrokerAccess(
-            tx,
-            user.tenantId,
-            id,
-            changes.auditActor?.kind === 'USER' ? changes.auditActor.id : null,
-          )
+          await this.runDeactivationHooks(tx, {
+            tenantId: user.tenantId,
+            userId: id,
+            actorId: changes.auditActor?.kind === 'USER' ? changes.auditActor.id : null,
+          })
         }
         if (changes.cnpj !== undefined) {
           const cnpj = documentKey(changes.cnpj)
@@ -265,12 +270,11 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
         where: { id, tenantId },
         data: { active: false, sessionVersion: { increment: 1 } },
       })
-      await revokePropertyBrokerAccess(
-        tx,
-        user.tenantId,
-        id,
-        actor?.kind === 'USER' ? actor.id : null,
-      )
+      await this.runDeactivationHooks(tx, {
+        tenantId: user.tenantId,
+        userId: id,
+        actorId: actor?.kind === 'USER' ? actor.id : null,
+      })
       await tx.refreshToken.updateMany({
         where: { userId: id, tenantId: user.tenantId, revokedAt: null },
         data: { revokedAt: new Date() },

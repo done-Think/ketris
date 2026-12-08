@@ -7,7 +7,7 @@ import type { MaintenanceActor, MaintenanceUserLinkInput } from '../types/mainte
 import type { MaintenanceContractPartyLink } from '../types/prisma-maintenance-ticket-repository'
 import { activityData, contractInclude } from './maintenance-ticket-mapper'
 import { maintenanceMutationAuthor } from './maintenance-mutation-author'
-import { recordPropertyFieldHistory } from '@server/properties/infrastructure/record-property-history'
+import { recordPropertyFieldHistory } from '@server/properties/public/property-history'
 
 export async function regularizeMaintenanceLinks(
   actor: MaintenanceActor,

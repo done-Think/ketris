@@ -4,7 +4,7 @@ import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { storedMediaLengthHeader } from '@server/shared/http/stored-media-headers'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
 import { instagramContainer } from '@server/instagram/container'
-import { mediaSignature, safeEqual } from '@server/instagram/infrastructure/token-vault'
+import { mediaSignature, safeEqual } from '@server/instagram/public/token-vault'
 import type { InstagramMediaContext } from '@server/instagram/types/http'
 
 export const runtime = 'nodejs'

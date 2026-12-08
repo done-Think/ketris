@@ -45,7 +45,7 @@ describe('import boundaries', () => {
     expect(messages[0].severity).toBe(2)
   })
 
-  it('flags app/ importing @server/db or an infrastructure adapter', async () => {
+  it('forbids app/ importing @server/db or an infrastructure adapter', async () => {
     const db = await boundaryMessages(
       'src/app/api/example/route.ts',
       "import { prisma } from '@server/db'\nexport const y = prisma\n",
@@ -57,9 +57,10 @@ describe('import boundaries', () => {
 
     expect(db).toHaveLength(1)
     expect(adapter).toHaveLength(1)
+    expect(db[0].severity).toBe(2)
   })
 
-  it('flags a server module importing the infrastructure or container of another module', async () => {
+  it('forbids a server module importing the infrastructure or container of another module', async () => {
     const infrastructure = await boundaryMessages(
       'src/server/team/application/example.ts',
       "import { x } from '@server/auth/infrastructure/prisma-user.repository'\nexport const y = x\n",
@@ -71,6 +72,26 @@ describe('import boundaries', () => {
 
     expect(infrastructure).toHaveLength(1)
     expect(container).toHaveLength(1)
+    expect(infrastructure[0].severity).toBe(2)
+  })
+
+  it('forbids auth from depending on properties even through public/', async () => {
+    const messages = await boundaryMessages(
+      'src/server/auth/infrastructure/example.ts',
+      "import { x } from '@server/properties/public/property-access'\nexport const y = x\n",
+    )
+
+    expect(messages).toHaveLength(1)
+    expect(messages[0].severity).toBe(2)
+  })
+
+  it('allows a server module to import the public/ folder of another module', async () => {
+    const messages = await boundaryMessages(
+      'src/server/team/infrastructure/example.ts',
+      "import { x } from '@server/properties/public/property-access'\nexport const y = x\n",
+    )
+
+    expect(messages).toHaveLength(0)
   })
 
   it('allows a server module to import its own infrastructure and shared code', async () => {
