@@ -30,6 +30,7 @@ export class RefreshAccessTokenUseCase {
       ))
 
     if (!stored) {
+      await this.revokeSessionsOnReuse(tokenHash)
       throw new InvalidRefreshTokenError()
     }
 
@@ -61,5 +62,16 @@ export class RefreshAccessTokenUseCase {
     if (!rotated) throw new InvalidRefreshTokenError()
 
     return { accessToken, refreshToken: newRefreshToken }
+  }
+
+  /**
+   * Um refresh token já rotado, apresentado depois da tolerância, indica cópia roubada:
+   * revoga todos os refresh tokens da conta e invalida os access tokens em circulação.
+   */
+  private async revokeSessionsOnReuse(tokenHash: string): Promise<void> {
+    const reused = await this.refreshTokenRepository.findRotatedByTokenHash(tokenHash)
+    if (!reused) return
+    await this.refreshTokenRepository.revokeAllForUser(reused.userId)
+    await this.refreshTokenRepository.invalidateAccessTokens(reused.userId, reused.tenantId)
   }
 }

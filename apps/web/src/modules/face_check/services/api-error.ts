@@ -1,16 +1,20 @@
+import axios from 'axios'
+
+import { apiErrorCodeOf, parseApiErrorBody } from '@shared/utils/api-error'
+
+import { apiErrorDetailsSchema } from '../schemas/api-error.schemas'
 import type { ApiErrorCode } from '../types/api.types'
-import type { CaptureIssue } from '../types/session.types'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
   readonly status: number
-  readonly reason: CaptureIssue | null
+  readonly reason: string | null
   readonly details: unknown
 
   constructor(
     code: ApiErrorCode,
     status: number,
-    reason: CaptureIssue | null = null,
+    reason: string | null = null,
     message?: string,
     details?: unknown,
   ) {
@@ -25,27 +29,12 @@ export class ApiError extends Error {
 
 export function normalizeApiError(error: unknown, status = 0): ApiError {
   if (error instanceof ApiError) return error
-  const outer = error as {
-    response?: { status?: number; data?: unknown }
-    error?: unknown
-    code?: string
-    message?: string
-  }
-  const data = (outer?.response?.data ?? outer) as {
-    error?: unknown
-    code?: string
-    message?: string
-  }
-  const body = (data?.error ?? data) as {
-    code?: ApiErrorCode
-    message?: string
-    reason?: CaptureIssue
-    details?: { reason?: CaptureIssue }
-  }
+  const response = axios.isAxiosError(error) ? error.response : undefined
+  const body = parseApiErrorBody(response ? response.data : error)
   return new ApiError(
-    body?.code ?? (outer?.response ? 'UNKNOWN' : 'NETWORK_ERROR'),
-    outer?.response?.status ?? status,
-    body?.reason ?? body?.details?.reason ?? null,
+    apiErrorCodeOf(body) ?? (response ? 'UNKNOWN' : 'NETWORK_ERROR'),
+    response?.status ?? status,
+    body?.reason ?? apiErrorDetailsSchema.safeParse(body?.details).data?.reason ?? null,
     body?.message,
     body?.details,
   )

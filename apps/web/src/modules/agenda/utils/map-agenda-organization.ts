@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import { agendaWallClock } from '@shared/lib/utils/agenda-scheduling'
 
 import type {
   AgendaChargeApi,
@@ -34,15 +34,13 @@ export function mapAgendaOrganization(
               ...common,
               id: `scheduled-${ticket.id}`,
               kind: 'ticketScheduled',
-              date: dayjs(ticket.scheduledAt).format('YYYY-MM-DD'),
-              time: dayjs(ticket.scheduledAt).format('HH:mm'),
+              ...agendaWallClock(new Date(ticket.scheduledAt)),
             }
           : {
               ...common,
               id: `opened-${ticket.id}`,
               kind: 'ticketOpened',
-              date: dayjs(ticket.createdAt).format('YYYY-MM-DD'),
-              time: dayjs(ticket.createdAt).format('HH:mm'),
+              ...agendaWallClock(new Date(ticket.createdAt)),
             },
       ]
     }),

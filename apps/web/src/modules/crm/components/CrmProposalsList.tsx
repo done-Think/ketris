@@ -3,7 +3,6 @@
 import { useCrmFormatter } from '../hooks/use-crm-formatter'
 
 import { useRouter } from '@/i18n/navigation'
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value'
 import { useListState } from '@shared/hooks/use-list-state'
 import { useLocale, useTranslations } from 'next-intl'
@@ -22,7 +21,7 @@ import { ProposalsTable } from './proposals-list/ProposalsTable'
 
 export function CrmProposalsList({ search, header, embedded }: CrmProposalsListProps) {
   const format = useCrmFormatter()
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('crm.pipeline')
   const router = useRouter()
   const { filters, setFilter } = useListState({

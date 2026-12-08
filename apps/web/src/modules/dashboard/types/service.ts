@@ -10,8 +10,6 @@ export type ApiDashboardActivityKind = NonNullable<
   components['schemas']['DashboardUpcomingActivity']['kind']
 >
 
-export type ApiDashboardActivityProperty = components['schemas']['DashboardActivityProperty']
-
 export type ApiDashboardUpcomingActivity = components['schemas']['DashboardUpcomingActivity']
 
 export type ApiDashboardOverview = components['schemas']['DashboardOverviewResponse']

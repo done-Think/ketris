@@ -7,7 +7,6 @@ import { useListState } from '@shared/hooks/use-list-state'
 import type { ContactFilter } from '../types/contact'
 import { crmPageCounts } from '../utils/page-counts'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { useLocale, useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
 import { useRef, useState } from 'react'
@@ -31,7 +30,7 @@ import { ContactFormDialog } from './contacts-list/ContactFormDialog'
 
 export function ContactsPage() {
   const format = useCrmFormatter()
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('crm.contacts')
   const { enqueueSnackbar } = useSnackbar()
 

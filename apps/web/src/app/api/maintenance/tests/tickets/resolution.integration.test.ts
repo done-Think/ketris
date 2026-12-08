@@ -23,9 +23,9 @@ describe('/api/maintenance resolution (database integration)', () => {
       confirm: false,
     })
     for (const user of [env.fixture.unrelated, env.other.renter]) {
-      expect((await action(id, user.token, { action: 'contest', reason: 'Denied' })).status).toBe(
-        404,
-      )
+      expect(
+        (await action(id, user.token, { action: 'contest', reason: 'Denied by the test' })).status,
+      ).toBe(404)
     }
     expect(
       (await action(id, env.fixture.renter.token, { action: 'contest', reason: ' ' })).status,
@@ -52,7 +52,8 @@ describe('/api/maintenance resolution (database integration)', () => {
       ]),
     )
     expect(
-      (await action(id, env.fixture.renter.token, { action: 'contest', reason: 'Again' })).status,
+      (await action(id, env.fixture.renter.token, { action: 'contest', reason: 'Leaking again' }))
+        .status,
     ).toBe(403)
   })
 
@@ -62,8 +63,12 @@ describe('/api/maintenance resolution (database integration)', () => {
       const id = await create()
       await prisma.maintenanceTicket.update({ where: { id }, data: { status } })
       expect(
-        (await action(id, env.fixture.renter.token, { action: 'contest', reason: 'Denied' }))
-          .status,
+        (
+          await action(id, env.fixture.renter.token, {
+            action: 'contest',
+            reason: 'Denied by the test',
+          })
+        ).status,
       ).toBe(['RESOLVED', 'CANCELED', 'CLOSED'].includes(status) ? 409 : 403)
     },
   )
@@ -75,7 +80,12 @@ describe('/api/maintenance resolution (database integration)', () => {
       data: { status: 'AWAITING_CONFIRMATION', deletedAt: new Date() },
     })
     expect(
-      (await action(id, env.fixture.renter.token, { action: 'contest', reason: 'Denied' })).status,
+      (
+        await action(id, env.fixture.renter.token, {
+          action: 'contest',
+          reason: 'Denied by the test',
+        })
+      ).status,
     ).toBe(404)
   })
 

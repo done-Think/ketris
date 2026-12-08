@@ -31,8 +31,6 @@ export const queryDomainKeys = {
   teamMemberships: ['team-memberships'] as const,
 } as const
 
-export type QueryDomain = keyof typeof queryDomainKeys
-
 /**
  * Prefix for one tenant's data of a domain. Only for domains whose owner factory places the tenant
  * right after the root (verified in shared/tests/config/query-domains.test.ts).

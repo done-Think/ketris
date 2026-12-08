@@ -4,6 +4,8 @@ import { maintenanceCategories } from '@shared/lib/utils/maintenance-categories'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
+
 export function createMaintenanceTicketSchema(
   t: SchemaMessageTranslator<
     | 'categoryRequired'
@@ -29,9 +31,9 @@ export function createMaintenanceTicketSchema(
 }
 
 export function createMaintenanceScheduleSchema(
-  t: SchemaMessageTranslator<'invalid' | 'required'>,
+  t: SchemaMessageTranslator<'inPast' | 'invalid' | 'required'>,
 ) {
-  return z.object({
+  const schedule = z.object({
     scheduledDate: z
       .string()
       .min(1, t('required'))
@@ -52,4 +54,11 @@ export function createMaintenanceScheduleSchema(
       .min(1, t('required'))
       .regex(/^[0-5]\d$/, t('invalid')),
   })
+  return schedule.refine(
+    ({ scheduledDate, scheduledHour, scheduledMinute }) => {
+      const scheduledAt = new Date(`${scheduledDate}T${scheduledHour}:${scheduledMinute}`)
+      return Number.isNaN(scheduledAt.getTime()) || !isPastMaintenanceSchedule(scheduledAt)
+    },
+    { message: t('inPast'), path: ['scheduledDate'] },
+  )
 }

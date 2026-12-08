@@ -360,6 +360,7 @@
       "validation": {
         "required": "This field is required.",
         "reasonTooLong": "Use up to 5,000 characters.",
+        "reasonTooShort": "Use at least 10 characters.",
         "nameTooLong": "Use up to 200 characters.",
         "phoneTooLong": "Use up to 50 characters.",
         "emailTooLong": "Use up to 254 characters.",
@@ -402,6 +403,7 @@
       "coordinationNotice": "Before recording the service here, agree on the date and time with the selected provider.",
       "required": "Enter the service date and time.",
       "invalid": "Enter a valid date and time.",
+      "inPast": "Choose a date and time from now on.",
       "success": "Service date saved.",
       "error": "Unable to save the service date."
     },
@@ -454,11 +456,11 @@
       "validation": "Review the information you entered.",
       "ticketNotFound": "Ticket not found or access unavailable.",
       "propertyNotFound": "Contract or property not found for this user.",
-      "alreadyResolved": "This ticket is already closed.",
       "attachmentInvalid": "Use a JPEG, PNG or WebP image up to 8 MB.",
       "providerNotFound": "Provider not found in this agency.",
       "providerInactive": "This provider is inactive. Ask agency management to reactivate it.",
       "providerExists": "A provider with these details already exists in this agency.",
+      "replacementSameProvider": "Choose a provider other than the current one to approve the replacement.",
       "storageUnavailable": "Attachment storage is unavailable. Try again later.",
       "uploadExpired": "The upload authorization expired. Upload the file again.",
       "uploadInvalid": "Unable to confirm this upload. Upload the file again."

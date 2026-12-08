@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeApiError } from '../../utils/api-error'
+import { apiErrorCodeOf, describeApiError, parseApiErrorBody } from '../../utils/api-error'
 
 function axiosError(
   status: number,
@@ -79,5 +79,36 @@ describe('describeApiError', () => {
 
   it('describes errors that are not from the API as unknown, without details', () => {
     expect(describeApiError(new Error('boom'))).toEqual({ kind: 'unknown' })
+  })
+})
+
+describe('parseApiErrorBody', () => {
+  it('reads the Ketris error envelope', () => {
+    expect(
+      parseApiErrorBody({
+        error: { code: 'CHARGE_NOT_FOUND', message: 'Not found', details: { id: 'c1' } },
+      }),
+    ).toEqual({ code: 'CHARGE_NOT_FOUND', message: 'Not found', details: { id: 'c1' } })
+  })
+
+  it('drops fields with the wrong type and keeps the rest', () => {
+    expect(parseApiErrorBody({ error: { code: 42, message: 'Readable', reason: false } })).toEqual({
+      message: 'Readable',
+    })
+  })
+
+  it.each([undefined, null, 'text', { code: 'CHARGE_NOT_FOUND' }, { error: 'CHARGE_NOT_FOUND' }])(
+    'returns undefined for a body outside the envelope: %j',
+    (data) => {
+      expect(parseApiErrorBody(data)).toBeUndefined()
+    },
+  )
+})
+
+describe('apiErrorCodeOf', () => {
+  it('keeps only codes from the API catalog', () => {
+    expect(apiErrorCodeOf({ code: 'CHARGE_NOT_FOUND' })).toBe('CHARGE_NOT_FOUND')
+    expect(apiErrorCodeOf({ code: 'NOT_A_KETRIS_CODE' })).toBeUndefined()
+    expect(apiErrorCodeOf(undefined)).toBeUndefined()
   })
 })

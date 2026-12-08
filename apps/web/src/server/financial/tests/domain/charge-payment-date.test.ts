@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isFuturePaymentDate } from '../../domain/charge-payment-date'
+import { isFuturePaymentDate } from '@shared/contracts/financial/charge-payment-date'
 
 describe('isFuturePaymentDate', () => {
   const lateEveningInSaoPaulo = new Date('2026-12-02T02:30:00.000Z')

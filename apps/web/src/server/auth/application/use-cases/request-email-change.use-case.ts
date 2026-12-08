@@ -6,6 +6,7 @@ import { isAgencyManager } from '../../domain/roles'
 import { emailVerificationExpiryDate } from '../../domain/email-verification'
 import {
   EmailAlreadyInUseError,
+  EmailDeliveryFailedError,
   EmailVerificationRateLimitError,
   UserNotFoundError,
 } from '../../domain/errors'
@@ -48,9 +49,13 @@ export class RequestEmailChangeUseCase {
       expiresAt: emailVerificationExpiryDate(),
     })
     if (!stored) throw new EmailVerificationRateLimitError()
-    await this.mailer.send({
-      to: targetEmail,
-      ...(await buildEmailVerificationEmail(code, input.locale, 'EMAIL_CHANGE', stored.id)),
-    })
+    try {
+      await this.mailer.send({
+        to: targetEmail,
+        ...(await buildEmailVerificationEmail(code, input.locale, 'EMAIL_CHANGE', stored.id)),
+      })
+    } catch (error) {
+      throw new EmailDeliveryFailedError(error)
+    }
   }
 }

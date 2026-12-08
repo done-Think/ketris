@@ -1,13 +1,9 @@
-import axios from 'axios'
+import type { ApiErrorCode } from '@shared/types/api-error'
 
-import { describeApiError } from './api-error'
+import { apiErrorCodeOf, describeApiError, readApiErrorBody } from './api-error'
 
-export function getApiErrorCode(error: unknown): string | undefined {
-  if (!axios.isAxiosError(error)) return undefined
-
-  const code = error.response?.data?.error?.code
-
-  return typeof code === 'string' ? code : undefined
+export function getApiErrorCode(error: unknown): ApiErrorCode | undefined {
+  return apiErrorCodeOf(readApiErrorBody(error))
 }
 
 /**
@@ -17,7 +13,7 @@ export function getApiErrorCode(error: unknown): string | undefined {
 export function extractErrorMessage(
   error: unknown,
   fallback: string,
-  messagesByCode: Record<string, string> = {},
+  messagesByCode: Partial<Record<ApiErrorCode, string>> = {},
 ): string {
   const code = getApiErrorCode(error)
   if (code && messagesByCode[code]) return messagesByCode[code]

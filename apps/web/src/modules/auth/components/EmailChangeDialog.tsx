@@ -9,7 +9,6 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 
 import { useRouter } from '@/i18n/navigation'
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { RhfTextField } from '@shared/components/form'
 import { getApiErrorCode } from '@shared/utils/error-message'
 
@@ -28,7 +27,7 @@ import { VerificationCodeField } from './VerificationCodeField'
 
 export function EmailChangeDialog({ onClose }: EmailChangeDialogProps) {
   const t = useTranslations('common.profilePage')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const router = useRouter()
   const queryClient = useQueryClient()
   const request = useRequestEmailChange()
@@ -52,7 +51,9 @@ export function EmailChangeDialog({ onClose }: EmailChangeDialogProps) {
           ? 'emailChangeRateLimit'
           : code === 'EMAIL_ALREADY_IN_USE'
             ? 'emailAlreadyInUse'
-            : 'emailChangeError',
+            : code === 'EMAIL_DELIVERY_FAILED'
+              ? 'emailChangeDeliveryFailed'
+              : 'emailChangeError',
     )
   }
 

@@ -60,6 +60,7 @@ describe('face_check authenticated evidence', () => {
         }),
     })
     vi.mocked(httpClient.get).mockRejectedValue({
+      isAxiosError: true,
       response: {
         status: 403,
         data,

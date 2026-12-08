@@ -1,4 +1,4 @@
-import { crmStatusKey } from '@server/crm/constants/translation-keys'
+import { crmStatusKey } from '@shared/contracts/crm/translation-keys'
 import { useTranslations } from 'next-intl'
 import { proposalStatusFilters } from '../../config/proposal-statuses'
 import type { ProposalStatusFiltersProps } from '../../types/proposal-management'

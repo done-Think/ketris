@@ -16,7 +16,6 @@ import type {
 } from './team'
 
 export type BrokerGoalFormInput = z.input<ReturnType<typeof createBrokerGoalSchema>>
-export type BrokerGoalFormValues = z.infer<ReturnType<typeof createBrokerGoalSchema>>
 export type BrokerTransferFormValues = z.infer<ReturnType<typeof createBrokerTransferSchema>>
 export type BrokerDeactivateFormValues = z.infer<ReturnType<typeof createBrokerDeactivateSchema>>
 export type BrokerInviteFormValues = z.infer<ReturnType<typeof createBrokerInviteSchema>>

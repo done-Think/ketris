@@ -5,7 +5,6 @@ import type { AlternativeRequestInput, CaptureMode, CaptureSessionView } from '.
 
 import { captureService } from '../services/capture-service'
 import { useCaptureRequestSignal } from '../stores/CaptureFlowProvider'
-import type { DocumentImageUploadInput, LivenessFrameInput } from '../types/capture.types'
 import { captureKeys } from './capture-query-keys'
 
 function useSetCaptureSession(token: string) {
@@ -36,70 +35,6 @@ export function useConsent(token: string, captureMode: CaptureMode) {
       queryClient.removeQueries({ queryKey: captureKeys.challenges(token) })
       queryClient.removeQueries({ queryKey: captureKeys.status(token) })
     },
-  })
-}
-
-function useRefreshSessionOnError(token: string) {
-  const queryClient = useQueryClient()
-
-  return () => queryClient.invalidateQueries({ queryKey: captureKeys.session(token) })
-}
-
-export function useUploadDocumentImage(token: string) {
-  const refreshSession = useRefreshSessionOnError(token)
-
-  const getSignal = useCaptureRequestSignal()
-  return useMutation({
-    gcTime: 0,
-    mutationFn: (input: DocumentImageUploadInput) =>
-      captureService.uploadDocumentImage(token, input, getSignal()),
-    onError: refreshSession,
-  })
-}
-
-export function useUploadSelfie(token: string) {
-  const queryClient = useQueryClient()
-  const refreshSession = useRefreshSessionOnError(token)
-
-  const getSignal = useCaptureRequestSignal()
-  return useMutation({
-    gcTime: 0,
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: captureKeys.challenges(token) })
-      await queryClient.resetQueries({ queryKey: captureKeys.challenges(token) })
-    },
-    mutationFn: (selfie: Blob) => captureService.uploadSelfie(token, selfie, getSignal()),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: captureKeys.challenges(token) }),
-    onError: refreshSession,
-  })
-}
-
-export function useUploadLivenessFrame(token: string) {
-  const queryClient = useQueryClient()
-  const refreshSession = useRefreshSessionOnError(token)
-
-  const getSignal = useCaptureRequestSignal()
-  return useMutation({
-    gcTime: 0,
-    mutationFn: (input: LivenessFrameInput) =>
-      captureService.uploadLivenessFrame(token, input, input.signal ?? getSignal()),
-    onError: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: captureKeys.challenges(token) }),
-        refreshSession(),
-      ])
-    },
-  })
-}
-
-export function useSubmitCapture(token: string) {
-  const queryClient = useQueryClient()
-
-  const getSignal = useCaptureRequestSignal()
-  return useMutation({
-    gcTime: 0,
-    mutationFn: () => captureService.submit(token, getSignal()),
-    onSuccess: (status) => queryClient.setQueryData(captureKeys.status(token), status),
   })
 }
 

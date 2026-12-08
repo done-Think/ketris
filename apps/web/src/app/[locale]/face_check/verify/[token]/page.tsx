@@ -8,8 +8,7 @@ import { getPathname } from '@/i18n/navigation'
 import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckCandidate } from '@server/face_check/require-face-check-candidate'
-import { PrismaCandidateVerificationRepository } from '@server/face_check/infrastructure/prisma-candidate-verification-repository'
-import { prisma } from '@server/db/prisma'
+import { faceCheckCandidateContainer } from '@server/face_check/candidate-container'
 import { AppError } from '@server/shared/errors'
 
 export const metadata: Metadata = { ...privateMetadata, referrer: 'no-referrer' }
@@ -31,7 +30,7 @@ export default async function FaceCheckCaptureRoute({
         tenantId: session.tenantId,
       })
       ownId = (
-        await new PrismaCandidateVerificationRepository(prisma).findByToken(candidate, token)
+        await faceCheckCandidateContainer().findMyVerificationByToken.execute(candidate, token)
       )?.id
     } catch (error) {
       if (!(error instanceof AppError && [401, 403, 404].includes(error.status))) throw error

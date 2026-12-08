@@ -41,18 +41,6 @@ export function useContacts(filters: ContactFilters = {}) {
   })
 }
 
-export function useContact(contactId: string | null | undefined) {
-  const scope = useTenantSessionScope()
-  const tenantId = scope.tenantId
-  const scopedContactId = contactId ?? ''
-
-  return useQuery({
-    queryKey: crmContactQueryKeys.detail(tenantId, scopedContactId, scope.actorKey),
-    queryFn: () => crmService.getContact(scopedContactId),
-    enabled: scope.enabled && Boolean(contactId),
-  })
-}
-
 export function useCreateContact() {
   const scope = useTenantSessionScope()
   const tenantId = scope.tenantId

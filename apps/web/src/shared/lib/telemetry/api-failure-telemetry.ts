@@ -1,6 +1,8 @@
 import * as Sentry from '@sentry/nextjs'
 import { isAxiosError } from 'axios'
 
+import { parseApiErrorBody } from '@shared/utils/api-error'
+
 export interface ApiFailureContext {
   source: 'query' | 'mutation'
   /** First segment of the query/mutation key, e.g. "contracts". Never ids or user data. */
@@ -49,6 +51,5 @@ export function reportApiFailure(error: unknown, context: ApiFailureContext): vo
 }
 
 function readApiCode(data: unknown): string {
-  const code = (data as { error?: { code?: unknown } } | undefined)?.error?.code
-  return typeof code === 'string' ? code : 'NO_CODE'
+  return parseApiErrorBody(data)?.code ?? 'NO_CODE'
 }

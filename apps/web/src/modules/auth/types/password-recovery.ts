@@ -21,13 +21,6 @@ export type PasswordRecoveryFormProps = {
   onSubmit: FormEventHandler<HTMLFormElement>
 }
 
-export type PasswordResetFormProps = {
-  control: Control<PasswordResetFormValues>
-  isSubmitting: boolean
-  onSubmit: FormEventHandler<HTMLFormElement>
-  onResend: () => void
-}
-
 export type ResendCountdownButtonProps = {
   onResend: () => void
   seconds?: number

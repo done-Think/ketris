@@ -13,16 +13,16 @@ import {
   Typography,
 } from '@mui/material'
 import { useLocale, useTranslations } from 'next-intl'
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { formatLeadBudget } from '@shared/lib/utils/lead-budget'
 
 import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 import type { RecentLeadsTableProps } from '../types/dashboard-overview'
 import { getStatusChipStyles, styles } from '../styles/recent-leads-table.styles'
 
 export function RecentLeadsTable({ leads, onLeadSelect }: RecentLeadsTableProps) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('dashboard.overview.recentLeads')
   const sourceT = useTranslations('dashboard.leadSources')
 
@@ -81,7 +81,7 @@ export function RecentLeadsTable({ leads, onLeadSelect }: RecentLeadsTableProps)
                     <TableCell sx={styles.tableCell2}>
                       <Stack direction="row" spacing={1.5}>
                         <MuiLink
-                          href={`tel:${lead.phone.replace(/\D/g, '')}`}
+                          href={`tel:${digitsOnly(lead.phone)}`}
                           underline="none"
                           sx={styles.muiLink}
                         >

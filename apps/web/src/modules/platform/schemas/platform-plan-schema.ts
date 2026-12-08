@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
-import { parseMoneyInput } from '../utils/money-input'
+import { parseLocalizedMoney } from '../utils/localized-money'
 
 const MAX_MONEY = 999_999.99
 const MAX_UNITS = 100_000
@@ -12,7 +12,7 @@ export function createPlatformPlanSchema(
   locale: string,
 ) {
   const money = z.string().refine((value) => {
-    const amount = parseMoneyInput(value, locale)
+    const amount = parseLocalizedMoney(value, locale)
     return amount !== null && amount <= MAX_MONEY
   }, t('invalidAmount'))
 

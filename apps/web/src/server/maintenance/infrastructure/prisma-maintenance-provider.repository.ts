@@ -1,6 +1,7 @@
 import { Prisma, type MaintenanceProvider as MaintenanceProviderRow } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
 import { ConflictError } from '@server/shared/errors'
+import { normalizeEmail } from '@server/shared/normalize-email'
 import { createHash } from 'node:crypto'
 import type { MaintenanceProviderRepository } from '../application/ports/maintenance-provider-repository.port'
 import {
@@ -16,15 +17,16 @@ import type {
 import type { MaintenanceActor, MaintenanceProvider } from '../types/maintenance-ticket'
 import { recordMaintenanceProviderAudit } from './record-maintenance-provider-audit'
 
-export function maintenanceProviderFingerprint(provider: MaintenanceProvider) {
+export function maintenanceProviderFingerprint(
+  provider: Pick<MaintenanceProvider, 'name' | 'phone' | 'email'>,
+) {
   return createHash('sha256')
     .update(
-      JSON.stringify([
-        provider.name,
-        provider.phone ?? null,
-        provider.email ?? null,
-        provider.notes ?? null,
-      ]),
+      [
+        provider.name.replace(/\s+/g, ' ').trim().toLowerCase(),
+        (provider.phone ?? '').replace(/[^0-9]/g, ''),
+        normalizeEmail(provider.email ?? ''),
+      ].join('\u001f'),
     )
     .digest('hex')
 }

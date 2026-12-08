@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
 import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-platform-token.service'
-import { RENTER_TENANT_SLUG } from '@server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 
 import { POST as createTenantAdmin } from '../tenants/[id]/admins/route'
 import { PATCH as updateAccount } from '../tenants/[id]/account/route'

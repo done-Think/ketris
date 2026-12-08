@@ -8,7 +8,6 @@ import {
   Typography,
 } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import * as crmStyles from '../../styles/archive-opportunity-dialog.styles'
 
 import type { ArchiveOpportunityDialogProps } from '../../types/opportunity-detail'
 
@@ -22,7 +21,7 @@ export function ArchiveOpportunityDialog({
 
   return (
     <Dialog open={open} onClose={() => !isPending && onClose()}>
-      <DialogTitle sx={crmStyles.dialogTitleSx}>{t('archiveTitle')}</DialogTitle>
+      <DialogTitle>{t('archiveTitle')}</DialogTitle>
       <DialogContent>
         <Typography color="text.secondary">{t('archiveDescription')}</Typography>
       </DialogContent>

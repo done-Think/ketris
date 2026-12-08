@@ -81,10 +81,12 @@ describe('S3MaintenanceAttachmentStorage', () => {
       ContentType: 'image/webp',
       ChecksumSHA256: createHash('sha256').update('clean').digest('base64'),
     })
-    mocks.send.mockRejectedValueOnce(new Error('network'))
+    const network = new Error('network')
+    mocks.send.mockRejectedValueOnce(network)
     await expect(storage.store('key', image)).rejects.toMatchObject({
       status: 503,
       code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+      cause: network,
     })
   })
   it('deletes an object from the private bucket', async () => {

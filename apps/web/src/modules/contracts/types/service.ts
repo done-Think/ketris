@@ -1,5 +1,3 @@
-import type { CreateContractPayloadDTO } from '@shared/types/generated/contracts/dto'
-
 export type {
   AdjustmentIndexDTO as ApiAdjustmentIndex,
   ContractDocumentDTO as ApiContractDocument,
@@ -27,5 +25,3 @@ export type {
   ContractDocumentResponseDTO as ContractDocumentResponse,
   ContractDocumentDownloadResponseDTO as ContractDocumentDownload,
 } from '@shared/types/generated/contracts/dto'
-
-export type ContractPartyInput = CreateContractPayloadDTO['owner']

@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 import type { ContractReadScope } from '../types/contract-entity'
 
 interface PartyWithCpf {
@@ -6,7 +8,7 @@ interface PartyWithCpf {
 }
 
 export function maskCpf(cpf: string): string {
-  return '***.***.***-' + cpf.replace(/\D/g, '').slice(-2)
+  return '***.***.***-' + digitsOnly(cpf).slice(-2)
 }
 
 function readerUserId(scope: ContractReadScope): string | undefined {

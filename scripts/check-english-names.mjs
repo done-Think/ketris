@@ -50,7 +50,7 @@ const postalCodeBoundaryFiles = new Set([
 const postalCodeWireTokens = new Set(['logradouro', 'bairro'])
 const legacyOpportunityActions = new Set(['ACEITAR', 'RECUSAR', 'SOLICITAR_INFORMACOES'])
 const opportunityActionCompatibilityFiles = new Set([
-  'apps/web/src/server/crm/constants/translation-keys.ts',
+  'apps/web/src/shared/contracts/crm/translation-keys.ts',
   'apps/web/src/server/crm/tests/schemas/opportunity-response-actions.test.ts',
   'apps/web/src/app/api/crm/tests/opportunities/[id]/respond/route.integration.test.ts',
 ])

@@ -1,6 +1,6 @@
 'use client'
 
-import * as maintenanceStyles from '../styles/maintenance-workflow-form.styles'
+import * as maintenanceStyles from '../styles/maintenance-dialog-form.styles'
 
 import { MaintenanceProviderPicker } from './MaintenanceProviderPicker'
 
@@ -130,7 +130,15 @@ export function MaintenanceWorkflowForm({
                 <MenuItem value="IN_PROGRESS">{t('inProgress')}</MenuItem>
               </RhfTextField>
             )}
-            {providerAction && <MaintenanceProviderPicker control={control} ticketId={ticket.id} />}
+            {providerAction && (
+              <MaintenanceProviderPicker
+                control={control}
+                ticketId={ticket.id}
+                replacedProviderId={
+                  selection.action === 'approveReplacement' ? ticket.provider?.id : undefined
+                }
+              />
+            )}
             {providerAction && !catalogProvider && (
               <>
                 <RhfTextField

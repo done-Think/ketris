@@ -22,8 +22,6 @@ export interface RecentTenant {
   registeredAt: string
 }
 
-export type ApiPlatformOverviewMetrics = components['schemas']['PlatformOverviewMetrics']
-
 export type ApiPlatformGrowthMonth = components['schemas']['PlatformGrowthMonth']
 
 export type ApiPlatformRecentTenant = components['schemas']['PlatformRecentTenant']

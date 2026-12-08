@@ -42,8 +42,8 @@ function ChargeForm({ charge, pending, onClose, onSubmit }: ChargeFormDialogProp
   const locked = charge ? isLockedCharge(charge) : false
   const descriptionRequired = !charge?.contractId
   const schema = useMemo(
-    () => createChargeFormSchema((key) => t(`errors.${key}`), descriptionRequired),
-    [t, descriptionRequired],
+    () => createChargeFormSchema((key) => t(`errors.${key}`), descriptionRequired, charge?.dueDate),
+    [t, descriptionRequired, charge?.dueDate],
   )
   const { control, handleSubmit } = useForm<ChargeFormValues>({
     defaultValues: chargeToFormValues(charge),

@@ -4,7 +4,10 @@ import { createMaintenanceLinksSchema } from '../../schemas/maintenance-links-sc
 import { createMaintenanceWorkflowSchema } from '../../schemas/maintenance-workflow-schema'
 import type { MaintenanceProviderOption } from '../../types/maintenance-provider'
 import type { MaintenanceWorkflowFormValues } from '../../types/maintenance-workflow'
-import { buildMaintenanceWorkflowAction } from '../../utils/maintenance-workflow'
+import {
+  buildMaintenanceWorkflowAction,
+  withoutReplacedProvider,
+} from '../../utils/maintenance-workflow'
 
 const translate = (key: string) => key
 
@@ -105,6 +108,18 @@ describe('buildMaintenanceWorkflowAction', () => {
   })
 })
 
+describe('withoutReplacedProvider', () => {
+  const other = { ...catalogProvider, id: 'p2', name: 'Elétrica' }
+
+  it('hides the provider being replaced and keeps the others', () => {
+    expect(withoutReplacedProvider([catalogProvider, other], 'p1')).toEqual([other])
+  })
+
+  it('keeps every option when no provider is being replaced', () => {
+    expect(withoutReplacedProvider([catalogProvider, other])).toEqual([catalogProvider, other])
+  })
+})
+
 describe('createMaintenanceWorkflowSchema', () => {
   it('requires a reason only for the actions that need one', () => {
     expect(issuesFor('contest', {})).toEqual(['reason:required'])
@@ -112,6 +127,30 @@ describe('createMaintenanceWorkflowSchema', () => {
     expect(issuesFor('reopen', {}, 'RENTER')).toEqual(['reason:required'])
     expect(issuesFor('reopen', {}, 'OWNER')).toEqual([])
     expect(issuesFor('approveReplacement', { catalogProvider })).toEqual([])
+  })
+
+  it('asks for at least ten characters in every reason it requires', () => {
+    for (const [action, role] of [
+      ['contest', 'RENTER'],
+      ['requestReplacement', 'RENTER'],
+      ['rejectReplacement', 'OWNER'],
+      ['reopen', 'RENTER'],
+    ] as const) {
+      expect(issuesFor(action, { reason: 'x' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor(action, { reason: '  123456789  ' }, role)).toEqual([
+        'reason:reasonTooShort',
+      ])
+      expect(issuesFor(action, { reason: '  1234567890  ' }, role)).toEqual([])
+      expect(issuesFor(action, { reason: 'Voltou a vazar' }, role)).toEqual([])
+    }
+  })
+
+  it('asks the team for at least ten characters when it fills the optional reopen reason', () => {
+    for (const role of ['OWNER', 'AGENT']) {
+      expect(issuesFor('reopen', {}, role)).toEqual([])
+      expect(issuesFor('reopen', { reason: 'Voltou' }, role)).toEqual(['reason:reasonTooShort'])
+      expect(issuesFor('reopen', { reason: 'Voltou a vazar' }, role)).toEqual([])
+    }
   })
 
   it('requires the provider name and a valid email for a free provider', () => {

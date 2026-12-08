@@ -5,8 +5,7 @@ import { privateMetadata } from '@/i18n/seo'
 import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckCandidate } from '@server/face_check/require-face-check-candidate'
-import { PrismaCandidateVerificationRepository } from '@server/face_check/infrastructure/prisma-candidate-verification-repository'
-import { prisma } from '@server/db/prisma'
+import { faceCheckCandidateContainer } from '@server/face_check/candidate-container'
 import { AppError } from '@server/shared/errors'
 
 export const metadata: Metadata = { ...privateMetadata, referrer: 'no-referrer' }
@@ -25,7 +24,7 @@ export default async function MyVerificationCapturePage({
       userId: session.user.id,
       tenantId: session.tenantId,
     })
-    verification = await new PrismaCandidateVerificationRepository(prisma).capture(
+    verification = await faceCheckCandidateContainer().getMyCapture.execute(
       candidate,
       (await params).id,
     )

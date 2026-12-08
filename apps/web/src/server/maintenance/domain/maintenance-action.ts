@@ -11,6 +11,7 @@ import type {
 } from '../types/maintenance-ticket'
 import { activity, provider, reason } from './maintenance-activity'
 import { assertCanDefineProvider, assertPermission, assertTicketAdmin } from './maintenance-policy'
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
 
 function plan(
   changes: MaintenanceMutation,
@@ -52,6 +53,8 @@ export function planMaintenanceAction(
       const scheduledAt = new Date(action.scheduledAt)
       if (Number.isNaN(scheduledAt.getTime()))
         throw new ConflictError('Informe uma data de atendimento valida.')
+      if (isPastMaintenanceSchedule(scheduledAt))
+        throw new ConflictError('Escolha uma data e um horário a partir de agora.')
       return plan(
         { scheduledAt },
         actionActivity('EDIT', 'Atendimento agendado com o prestador.', {

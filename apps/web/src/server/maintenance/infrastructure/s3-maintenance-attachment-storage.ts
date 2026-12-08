@@ -18,7 +18,7 @@ import type { MaintenanceDirectUploadStorage } from '../application/ports/mainte
 import {
   MAINTENANCE_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
   MAINTENANCE_ATTACHMENT_UPLOAD_TTL_SECONDS,
-} from '../config/attachment-limits'
+} from '@shared/contracts/maintenance/attachment-limits'
 import { MaintenanceAttachmentValidationError } from '../domain/errors'
 import type {
   DownloadedMaintenanceAttachment,
@@ -43,6 +43,7 @@ export class S3MaintenanceAttachmentStorage
       throw new AppError('Serviço de anexos indisponível.', {
         status: 503,
         code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+        cause: error,
       })
     }
   }

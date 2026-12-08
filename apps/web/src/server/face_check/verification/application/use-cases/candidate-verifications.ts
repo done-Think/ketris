@@ -1,6 +1,7 @@
 import type {
   FaceCheckAccessView,
   FaceCheckCandidate,
+  FaceCheckCandidateCaptureRepository,
   FaceCheckCandidateVerification,
   FaceCheckCandidateVerificationCounts,
   FaceCheckCandidateVerificationRepository,
@@ -53,5 +54,21 @@ export class GetFaceCheckAccessUseCase {
       role: candidate.role,
       accountType: candidate.accountType,
     }
+  }
+}
+
+export class GetMyFaceCheckCaptureUseCase {
+  constructor(private readonly verifications: FaceCheckCandidateCaptureRepository) {}
+
+  execute(candidate: FaceCheckCandidate, id: string) {
+    return this.verifications.capture(candidate, id)
+  }
+}
+
+export class FindMyFaceCheckVerificationByTokenUseCase {
+  constructor(private readonly verifications: FaceCheckCandidateCaptureRepository) {}
+
+  execute(candidate: FaceCheckCandidate, token: string) {
+    return this.verifications.findByToken(candidate, token)
   }
 }

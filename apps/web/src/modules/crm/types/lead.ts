@@ -62,30 +62,6 @@ export type DashboardLead = {
   opportunityId: string | null
 }
 
-export type LeadStageStyle = {
-  bgcolor: string
-  color: string
-}
-
-export type LeadStatusFilterOption = {
-  labelKey: LeadFilterKey
-  label: LeadFilter
-}
-
-export type LeadsDashboardFiltersFormValues = {
-  activeFilter: LeadFilter
-  searchQuery: string
-}
-
-export type LeadsPage = {
-  items: readonly DashboardLead[]
-  page: number
-  pageCount: number
-  totalCount: number
-  firstItem: number
-  lastItem: number
-}
-
 export type LeadStatusChipProps = {
   stage: LeadStage
 }
@@ -185,17 +161,5 @@ export type ConvertLeadDialogProps = {
 }
 
 export type ConvertLeadFormValues = z.infer<ReturnType<typeof createConvertLeadSchema>>
-
-export type LeadsFilterBarProps = {
-  activeFilter: LeadFilter
-  leads: DashboardLead[]
-  onFilterChange: (filter: LeadFilter) => void
-}
-
-export type LeadsListProps = {
-  leads: readonly DashboardLead[]
-  onLeadContactSelect: (lead: DashboardLead) => void
-  totalCount?: number
-}
 
 export type LeadListFilters = import('@shared/types/generated/crm/dto').LeadListQueryDTO

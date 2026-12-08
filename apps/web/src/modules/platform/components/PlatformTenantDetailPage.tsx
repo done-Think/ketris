@@ -26,7 +26,7 @@ import type { PlatformTenant } from '../types/tenant'
 import { accountInitials } from '../utils/account-type-icons'
 import { isNotFoundError } from '../utils/is-not-found-error'
 import { tenantStatusChipColor } from '../utils/tenant-status'
-import { isSystemTenant } from '@server/shared/domain/system-tenants'
+import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import { CreateTenantAdminForm } from './CreateTenantAdminForm'
 import { EditTenantAccountDialog } from './EditTenantAccountDialog'

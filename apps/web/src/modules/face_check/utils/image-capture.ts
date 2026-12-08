@@ -106,15 +106,6 @@ export function grabVideoFrame(
   return drawToJpeg(video, video.videoWidth, video.videoHeight, crop)
 }
 
-export async function fileToJpeg(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  try {
-    return await drawToJpeg(bitmap, bitmap.width, bitmap.height)
-  } finally {
-    bitmap.close()
-  }
-}
-
 export function grabPreviewFrame(video: HTMLVideoElement | null): Promise<Blob> {
   if (!video || !video.videoWidth || !video.videoHeight)
     return Promise.reject(new Error('CAMERA_NOT_READY'))

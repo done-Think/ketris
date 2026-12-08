@@ -1,4 +1,4 @@
-import { calendarDateInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { withEffectiveStatus } from '../../domain/charge-status'
 import { assertCanReversePayment, statusAfterPaymentReversal } from '../../domain/charge-workflow'

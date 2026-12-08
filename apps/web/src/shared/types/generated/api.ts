@@ -431,7 +431,7 @@ export interface paths {
     put?: never
     /**
      * Cria um usuário (dono, corretor ou proprietário) no tenant do dono autenticado
-     * @description Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.
+     * @description Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).
      */
     post: operations['postAuthUsers']
     delete?: never
@@ -4085,6 +4085,7 @@ export interface components {
       description?: string
       /**
        * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
        * @example 2026-12-10
        */
       dueDate: string
@@ -6724,6 +6725,7 @@ export interface components {
       description?: string | null
       /**
        * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
        * @example 2026-12-10
        */
       dueDate?: string
@@ -7857,6 +7859,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   postAuthMeEmailChange: {
@@ -7929,6 +7940,15 @@ export interface operations {
       }
       /** @description Limite de solicitações de código excedido. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
         headers: {
           [name: string]: unknown
         }
@@ -8786,6 +8806,15 @@ export interface operations {
       }
       /** @description Intervalo mínimo entre solicitações não respeitado. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
         headers: {
           [name: string]: unknown
         }
@@ -17710,6 +17739,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
     }
   }
   postMaintenanceTicketsByIdAttachmentsComplete: {
@@ -17768,6 +17806,15 @@ export interface operations {
       }
       /** @description Autorização expirada, chamado encerrado ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Storage indisponível ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). O arquivo enviado continua disponível para concluir de novo. */
+      503: {
         headers: {
           [name: string]: unknown
         }
@@ -19064,6 +19111,15 @@ export interface operations {
       }
       /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
       413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
         headers: {
           [name: string]: unknown
         }
@@ -20845,7 +20901,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
+      /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE) ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). */
       503: {
         headers: {
           [name: string]: unknown

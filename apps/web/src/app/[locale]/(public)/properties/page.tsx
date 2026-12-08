@@ -1,7 +1,9 @@
+import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { publicMetadata } from '@/i18n/seo'
 
+import { isAppLocale } from '@/i18n/routing'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
 import { SearchResultsPage } from '@modules/marketplace'
 import { isMarketplacePropertyType } from '@modules/marketplace/config/property-types'
@@ -29,6 +31,7 @@ export async function generateMetadata({
   NonNullable<SearchResultsRoutePageProps['searchParams']>
 >) {
   const { locale } = await params
+  if (!isAppLocale(locale)) notFound()
   const resolvedSearchParams = await searchParams
   const t = await getTranslations({ locale, namespace: 'marketplace.metadata' })
   const metadataKey =

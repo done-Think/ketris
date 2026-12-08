@@ -1,4 +1,7 @@
-import { calendarMonthInTimeZone, monthBoundsInTimeZone } from '@server/shared/time-zone-calendar'
+import {
+  calendarMonthInTimeZone,
+  monthBoundsInTimeZone,
+} from '@shared/contracts/time/time-zone-calendar'
 
 import { median, monthElapsedFraction, teamMemberPace } from '../../domain/team-pace'
 import type { TeamActor, TeamMember, TeamOverview, TeamPeriod } from '../../types/team'

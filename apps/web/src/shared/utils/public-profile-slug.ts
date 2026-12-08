@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 function normalizeToSlug(value: string) {
   return value
     .normalize('NFD')
@@ -12,7 +14,7 @@ export function buildPublicProfileSlug(value: string | null | undefined) {
 }
 
 export function buildCreciNumberSlug(value: string | null | undefined) {
-  return value?.replace(/\D/g, '') ?? ''
+  return digitsOnly(value ?? '')
 }
 
 export function buildAgencyPublicProfileHref(

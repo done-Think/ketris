@@ -2,13 +2,20 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
 import {
   maintenanceCategorySchema,
   maintenanceTicketPrioritySchema,
   maintenanceTicketStatusSchema,
 } from './maintenance-ticket.schema'
 
-const maintenanceScheduleDateSchema = z.string().datetime({ offset: true })
+const maintenanceScheduleDateSchema = z
+  .string()
+  .datetime({ offset: true })
+  .refine(
+    (value) => !isPastMaintenanceSchedule(new Date(value)),
+    validationRefinement('scheduleInPast'),
+  )
 const optionalMaintenanceScheduleSchema = maintenanceScheduleDateSchema
   .transform((value) => new Date(value))
   .nullable()
@@ -86,7 +93,7 @@ export const maintenanceProviderSelectionSchema = maintenanceProviderSchema
   })
   .transform((value) => ({ ...value, name: value.name ?? '' }))
 
-const reason = z.string().trim().min(1).max(5000)
+const reason = z.string().trim().min(10).max(5000)
 export const maintenanceActionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('linkContract'), contractId: z.string().trim().min(1) }).strict(),
   z.object({ action: z.literal('schedule'), scheduledAt: maintenanceScheduleDateSchema }).strict(),

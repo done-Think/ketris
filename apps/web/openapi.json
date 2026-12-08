@@ -2634,7 +2634,7 @@
             "type": "object",
             "properties": {
               "action": { "type": "string", "enum": ["contest"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "reason"],
             "additionalProperties": false
@@ -2644,7 +2644,7 @@
             "properties": {
               "action": { "type": "string", "enum": ["reopen"] },
               "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "status"],
             "additionalProperties": false
@@ -2686,7 +2686,7 @@
             "type": "object",
             "properties": {
               "action": { "type": "string", "enum": ["requestReplacement"] },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "reason"],
             "additionalProperties": false
@@ -2721,7 +2721,7 @@
             "properties": {
               "action": { "type": "string", "enum": ["rejectReplacement"] },
               "requestId": { "type": "string", "minLength": 1 },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+              "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
             },
             "required": ["action", "requestId", "reason"],
             "additionalProperties": false
@@ -5526,7 +5526,12 @@
             "maximum": 9999999999.99,
             "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" },
+          "dueDate": {
+            "type": "string",
+            "description": "Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.",
+            "format": "date",
+            "example": "2026-12-10"
+          },
           "status": { "type": "string", "enum": ["PENDING", "SCHEDULED"] }
         },
         "required": ["type", "amount", "dueDate", "status"],
@@ -5544,7 +5549,12 @@
             "maximum": 9999999999.99,
             "multipleOf": 0.01
           },
-          "dueDate": { "type": "string", "format": "date", "example": "2026-12-10" }
+          "dueDate": {
+            "type": "string",
+            "description": "Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.",
+            "format": "date",
+            "example": "2026-12-10"
+          }
         },
         "additionalProperties": false,
         "description": "Não troca status. Cobrança paga ou cancelada só aceita mudança de descrição (409 CHARGE_LOCKED)."
@@ -6353,6 +6363,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postAuthMeAvatar",
@@ -6511,7 +6527,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Cria um usuário (dono, corretor ou proprietário) no tenant do dono autenticado",
-        "description": "Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.",
+        "description": "Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
@@ -7322,6 +7338,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "502": {
+            "description": "O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postAuthMeEmailChange",
@@ -7466,6 +7488,12 @@
           },
           "429": {
             "description": "Intervalo mínimo entre solicitações não respeitado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "502": {
+            "description": "O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -9778,6 +9806,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postMarketplaceProfilesMedia",
@@ -10596,7 +10630,7 @@
             }
           },
           "503": {
-            "description": "Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE).",
+            "description": "Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE) ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE).",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -16090,6 +16124,12 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
+          },
+          "503": {
+            "description": "Storage indisponível ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). O arquivo enviado continua disponível para concluir de novo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         },
         "operationId": "postMaintenanceTicketsByIdAttachmentsComplete"
@@ -16192,6 +16232,12 @@
           },
           "413": {
             "description": "Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -16457,7 +16503,7 @@
                     "type": "object",
                     "properties": {
                       "action": { "type": "string", "enum": ["contest"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "reason"],
                     "additionalProperties": false
@@ -16467,7 +16513,7 @@
                     "properties": {
                       "action": { "type": "string", "enum": ["reopen"] },
                       "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "status"],
                     "additionalProperties": false
@@ -16509,7 +16555,7 @@
                     "type": "object",
                     "properties": {
                       "action": { "type": "string", "enum": ["requestReplacement"] },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "reason"],
                     "additionalProperties": false
@@ -16544,7 +16590,7 @@
                     "properties": {
                       "action": { "type": "string", "enum": ["rejectReplacement"] },
                       "requestId": { "type": "string", "minLength": 1 },
-                      "reason": { "type": "string", "minLength": 1, "maxLength": 5000 }
+                      "reason": { "type": "string", "minLength": 10, "maxLength": 5000 }
                     },
                     "required": ["action", "requestId", "reason"],
                     "additionalProperties": false

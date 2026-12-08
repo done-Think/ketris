@@ -2,7 +2,6 @@ import type {
   ContractActionMenuKey,
   ContractActionMenuOption,
   ContractFilterTab,
-  ContractStatus,
   ContractType,
   ContractsFiltersFormValues,
   CreateContractStep,
@@ -15,24 +14,12 @@ export const createContractSteps: CreateContractStep[] = [
   { key: 'review' },
 ]
 
-export const contractStatusOptions: ContractStatus[] = [
-  'DRAFT',
-  'IN_REVIEW',
-  'AWAITING_SIGNATURE',
-  'SIGNED',
-  'ACTIVE',
-  'CLOSED',
-  'CANCELED',
-]
-
 export const contractTypeOptions: ContractType[] = ['RESIDENTIAL', 'COMMERCIAL', 'SEASONAL']
 
 export const contractTypeFilterOptions: Array<ContractsFiltersFormValues['type']> = [
   'ALL',
   ...contractTypeOptions,
 ]
-
-export const contractPeriodOptions = ['ALL', 'THIS_MONTH', 'NEXT_90_DAYS'] as const
 
 export const contractFilterTabs: ContractFilterTab[] = [
   { label: 'ALL', status: 'ALL', period: 'ALL' },

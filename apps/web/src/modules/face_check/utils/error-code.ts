@@ -1,6 +1,11 @@
 import { ApiError } from '../services/api-error'
-import type { ApiErrorCode } from '../types/api.types'
+import { captureIssueMessageKeys, errorMessageCodes } from '../config/error-messages'
 
-export function extractErrorCode(error: unknown): ApiErrorCode {
-  return error instanceof ApiError ? error.code : 'UNKNOWN'
+export function extractErrorCode(error: unknown) {
+  const code = error instanceof ApiError ? error.code : 'UNKNOWN'
+  return errorMessageCodes.find((messageCode) => messageCode === code)
+}
+
+export function extractCaptureIssue(error: ApiError) {
+  return captureIssueMessageKeys.find((issue) => issue === error.reason)
 }

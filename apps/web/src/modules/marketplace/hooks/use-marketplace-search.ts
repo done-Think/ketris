@@ -3,8 +3,6 @@
 import { useCallback, useMemo, useState, type SetStateAction } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
-
 import { isMarketplacePropertyType, propertyTypeLabelKeys } from '../config/property-types'
 import { searchOptions } from '../config/search-filters'
 import { defaultSearchPurpose } from '../config/home'
@@ -28,7 +26,7 @@ const emptyDraft: SearchDraft = { location: '', propertyType: '' }
 const emptyLocations: readonly string[] = []
 
 export function useMarketplaceSearch(locations: readonly string[] = emptyLocations) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('marketplace.home.search')
   const typeT = useTranslations('marketplace.propertyDetail.categories')
   const [activeSearchMenu, setActiveSearchMenu] = useState<SearchFilterKey | null>(null)

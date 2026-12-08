@@ -10,8 +10,6 @@ export type ContractStatus = ApiContractStatus
 
 export type ContractType = ApiContractType
 
-export type ContractStatusFilter = 'ALL' | ContractStatus
-
 export type ContractActionMenuKey = 'view' | 'edit' | 'download'
 
 export type ContractTableAction = 'view-summary' | 'view-history' | 'edit-data' | 'view-documents'

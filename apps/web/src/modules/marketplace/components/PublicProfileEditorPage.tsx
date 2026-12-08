@@ -4,7 +4,6 @@ import { Box, Stack } from '@mui/material'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { RhfTextField } from '@shared/components/form'
 
 import {
@@ -51,7 +50,7 @@ export function PublicProfileEditorPage() {
 function BrokerProfileEditor({ profile }: BrokerProfileEditorProps) {
   const published = profile?.status === 'PUBLISHED'
   const { data: address } = useOwnProfileAddress('broker', published)
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('marketplace.profileEditor')
   const tFeatures = useTranslations('marketplace.propertyFeatures')
   const schemas = useMemo(

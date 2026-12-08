@@ -7,6 +7,7 @@ import type { CreatePropertyAddressStepFieldsProps } from '../types/dashboard-pr
 import { usePropertyPostalCode } from '../hooks/use-property-postal-code'
 import { MaskedInput } from '@shared/components/form/MaskedInput'
 import { brazilianStates } from '@shared/config/brazilian-states'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 export function CreatePropertyAddressStepFields({
   control,
@@ -40,13 +41,11 @@ export function CreatePropertyAddressStepFields({
             <TextField
               {...field}
               inputRef={ref}
-              value={
-                name === 'zipCode' ? String(field.value ?? '').replace(/\D/g, '') : field.value
-              }
+              value={name === 'zipCode' ? digitsOnly(String(field.value ?? '')) : field.value}
               onChange={(event) => {
                 if (name === 'zipCode') {
-                  const digits = event.target.value.replace(/\D/g, '')
-                  if (digits === String(field.value ?? '').replace(/\D/g, '')) return
+                  const digits = digitsOnly(event.target.value)
+                  if (digits === digitsOnly(String(field.value ?? ''))) return
                   postalCode.cancel()
                   field.onChange(digits)
                 } else field.onChange(event)
@@ -76,7 +75,7 @@ export function CreatePropertyAddressStepFields({
                       htmlInput: {
                         mask: '00000-000',
                         unmask: true,
-                        prepare: (value: string) => value.replace(/\D/g, ''),
+                        prepare: digitsOnly,
                         inputMode: 'numeric',
                         autoComplete: 'postal-code',
                       },

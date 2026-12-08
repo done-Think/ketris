@@ -117,7 +117,8 @@
       "descriptionTooLong": "Usa hasta 500 caracteres",
       "amountPositive": "El importe debe ser mayor que cero",
       "amountTooHigh": "Importe superior al límite",
-      "dateInvalid": "Indica una fecha válida"
+      "dateInvalid": "Indica una fecha válida",
+      "dueDateOutOfRange": "El vencimiento debe estar entre 5 años atrás y 10 años adelante."
     }
   },
   "reasonDialog": {

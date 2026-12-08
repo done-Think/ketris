@@ -2,7 +2,10 @@ import dayjs from 'dayjs'
 import { z } from 'zod'
 
 import { meetsMinimumAdvanceNotice } from '../utils/scheduling-window'
-import { AGENDA_MINIMUM_VISIT_MINUTES } from '@shared/lib/utils/agenda-scheduling'
+import {
+  AGENDA_MINIMUM_VISIT_MINUTES,
+  agendaWallClockToDate,
+} from '@shared/lib/utils/agenda-scheduling'
 import type { BuildAgendaEventFormSchemaOptions } from '../types/agenda-event'
 import type { SchemaMessageTranslator } from '@shared/types'
 import type { TranslationKey } from '@/i18n/types/messages.types'
@@ -95,7 +98,7 @@ export function buildAgendaEventFormSchema(
       return
     }
 
-    const start = dayjs(`${values.scheduledDate}T${values.scheduledTime}`)
+    const start = dayjs(agendaWallClockToDate(values.scheduledDate, values.scheduledTime))
     if (!start.isValid()) return
 
     if (!meetsMinimumAdvanceNotice(start)) {

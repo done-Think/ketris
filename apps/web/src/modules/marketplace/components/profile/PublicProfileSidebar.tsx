@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/navigation'
 import { buildPublicProfileAddress } from '@shared/utils/public-profile-handle'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 import type { PublicProfileSidebarProps } from '../../types/profile-sidebar'
 import { buildPublicProfileHref } from '../../utils/property-links'
@@ -71,7 +72,7 @@ export function PublicProfileSidebar({
       <Stack spacing={1}>
         <Button
           component="a"
-          href={`tel:${phone.replace(/\D/g, '')}`}
+          href={`tel:${digitsOnly(phone)}`}
           variant="contained"
           startIcon={<PhoneOutlinedIcon sx={styles.linkOutlinedIcon} />}
           sx={getButtonStyles2({ accentColor })}

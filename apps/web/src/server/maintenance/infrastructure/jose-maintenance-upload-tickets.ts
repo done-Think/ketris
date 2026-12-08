@@ -2,7 +2,7 @@ import { AppError } from '@server/shared/errors'
 import { SignJWT, errors, jwtVerify } from 'jose'
 import { z } from 'zod'
 import type { MaintenanceUploadTickets } from '../application/ports/maintenance-direct-upload.port'
-import { MAINTENANCE_ATTACHMENT_UPLOAD_TTL_SECONDS } from '../config/attachment-limits'
+import { MAINTENANCE_ATTACHMENT_UPLOAD_TTL_SECONDS } from '@shared/contracts/maintenance/attachment-limits'
 import { maintenanceUploadDescriptorSchema } from '../schemas/maintenance-upload.schema'
 import type { MaintenanceUploadDescriptor } from '../types/maintenance-upload'
 

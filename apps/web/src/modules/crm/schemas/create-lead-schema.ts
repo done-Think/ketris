@@ -1,7 +1,7 @@
 import { LEAD_SOURCES } from '@shared/config/lead-sources'
 import { z } from 'zod'
 
-import { CRM_LIMITS } from '@server/crm/constants/validation'
+import { CRM_LIMITS } from '@shared/contracts/crm/validation'
 import type { SchemaMessageTranslator } from '@shared/types'
 import { createPropertySelectionSchema } from './property-schema'
 

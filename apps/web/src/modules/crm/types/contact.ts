@@ -15,8 +15,6 @@ export type ContactFilterKey = 'all' | 'owners' | 'tenants' | 'brokers'
 
 export type ContactFormValues = z.infer<ReturnType<typeof createContactFormSchema>>
 
-export type ApiContactType = ContactDTO['type']
-
 export type ApiContact = ContactDTO
 
 export type ApiContactListItem = ContactListItemDTO
@@ -43,13 +41,6 @@ export type ContactListItem = {
   propertyCount: number
   lastInteraction: string
   avatarUrl: string
-}
-
-export type ContactsPageResult = {
-  items: ContactListItem[]
-  page: number
-  pageCount: number
-  totalCount: number
 }
 
 export type ContactFilter = 'ALL' | 'OWNER' | 'RENTER' | 'BROKER'

@@ -59,6 +59,8 @@ function createDeps(overrides?: {
     findValidByTokenHash: vi.fn(),
     revokeById: vi.fn(),
     revokeAllForUser: vi.fn(),
+    findRotatedByTokenHash: vi.fn().mockResolvedValue(null),
+    invalidateAccessTokens: vi.fn().mockResolvedValue(undefined),
   }
 
   const attempts = {

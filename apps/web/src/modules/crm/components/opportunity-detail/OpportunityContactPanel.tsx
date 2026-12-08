@@ -1,5 +1,5 @@
 import { Box, Chip, Divider, Paper, Stack, Typography } from '@mui/material'
-import { crmGuaranteeKey, crmStatusKey } from '@server/crm/constants/translation-keys'
+import { crmGuaranteeKey, crmStatusKey } from '@shared/contracts/crm/translation-keys'
 import { useTranslations } from 'next-intl'
 import { useCrmFormatter } from '../../hooks/use-crm-formatter'
 import * as crmStyles from '../../styles/opportunity-contact-panel.styles'

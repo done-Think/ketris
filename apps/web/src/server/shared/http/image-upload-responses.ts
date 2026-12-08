@@ -12,3 +12,11 @@ export const imageUploadSizeResponses = {
     content: jsonError,
   },
 }
+
+export const imageProcessingUnavailableResponses = {
+  503: {
+    description:
+      'Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes.',
+    content: jsonError,
+  },
+}

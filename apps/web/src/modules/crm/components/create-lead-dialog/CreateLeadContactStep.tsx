@@ -1,6 +1,6 @@
 import { Box } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import * as crmStyles from '../../styles/create-lead-contact-step.styles'
+import * as crmStyles from '../../styles/create-lead-step.styles'
 
 import { RhfMaskedTextField, RhfTextField } from '@shared/components/form'
 

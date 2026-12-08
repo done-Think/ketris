@@ -30,6 +30,16 @@ export interface FaceCheckCandidateVerificationRepository {
   list(candidate: FaceCheckCandidate): Promise<FaceCheckCandidateVerificationData[]>
 }
 
+export interface FaceCheckCandidateCapture {
+  id: string
+  captureToken: string | null
+}
+
+export interface FaceCheckCandidateCaptureRepository {
+  capture(candidate: FaceCheckCandidate, id: string): Promise<FaceCheckCandidateCapture | null>
+  findByToken(candidate: FaceCheckCandidate, token: string): Promise<{ id: string } | null>
+}
+
 export interface FaceCheckCandidateVerificationCounts {
   count: number
   pendingCount: number

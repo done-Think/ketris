@@ -2,7 +2,7 @@ import {
   RegistrationEmailAlreadyInUseError,
   RenterTenantNotConfiguredError,
 } from '../../domain/errors'
-import { RENTER_TENANT_SLUG } from '@server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 
 import { assertTermsAccepted } from '../../domain/registration-policy'
 import type { RegisterRenterInput } from '../../types/use-case-inputs'

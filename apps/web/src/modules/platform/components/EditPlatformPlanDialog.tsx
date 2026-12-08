@@ -27,7 +27,7 @@ import { extractErrorMessage } from '@shared/utils/error-message'
 import { useUpdatePlatformPlan } from '../hooks/use-platform-billing'
 import { createPlatformPlanSchema } from '../schemas/platform-plan-schema'
 import type { EditPlatformPlanDialogProps, PlatformPlanFormValues } from '../types/platform-plan'
-import { formatMoneyInput, parseMoneyInput } from '../utils/money-input'
+import { formatLocalizedMoney, parseLocalizedMoney } from '../utils/localized-money'
 import { calculateMonthlyTotal } from '../utils/plan-pricing'
 import { styles } from '../styles/edit-platform-plan-dialog.styles'
 
@@ -51,9 +51,9 @@ export function EditPlatformPlanDialog({ plan, onClose }: EditPlatformPlanDialog
   const { control, handleSubmit, watch } = useForm<PlatformPlanFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      monthlyPrice: formatMoneyInput(plan.monthlyPrice, locale),
+      monthlyPrice: formatLocalizedMoney(plan.monthlyPrice, locale),
       includedUnits: String(plan.includedUnits),
-      extraUnitPrice: formatMoneyInput(plan.extraUnitPrice, locale),
+      extraUnitPrice: formatLocalizedMoney(plan.extraUnitPrice, locale),
     },
   })
 
@@ -64,8 +64,8 @@ export function EditPlatformPlanDialog({ plan, onClose }: EditPlatformPlanDialog
     'extraUnitPrice',
   ])
   const example = (() => {
-    const price = parseMoneyInput(monthlyPrice, locale)
-    const extra = parseMoneyInput(extraUnitPrice, locale)
+    const price = parseLocalizedMoney(monthlyPrice, locale)
+    const extra = parseLocalizedMoney(extraUnitPrice, locale)
     const included = /^\d+$/.test(includedUnits.trim()) ? Number(includedUnits) : null
     if (price === null || extra === null || included === null) return null
 
@@ -80,9 +80,9 @@ export function EditPlatformPlanDialog({ plan, onClose }: EditPlatformPlanDialog
     try {
       await updatePlan.mutateAsync({
         accountType: plan.accountType,
-        monthlyPrice: parseMoneyInput(values.monthlyPrice, locale) ?? 0,
+        monthlyPrice: parseLocalizedMoney(values.monthlyPrice, locale) ?? 0,
         includedUnits: Number(values.includedUnits),
-        extraUnitPrice: parseMoneyInput(values.extraUnitPrice, locale) ?? 0,
+        extraUnitPrice: parseLocalizedMoney(values.extraUnitPrice, locale) ?? 0,
       })
       enqueueSnackbar(t('updateSuccess'), { variant: 'success' })
       onClose()

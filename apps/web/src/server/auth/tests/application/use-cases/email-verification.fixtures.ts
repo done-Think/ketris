@@ -73,6 +73,8 @@ export function verificationDeps() {
     findValidByTokenHash: vi.fn(),
     revokeById: vi.fn(),
     revokeAllForUser: vi.fn(),
+    findRotatedByTokenHash: vi.fn().mockResolvedValue(null),
+    invalidateAccessTokens: vi.fn().mockResolvedValue(undefined),
   }
   const attempts: CodeAttemptLimiter = {
     isBlocked: vi.fn().mockResolvedValue(false),

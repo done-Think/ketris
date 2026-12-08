@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 
 import { prisma } from '@server/db/prisma'
-import type { TimeRange } from '@server/shared/types/time-zone-calendar'
+import type { TimeRange } from '@shared/contracts/time/time-zone-calendar.types'
 
 import { toVisibleActivityProperty } from '../domain/dashboard-activity-property'
 import type { DashboardOverviewRepository } from '../application/ports/dashboard-overview-repository.port'

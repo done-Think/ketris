@@ -9,6 +9,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST as login } from '../../login/route'
 import { POST as refresh } from '../../refresh/route'
+import { GET as listUsers } from '../../users/route'
 
 describe('POST /api/auth/refresh (integração)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
@@ -104,6 +105,31 @@ describe('POST /api/auth/refresh (integração)', () => {
 
     expect(second.status).toBe(401)
     expect(json.error.code).toBe('INVALID_REFRESH_TOKEN')
+  })
+
+  it('reuso fora da janela revoga a família: o refresh token mais novo e o access token também deixam de valer', async () => {
+    const refreshToken = await loginAndGetRefreshToken()
+
+    const first = await refresh(buildRequest('http://localhost/api/auth/refresh', { refreshToken }))
+    const firstBody = await first.json()
+    await prisma.refreshToken.update({
+      where: { tokenHash: hashRefreshToken(refreshToken) },
+      data: { rotatedAt: new Date(Date.now() - 60_000) },
+    })
+
+    const reuse = await refresh(buildRequest('http://localhost/api/auth/refresh', { refreshToken }))
+    expect(reuse.status).toBe(401)
+
+    const newer = await refresh(
+      buildRequest('http://localhost/api/auth/refresh', { refreshToken: firstBody.refreshToken }),
+    )
+    expect(newer.status).toBe(401)
+    const accessResponse = await listUsers(
+      new NextRequest('http://localhost/api/auth/users', {
+        headers: { Authorization: `Bearer ${firstBody.accessToken}` },
+      }),
+    )
+    expect(accessResponse.status).toBe(401)
   })
 
   it('retorna 401 para um refresh token que nunca existiu', async () => {

@@ -2,7 +2,6 @@
 
 import { useCrmFormatter } from '../../hooks/use-crm-formatter'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { Alert, Button } from '@mui/material'
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value'
 import { useSession } from 'next-auth/react'
@@ -14,7 +13,7 @@ import { PipelineStageColumn } from './PipelineStageColumn'
 export function CrmPipelineColumn({ search, stage, visible, isFocused }: CrmPipelineColumnProps) {
   const format = useCrmFormatter()
   const { status: sessionStatus } = useSession()
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('crm.pipeline')
   const q = useDebouncedValue(search)
   const query = useInfiniteOpportunities(

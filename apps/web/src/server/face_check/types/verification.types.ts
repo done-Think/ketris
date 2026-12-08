@@ -17,6 +17,7 @@ import type {
   IssuedChallenges,
   RejectionCounts,
 } from './face-match.types'
+import type { FaceCheckActor } from './access'
 import type { FaceCheckDiagnosticOperation } from './telemetry.types'
 
 export type { VerificationErrorCode }
@@ -84,6 +85,7 @@ export interface AnalysisRunner {
 
 export interface VerificationDependencies {
   actorId?: string
+  actorRole?: FaceCheckActor['role']
   purgeEvidence?: (sessionId: string) => Promise<void>
   reportFailure?: (operation: FaceCheckDiagnosticOperation, error: unknown) => void
   sessions: SessionRepository
@@ -114,7 +116,3 @@ export interface NewSessionParams {
 }
 
 export type OutcomeBucket = 'approved' | 'rejected' | 'redo' | 'review'
-
-export type VerificationUseCases = ReturnType<
-  typeof import('../verification/container-factory').buildVerificationUseCases
->

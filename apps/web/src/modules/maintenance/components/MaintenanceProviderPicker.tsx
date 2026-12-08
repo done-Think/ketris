@@ -7,13 +7,21 @@ import { useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useMaintenanceProviderOptions } from '../hooks/use-maintenance-providers'
 import type { MaintenanceProviderPickerProps } from '../types/maintenance-workflow'
+import { withoutReplacedProvider } from '../utils/maintenance-workflow'
 
-export function MaintenanceProviderPicker({ control, ticketId }: MaintenanceProviderPickerProps) {
+export function MaintenanceProviderPicker({
+  control,
+  ticketId,
+  replacedProviderId,
+}: MaintenanceProviderPickerProps) {
   const t = useTranslations('dashboard.maintenance.providers')
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search, 300)
   const query = useMaintenanceProviderOptions(ticketId, debouncedSearch)
-  const options = query.data?.pages.flatMap((page) => page.items) ?? []
+  const options = withoutReplacedProvider(
+    query.data?.pages.flatMap((page) => page.items) ?? [],
+    replacedProviderId,
+  )
   return (
     <Stack spacing={1}>
       <Controller

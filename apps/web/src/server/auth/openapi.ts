@@ -8,7 +8,10 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
-import { imageUploadSizeResponses } from '@server/shared/http/image-upload-responses'
+import {
+  imageProcessingUnavailableResponses,
+  imageUploadSizeResponses,
+} from '@server/shared/http/image-upload-responses'
 
 import { createUserRequestSchema, createUserResponseSchema } from './schemas/create-user.schema'
 import {
@@ -59,6 +62,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     },
     responses: {
       ...imageUploadSizeResponses,
+      ...imageProcessingUnavailableResponses,
       201: {
         description: 'Avatar enviado para posterior atualização do perfil.',
         content: { 'application/json': { schema: avatarUploadResponseSchema } },
@@ -180,7 +184,9 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao ' +
       'mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel ' +
-      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.',
+      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o ' +
+      'e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois ' +
+      'de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).',
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -619,6 +625,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       404: { description: 'Usuário não encontrado no tenant.', content: jsonError },
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: { description: 'Limite de solicitações de código excedido.', content: jsonError },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
+        content: jsonError,
+      },
     },
   })
 
@@ -675,6 +686,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: {
         description: 'Intervalo mínimo entre solicitações não respeitado.',
+        content: jsonError,
+      },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
         content: jsonError,
       },
     },

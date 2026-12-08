@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { prisma } from '@server/db/prisma'
-import { calendarDateInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { POST as registerPayment } from '../../charges/[id]/payment/route'
 import { PATCH as updateCharge } from '../../charges/[id]/route'
@@ -28,7 +28,7 @@ const validCharge = {
   description: 'Conta de luz',
   type: 'PAYABLE',
   amount: 180.45,
-  dueDate: '2099-10-12',
+  dueDate: businessDate(90),
   status: 'PENDING',
 }
 
@@ -98,14 +98,31 @@ describe('validação estrita de datas e valores das cobranças (integração)',
   })
 
   it('grava o vencimento como a data do calendário informada', async () => {
-    const response = await createCharge(
-      request('charges', 'POST', { ...validCharge, dueDate: '2099-03-01' }),
-    )
+    const dueDate = `${new Date().getUTCFullYear() + 2}-03-01`
+    const response = await createCharge(request('charges', 'POST', { ...validCharge, dueDate }))
     const { charge } = await response.json()
 
     expect(response.status).toBe(201)
-    expect(charge.dueDate).toBe('2099-03-01T00:00:00.000Z')
+    expect(charge.dueDate).toBe(`${dueDate}T00:00:00.000Z`)
   })
+
+  it.each(['0001-01-01', '9999-12-31'])(
+    'recusa o vencimento %s, fora da faixa de 5 anos atrás a 10 anos à frente',
+    async (dueDate) => {
+      const before = await chargeCount()
+      const response = await createCharge(request('charges', 'POST', { ...validCharge, dueDate }))
+      const json = await response.json()
+
+      expect(response.status).toBe(400)
+      expect(json.error.issues).toEqual([
+        expect.objectContaining({
+          path: 'dueDate',
+          message: 'O vencimento deve ficar entre 5 anos atrás e 10 anos à frente.',
+        }),
+      ])
+      expect(await chargeCount()).toBe(before)
+    },
+  )
 
   it.each([10.005, 0.001, 1500.999])(
     'recusa criar cobrança com valor de 3 casas decimais (%s)',

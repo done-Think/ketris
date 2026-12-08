@@ -1,4 +1,7 @@
-import { dayBoundsInTimeZone, monthBoundsInTimeZone } from '@server/shared/time-zone-calendar'
+import {
+  dayBoundsInTimeZone,
+  monthBoundsInTimeZone,
+} from '@shared/contracts/time/time-zone-calendar'
 
 import type { DashboardPeriods } from '../types/dashboard-overview'
 

@@ -6,9 +6,7 @@ import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckCandidate } from '@server/face_check/require-face-check-candidate'
 import { AppError } from '@server/shared/errors'
-import { prisma } from '@server/db/prisma'
-import { PrismaCandidateVerificationRepository } from '@server/face_check/infrastructure/prisma-candidate-verification-repository'
-import { ListMyFaceCheckVerificationsUseCase } from '@server/face_check/verification/application/use-cases/candidate-verifications'
+import { faceCheckCandidateContainer } from '@server/face_check/candidate-container'
 import type { FaceCheckCandidate } from '@server/face_check/types/candidate'
 
 export default async function MyVerificationsPage({
@@ -31,13 +29,13 @@ export default async function MyVerificationsPage({
   }
   if ((await searchParams).start === 'next') {
     const locale = await getLocale()
-    const { items } = await new ListMyFaceCheckVerificationsUseCase(
-      new PrismaCandidateVerificationRepository(prisma),
-    ).execute(candidate, (_token, id) =>
-      getPathname({
-        locale,
-        href: { pathname: '/dashboard/face_check/my-verifications/[id]', params: { id } },
-      }),
+    const { items } = await faceCheckCandidateContainer().listMyVerifications.execute(
+      candidate,
+      (_token, id) =>
+        getPathname({
+          locale,
+          href: { pathname: '/dashboard/face_check/my-verifications/[id]', params: { id } },
+        }),
     )
     const pending = items.find((item) => item.captureUrl)
     if (pending?.captureUrl) redirect(pending.captureUrl)

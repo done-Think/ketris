@@ -11,8 +11,6 @@ export type ListPropertiesResponse = components['schemas']['SearchPropertiesResp
 
 export type PublicPropertyAddress = NonNullable<components['schemas']['PropertyAddress']>
 
-export type PublicPropertyMedia = components['schemas']['PropertyMedia']
-
 export type PublicPropertyDetail = components['schemas']['PublicPropertyDetail']
 
 export type PropertyDetailResponse = components['schemas']['GetPropertyResponse']

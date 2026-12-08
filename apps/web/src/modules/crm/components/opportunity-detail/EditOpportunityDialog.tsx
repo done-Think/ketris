@@ -12,7 +12,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import * as crmStyles from '../../styles/edit-opportunity-dialog.styles'
+import * as crmStyles from '../../styles/form-dialog.styles'
 import { OpportunityTermsFields } from './OpportunityTermsFields'
 import { RhfMoneyField } from '@shared/components/form'
 
@@ -64,7 +64,7 @@ function EditOpportunityDialogForm({
     <FormProvider {...form}>
       <Dialog open={open} onClose={() => !isPending && onClose()} fullWidth maxWidth="sm">
         <Box component="form" noValidate onSubmit={handleSubmit(onSave)}>
-          <DialogTitle sx={crmStyles.dialogTitleSx}>{t('editTitle')}</DialogTitle>
+          <DialogTitle>{t('editTitle')}</DialogTitle>
           <DialogContent>
             {initialValues && (
               <Box sx={crmStyles.boxSx}>
@@ -102,7 +102,7 @@ function EditOpportunityDialogForm({
                   minRows={3}
                   error={Boolean(errors.notes)}
                   helperText={errors.notes?.message}
-                  sx={crmStyles.textFieldSx}
+                  sx={crmStyles.fullWidthSx}
                   {...register('notes')}
                 />
               </Box>

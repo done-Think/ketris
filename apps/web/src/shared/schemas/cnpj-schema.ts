@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 export function isValidCnpj(value: string): boolean {
-  const digits = value.replace(/\D/g, '')
+  const digits = digitsOnly(value)
   if (digits.length !== 14 || /^(\d)\1{13}$/.test(digits)) return false
 
   const checkDigit = (base: string) => {
