@@ -8,7 +8,7 @@ vi.mock('@sentry/nextjs', () => ({
   captureRouterTransitionStart: vi.fn(),
   isInitialized: () => false,
   isEnabled: () => false,
-  getReplay: () => undefined,
+  getClient: () => ({ getIntegrationByName: () => undefined }),
   addIntegration: vi.fn(),
   getCurrentScope: () => ({ clearBreadcrumbs: vi.fn() }),
   getIsolationScope: () => ({ clearBreadcrumbs: vi.fn() }),

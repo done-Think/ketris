@@ -1,5 +1,6 @@
 'use client'
 
+import 'maplibre-gl/dist/maplibre-gl.css'
 import { Box } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import Map, { Marker, NavigationControl } from 'react-map-gl/maplibre'

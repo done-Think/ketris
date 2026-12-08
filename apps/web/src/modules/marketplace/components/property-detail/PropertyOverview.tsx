@@ -1,6 +1,7 @@
 'use client'
 
-import { Box, Button, Stack, Typography } from '@mui/material'
+import dynamic from 'next/dynamic'
+import { Box, Button, Skeleton, Stack, Typography } from '@mui/material'
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import { useTranslations } from 'next-intl'
 
@@ -9,10 +10,18 @@ import { isPropertyTypeCode, propertyTypeLabelKeys } from '../../config/property
 import { useShareLink } from '../../hooks/use-share-link'
 import type { PropertyOverviewProps } from '../../types/property-detail'
 import { getPropertyFeatureLabel } from '../../utils/property-feature-label'
-import { PropertyDetailMap } from '../PropertyDetailMap'
+import { styles as mapStyles } from '../../styles/property-detail-map.styles'
 import { FavoriteButton } from '../favorites/FavoriteButton'
 import { styles } from '../../styles/property-overview.styles'
 import { PropertyNegotiationSummary } from '@shared/components/ui/PropertyNegotiationSummary'
+
+const PropertyDetailMap = dynamic(
+  () => import('../PropertyDetailMap').then((module) => module.PropertyDetailMap),
+  {
+    ssr: false,
+    loading: () => <Skeleton variant="rounded" sx={mapStyles.box} aria-busy="true" />,
+  },
+)
 
 export function PropertyOverview({ property }: PropertyOverviewProps) {
   const t = useTranslations('marketplace.propertyDetail')
