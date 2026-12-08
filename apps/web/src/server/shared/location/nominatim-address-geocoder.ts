@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { RateLimitStore } from '@server/security/types/rate-limit.types'
 import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import type { AddressGeocoder, AddressLocation, GeocodingAddress } from './address-geocoder.port'
 import { brazilianStates } from './brazilian-states'
 
@@ -54,7 +55,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
         address.city,
         address.state,
         address.neighborhood ?? '',
-        address.zipCode?.replace(/\D/g, '') ?? '',
+        digitsOnly(address.zipCode ?? ''),
       ].map(normalized),
     )
     const cached = this.cache.get(key)

@@ -15,7 +15,7 @@ import { BrokerProfileHero } from './profile/BrokerProfileHero'
 import { PublicProfileListings } from './profile/PublicProfileListings'
 import { PublicProfileMetrics } from './profile/PublicProfileMetrics'
 import { PublicProfileSidebar } from './profile/PublicProfileSidebar'
-import { styles } from '../styles/broker-public-profile-page.styles'
+import { styles } from '../styles/public-profile-page.styles'
 
 export function BrokerPublicProfilePage({
   broker,

@@ -8,6 +8,7 @@ import { isValidCpf } from '@shared/schemas/cpf-schema'
 import { locales } from '@/i18n/routing'
 import { isSupportedNewPasswordLength } from '@shared/utils/password-length'
 import { pendingEmailVerificationResponseSchema } from '@server/shared/schemas/email-verification.schema'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 const registerBaseFields = {
   fullName: z.string().trim().min(3).max(200),
@@ -22,7 +23,7 @@ const registerBaseFields = {
     .trim()
     .max(32)
     .refine((value) => {
-      const digits = value.replace(/\D/g, '')
+      const digits = digitsOnly(value)
       return digits.length === 10 || digits.length === 11
     }, validationRefinement('phoneInvalid')),
   password: z
@@ -41,20 +42,20 @@ const cpfField = z
   .string()
   .trim()
   .refine(isValidCpf, validationRefinement('cpfInvalid'))
-  .transform((value) => value.replace(/\D/g, ''))
+  .transform(digitsOnly)
 
 // A broker identifies with a CPF or with the CNPJ of their own company.
 const documentField = z
   .string()
   .trim()
   .refine(isValidDocument, validationRefinement('documentInvalid'))
-  .transform((value) => value.replace(/\D/g, ''))
+  .transform(digitsOnly)
 
 const cnpjField = z
   .string()
   .trim()
   .refine(isValidCnpj, validationRefinement('cnpjInvalid'))
-  .transform((value) => value.replace(/\D/g, ''))
+  .transform(digitsOnly)
 
 export const registerRequestSchema = z
   .discriminatedUnion('profile', [

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { isValidCnpj } from '@shared/schemas/cnpj-schema'
 import { isValidCpf } from '@shared/schemas/cpf-schema'
 import { isValidDocument } from '@shared/schemas/document-schema'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import { authenticatedUserResponseSchema, tenantMemberRoleSchema } from './user.schema'
 
 export const updateUserRequestSchema = z
@@ -16,7 +17,7 @@ export const updateUserRequestSchema = z
       .trim()
       .max(32)
       .refine((value) => {
-        const digits = value.replace(/\D/g, '')
+        const digits = digitsOnly(value)
         return digits.length === 10 || digits.length === 11
       }, validationRefinement('phoneInvalid'))
       .nullable()
@@ -26,19 +27,19 @@ export const updateUserRequestSchema = z
       .string()
       .trim()
       .refine(isValidCpf, validationRefinement('cpfInvalid'))
-      .transform((value) => value.replace(/\D/g, ''))
+      .transform(digitsOnly)
       .optional(),
     document: z
       .string()
       .trim()
       .refine(isValidDocument, validationRefinement('documentInvalid'))
-      .transform((value) => value.replace(/\D/g, ''))
+      .transform(digitsOnly)
       .optional(),
     cnpj: z
       .string()
       .trim()
       .refine(isValidCnpj, validationRefinement('cnpjInvalid'))
-      .transform((value) => value.replace(/\D/g, ''))
+      .transform(digitsOnly)
       .optional(),
     avatarUrl: z.string().min(1).nullable().optional(),
     role: tenantMemberRoleSchema.optional(),

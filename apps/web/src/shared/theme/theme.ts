@@ -151,6 +151,9 @@ export function buildTheme(override: TenantThemeOverride = {}): Theme {
       MuiDialog: {
         styleOverrides: { paper: { borderRadius: radius.sm } },
       },
+      MuiDialogTitle: {
+        styleOverrides: { root: { letterSpacing: 0 } },
+      },
       MuiCard: {
         styleOverrides: { root: { borderRadius: radius.sm } },
       },

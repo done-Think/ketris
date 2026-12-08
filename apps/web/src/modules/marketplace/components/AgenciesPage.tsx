@@ -17,7 +17,7 @@ import { DirectoryPageHeader } from './directory/DirectoryPageHeader'
 import { DirectoryViewModeToggle } from './directory/DirectoryViewModeToggle'
 import { MarketplaceBreadcrumbs } from './MarketplaceBreadcrumbs'
 import { MarketplaceHeader } from './MarketplaceHeader'
-import { styles, getBoxStyles } from '../styles/agencies-page.styles'
+import { styles, getBoxStyles } from '../styles/profile-list-page.styles'
 
 const directoryPageSize = 12
 

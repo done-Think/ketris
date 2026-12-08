@@ -17,7 +17,6 @@ import { canRespondWith } from '@server/crm/domain/opportunity-status'
 import { opportunityResponseActions } from '@shared/config/opportunity-response-actions'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
-import * as crmStyles from '../../styles/status-change-dialog.styles'
 
 import type { OpportunityResponseAction } from '../../types/opportunity'
 import type { RespondOpportunityDialogProps } from '../../types/opportunity-detail'
@@ -56,7 +55,7 @@ export function RespondOpportunityDialog({
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={crmStyles.dialogTitleSx}>{t('respond.title')}</DialogTitle>
+      <DialogTitle>{t('respond.title')}</DialogTitle>
       <DialogContent>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
           {t('respond.description', { name: opportunity.leadName })}

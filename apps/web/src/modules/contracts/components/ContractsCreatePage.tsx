@@ -156,7 +156,7 @@ export function ContractsCreatePage() {
       </Box>
 
       <Dialog open={discardDialogOpen} onClose={() => setDiscardDialogOpen(false)}>
-        <DialogTitle sx={styles.dialogTitle}>{t('discardDialog.title')}</DialogTitle>
+        <DialogTitle>{t('discardDialog.title')}</DialogTitle>
         <DialogContent>
           <Typography color="text.secondary">{t('discardDialog.description')}</Typography>
         </DialogContent>

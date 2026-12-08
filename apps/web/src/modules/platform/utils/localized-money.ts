@@ -10,7 +10,7 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-export function parseMoneyInput(value: string, locale: string): number | null {
+export function parseLocalizedMoney(value: string, locale: string): number | null {
   const { group, decimal } = getMoneySeparators(locale)
   let text = value.trim()
   if (!text.includes(decimal)) text = text.replace(/[.,](\d{1,2})$/, `${decimal}$1`)
@@ -28,7 +28,7 @@ export function parseMoneyInput(value: string, locale: string): number | null {
   return Number(fraction === undefined ? digits : `${digits}.${fraction}`)
 }
 
-export function formatMoneyInput(value: number, locale: string): string {
+export function formatLocalizedMoney(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
