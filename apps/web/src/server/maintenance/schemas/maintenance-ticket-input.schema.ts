@@ -2,7 +2,7 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { isPastMaintenanceSchedule } from '../domain/maintenance-schedule'
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
 import {
   maintenanceCategorySchema,
   maintenanceTicketPrioritySchema,

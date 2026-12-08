@@ -1,4 +1,4 @@
-import { CRM_LIMITS } from '@server/crm/constants/validation'
+import { CRM_LIMITS } from '@shared/contracts/crm/validation'
 import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'

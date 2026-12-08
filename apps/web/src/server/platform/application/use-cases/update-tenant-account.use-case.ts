@@ -1,4 +1,4 @@
-import { isSystemTenant } from '@server/shared/domain/system-tenants'
+import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import {
   SystemTenantProtectedError,

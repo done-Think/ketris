@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
-import { isFuturePaymentDate } from '@server/financial/domain/charge-payment-date'
+import { isFuturePaymentDate } from '@shared/contracts/financial/charge-payment-date'
 
 import { RECEIPT_CONTENT_TYPES, RECEIPT_MAX_BYTES } from '../config/receipt-limits'
 import { createChargeDateSchema } from './charge-date-schema'

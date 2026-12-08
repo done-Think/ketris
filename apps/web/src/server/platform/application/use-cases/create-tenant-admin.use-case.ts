@@ -3,7 +3,7 @@ import { toAuthenticatedUser } from '../../../auth/application/authenticated-use
 import type { PasswordHasher } from '@server/auth/application/ports/password-hasher.port'
 import type { UserRepository } from '@server/auth/application/ports/user-repository.port'
 
-import { isSystemTenant } from '@server/shared/domain/system-tenants'
+import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import { SystemTenantProtectedError, TenantNotFoundError } from '../../domain/errors'
 import type { TenantRepository } from '../ports/tenant-repository.port'

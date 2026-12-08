@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { prisma } from '@server/db/prisma'
-import { dayBoundsInTimeZone } from '@server/shared/time-zone-calendar'
+import { dayBoundsInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { GET } from '../../overview/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'

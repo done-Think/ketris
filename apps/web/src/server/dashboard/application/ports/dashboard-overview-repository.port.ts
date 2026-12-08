@@ -1,4 +1,4 @@
-import type { TimeRange } from '@server/shared/types/time-zone-calendar'
+import type { TimeRange } from '@shared/contracts/time/time-zone-calendar.types'
 
 import type {
   DashboardRecentLead,

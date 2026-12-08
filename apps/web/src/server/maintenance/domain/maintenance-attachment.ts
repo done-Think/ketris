@@ -1,7 +1,7 @@
 import {
   MAINTENANCE_ATTACHMENT_MAX_BYTES,
   MAINTENANCE_ATTACHMENT_TYPES,
-} from '../config/attachment-limits'
+} from '@shared/contracts/maintenance/attachment-limits'
 import { MaintenanceAttachmentValidationError } from './errors'
 
 export function validateMaintenanceAttachmentMetadata(input: {

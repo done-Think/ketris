@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
-import { calendarMonthDateRange } from '@server/shared/time-zone-calendar'
+import { calendarMonthDateRange } from '@shared/contracts/time/time-zone-calendar'
 import type { ChargeListFilters, ChargeStatusCounts } from '../types/charge-entity'
 import type { ChargeReadScope } from '../types/charge-read-scope'
 import type { ChargeStatus } from '../types/charge'

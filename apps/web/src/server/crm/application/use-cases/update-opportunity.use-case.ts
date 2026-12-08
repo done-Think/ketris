@@ -14,7 +14,7 @@ import {
   InvalidStatusTransitionError,
   OpportunityNotFoundError,
 } from '../../domain/errors'
-import { canTransition } from '../../domain/opportunity-status'
+import { canTransition } from '@shared/contracts/crm/opportunity-status'
 import type { Opportunity } from '../../domain/opportunity.entity'
 import { assertOpportunityAccess, assertCrmAccess } from '../authorization'
 import type { ActivityRepository } from '../ports/activity-repository.port'

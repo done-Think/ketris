@@ -11,7 +11,7 @@ import type {
 } from '../types/maintenance-ticket'
 import { activity, provider, reason } from './maintenance-activity'
 import { assertCanDefineProvider, assertPermission, assertTicketAdmin } from './maintenance-policy'
-import { isPastMaintenanceSchedule } from './maintenance-schedule'
+import { isPastMaintenanceSchedule } from '@shared/contracts/maintenance/maintenance-schedule'
 
 function plan(
   changes: MaintenanceMutation,

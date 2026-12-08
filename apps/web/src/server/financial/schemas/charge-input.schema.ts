@@ -2,8 +2,8 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { isDueDateInRange } from '../domain/charge-due-date'
-import { isFuturePaymentDate } from '../domain/charge-payment-date'
+import { isDueDateInRange } from '@shared/contracts/financial/charge-due-date'
+import { isFuturePaymentDate } from '@shared/contracts/financial/charge-payment-date'
 import { chargeStatusSchema, chargeTypeSchema, newChargeStatusSchema } from './charge.schema'
 
 const descriptionSchema = z.string().trim().min(1).max(500)

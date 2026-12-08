@@ -1,6 +1,6 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
 import type { OpportunityActivity } from '../domain/activity.entity'
-import { type OpportunityResponseAction } from '../domain/opportunity-status'
+import { type OpportunityResponseAction } from '@shared/contracts/crm/opportunity-status'
 import type { Opportunity } from '../domain/opportunity.entity'
 
 export interface RespondToOpportunityInput {

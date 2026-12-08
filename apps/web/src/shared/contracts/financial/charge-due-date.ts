@@ -1,4 +1,4 @@
-import { calendarDateInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 const yearsBack = 5
 const yearsAhead = 10

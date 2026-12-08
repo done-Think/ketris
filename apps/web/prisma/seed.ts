@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs'
 import { getDatabaseUrl } from '../src/server/db/database-url'
 import { createPostgresAdapter } from '../src/server/db/postgres-adapter'
 import { databasePoolOptions } from '../src/server/db/connection-options'
-import { RENTER_TENANT_SLUG } from '../src/server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '../src/shared/contracts/platform/system-tenants'
 import { readSeedSettings } from '../src/server/db/seed-settings'
 
 // Seed mínimo: cria o platform admin do Ketris e o tenant de sistema dos locatários (sem imobiliárias,

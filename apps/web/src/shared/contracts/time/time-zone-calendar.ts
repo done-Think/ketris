@@ -1,4 +1,4 @@
-import type { CalendarMonth, TimeRange } from './types/time-zone-calendar'
+import type { CalendarMonth, TimeRange } from './time-zone-calendar.types'
 
 export const BUSINESS_TIME_ZONE = 'America/Sao_Paulo'
 

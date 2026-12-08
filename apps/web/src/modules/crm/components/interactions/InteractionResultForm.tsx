@@ -1,6 +1,6 @@
 'use client'
 
-import { INTERACTION_NOTE_LIMIT } from '@server/crm/constants/interactions'
+import { INTERACTION_NOTE_LIMIT } from '@shared/contracts/crm/interactions'
 
 import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material'
 import { useTranslations } from 'next-intl'
