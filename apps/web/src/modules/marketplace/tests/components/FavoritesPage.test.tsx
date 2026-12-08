@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { SnackbarProvider } from 'notistack'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -87,7 +87,7 @@ describe('FavoritesPage', () => {
   it('keeps the purpose filter in the address', async () => {
     const replace = vi.fn()
     vi.spyOn(navigation, 'useRouter').mockReturnValue({ replace } as never)
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Comprar (1)' }))
@@ -99,7 +99,7 @@ describe('FavoritesPage', () => {
   })
 
   it('removes an unavailable property and lets the person undo it', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Remover' }))
@@ -111,7 +111,7 @@ describe('FavoritesPage', () => {
 
   it('offers to try again when the list cannot be loaded', async () => {
     service.list.mockRejectedValueOnce(new Error('offline'))
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     expect(await screen.findByText('Não foi possível carregar seus favoritos.')).toBeVisible()

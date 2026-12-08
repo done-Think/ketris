@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ContactFormDialog } from '../../components/contacts-list/ContactFormDialog'
@@ -46,7 +46,7 @@ describe('ContactFormDialog', () => {
   })
 
   it('validates required fields and calls onSave with the trimmed form values', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onSave = vi.fn()
     render(
       <ContactFormDialog

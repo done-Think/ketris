@@ -1,6 +1,6 @@
 import { cloneElement, type ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { getMessages } from 'next-intl/server'
 import PropertiesLayout from '@/app/[locale]/(dashboard)/dashboard/properties/layout'
@@ -49,7 +49,7 @@ describe('property route contact picker translations', () => {
   it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
     'translates empty results and popup controls in %s with the real route messages',
     async (locale) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       const { copy, onError } = await renderPropertyRoute(
         locale,
         <CrmAutocomplete {...baseProps} />,
@@ -64,7 +64,7 @@ describe('property route contact picker translations', () => {
   it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
     'translates loading, failure and pagination messages in %s',
     async (locale) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       const onRetry = vi.fn()
       const onLoadMore = vi.fn()
       const { copy, onError } = await renderPropertyRoute(

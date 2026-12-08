@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -47,13 +47,13 @@ function renderDialog(onClose = vi.fn()) {
   )
 }
 
-async function fillContactStep(user: ReturnType<typeof userEvent.setup>) {
+async function fillContactStep(user: ReturnType<typeof setupUser>) {
   await user.type(screen.getByLabelText('Nome'), 'Beatriz Nunes')
   await user.type(screen.getByLabelText('Telefone'), '11988887777')
   await user.type(screen.getByLabelText(/E-mail/), 'beatriz@example.com')
 }
 
-async function fillInterestStep(user: ReturnType<typeof userEvent.setup>) {
+async function fillInterestStep(user: ReturnType<typeof setupUser>) {
   await user.click(screen.getByLabelText(/^Imóvel de interesse/))
   await user.click(await screen.findByRole('option', { name: /Studio Pinheiros/ }))
   await user.type(screen.getByLabelText('Orçamento'), '320045')
@@ -75,7 +75,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('prefills an existing contact and sends its explicit identifier with the new lead', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const mutate = vi.fn()
     mockCreateLead({ mutate })
     render(
@@ -118,7 +118,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('blocks advancing to the next step when required fields are missing', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -129,7 +129,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('walks through all three steps and shows the entered data on review', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await fillContactStep(user)
@@ -145,7 +145,7 @@ describe('CreateLeadDialog', () => {
   }, 20000)
 
   it('requires a positive budget before advancing and preserves cents after clearing the field', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
     await fillContactStep(user)
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -160,7 +160,7 @@ describe('CreateLeadDialog', () => {
   }, 20000)
 
   it('lets the user go back to a previous step', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await fillContactStep(user)
@@ -171,7 +171,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('creates the lead, notifies success and closes the dialog on submit', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     const mutate = vi.fn((_payload, options) => options?.onSuccess?.())
     mockCreateLead({ mutate })
@@ -202,7 +202,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('shows an error message and keeps the dialog open when creation fails', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     mockCreateLead({ mutate: vi.fn((_payload, options) => options?.onError?.(new Error('boom'))) })
     renderDialog(onClose)
@@ -221,7 +221,7 @@ describe('CreateLeadDialog', () => {
   })
 
   it('calls onClose without creating a lead when cancelled', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     const mutate = vi.fn()
     mockCreateLead({ mutate })
@@ -234,7 +234,7 @@ describe('CreateLeadDialog', () => {
     expect(mutate).not.toHaveBeenCalled()
   })
   it('requires validated Next navigation before visiting a new step', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
     await user.click(screen.getByText('Revisão'))
     expect(screen.getByLabelText('Nome')).toBeVisible()

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { SnackbarProvider } from 'notistack'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe('FavoriteButton', () => {
   it('saves the property and shows it as saved', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderButton()
     await waitFor(() => expect(service.list).toHaveBeenCalledTimes(1))
     mockSavedIds(['p1'])
@@ -89,7 +89,7 @@ describe('FavoriteButton', () => {
 
   it('removes a saved property from the card heart', async () => {
     mockSavedIds(['p1'])
-    const user = userEvent.setup()
+    const user = setupUser()
     renderButton('card')
 
     await user.click(await screen.findByRole('button', { name: 'Remover dos favoritos' }))
@@ -104,7 +104,7 @@ describe('FavoriteButton', () => {
         data: { error: { code: 'FAVORITE_LIMIT_REACHED' } },
       } as AxiosResponse),
     )
-    const user = userEvent.setup()
+    const user = setupUser()
     renderButton()
     await waitFor(() => expect(service.list).toHaveBeenCalledTimes(1))
 
@@ -123,7 +123,7 @@ describe('FavoriteButton', () => {
 
   it('invites a visitor to sign in and come back to save the property', async () => {
     mocks.status = 'unauthenticated'
-    const user = userEvent.setup()
+    const user = setupUser()
     const push = vi.fn()
     vi.spyOn(navigation, 'useRouter').mockReturnValue({ push } as never)
     renderButton('card')
@@ -209,7 +209,7 @@ describe('FavoriteButton', () => {
   })
 
   it('cancels and refreshes the favorites list of every session scope when saving', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderButton()
     await waitFor(() => expect(service.list).toHaveBeenCalledTimes(1))
     const previousScope = marketplaceQueryKeys.favorites([null, 'user-1', 'RENTER'])

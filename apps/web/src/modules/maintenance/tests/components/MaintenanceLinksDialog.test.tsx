@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MaintenanceLinksDialog } from '../../components/MaintenanceLinksDialog'
@@ -35,10 +35,10 @@ const options = {
 
 function renderDialog(onClose = vi.fn()) {
   render(<MaintenanceLinksDialog open onClose={onClose} />)
-  return { onClose, user: userEvent.setup() }
+  return { onClose, user: setupUser() }
 }
 
-async function choose(user: ReturnType<typeof userEvent.setup>, label: RegExp, option: string) {
+async function choose(user: ReturnType<typeof setupUser>, label: RegExp, option: string) {
   await user.click(screen.getByLabelText(label))
   await user.click(await screen.findByRole('option', { name: option }))
 }

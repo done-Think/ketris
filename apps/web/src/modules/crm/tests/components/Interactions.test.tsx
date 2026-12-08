@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { theme } from '@shared/theme/theme'
 import { TrackedLeadContactDialog } from '../../components/interactions/TrackedLeadContactDialog'
@@ -121,7 +121,7 @@ describe('Contact attempt UI', () => {
     expect(calls[1]).toEqual(calls[0])
   })
   it('requires an explicit outcome before saving a contact confirmation', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(interactionService.list).mockResolvedValue({
       interactions: [interaction],
       pagination: { page: 1, pageSize: 5, pageCount: 1, totalCount: 1 },

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LoginForm } from '../../components/LoginForm'
@@ -24,7 +24,7 @@ describe('LoginForm', () => {
   })
 
   it('exibe mensagens de validação quando o formulário está vazio', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<LoginForm callbackUrl="/dashboard" />)
 
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -41,7 +41,7 @@ describe('LoginForm', () => {
   })
 
   it('envia credenciais normalizadas pelo schema', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<LoginForm callbackUrl="/dashboard" />)
 
     await user.type(screen.getByLabelText('E-mail'), 'ADMIN@KETRIS.DEV')

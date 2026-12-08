@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { CameraFallback } from '../components/capture/CameraFallback'
 import { phoneCaptureUrl } from '../utils/phone-capture-url'
@@ -17,7 +17,7 @@ afterEach(() => vi.clearAllMocks())
 
 it('guides a device without a webcam to the same verification on a phone', async () => {
   vi.mocked(phoneCaptureUrl).mockReturnValue(url)
-  const user = userEvent.setup()
+  const user = setupUser()
   render(<CameraFallback {...props} status="notFound" />)
   expect(screen.getByText('Nenhuma câmera encontrada neste dispositivo')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Continuar pelo celular' }))
@@ -33,7 +33,7 @@ it('guides a device without a webcam to the same verification on a phone', async
 })
 
 it('explains denied permission and retries only at the user’s request', async () => {
-  const user = userEvent.setup()
+  const user = setupUser()
   render(<CameraFallback {...props} status="denied" />)
   expect(screen.getByText('A câmera foi bloqueada')).toBeVisible()
   expect(screen.getByText(/Permita o acesso à câmera nas configurações/)).toBeVisible()
@@ -44,7 +44,7 @@ it('explains denied permission and retries only at the user’s request', async 
 
 it('does not suggest opening a localhost link on another phone', async () => {
   vi.mocked(phoneCaptureUrl).mockReturnValue(null)
-  const user = userEvent.setup()
+  const user = setupUser()
   render(<CameraFallback {...props} status="notFound" />)
   await user.click(screen.getByRole('button', { name: 'Continuar pelo celular' }))
   expect(screen.getByText(/Este endereço não pode ser usado no celular/)).toBeVisible()

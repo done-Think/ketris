@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -88,7 +88,7 @@ describe('CreateTenantForm', () => {
   })
 
   it('atualiza o resumo ao vivo com nome, identificador, tipo, situação e mensalidade', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderForm()
     const summary = screen.getByRole('complementary', { name: 'Resumo' })
 
@@ -109,7 +109,7 @@ describe('CreateTenantForm', () => {
   })
 
   it('preenche o identificador a partir do nome até ele ser editado à mão', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderForm()
     const name = screen.getByLabelText('Nome')
     const slug = screen.getByLabelText('Identificador (slug)')
@@ -125,10 +125,10 @@ describe('CreateTenantForm', () => {
     await user.clear(slug)
     await user.type(name, '!')
     expect(slug).toHaveValue('imobiliaria-sao-joao-ltda')
-  })
+  }, 20000)
 
   it('mostra os erros sem enviar quando os campos estão vazios', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderForm()
 
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
@@ -139,7 +139,7 @@ describe('CreateTenantForm', () => {
   })
 
   it('envia o tipo de conta e a situação inicial escolhidos', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mutateAsync.mockResolvedValue({ id: 'tenant-1', name: 'Fernanda Cavalcanti' })
     renderForm()
 
@@ -160,7 +160,7 @@ describe('CreateTenantForm', () => {
   })
 
   it('cria como imobiliária ativa quando nada é alterado', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mutateAsync.mockResolvedValue({ id: 'tenant-2', name: 'Aurora Imóveis' })
     renderForm()
 

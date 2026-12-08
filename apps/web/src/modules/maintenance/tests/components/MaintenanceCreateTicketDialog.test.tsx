@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MaintenanceCreateTicketDialog } from '../../components/MaintenanceCreateTicketDialog'
@@ -95,14 +95,14 @@ describe('Maintenance local draft and submission', () => {
     expect(screen.getByLabelText('Título do Chamado')).toHaveValue('Leak')
   })
   it('shows only available contract options and derives the property', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={vi.fn()} />)
     await user.click(screen.getByLabelText('Contrato / imóvel', { exact: false }))
     await user.click(await screen.findByRole('option', { name: 'C-1 - Property' }))
     await waitFor(() => expect(readMaintenanceDraft(key)?.contractId).toBe('c1'))
   })
   it('saves locally and recovers after closing and reopening', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     const props = { onClose, onCreate: vi.fn() }
     const { rerender } = render(<MaintenanceCreateTicketDialog open {...props} />)
@@ -115,7 +115,7 @@ describe('Maintenance local draft and submission', () => {
   })
   it('keeps fields and local draft when submission fails', async () => {
     writeMaintenanceDraft(key, draft)
-    const user = userEvent.setup()
+    const user = setupUser()
     const onCreate = vi.fn().mockResolvedValue(false)
     render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={onCreate} />)
     await user.click(screen.getByRole('button', { name: 'Criar Chamado' }))
@@ -132,7 +132,7 @@ describe('Maintenance local draft and submission', () => {
           complete = resolve
         }),
     )
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={onCreate} />)
     await user.click(screen.getByRole('button', { name: 'Criar Chamado' }))
     await waitFor(() => expect(onCreate).toHaveBeenCalled())
@@ -147,7 +147,7 @@ describe('Maintenance local draft and submission', () => {
   })
   it('discards only after explicit confirmation', async () => {
     writeMaintenanceDraft(key, draft)
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     render(<MaintenanceCreateTicketDialog open onClose={onClose} onCreate={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Descartar rascunho' }))
@@ -273,7 +273,7 @@ describe('Maintenance local draft and submission', () => {
   it('submits the values validated by the form without validating them again', async () => {
     schemaParse.spies.length = 0
     writeMaintenanceDraft(key, { ...draft, title: '  Leak  ' })
-    const user = userEvent.setup()
+    const user = setupUser()
     const onCreate = vi.fn().mockResolvedValue(true)
     render(<MaintenanceCreateTicketDialog open onClose={vi.fn()} onCreate={onCreate} />)
     await user.click(screen.getByRole('button', { name: 'Criar Chamado' }))

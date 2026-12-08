@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -72,7 +72,7 @@ describe('ConvertLeadDialog', () => {
   })
 
   it('preserves cents and submits the selected property and email', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const mutate = vi.fn()
     vi.mocked(useConvertLeadToOpportunity).mockReturnValue({
       mutate,

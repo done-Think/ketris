@@ -4,7 +4,7 @@ vi.mock('../../hooks/use-contacts', () => ({
 }))
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -253,7 +253,7 @@ describe('SalesPipelineBoard', () => {
   })
 
   it('restores and saves the selected pipeline view mode preference', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     window.localStorage.setItem(pipelineViewModeStorageKey, 'list')
 
     renderPipeline()
@@ -409,7 +409,7 @@ describe('SalesPipelineBoard', () => {
   })
 
   it('searches by contact and property context', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mockOpportunitiesQuery({
       data: [
         makeOpportunity(1, 'DRAFT', { leadName: 'Carlos Eduardo' }),
@@ -431,7 +431,7 @@ describe('SalesPipelineBoard', () => {
   })
 
   it('focuses the selected stage with its cards and totals and restores all stages', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mockOpportunitiesQuery({
       data: [
         makeOpportunity(1, 'DRAFT', { leadName: 'Carlos Eduardo' }),
@@ -462,7 +462,7 @@ describe('SalesPipelineBoard', () => {
   })
 
   it('shows only the selected stage when it has no opportunities', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mockOpportunitiesQuery({ data: [makeOpportunity(1, 'DRAFT')] })
     renderPipeline()
 
@@ -486,7 +486,7 @@ describe('SalesPipelineBoard', () => {
   })
 
   it('opens the create opportunity dialog from the toolbar button', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mockOpportunitiesQuery({ data: [makeOpportunity(1, 'DRAFT')] })
     mockPropertiesQuery({ data: [makeProperty(1)] })
     renderPipeline()

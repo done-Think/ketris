@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -130,7 +130,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('shows the monthly fee of each tenant with its breakdown', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     const horizonte = screen.getByRole('row', { name: /Imobiliária Horizonte/ })
@@ -142,7 +142,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('counts the accounts by status in the tabs and filters by them', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     expect(screen.getByRole('tab', { name: /Todas\s*2/ })).toHaveAttribute('aria-selected', 'true')
@@ -160,7 +160,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('searches by name or identifier and filters by account type', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.type(screen.getByLabelText('Buscar conta'), ' horiz ')
@@ -188,7 +188,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('explains when no account matches and clears the filters', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.type(screen.getByLabelText('Buscar conta'), 'inexistente')
@@ -200,7 +200,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('edits the account type and status of a tenant', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mutateAsync.mockResolvedValue({})
     renderPage()
 
@@ -284,7 +284,7 @@ describe('PlatformTenantsPage', () => {
   })
 
   it('pages through the server results', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useTenantsPage).mockImplementation((query: TenantListQuery) => ({
       data: {
         ...serverPage(tenants)(query).data,

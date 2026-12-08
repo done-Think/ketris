@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 import { VerificationCodeField } from '../../components/VerificationCodeField'
@@ -41,7 +41,7 @@ describe('acessibilidade de Auth nos três idiomas', () => {
     '%s traduz cada dígito e os controles do autocomplete',
     async (locale, digit, open, close) => {
       settings.locale = locale
-      const user = userEvent.setup()
+      const user = setupUser()
       render(
         <AuthQueryTestProvider>
           <Code />

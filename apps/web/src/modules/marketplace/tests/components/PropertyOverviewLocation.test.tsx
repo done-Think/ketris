@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { SnackbarProvider } from 'notistack'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -124,7 +124,7 @@ describe('property overview actions', () => {
     'shows favorite and share on every screen and reports the copied link',
     async (writeText, message) => {
       vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
-      const user = userEvent.setup()
+      const user = setupUser()
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
       render(
         <SnackbarProvider domRoot={document.body}>

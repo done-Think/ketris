@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -105,7 +105,7 @@ describe('MarketplaceHeader', () => {
         </LogoutToMarketplaceContext.Provider>
       </ThemeProvider>,
     )
-    const user = userEvent.setup()
+    const user = setupUser()
     await user.click(screen.getByRole('button', { name: 'Abrir perfil' }))
     await user.click(screen.getByRole('button', { name: /sair/i }))
     expect(logout).toHaveBeenCalledOnce()
@@ -152,7 +152,7 @@ describe('MarketplaceHeader', () => {
   })
 
   it('com sessão: mostra o avatar com dados reais e abre o dropdown com nome/e-mail da sessão', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useSession).mockReturnValue({
       data: {
         user: { id: 'candidate', name: 'Maria Silva', email: 'maria@example.com' },
@@ -188,7 +188,7 @@ describe('MarketplaceHeader', () => {
   })
 
   it('RENTER: não mostra o botão de anunciar imóvel e oferece tornar corretor', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useSession).mockReturnValue({
       data: { user: { name: 'Maria Locatária', email: 'maria@example.com' }, role: 'RENTER' },
       status: 'authenticated',
@@ -207,7 +207,7 @@ describe('MarketplaceHeader', () => {
   })
 
   it('AGENT: oferece criar imobiliária no menu de perfil', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useSession).mockReturnValue({
       data: { user: { name: 'Carlos Corretor', email: 'carlos@example.com' }, role: 'AGENT' },
       status: 'authenticated',
@@ -224,7 +224,7 @@ describe('MarketplaceHeader', () => {
   })
 
   it('OWNER: nÃ£o mostra a aÃ§Ã£o de troca de modalidade no menu de perfil', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useSession).mockReturnValue({
       data: { user: { name: 'Ana Admin', email: 'ana@example.com' }, role: 'OWNER' },
       status: 'authenticated',
@@ -239,7 +239,7 @@ describe('MarketplaceHeader', () => {
   })
 
   it('com sessão: clicar em "Sair" chama signOut()', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useSession).mockReturnValue({
       data: { user: { name: 'Maria Silva', email: 'maria@example.com' } },
       status: 'authenticated',
