@@ -103,11 +103,11 @@ describe('property location', () => {
     expect(url.searchParams.get('query')).toContain('Itajubá/MG')
   })
 
-  it('renders the coordinates supplied for the property', () => {
+  it('renders the coordinates supplied for the property', async () => {
     render(
       <PropertyOverview property={mapped({ ...property, latitude: -22.43, longitude: -45.45 })} />,
     )
-    expect(screen.getByTestId('property-map')).toHaveTextContent('-22.43,-45.45')
+    expect(await screen.findByTestId('property-map')).toHaveTextContent('-22.43,-45.45')
   })
 })
 

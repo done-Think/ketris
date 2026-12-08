@@ -25,16 +25,36 @@ const replayOptions: Parameters<typeof Sentry.replayIntegration>[0] = {
     !faceCheckBrowserPrivacyActive() && !containsFaceCheckTelemetry(event),
 }
 
+let replayLoading: Promise<void> | undefined
+
+function getReplay() {
+  return Sentry.getClient()?.getIntegrationByName<ReturnType<typeof Sentry.replayIntegration>>(
+    'Replay',
+  )
+}
+
 function addReplay() {
-  // Without a transport (for example, no local DSN), init does not register integrations.
-  // Construct only after the client is enabled: Replay rejects a second construction,
-  // even when its first instance was never registered and getReplay() returns undefined.
-  if (!Sentry.isEnabled() || Sentry.getReplay()) return
-  Sentry.addIntegration(Sentry.replayIntegration(replayOptions))
+  if (!Sentry.isEnabled() || getReplay() || replayLoading || faceCheckBrowserPrivacyActive()) return
+  const nonce = document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce
+  replayLoading = Sentry.lazyLoadIntegration('replayIntegration', nonce)
+    .then((replayIntegration) => {
+      replayLoading = undefined
+      if (
+        !Sentry.isEnabled() ||
+        getReplay() ||
+        faceCheckBrowserPrivacyActive() ||
+        document.querySelector(faceCheckPrivateSelector)
+      )
+        return
+      Sentry.addIntegration(replayIntegration(replayOptions))
+    })
+    .catch(() => {
+      replayLoading = undefined
+    })
 }
 
 const privacy = installFaceCheckBrowserPrivacy({
-  getReplay: () => Sentry.getReplay(),
+  getReplay,
   addReplay,
   clearBreadcrumbs: () => {
     Sentry.getCurrentScope().clearBreadcrumbs()

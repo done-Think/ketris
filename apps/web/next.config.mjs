@@ -18,6 +18,11 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  compiler: {
+    define: {
+      __SENTRY_DEBUG__: process.env.NODE_ENV !== 'production',
+    },
+  },
   allowedDevOrigins: ['*.trycloudflare.com'],
   async headers() {
     return [

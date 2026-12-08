@@ -2,12 +2,8 @@
 
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter'
-import { LocalizationProvider } from '@mui/x-date-pickers'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import 'dayjs/locale/es'
-import 'dayjs/locale/pt-br'
 import { SessionRecoveryProvider } from '@shared/components/providers/SessionRecoveryProvider'
 import { NextIntlClientProvider, useLocale } from 'next-intl'
 import { SnackbarProvider } from 'notistack'
@@ -24,7 +20,7 @@ import {
 import { AuthAvailabilityBoundary } from '@shared/components/layout/AuthAvailabilityBoundary'
 import { DashboardNotificationsProvider } from '@shared/components/layout/DashboardNotificationsSource'
 import { makeQueryClient } from '@shared/lib/query/query-client'
-import { getDatePickerLocaleText, getLocalizedTheme } from '@shared/theme/localized-theme'
+import { getLocalizedTheme } from '@shared/theme/localized-theme'
 
 export function Providers({ children, nonce, session }: ProvidersProps) {
   const [queryClient] = useState(() => makeQueryClient())
@@ -58,8 +54,6 @@ export function Providers({ children, nonce, session }: ProvidersProps) {
 }
 
 export function LocaleProviders({ children, i18n }: LocaleProvidersProps) {
-  const dayjsAdapterLocale = getDayjsAdapterLocale(i18n.locale)
-
   return (
     <NextIntlClientProvider
       locale={i18n.locale}
@@ -67,20 +61,7 @@ export function LocaleProviders({ children, i18n }: LocaleProvidersProps) {
       timeZone={i18n.timeZone}
       formats={formats}
     >
-      <LocalizationProvider
-        dateAdapter={AdapterDayjs}
-        adapterLocale={dayjsAdapterLocale}
-        localeText={getDatePickerLocaleText(i18n.locale)}
-      >
-        {children}
-      </LocalizationProvider>
+      {children}
     </NextIntlClientProvider>
   )
-}
-
-function getDayjsAdapterLocale(locale: string) {
-  if (locale === 'pt-BR') return 'pt-br'
-  if (locale === 'es-ES') return 'es'
-
-  return 'en'
 }

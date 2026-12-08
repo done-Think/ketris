@@ -12,6 +12,7 @@ const sdk = vi.hoisted(() => ({
   init: vi.fn(),
   addIntegration: vi.fn(),
   replayIntegration: vi.fn(),
+  lazyLoadIntegration: vi.fn(),
   start: vi.fn(),
   startBuffering: vi.fn(),
   stop: vi.fn(),
@@ -22,9 +23,10 @@ vi.mock('@sentry/nextjs', () => ({
   init: sdk.init,
   isInitialized: () => sdk.initialized,
   isEnabled: () => sdk.enabled,
-  getReplay: () => sdk.replay,
+  getClient: () => ({ getIntegrationByName: () => sdk.replay }),
   addIntegration: sdk.addIntegration,
   replayIntegration: sdk.replayIntegration,
+  lazyLoadIntegration: sdk.lazyLoadIntegration,
   getCurrentScope: () => ({ clearBreadcrumbs: sdk.clearBreadcrumbs }),
   getIsolationScope: () => ({ clearBreadcrumbs: sdk.clearBreadcrumbs }),
   captureRouterTransitionStart: vi.fn(),
@@ -54,6 +56,7 @@ beforeEach(() => {
   sdk.constructed = false
   sdk.replay = undefined
   sdk.mode = undefined
+  sdk.lazyLoadIntegration.mockReset().mockResolvedValue(sdk.replayIntegration)
   window.history.replaceState({}, '', '/pt/dashboard')
   sdk.init.mockImplementation((options) => {
     sdk.initialized = true
@@ -118,6 +121,7 @@ describe('browser telemetry Replay lifecycle', () => {
       if (hasDsn) vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
       sdk.canEnable = false
       const instrumentation = await import('@/instrumentation-client')
+      expect(sdk.lazyLoadIntegration).not.toHaveBeenCalled()
       expect(sdk.replayIntegration).not.toHaveBeenCalled()
       for (let index = 0; index < 2; index++) {
         await navigate(instrumentation, '/pt/dashboard/face_check/my-verifications')
@@ -133,6 +137,7 @@ describe('browser telemetry Replay lifecycle', () => {
     async (mode) => {
       vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
       const instrumentation = await import('@/instrumentation-client')
+      await vi.waitFor(() => expect(sdk.replay).toBeDefined())
       const replay = sdk.replay
       expect(replay).toBeDefined()
       expect(sdk.init.mock.invocationCallOrder[0]).toBeLessThan(
@@ -175,6 +180,7 @@ describe('browser telemetry Replay lifecycle', () => {
   it('preserves the existing client and Replay if instrumentation is evaluated again', async () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
     await import('@/instrumentation-client')
+    await vi.waitFor(() => expect(sdk.replay).toBeDefined())
     const replay = sdk.replay
     vi.resetModules()
     const instrumentation = await import('@/instrumentation-client')
@@ -183,5 +189,81 @@ describe('browser telemetry Replay lifecycle', () => {
     expect(sdk.init).toHaveBeenCalledTimes(1)
     expect(sdk.replayIntegration).toHaveBeenCalledTimes(1)
     expect(sdk.replay).toBe(replay)
+  })
+
+  it('shares an in-flight load and rechecks private navigation before constructing Replay', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    let finishLoad!: (factory: typeof sdk.replayIntegration) => void
+    sdk.lazyLoadIntegration.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishLoad = resolve
+        }),
+    )
+    const instrumentation = await import('@/instrumentation-client')
+    await navigate(instrumentation, '/pt/dashboard/face_check/my-verifications')
+    await navigate(instrumentation, '/pt/dashboard')
+    expect(sdk.lazyLoadIntegration).toHaveBeenCalledTimes(1)
+    await navigate(instrumentation, '/pt/dashboard/face_check/my-verifications')
+    finishLoad(sdk.replayIntegration)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(sdk.replayIntegration).not.toHaveBeenCalled()
+    await navigate(instrumentation, '/pt/dashboard')
+    await vi.waitFor(() => expect(sdk.replay).toBeDefined())
+    expect(sdk.replayIntegration).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not register Replay when private DOM appears while its script loads', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    let finishLoad!: (factory: typeof sdk.replayIntegration) => void
+    sdk.lazyLoadIntegration.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishLoad = resolve
+        }),
+    )
+    await import('@/instrumentation-client')
+    const privateContent = document.createElement('section')
+    privateContent.dataset.faceCheckPrivate = 'true'
+    document.body.append(privateContent)
+    finishLoad(sdk.replayIntegration)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(sdk.replayIntegration).not.toHaveBeenCalled()
+    privateContent.remove()
+    await vi.waitFor(() => expect(sdk.replay).toBeDefined())
+  })
+
+  it('tolerates a script load failure and retries after leaving a private route', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    sdk.lazyLoadIntegration.mockRejectedValueOnce(new Error('Script blocked'))
+    const instrumentation = await import('@/instrumentation-client')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(sdk.addIntegration).not.toHaveBeenCalled()
+    await navigate(instrumentation, '/pt/dashboard/face_check/my-verifications')
+    await navigate(instrumentation, '/pt/dashboard')
+    await vi.waitFor(() => expect(sdk.replay).toBeDefined())
+    expect(sdk.replayIntegration).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes the page nonce to the lazy script loader and retains recording privacy options', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    const script = document.createElement('script')
+    script.nonce = 'page-nonce'
+    document.head.append(script)
+    try {
+      await import('@/instrumentation-client')
+      await vi.waitFor(() => expect(sdk.replay).toBeDefined())
+      expect(sdk.lazyLoadIntegration).toHaveBeenCalledWith('replayIntegration', 'page-nonce')
+      expect(sdk.replayIntegration).toHaveBeenCalledWith(
+        expect.objectContaining({
+          maskAllText: true,
+          maskAllInputs: true,
+          blockAllMedia: true,
+          networkDetailDenyUrls: [/face[_-]?check/i],
+        }),
+      )
+    } finally {
+      script.remove()
+    }
   })
 })
