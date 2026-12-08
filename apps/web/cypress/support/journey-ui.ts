@@ -1,3 +1,4 @@
+import { waitForHydration } from './hydration'
 import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '../../src/shared/config/api-contract'
 import type { AuthTestEmail } from '../types/auth-mailbox'
 import { randomCnpj } from './journey-data'
@@ -119,9 +120,8 @@ export function uiLogin(
   locale = 'pt',
   { confirmEmail = false } = {},
 ) {
-  cy.intercept('GET', '**/api/auth/session').as('loginSession')
   cy.visit(`/${locale}/login`)
-  cy.wait('@loginSession')
+  waitForHydration('input[name="email"]')
   typeUntilKept('input[name="email"]', email)
   typeUntilKept('input[name="password"]', password)
   cy.get('input[name="email"]').should('have.value', email)

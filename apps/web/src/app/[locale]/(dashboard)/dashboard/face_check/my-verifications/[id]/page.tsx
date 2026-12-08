@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { getServerSession } from 'next-auth'
 import { notFound } from 'next/navigation'
 import { FaceCheckCandidateCapturePage, FaceCheckMyVerificationsPage } from '@modules/face_check'
 import { privateMetadata } from '@/i18n/seo'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 import { resolveFaceCheckCandidate } from '@server/face_check/require-face-check-candidate'
 import { faceCheckCandidateContainer } from '@server/face_check/candidate-container'
@@ -16,7 +15,7 @@ export default async function MyVerificationCapturePage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   if (session?.authUnavailable) return <AuthenticationUnavailable />
   if (session?.scope !== 'tenant' || !session.tenantId || !session.user.id) notFound()
   let verification

@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import type {
   MaintenanceEvidence,
   MaintenanceFixtureResult,
@@ -57,9 +58,8 @@ function setup(renter = false) {
     password,
   }).then((result) => {
     fixture = result
-    cy.intercept('GET', '**/api/auth/session').as('loginSession')
     cy.visit('/pt/login')
-    cy.wait('@loginSession')
+    waitForHydration('input[name="email"]')
     cy.get('input[name="email"]').type(renter ? result.renterEmail : result.ownerEmail)
     cy.get('input[name="password"]').type(password, { log: false })
     cy.get('button')

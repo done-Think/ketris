@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import { publishProperty } from '../../support/journey-seed'
 import {
   newRun,
@@ -94,9 +95,8 @@ describeIsolated('Site público — visitante, celular e inglês', () => {
 
   it('4. no celular: menu do site, anúncio e painel com a navegação recolhida', () => {
     cy.viewport('iphone-x')
-    cy.intercept('GET', '**/api/auth/session').as('homeSession')
     cy.visit('/pt')
-    cy.wait('@homeSession')
+    waitForHydration('button[aria-label="Abrir menu"]')
     cy.get('button[aria-label="Abrir menu"]', { timeout: 60000 }).filter(':visible').click()
     cy.get('nav[aria-label="Menu principal"]')
       .filter(':visible')

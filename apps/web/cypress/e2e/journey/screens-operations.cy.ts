@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import { randomCpf, saoPauloDate } from '../../support/journey-data'
 import { seedActiveLease, type ActiveLease } from '../../support/journey-seed'
 import {
@@ -269,9 +270,8 @@ describeIsolated('Operações pelas telas — o dia a dia sobre uma locação at
     for (const broker of brokers) {
       cy.clearAllCookies()
       cy.intercept('POST', '**/api/register').as('register')
-      cy.intercept('GET', '**/api/auth/session').as('registerSession')
       cy.visit('/pt/register/details?profile=broker')
-      cy.wait('@registerSession')
+      waitForHydration('input[name="fullName"]')
       typeUntilKept('input[name="fullName"]', broker.name)
       typeUntilKept('input[name="email"]', broker.email)
       cy.get('input[name="phone"]').type(`119${Math.floor(10000000 + Math.random() * 89999999)}`)

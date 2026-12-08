@@ -1,3 +1,4 @@
+import type { Session } from 'next-auth'
 import type { AbstractIntlMessages } from 'next-intl'
 import type { ReactNode } from 'react'
 
@@ -12,6 +13,7 @@ export type I18nProviderConfig = {
 export type ProvidersProps = {
   children: ReactNode
   nonce?: string
+  session: Session | null
 }
 
 export type LocaleProvidersProps = {

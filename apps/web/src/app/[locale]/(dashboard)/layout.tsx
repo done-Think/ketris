@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Box } from '@mui/material'
-import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 
 import { getPathname } from '@/i18n/navigation'
@@ -10,7 +9,7 @@ import { privateMetadata } from '@/i18n/seo'
 
 import { resolveLocale } from '@/i18n/routing'
 import type { LocaleRouteParams } from '@/i18n/types/route.types'
-import { authOptions } from '@server/auth/session/auth-options'
+import { getRequestSession } from '@server/auth/session/get-request-session'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 
 export const metadata = privateMetadata
@@ -23,7 +22,7 @@ export default async function DashboardLayout({
   params: Promise<LocaleRouteParams>
 }) {
   const { locale } = await params
-  const session = await getServerSession(authOptions)
+  const session = await getRequestSession()
   if (session?.authUnavailable) return <AuthenticationUnavailable />
 
   if (!session || session.scope !== 'tenant') {

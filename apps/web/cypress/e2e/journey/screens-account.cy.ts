@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 import { randomCnpj } from '../../support/journey-data'
 import {
   apiLogin,
@@ -137,9 +138,8 @@ describeIsolated('Telas da conta — perfil, senha, e-mail e recuperação', () 
 
   it('4. recupera a senha pelo código do e-mail e entra pela tela de login', () => {
     const recovered = 'senha-recuperada-e2e-789'
-    cy.intercept('GET', '**/api/auth/session').as('recoverySession')
     cy.visit('/pt/login')
-    cy.wait('@recoverySession')
+    waitForHydration('input[name="email"]')
     cy.contains('a', /esqueci|esqueceu/i).click()
     cy.location('pathname').should('eq', '/pt/forgot-password')
     cy.get('input[name="email"]').type('invalido').should('have.value', 'invalido')

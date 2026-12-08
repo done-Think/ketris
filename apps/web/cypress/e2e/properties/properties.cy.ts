@@ -1,3 +1,4 @@
+import { waitForHydration } from '../../support/hydration'
 describe(
   'Imóveis: cadastro, publicação e inativação',
   {
@@ -40,9 +41,8 @@ describe(
 
     it('salva rascunho, publica no detalhe e inativa sem apagar o registro', () => {
       cy.intercept('POST', '**/api/auth/login').as('login')
-      cy.intercept('GET', '**/api/auth/session').as('loginSession')
       cy.visit('/pt/login?callbackUrl=/dashboard/properties/new')
-      cy.wait('@loginSession')
+      waitForHydration('input[name="email"]')
       cy.get('input[name="email"]').type(email)
       cy.get('input[name="password"]').type(password, { log: false })
       cy.contains('button', 'Entrar').click()

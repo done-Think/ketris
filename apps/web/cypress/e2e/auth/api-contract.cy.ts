@@ -33,14 +33,14 @@ describe('English API contract and old tabs', { testIsolation: true }, () => {
       { log: false },
     ).then(({ current }) => {
       cy.setCookie('next-auth.session-token', current, sessionCookieOptions)
-      cy.intercept('GET', '/api/auth/session').as('currentSession')
-      cy.visit('/pt/dashboard/properties')
-      cy.wait('@currentSession').then(({ response }) => {
-        expect(response?.statusCode).to.eq(200)
-        expect(response?.body.scope).to.eq('tenant')
-        expect(response?.body.user.email).to.eq(email)
-        expect(response?.body.authUnavailable).to.eq(false)
+      cy.request('/api/auth/session').then((response) => {
+        expect(response.status).to.eq(200)
+        expect(response.body.scope).to.eq('tenant')
+        expect(response.body.user.email).to.eq(email)
+        expect(response.body.authUnavailable).to.eq(false)
       })
+      cy.setCookie('next-auth.session-token', current, sessionCookieOptions)
+      cy.visit('/pt/dashboard/properties')
       cy.location('pathname', { timeout: 60000 }).should('eq', '/pt/dashboard/properties')
     })
   })
@@ -52,17 +52,17 @@ describe('English API contract and old tabs', { testIsolation: true }, () => {
       { log: false },
     ).then(({ retired }) => {
       cy.setCookie('next-auth.session-token', retired, sessionCookieOptions)
-      cy.intercept('GET', '/api/auth/session').as('retiredSession')
-      cy.visit('/pt/dashboard/properties')
-      cy.wait('@retiredSession').then(({ response }) => {
-        expect(response?.statusCode).to.eq(200)
-        expect(response?.body.user.email).to.eq(email)
-        expect(response?.body.scope).to.eq(undefined)
-        expect(response?.body.role).to.eq(undefined)
-        expect(response?.body.accessToken).to.eq(undefined)
-        expect(response?.body.refreshToken).to.eq(undefined)
-        expect(response?.body.authUnavailable).to.eq(false)
+      cy.request('/api/auth/session').then((response) => {
+        expect(response.status).to.eq(200)
+        expect(response.body.user.email).to.eq(email)
+        expect(response.body.scope).to.eq(undefined)
+        expect(response.body.role).to.eq(undefined)
+        expect(response.body.accessToken).to.eq(undefined)
+        expect(response.body.refreshToken).to.eq(undefined)
+        expect(response.body.authUnavailable).to.eq(false)
       })
+      cy.setCookie('next-auth.session-token', retired, sessionCookieOptions)
+      cy.visit('/pt/dashboard/properties')
       cy.location('pathname', { timeout: 60000 }).should('include', '/login')
       cy.get('input[name="email"]').should('be.visible')
     })

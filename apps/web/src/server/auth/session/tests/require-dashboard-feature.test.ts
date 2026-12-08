@@ -6,6 +6,9 @@ const notFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND')
 })
 
+vi.mock('@server/auth/session/get-request-session', async () => ({
+  getRequestSession: (await import('next-auth')).getServerSession,
+}))
 vi.mock('next-auth', () => ({ getServerSession }))
 const redirect = vi.fn(() => {
   throw new Error('NEXT_REDIRECT')
