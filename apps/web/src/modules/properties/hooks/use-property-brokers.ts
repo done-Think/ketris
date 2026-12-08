@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 import { propertiesService } from '../services/properties-service'
-import { propertyQueryKeys } from './use-properties'
+import { propertyQueryKeys } from '../config/property-query-keys'
 
 export function usePropertyBrokers() {
   const { data: session } = useSession()

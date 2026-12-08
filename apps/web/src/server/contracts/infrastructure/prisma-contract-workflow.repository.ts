@@ -27,15 +27,6 @@ export class PrismaContractWorkflowRepository implements ContractWorkflowReposit
     return adjustContractRent(this.protector, contractId, scope, adjustment)
   }
 
-  signParty(
-    contractId: string,
-    partyId: string,
-    scope: ContractWorkflowScope,
-    evidence: ContractManualSignatureEvidence,
-  ) {
-    return registerManualContractSignature(this.protector, contractId, partyId, scope, evidence)
-  }
-
   history(contractId: string, scope: ContractReadScope, page: number, pageSize: number) {
     return prisma.$transaction(
       async (tx) => {

@@ -1,4 +1,5 @@
 import 'server-only'
+import { randomUUID } from 'node:crypto'
 
 import { InitContractDocumentUploadUseCase } from './application/use-cases/init-contract-document-upload.use-case'
 import { ConfirmContractDocumentUploadUseCase } from './application/use-cases/confirm-contract-document-upload.use-case'
@@ -6,7 +7,6 @@ import { DownloadContractDocumentUseCase } from './application/use-cases/downloa
 import { PrismaContractDocumentRepository } from './infrastructure/prisma-contract-document.repository'
 import { S3ContractDocumentStorage } from './infrastructure/s3-contract-document-storage'
 import { JoseContractUploadTickets } from './infrastructure/jose-contract-upload-tickets'
-import { UuidContractDocumentIds } from './infrastructure/uuid-contract-document-ids'
 import type { Prisma } from '@prisma/client'
 import { PrismaContractPartyLinkTransaction } from './infrastructure/prisma-contract-party-link-transaction'
 import { CreateContractFromOpportunityUseCase } from './application/use-cases/create-contract-from-opportunity.use-case'
@@ -38,7 +38,7 @@ export const contractsContainer = {
     documentRepository,
     documentStorage,
     uploadTickets,
-    new UuidContractDocumentIds(),
+    { generate: randomUUID },
   ),
   confirmContractDocumentUploadUseCase: new ConfirmContractDocumentUploadUseCase(
     documentRepository,

@@ -22,12 +22,6 @@ export interface ContractWorkflowRepository {
     scope: ContractWorkflowScope,
     adjustment: ContractRentAdjustment,
   ): Promise<ContractRentAdjustmentResult>
-  signParty(
-    contractId: string,
-    partyId: string,
-    scope: ContractWorkflowScope,
-    evidence: ContractManualSignatureEvidence,
-  ): Promise<Contract>
   history(
     contractId: string,
     scope: ContractReadScope,

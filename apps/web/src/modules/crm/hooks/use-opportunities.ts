@@ -1,3 +1,4 @@
+import { crmQueryKeys } from '../config/crm-query-keys'
 import { queryDomainKeys, tenantDomainKey } from '@shared/config/query-domains'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -11,67 +12,6 @@ import type {
 } from '../types/opportunity'
 import type { CrmPropertySearchFilters } from '../types/property'
 import type { InteractionTarget } from '../types/interaction'
-
-function normalizeFilters(filters: OpportunityFilters) {
-  return {
-    ...filters,
-    status: filters.status ?? null,
-    includeArchived: filters.includeArchived ?? false,
-  }
-}
-
-export const crmQueryKeys = {
-  all: queryDomainKeys.crm,
-  opportunities: () => [...crmQueryKeys.all, 'opportunities'] as const,
-  tenant: (tenantId: string | undefined) => [...crmQueryKeys.opportunities(), tenantId] as const,
-  lists: (tenantId: string | undefined) => [...crmQueryKeys.tenant(tenantId), 'list'] as const,
-  list: (
-    tenantId: string | undefined,
-    filters: OpportunityFilters = {},
-    actorKey: readonly string[] = [],
-  ) => [...crmQueryKeys.lists(tenantId), actorKey, normalizeFilters(filters)] as const,
-  details: (tenantId: string | undefined) => [...crmQueryKeys.tenant(tenantId), 'detail'] as const,
-  detail: (tenantId: string | undefined, opportunityId: string, actorKey: readonly string[] = []) =>
-    [...crmQueryKeys.details(tenantId), opportunityId, actorKey] as const,
-  properties: () => [...crmQueryKeys.all, 'properties'] as const,
-  propertyTenant: (tenantId: string | undefined) =>
-    [...crmQueryKeys.properties(), tenantId] as const,
-  propertyLists: (tenantId: string | undefined) =>
-    [...crmQueryKeys.propertyTenant(tenantId), 'list'] as const,
-  propertyList: (
-    tenantId: string | undefined,
-    filters: CrmPropertySearchFilters = {},
-    actorKey: readonly string[] = [],
-  ) => [...crmQueryKeys.propertyLists(tenantId), actorKey, filters] as const,
-  propertyDetails: (tenantId: string | undefined) =>
-    [...crmQueryKeys.propertyTenant(tenantId), 'detail'] as const,
-  propertyDetail: (
-    tenantId: string | undefined,
-    propertyId: string,
-    actorKey: readonly string[] = [],
-  ) => [...crmQueryKeys.propertyDetails(tenantId), propertyId, actorKey] as const,
-  leads: () => [...crmQueryKeys.all, 'leads'] as const,
-  leadsTenant: (tenantId: string | undefined) => [...crmQueryKeys.leads(), tenantId] as const,
-  leadsList: (tenantId: string | undefined, filters = {}, actorKey: readonly string[] = []) =>
-    [...crmQueryKeys.leadsTenant(tenantId), 'list', actorKey, filters] as const,
-  interactions: () => [...crmQueryKeys.all, 'interactions'] as const,
-  interactionsTenant: (tenantId: string | undefined) =>
-    [...crmQueryKeys.interactions(), tenantId] as const,
-  interactionsList: (
-    tenantId: string | undefined,
-    target: InteractionTarget,
-    page: number,
-    actorKey: readonly string[] = [],
-  ) =>
-    [
-      ...crmQueryKeys.interactionsTenant(tenantId),
-      'list',
-      actorKey,
-      target.kind,
-      target.id,
-      page,
-    ] as const,
-}
 
 export function useOpportunities(filters: OpportunityFilters = {}) {
   const scope = useTenantSessionScope()

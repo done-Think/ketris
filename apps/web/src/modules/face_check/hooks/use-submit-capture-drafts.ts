@@ -9,7 +9,7 @@ import { ApiError } from '../services/api-error'
 import { useCaptureFlow, useCaptureRequestSignal } from '../stores/CaptureFlowProvider'
 import type { CaptureFlowState } from '../types/capture.types'
 import type { CaptureUploadSlot } from '../types/capture-draft.types'
-import { captureKeys } from './capture-query-keys'
+import { captureKeys } from '../config/capture-query-keys'
 import { hasCompleteSelfieDrafts } from '../utils/capture-drafts'
 
 type Submission = Pick<

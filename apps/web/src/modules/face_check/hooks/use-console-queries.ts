@@ -7,7 +7,8 @@ import { isCaptureInFlight } from '../utils/session-status'
 import { consoleService } from '../services/console-service'
 import { ApiError } from '../services/api-error'
 import { hasLostFaceCheckAccess } from '../utils/query-access'
-import { consoleKeys } from './console-query-keys'
+import { faceCheckQueryKeys } from '../config/face-check-query-keys'
+import { consoleKeys } from '../config/console-query-keys'
 
 const listPollingMs = 30_000
 const livePollingMs = 3000
@@ -88,7 +89,7 @@ export function useFaceCheckProperties() {
   const scope = useTenantSessionScope()
   return useQuery({
     ...consoleRequestOptions,
-    queryKey: ['face_check', 'properties', scope.tenantId, ...scope.actorKey],
+    queryKey: faceCheckQueryKeys.properties(scope.tenantId, scope.actorKey),
     queryFn: ({ signal }) => consoleService.listProperties(signal),
     enabled: scope.enabled,
   })

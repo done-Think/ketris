@@ -1,3 +1,4 @@
+import { maintenanceProviderQueryKeys } from '../config/maintenance-query-keys'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 import { maintenanceService } from '../services/maintenance-service'
@@ -6,10 +7,6 @@ import type {
   MaintenanceProviderFilters,
   UpdateMaintenanceProviderPayload,
 } from '../types/maintenance-provider'
-
-export const maintenanceProviderQueryKeys = {
-  all: ['maintenance-providers'] as const,
-}
 
 export function useMaintenanceProviders(filters: MaintenanceProviderFilters, enabled = true) {
   const { data: session, status } = useSession()

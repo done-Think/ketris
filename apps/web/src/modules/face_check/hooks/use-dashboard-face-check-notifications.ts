@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
+import { faceCheckQueryKeys } from '../config/face-check-query-keys'
 import {
   dashboardFaceCheckNotificationsService,
   isDashboardFaceCheckAccessDenied,
@@ -17,7 +18,7 @@ export function useDashboardFaceCheckNotifications(): DashboardNotificationItem[
   const enabled =
     scope.enabled && scope.session?.scope === 'tenant' && !scope.session.authUnavailable && !!token
   const query = useQuery({
-    queryKey: ['dashboard', 'face-check-notifications', scope.tenantId, ...scope.actorKey],
+    queryKey: faceCheckQueryKeys.dashboardNotifications(scope.tenantId, scope.actorKey),
     queryFn: ({ signal }) => dashboardFaceCheckNotificationsService.count(signal, token ?? ''),
     enabled,
     gcTime: 0,
