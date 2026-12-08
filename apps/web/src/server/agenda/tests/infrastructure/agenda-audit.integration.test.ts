@@ -3,6 +3,7 @@ import { prisma } from '@server/db/prisma'
 import { PrismaUserRepository } from '@server/auth/infrastructure/prisma-user.repository'
 import { PrismaAgendaEventRepository } from '../../infrastructure/prisma-agenda-event.repository'
 import { createAgendaFixture, agendaFixtureEvent } from '../fixtures/agenda-database'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 const tenants: string[] = []
 const repository = new PrismaAgendaEventRepository()
@@ -101,7 +102,10 @@ describe('histórico transacional de Agenda', () => {
     await expect(prisma.user.delete({ where: { id: userId } })).rejects.toMatchObject({
       code: 'P2003',
     })
-    await new PrismaUserRepository().deactivate(userId, tenantId, { kind: 'USER', id: userId })
+    await new PrismaUserRepository(userDeactivationHooks).deactivate(userId, tenantId, {
+      kind: 'USER',
+      id: userId,
+    })
     expect(await prisma.agendaEvent.count({ where: { id: event.id } })).toBe(1)
     expect((await prisma.user.findUniqueOrThrow({ where: { id: userId } })).active).toBe(false)
   })

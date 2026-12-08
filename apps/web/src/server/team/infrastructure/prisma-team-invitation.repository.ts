@@ -6,7 +6,7 @@ import {
 import { splitDocument } from '@shared/schemas/document-schema'
 import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
-import { recordUserAudit } from '@server/auth/infrastructure/user-audit'
+import { recordUserAudit } from '@server/auth/public/user-audit'
 
 import type { TeamInvitationRepository } from '../application/ports/team-invitation-repository.port'
 import type { NewTeamInvitation, StoredTeamInvitation } from '../types/team-repository'

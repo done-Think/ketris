@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { BcryptPasswordHasher } from '@server/auth/infrastructure/bcrypt-password-hasher'
+import { BcryptPasswordHasher } from '@server/auth/public/password-hasher'
 import { SesMailer } from '@server/shared/email/ses-mailer'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 

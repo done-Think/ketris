@@ -5,7 +5,7 @@ import { assertContractTransition } from '../domain/contract-workflow-rules'
 import { readContractAfterWrite, runManagedContractMutation } from './contract-write-transaction'
 import { toDomainContract } from './prisma-contract.mapper'
 import { recordContractAudit } from './contract-audit'
-import { recordPropertyFieldHistory } from '@server/properties/infrastructure/record-property-history'
+import { recordPropertyFieldHistory } from '@server/properties/public/property-history'
 
 export function transitionContract(
   protector: ContractDataProtector,

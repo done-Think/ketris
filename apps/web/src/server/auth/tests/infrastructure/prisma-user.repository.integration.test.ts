@@ -6,9 +6,10 @@ import { prisma } from '@server/db/prisma'
 
 import { CnpjAlreadyInUseError } from '../../domain/errors'
 import { PrismaUserRepository } from '../../infrastructure/prisma-user.repository'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 describe('PrismaUserRepository (integração)', () => {
-  const repository = new PrismaUserRepository()
+  const repository = new PrismaUserRepository(userDeactivationHooks)
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `usuario-${randomUUID()}@ketris.dev`
   let tenantId: string

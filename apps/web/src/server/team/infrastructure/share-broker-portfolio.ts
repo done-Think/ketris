@@ -1,15 +1,15 @@
 import { updateCrmPortfolioAccess } from './crm-portfolio-access'
 import type { Prisma } from '@prisma/client'
-import { recordUserAudit } from '@server/auth/infrastructure/user-audit'
+import { recordUserAudit } from '@server/auth/public/user-audit'
 import {
   readPropertyAccessHistory,
   recordPropertyAccessHistory,
-} from '@server/properties/infrastructure/property-access-history'
+} from '@server/properties/public/property-access'
 import { InvalidTransferDestinationError, TeamMemberNotFoundError } from '../domain/errors'
 import type { TeamPortfolioAccessCommand } from '../types/team-repository'
 import type { TeamTransferResult } from '../types/team'
 import { lockPortfolioPeople } from './property-portfolio'
-import { lockAgendaEvent } from '@server/agenda/infrastructure/agenda-visit-reservation'
+import { lockAgendaEvent } from '@server/agenda/public/agenda-visit-reservation'
 
 export async function shareBrokerPortfolio(
   tx: Prisma.TransactionClient,

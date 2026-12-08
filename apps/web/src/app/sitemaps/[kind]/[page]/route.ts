@@ -2,7 +2,7 @@ import { buildSitemapEntries, getRecordHref, serializeSitemap } from '@/i18n/sit
 import {
   countPublicSitemapRecords,
   listPublicSitemapRecords,
-} from '@server/marketplace/infrastructure/prisma-sitemap.reader'
+} from '@server/marketplace/public/sitemap-reader'
 import { isSitemapKind, sitemapPageSize } from '@server/marketplace/types/sitemap'
 
 export const dynamic = 'force-dynamic'

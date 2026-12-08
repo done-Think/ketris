@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { withErrorHandling } from '@server/shared/http'
 import { instagramContainer } from '@server/instagram/container'
 import { getInstagramConfig, instagramEnabled } from '@server/instagram/config'
-import { safeEqual } from '@server/instagram/infrastructure/token-vault'
+import { safeEqual } from '@server/instagram/public/token-vault'
 import { UnauthorizedError } from '@server/shared/errors'
 
 export const runtime = 'nodejs'

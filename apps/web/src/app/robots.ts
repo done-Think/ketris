@@ -4,7 +4,7 @@ import { getPathname } from '@/i18n/navigation'
 import { locales } from '@/i18n/routing'
 import { isPublicIndexingEnabled } from '@/i18n/seo'
 import { getSitemapLocations } from '@/i18n/sitemaps'
-import { countPublicSitemapRecords } from '@server/marketplace/infrastructure/prisma-sitemap.reader'
+import { countPublicSitemapRecords } from '@server/marketplace/public/sitemap-reader'
 
 export const dynamic = 'force-dynamic'
 

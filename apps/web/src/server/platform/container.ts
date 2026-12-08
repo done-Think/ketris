@@ -1,8 +1,8 @@
 import 'server-only'
 
-import { BcryptPasswordHasher } from '@server/auth/infrastructure/bcrypt-password-hasher'
-import { PrismaUserRepository } from '@server/auth/infrastructure/prisma-user.repository'
-import { RateLimitCodeAttemptLimiter } from '@server/auth/infrastructure/rate-limit-code-attempt-limiter'
+import { BcryptPasswordHasher } from '@server/auth/public/password-hasher'
+import { PrismaUserRepository } from '@server/auth/public/user-repository'
+import { RateLimitCodeAttemptLimiter } from '@server/auth/public/code-attempt-limiter'
 
 import { CreatePlatformAdminUseCase } from './application/use-cases/create-platform-admin.use-case'
 import { CreateTenantAdminUseCase } from './application/use-cases/create-tenant-admin.use-case'
@@ -33,6 +33,7 @@ import { PrismaPlatformPlanRepository } from './infrastructure/prisma-platform-p
 import { PrismaPlatformTenantRepository } from './infrastructure/prisma-platform-tenant.repository'
 import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 const platformAdminRepository = new PrismaPlatformAdminRepository()
 const passwordHasher = new BcryptPasswordHasher()
@@ -41,7 +42,7 @@ const refreshTokenRepository = new PrismaPlatformRefreshTokenRepository()
 const tenantRepository = new PrismaTenantRepository()
 const platformTenantRepository = new PrismaPlatformTenantRepository()
 const platformPlanRepository = new PrismaPlatformPlanRepository()
-const userRepository = new PrismaUserRepository()
+const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
 
 export const platformContainer = {

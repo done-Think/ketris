@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { BcryptPasswordHasher } from '@server/auth/infrastructure/bcrypt-password-hasher'
+import { BcryptPasswordHasher } from '@server/auth/public/password-hasher'
 
 import { RegisterRenterUseCase } from './application/use-cases/register-renter.use-case'
 import { RegisterTenantAgentUseCase } from './application/use-cases/register-tenant-agent.use-case'
