@@ -21,6 +21,7 @@ export const faceCheckDiagnosticOperations = [
   'invitation_email',
 ] as const
 const faceCheckDiagnosticCode = /^[A-Z][A-Z0-9_]{0,63}$/
+const undeliveredSdkKey = 'sdkProcessingMetadata'
 let browserPrivacyBoundary = false
 
 export function isFaceCheckTelemetryReference(value: string): boolean {
@@ -55,7 +56,9 @@ export function containsFaceCheckTelemetry(value: unknown): boolean {
     seen.add(item)
     try {
       return Object.entries(item).some(
-        ([key, child]) => isFaceCheckTelemetryReference(key) || visit(child, depth + 1),
+        ([key, child]) =>
+          key !== undeliveredSdkKey &&
+          (isFaceCheckTelemetryReference(key) || visit(child, depth + 1)),
       )
     } catch {
       return true

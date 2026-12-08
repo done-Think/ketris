@@ -17,6 +17,9 @@ const sdk = vi.hoisted(() => ({
   startBuffering: vi.fn(),
   stop: vi.fn(),
   clearBreadcrumbs: vi.fn(),
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
+  captureRouterTransitionStart: vi.fn(),
 }))
 
 vi.mock('@sentry/nextjs', () => ({
@@ -29,7 +32,9 @@ vi.mock('@sentry/nextjs', () => ({
   lazyLoadIntegration: sdk.lazyLoadIntegration,
   getCurrentScope: () => ({ clearBreadcrumbs: sdk.clearBreadcrumbs }),
   getIsolationScope: () => ({ clearBreadcrumbs: sdk.clearBreadcrumbs }),
-  captureRouterTransitionStart: vi.fn(),
+  captureException: sdk.captureException,
+  addBreadcrumb: sdk.addBreadcrumb,
+  captureRouterTransitionStart: sdk.captureRouterTransitionStart,
 }))
 
 vi.mock('@shared/lib/face-check-browser-privacy', async (importOriginal) => {
@@ -97,7 +102,8 @@ beforeEach(() => {
   })
 })
 
-afterEach(() => {
+afterEach(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 10))
   for (const controller of sdk.controllers.splice(0)) controller.stop()
   document.body.replaceChildren()
   window.history.replaceState({}, '', '/pt/dashboard')
@@ -201,6 +207,7 @@ describe('browser telemetry Replay lifecycle', () => {
         }),
     )
     const instrumentation = await import('@/instrumentation-client')
+    await vi.waitFor(() => expect(sdk.lazyLoadIntegration).toHaveBeenCalledTimes(1))
     await navigate(instrumentation, '/pt/dashboard/face_check/my-verifications')
     await navigate(instrumentation, '/pt/dashboard')
     expect(sdk.lazyLoadIntegration).toHaveBeenCalledTimes(1)
@@ -223,6 +230,7 @@ describe('browser telemetry Replay lifecycle', () => {
         }),
     )
     await import('@/instrumentation-client')
+    await vi.waitFor(() => expect(sdk.lazyLoadIntegration).toHaveBeenCalledTimes(1))
     const privateContent = document.createElement('section')
     privateContent.dataset.faceCheckPrivate = 'true'
     document.body.append(privateContent)
@@ -265,5 +273,63 @@ describe('browser telemetry Replay lifecycle', () => {
     } finally {
       script.remove()
     }
+  })
+})
+
+describe('deferred browser SDK start', () => {
+  it('starts the SDK after the current task instead of during module evaluation', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    await import('@/instrumentation-client')
+    expect(sdk.init).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(sdk.init).toHaveBeenCalledTimes(1))
+  })
+
+  it('reports errors and rejections raised before the start as unhandled', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    await import('@/instrumentation-client')
+    const error = new Error('Early failure')
+    const reason = new Error('Early rejection')
+    window.dispatchEvent(new ErrorEvent('error', { error, message: error.message }))
+    window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason }))
+    expect(sdk.captureException).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledTimes(2))
+    expect(sdk.captureException).toHaveBeenCalledWith(error, {
+      mechanism: { type: 'auto.browser.global_handlers.onerror', handled: false },
+    })
+    expect(sdk.captureException).toHaveBeenCalledWith(reason, {
+      mechanism: { type: 'auto.browser.global_handlers.onunhandledrejection', handled: false },
+    })
+    expect(sdk.init.mock.invocationCallOrder[0]).toBeLessThan(
+      sdk.captureException.mock.invocationCallOrder[0],
+    )
+    const sdkHandler = vi.fn()
+    window.addEventListener('error', sdkHandler)
+    window.dispatchEvent(new ErrorEvent('error', { error: new Error('Handled by the SDK') }))
+    window.removeEventListener('error', sdkHandler)
+    expect(sdkHandler).toHaveBeenCalledTimes(1)
+    expect(sdk.captureException).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps a navigation before the start as a breadcrumb without ending the page load', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    const instrumentation = await import('@/instrumentation-client')
+    instrumentation.onRouterTransitionStart('/pt/dashboard/properties', 'push')
+    await vi.waitFor(() => expect(sdk.init).toHaveBeenCalledTimes(1))
+    expect(sdk.captureRouterTransitionStart).not.toHaveBeenCalled()
+    expect(sdk.addBreadcrumb).toHaveBeenCalledWith({
+      category: 'navigation',
+      data: { to: '/pt/dashboard/properties', type: 'push' },
+    })
+    instrumentation.onRouterTransitionStart('/pt/dashboard/contracts', 'push')
+    expect(sdk.captureRouterTransitionStart).toHaveBeenCalledWith('/pt/dashboard/contracts', 'push')
+  })
+
+  it('does not keep a private navigation that happens before the start', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    const instrumentation = await import('@/instrumentation-client')
+    instrumentation.onRouterTransitionStart('/pt/dashboard/face_check/my-verifications', 'push')
+    await vi.waitFor(() => expect(sdk.init).toHaveBeenCalledTimes(1))
+    expect(sdk.addBreadcrumb).not.toHaveBeenCalled()
+    expect(sdk.captureRouterTransitionStart).not.toHaveBeenCalled()
   })
 })

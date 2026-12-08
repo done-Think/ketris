@@ -210,6 +210,38 @@ describe('FaceCheck telemetry delivery boundary', () => {
     expect(filterFaceCheckEnvelope(envelope)).toBe(envelope)
   })
 
+  it('ignores SDK processing metadata that is never delivered', async () => {
+    const replayOptions = { block: ['[data-face-check-private]'], maskAllText: true }
+    const sdkProcessingMetadata = {
+      capturedSpanScope: {
+        _client: { _options: { integrations: [{ name: 'Replay', replayOptions }] } },
+      },
+    } as unknown as TransactionEvent['sdkProcessingMetadata']
+    const transaction: TransactionEvent = {
+      type: 'transaction',
+      transaction: '/dashboard/properties',
+      request: { url: 'https://app.test/pt/dashboard/properties' },
+      sdkProcessingMetadata,
+    }
+    const error = event({ sdkProcessingMetadata })
+    expect(beforeSendFaceCheckTransaction(transaction)).toBe(transaction)
+    expect(beforeSendFaceCheckEvent(error)).toBe(error)
+    const integration = faceCheckPrivacyIntegration()
+    expect(
+      await integration.processEvent!(
+        transaction,
+        {},
+        {} as Parameters<NonNullable<typeof integration.processEvent>>[2],
+      ),
+    ).toBe(transaction)
+    expect(
+      beforeSendFaceCheckTransaction({
+        ...transaction,
+        request: { url: captureUrl },
+      }),
+    ).toBeNull()
+  })
+
   it('still drops private parent transactions and requests and preserves sampling for other parents', () => {
     expect(
       beforeSendFaceCheckTransaction({ type: 'transaction', transaction: '/dashboard/face_check' }),

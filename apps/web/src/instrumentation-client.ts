@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/nextjs'
 import { installFaceCheckBrowserPrivacy } from '@shared/lib/face-check-browser-privacy'
 import {
   beforeFaceCheckBreadcrumb,
@@ -11,9 +10,11 @@ import {
   faceCheckPrivateSelector,
   faceCheckTracesSampler,
 } from '@shared/lib/face-check-telemetry-privacy'
+import { currentSentry, startSentry, withSentry } from '@shared/lib/telemetry/browser-sentry'
 import { withInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
+import type { SentrySdk } from '@shared/types/browser-sentry'
 
-const replayOptions: Parameters<typeof Sentry.replayIntegration>[0] = {
+const replayOptions: Parameters<SentrySdk['replayIntegration']>[0] = {
   maskAllText: true,
   maskAllInputs: true,
   blockAllMedia: true,
@@ -25,44 +26,74 @@ const replayOptions: Parameters<typeof Sentry.replayIntegration>[0] = {
     !faceCheckBrowserPrivacyActive() && !containsFaceCheckTelemetry(event),
 }
 
-let replayLoading: Promise<void> | undefined
-
-function getReplay() {
-  return Sentry.getClient()?.getIntegrationByName<ReturnType<typeof Sentry.replayIntegration>>(
-    'Replay',
+function reportEarlyError(event: ErrorEvent) {
+  const error = event.error ?? event.message
+  withSentry((Sentry) =>
+    Sentry.captureException(error, {
+      mechanism: { type: 'auto.browser.global_handlers.onerror', handled: false },
+    }),
   )
 }
 
+function reportEarlyRejection(event: PromiseRejectionEvent) {
+  const reason = event.reason
+  withSentry((Sentry) =>
+    Sentry.captureException(reason, {
+      mechanism: { type: 'auto.browser.global_handlers.onunhandledrejection', handled: false },
+    }),
+  )
+}
+
+if (!currentSentry()) {
+  window.addEventListener('error', reportEarlyError)
+  window.addEventListener('unhandledrejection', reportEarlyRejection)
+}
+
+let replayLoading: Promise<void> | undefined
+
+function getReplay() {
+  return currentSentry()
+    ?.getClient()
+    ?.getIntegrationByName<ReturnType<SentrySdk['replayIntegration']>>('Replay')
+}
+
 function addReplay() {
-  if (!Sentry.isEnabled() || getReplay() || replayLoading || faceCheckBrowserPrivacyActive()) return
-  const nonce = document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce
-  replayLoading = Sentry.lazyLoadIntegration('replayIntegration', nonce)
-    .then((replayIntegration) => {
-      replayLoading = undefined
-      if (
-        !Sentry.isEnabled() ||
-        getReplay() ||
-        faceCheckBrowserPrivacyActive() ||
-        document.querySelector(faceCheckPrivateSelector)
-      )
-        return
-      Sentry.addIntegration(replayIntegration(replayOptions))
-    })
-    .catch(() => {
-      replayLoading = undefined
-    })
+  withSentry((Sentry) => {
+    if (!Sentry.isEnabled() || getReplay() || replayLoading || faceCheckBrowserPrivacyActive())
+      return
+    const nonce = document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce
+    replayLoading = Sentry.lazyLoadIntegration('replayIntegration', nonce)
+      .then((replayIntegration) => {
+        replayLoading = undefined
+        if (
+          !Sentry.isEnabled() ||
+          getReplay() ||
+          faceCheckBrowserPrivacyActive() ||
+          document.querySelector(faceCheckPrivateSelector)
+        )
+          return
+        Sentry.addIntegration(replayIntegration(replayOptions))
+      })
+      .catch(() => {
+        replayLoading = undefined
+      })
+  })
 }
 
 const privacy = installFaceCheckBrowserPrivacy({
   getReplay,
   addReplay,
-  clearBreadcrumbs: () => {
-    Sentry.getCurrentScope().clearBreadcrumbs()
-    Sentry.getIsolationScope().clearBreadcrumbs()
-  },
+  clearBreadcrumbs: () =>
+    withSentry((Sentry) => {
+      Sentry.getCurrentScope().clearBreadcrumbs()
+      Sentry.getIsolationScope().clearBreadcrumbs()
+    }),
 })
 
-if (!Sentry.isInitialized()) {
+function initSentry(Sentry: SentrySdk) {
+  window.removeEventListener('error', reportEarlyError)
+  window.removeEventListener('unhandledrejection', reportEarlyRejection)
+  if (Sentry.isInitialized()) return
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     environment: process.env.NEXT_PUBLIC_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development',
@@ -79,8 +110,25 @@ if (!Sentry.isInitialized()) {
   })
 }
 
+function scheduleSentry() {
+  const start = () => void startSentry(initSentry)
+  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 })
+  else setTimeout(start, 1)
+}
+
+if (document.readyState === 'complete') scheduleSentry()
+else window.addEventListener('load', scheduleSentry, { once: true })
+
 if (!faceCheckBrowserPrivacyActive()) addReplay()
 
 export const onRouterTransitionStart = (href: string, navigationType: string) => {
-  if (!privacy.transition(href)) Sentry.captureRouterTransitionStart(href, navigationType)
+  if (privacy.transition(href)) return
+  const Sentry = currentSentry()
+  if (Sentry) {
+    Sentry.captureRouterTransitionStart(href, navigationType)
+    return
+  }
+  withSentry((started) =>
+    started.addBreadcrumb({ category: 'navigation', data: { to: href, type: navigationType } }),
+  )
 }
