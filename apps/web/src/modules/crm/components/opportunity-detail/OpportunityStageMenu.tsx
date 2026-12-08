@@ -1,5 +1,5 @@
 import { Box, Menu, MenuItem } from '@mui/material'
-import { canTransition } from '@server/crm/domain/opportunity-status'
+import { canTransition } from '@shared/contracts/crm/opportunity-status'
 import { useTranslations } from 'next-intl'
 import * as crmStyles from '../../styles/opportunity-stage-menu.styles'
 

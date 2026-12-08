@@ -1,4 +1,4 @@
-import { RENTER_TENANT_SLUG } from '@server/shared/domain/system-tenants'
+import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 
 import type { TenantAccountType } from '../types/tenant-account'
 import type {

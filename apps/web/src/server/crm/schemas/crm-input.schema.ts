@@ -1,6 +1,6 @@
 import { validationRefinement } from '@server/shared/http/validation-messages'
 import { z } from 'zod'
-import { CRM_LIMITS } from '../constants/validation'
+import { CRM_LIMITS } from '@shared/contracts/crm/validation'
 
 export const crmNameSchema = z.string().trim().min(1).max(CRM_LIMITS.name)
 export const crmEmailSchema = z

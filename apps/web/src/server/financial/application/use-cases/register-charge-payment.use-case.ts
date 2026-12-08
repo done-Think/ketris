@@ -1,5 +1,5 @@
 import { ForbiddenError } from '@server/shared/errors'
-import { calendarDateInTimeZone } from '@server/shared/time-zone-calendar'
+import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { chargeReceiptObjectKey, matchesReceiptSignature } from '../../domain/charge-receipt'
 import { withEffectiveStatus } from '../../domain/charge-status'

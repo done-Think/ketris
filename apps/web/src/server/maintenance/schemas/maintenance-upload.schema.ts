@@ -3,7 +3,7 @@ import { z } from 'zod'
 import {
   MAINTENANCE_ATTACHMENT_MAX_BYTES,
   MAINTENANCE_ATTACHMENT_TYPES,
-} from '../config/attachment-limits'
+} from '@shared/contracts/maintenance/attachment-limits'
 
 export const maintenanceUploadMetadataSchema = z
   .object({

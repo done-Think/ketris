@@ -12,7 +12,11 @@ import {
   OpportunityNotAnswerableError,
   OpportunityNotFoundError,
 } from '../../domain/errors'
-import { canRespond, canRespondWith, statusForResponse } from '../../domain/opportunity-status'
+import {
+  canRespond,
+  canRespondWith,
+  statusForResponse,
+} from '@shared/contracts/crm/opportunity-status'
 import { assertOpportunityAccess, assertCrmAccess } from '../authorization'
 import type { ActivityRepository } from '../ports/activity-repository.port'
 import type { OpportunityRepository } from '../ports/opportunity-repository.port'

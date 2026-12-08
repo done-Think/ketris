@@ -1,6 +1,6 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
-import { INTERACTION_NOTE_LIMIT } from '../constants/interactions'
+import { INTERACTION_NOTE_LIMIT } from '@shared/contracts/crm/interactions'
 import { crmDateSchema, crmNullableTimestampSchema } from './crm-date.schema'
 import { crmListQuerySchema, crmPaginationSchema } from './pagination.schema'
 

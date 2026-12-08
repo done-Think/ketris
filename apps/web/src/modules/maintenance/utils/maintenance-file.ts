@@ -1,7 +1,7 @@
 import {
   MAINTENANCE_ATTACHMENT_MAX_BYTES,
   MAINTENANCE_ATTACHMENT_TYPES,
-} from '@server/maintenance/config/attachment-limits'
+} from '@shared/contracts/maintenance/attachment-limits'
 
 export class MaintenanceUploadValidationError extends Error {}
 

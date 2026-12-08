@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client'
 
 import { prisma } from '@server/db/prisma'
-import { calendarMonthDateRange } from '@server/shared/time-zone-calendar'
-import type { CalendarMonth } from '@server/shared/types/time-zone-calendar'
+import { calendarMonthDateRange } from '@shared/contracts/time/time-zone-calendar'
+import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
 import type { ChargeRepository } from '../application/ports/charge-repository.port'
 import { openChargeStatuses } from '../domain/charge-status'

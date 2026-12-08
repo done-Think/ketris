@@ -6,7 +6,7 @@ import {
   crmActivityKey,
   crmStatusKey,
   crmSystemActionKey,
-} from '@server/crm/constants/translation-keys'
+} from '@shared/contracts/crm/translation-keys'
 
 import * as crmStyles from '../styles/opportunity-detail.styles'
 

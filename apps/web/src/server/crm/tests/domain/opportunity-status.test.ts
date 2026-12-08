@@ -6,8 +6,8 @@ import {
   canRespondWith,
   canTransition,
   statusForResponse,
-} from '../../domain/opportunity-status'
-import type { OpportunityResponseAction } from '../../domain/opportunity-status'
+} from '@shared/contracts/crm/opportunity-status'
+import type { OpportunityResponseAction } from '@shared/contracts/crm/opportunity-status'
 import type { OpportunityStatus } from '../../domain/opportunity.entity'
 
 const statuses: OpportunityStatus[] = ['DRAFT', 'SENT', 'IN_NEGOTIATION', 'ACCEPTED', 'REJECTED']

@@ -4,7 +4,7 @@ import {
 } from '@server/shared/config/uploaded-images'
 import type { ImageSanitizer } from '@server/shared/images/image-sanitizer.port'
 import { isUploadedImageContentType } from '@server/shared/images/uploaded-image-content-type'
-import { MAINTENANCE_ATTACHMENT_MAX_BYTES } from '../../config/attachment-limits'
+import { MAINTENANCE_ATTACHMENT_MAX_BYTES } from '@shared/contracts/maintenance/attachment-limits'
 import { MaintenanceAttachmentValidationError } from '../../domain/errors'
 import type { MaintenanceAttachmentStoragePort } from '../../types/maintenance-attachment-storage'
 import type { MaintenanceAttachment } from '../../types/maintenance-ticket'

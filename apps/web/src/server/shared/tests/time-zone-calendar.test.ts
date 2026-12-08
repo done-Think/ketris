@@ -6,7 +6,7 @@ import {
   calendarMonthInTimeZone,
   dayBoundsInTimeZone,
   monthBoundsInTimeZone,
-} from '../time-zone-calendar'
+} from '@shared/contracts/time/time-zone-calendar'
 
 const iso = ({ start, end }: { start: Date; end: Date }) => ({
   start: start.toISOString(),

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
-import { isDueDateInRange } from '@server/financial/domain/charge-due-date'
+import { isDueDateInRange } from '@shared/contracts/financial/charge-due-date'
 
 import { createChargeDateSchema } from './charge-date-schema'
 

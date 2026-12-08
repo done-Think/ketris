@@ -1,4 +1,4 @@
-import { INTERACTION_NOTE_LIMIT } from '@server/crm/constants/interactions'
+import { INTERACTION_NOTE_LIMIT } from '@shared/contracts/crm/interactions'
 import { z } from 'zod'
 
 export function createInteractionResultSchema(required: string, maximum: string) {

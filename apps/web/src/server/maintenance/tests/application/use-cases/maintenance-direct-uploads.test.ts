@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CompleteMaintenanceAttachmentUploadUseCase } from '../../../application/use-cases/complete-maintenance-attachment-upload.use-case'
 import { PrepareMaintenanceAttachmentUploadUseCase } from '../../../application/use-cases/prepare-maintenance-attachment-upload.use-case'
-import { MAINTENANCE_ATTACHMENT_MAX_BYTES } from '../../../config/attachment-limits'
+import { MAINTENANCE_ATTACHMENT_MAX_BYTES } from '@shared/contracts/maintenance/attachment-limits'
 import {
   MaintenanceAttachmentValidationError,
   MaintenanceTicketNotFoundError,

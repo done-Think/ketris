@@ -1,4 +1,7 @@
-import { calendarDateInTimeZone, calendarMonthInTimeZone } from '@server/shared/time-zone-calendar'
+import {
+  calendarDateInTimeZone,
+  calendarMonthInTimeZone,
+} from '@shared/contracts/time/time-zone-calendar'
 
 import { withEffectiveStatus } from '../../domain/charge-status'
 import type { FinancialSummary } from '../../types/charge-entity'
