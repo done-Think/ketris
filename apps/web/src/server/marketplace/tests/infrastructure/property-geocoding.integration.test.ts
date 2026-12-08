@@ -70,7 +70,7 @@ describe('property address geocoding persistence', () => {
     })
   }
   function locations() {
-    const geocoder = { locate: vi.fn().mockResolvedValue(coordinates) }
+    const geocoder = { locate: vi.fn().mockResolvedValue({ status: 'found', coordinates }) }
     return {
       geocoder,
       resolver: new ResolvePublishedPropertyLocationsUseCase(repository, geocoder),
@@ -117,7 +117,7 @@ describe('property address geocoding persistence', () => {
 
     const updatedCoordinates = { latitude: -25.41, longitude: -49.21 }
     const updated = await new UpdatePropertyUseCase(properties, owners, {
-      locate: vi.fn().mockResolvedValue(updatedCoordinates),
+      locate: vi.fn().mockResolvedValue({ status: 'found', coordinates: updatedCoordinates }),
     }).execute({
       actorTenantId: tenantId,
       actorId,

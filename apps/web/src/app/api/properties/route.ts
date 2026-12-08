@@ -35,7 +35,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const actor = await requireBearerAuth(request, authContainer.tokenService)
   const body = await parseJsonBody(request, createPropertyRequestSchema)
 
-  const property = await propertiesContainer.createPropertyUseCase.execute({
+  const saved = await propertiesContainer.createPropertyUseCase.execute({
     actorTenantId: actor.tenantId,
     actorUserId: actor.sub,
     actorRole: actor.role,
@@ -71,5 +71,6 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     media: body.media,
   })
 
-  return NextResponse.json({ property }, { status: 201 })
+  const { locationPending, ...property } = saved
+  return NextResponse.json({ property, locationPending }, { status: 201 })
 })

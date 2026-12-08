@@ -262,7 +262,7 @@
     "link": "Confirm tenant account link",
     "linkNotice": "Confirm account access for {email}.",
     "linkLandlord": "Confirm landlord link",
-    "linkLandlordNotice": "The property owner will follow this contract, the property, the charges and the tickets, without editing them. Confirm the access link for {email}.",
+    "linkLandlordNotice": "The property owner will follow this contract, the property, the charges and the tickets, without editing them. Confirm the access link for {email}. The link is only for owners with their own account; an owner registered by the agency already follows the contract through the property and does not need it.",
     "linked": "Account linked",
     "linkSuccess": "Account link confirmed.",
     "uploadBusy": "Wait for the PDF upload to finish before changing the contract.",
@@ -280,6 +280,11 @@
       "payments": "Payments",
       "documents": "Documents",
       "tickets": "Tickets"
+    },
+    "adjustRent": "Adjust rent",
+    "rentAdjusted": {
+      "success": "Adjustment saved. The parties were notified by email.",
+      "partial": "Adjustment saved, but {count, plural, one {# email} other {# emails}} could not be sent. Notify the parties directly."
     }
   },
   "documents": {
@@ -363,6 +368,7 @@
     "generic": "Could not complete the operation. Try again.",
     "CONTRACT_EDITING_LOCKED": "This contract can no longer be edited.",
     "CONTRACT_TRANSITION_NOT_ALLOWED": "The current contract status does not allow this operation.",
+    "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "This property already has an active contract. Close it before activating another one.",
     "CONTRACT_DOCUMENT_NOT_FOUND": "Document unavailable or access not authorized.",
     "CONTRACT_DOCUMENT_OUTDATED": "The contract data changed. Upload an updated PDF.",
     "CONTRACT_EVIDENCE_REQUIRED": "Select a supporting PDF uploaded to the contract.",
@@ -372,20 +378,47 @@
     "CONTRACT_UPLOAD_INVALID": "The upload authorization is invalid. Start again.",
     "CONTRACT_PARTY_ALREADY_SIGNED": "This party signature has already been recorded.",
     "CONTRACT_RENTER_USER_NOT_FOUND": "No active tenant account found for this email.",
-    "CONTRACT_LANDLORD_USER_NOT_FOUND": "No active property owner account found for this email.",
-    "CONTRACT_PARTY_EMAIL_MISMATCH": "The email does not match the contract party.",
-    "CONTRACT_RENTER_USER_AMBIGUOUS": "Multiple eligible accounts were found. Review the link before continuing.",
-    "CONTRACT_PARTY_ALREADY_LINKED": "This party is already linked to another account.",
+    "CONTRACT_LANDLORD_USER_NOT_FOUND": "No standalone property owner account found for this email. An owner registered by the agency already follows the contract through the property and needs no link.",
     "CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT": "This proposal already has a contract. Select another.",
     "CONTRACT_OPPORTUNITY_NOT_ACCEPTED": "The proposal must be accepted to generate a contract.",
     "FORBIDDEN": "Your role does not allow this operation.",
     "UNAUTHORIZED": "Check your access and try again.",
-    "CONFLICT": "The link conflicts with the current data or matches multiple accounts. Review the data before trying again."
+    "CONFLICT": "The link conflicts with the current data or matches multiple accounts. Review the data before trying again.",
+    "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Only the rent of an active contract can be adjusted.",
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date."
   },
   "edit": {
     "title": "Edit contract",
     "notice": "The proposal and property remain fixed. After saving changes to contract data, upload an updated PDF before recording signatures. Changing the tenant email removes the previous account access link.",
     "back": "Back",
     "save": "Save changes"
+  },
+  "rentAdjustmentEmail": {
+    "subject": "The rent of contract {code} was adjusted",
+    "title": "Rent adjustment",
+    "greeting": "Hello, {name}.",
+    "intro": "The rent of contract {code}, for the property {property}, was adjusted and the contract was changed.",
+    "values": "Previous amount: {previous}. New amount: {amount}.",
+    "effective": "The new amount applies to rent due from {date}.",
+    "reason": "Note: {reason}",
+    "charges": "Charges already paid and those due before that date do not change.",
+    "questions": "If you have any questions, talk to the broker or the agency in charge.",
+    "team": "Ketris team"
+  },
+  "rentAdjustment": {
+    "title": "Adjust rent",
+    "notice": "The amount is decided by you, the agency or the property owner. On confirm, the contract is changed, pending charges from the effective date get the new amount and every party is notified by email.",
+    "amount": "New rent amount",
+    "effectiveFrom": "Effective date",
+    "effectiveFromHelp": "First due date with the new amount. Paid or earlier charges do not change.",
+    "reason": "Note (optional)",
+    "reasonHelp": "Shown in the history and in the email sent to the parties.",
+    "amountRequired": "Enter the new amount.",
+    "amountSame": "The new amount equals the current rent.",
+    "dateRequired": "Enter the effective date.",
+    "dateOutOfPeriod": "The effective date must be within the contract period.",
+    "reasonTooLong": "Use up to 1,000 characters.",
+    "back": "Back",
+    "confirm": "Save adjustment"
   }
 }

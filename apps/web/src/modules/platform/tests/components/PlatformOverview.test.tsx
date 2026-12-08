@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@mui/material'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
 import { usePathname } from '@/i18n/navigation'
@@ -24,20 +24,13 @@ vi.mock('@mui/x-charts/LineChart', () => ({
 
 vi.mock('../../hooks/use-tenants', () => ({ useTenantsPage }))
 vi.mock('../../hooks/use-platform-actor', () => ({
-  usePlatformActor: () => ({ key: 'admin-1:ADMIN', enabled: true, canManage: true }),
+  usePlatformActor: () => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }),
 }))
 
 vi.mock('../../hooks/use-platform-overview', () => ({ usePlatformOverview }))
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: { tenantId: 'tenant-1' }, status: 'authenticated' }),
-}))
-
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
 }))
 
 vi.mock('@/i18n/navigation', async () => {
@@ -75,6 +68,16 @@ function renderOverview() {
 }
 
 describe('PlatformOverview', () => {
+  // The panel is lazy (next/dynamic). Load its chunk once so the first test does not wait on it.
+  beforeAll(
+    () =>
+      Promise.all([
+        import('../../components/PlatformGrowthChart'),
+        import('../../components/RecentTenantsTable'),
+      ]),
+    30_000,
+  )
+
   const existingTenant = {
     id: 'existing',
     name: 'Existing agency',
@@ -131,13 +134,13 @@ describe('PlatformOverview', () => {
     })
   })
 
-  it('renders the real metrics, growth chart and recent tenants', () => {
+  it('renders the real metrics, growth chart and recent tenants', async () => {
     renderOverview()
 
     expect(screen.getByRole('heading', { name: 'Visão geral da plataforma' })).toBeVisible()
     expect(screen.getAllByText('45')[0]).toBeVisible()
-    expect(screen.getByLabelText('Growth trends chart')).toBeVisible()
-    expect(screen.getByText('Apex Brokers S/A')).toBeVisible()
+    expect(await screen.findByLabelText('Growth trends chart')).toBeVisible()
+    expect(await screen.findByText('Apex Brokers S/A')).toBeVisible()
     expect(screen.getByText('Nobre Imobiliária')).toBeVisible()
   })
 
@@ -200,10 +203,10 @@ describe('PlatformOverview', () => {
     }
   })
 
-  it('renders both recent tenants in the accessible grid', () => {
+  it('renders both recent tenants in the accessible grid', async () => {
     renderOverview()
 
-    const grid = screen.getByRole('grid')
+    const grid = await screen.findByRole('grid')
     expect(grid).toBeVisible()
     expect(within(grid).getAllByRole('row')).toHaveLength(3)
   })

@@ -279,6 +279,7 @@
       "emailRequired": "Enter the email",
       "emailInvalid": "Invalid email",
       "passwordTooShort": "Password must be at least 8 characters",
+      "passwordTooLong": "Password too long. Use fewer characters.",
       "passwordConfirmationRequired": "Confirm the password",
       "passwordsDoNotMatch": "Passwords do not match",
       "slugRequired": "Enter the slug",

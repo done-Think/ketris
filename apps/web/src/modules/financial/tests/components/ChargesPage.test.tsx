@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   enqueueSnackbar: vi.fn(),
   session: { user: { id: 'owner' }, tenantId: 'tenant', role: 'OWNER' },
+  listContracts: vi.fn(),
+}))
+vi.mock('@/modules/contracts/services/contracts-service', () => ({
+  contractsService: { list: mocks.listContracts },
 }))
 vi.mock('../../services/financial-service', async () => ({
   financialService: (await import('../fixtures/mocks')).financialServiceMock,
@@ -21,12 +25,6 @@ vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: mocks.enque
 vi.mock('@/i18n/navigation', async () => ({
   ...(await vi.importActual<typeof import('@/i18n/navigation')>('@/i18n/navigation')),
   useRouter: () => ({ push: mocks.push }),
-}))
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
 }))
 
 const { financialServiceMock: service } = await import('../fixtures/mocks')
@@ -51,6 +49,18 @@ beforeEach(() => {
     statusCounts: { ALL: 3, PENDING: 1, OVERDUE: 1, PAID: 1, SCHEDULED: 0, CANCELED: 0 },
   })
   service.getSummary.mockResolvedValue(summary())
+  mocks.listContracts.mockResolvedValue({
+    items: [
+      {
+        id: 'contract-9',
+        code: 'CTR-2026-0009',
+        propertyTitle: 'Studio Pinheiros',
+        tenantName: 'Mariana Souza',
+      },
+    ],
+    totalCount: 1,
+    summary: { total: 1, active: 1, expiring30: 0, expiring90: 0, closed: 0 },
+  })
 })
 
 const lastListCall = () => service.listCharges.mock.calls.at(-1)?.[0]
@@ -136,6 +146,48 @@ describe('ChargesPage', () => {
     expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Cobrança criada', { variant: 'success' })
   })
 
+  it('links a new charge to an active contract found by search, with the description optional', async () => {
+    service.createCharge.mockResolvedValue(apiCharge())
+    renderWithProviders(<ChargesPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Nova cobrança' }))
+    const dialog = await screen.findByRole('dialog')
+
+    await userEvent.type(within(dialog).getByRole('combobox', { name: /Contrato/ }), 'Pinheiros')
+    await waitFor(() =>
+      expect(mocks.listContracts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status: 'ACTIVE', search: 'Pinheiros' }),
+      ),
+    )
+    await userEvent.click(
+      await screen.findByRole('option', {
+        name: 'CTR-2026-0009 · Studio Pinheiros · Mariana Souza',
+      }),
+    )
+    await userEvent.clear(within(dialog).getByLabelText('Valor'))
+    await userEvent.type(within(dialog).getByLabelText('Valor'), '012000')
+    await userEvent.type(within(dialog).getByLabelText('Vencimento'), '2026-11-05')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Criar cobrança' }))
+
+    await waitFor(() =>
+      expect(service.createCharge).toHaveBeenCalledWith({
+        contractId: 'contract-9',
+        type: 'RECEIVABLE',
+        amount: 120,
+        dueDate: '2026-11-05',
+        status: 'PENDING',
+      }),
+    )
+  })
+
+  it('does not offer the contract link when editing a charge', async () => {
+    renderWithProviders(<ChargesPage />)
+    const menu = await openRowMenu('COB-2026-0001')
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).queryByRole('combobox', { name: /Contrato/ })).toBeNull()
+  })
+
   it('edits an open charge without a status field', async () => {
     service.updateCharge.mockResolvedValue(apiCharge({ amount: 3000 }))
     renderWithProviders(<ChargesPage />)
@@ -160,7 +212,6 @@ describe('ChargesPage', () => {
         description: 'Aluguel outubro',
         type: 'RECEIVABLE',
         amount: 3000,
-        dueDate: '2026-10-10',
       }),
     )
   })
@@ -181,6 +232,36 @@ describe('ChargesPage', () => {
 
     await waitFor(() =>
       expect(service.updateCharge).toHaveBeenCalledWith('charge-2', {
+        description: 'Aluguel outubro (pago)',
+      }),
+    )
+  })
+
+  it('edits the description of a paid charge due more than 5 years ago', async () => {
+    service.listCharges.mockResolvedValue({
+      ...listResponse(
+        [
+          apiListItem({
+            id: 'charge-old',
+            code: 'COB-2019-0001',
+            status: 'PAID',
+            dueDate: '2019-03-10T00:00:00.000Z',
+          }),
+        ],
+        1,
+      ),
+      statusCounts: { ALL: 1, PENDING: 0, OVERDUE: 0, PAID: 1, SCHEDULED: 0, CANCELED: 0 },
+    })
+    service.updateCharge.mockResolvedValue(apiCharge({ status: 'PAID' }))
+    renderWithProviders(<ChargesPage />)
+    const menu = await openRowMenu('COB-2019-0001')
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Descrição'), ' (pago)')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }))
+
+    await waitFor(() =>
+      expect(service.updateCharge).toHaveBeenCalledWith('charge-old', {
         description: 'Aluguel outubro (pago)',
       }),
     )

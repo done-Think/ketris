@@ -20,7 +20,8 @@ export function CreatePropertyPublishingStepFields({
           control={control}
           name="publishingOptions"
           render={({ field }) => {
-            const checked = field.value.includes(option)
+            const selected = field.value ?? []
+            const checked = selected.includes(option)
 
             return (
               <FormControlLabel
@@ -31,8 +32,8 @@ export function CreatePropertyPublishingStepFields({
                     onChange={(event) => {
                       field.onChange(
                         event.target.checked
-                          ? [...field.value, option]
-                          : field.value.filter((item) => item !== option),
+                          ? [...selected, option]
+                          : selected.filter((item) => item !== option),
                       )
                     }}
                   />

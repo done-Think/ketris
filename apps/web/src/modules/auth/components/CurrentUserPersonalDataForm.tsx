@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ChangeEvent } from 'react'
+import { useId, useMemo, useState, type ChangeEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined'
 import { Alert, Avatar, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material'
@@ -17,6 +17,7 @@ import { useAvatarPreview } from '../hooks/use-avatar-preview'
 import { useUpdateCurrentUser, useUploadAvatar } from '../hooks/use-current-user'
 import { createCurrentUserProfileSchema } from '../schemas/current-user-profile-schema'
 import { styles } from '../styles/current-user-profile-page.styles'
+import { toCurrentUserProfileValues } from '../utils/current-user-profile-values'
 import type {
   CurrentUserProfileFormProps,
   CurrentUserProfileValues,
@@ -47,24 +48,22 @@ export function CurrentUserPersonalDataForm({ user }: CurrentUserProfileFormProp
   const [emailChangeOpen, setEmailChangeOpen] = useState(false)
   const save = useUpdateCurrentUser()
   const upload = useUploadAvatar()
-  const form = useForm<CurrentUserProfileValues>({
-    resolver: zodResolver(
-      createCurrentUserProfileSchema(
-        (key) => t(`errors.${key}`),
-        user.role === 'AGENT',
-        documentKind,
+  const resolver = useMemo(
+    () =>
+      zodResolver(
+        createCurrentUserProfileSchema(
+          (key) => t(`errors.${key}`),
+          user.role === 'AGENT',
+          documentKind,
+        ),
       ),
-    ),
-    defaultValues: {
-      name: user.name,
-      phone: user.phone ?? '',
-      email: user.email,
-      creci: user.creci ?? '',
-      cpf: user.cpf ?? '',
-      cnpj: user.tenantCnpj ?? '',
-      document: user.document ?? '',
-      avatarFile: null,
-    },
+    [t, user.role, documentKind],
+  )
+  const values = useMemo(() => toCurrentUserProfileValues(user), [user])
+  const form = useForm<CurrentUserProfileValues>({
+    resolver,
+    values,
+    resetOptions: { keepDirtyValues: true },
   })
   const avatarFile = useWatch({ control: form.control, name: 'avatarFile' })
   const preview = useAvatarPreview(avatarFile)
@@ -100,16 +99,7 @@ export function CurrentUserPersonalDataForm({ user }: CurrentUserProfileFormProp
             : { cpf: values.cpf }),
         avatarUrl: nextAvatarUrl,
       })
-      form.reset({
-        name: saved.name,
-        phone: saved.phone ?? '',
-        email: saved.email,
-        creci: saved.creci ?? '',
-        cpf: saved.cpf ?? '',
-        cnpj: saved.tenantCnpj ?? '',
-        document: saved.document ?? '',
-        avatarFile: null,
-      })
+      form.reset(toCurrentUserProfileValues(saved), { keepDirtyValues: false })
       await update()
       enqueueSnackbar(t('profileSuccess'), { variant: 'success' })
     } catch (error) {
@@ -248,18 +238,7 @@ export function CurrentUserPersonalDataForm({ user }: CurrentUserProfileFormProp
               type="button"
               variant="outlined"
               disabled={busy}
-              onClick={() =>
-                form.reset({
-                  name: user.name,
-                  phone: user.phone ?? '',
-                  email: user.email,
-                  creci: user.creci ?? '',
-                  cpf: user.cpf ?? '',
-                  cnpj: user.tenantCnpj ?? '',
-                  document: user.document ?? '',
-                  avatarFile: null,
-                })
-              }
+              onClick={() => form.reset(values, { keepDirtyValues: false })}
             >
               {t('cancel')}
             </Button>

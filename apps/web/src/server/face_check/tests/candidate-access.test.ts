@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FaceCheckDatabase } from '../types/access'
 import type {
   FaceCheckCandidate,
+  FaceCheckCandidateCaptureRepository,
   FaceCheckCandidateVerificationRepository,
 } from '../types/candidate'
 import { PrismaFaceCheckCandidateLookup } from '../infrastructure/prisma-candidate-lookup'
@@ -12,7 +13,9 @@ import { DataCipher, captureTokenHash } from '../infrastructure/data-cipher'
 import { newSessionRecord } from '../verification/domain/session-rules'
 import { candidateVerificationCountsSchema } from '../schemas/api.schemas'
 import {
+  FindMyFaceCheckVerificationByTokenUseCase,
   GetFaceCheckAccessUseCase,
+  GetMyFaceCheckCaptureUseCase,
   GetMyFaceCheckVerificationCountsUseCase,
   ListMyFaceCheckVerificationsUseCase,
 } from '../verification/application/use-cases/candidate-verifications'
@@ -217,6 +220,24 @@ describe('FaceCheck candidate identity and permissions', () => {
       count: 0,
       pendingCount: 0,
     })
+  })
+})
+
+describe('FaceCheck candidate page use-cases', () => {
+  it('reads one capture and one token lookup only for the signed-in candidate', async () => {
+    const repository: FaceCheckCandidateCaptureRepository = {
+      capture: vi.fn(async () => ({ id: 'own-session', captureToken: null })),
+      findByToken: vi.fn(async () => ({ id: 'own-session' })),
+    }
+
+    await expect(
+      new GetMyFaceCheckCaptureUseCase(repository).execute(candidate, 'own-session'),
+    ).resolves.toEqual({ id: 'own-session', captureToken: null })
+    await expect(
+      new FindMyFaceCheckVerificationByTokenUseCase(repository).execute(candidate, 'a'.repeat(64)),
+    ).resolves.toEqual({ id: 'own-session' })
+    expect(repository.capture).toHaveBeenCalledWith(candidate, 'own-session')
+    expect(repository.findByToken).toHaveBeenCalledWith(candidate, 'a'.repeat(64))
   })
 })
 

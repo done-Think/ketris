@@ -32,7 +32,7 @@ it('mostra no nome acessível o resultado registrado', () => {
 
 it('destaca evento que já terminou sem resultado registrado', () => {
   vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date('2031-03-01T13:00:00'))
+  vi.setSystemTime(new Date('2031-03-01T13:00:00-03:00'))
   render(
     <AgendaEventCard
       event={agendaEventFixture({ title: 'Visita', scheduledDate: '2031-03-01', time: '11:00' })}

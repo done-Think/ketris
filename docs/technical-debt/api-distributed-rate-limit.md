@@ -1,5 +1,11 @@
 # Infraestrutura — limite distribuído da API
 
+Atualização F-46 (código local, 03/12/2026): leituras da política `api` passam a ter
+contingência limitada, e o contador ganha uma conexão isolada com prazo curto.
+Auth, recuperação, propostas e escritas continuam fechados em falhas.
+O [ensaio de resiliência](../database-resilience.md) registra o comportamento atual e seus limites.
+Os resultados de publicação abaixo são históricos e não comprovam a publicação desta alteração.
+
 Status: implementado em 27/10/2026; versão instrumentada publicada em 29/10 no SHA `4105c505`.
 Amostra sequencial e exploração limitada concluídas. Carga representativa, critérios de aceite
 e comprovação de múltiplas instâncias do hosting permanecem pendentes.
@@ -33,7 +39,7 @@ para evitar DDL sem benefício funcional. Sem tráfego não há crescimento por 
 o processamento é oportunista e sua capacidade agregada ainda exige medição no hosting.
 
 O proxy publica `Server-Timing: rate-limit;dur=...`, medindo a consulta do contador e excluindo
-a manutenção agendada. Use `node scripts/measure-staging-rate-limit.mjs 20` para uma
+a manutenção agendada. Use `node scripts/archive/measure-staging-rate-limit.mjs 20` para uma
 amostra anônima sequencial, com intervalo e limite de 60 requisições. O script retorna SHA,
 p50/p95 HTTP e p50/p95 do contador quando o artefato instrumentado estiver publicado.
 
@@ -41,6 +47,12 @@ Referência anterior à alteração, SHA `87ead6ce`, 29/10/2026 às 13:26 (São 
 200 em `/api/auth/session`, concorrência 1; HTTP p50 441,71 ms, p95 2.212,11 ms e máximo
 7.750,96 ms. Essa amostra inclui rede, possíveis partidas frias e contenção no cliente durante validações locais; a versão não tinha a métrica
 do contador. Não permite atribuir a latência ao PostgreSQL nem provar ganho deste refinamento.
+
+## Reserva em lotes (03/12/2026)
+
+A reauditoria de 28/11 apontou que a política geral gravava no PostgreSQL a cada requisição (F-46).
+`BatchedRateLimitStore` passou a reservar a quota da política `api` em lotes, com o mesmo UPSERT
+atômico; regras e configuração estão em [políticas de segurança](../security-policies.md).
 
 ## Medições após a publicação — 29/10/2026
 

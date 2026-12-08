@@ -11,13 +11,9 @@ import type {
   createChangeOwnPasswordSchema,
   createCurrentUserProfileSchema,
 } from '../schemas/current-user-profile-schema'
-import type { createUpdateCurrentUserProfileSchema } from '../schemas/update-current-user-profile-schema'
 
 export type CurrentUserProfileValues = z.infer<ReturnType<typeof createCurrentUserProfileSchema>>
 export type ChangeOwnPasswordValues = z.infer<ReturnType<typeof createChangeOwnPasswordSchema>>
-export type UpdateCurrentUserProfileValues = z.infer<
-  ReturnType<typeof createUpdateCurrentUserProfileSchema>
->
 
 export interface ChangeOwnPasswordPayload {
   currentPassword: string

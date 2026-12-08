@@ -31,13 +31,6 @@ vi.mock('next-auth/react', () => ({
   }),
 }))
 
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-
 vi.mock('notistack', () => ({
   useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }),
 }))
@@ -47,10 +40,6 @@ vi.mock('../../hooks/use-contacts', () => ({
   useCreateContact: mocks.useCreateContact,
   useUpdateContact: mocks.useUpdateContact,
   useArchiveContact: mocks.useArchiveContact,
-}))
-
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
 }))
 
 const contact: ApiContactListItem = {

@@ -4,7 +4,8 @@
 // (docs/adr/0001-bff-banco-orm.md) para o racional de PostgreSQL + Prisma + multi-tenancy por coluna.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -281,6 +282,7 @@ model User {
   @@unique([id, tenantId])
   @@index([email])
   @@index([tenantId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_name_trgm_idx")
   @@map("users")
 }
 
@@ -510,6 +512,9 @@ model Property {
   @@index([tenantId, ownerId])
   @@index([tenantId, ownerContactId])
   @@index([updatedById])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "properties_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "properties_tenant_updated_at_id_idx")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "properties_title_trgm_idx")
   @@map("properties")
 }
 
@@ -569,6 +574,10 @@ model PropertyAddress {
 
   @@unique([propertyId, tenantId])
   @@index([tenantId])
+  @@index([street(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_street_trgm_idx")
+  @@index([number(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_number_trgm_idx")
+  @@index([neighborhood(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_neighborhood_trgm_idx")
+  @@index([city(ops: raw("gin_trgm_ops"))], type: Gin, map: "property_addresses_city_trgm_idx")
   @@map("property_addresses")
 }
 
@@ -766,7 +775,8 @@ model Opportunity {
   // isso é decidido explicitamente pela camada de aplicação (ver PropertyRepository.hasLinkedRecords).
   property    Property              @relation(fields: [propertyId], references: [id], onDelete: Restrict)
   responsible User                  @relation("OpportunityResponsible", fields: [responsibleId, tenantId], references: [id, tenantId])
-  contract    Contract?
+  // Uma proposta pode ter vários contratos, mas só um não cancelado por vez (contracts_one_open_per_opportunity).
+  contracts   Contract[]
   contact     Contact?              @relation(fields: [contactId], references: [id], onDelete: SetNull)
   activities  OpportunityActivity[]
   lead        Lead?
@@ -782,6 +792,10 @@ model Opportunity {
   @@index([updatedById])
   @@index([archivedById])
   @@index([tenantId, responsibleId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "opportunities_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "opportunities_tenant_updated_at_id_idx")
+  @@index([interestedName(ops: raw("gin_trgm_ops"))], type: Gin, map: "opportunities_interested_name_trgm_idx")
+  @@index([interestedEmail(ops: raw("gin_trgm_ops"))], type: Gin, map: "opportunities_interested_email_trgm_idx")
   @@map("opportunities")
 }
 
@@ -839,6 +853,7 @@ model Lead {
   @@index([tenantId, stage])
   @@index([tenantId, propertyId])
   @@index([tenantId, contactId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "leads_tenant_created_at_id_idx")
   @@map("leads")
 }
 
@@ -887,6 +902,7 @@ model Contact {
   @@index([tenantId, archivedAt])
   @@index([updatedById])
   @@index([archivedById])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "contacts_tenant_created_at_id_idx")
   @@map("contacts")
 }
 
@@ -961,7 +977,7 @@ model Contract {
   id                  String          @id @default(cuid())
   tenantId            String
   propertyId          String
-  sourceOpportunityId String          @unique // FR-014: contrato sempre nasce de uma oportunidade aceita
+  sourceOpportunityId String // FR-014: contrato sempre nasce de uma oportunidade aceita
   code                String
   type                ContractType    @default(RESIDENTIAL)
   amount              Decimal         @db.Decimal(12, 2)
@@ -1005,6 +1021,13 @@ model Contract {
   @@index([updatedById])
   @@index([tenantId])
   @@index([tenantId, status])
+  @@unique([propertyId], map: "contracts_one_active_per_property", where: raw("status = 'ACTIVE'"))
+  @@unique([sourceOpportunityId], map: "contracts_one_open_per_opportunity", where: raw("status <> 'CANCELED'"))
+  @@index([sourceOpportunityId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "contracts_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "contracts_tenant_updated_at_id_idx")
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "contracts_code_trgm_idx")
+  @@index([propertyId], map: "contracts_property_id_idx")
   @@map("contracts")
 }
 
@@ -1055,6 +1078,7 @@ model ContractParty {
   @@index([tenantId])
   @@index([contractId])
   @@index([userId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "contract_parties_name_trgm_idx")
   @@map("contract_parties")
 }
 
@@ -1244,6 +1268,7 @@ model AgendaEvent {
   @@index([ownerUserId])
   @@index([propertyId])
   @@index([outcomeRecordedById])
+  @@index([tenantId, start, id], map: "agenda_events_tenant_start_id_idx")
   @@map("agenda_events")
 }
 
@@ -1335,6 +1360,10 @@ model Charge {
   @@index([tenantId, status])
   @@index([tenantId, dueDate])
   @@index([contractId])
+  @@index([tenantId, createdAt(sort: Desc), id], map: "charges_tenant_created_at_id_idx")
+  @@index([tenantId, updatedAt(sort: Desc), id], map: "charges_tenant_updated_at_id_idx")
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "charges_code_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "charges_description_trgm_idx")
   @@map("charges")
 }
 
@@ -1892,6 +1921,7 @@ model InstagramPublication {
   dedupeKey          String                     @unique
   caption            String
   imageUrls          String[]
+  imageCrops         Json                       @default("[]")
   preparedKeys       String[]                   @default([])
   status             InstagramPublicationStatus @default(QUEUED)
   containerId        String?

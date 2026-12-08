@@ -17,7 +17,17 @@
     "backHome": "Back home",
     "notFound": "Page not found.",
     "unexpectedTitle": "Something went wrong.",
-    "unexpectedDescription": "Our team has been notified. Please try again shortly."
+    "unexpectedDescription": "Our team has been notified. Please try again shortly.",
+    "retry": "Try again"
+  },
+  "apiErrors": {
+    "rateLimited": "Too many requests in a short time. Try again in {seconds} s.",
+    "rateLimitedNoDelay": "Too many requests in a short time. Wait a moment and try again.",
+    "temporarilyUnavailable": "Service temporarily unavailable. Try again in {seconds} s.",
+    "temporarilyUnavailableNoDelay": "Service temporarily unavailable. Wait a moment and try again.",
+    "unauthorized": "Your session has expired. Sign in again to continue.",
+    "forbidden": "You do not have permission to perform this action.",
+    "unexpected": "The action could not be completed. Please try again."
   },
   "appShell": {
     "ariaLabel": "Main navigation",
@@ -140,6 +150,7 @@
     "emailChangeConfirm": "Confirm and sign in again",
     "emailChangeSend": "Send code",
     "emailChangeRateLimit": "Please wait before requesting another code.",
+    "emailChangeDeliveryFailed": "We could not send the confirmation code. Wait 1 minute and request a new one.",
     "emailAlreadyInUse": "This email is already in use.",
     "emailChangeError": "Unable to change your email. Try again.",
     "emailChange": {

@@ -1,19 +1,26 @@
-import axios from 'axios'
+import type { ApiErrorCode } from '@shared/types/api-error'
 
-export function getApiErrorCode(error: unknown): string | undefined {
-  if (!axios.isAxiosError(error)) return undefined
+import { apiErrorCodeOf, describeApiError, readApiErrorBody } from './api-error'
 
-  const code = error.response?.data?.error?.code
-
-  return typeof code === 'string' ? code : undefined
+export function getApiErrorCode(error: unknown): ApiErrorCode | undefined {
+  return apiErrorCodeOf(readApiErrorBody(error))
 }
 
+/**
+ * Module-specific messages win. Rate-limit failures (429 and the 503 of the rate limiter) then use
+ * the message the proxy already localized for the request locale, instead of a generic fallback.
+ */
 export function extractErrorMessage(
   error: unknown,
   fallback: string,
-  messagesByCode: Record<string, string> = {},
+  messagesByCode: Partial<Record<ApiErrorCode, string>> = {},
 ): string {
   const code = getApiErrorCode(error)
+  if (code && messagesByCode[code]) return messagesByCode[code]
 
-  return (code && messagesByCode[code]) || fallback
+  const described = describeApiError(error)
+  const isRateLimit =
+    described.kind === 'rateLimited' || described.kind === 'temporarilyUnavailable'
+
+  return (isRateLimit && described.serverMessage) || fallback
 }

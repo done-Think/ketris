@@ -1,6 +1,11 @@
+import type { CodeAttemptLimiter } from '@server/auth/application/ports/code-attempt-limiter.port'
 import type { PasswordHasher } from '@server/auth/application/ports/password-hasher.port'
+import { normalizeEmail } from '@server/shared/normalize-email'
 
-import { InvalidPlatformCredentialsError } from '../../domain/errors'
+import {
+  InvalidPlatformCredentialsError,
+  TooManyPlatformLoginAttemptsError,
+} from '../../domain/errors'
 import { toAuthenticatedPlatformAdmin } from '../../domain/platform-admin.entity'
 import {
   generatePlatformRefreshToken,
@@ -18,9 +23,23 @@ export class LoginPlatformAdminUseCase {
     private readonly passwordHasher: PasswordHasher,
     private readonly tokenService: PlatformTokenService,
     private readonly refreshTokenRepository: PlatformRefreshTokenRepository,
+    private readonly attempts: CodeAttemptLimiter,
   ) {}
 
   async execute(input: LoginPlatformAdminInput): Promise<LoginPlatformAdminOutput> {
+    const email = normalizeEmail(input.email)
+    const blockedFor = await this.attempts.blockedForSeconds('PLATFORM_LOGIN', email)
+    if (blockedFor > 0) throw new TooManyPlatformLoginAttemptsError(blockedFor)
+    try {
+      return await this.authenticate(input)
+    } catch (error) {
+      if (error instanceof InvalidPlatformCredentialsError)
+        await this.attempts.recordFailure('PLATFORM_LOGIN', email)
+      throw error
+    }
+  }
+
+  private async authenticate(input: LoginPlatformAdminInput): Promise<LoginPlatformAdminOutput> {
     const admin = await this.platformAdminRepository.findByEmail(input.email)
 
     if (!admin || !admin.active) {

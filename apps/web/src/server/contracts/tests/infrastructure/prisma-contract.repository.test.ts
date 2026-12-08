@@ -5,7 +5,12 @@ import { PrismaContractRepository } from '../../infrastructure/prisma-contract.r
 vi.mock('@server/db/prisma', () => {
   const tx = {
     contract: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
-    $queryRaw: vi.fn().mockResolvedValue([]),
+    $queryRaw: vi.fn(async (query: { sql: string }) => {
+      if (query.sql.includes('AS "expiring30"'))
+        return [{ total: 0, active: 0, expiring30: 0, expiring90: 0, closed: 0 }]
+      if (query.sql.includes('count(*) AS total')) return [{ total: 0n }]
+      return []
+    }),
   }
   return {
     prisma: {
@@ -40,13 +45,13 @@ describe('PrismaContractRepository read authorization', () => {
       partyScope,
     )
     const listQuery = vi.mocked(prisma.contract.findMany).mock.calls[0][0]!
-    const countQuery = vi.mocked(prisma.contract.count).mock.calls[0][0]!
-    expect(listQuery.where).toMatchObject({ AND: [countQuery.where, { id: { in: [] } }] })
-    expect(countQuery.where).toMatchObject({ AND: [partyRestriction] })
+    expect(prisma.contract.count).not.toHaveBeenCalled()
+    const restrictions = (listQuery.where?.AND as object[])[0]
+    expect(restrictions).toMatchObject({ AND: [partyRestriction], OR: expect.any(Array) })
     expect(listQuery.where).not.toHaveProperty('tenantId')
-    expect(countQuery.where?.OR).toHaveLength(3)
-    const sql = vi.mocked(prisma.$queryRaw).mock.calls[0][0]
+    const sql = vi.mocked(prisma.$queryRaw).mock.calls[1][0]
     expect(sql).toMatchObject({ values: expect.arrayContaining(['renter-1', 5]) })
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(3)
   })
 
   it('reads a contract by ID only through the renter link, in any tenant', async () => {

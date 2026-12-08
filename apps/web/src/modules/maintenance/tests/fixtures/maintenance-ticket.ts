@@ -30,9 +30,9 @@ export function maintenancePermissionsFixture(
   }
 }
 
-export function maintenanceTicketFixture(
-  overrides: Partial<ApiMaintenanceTicket> = {},
-): ApiMaintenanceTicket {
+export function maintenanceTicketListItemFixture(
+  overrides: Partial<ApiMaintenanceTicketListItem> = {},
+): ApiMaintenanceTicketListItem {
   return {
     id: 'ticket',
     propertyId: 'property',
@@ -41,39 +41,32 @@ export function maintenanceTicketFixture(
     scheduledAt: null,
     responsibleId: null,
     responsibleName: null,
-    provider: null,
-    completedByRole: null,
     deletedAt: null,
-    replacementRequests: [],
     permissions: maintenancePermissionsFixture(),
     category: 'PLUMBING',
     priority: 'NORMAL',
     status: 'OPEN',
     title: 'Ticket',
-    description: 'Ticket description',
-    openedById: 'user',
     openedByName: 'User',
     resolvedAt: null,
     createdAt: '2026-10-29T12:00:00.000Z',
     updatedAt: '2026-10-29T12:00:00.000Z',
-    activities: [],
-    attachments: [],
     ...overrides,
   }
 }
 
-export function maintenanceTicketListItemFixture(
-  overrides: Partial<ApiMaintenanceTicketListItem> = {},
-): ApiMaintenanceTicketListItem {
-  const {
-    activities,
-    attachments,
-    description,
-    openedById,
-    provider,
-    completedByRole,
-    replacementRequests,
-    ...item
-  } = maintenanceTicketFixture()
-  return { ...item, ...overrides }
+export function maintenanceTicketFixture(
+  overrides: Partial<ApiMaintenanceTicket> = {},
+): ApiMaintenanceTicket {
+  return {
+    ...maintenanceTicketListItemFixture(),
+    provider: null,
+    completedByRole: null,
+    replacementRequests: [],
+    description: 'Ticket description',
+    openedById: 'user',
+    activities: [],
+    attachments: [],
+    ...overrides,
+  }
 }

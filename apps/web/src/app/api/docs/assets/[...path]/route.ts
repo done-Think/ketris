@@ -4,6 +4,7 @@ import path from 'node:path'
 import { NextResponse } from 'next/server'
 import getAbsoluteFSPath from 'swagger-ui-dist/absolute-path'
 
+import { assertApiDocsPublished } from '@server/openapi/docs-access'
 import { NotFoundError } from '@server/shared/errors'
 import { withErrorHandling } from '@server/shared/http'
 
@@ -19,6 +20,7 @@ const CONTENT_TYPES: Record<string, string> = {
 
 export const GET = withErrorHandling(
   async (_request: Request, context: { params: Promise<{ path: string[] }> }) => {
+    assertApiDocsPublished()
     const fileName = (await context.params).path.join('/')
 
     const safeName = path.basename(fileName)

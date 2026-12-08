@@ -6,6 +6,10 @@ import type {
   SignContractPartyPayload,
   ContractPartyUserLink,
 } from '../types/service'
+import type {
+  ContractRentAdjustmentPayload,
+  ContractRentAdjustmentResponse,
+} from '../types/workflow'
 import { BaseService } from '@shared/lib/api/base-service'
 import type {
   ApiContract,
@@ -55,6 +59,16 @@ export class ContractsService extends BaseService {
     return this.http
       .post<ContractResponse>(this.path + '/' + id + '/' + action, { reason })
       .then((data) => data.contract)
+  }
+
+  adjustRent(
+    id: string,
+    payload: ContractRentAdjustmentPayload,
+  ): Promise<ContractRentAdjustmentResponse> {
+    return this.http.post<ContractRentAdjustmentResponse>(
+      this.path + '/' + id + '/rent-adjustment',
+      payload,
+    )
   }
 
   history(id: string, page: number, pageSize = 10): Promise<ContractHistoryPage> {

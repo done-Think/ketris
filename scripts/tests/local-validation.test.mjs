@@ -17,7 +17,7 @@ import {
   skipTrailer,
   ticketFromBranch,
 } from '../local-validation-lib.mjs'
-import { runCheck, runPrePush } from '../pre-push-validate.mjs'
+import { npmCommand, runCheck, runPrePush, stopProcessTree } from '../pre-push-validate.mjs'
 import { enrichMessage } from '../commit-msg-hook.mjs'
 
 const commit = 'a'.repeat(40)
@@ -64,6 +64,47 @@ test('Unix keeps the original npm command', () => {
   )
   assert.equal(invocation[0], 'npm')
   assert.deepEqual(invocation[1], ['--version'])
+})
+
+test('Windows scripts call npm through Node with the npm CLI path', () => {
+  assert.deepEqual(
+    npmCommand(['run', 'build'], {
+      platform: 'win32',
+      env: { npm_execpath: 'C:\\npm\\npm-cli.js' },
+      execPath: 'C:\\node\\node.exe',
+    }),
+    { cmd: 'C:\\node\\node.exe', args: ['C:\\npm\\npm-cli.js', 'run', 'build'] },
+  )
+  assert.deepEqual(npmCommand(['run', 'build'], { platform: 'darwin' }), {
+    cmd: 'npm',
+    args: ['run', 'build'],
+  })
+})
+
+test('Windows stops the server process tree with taskkill', () => {
+  let invocation
+  stopProcessTree(4321, {
+    platform: 'win32',
+    kill: () => assert.fail('process.kill(-pid) does not exist on Windows'),
+    spawn: (...args) => {
+      invocation = args
+      return { status: 0 }
+    },
+  })
+  assert.equal(invocation[0], 'taskkill')
+  assert.deepEqual(invocation[1], ['/pid', '4321', '/T', '/F'])
+})
+
+test('Unix stops the server process group', () => {
+  let killed
+  stopProcessTree(4321, {
+    platform: 'linux',
+    kill: (pid) => {
+      killed = pid
+    },
+    spawn: () => assert.fail('taskkill is only for Windows'),
+  })
+  assert.equal(killed, -4321)
 })
 
 test('the real npm launcher works on the current platform', () => {
@@ -398,13 +439,24 @@ test('pre-push: padrão é rápido, grava atestação "fast" e envia a nota', ()
   assert.ok(h.calls.git.some((line) => line.startsWith('push --no-verify origin')))
 })
 
-test('pre-push: escopo completo (validate:local) roda integração e E2E e grava "full"', () => {
+test('pre-push: escopo completo (validate:local) roda integração sem E2E e grava "full"', () => {
   const h = harness({ input: pushLine(), env: { KETRIS_VALIDATE_SCOPE: 'full' } })
   assert.equal(h.execute(), 0)
-  for (const id of ['unit', 'integration', 'face-check', 'e2e']) {
+  for (const id of ['unit', 'integration', 'face-check']) {
     assert.ok(h.calls.run.includes(id), id)
   }
+  // E2E fora da validação padrão até o MVP (DTK-407).
+  assert.equal(h.calls.run.includes('e2e'), false)
   assert.match(noteWrites(h.calls)[0], /"scope":"full"/)
+})
+
+test('pre-push: KETRIS_VALIDATE_E2E=1 ainda roda o E2E no escopo completo', () => {
+  const h = harness({
+    input: pushLine(),
+    env: { KETRIS_VALIDATE_SCOPE: 'full', KETRIS_VALIDATE_E2E: '1' },
+  })
+  assert.equal(h.execute(), 0)
+  assert.ok(h.calls.run.includes('e2e'))
 })
 
 test('pre-push: escopo completo não roda E2E quando o diff não toca o app', () => {

@@ -1,4 +1,4 @@
-import type { CaptureIssue, LivenessChallenge, VerificationSession } from './session.types'
+import type { LivenessChallenge, VerificationSession } from './session.types'
 
 export type VerificationErrorCode =
   | 'SESSION_NOT_FOUND'
@@ -23,26 +23,7 @@ export type VerificationErrorCode =
   | 'LIVENESS_FAILED'
   | 'SESSION_NOT_REJECTED'
   | 'VERIFICATION_INCOMPLETE'
-
-export type ApiErrorCode =
-  | VerificationErrorCode
-  | 'PAYLOAD_TOO_LARGE'
-  | 'VALIDATION_ERROR'
-  | 'NETWORK_ERROR'
-  | 'UNKNOWN'
-  | 'PERSISTENCE_BUSY'
-  | 'PERSISTENCE_UNAVAILABLE'
-  | 'COMPARISON_INVALID_IMAGE'
-  | 'COMPARISON_TOO_LARGE'
-  | 'COMPARISON_UNAVAILABLE'
-  | 'COMPARISON_BUSY'
-  | 'COMPARISON_INVALID_ORIGIN'
-  | 'COMPARISON_INVALID_STATE'
-
-export interface ApiErrorBody {
-  code?: ApiErrorCode
-  reason?: CaptureIssue
-}
+  | 'FORBIDDEN'
 
 export type QueryParams = Record<string, string | number>
 

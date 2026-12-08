@@ -5,7 +5,6 @@ import {
   styles,
   getBoxStyles,
   getTypographyStyles,
-  getTypographyStyles2,
   getTypographyStyles3,
 } from '../../styles/directory-card-metrics.styles'
 
@@ -31,7 +30,7 @@ export function DirectoryCardMetrics({
                 <Typography sx={getTypographyStyles({ labelFontWeight })}>{label}</Typography>
               </Stack>
             ) : (
-              <Typography sx={getTypographyStyles2({ labelFontWeight })}>{label}</Typography>
+              <Typography sx={getTypographyStyles({ labelFontWeight })}>{label}</Typography>
             )}
             <Typography noWrap sx={getTypographyStyles3({ valueFontWeight })}>
               {value}

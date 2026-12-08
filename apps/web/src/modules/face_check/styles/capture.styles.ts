@@ -501,48 +501,6 @@ export const selfieStepStyles = {
   },
 } satisfies Record<string, SxProps<Theme> | ((...args: never[]) => SxProps<Theme>)>
 
-export const submitStepStyles = {
-  progress: {
-    height: 8,
-    borderRadius: `${radius.full}px`,
-    bgcolor: brand.neutral[100],
-    '& .MuiLinearProgress-bar': { borderRadius: `${radius.full}px` },
-  },
-  list: {
-    m: 0,
-    p: 2,
-    listStyle: 'none',
-    bgcolor: surface.paper,
-    border: '1px solid',
-    borderColor: 'divider',
-    borderRadius: `${radius.lg}px`,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.75,
-  },
-  item: { display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 32 },
-  dot: (state: 'done' | 'active' | 'waiting') => ({
-    width: 28,
-    height: 28,
-    flexShrink: 0,
-    borderRadius: `${radius.full}px`,
-    border: '2px solid',
-    borderColor:
-      state === 'done'
-        ? brand.semantic.success
-        : state === 'active'
-          ? 'primary.main'
-          : brand.neutral[200],
-    bgcolor: state === 'done' ? brand.semantic.success : surface.paper,
-    color: surface.lightText,
-    display: 'grid',
-    placeItems: 'center',
-  }),
-  dotIcon: { fontSize: 15 },
-  itemLabel: { fontSize: 14, fontWeight: 500 },
-  itemStatus: { fontSize: 12, color: 'text.secondary' },
-} satisfies Record<string, SxProps<Theme> | ((...args: never[]) => SxProps<Theme>)>
-
 const resultToneColor: Record<ResultIllustrationProps['tone'], { soft: string; ink: string }> = {
   success: { soft: statusPalette.success.soft, ink: brand.semantic.success },
   warning: { soft: statusPalette.warning.soft, ink: semanticInk.warningIcon },

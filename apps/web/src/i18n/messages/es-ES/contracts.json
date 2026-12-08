@@ -262,7 +262,7 @@
     "link": "Confirmar vínculo del arrendatario",
     "linkNotice": "Confirme el acceso para {email}.",
     "linkLandlord": "Confirmar vínculo del arrendador",
-    "linkLandlordNotice": "El propietario del inmueble seguirá este contrato, el inmueble, los cobros y las solicitudes, sin poder editarlos. Confirma el vínculo de acceso para {email}.",
+    "linkLandlordNotice": "El propietario del inmueble seguirá este contrato, el inmueble, los cobros y las solicitudes, sin poder editarlos. Confirma el vínculo de acceso para {email}. El vínculo solo vale para propietarios con cuenta propia; el propietario registrado por la inmobiliaria ya sigue el contrato por el inmueble y no lo necesita.",
     "linked": "Cuenta vinculada",
     "linkSuccess": "Vínculo confirmado.",
     "uploadBusy": "Espere a que finalice la carga del PDF antes de modificar el contrato.",
@@ -280,6 +280,11 @@
       "payments": "Pagos",
       "documents": "Documentos",
       "tickets": "Solicitudes"
+    },
+    "adjustRent": "Reajustar alquiler",
+    "rentAdjusted": {
+      "success": "Reajuste registrado. Se avisó a las partes por correo.",
+      "partial": "Reajuste registrado, pero {count, plural, one {# correo no se envió} other {# correos no se enviaron}}. Avise a las partes directamente."
     }
   },
   "documents": {
@@ -363,6 +368,7 @@
     "generic": "No se pudo completar la operación. Reinténtelo.",
     "CONTRACT_EDITING_LOCKED": "Este contrato ya no permite edición.",
     "CONTRACT_TRANSITION_NOT_ALLOWED": "El estado actual del contrato no permite esta operación.",
+    "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "El inmueble ya tiene un contrato activo. Ciérralo antes de activar otro.",
     "CONTRACT_DOCUMENT_NOT_FOUND": "Documento no disponible o sin acceso autorizado.",
     "CONTRACT_DOCUMENT_OUTDATED": "Los datos cambiaron. Cargue un nuevo PDF actualizado.",
     "CONTRACT_EVIDENCE_REQUIRED": "Seleccione un PDF justificativo cargado en el contrato.",
@@ -372,20 +378,47 @@
     "CONTRACT_UPLOAD_INVALID": "La autorización de carga no es válida. Inicie de nuevo.",
     "CONTRACT_PARTY_ALREADY_SIGNED": "La firma de esta parte ya fue registrada.",
     "CONTRACT_RENTER_USER_NOT_FOUND": "No se encontró una cuenta activa de arrendatario para este correo.",
-    "CONTRACT_LANDLORD_USER_NOT_FOUND": "No se encontró una cuenta activa de propietario para este correo.",
-    "CONTRACT_PARTY_EMAIL_MISMATCH": "El correo no coincide con la parte del contrato.",
-    "CONTRACT_RENTER_USER_AMBIGUOUS": "Hay varias cuentas elegibles. Revise el vínculo antes de continuar.",
-    "CONTRACT_PARTY_ALREADY_LINKED": "Esta parte ya está vinculada a otra cuenta.",
+    "CONTRACT_LANDLORD_USER_NOT_FOUND": "No se encontró una cuenta propia de propietario para este correo. El propietario registrado por la inmobiliaria ya sigue el contrato por el inmueble y no necesita vínculo.",
     "CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT": "Esta propuesta ya tiene contrato. Seleccione otra.",
     "CONTRACT_OPPORTUNITY_NOT_ACCEPTED": "La propuesta debe estar aceptada para generar un contrato.",
     "FORBIDDEN": "Su perfil no permite esta operación.",
     "UNAUTHORIZED": "Compruebe su acceso y reinténtelo.",
-    "CONFLICT": "El vínculo entra en conflicto con los datos actuales o coincide con varias cuentas. Revise los datos antes de reintentarlo."
+    "CONFLICT": "El vínculo entra en conflicto con los datos actuales o coincide con varias cuentas. Revise los datos antes de reintentarlo.",
+    "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Solo se puede reajustar el alquiler de un contrato activo.",
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise el nuevo valor y la vigencia del reajuste."
   },
   "edit": {
     "title": "Editar contrato",
     "notice": "La propuesta y el inmueble permanecen fijos. Tras guardar cambios, cargue un PDF actualizado antes de registrar firmas. Cambiar el correo del arrendatario elimina el vínculo de acceso anterior.",
     "back": "Volver",
     "save": "Guardar cambios"
+  },
+  "rentAdjustmentEmail": {
+    "subject": "Se reajustó el alquiler del contrato {code}",
+    "title": "Reajuste del alquiler",
+    "greeting": "Hola, {name}.",
+    "intro": "El alquiler del contrato {code}, del inmueble {property}, fue reajustado y el contrato fue modificado.",
+    "values": "Valor anterior: {previous}. Nuevo valor: {amount}.",
+    "effective": "El nuevo valor se aplica a los alquileres con vencimiento a partir del {date}.",
+    "reason": "Observación: {reason}",
+    "charges": "Los cobros ya pagados y los anteriores a esa fecha no cambian.",
+    "questions": "Si tiene dudas, hable con el corredor o la inmobiliaria responsable.",
+    "team": "Equipo Ketris"
+  },
+  "rentAdjustment": {
+    "title": "Reajustar alquiler",
+    "notice": "El valor lo deciden usted, la inmobiliaria o el propietario. Al confirmar, se modifica el contrato, los cobros pendientes desde la vigencia reciben el nuevo valor y se avisa a todas las partes por correo.",
+    "amount": "Nuevo valor del alquiler",
+    "effectiveFrom": "Vigencia",
+    "effectiveFromHelp": "Primer vencimiento con el nuevo valor. Los cobros pagados o anteriores no cambian.",
+    "reason": "Observación (opcional)",
+    "reasonHelp": "Aparece en el historial y en el correo enviado a las partes.",
+    "amountRequired": "Indique el nuevo valor.",
+    "amountSame": "El nuevo valor es igual al alquiler actual.",
+    "dateRequired": "Indique la vigencia.",
+    "dateOutOfPeriod": "La vigencia debe estar dentro del período del contrato.",
+    "reasonTooLong": "Use hasta 1.000 caracteres.",
+    "back": "Volver",
+    "confirm": "Registrar reajuste"
   }
 }

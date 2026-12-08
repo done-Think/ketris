@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { maxCapturePhotoBytes } from '@server/face_check/config/upload-limits'
 import { similarityPolicy } from '@server/face_check/config/similarity-policy'
-import { isValidCpf } from '@server/face_check/utils/cpf'
+import { isValidCpf } from '@shared/schemas/cpf-schema'
 import { invitationEmailSchema } from './invitation-email.schemas'
 
 const documentType = z.enum(['RG', 'CNH', 'RNE'])

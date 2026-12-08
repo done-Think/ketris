@@ -28,7 +28,3 @@ export interface LinkContractPartyUserData {
 export interface AuditedContractPartyUserLinkData extends LinkContractPartyUserData {
   actorId: string
 }
-
-export interface LinkContractPartyUserRouteContext {
-  params: Promise<{ id: string; partyId: string }>
-}

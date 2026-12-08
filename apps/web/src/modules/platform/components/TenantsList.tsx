@@ -45,6 +45,8 @@ import type { MonthlyCharge } from '../types/platform-plan'
 import { TENANT_ACCOUNT_TYPES, TENANT_STATUSES, type PlatformTenant } from '../types/tenant'
 import { accountInitials } from '../utils/account-type-icons'
 import { tenantStatusChipColor, toTenantTypeFilter } from '../utils/tenant-status'
+import { isSystemTenant } from '@server/shared/domain/system-tenants'
+
 import { EditTenantAccountDialog } from './EditTenantAccountDialog'
 import { styles } from '../styles/tenants-list.styles'
 import type {
@@ -203,7 +205,7 @@ export function TenantsList({ filters }: TenantsListProps) {
                   </Typography>
                 ) : null}
               </Box>
-              {canManage ? (
+              {canManage && !isSystemTenant(tenant.slug) ? (
                 <IconButton
                   size="small"
                   aria-label={accountT('editAction', { name: tenant.name })}
@@ -277,7 +279,7 @@ export function TenantsList({ filters }: TenantsListProps) {
                     {format.dateTime(new Date(tenant.createdAt))}
                   </TableCell>
                   <TableCell align="right">
-                    {canManage ? (
+                    {canManage && !isSystemTenant(tenant.slug) ? (
                       <Tooltip title={accountT('editAction', { name: tenant.name })}>
                         <IconButton
                           size="small"

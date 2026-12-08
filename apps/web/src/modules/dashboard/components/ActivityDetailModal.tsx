@@ -15,8 +15,6 @@ import CloseIcon from '@mui/icons-material/Close'
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
-
 import { formatCurrency } from '@shared/lib/utils/format'
 
 import type { ActivityDetailModalProps } from '../types/dashboard-overview'
@@ -25,7 +23,7 @@ import { styles } from '../styles/activity-detail-modal.styles'
 
 export function ActivityDetailModal({ activity, onClose }: ActivityDetailModalProps) {
   const t = useTranslations('dashboard.overview.activityDetail')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const format = useFormatter()
   const property = activity?.property ?? null
 

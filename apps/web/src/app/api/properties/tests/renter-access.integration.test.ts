@@ -11,6 +11,7 @@ import { POST as publish } from '../[id]/publish/route'
 import { POST as unpublish } from '../[id]/unpublish/route'
 import { POST as uploadMedia } from '../media/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 
 describe('Renter property access (database integration)', () => {
   const tenantIds: string[] = []
@@ -129,7 +130,7 @@ describe('Renter property access (database integration)', () => {
       tenantId,
       agent.id,
       renter.id,
-      'ACTIVE',
+      'CLOSED',
       'RENTER',
       own.property.id,
     )
@@ -149,7 +150,7 @@ describe('Renter property access (database integration)', () => {
       (await contract(tenantId, agent.id, null, 'ACTIVE')).property.id,
       (await contract(tenantId, agent.id, renter.id, 'ACTIVE', 'LANDLORD')).property.id,
     ]
-    const foreignProperty = (await contract(foreignTenantId, foreignAgent.id, null, 'ACTIVE'))
+    const foreignProperty = (await contract(foreignTenantId, foreignAgent.id, null, 'CLOSED'))
       .property
     const mismatched = await contract(tenantId, agent.id, renter.id, 'ACTIVE')
     await prisma.contract.update({
@@ -240,11 +241,11 @@ describe('Renter property access (database integration)', () => {
     expect((await unpublish(request(`/${id}/unpublish`, 'POST'), context(id))).status).toBe(403)
     const formData = new FormData()
     formData.set('file', new File(['image'], 'property.png', { type: 'image/png' }))
-    const uploadRequest = new NextRequest('http://localhost/api/properties/media', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${renterToken}` },
-      body: formData,
-    })
+    const uploadRequest = await createMultipartRequest(
+      'http://localhost/api/properties/media',
+      formData,
+      { authorization: `Bearer ${renterToken}` },
+    )
     expect((await uploadMedia(uploadRequest)).status).toBe(403)
     expect(await prisma.property.findUnique({ where: { id } })).toMatchObject({
       title: 'Linked apartment',

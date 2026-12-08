@@ -280,6 +280,7 @@
       "emailRequired": "Introduce el correo electrónico",
       "emailInvalid": "Correo electrónico inválido",
       "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
+      "passwordTooLong": "Contraseña demasiado larga. Usa menos caracteres.",
       "passwordConfirmationRequired": "Confirma la contraseña",
       "passwordsDoNotMatch": "Las contraseñas no coinciden",
       "slugRequired": "Introduce el slug",

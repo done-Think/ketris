@@ -94,6 +94,16 @@
       "direction": "Type",
       "status": "Initial status"
     },
+    "contractPicker": {
+      "label": "Contract (optional)",
+      "help": "Link the charge to an active contract so it shows on the contract and for the tenant and the owner. Search by code, property or tenant.",
+      "loading": "Searching contracts…",
+      "empty": "No active contract found",
+      "loadError": "Could not load the contracts",
+      "clear": "Clear",
+      "open": "Open",
+      "close": "Close"
+    },
     "directions": {
       "receivable": "Receivable",
       "payable": "Payable"
@@ -107,7 +117,8 @@
       "descriptionTooLong": "Use up to 500 characters",
       "amountPositive": "The amount must be greater than zero",
       "amountTooHigh": "Amount above the limit",
-      "dateInvalid": "Enter a valid date"
+      "dateInvalid": "Enter a valid date",
+      "dueDateOutOfRange": "The due date must be between 5 years ago and 10 years ahead."
     }
   },
   "reasonDialog": {
@@ -120,7 +131,7 @@
     },
     "reverse": {
       "title": "Reverse payment",
-      "description": "The charge goes back to pending. The payment and receipt stay in the history.",
+      "description": "The charge goes back to the status it had before the payment (pending or scheduled). The payment and receipt stay in the history.",
       "reason": "Reversal reason",
       "cancel": "Back",
       "confirm": "Reverse payment"
@@ -150,6 +161,7 @@
     "receiptHint": "PDF, JPG or PNG up to 10 MB.",
     "errors": {
       "dateInvalid": "Enter a valid date",
+      "paymentDateFuture": "The payment date cannot be in the future",
       "paymentMethodRequired": "Enter the payment method",
       "paymentMethodTooLong": "Use up to 100 characters",
       "receiptType": "Upload a PDF, JPG or PNG",

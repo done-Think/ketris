@@ -3,6 +3,12 @@ import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const processInvitations = vi.hoisted(() => vi.fn())
+const report = vi.hoisted(() => vi.fn())
+const flush = vi.hoisted(() => vi.fn())
+vi.mock('@server/face_check/http/telemetry', () => ({
+  reportFaceCheckFailure: report,
+  flushFaceCheckReports: flush,
+}))
 vi.mock('@server/face_check/invitation-emails', () => ({
   processFaceCheckInvitationEmails: processInvitations,
 }))
@@ -38,8 +44,25 @@ it('returns aggregate counts without caching and bounds the worker batch', async
 it('reports partial failures and sanitizes transport exceptions', async () => {
   processInvitations.mockResolvedValueOnce({ sent: 0, failed: 1, cancelled: 0 })
   expect((await GET(request(`Bearer ${secret}`))).status).toBe(503)
+  expect(flush).toHaveBeenCalledTimes(1)
   processInvitations.mockRejectedValueOnce(new Error('private recipient and credentials'))
   const response = await GET(request(`Bearer ${secret}`))
   expect(response.status).toBe(503)
   expect(await response.json()).toEqual({ error: { code: 'INVITATION_EMAIL_UNAVAILABLE' } })
+})
+
+it('reports an unexpected worker failure to telemetry', async () => {
+  const failure = new Error('private details')
+  processInvitations.mockRejectedValueOnce(failure)
+  const response = await GET(request(`Bearer ${secret}`))
+  expect(response.status).toBe(503)
+  expect(report).toHaveBeenCalledTimes(1)
+  expect(flush).toHaveBeenCalledTimes(1)
+  expect(report).toHaveBeenCalledWith('invitation_email', failure)
+})
+
+it('does not report a worker run that completes', async () => {
+  await GET(request(`Bearer ${secret}`))
+  expect(report).not.toHaveBeenCalled()
+  expect(flush).not.toHaveBeenCalled()
 })

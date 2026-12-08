@@ -3,11 +3,19 @@ import { NextResponse } from 'next/server'
 
 import { platformContainer } from '@server/platform/container'
 import { toPlatformTenantResponse } from '@server/platform/domain/platform-tenant.entity'
-import { requirePlatformBearerAuth } from '@server/platform/require-platform-bearer-auth'
+import {
+  PLATFORM_SENSITIVE_READER_ROLES,
+  requirePlatformAdminRole,
+} from '@server/platform/require-platform-admin-role'
 import { withErrorHandling } from '@server/shared/http'
 
 export const GET = withErrorHandling(async (request: NextRequest) => {
-  await requirePlatformBearerAuth(request, platformContainer.tokenService)
+  await requirePlatformAdminRole(
+    request,
+    platformContainer.tokenService,
+    platformContainer.platformAdminRepository,
+    PLATFORM_SENSITIVE_READER_ROLES,
+  )
 
   const { accounts, ...finance } = await platformContainer.getPlatformFinanceUseCase.execute()
 

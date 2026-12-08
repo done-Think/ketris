@@ -2,11 +2,46 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
+import { isDueDateInRange } from '../domain/charge-due-date'
+import { isFuturePaymentDate } from '../domain/charge-payment-date'
 import { chargeStatusSchema, chargeTypeSchema, newChargeStatusSchema } from './charge.schema'
 
 const descriptionSchema = z.string().trim().min(1).max(500)
-const amountSchema = z.coerce.number().positive().max(9999999999.99)
-const dateSchema = z.coerce.date()
+const amountSchema = z.coerce
+  .number()
+  .positive()
+  .max(9999999999.99)
+  .multipleOf(0.01)
+  .openapi({ multipleOf: 0.01 })
+const calendarDateSchema = z.string().date()
+const toCalendarDate = (value: string) => new Date(`${value}T00:00:00.000Z`)
+const dueDateSchema = calendarDateSchema
+  .pipe(
+    z
+      .string()
+      .refine((value) => isDueDateInRange(value), validationRefinement('dueDateOutOfRange')),
+  )
+  .transform(toCalendarDate)
+  .openapi({
+    type: 'string',
+    format: 'date',
+    example: '2026-12-10',
+    description:
+      'Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.',
+  })
+const paidAtSchema = calendarDateSchema
+  .pipe(
+    z
+      .string()
+      .refine((value) => !isFuturePaymentDate(value), validationRefinement('paymentDateFuture')),
+  )
+  .transform(toCalendarDate)
+  .openapi({
+    type: 'string',
+    format: 'date',
+    example: '2026-12-01',
+    description: 'Data do pagamento (AAAA-MM-DD), no máximo hoje no fuso de São Paulo.',
+  })
 const monthSchema = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
@@ -19,7 +54,7 @@ export const createChargeRequestSchema = z
     description: descriptionSchema.optional(),
     type: chargeTypeSchema,
     amount: amountSchema,
-    dueDate: dateSchema,
+    dueDate: dueDateSchema,
     status: newChargeStatusSchema,
   })
   .strict()
@@ -34,7 +69,7 @@ export const updateChargeRequestSchema = z
     description: descriptionSchema.nullable().optional(),
     type: chargeTypeSchema.optional(),
     amount: amountSchema.optional(),
-    dueDate: dateSchema.optional(),
+    dueDate: dueDateSchema.optional(),
   })
   .strict()
   .openapi('UpdateChargeRequest', {
@@ -44,7 +79,7 @@ export const updateChargeRequestSchema = z
 
 export const registerChargePaymentRequestSchema = z
   .object({
-    paidAt: dateSchema,
+    paidAt: paidAtSchema,
     paymentMethod: z.string().trim().min(1).max(100),
     receiptUploadToken: z.string().min(1).max(8000).optional(),
   })

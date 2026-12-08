@@ -1,3 +1,4 @@
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { crmQueryKeys } from './use-opportunities'
@@ -15,7 +16,7 @@ function normalizeFilters(filters: ContactFilters) {
 }
 
 export const crmContactQueryKeys = {
-  all: ['crm', 'contacts'] as const,
+  all: queryDomainKeys.crmContacts,
   tenant: (tenantId: string | undefined) => [...crmContactQueryKeys.all, tenantId] as const,
   lists: (tenantId: string | undefined) =>
     [...crmContactQueryKeys.tenant(tenantId), 'list'] as const,
@@ -40,18 +41,6 @@ export function useContacts(filters: ContactFilters = {}) {
   })
 }
 
-export function useContact(contactId: string | null | undefined) {
-  const scope = useTenantSessionScope()
-  const tenantId = scope.tenantId
-  const scopedContactId = contactId ?? ''
-
-  return useQuery({
-    queryKey: crmContactQueryKeys.detail(tenantId, scopedContactId, scope.actorKey),
-    queryFn: () => crmService.getContact(scopedContactId),
-    enabled: scope.enabled && Boolean(contactId),
-  })
-}
-
 export function useCreateContact() {
   const scope = useTenantSessionScope()
   const tenantId = scope.tenantId
@@ -62,7 +51,7 @@ export function useCreateContact() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: crmContactQueryKeys.lists(tenantId) })
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }
@@ -81,7 +70,7 @@ export function useUpdateContact() {
       queryClient.setQueryData(crmContactQueryKeys.detail(tenantId, contact.id, actorKey), contact)
       queryClient.invalidateQueries({ queryKey: crmContactQueryKeys.lists(tenantId) })
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }
@@ -100,7 +89,7 @@ export function useArchiveContact() {
       queryClient.setQueryData(crmContactQueryKeys.detail(tenantId, contact.id, actorKey), contact)
       queryClient.invalidateQueries({ queryKey: crmContactQueryKeys.lists(tenantId) })
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.tenant(tenantId) })
-      queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      queryClient.invalidateQueries({ queryKey: queryDomainKeys.contracts })
     },
   })
 }

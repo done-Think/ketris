@@ -8,6 +8,7 @@ import type { FormEventHandler, ReactNode } from 'react'
 import type {
   Control,
   FieldErrors,
+  Resolver,
   UseFormTrigger,
   UseFormGetValues,
   UseFormSetValue,
@@ -25,6 +26,8 @@ export type DashboardPropertyFilterKey =
 
 export type DashboardPropertyDetailTab = 'data' | 'media' | 'values' | 'history'
 
+export type PropertyMediaUploadErrorKey = 'mediaStorageUnavailableFileError' | 'mediaRejectedType'
+
 export type CreatePropertyStepKey =
   'basic' | 'address' | 'features' | 'media' | 'values' | 'publishing'
 
@@ -36,14 +39,19 @@ export type DashboardPropertySchemaOptions = {
   isPostalCodeNotFound?: (zipCode: string) => boolean
 }
 
-type NumericFormField = 'bedrooms' | 'bathrooms' | 'parkingSpaces' | 'area'
+export type CreateDashboardPropertyFormValues = z.input<
+  ReturnType<typeof createDashboardPropertySchema>
+>
 
-/** The numeric fields start empty in the form and are coerced to numbers by the schema. */
-export type CreateDashboardPropertyFormValues = Omit<
-  z.infer<ReturnType<typeof createDashboardPropertySchema>>,
-  NumericFormField
-> &
-  Record<NumericFormField, number | ''>
+export type CreateDashboardPropertyFormOutput = z.output<
+  ReturnType<typeof createDashboardPropertySchema>
+>
+
+export type DashboardPropertyFormResolver = Resolver<
+  CreateDashboardPropertyFormValues,
+  unknown,
+  CreateDashboardPropertyFormOutput
+>
 
 export type PropertiesDashboardFiltersState = {
   sortModel: GridSortModel
@@ -331,10 +339,11 @@ export interface PropertyFormLayoutProps {
 
 export interface PropertyMediaUploadFieldProps {
   control: Control<CreateDashboardPropertyFormValues>
+  getValues: UseFormGetValues<CreateDashboardPropertyFormValues>
 }
 
 export interface PropertyMediaDropzoneProps {
-  items: CreateDashboardPropertyFormValues['media']
+  items: CreateDashboardPropertyFormOutput['media']
   isUploading: boolean
   onDrop: (files: File[]) => void
   onReject: (rejections: FileRejection[]) => void

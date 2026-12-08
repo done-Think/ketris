@@ -10,7 +10,9 @@ import type { AppLocale } from '@/i18n/types/locale.types'
 import { AppError } from '../../errors'
 import {
   handleRouteError,
+  MAX_JSON_BODY_BYTES,
   parseJsonBody,
+  RequestBodyTooLargeError,
   parseQuery,
   parseRouteParams,
   RequestValidationError,
@@ -285,5 +287,47 @@ describe('request locale negotiation', () => {
     [{}, 'pt-BR'],
   ])('negotiates %j as %s', (headers, locale) => {
     expect(resolveRequestLocale(new Request('http://localhost', { headers }))).toBe(locale)
+  })
+})
+
+describe('parseJsonBody size limit', () => {
+  const schema = z.object({ text: z.string() })
+
+  function rawRequest(body: string, headers: Record<string, string> = {}) {
+    return new NextRequest('http://localhost/api/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body,
+    })
+  }
+
+  it('accepts a body within the limit', async () => {
+    await expect(parseJsonBody(rawRequest('{"text":"ok"}'), schema)).resolves.toEqual({
+      text: 'ok',
+    })
+  })
+
+  it('rejects a body larger than the limit with 413 before parsing', async () => {
+    const body = JSON.stringify({ text: 'a'.repeat(MAX_JSON_BODY_BYTES) })
+    const error = await parseJsonBody(rawRequest(body), schema).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(RequestBodyTooLargeError)
+    expect(error).toMatchObject({ status: 413, code: 'PAYLOAD_TOO_LARGE' })
+  })
+
+  it('rejects when the declared content-length is above the limit', async () => {
+    const error = await parseJsonBody(
+      rawRequest('{"text":"ok"}', { 'content-length': String(MAX_JSON_BODY_BYTES + 1) }),
+      schema,
+    ).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(RequestBodyTooLargeError)
+  })
+
+  it('still reports malformed or empty JSON as a validation error', async () => {
+    await expect(parseJsonBody(rawRequest('{oops'), schema)).rejects.toBeInstanceOf(
+      RequestValidationError,
+    )
+    await expect(parseJsonBody(rawRequest(''), schema)).rejects.toBeInstanceOf(
+      RequestValidationError,
+    )
   })
 })

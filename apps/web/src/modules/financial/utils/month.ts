@@ -1,11 +1,19 @@
-export function monthKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+import { calendarMonthInTimeZone } from '@server/shared/time-zone-calendar'
+
+function keyOf(year: number, monthIndex: number): string {
+  const date = new Date(Date.UTC(year, monthIndex, 1))
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-export function recentMonths(reference: Date, count: number): string[] {
-  return Array.from({ length: count }, (_, index) =>
-    monthKey(new Date(reference.getFullYear(), reference.getMonth() - index, 1)),
-  )
+export function monthKey(date: Date): string {
+  const { year, month } = calendarMonthInTimeZone(date)
+  return keyOf(year, month)
+}
+
+export function recentMonths(fromMonth: string, count: number): string[] {
+  const year = Number(fromMonth.slice(0, 4))
+  const monthIndex = Number(fromMonth.slice(5, 7)) - 1
+  return Array.from({ length: count }, (_, index) => keyOf(year, monthIndex - index))
 }
 
 export function monthDate(month: string): Date {

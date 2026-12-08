@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { agendaWallClock } from '@shared/lib/utils/agenda-scheduling'
 
 import type {
   AgendaEvent,
@@ -54,6 +55,7 @@ export function toAgendaEvent(
   propertiesById: Record<string, AgendaPropertyOption> = {},
 ): AgendaEvent {
   const start = dayjs(api.start)
+  const wallClock = agendaWallClock(start.toDate())
   const linkedProperty = api.propertyId ? propertiesById[api.propertyId] : undefined
 
   return {
@@ -65,8 +67,8 @@ export function toAgendaEvent(
     createdById: 'createdById' in api ? api.createdById : undefined,
     createdBy: 'createdBy' in api ? api.createdBy?.name : undefined,
     createdByRole: 'createdBy' in api ? api.createdBy?.role : undefined,
-    scheduledDate: start.format('YYYY-MM-DD'),
-    time: start.format('HH:mm'),
+    scheduledDate: wallClock.date,
+    time: wallClock.time,
     durationMinutes: dayjs(api.end).diff(start, 'minute'),
     title: api.title,
     property: api.propertyReference ?? api.propertyLabel ?? linkedProperty?.label ?? '',

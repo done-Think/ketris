@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { locales } from '@/i18n/routing'
 import { createNewPasswordSchema } from '@shared/schemas/new-password-schema'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 export const teamMemberIdParamsSchema = z.object({ id: z.string().trim().min(1).max(64) }).strict()
 
@@ -72,7 +73,7 @@ export const acceptTeamInvitationRequestSchema = z
       .string()
       .trim()
       .refine(isValidDocument, validationRefinement('documentInvalid'))
-      .transform((value) => value.replace(/\D/g, ''))
+      .transform(digitsOnly)
       .openapi({ example: '529.982.247-25' }),
   })
   .strict()

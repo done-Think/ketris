@@ -6,10 +6,12 @@ Cada SQL contém 587 renomes entre `BEGIN` e `COMMIT`. O ensaio confere que a c�
 
 ## Ensaio sintético no Docker ou CI
 
+> Os ensaios foram arquivados em `scripts/archive/` (DTK-264) e não rodam mais no CI. A renomeação já foi aplicada e validada em 29/10.
+
 O Compose do projeto publica PostgreSQL em `55532`; o CI usa `55432`. Configure o banco administrativo `postgres` de um servidor local com permissão de criar databases:
 
 ```sh
-RENAME_REHEARSAL_SERVER_URL=postgresql://ketris:ketris@127.0.0.1:55532/postgres npm run db:rehearse-english-rename
+RENAME_REHEARSAL_SERVER_URL=postgresql://ketris:ketris@127.0.0.1:55532/postgres node scripts/archive/rehearse-english-rename.mjs
 ```
 
 O script aceita somente loopback, cria databases aleatórios e remove apenas os que criou. Registra versões e hashes, aplica a cadeia anterior, semeia auditorias PT/EN/mistas e injeta falhas após todos os renomes, tanto na ida quanto na compensação. Confere catálogo e auditorias, reconcilia as migrations falhas, aplica a compensação como nova migration e testa a próxima implantação. Também compara os schemas novo/antigo e verifica a cadeia em banco vazio.
@@ -19,7 +21,7 @@ No Prisma 7.9.1, a falha proposital pode aparecer como `current transaction is a
 ## Ensaio com cópia do database local
 
 ```sh
-npm run db:rehearse-local-english-rename
+node scripts/archive/rehearse-local-english-rename.mjs
 ```
 
 Este comando usa exclusivamente o Compose padrão: container `ketris-db`, database de origem `ketris`, porta `55532` e credenciais locais do Compose. Faz `pg_dump` dentro do container e restaura em database aleatório. Na cópia, aplica a cadeia ativa e compara todas as linhas das 44 tabelas, tanto para uma origem legada quanto para uma já renomeada. Confere os renomes previstos, a normalização de mídia e os backfills de metadados declarados nas migrations posteriores; JSON, texto, arrays comuns, CPFs protegidos e registros anteriores do Prisma são preservados. Repete o deploy para conferir idempotência. O ensaio sintético separado mantém a prova da compensação/reaplicação do renome contra os schemas congelados; esses schemas não incluem as mudanças posteriores de modelagem. Nenhum conteúdo de negócio é impresso. Database temporário e dump são removidos ao terminar; a origem não recebe escritas.

@@ -10,7 +10,7 @@ export class PrismaContractOpportunityCatalog implements ContractOpportunityCata
       tenantId: query.tenantId,
       status: 'ACCEPTED',
       archivedAt: null,
-      contract: { is: null },
+      contracts: { none: { status: { not: 'CANCELED' } } },
       ...(query.responsibleId ? { responsibleId: query.responsibleId } : {}),
       ...(search
         ? {
@@ -43,6 +43,9 @@ export class PrismaContractOpportunityCatalog implements ContractOpportunityCata
                 owner: {
                   select: { id: true, name: true, email: true, phone: true },
                 },
+                ownerContact: {
+                  select: { id: true, name: true, email: true, phone: true },
+                },
               },
             },
           },
@@ -66,14 +69,7 @@ export class PrismaContractOpportunityCatalog implements ContractOpportunityCata
                   .filter(Boolean)
                   .join(', ')
               : '',
-            owner: row.property.owner
-              ? {
-                  id: row.property.owner.id,
-                  name: row.property.owner.name,
-                  email: row.property.owner.email,
-                  phone: row.property.owner.phone,
-                }
-              : null,
+            owner: row.property.ownerContact ?? row.property.owner,
           })),
           totalCount,
           page: query.page,

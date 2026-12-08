@@ -51,8 +51,12 @@ describe('RequestSignupVerificationUseCase', () => {
   })
   it('distingue indisponibilidade da entrega sem encobrir falha do banco', async () => {
     const d = setup()
-    vi.mocked(d.mailer.send).mockRejectedValue(new Error('transporte indisponível'))
-    await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'EMAIL_DELIVERY_FAILED' })
+    const delivery = new Error('transporte indisponível')
+    vi.mocked(d.mailer.send).mockRejectedValue(delivery)
+    await expect(d.useCase.execute(input)).rejects.toMatchObject({
+      code: 'EMAIL_DELIVERY_FAILED',
+      cause: delivery,
+    })
     const failure = new Error('banco indisponível')
     vi.mocked(d.codes.replace).mockRejectedValue(failure)
     await expect(d.useCase.execute(input)).rejects.toBe(failure)

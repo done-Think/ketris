@@ -45,6 +45,7 @@ const postalCodeBoundaryFiles = new Set([
   'apps/web/src/modules/properties/schemas/postal-code-schema.ts',
   'apps/web/src/modules/properties/services/postal-code-service.ts',
   'apps/web/src/modules/properties/tests/services/postal-code-service.test.ts',
+  'apps/web/cypress/fixtures/viacep-avenida-paulista.json',
 ])
 const postalCodeWireTokens = new Set(['logradouro', 'bairro'])
 const legacyOpportunityActions = new Set(['ACEITAR', 'RECUSAR', 'SOLICITAR_INFORMACOES'])

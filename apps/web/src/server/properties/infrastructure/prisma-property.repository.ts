@@ -24,7 +24,6 @@ import { prisma } from '@server/db/prisma'
 
 import type { PropertyRepository } from '../application/ports/property-repository.port'
 import type {
-  ActiveContractProperty,
   NewProperty,
   Property,
   PropertyPage,
@@ -55,6 +54,11 @@ const propertyInclude = {
   },
   address: true,
   media: { orderBy: { position: 'asc' as const } },
+}
+
+const propertyListInclude = {
+  ...propertyInclude,
+  media: { ...propertyInclude.media, take: 1 },
 }
 
 async function propertyAccessScope(
@@ -216,63 +220,56 @@ export class PrismaPropertyRepository implements PropertyRepository {
     }
     const page = filters.page ?? 1
     const pageSize = filters.pageSize ?? 25
-    return prisma.$transaction(
-      async (transaction) => {
-        const direction = filters.sortOrder ?? 'desc'
-        const sortBy = filters.sortBy ?? 'updatedAt'
-        const orderBy: Prisma.PropertyOrderByWithRelationInput =
-          sortBy === 'title'
-            ? { title: direction }
-            : sortBy === 'type'
-              ? { type: direction }
-              : sortBy === 'status'
-                ? { status: direction }
-                : sortBy === 'broker'
-                  ? { responsible: { name: direction } }
-                  : { updatedAt: direction }
-        const customSort = ['saleValue', 'rentalValue', 'type', 'status'].includes(sortBy)
-        const orderedIds = customSort
-          ? await findPropertyIdsInDisplayOrder(transaction, filters)
-          : null
-        const records = await transaction.property.findMany({
-          where: orderedIds ? { ...where, id: { in: orderedIds } } : where,
-          include: propertyInclude,
-          ...(orderedIds
-            ? {}
-            : {
-                orderBy: [orderBy, { id: 'asc' as const }],
-                skip: (page - 1) * pageSize,
-                take: pageSize,
-              }),
-        })
-        if (orderedIds) {
-          const position = new Map(orderedIds.map((id, index) => [id, index]))
-          records.sort(
-            (left, right) => (position.get(left.id) ?? 0) - (position.get(right.id) ?? 0),
-          )
-        }
-        const total = await transaction.property.count({ where })
-        const grouped = await transaction.property.groupBy({
-          by: ['status'],
-          where: scope,
-          _count: { _all: true },
-        })
-        const counts: PropertyPage['counts'] = {
-          DRAFT: 0,
-          PUBLISHED: 0,
-          RENTED: 0,
-          SOLD: 0,
-          INACTIVE: 0,
-        }
-        for (const group of grouped) counts[group.status] = group._count._all
-        return {
-          properties: records.map(mapProperty),
-          pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
-          counts,
-        }
-      },
-      { isolationLevel: 'RepeatableRead' },
-    )
+    const direction = filters.sortOrder ?? 'desc'
+    const sortBy = filters.sortBy ?? 'updatedAt'
+    const orderBy: Prisma.PropertyOrderByWithRelationInput =
+      sortBy === 'title'
+        ? { title: direction }
+        : sortBy === 'type'
+          ? { type: direction }
+          : sortBy === 'status'
+            ? { status: direction }
+            : sortBy === 'broker'
+              ? { responsible: { name: direction } }
+              : { updatedAt: direction }
+    const customSort = ['saleValue', 'rentalValue', 'type', 'status'].includes(sortBy)
+    const findRecords = async () => {
+      const orderedIds = customSort ? await findPropertyIdsInDisplayOrder(prisma, filters) : null
+      const records = await prisma.property.findMany({
+        where: orderedIds ? { ...where, id: { in: orderedIds } } : where,
+        include: propertyListInclude,
+        ...(orderedIds
+          ? {}
+          : {
+              orderBy: [orderBy, { id: 'asc' as const }],
+              skip: (page - 1) * pageSize,
+              take: pageSize,
+            }),
+      })
+      if (orderedIds) {
+        const position = new Map(orderedIds.map((id, index) => [id, index]))
+        records.sort((left, right) => (position.get(left.id) ?? 0) - (position.get(right.id) ?? 0))
+      }
+      return records
+    }
+    const [records, total, grouped] = await Promise.all([
+      findRecords(),
+      prisma.property.count({ where }),
+      prisma.property.groupBy({ by: ['status'], where: scope, _count: { _all: true } }),
+    ])
+    const counts: PropertyPage['counts'] = {
+      DRAFT: 0,
+      PUBLISHED: 0,
+      RENTED: 0,
+      SOLD: 0,
+      INACTIVE: 0,
+    }
+    for (const group of grouped) counts[group.status] = group._count._all
+    return {
+      properties: records.map(mapProperty),
+      pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      counts,
+    }
   }
 
   async findByTenantAndId(
@@ -431,36 +428,6 @@ export class PrismaPropertyRepository implements PropertyRepository {
     })
 
     return contract ? { propertyId: contract.propertyId, tenantId: contract.tenantId } : null
-  }
-
-  async findContractProperty(
-    tenantId: string,
-    contractId: string,
-  ): Promise<ActiveContractProperty | null> {
-    const contract = await prisma.contract.findFirst({
-      where: { tenantId, id: contractId },
-      select: {
-        id: true,
-        status: true,
-        property: {
-          select: {
-            id: true,
-            purpose: true,
-          },
-        },
-      },
-    })
-
-    if (!contract) {
-      return null
-    }
-
-    return {
-      contractId: contract.id,
-      propertyId: contract.property.id,
-      contractStatus: contract.status,
-      purpose: contract.property.purpose,
-    }
   }
 }
 

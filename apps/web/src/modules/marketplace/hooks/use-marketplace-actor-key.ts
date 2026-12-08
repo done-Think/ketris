@@ -1,7 +1,6 @@
-import { useSession } from 'next-auth/react'
+import { useQueryScope, type QueryScope } from '@shared/hooks/use-query-scope'
 
-export function useMarketplaceActorKey(): string {
-  const { data: session } = useSession()
-
-  return `${session?.tenantId ?? ''}:${session?.user?.id ?? ''}:${session?.role ?? ''}`
+/** Scope of the signed-in actor for marketplace data (tenant, user, role), as separate segments. */
+export function useMarketplaceActorKey(): QueryScope {
+  return useQueryScope().scope
 }

@@ -302,33 +302,6 @@ export const surface = {
   darkDivider: '#1E242E',
 } as const
 
-export const profileThemeColors = {
-  familyHomes: {
-    accent: '#3F6D46',
-    tone: '#F2F6EF',
-  },
-  commercialBlue: {
-    accent: '#255C7A',
-    tone: '#EFF4F8',
-  },
-  warmConsulting: {
-    accent: '#8A5A3B',
-    tone: '#F6F1EC',
-  },
-  corporateBlue: {
-    accent: '#1F5A73',
-    tone: '#EEF3F7',
-  },
-  neighborhoodGreen: {
-    accent: '#2C6B57',
-    tone: '#F1F6F4',
-  },
-  urbanFamily: {
-    accent: '#765232',
-    tone: '#F6F3EF',
-  },
-} as const
-
 export const alpha = {
   black: {
     60: 'rgba(0,0,0,0.6)',

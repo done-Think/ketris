@@ -101,7 +101,7 @@ export async function createContractWorkflowFixture() {
     await prisma.tenant.delete({ where: { id: tenant.id } })
     throw new Error('Falha ao preparar contrato válido para integração.')
   }
-  const row = await prisma.contract.findUniqueOrThrow({
+  const row = await prisma.contract.findFirstOrThrow({
     where: { sourceOpportunityId: opportunity.id },
     include: { parties: true },
   })
@@ -130,6 +130,38 @@ export async function createContractWorkflowFixture() {
       tenant: body.tenant,
       guarantor: body.guarantor,
     },
+  }
+}
+
+export async function createSecondContractForProperty(
+  fixture: Awaited<ReturnType<typeof createContractWorkflowFixture>>,
+) {
+  const opportunity = await prisma.opportunity.create({
+    data: {
+      tenantId: fixture.tenantId,
+      propertyId: fixture.propertyId,
+      responsibleId: await propertyResponsibleId(prisma, fixture.propertyId),
+      interestedName: 'Segundo interessado',
+      interestedEmail: randomUUID() + '@example.test',
+      status: 'ACCEPTED',
+      proposedValue: 2100,
+    },
+  })
+  const response = await createContract(
+    contractRequest(fixture.ownerToken, '', 'POST', {
+      ...fixture.editBody,
+      opportunityId: opportunity.id,
+    }),
+  )
+  if (response.status !== 201) throw new Error('Falha ao preparar o segundo contrato do imóvel.')
+  const row = await prisma.contract.findFirstOrThrow({
+    where: { sourceOpportunityId: opportunity.id },
+    include: { parties: true },
+  })
+  return {
+    contractId: row.id,
+    ownerPartyId: row.parties.find((party) => party.role === 'LANDLORD')!.id,
+    tenantPartyId: row.parties.find((party) => party.role === 'RENTER')!.id,
   }
 }
 

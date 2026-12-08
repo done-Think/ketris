@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { useCharge, useCharges, useFinancialSummary } from '../../hooks/use-financial'
 import { financialService } from '../../services/financial-service'
 import { apiCharge, listResponse } from '../fixtures/charge'
-import { useDashboardAgendaNotifications } from '@shared/hooks/use-dashboard-agenda-notifications'
+import { useDashboardAgendaNotifications } from '@modules/agenda/dashboard-notifications'
 import { httpClient } from '@shared/lib/api/http-client'
 
 const { session } = vi.hoisted(() => ({

@@ -54,7 +54,15 @@ export interface ChargeHistoryItem {
   receipt: ChargeReceipt | null
 }
 
+export interface ChargeContractOption {
+  id: string
+  code: string
+  propertyTitle: string
+  tenantName: string | null
+}
+
 export interface ChargeFormValues {
+  contract: ChargeContractOption | null
   description: string
   amount: number
   dueDate: string
@@ -154,6 +162,12 @@ export interface ChargeFormDialogProps {
   onSubmit: (values: ChargeFormValues) => void
 }
 
+export interface ChargeContractPickerProps {
+  value: ChargeContractOption | null
+  disabled?: boolean
+  onChange: (contract: ChargeContractOption | null) => void
+}
+
 export interface ChargeReasonDialogProps {
   open: boolean
   kind: ChargeReasonKind
@@ -214,11 +228,6 @@ export interface FinancialDialogTitleProps {
   title: string
   closeLabel: string
   onClose: () => void
-}
-
-export interface ChargeFormFieldsProps {
-  locked: boolean
-  creating: boolean
 }
 
 export interface ChargeDetailHeaderProps {

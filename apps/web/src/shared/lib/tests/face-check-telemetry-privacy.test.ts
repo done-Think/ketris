@@ -97,6 +97,7 @@ describe('FaceCheck telemetry delivery boundary', () => {
       platform: 'javascript',
       level: 'error',
       message: faceCheckDiagnosticMessage,
+      fingerprint: ['face_check', 'request', 'INTERNAL_ERROR'],
       tags: { module: 'face_check', code: 'INTERNAL_ERROR' },
     })
     const envelope: Envelope = [
@@ -122,6 +123,42 @@ describe('FaceCheck telemetry delivery boundary', () => {
       'transaction',
     ])
       expect(serialized).not.toContain(secret)
+  })
+
+  it('keeps an allowed operation and domain code and drops any other diagnostic tag', () => {
+    const diagnostic = event({
+      message: faceCheckDiagnosticMessage,
+      tags: {
+        module: 'face_check',
+        code: 'PHOTO_PURGE_FAILED',
+        operation: 'evidence_purge',
+        token,
+      },
+      extra: { cpf: '12345678900' },
+    })
+    expect(beforeSendFaceCheckEvent(diagnostic)).toEqual({
+      type: undefined,
+      event_id: id,
+      platform: 'javascript',
+      level: 'error',
+      message: faceCheckDiagnosticMessage,
+      fingerprint: ['face_check', 'evidence_purge', 'PHOTO_PURGE_FAILED'],
+      tags: { module: 'face_check', code: 'PHOTO_PURGE_FAILED', operation: 'evidence_purge' },
+    })
+  })
+
+  it.each([
+    { code: 'maria@example.test' },
+    { code: 'Maria da Silva' },
+    { code: '12345678900' },
+    { code: 'INTERNAL_ERROR', operation: 'face_check/capture/private-token' },
+    { code: 'INTERNAL_ERROR', operation: 'unknown_operation' },
+  ])('drops a diagnostic whose code or operation is not allowed: %o', (tags) => {
+    expect(
+      beforeSendFaceCheckEvent(
+        event({ message: faceCheckDiagnosticMessage, tags: { module: 'face_check', ...tags } }),
+      ),
+    ).toBeNull()
   })
 
   it('preserves a common dashboard transaction while removing FaceCheck access spans and their descendants', async () => {

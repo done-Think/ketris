@@ -122,16 +122,22 @@ export class PrismaInteractionRepository implements InteractionRepository {
         await interactionTarget(this.db, this.scope, input.target),
       ],
     }
-    const totalCount = await this.db.crmInteraction.count({ where })
+    const readPage = (page: number) =>
+      this.db.crmInteraction.findMany({
+        where,
+        include,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * input.pageSize,
+        take: input.pageSize,
+      })
+    // Count and first read run together; a page past the end is read again, clamped to the last.
+    const [totalCount, requestedRows] = await Promise.all([
+      this.db.crmInteraction.count({ where }),
+      readPage(input.page),
+    ])
     const pageCount = Math.max(1, Math.ceil(totalCount / input.pageSize))
     const page = Math.min(input.page, pageCount)
-    const rows = await this.db.crmInteraction.findMany({
-      where,
-      include,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      skip: (page - 1) * input.pageSize,
-      take: input.pageSize,
-    })
+    const rows = page === input.page ? requestedRows : await readPage(page)
     return {
       interactions: rows.map((row) => this.map(row)),
       pagination: { page, pageSize: input.pageSize, pageCount, totalCount },

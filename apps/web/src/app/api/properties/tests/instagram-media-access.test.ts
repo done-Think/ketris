@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { streamingOnlyS3Body } from '@server/shared/tests/fixtures/streaming-only-s3-body'
 import { GET } from '../media/[...key]/route'
 
 const send = vi.hoisted(() => vi.fn())
@@ -24,7 +25,7 @@ describe('Public property media and Instagram derivatives', () => {
   it('preserves access to original property photos', async () => {
     send.mockResolvedValue({
       ContentType: 'image/jpeg',
-      Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) },
+      Body: streamingOnlyS3Body([1, 2, 3]),
     })
     const response = await GET(
       new NextRequest(
@@ -34,5 +35,6 @@ describe('Public property media and Instagram derivatives', () => {
     )
     expect(response.status).toBe(200)
     expect(send.mock.calls[0][0].input.Key).toBe('properties/tenant-a/original.jpg')
+    expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([1, 2, 3])
   })
 })

@@ -1,8 +1,9 @@
-import { styles, getMenuItemStyles, getCountStyles } from '../styles/property-status-filters.styles'
+import { styles, getMenuItemStyles } from '../styles/property-status-filters.styles'
 import { Box, MenuItem, Stack, TextField } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
 import { DashboardStatusFilterButton } from '@shared/components/layout'
+import { getStatusFilterCountSx } from '@shared/styles/status-filter-count.styles'
 
 import { propertyStatusFilters } from '../config/dashboard-property-ui'
 import type {
@@ -89,7 +90,7 @@ function FilterOptionLabel({ active, count, label }: PropertyFilterOptionLabelPr
   return (
     <Box component="span" sx={styles.box}>
       <Box component="span">{label}</Box>
-      <Box component="span" sx={getCountStyles(active)}>
+      <Box component="span" sx={getStatusFilterCountSx(active)}>
         {count}
       </Box>
     </Box>

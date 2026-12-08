@@ -1,9 +1,12 @@
-import { prisma } from '@server/db/prisma'
+import { rateLimitPrisma } from '@server/db/rate-limit-prisma'
 
 import type {
   RateLimitDatabase,
   RateLimitInput,
   RateLimitCounterStore,
+  RateLimitPeek,
+  RateLimitReservation,
+  RateLimitReservationInput,
   RateLimitResult,
   StoredRateLimitBucket,
 } from './types/rate-limit.types'
@@ -11,33 +14,11 @@ import type {
 export class PostgresRateLimitStore implements RateLimitCounterStore {
   private nextCleanupAt = 0
 
-  constructor(private readonly database: RateLimitDatabase = prisma) {}
+  constructor(private readonly database: RateLimitDatabase = rateLimitPrisma) {}
 
   async consume(input: RateLimitInput): Promise<RateLimitResult> {
-    const key = `${input.policy.name}:${input.key}`
-    const { limit, windowMs } = input.policy
-    const [bucket] = await this.database.$queryRaw<StoredRateLimitBucket[]>`
-      INSERT INTO "auth_rate_limit_buckets" ("key", "count", "resetAt", "createdAt", "updatedAt")
-      VALUES (
-        ${key}, 1,
-        date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + ${windowMs}::double precision * INTERVAL '1 millisecond',
-        date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC'), date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
-      )
-      ON CONFLICT ("key") DO UPDATE SET
-        "count" = CASE
-          WHEN "auth_rate_limit_buckets"."resetAt" <= date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') THEN 1
-          ELSE LEAST("auth_rate_limit_buckets"."count" + 1, ${limit}::integer + 1)
-        END,
-        "resetAt" = CASE
-          WHEN "auth_rate_limit_buckets"."resetAt" <= date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
-            THEN date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + ${windowMs}::double precision * INTERVAL '1 millisecond'
-          ELSE "auth_rate_limit_buckets"."resetAt"
-        END,
-        "updatedAt" = date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
-      RETURNING "count", "resetAt", date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS "observedAt"
-    `
-
-    if (!bucket) throw new Error('Contador de requisições indisponível.')
+    const { limit } = input.policy
+    const bucket = await this.increment(input, 1)
 
     return {
       allowed: bucket.count <= limit,
@@ -51,14 +32,66 @@ export class PostgresRateLimitStore implements RateLimitCounterStore {
     }
   }
 
-  async peek(input: Omit<RateLimitInput, 'now'>): Promise<number> {
+  async reserve(input: RateLimitReservationInput): Promise<RateLimitReservation> {
+    const { limit } = input.policy
+    const tokens = Math.max(Math.min(Math.floor(input.tokens), limit), 1)
+    const bucket = await this.increment(input, tokens)
+    const previous = Math.min(bucket.count - tokens, limit)
+    const granted = Math.max(Math.min(tokens, limit - previous), 0)
+
+    return {
+      granted,
+      remaining: Math.max(limit - previous - granted, 0),
+      resetAt: bucket.resetAt.getTime(),
+      observedAt: bucket.observedAt.getTime(),
+    }
+  }
+
+  private async increment(input: RateLimitInput, tokens: number): Promise<StoredRateLimitBucket> {
     const key = `${input.policy.name}:${input.key}`
-    const rows = await this.database.$queryRaw<Array<{ count: number }>>`
-      SELECT "count" FROM "auth_rate_limit_buckets"
+    const { limit, windowMs } = input.policy
+    const [bucket] = await this.database.$queryRaw<StoredRateLimitBucket[]>`
+      INSERT INTO "auth_rate_limit_buckets" ("key", "count", "resetAt", "createdAt", "updatedAt")
+      VALUES (
+        ${key}, ${tokens}::integer,
+        date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + ${windowMs}::double precision * INTERVAL '1 millisecond',
+        date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC'), date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+      )
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "auth_rate_limit_buckets"."resetAt" <= date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') THEN ${tokens}::integer
+          ELSE LEAST("auth_rate_limit_buckets"."count" + ${tokens}::integer, ${limit}::integer + ${tokens}::integer)
+        END,
+        "resetAt" = CASE
+          WHEN "auth_rate_limit_buckets"."resetAt" <= date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+            THEN date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + ${windowMs}::double precision * INTERVAL '1 millisecond'
+          ELSE "auth_rate_limit_buckets"."resetAt"
+        END,
+        "updatedAt" = date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+      RETURNING "count", "resetAt", date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS "observedAt"
+    `
+
+    if (!bucket) throw new Error('Contador de requisições indisponível.')
+
+    return bucket
+  }
+
+  async peek(input: Omit<RateLimitInput, 'now'>): Promise<RateLimitPeek> {
+    const key = `${input.policy.name}:${input.key}`
+    const [bucket] = await this.database.$queryRaw<StoredRateLimitBucket[]>`
+      SELECT "count", "resetAt", date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AS "observedAt"
+      FROM "auth_rate_limit_buckets"
       WHERE "key" = ${key}
         AND "resetAt" > date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
     `
-    return rows[0]?.count ?? 0
+    if (!bucket) return { count: 0, retryAfter: 0 }
+    return {
+      count: bucket.count,
+      retryAfter: Math.max(
+        Math.ceil((bucket.resetAt.getTime() - bucket.observedAt.getTime()) / 1000),
+        1,
+      ),
+    }
   }
 
   async cleanupExpired(): Promise<number> {

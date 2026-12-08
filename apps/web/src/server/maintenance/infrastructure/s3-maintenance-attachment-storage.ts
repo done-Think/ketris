@@ -1,9 +1,15 @@
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { AppError } from '@server/shared/errors'
 import { getS3Client, getUploadsBucketName } from '@server/shared/storage/s3-client'
 import { sanitizeUploadFilename } from '@server/shared/storage/sanitize-filename'
-import { randomUUID } from 'node:crypto'
+import type { SanitizedImage } from '@server/shared/types/uploaded-image'
+import { createHash, randomUUID } from 'node:crypto'
 import type {
   MaintenanceAttachmentReaderPort,
   MaintenanceAttachmentStoragePort,
@@ -37,6 +43,7 @@ export class S3MaintenanceAttachmentStorage
       throw new AppError('Serviço de anexos indisponível.', {
         status: 503,
         code: 'MAINTENANCE_STORAGE_UNAVAILABLE',
+        cause: error,
       })
     }
   }
@@ -106,6 +113,42 @@ export class S3MaintenanceAttachmentStorage
           throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
         throw error
       }
+    })
+  }
+
+  read(key: string) {
+    return this.access(async (client, bucket) => {
+      try {
+        const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+        const body = await object.Body?.transformToByteArray()
+        if (!body)
+          throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
+        return body
+      } catch (error) {
+        if (error instanceof Error && ['NoSuchKey', 'NotFound'].includes(error.name))
+          throw new MaintenanceAttachmentValidationError('O arquivo enviado não foi encontrado.')
+        throw error
+      }
+    })
+  }
+
+  store(key: string, image: SanitizedImage) {
+    return this.access(async (client, bucket) => {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: image.body,
+          ContentType: image.contentType,
+          ChecksumSHA256: createHash('sha256').update(image.body).digest('base64'),
+        }),
+      )
+    })
+  }
+
+  remove(key: string) {
+    return this.access(async (client, bucket) => {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
     })
   }
 

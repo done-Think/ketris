@@ -6,6 +6,15 @@ export class InvalidPlatformCredentialsError extends AppError {
   }
 }
 
+export class TooManyPlatformLoginAttemptsError extends AppError {
+  constructor(readonly retryAfter: number) {
+    super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
+      status: 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+    })
+  }
+}
+
 export class InvalidPlatformRefreshTokenError extends AppError {
   constructor() {
     super('Refresh token inválido, expirado ou revogado.', {
@@ -74,6 +83,15 @@ export class TenantAccountChangedConcurrentlyError extends AppError {
     super('A situação deste tenant foi alterada por outra pessoa. Recarregue e tente novamente.', {
       status: 409,
       code: 'TENANT_ACCOUNT_CHANGED_CONCURRENTLY',
+    })
+  }
+}
+
+export class SystemTenantProtectedError extends AppError {
+  constructor() {
+    super('Este tenant é do sistema e não pode ser alterado por esta ação.', {
+      status: 409,
+      code: 'SYSTEM_TENANT_PROTECTED',
     })
   }
 }

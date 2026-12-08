@@ -38,11 +38,6 @@ export type PublishPropertyInput = {
   actorRole: UserRole
 }
 
-export type TransitionPropertyFromActiveContractInput = {
-  actorTenantId: string
-  contractId: string
-}
-
 export type UnpublishPropertyInput = {
   actorTenantId: string
   actorId: string

@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 export function formatIntegerCurrencyInput(value: unknown, locale: string) {
   const numericValue = Number(value)
 
@@ -23,7 +25,7 @@ export function formatMoneyInput(value: unknown, locale: string) {
 }
 
 export function parseMoneyInput(value: string) {
-  const digits = value.replace(/\D/g, '').replace(/^0+/, '').slice(0, MONEY_INPUT_MAX_DIGITS)
+  const digits = digitsOnly(value).replace(/^0+/, '').slice(0, MONEY_INPUT_MAX_DIGITS)
 
   return digits ? Number(digits) / 100 : 0
 }
@@ -39,7 +41,7 @@ export function getNumberSeparators(locale: string) {
 export function parseIntegerCurrencyInput(value: string, locale: string) {
   const { group, decimal } = getNumberSeparators(locale)
   const integerPart = value.split(decimal)[0] ?? ''
-  const digits = integerPart.split(group).join('').replace(/\D/g, '')
+  const digits = digitsOnly(integerPart.split(group).join(''))
 
   return digits ? Number(digits) : 0
 }

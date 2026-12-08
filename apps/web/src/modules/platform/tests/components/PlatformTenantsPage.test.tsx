@@ -12,7 +12,7 @@ const { useTenantsPage, mutateAsync, enqueueSnackbar, actor } = vi.hoisted(() =>
   useTenantsPage: vi.fn(),
   mutateAsync: vi.fn(),
   enqueueSnackbar: vi.fn(),
-  actor: { key: 'admin-1:ADMIN', enabled: true, canManage: true },
+  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true },
 }))
 vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor: () => actor }))
 vi.mock('../../hooks/use-tenants', () => ({
@@ -265,6 +265,22 @@ describe('PlatformTenantsPage', () => {
       screen.queryByRole('button', { name: 'Editar conta de Roberto Lima' }),
     ).not.toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Roberto Lima/ })).toBeVisible()
+  })
+
+  it('does not offer to edit the account of the renters system tenant', () => {
+    vi.mocked(useTenantsPage).mockImplementation(
+      serverPage([
+        ...tenants,
+        { ...tenants[0], id: 'locatarios', name: 'Locatários', slug: 'locatarios' },
+      ]),
+    )
+    renderPage()
+
+    expect(screen.getByRole('row', { name: /Locatários/ })).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'Editar conta de Locatários' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar conta de Roberto Lima' })).toBeVisible()
   })
 
   it('pages through the server results', async () => {

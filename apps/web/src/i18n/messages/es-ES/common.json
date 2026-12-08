@@ -17,7 +17,17 @@
     "backHome": "Volver al inicio",
     "notFound": "Página no encontrada.",
     "unexpectedTitle": "Algo salió mal.",
-    "unexpectedDescription": "Nuestro equipo fue notificado. Inténtalo nuevamente en unos instantes."
+    "unexpectedDescription": "Nuestro equipo fue notificado. Inténtalo nuevamente en unos instantes.",
+    "retry": "Intentar de nuevo"
+  },
+  "apiErrors": {
+    "rateLimited": "Demasiadas solicitudes en poco tiempo. Inténtalo de nuevo en {seconds} s.",
+    "rateLimitedNoDelay": "Demasiadas solicitudes en poco tiempo. Espera un momento e inténtalo de nuevo.",
+    "temporarilyUnavailable": "Servicio temporalmente no disponible. Inténtalo de nuevo en {seconds} s.",
+    "temporarilyUnavailableNoDelay": "Servicio temporalmente no disponible. Espera un momento e inténtalo de nuevo.",
+    "unauthorized": "Tu sesión ha expirado. Inicia sesión de nuevo para continuar.",
+    "forbidden": "No tienes permiso para realizar esta acción.",
+    "unexpected": "No se pudo completar la acción. Inténtalo de nuevo."
   },
   "appShell": {
     "ariaLabel": "Navegación principal",
@@ -140,6 +150,7 @@
     "emailChangeConfirm": "Confirmar e iniciar sesión de nuevo",
     "emailChangeSend": "Enviar código",
     "emailChangeRateLimit": "Espera antes de solicitar otro código.",
+    "emailChangeDeliveryFailed": "No se pudo enviar el código de confirmación. Espera 1 minuto y solicita un nuevo envío.",
     "emailAlreadyInUse": "Este correo ya está en uso.",
     "emailChangeError": "No se pudo cambiar el correo. Inténtalo de nuevo.",
     "emailChange": {

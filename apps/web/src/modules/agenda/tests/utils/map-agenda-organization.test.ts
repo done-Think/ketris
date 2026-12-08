@@ -1,8 +1,14 @@
-import { expect, it } from 'vitest'
-import dayjs from 'dayjs'
+import { afterEach, expect, it } from 'vitest'
 import { mapAgendaOrganization } from '../../utils/map-agenda-organization'
 
+const originalTimeZone = process.env.TZ
+
+afterEach(() => {
+  process.env.TZ = originalTimeZone
+})
+
 it('preserves charge due dates and shows a scheduled ticket only on its service date', () => {
+  process.env.TZ = 'UTC'
   const createdAt = '2026-10-20T15:00:00Z'
   const scheduledAt = '2026-10-22T17:30:00Z'
   const result = mapAgendaOrganization(
@@ -37,8 +43,8 @@ it('preserves charge due dates and shows a scheduled ticket only on its service 
   expect(result.find((item) => item.kind === 'ticketOpened')).toBeUndefined()
   expect(result.find((item) => item.kind === 'ticketScheduled')).toMatchObject({
     sourceId: 'ticket',
-    date: dayjs(scheduledAt).format('YYYY-MM-DD'),
-    time: dayjs(scheduledAt).format('HH:mm'),
+    date: '2026-10-22',
+    time: '14:30',
   })
 })
 
@@ -78,6 +84,6 @@ it('shows an unscheduled ticket on its opening date so the agency can schedule i
   expect(opened).toMatchObject({
     kind: 'ticketOpened',
     sourceId: 'ticket',
-    date: dayjs(createdAt).format('YYYY-MM-DD'),
+    date: '2026-10-20',
   })
 })

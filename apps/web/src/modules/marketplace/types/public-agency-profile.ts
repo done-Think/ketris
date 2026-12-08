@@ -1,8 +1,6 @@
 import type { components } from '@shared/types/generated/api'
 export type PublicAgencyListingSummary = components['schemas']['AgencyListingSummary']
 
-export type PublicAgencyTeamHighlight = components['schemas']['AgencyTeamHighlight']
-
 export type PublicAgencyProfile = components['schemas']['PublicAgencyProfile']
 
 export type ListAgencyProfilesResponse = components['schemas']['ListAgenciesResponse']

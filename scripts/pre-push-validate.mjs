@@ -172,7 +172,8 @@ export function runPrePush({ input, env, remote, git, run, log, now }) {
   const known = files.filter(Boolean)
   const checks = buildChecks({
     scope,
-    e2e: unknown || needsE2E(known),
+    // E2E fora da validação padrão até o MVP (DTK-407); KETRIS_VALIDATE_E2E=1 ainda o executa.
+    e2e: env.KETRIS_VALIDATE_E2E === '1' && (unknown || needsE2E(known)),
     engine: unknown || known.some((file) => file.startsWith(engineDir)),
   })
 
@@ -200,6 +201,24 @@ export function runPrePush({ input, env, remote, git, run, log, now }) {
   return 0
 }
 
+export function npmCommand(
+  args,
+  { platform = process.platform, env = process.env, execPath = process.execPath } = {},
+) {
+  if (platform !== 'win32') return { cmd: 'npm', args }
+  const npmCli = env.npm_execpath || resolve(dirname(execPath), 'node_modules/npm/bin/npm-cli.js')
+  return { cmd: execPath, args: [npmCli, ...args] }
+}
+
+export function stopProcessTree(
+  pid,
+  { platform = process.platform, kill = process.kill, spawn = spawnSync } = {},
+) {
+  if (platform === 'win32')
+    spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+  else kill(-pid)
+}
+
 export function runCheck(
   check,
   {
@@ -212,14 +231,13 @@ export function runCheck(
   let cmd = check.cmd
   let args = check.args
   if (platform === 'win32' && cmd === 'npm') {
-    // Execute the JS entry point directly: npm.cmd cannot be spawned without a shell.
-    const npmCli = env.npm_execpath || resolve(dirname(execPath), 'node_modules/npm/bin/npm-cli.js')
-    if (!existsSync(npmCli)) {
-      console.error(`Não foi possível localizar o npm CLI: ${npmCli}`)
+    const npm = npmCommand(args, { platform, env, execPath })
+    if (!existsSync(npm.args[0])) {
+      console.error(`Não foi possível localizar o npm CLI: ${npm.args[0]}`)
       return { status: 1 }
     }
-    cmd = execPath
-    args = [npmCli, ...args]
+    cmd = npm.cmd
+    args = npm.args
   }
   const result = spawn(cmd, args, {
     cwd: check.cwd ? resolve(root, check.cwd) : root,

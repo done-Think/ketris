@@ -23,6 +23,7 @@ import {
 } from '../hooks/use-properties'
 import type { PropertyRowActionsProps } from '../types/dashboard-property'
 import { extractErrorMessage } from '@shared/utils/error-message'
+import { canPublishStatus } from '../utils/property-publication'
 import { DeletePropertyDialog } from './DeletePropertyDialog'
 
 export function PropertyRowActions({ property, onView }: PropertyRowActionsProps) {
@@ -50,6 +51,9 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
         )))
   const isPublished = property.apiStatus === 'PUBLISHED'
   const publicationRestricted = session?.role === 'AGENT' && property.agencyManaged === true
+  const showPublicationAction = isPublished
+    ? !publicationRestricted
+    : canPublishStatus(property.apiStatus)
   const isMutating =
     publishProperty.isPending || unpublishProperty.isPending || deleteProperty.isPending
 
@@ -126,7 +130,7 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
               </ListItemIcon>
               <ListItemText>{detailT('edit')}</ListItemText>
             </MenuItem>
-            {!isPublished || !publicationRestricted ? (
+            {showPublicationAction ? (
               <MenuItem onClick={handleTogglePublish} disabled={isMutating}>
                 <ListItemIcon>
                   {isPublished ? (

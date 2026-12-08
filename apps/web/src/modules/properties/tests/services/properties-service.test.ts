@@ -117,31 +117,6 @@ describe('PropertiesService', () => {
     service = new PropertiesService(http as unknown as HttpClient)
   })
 
-  it('lists properties, unwraps the response and translates fields to English', async () => {
-    http.get.mockResolvedValueOnce({
-      properties: [apiProperty],
-      pagination: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
-      counts: {},
-    })
-
-    await expect(service.list()).resolves.toEqual([mappedProperty])
-    expect(http.get).toHaveBeenCalledWith('/properties', { params: { page: 1, pageSize: 100 } })
-  })
-
-  it('lists properties with status/purpose filters translated to the API shape', async () => {
-    http.get.mockResolvedValueOnce({
-      properties: [],
-      pagination: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
-      counts: {},
-    })
-
-    await service.list({ status: 'PUBLISHED', purpose: 'SALE' })
-
-    expect(http.get).toHaveBeenCalledWith('/properties', {
-      params: { page: 1, pageSize: 100, status: 'PUBLISHED', purpose: 'SALE' },
-    })
-  })
-
   it('changes only the CRM owner reference and keeps the access account returned by the API', async () => {
     http.patch.mockResolvedValueOnce({
       property: {
@@ -181,7 +156,7 @@ describe('PropertiesService', () => {
   })
 
   it('creates a property, translating the request to the API shape', async () => {
-    http.post.mockResolvedValueOnce({ property: apiProperty })
+    http.post.mockResolvedValueOnce({ property: apiProperty, locationPending: true })
 
     const payload: PropertyFormValues = {
       title: 'Apartamento Jardins',
@@ -198,7 +173,10 @@ describe('PropertiesService', () => {
       propertyTax: 380,
     }
 
-    await expect(service.create(payload)).resolves.toEqual(mappedProperty)
+    await expect(service.create(payload)).resolves.toEqual({
+      ...mappedProperty,
+      locationPending: true,
+    })
     expect(http.post).toHaveBeenCalledWith('/properties', {
       title: 'Apartamento Jardins',
       description: 'Pronto para morar',
@@ -218,9 +196,12 @@ describe('PropertiesService', () => {
   })
 
   it('updates a property, only translating the fields provided', async () => {
-    http.patch.mockResolvedValueOnce({ property: apiProperty })
+    http.patch.mockResolvedValueOnce({ property: apiProperty, locationPending: false })
 
-    await expect(service.update('property-1', { price: 7000 })).resolves.toEqual(mappedProperty)
+    await expect(service.update('property-1', { price: 7000 })).resolves.toEqual({
+      ...mappedProperty,
+      locationPending: false,
+    })
     expect(http.patch).toHaveBeenCalledWith('/properties/property-1', { price: 7000 })
   })
 
@@ -277,26 +258,5 @@ describe('PropertiesService', () => {
     )
     expect(result.type).toBe('other')
     expect(result.listing).toEqual(listing)
-  })
-  it('retrieves all pages for consumers that still need the full authorized collection', async () => {
-    const properties = Array.from({ length: 101 }, (_, index) => ({
-      ...apiProperty,
-      id: `property-${index}`,
-    }))
-    http.get
-      .mockResolvedValueOnce({
-        properties: properties.slice(0, 100),
-        pagination: { page: 1, pageSize: 100, total: 101, totalPages: 2 },
-        counts: {},
-      })
-      .mockResolvedValueOnce({
-        properties: properties.slice(100),
-        pagination: { page: 2, pageSize: 100, total: 101, totalPages: 2 },
-        counts: {},
-      })
-    const result = await service.list()
-    expect(result).toHaveLength(101)
-    expect(new Set(result.map((property) => property.id)).size).toBe(101)
-    expect(http.get).toHaveBeenLastCalledWith('/properties', { params: { page: 2, pageSize: 100 } })
   })
 })

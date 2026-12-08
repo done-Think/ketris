@@ -8,8 +8,6 @@ import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useProperties } from '@modules/properties/hooks/use-properties'
-
 import { MaintenanceDashboardPage } from '../../components/MaintenanceDashboardPage'
 import {
   useCreateMaintenanceTicket,
@@ -57,13 +55,6 @@ vi.mock('@/i18n/navigation', async () => {
   }
 })
 
-vi.mock('@shared/hooks/use-dashboard-face-check-notifications', () => ({
-  useDashboardFaceCheckNotifications: () => [],
-}))
-vi.mock('@shared/hooks/use-dashboard-agenda-notifications', () => ({
-  useDashboardAgendaNotifications: () => [],
-}))
-
 vi.mock('../../hooks/use-maintenance', () => ({
   useMaintenanceTickets: vi.fn(),
   useMaintenanceTicket: vi.fn(),
@@ -75,10 +66,6 @@ vi.mock('../../hooks/use-maintenance', () => ({
 
 vi.mock('../../components/MaintenanceLinksDialog', () => ({
   MaintenanceLinksDialog: () => null,
-}))
-
-vi.mock('@modules/properties/hooks/use-properties', () => ({
-  useProperties: vi.fn(),
 }))
 
 const listItems: ApiMaintenanceTicketListItem[] = [
@@ -212,9 +199,6 @@ function mockDefaults() {
       }) as unknown as ReturnType<typeof useMaintenanceTicket>,
   )
 
-  vi.mocked(useProperties).mockReturnValue({
-    data: properties,
-  } as unknown as ReturnType<typeof useProperties>)
   vi.mocked(useMaintenanceOptions).mockReturnValue({
     data: {
       contracts: properties.map((property) => ({
@@ -372,8 +356,7 @@ describe('MaintenanceDashboardPage', () => {
     const user = userEvent.setup()
     render(<MaintenanceDashboardPage />)
 
-    const [propertySelect] = screen.getAllByRole('combobox')
-    await user.click(propertySelect)
+    await user.click(screen.getByRole('combobox', { name: 'Imóvel' }))
     await user.click(await screen.findByRole('option', { name: 'Casa Vila Madalena' }))
 
     expect(screen.getByText('Rachadura na parede')).toBeVisible()

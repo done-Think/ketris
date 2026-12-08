@@ -70,7 +70,7 @@ Para parar o banco: `docker compose down` (mantém os dados) ou `docker compose 
 
 ```bash
 npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # next typegen + tsc --noEmit; já define --max-old-space-size=6144 (usa ~3 GB), sem configurar NODE_OPTIONS
 npm run test        # Vitest
 npm run e2e         # Cypress
 npm run format      # Prettier
@@ -83,7 +83,49 @@ npm run api:generate # atualiza OpenAPI e os tipos HTTP do front
 npm run api:check    # falha quando o contrato gerado está desatualizado
 ```
 
-O seed cria apenas o platform admin do Ketris, com `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`
+### Makefile (atalhos locais)
+
+```bash
+make all            # Postgres + migrations + seed (api) e Next.js (web) em http://localhost:3000
+make api            # só o backend: Postgres, migrations, Prisma Client e seed
+make web            # só o Next.js (interface + Route Handlers da API)
+make db-reset       # APAGA o banco local e recria (pede confirmação; CONFIRM=s pula)
+make codes-watch    # mostra códigos de e-mail pendentes em .local/email-codes.txt (SES não envia em localhost)
+make api-docs       # = npm run api:generate
+make api-smoke      # chama todas as rotas documentadas e valida status e schemas
+make help           # lista tudo
+```
+
+`make codes`/`codes-watch` recuperam códigos de cadastro, troca de e-mail e recuperação de senha
+a partir do hash gravado no banco, e só aceitam `DATABASE_URL` local.
+
+### Swagger / OpenAPI
+
+A documentação interativa fica em `http://localhost:3000/api/docs` e o documento em
+`/api/docs/openapi.json` (cópia versionada em `apps/web/openapi.json`). Cada módulo descreve suas
+rotas em `src/server/<módulo>/openapi.ts`; `src/server/openapi/standardize.ts` aplica as
+convenções comuns (operationId, segurança explícita, 401 nas rotas autenticadas, `ErrorResponse`
+em todo erro JSON, cabeçalho `X-Ketris-Api-Version` e 409 `CLIENT_UPDATE_REQUIRED`).
+
+`src/server/openapi/tests/route-coverage.test.ts` falha quando um `route.ts` exporta um método
+sem documentação. As exceções intencionais (NextAuth, Swagger, jobs internos e criação de admins,
+FR-005 da spec 003) ficam listadas no teste com o motivo.
+
+Para testar todas as rotas contra o servidor local:
+
+```bash
+API_SMOKE_TENANT_EMAIL=... API_SMOKE_TENANT_PASSWORD=... \
+API_SMOKE_PLATFORM_EMAIL=... API_SMOKE_PLATFORM_PASSWORD=... make api-smoke
+```
+
+Leituras usam IDs reais; escritas são sondas sem efeito (ID inexistente e corpo vazio). O script
+recusa URLs que não sejam locais.
+
+O seed exige `PLATFORM_ADMIN_EMAIL` válido, sem endereço padrão. Em produção
+(`NODE_ENV` ou `VERCEL_ENV`), exige também a autorização pontual `KETRIS_ALLOW_PRODUCTION_SEED=1`.
+As guardas executam antes de qualquer consulta ou escrita. Ver [integridade do banco](docs/database-integrity.md).
+
+O seed cria apenas o platform admin do Ketris e o tenant de sistema dos locatários, com `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`
 e `PLATFORM_ADMIN_PASSWORD` do `.env` (a senha é obrigatória; o seed para com erro se faltar). Se já
 existir um platform admin, nada é alterado. O platform admin não tem etapa de confirmação de
 e-mail: a conta nasce ativa e já pode entrar. Imobiliárias, corretores e imóveis são criados pelo
@@ -119,9 +161,14 @@ Essa consulta não fornece coordenadas nem confirma a posição exata do imóvel
 
 ## Validação local (Husky + commitlint)
 
+> **E2E fora do CI até o MVP (DTK-407).** O job `auth-e2e` foi retirado do CI e o
+> `validate:local` não roda mais o Cypress por padrão. As specs continuam em `apps/web/cypress`:
+> rode com `npm run e2e` ou com `KETRIS_VALIDATE_E2E=1 npm run validate:local`. A volta, com o CI
+> paralelizado, está na DTK-406.
+
 O fluxo tem três camadas: o **commit** valida a mensagem em segundos, o **pre-push** roda uma
 validação rápida (1 a 2 minutos) e o **CI do GitHub** continua sendo a fonte de verdade, com a suíte
-completa e o E2E (Cypress) como portão do PR. Os hooks são instalados pelo `npm install` (script
+completa como portão do PR. Os hooks são instalados pelo `npm install` (script
 `prepare`).
 
 **No commit** (`.husky/pre-commit` e `.husky/commit-msg`):
@@ -153,14 +200,14 @@ alterações rastreadas sem commit. Ao passar, o hook grava uma atestação `fas
 
 **Antes de abrir o PR (opcional): `npm run validate:local`** roda a suíte **completa** no commit
 atual: o que o pre-push roda, mais integração, Face Check, o motor Python (quando o diff toca
-`services/face_check_engine`) e o **E2E (build + Cypress)**, que só roda quando o diff toca o app
-(`apps/web`, exceto `.md`, ou `package*.json`). Leva vários minutos (cerca de 8 com E2E); precisa das
-portas 3000, 3101 e 3102 livres e de memória sobrando (o build usa até 4 GB). Ao passar, grava uma
-atestação `full` e a envia.
+`services/face_check_engine`). Com `KETRIS_VALIDATE_E2E=1`, também roda o **E2E (build + Cypress)**
+quando o diff toca o app (`apps/web`, exceto `.md`, ou `package*.json`); nesse caso precisa das portas
+3000, 3101 e 3102 livres e de memória sobrando (o build usa até 4 GB). Ao passar, grava uma atestação
+`full` e a envia.
 
-**Como o CI usa isso:** o CI continua rodando a suíte completa, inclusive o E2E, em todo PR; esse é
+**Como o CI usa isso:** o CI continua rodando a suíte completa (`quality`) em todo PR; esse é
 o portão obrigatório. A única exceção é uma atestação `full` do mesmo conteúdo (_tree_) do PR ou da
-`dev`: nesse caso o CI pula `quality` e `auth-e2e`. A atestação `fast` do pre-push **não** dispensa o
+`dev`: nesse caso o CI pula `quality`. A atestação `fast` do pre-push **não** dispensa o
 CI, e só aparece no resumo da execução. No merge para a `dev`, o CI reaproveita a evidência do PR,
 como antes. Mudanças em `.github/`, `.husky/` ou nos scripts de validação sempre rodam a suíte
 completa.
@@ -193,5 +240,5 @@ Host github.com
 
 **Limites:** o hook roda na máquina do desenvolvedor, então ele não é uma barreira inviolável. Para
 garantir, proteja `dev` e `main` no GitHub (PR obrigatório, checks obrigatórios e sem force push). A
-validação local não cobre o ensaio de renome (`db:rehearse-english-rename`) nem
-`staging-release-db.test.mjs`; mudanças que dependem deles ficam a cargo do CI.
+validação local não cobre o `staging-release-db.test.mjs`; mudanças que dependem dele ficam a
+cargo do CI. O ensaio de renome para inglês foi arquivado em `scripts/archive/` (DTK-264).

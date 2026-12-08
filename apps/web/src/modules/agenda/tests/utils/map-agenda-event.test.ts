@@ -39,6 +39,19 @@ const baseApiEvent: AgendaEventApi = {
 }
 
 describe('toAgendaEvent', () => {
+  it('shows the São Paulo date and time when the browser is in UTC', () => {
+    const originalTimeZone = process.env.TZ
+    process.env.TZ = 'UTC'
+    try {
+      expect(toAgendaEvent(baseApiEvent)).toMatchObject({
+        scheduledDate: '2026-10-05',
+        time: '10:00',
+        durationMinutes: 60,
+      })
+    } finally {
+      process.env.TZ = originalTimeZone
+    }
+  })
   it('preserves the read-only participant flag returned by the API', () => {
     expect(toAgendaEvent({ ...baseApiEvent, readOnly: true })).toMatchObject({ readOnly: true })
   })

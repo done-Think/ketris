@@ -8,6 +8,7 @@ import type { ClipboardEvent, KeyboardEvent } from 'react'
 import { Box, Typography } from '@mui/material'
 
 import { Controller, type FieldValues } from 'react-hook-form'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 import type { VerificationCodeFieldProps } from '../types/verification-code'
 
@@ -52,7 +53,7 @@ export function VerificationCodeField<TFieldValues extends FieldValues>({
         }
 
         function handleChange(index: number, rawValue: string) {
-          const onlyDigits = rawValue.replace(/\D/g, '')
+          const onlyDigits = digitsOnly(rawValue)
 
           if (onlyDigits.length > 1) {
             distributeFrom(index, onlyDigits)
@@ -69,7 +70,7 @@ export function VerificationCodeField<TFieldValues extends FieldValues>({
         }
 
         function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
-          const pasted = event.clipboardData.getData('text').replace(/\D/g, '')
+          const pasted = digitsOnly(event.clipboardData.getData('text'))
 
           if (!pasted) return
 

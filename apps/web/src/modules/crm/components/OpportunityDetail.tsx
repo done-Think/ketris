@@ -24,12 +24,14 @@ import {
   useCrmAuthorizedProperty,
   useOpportunity,
   useOpportunityActivities,
+  useRespondToOpportunity,
   useUpdateOpportunity,
 } from '../hooks/use-opportunities'
 import type {
   Opportunity,
   OpportunityEditFormValues,
   OpportunityStatus,
+  RespondOpportunityPayload,
 } from '../types/opportunity'
 import type {
   OpportunityActivitiesPanelProps,
@@ -49,6 +51,7 @@ import { OpportunityNextActionsPanel } from './opportunity-detail/OpportunityNex
 import { OpportunityPropertyPanel } from './opportunity-detail/OpportunityPropertyPanel'
 import { OpportunityResponsiblePanel } from './opportunity-detail/OpportunityResponsiblePanel'
 import { OpportunityStageMenu } from './opportunity-detail/OpportunityStageMenu'
+import { RespondOpportunityDialog } from './opportunity-detail/RespondOpportunityDialog'
 import { StatusChangeDialog } from './opportunity-detail/StatusChangeDialog'
 
 function toDateInput(value: string | null): string {
@@ -90,11 +93,13 @@ export function OpportunityDetail({ opportunityId }: OpportunityDetailProps) {
   const propertyQuery = useCrmAuthorizedProperty(opportunity?.propertyId)
   const updateOpportunity = useUpdateOpportunity()
   const archiveOpportunity = useArchiveOpportunity()
+  const respondToOpportunity = useRespondToOpportunity()
   const { enqueueSnackbar } = useSnackbar()
   const [stageMenuAnchor, setStageMenuAnchor] = useState<HTMLElement | null>(null)
   const [nextStatus, setNextStatus] = useState<OpportunityStatus | null>(null)
   const [editOpen, setEditOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(false)
+  const [respondOpen, setRespondOpen] = useState(false)
 
   const activities = useMemo<OpportunityActivitiesPanelProps['activities']>(
     () =>
@@ -238,7 +243,8 @@ export function OpportunityDetail({ opportunityId }: OpportunityDetailProps) {
 
   const currentOpportunity = opportunity
   const stage = opportunityStageByStatus[currentOpportunity.status]
-  const isMutating = updateOpportunity.isPending || archiveOpportunity.isPending
+  const isMutating =
+    updateOpportunity.isPending || archiveOpportunity.isPending || respondToOpportunity.isPending
   const property = propertyQuery.data
   const propertyLocation = property
     ? [property.neighborhood, property.city].filter(Boolean).join(' · ') || t('unknownLocation')
@@ -301,6 +307,16 @@ export function OpportunityDetail({ opportunityId }: OpportunityDetailProps) {
       enqueueSnackbar(extractErrorMessage(error, t('updateError')), {
         variant: 'error',
       })
+    }
+  }
+
+  async function confirmRespond(payload: RespondOpportunityPayload) {
+    try {
+      await respondToOpportunity.mutateAsync({ id: currentOpportunity.id, payload })
+      enqueueSnackbar(t(`respond.success.${payload.action}`), { variant: 'success' })
+      setRespondOpen(false)
+    } catch (error) {
+      enqueueSnackbar(extractErrorMessage(error, t('respond.error')), { variant: 'error' })
     }
   }
 
@@ -394,6 +410,7 @@ export function OpportunityDetail({ opportunityId }: OpportunityDetailProps) {
           isMutating={isMutating}
           onStageMenuOpen={(event) => setStageMenuAnchor(event.currentTarget)}
           onDiscardLead={() => setNextStatus('REJECTED')}
+          onRespond={() => setRespondOpen(true)}
           onEdit={openEditDialog}
           onArchive={() => setArchiveOpen(true)}
         />
@@ -413,6 +430,15 @@ export function OpportunityDetail({ opportunityId }: OpportunityDetailProps) {
         isPending={updateOpportunity.isPending}
         onClose={() => setNextStatus(null)}
         onConfirm={confirmStatusChange}
+      />
+
+      <RespondOpportunityDialog
+        key={`${currentOpportunity.id}-${respondOpen}`}
+        open={respondOpen}
+        opportunity={currentOpportunity}
+        isPending={respondToOpportunity.isPending}
+        onClose={() => setRespondOpen(false)}
+        onConfirm={confirmRespond}
       />
 
       <EditOpportunityDialog

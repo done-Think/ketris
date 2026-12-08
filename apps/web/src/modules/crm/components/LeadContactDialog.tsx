@@ -1,6 +1,6 @@
 'use client'
 
-import { getPhoneDigits, getWhatsAppUrl } from '../utils/contact-links'
+import { getWhatsAppUrl } from '../utils/contact-links'
 
 import * as crmStyles from '../styles/lead-contact-dialog.styles'
 
@@ -25,6 +25,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { getPathname } from '@/i18n/navigation'
 import { defaultLocale, isAppLocale } from '@/i18n/routing'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 import { leadStageOptions } from '../config/lead-creation'
 import type { LeadContactDialogProps } from '../types/lead'
@@ -98,11 +99,11 @@ export function LeadContactDialog({
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.2}>
             <Button
               component="a"
-              href={`tel:${getPhoneDigits(lead.phone)}`}
+              href={`tel:${digitsOnly(lead.phone)}`}
               onClick={(event) => {
                 if (onContactAction?.('PHONE') === false) event.preventDefault()
               }}
-              disabled={contactActionPending || !getPhoneDigits(lead.phone)}
+              disabled={contactActionPending || !digitsOnly(lead.phone)}
               variant="contained"
               fullWidth
               startIcon={<PhoneRoundedIcon sx={crmStyles.phoneRoundedIconSx} />}
@@ -130,7 +131,7 @@ export function LeadContactDialog({
               onClick={(event) => {
                 if (onContactAction?.('WHATSAPP') === false) event.preventDefault()
               }}
-              disabled={contactActionPending || !getPhoneDigits(lead.phone)}
+              disabled={contactActionPending || !digitsOnly(lead.phone)}
               target="_blank"
               rel="noreferrer"
               variant="outlined"

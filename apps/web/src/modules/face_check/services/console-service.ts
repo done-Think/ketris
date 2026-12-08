@@ -1,4 +1,4 @@
-import { isCancel } from 'axios'
+import axios, { isCancel } from 'axios'
 
 import { httpClient } from '@shared/lib/api/http-client'
 
@@ -22,9 +22,9 @@ async function privateRequest<T>(operation: () => Promise<T>): Promise<T> {
     return await operation()
   } catch (error) {
     if (isCancel(error)) throw error
-    const response = (error as { response?: { status?: number; data?: unknown } })?.response
+    const response = axios.isAxiosError(error) ? error.response : undefined
     if (response?.data instanceof Blob) {
-      const body = await response.data
+      const body: unknown = await response.data
         .text()
         .then((text) => JSON.parse(text))
         .catch(() => undefined)

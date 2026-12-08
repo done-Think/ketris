@@ -5,7 +5,11 @@ import { authContainer } from '@server/auth/container'
 import { toAuthenticatedUserResponse } from '@server/auth/application/user-response'
 import { loginRequestSchema } from '@server/auth/schemas/login.schema'
 import { parseJsonBody, withErrorHandling } from '@server/shared/http'
-import { EmailNotVerifiedError, TenantSelectionRequiredError } from '@server/auth/domain/errors'
+import {
+  EmailNotVerifiedError,
+  TenantSelectionRequiredError,
+  TooManyLoginAttemptsError,
+} from '@server/auth/domain/errors'
 import { startEmailVerification } from '@server/auth/application/start-email-verification'
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
@@ -28,6 +32,15 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     }
     if (error instanceof TenantSelectionRequiredError) {
       return NextResponse.json({ outcome: 'SELECT_TENANT', tenants: error.tenants })
+    }
+    if (error instanceof TooManyLoginAttemptsError) {
+      return NextResponse.json(
+        { error: { code: error.code, message: error.message } },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(error.retryAfter), 'Cache-Control': 'no-store' },
+        },
+      )
     }
     throw error
   }

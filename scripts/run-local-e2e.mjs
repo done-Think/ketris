@@ -3,6 +3,7 @@ import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { e2eSpecGlob } from './local-validation-lib.mjs'
+import { npmCommand, stopProcessTree } from './pre-push-validate.mjs'
 import { ciLikeEnv, withTemporaryDatabase } from './run-with-temp-db.mjs'
 
 // Reproduz o job `auth-e2e` do CI na máquina do desenvolvedor: banco descartável, build de
@@ -18,6 +19,7 @@ const e2eEnv = {
   NEXT_PUBLIC_APP_URL: `http://localhost:${ports.app}`,
   NEXT_PUBLIC_API_URL: '',
   AUTH_RATE_LIMIT_MAX: '1000',
+  TRUSTED_CLIENT_IP_HEADER: 'x-ketris-e2e-client-ip',
   FACE_CHECK_DATA_ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
   FACE_CHECK_S3_BUCKET_NAME: 'face-check-private-e2e',
   FACE_CHECK_RETENTION_SECRET: 'face-check-e2e-retention-secret-32-bytes',
@@ -53,9 +55,10 @@ function portIsFree(port) {
   })
 }
 
-function step(label, command, args, env) {
+function step(label, args, env) {
   console.error(`\n  • ${label}`)
-  const result = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' })
+  const npm = npmCommand(args)
+  const result = spawnSync(npm.cmd, npm.args, { cwd: root, env, stdio: 'inherit' })
   if (result.status !== 0) throw new Error(`${label} falhou.`)
 }
 
@@ -81,24 +84,19 @@ async function main() {
     const env = { ...process.env, ...e2eEnv, DATABASE_URL: databaseUrl }
     step(
       'Tipos dos testes de navegador',
-      'npm',
       ['exec', '--', 'tsc', '--noEmit', '-p', 'apps/web/cypress/tsconfig.json'],
       env,
     )
-    step('Build de produção', 'npm', ['run', 'build', '-w', '@ketris/web'], {
+    step('Build de produção', ['run', 'build', '-w', '@ketris/web'], {
       ...env,
       NODE_OPTIONS: '--max-old-space-size=4096',
     })
-    const server = spawn(
-      'npm',
-      ['run', 'start', '-w', '@ketris/web', '--', '--hostname', 'localhost'],
-      { cwd: root, env, stdio: 'ignore', detached: true },
-    )
+    const start = npmCommand(['run', 'start', '-w', '@ketris/web', '--', '--hostname', 'localhost'])
+    const server = spawn(start.cmd, start.args, { cwd: root, env, stdio: 'ignore', detached: true })
     try {
       await waitForServer()
       step(
         'Cypress (Electron)',
-        'npm',
         [
           'exec',
           '-w',
@@ -117,7 +115,7 @@ async function main() {
       )
     } finally {
       try {
-        process.kill(-server.pid)
+        stopProcessTree(server.pid)
       } catch {
         /* já encerrado */
       }

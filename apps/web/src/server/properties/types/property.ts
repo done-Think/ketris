@@ -85,6 +85,8 @@ export interface Property {
   characteristics: PropertyCharacteristics
 }
 
+export type SavedProperty = Property & { locationPending: boolean }
+
 export interface NewProperty {
   brokerIds?: string[]
   tenantId: string
@@ -151,14 +153,6 @@ export interface PropertyListFilters {
 export interface RentedProperty {
   propertyId: string
   tenantId: string
-}
-
-export interface ActiveContractProperty {
-  contractId: string
-  propertyId: string
-  contractStatus:
-    'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
-  purpose: PropertyPurpose
 }
 
 export interface PropertyOwnerOption {

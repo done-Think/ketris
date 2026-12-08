@@ -3,7 +3,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { useListState } from '@shared/hooks/use-list-state'
 
 import {
@@ -79,7 +78,7 @@ export function useSearchResults(
   }: SearchResultsPageProps,
   browserLocation?: MapLocation,
 ) {
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const tFeatures = useTranslations('marketplace.propertyFeatures')
   const { viewMode, setViewMode } = useViewModePreference(viewModeScopeByPurpose[purpose])
   const {

@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import type { AppLocale } from '@/i18n/types/locale.types'
+import { resolveLocale } from '@/i18n/routing'
 import type { FaceCheckDatabase } from '../types/access'
 import type {
   FaceCheckInvitationDelivery,
@@ -42,7 +42,7 @@ export class PrismaFaceCheckInvitationRepository implements FaceCheckInvitationR
     })
     return rows.map(({ session, locale, ...row }) => ({
       ...row,
-      locale: locale as AppLocale,
+      locale: resolveLocale(locale),
       expiresAt: session.expiresAt,
     }))
   }

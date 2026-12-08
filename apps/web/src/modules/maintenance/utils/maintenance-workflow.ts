@@ -1,4 +1,5 @@
 import type { MaintenanceWorkflowSelection } from '../types/maintenance'
+import type { MaintenanceProviderOption } from '../types/maintenance-provider'
 import type { MaintenanceWorkflowFormValues } from '../types/maintenance-workflow'
 import type { MaintenanceAction } from '../types/service'
 
@@ -37,4 +38,11 @@ export function buildMaintenanceWorkflowAction(
     default:
       return { action: selection.action }
   }
+}
+
+export function withoutReplacedProvider(
+  options: MaintenanceProviderOption[],
+  replacedProviderId?: string,
+) {
+  return options.filter((option) => option.id !== replacedProviderId)
 }

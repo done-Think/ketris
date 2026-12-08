@@ -1,5 +1,6 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
+import { storedImageContentTypes } from '@server/shared/config/uploaded-images'
 import {
   propertyNegotiationConditions,
   hasConflictingConditions,
@@ -122,6 +123,16 @@ export const propertyResponseSchema = z
   })
   .openapi('TenantPropertyResponse')
 
+export const propertySaveResponseSchema = z
+  .object({
+    property: propertySchema,
+    locationPending: z.boolean().openapi({
+      description:
+        'Verdadeiro quando o serviço de mapas estava indisponível e o endereço ficou sem coordenadas.',
+    }),
+  })
+  .openapi('TenantPropertySaveResponse')
+
 export const propertiesResponseSchema = z
   .object({
     properties: z.array(propertySchema),
@@ -154,7 +165,7 @@ export const propertyMediaUploadResponseSchema = z
   .object({
     media: z.object({
       url: z.string(),
-      contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+      contentType: z.enum(storedImageContentTypes),
     }),
   })
   .openapi('UploadTenantPropertyMediaResponse')

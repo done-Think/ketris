@@ -8,54 +8,7 @@ export interface paths {
       cookie?: never
     }
     /** Visão geral consolidada da agência (tenant), restrita a OWNER/ADMIN */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Visão geral da agência para o tenant autenticado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgencyOverviewResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator sem permissão para ver a visão geral da agência. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAgencyDashboardOverview']
     put?: never
     post?: never
     delete?: never
@@ -75,135 +28,13 @@ export interface paths {
      * Lista eventos de agenda visíveis ao usuário autenticado num período
      * @description OWNER: retorna todos os eventos do tenant. AGENT: eventos coletivos e os direcionados ao próprio corretor. PROPERTY_OWNER: eventos não internos vinculados ao usuário ou aos seus imóveis. Eventos legados mantêm o compartilhamento anterior. O intervalo [start, end) deve cruzar o período informado. RENTER: retorna somente eventos não internos em que ele é o dono explícito ou participante vinculado, combinados com os filtros de período e responsibleId, na visão reduzida RenterAgendaEvent (sem notas, contato do participante, e-mails ou IDs internos).
      */
-    get: {
-      parameters: {
-        query?: {
-          from?: string | null
-          responsibleId?: string
-          to?: string | null
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de eventos no período (AgendaEvent para a equipe, RenterAgendaEvent para RENTER). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventsResponse']
-          }
-        }
-        /** @description Parâmetros de período inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAgendaEvents']
     put?: never
     /**
      * Cria um evento de agenda para o tenant autenticado
      * @description responsibleId é opcional — quando omitido, o evento é atribuído a quem está autenticado. Informe propertyId (imóvel existente no tenant) ou propertyReference (referência livre). Eventos do tipo VISIT exigem duração mínima de 30 minutos e reservam o imóvel vinculado pelo ID durante todo o período, inclusive entre corretores diferentes. Fora de 08:00–18:00 (America/Sao_Paulo), o período inteiro exige outsideBusinessHoursConfirmed=true após confirmação do aviso. O responsável não pode ter outro evento (não cancelado) sobreposto ao horário informado. ownerEmail e participantEmails (opcionais) vinculam usuários com acesso de leitura: RENTER ativo (inclusive do tenant compartilhado de locatários) ou membro ativo do tenant do evento. Evento e vínculos são gravados atomicamente.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateAgendaEventRequest']
-        }
-      }
-      responses: {
-        /** @description Evento criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (inclui visita com menos de 30 minutos) ou e-mail que não pode ser vinculado (AGENDA_EVENT_USER_LINK_UNAVAILABLE — mesma resposta para qualquer motivo). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description propertyId ou responsibleId informado não existe neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O responsável já tem outro evento agendado nesse horário. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAgendaEvents']
     delete?: never
     options?: never
     head?: never
@@ -221,56 +52,7 @@ export interface paths {
      * Consulta um evento de agenda visível ao usuário autenticado
      * @description ADMIN/OWNER/AGENT consultam eventos do próprio tenant. RENTER consulta somente eventos em que é dono explícito ou participante vinculado, na visão reduzida RenterAgendaEvent.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Evento encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventReadResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento inexistente, de outro tenant ou (para RENTER) sem vínculo com o usuário — a mesma resposta em todos os casos, para não permitir enumerar IDs. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAgendaEventsById']
     put?: never
     post?: never
     delete?: never
@@ -280,71 +62,7 @@ export interface paths {
      * Atualiza os dados e o horário de um evento de agenda
      * @description Dados, destinatarios e periodo podem ser atualizados juntos. Para alterar o periodo, informe start e durationMinutes. Marcar kind=VISIT exige que o evento já tenha duração de pelo menos 30 minutos. ownerEmail: omitido mantém, null remove, e-mail troca o dono. participantEmails: omitido mantém, [] remove todos, lista substitui. Alterações e vínculos são gravados atomicamente.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateAgendaEventRequest']
-        }
-      }
-      responses: {
-        /** @description Evento atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (inclui VISIT com menos de 30 minutos) ou e-mail que não pode ser vinculado (AGENDA_EVENT_USER_LINK_UNAVAILABLE). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento ou propertyId não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchAgendaEventsById']
     trace?: never
   }
   '/agenda/events/{id}/cancel': {
@@ -357,71 +75,7 @@ export interface paths {
     get?: never
     put?: never
     /** Cancela um evento de agenda (soft — status vira CANCELLED) */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['CancelAgendaEventRequest']
-        }
-      }
-      responses: {
-        /** @description Evento cancelado com motivo, autor e data registrados. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventResponse']
-          }
-        }
-        /** @description Informe um motivo de cancelamento válido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAgendaEventsByIdCancel']
     delete?: never
     options?: never
     head?: never
@@ -441,80 +95,7 @@ export interface paths {
      * Registra o resultado de um evento: realizado ou cliente não compareceu
      * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['RecordAgendaEventOutcomeRequest']
-        }
-      }
-      responses: {
-        /** @description Resultado registrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventResponse']
-          }
-        }
-        /** @description Corpo inválido, interesse ausente em visita realizada (AGENDA_VISIT_INTEREST_REQUIRED), interesse fora de visita realizada (AGENDA_VISIT_INTEREST_NOT_ALLOWED) ou ausência em evento interno (AGENDA_NO_SHOW_INTERNAL_EVENT). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão para registrar o resultado deste evento. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT). */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAgendaEventsByIdOutcome']
     delete?: never
     options?: never
     head?: never
@@ -534,71 +115,7 @@ export interface paths {
      * Reagenda um evento (nova data/hora), marcando-o como CONFIRMED
      * @description Sem durationMinutes, mantém a duração atual do evento. Se o evento for do tipo VISIT, a duração final não pode ficar abaixo de 30 minutos. Períodos fora de 08:00–18:00 exigem outsideBusinessHoursConfirmed=true. O novo horário não pode colidir com outro evento (não cancelado) do mesmo responsável.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RescheduleAgendaEventRequest']
-        }
-      }
-      responses: {
-        /** @description Evento reagendado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaEventResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (inclui VISIT com menos de 30 minutos). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Evento não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAgendaEventsByIdReschedule']
     delete?: never
     options?: never
     head?: never
@@ -616,58 +133,7 @@ export interface paths {
      * Busca imóveis autorizados para agendamento, com paginação
      * @description Retorna apenas ID e rótulo. OWNER consulta imóveis do tenant; AGENT, os sob sua responsabilidade; PROPERTY_OWNER, os de sua propriedade; RENTER, os vinculados aos seus contratos ativos.
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          search?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página de imóveis autorizados. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AgendaPropertyOptionsResponse']
-          }
-        }
-        /** @description Parâmetros inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação necessária. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAgendaProperties']
     put?: never
     post?: never
     delete?: never
@@ -689,58 +155,7 @@ export interface paths {
      * Confirma publicamente uma alteração de e-mail por solicitação e código
      * @description Não exige sessão. O identificador opaco da solicitação não é prova suficiente: é necessário o código enviado ao novo endereço. O código expira em 10 minutos, permite até cinco tentativas inválidas e só pode ser consumido uma vez. Não ativa a conta nem aprova vínculos. A confirmação revoga todas as sessões apenas da conta alvo.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['PublicConfirmEmailChange']
-        }
-      }
-      responses: {
-        /** @description Novo e-mail confirmado e sessões da conta alvo invalidadas. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Dados, solicitação ou código inválidos, expirados ou já consumidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Novo e-mail passou a ser utilizado por outra conta do mesmo tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthEmailChangeVerify']
     delete?: never
     options?: never
     head?: never
@@ -760,56 +175,7 @@ export interface paths {
      * Envia um código para confirmar o e-mail de cadastro
      * @description Rota pública. A resposta não revela se existe cadastro pendente para o e-mail e tenant informados.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['RequestSignupVerification']
-        }
-      }
-      responses: {
-        /** @description Solicitação processada. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Limite de solicitações de código excedido. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthEmailVerificationCodes']
     delete?: never
     options?: never
     head?: never
@@ -829,67 +195,7 @@ export interface paths {
      * Confirma o e-mail de cadastro por código
      * @description Retorna a sessão quando o acesso está liberado ou informa que o vínculo aguarda aprovação.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['ConfirmSignupVerification']
-        }
-      }
-      responses: {
-        /** @description E-mail confirmado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ConfirmSignupVerificationResponse']
-          }
-        }
-        /** @description Dados ou código de confirmação inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Conta ou tenant sem acesso permitido. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthEmailVerificationCodesVerify']
     delete?: never
     options?: never
     head?: never
@@ -909,67 +215,7 @@ export interface paths {
      * Autentica um usuário por e-mail e senha
      * @description Após validar a senha, retorna os dados do usuário e tokens, ou as contas disponíveis quando é necessário selecionar tenantId. O fluxo de e-mail pendente exige confirmação antes do acesso. Mensagem de erro deliberadamente genérica para não permitir enumeração de e-mails cadastrados.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['LoginRequest']
-        }
-      }
-      responses: {
-        /** @description Sessão autenticada ou próxima etapa necessária para concluir o acesso. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LoginResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Credenciais inválidas. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Conta desativada, vínculo pendente ou acesso do tenant bloqueado. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthLogin']
     delete?: never
     options?: never
     head?: never
@@ -989,47 +235,7 @@ export interface paths {
      * Revoga um refresh token, encerrando a sessão
      * @description Idempotente: revogar um refresh token já revogado (ou inexistente) também retorna 204, sem erro.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['LogoutRequest']
-        }
-      }
-      responses: {
-        /** @description Refresh token revogado (ou já estava revogado/inexistente). */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthLogout']
     delete?: never
     options?: never
     head?: never
@@ -1047,78 +253,9 @@ export interface paths {
     put?: never
     /**
      * Envia o avatar do usuário autenticado
-     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada.
+     * @description Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': components['schemas']['AvatarUploadRequest']
-        }
-      }
-      responses: {
-        /** @description Avatar enviado para posterior atualização do perfil. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['AvatarUploadResponse']
-          }
-        }
-        /** @description Arquivo inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Não autenticado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário desativado. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado no tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthMeAvatar']
     delete?: never
     options?: never
     head?: never
@@ -1135,85 +272,7 @@ export interface paths {
     get?: never
     put?: never
     /** Envia um código para confirmar o novo e-mail do próprio usuário */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['RequestEmailChange']
-        }
-      }
-      responses: {
-        /** @description Solicitação processada; o e-mail atual é preservado até a confirmação. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Conta ou tenant sem acesso permitido. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado no tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description E-mail já utilizado no tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Limite de solicitações de código excedido. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthMeEmailChange']
     delete?: never
     options?: never
     head?: never
@@ -1230,85 +289,7 @@ export interface paths {
     get?: never
     put?: never
     /** Confirma a alteração do e-mail do próprio usuário */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['ConfirmEmailChange']
-        }
-      }
-      responses: {
-        /** @description E-mail atualizado após confirmação do código. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Dados ou código de confirmação inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Conta ou tenant sem acesso permitido. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado no tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description E-mail já utilizado no tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthMeEmailChangeVerify']
     delete?: never
     options?: never
     head?: never
@@ -1328,56 +309,7 @@ export interface paths {
      * Troca a senha do próprio usuário autenticado
      * @description Diferente de POST /auth/reset-password (fluxo de recuperação por e-mail): aqui o usuário já está autenticado via access token e troca a própria senha informando a senha atual, sem precisar de código de verificação. Revoga todos os refresh tokens ativos do usuário após a troca.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ChangeOwnPasswordRequest']
-        }
-      }
-      responses: {
-        /** @description Senha alterada. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod) ou senha atual incorreta (code INVALID_CURRENT_PASSWORD). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido, expirado, ou usuário inexistente/inativo. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthMePassword']
     delete?: never
     options?: never
     head?: never
@@ -1395,37 +327,7 @@ export interface paths {
      * Consulta imagem pública de avatar
      * @description Serve somente chaves no formato avatars/<tenant>/<usuário>/<arquivo>.
      */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          key: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imagem de avatar. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'image/jpeg': string
-            'image/png': string
-            'image/webp': string
-          }
-        }
-        /** @description Imagem inexistente ou chave inválida. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAuthMediaByKey']
     put?: never
     post?: never
     delete?: never
@@ -1447,47 +349,7 @@ export interface paths {
      * Envia por e-mail um código de 6 dígitos para iniciar a troca de senha
      * @description Rota pública. E-mail desconhecido retorna 204 do mesmo jeito (mesma postura anti-enumeração do login) — não envia e-mail, mas não revela se a conta existe. Qualquer código anterior ainda ativo do mesmo e-mail é invalidado ao gerar um novo. O código expira em 10 minutos. Solicitações durante o intervalo de reenvio também retornam 204.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RequestPasswordResetCodeRequest']
-        }
-      }
-      responses: {
-        /** @description Código enviado (ou e-mail desconhecido — resposta idêntica). */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthPasswordResetCodes']
     delete?: never
     options?: never
     head?: never
@@ -1507,67 +369,7 @@ export interface paths {
      * Valida o código de 6 dígitos e emite um token de prova para a troca de senha
      * @description Rota pública. O código prova o acesso à caixa de e-mail antes de qualquer listagem de contas. Se o e-mail pertencer a mais de um tenant e tenantId não for informado, retorna SELECT_TENANT sem consumir o código. Envie o mesmo e-mail e código com tenantId para escolher a conta e receber resetToken. O token dura 5 minutos e é exigido em POST /auth/reset-password. Até 5 tentativas inválidas por código; códigos expirados ou esgotados exigem novo envio. Há ainda um orçamento cumulativo de tentativas por e-mail (por hora e por dia) que não é reiniciado ao reenviar o código; esgotado, retorna 429 mesmo com um código novo.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['VerifyPasswordResetCodeRequest']
-        }
-      }
-      responses: {
-        /** @description Código válido: token de redefinição emitido ou seleção de tenant necessária. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['VerifyPasswordResetCodeResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Código inválido, expirado ou com tentativas excedidas. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthPasswordResetCodesVerify']
     delete?: never
     options?: never
     head?: never
@@ -1587,58 +389,7 @@ export interface paths {
      * Troca um refresh token válido por um novo access token
      * @description Rotaciona o refresh token a cada uso: o token enviado é revogado e um novo é retornado junto com o novo access token. Reuso de um refresh token já revogado retorna 401.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RefreshTokenRequest']
-        }
-      }
-      responses: {
-        /** @description Novo access token e refresh token emitidos. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['RefreshTokenResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Refresh token inválido, expirado, revogado ou de um usuário inexistente. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthRefresh']
     delete?: never
     options?: never
     head?: never
@@ -1658,56 +409,7 @@ export interface paths {
      * Redefine a senha de um usuário a partir do fluxo de recuperação por e-mail
      * @description Rota pública. Exige resetToken emitido por POST /auth/password-reset-codes/verify para a conta selecionada. O e-mail, tenantId quando informado e versão da sessão precisam corresponder ao token. A troca da senha invalida a prova utilizada, os access tokens anteriores e todos os refresh tokens do usuário. Prova inválida retorna 401 sem alterar a senha.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ResetPasswordRequest']
-        }
-      }
-      responses: {
-        /** @description Senha redefinida e sessões anteriores invalidadas. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Token de redefinição inválido, expirado, ou de outro usuário. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postAuthResetPassword']
     delete?: never
     options?: never
     head?: never
@@ -1725,127 +427,13 @@ export interface paths {
      * Lista os usuários do tenant do dono autenticado
      * @description Requer papel OWNER.
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          pendingApproval?: 'true' | 'false'
-          pendingInvitation?: 'true' | 'false'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de usuários do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListUsersResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAuthUsers']
     put?: never
     /**
      * Cria um usuário (dono, corretor ou proprietário) no tenant do dono autenticado
-     * @description Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.
+     * @description Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateUserRequest']
-        }
-      }
-      responses: {
-        /** @description Usuário criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CreateUserResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe um usuário com este e-mail neste tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthUsers']
     delete?: never
     options?: never
     head?: never
@@ -1863,228 +451,21 @@ export interface paths {
      * Consulta o próprio perfil ou um usuário do tenant
      * @description O próprio usuário pode consultar seu perfil. Consultar outros usuários do tenant requer papel OWNER.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Usuário encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetUserResponse']
-          }
-        }
-        /** @description Parâmetro de identificação inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getAuthUsersById']
     put?: never
     post?: never
     /**
      * Desativa um usuário (proprietário ou agente) — soft delete
      * @description Requer papel OWNER. Não remove o registro do banco: marca a conta como inativa (active = false) e revoga todos os refresh tokens ativos do usuário. Um dono não pode desativar a própria conta por esta rota.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Usuário desativado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdateUserResponse']
-          }
-        }
-        /** @description Tentativa de desativar a própria conta. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deleteAuthUsersById']
     options?: never
     head?: never
     /**
      * Atualiza os dados de um usuário do tenant
      * @description O próprio usuário pode editar seu perfil. A gestão com papel OWNER pode editar usuários do tenant. O papel só pode ser trocado entre OWNER, AGENT e PROPERTY_OWNER pela gestão. A alteração de e-mail depende de confirmação no fluxo de troca de e-mail.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateUserRequest']
-        }
-      }
-      responses: {
-        /** @description Usuário atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdateUserResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe um usuário com este e-mail neste tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchAuthUsersById']
     trace?: never
   }
   '/auth/users/{id}/approve': {
@@ -2104,74 +485,7 @@ export interface paths {
      * Aprova o vínculo pendente de um usuário (proprietário ou agente) com o tenant
      * @description Requer papel OWNER. Usada para aprovar um corretor que se autocadastrou pedindo para entrar num tenant existente — ele não consegue logar até esse vínculo ser aprovado. Idempotente: aprovar um vínculo já aprovado apenas retorna o usuário sem erro.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Vínculo aprovado (ou já estava aprovado). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdateUserResponse']
-          }
-        }
-        /** @description Parâmetro de identificação inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário autenticado sem permissão para esta operação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchAuthUsersByIdApprove']
     trace?: never
   }
   '/auth/users/{id}/email-change': {
@@ -2187,87 +501,7 @@ export interface paths {
      * Solicita a confirmação de um novo e-mail para um usuário do tenant
      * @description A gestão com papel OWNER pode iniciar a alteração para outro usuário do próprio tenant, inclusive com e-mail ainda não verificado. A mudança só ocorre depois da prova enviada ao novo endereço. O próprio usuário também pode iniciar seu fluxo autenticado.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['RequestEmailChange']
-        }
-      }
-      responses: {
-        /** @description Solicitação processada; o e-mail atual permanece até a confirmação. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Dados ou parâmetro inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Sem permissão de gestão para alterar outro usuário. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Usuário não encontrado no tenant do ator. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description E-mail já utilizado no tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Intervalo mínimo entre solicitações não respeitado. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postAuthUsersByIdEmailChange']
     delete?: never
     options?: never
     head?: never
@@ -2285,141 +519,13 @@ export interface paths {
      * Lista os contratos visíveis para o ator
      * @description OWNER veem todos os contratos do tenant. Quando o ator tem papel AGENT, a listagem é restrita aos contratos de imóveis dos quais ele é responsável. RENTER vê somente os contratos em que é a parte RENTER vinculada à sua conta, inclusive de imobiliárias fora do seu tenant (tenant compartilhado de locatários). Busca, contagem e paginação aplicam o mesmo escopo.
      */
-    get: {
-      parameters: {
-        query?: {
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          period?: 'ALL' | 'THIS_MONTH' | 'NEXT_90_DAYS'
-          propertyId?: string
-          search?: string
-          sortBy?:
-            'property' | 'tenant' | 'amount' | 'startDate' | 'endDate' | 'status' | 'updatedAt'
-          sortOrder?: 'asc' | 'desc'
-          status?:
-            | 'DRAFT'
-            | 'IN_REVIEW'
-            | 'AWAITING_SIGNATURE'
-            | 'SIGNED'
-            | 'ACTIVE'
-            | 'CLOSED'
-            | 'CANCELED'
-          type?: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de contratos visíveis para o ator. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractsResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getContracts']
     put?: never
     /**
      * Cria contrato a partir de uma oportunidade aceita
      * @description Um ator AGENT só cria contrato a partir de oportunidade da qual é responsável (404 opaco caso contrário). RENTER não gerencia contratos.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateContractRequest']
-        }
-      }
-      responses: {
-        /** @description Contrato criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticado como RENTER — não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant, ou de imóvel de outro responsável (AGENT). */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não aceita ou já tem contrato. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContracts']
     delete?: never
     options?: never
     head?: never
@@ -2437,56 +543,7 @@ export interface paths {
      * Consulta um contrato visível para o ator
      * @description Um ator AGENT recebe 404 opaco para um contrato de imóvel do qual não é responsável. RENTER consulta somente contratos em que é a parte RENTER vinculada à sua conta, mesmo fora do seu tenant, e recebe 404 opaco para os demais.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Contrato encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado neste tenant, de imóvel de outro responsável (AGENT), ou sem vínculo do RENTER como parte locatária. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getContractsById']
     put?: never
     post?: never
     delete?: never
@@ -2496,80 +553,7 @@ export interface paths {
      * Edita o contrato antes da primeira assinatura
      * @description Permite alterar partes e condições antes da primeira assinatura. Proposta, imóvel e código permanecem fixos. Alterar o e-mail da parte locatária remove seu vínculo anterior; mudanças nos dados exigem novo PDF para registrar assinaturas.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['EditContractRequest']
-        }
-      }
-      responses: {
-        /** @description Contrato atualizado com histórico transacional. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Entrada inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Estado do contrato ou assinaturas impedem a operação. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchContractsById']
     trace?: never
   }
   '/contracts/{id}/cancel': {
@@ -2585,80 +569,7 @@ export interface paths {
      * Cancela um contrato ainda não ativo
      * @description Exige motivo. Registra autor e instante no servidor, preservando documentos, histórico e cobranças. Não permite cancelar um contrato ativo ou encerrado.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['TransitionContractRequest']
-        }
-      }
-      responses: {
-        /** @description Contrato atualizado com histórico transacional. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Entrada inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Estado do contrato ou assinaturas impedem a operação. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContractsByIdCancel']
     delete?: never
     options?: never
     head?: never
@@ -2678,80 +589,7 @@ export interface paths {
      * Encerra um contrato ativo
      * @description Exige motivo. Preserva o financeiro e registra autor e instante no servidor. Ao encerrar locação sem outro contrato ativo, inativa o imóvel sem apagar a data de publicação. Vendas preservam o estado Vendido.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['TransitionContractRequest']
-        }
-      }
-      responses: {
-        /** @description Contrato atualizado com histórico transacional. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Entrada inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Estado do contrato ou assinaturas impedem a operação. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContractsByIdClose']
     delete?: never
     options?: never
     head?: never
@@ -2771,89 +609,7 @@ export interface paths {
      * Confirma e registra um PDF enviado
      * @description Revalida acesso, autoria, revisão atual, tamanho, tipo, cabeçalho PDF e hash do arquivo no storage. Registra documento e histórico na mesma transação. Repetir a confirmação do mesmo envio não duplica o documento nem o histórico.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ConfirmContractDocumentRequest']
-        }
-      }
-      responses: {
-        /** @description Documento privado registrado, sem expor sua chave de storage. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractDocumentResponse']
-          }
-        }
-        /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autorização expirada ou dados do contrato alterados após o início do envio. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Serviço de documentos indisponível. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContractsByIdDocuments']
     delete?: never
     options?: never
     head?: never
@@ -2871,86 +627,7 @@ export interface paths {
      * Autoriza o download privado de PDF
      * @description Aplica as mesmas permissões de leitura do contrato, inclusive vínculo do locatário. Confere a integridade antes de emitir uma URL de download válida por um minuto. Documentos legados sem arquivo privado comprovado permanecem no histórico e não geram uma URL.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          documentId: string
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description URL temporária de download, com resposta sem cache. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractDocumentDownloadResponse']
-          }
-        }
-        /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autorização expirada ou dados do contrato alterados após o início do envio. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Serviço de documentos indisponível. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getContractsByIdDocumentsByDocumentIdDownload']
     put?: never
     post?: never
     delete?: never
@@ -2972,89 +649,7 @@ export interface paths {
      * Autoriza o envio direto de PDF privado
      * @description Somente quem pode gerenciar o contrato. Aceita PDF de até 10 MiB. Vincula tamanho, SHA-256, ator e revisão do contrato à autorização temporária de dez minutos. O navegador envia o arquivo diretamente ao storage com os cabeçalhos retornados; esta chamada não recebe o arquivo.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['InitContractDocumentRequest']
-        }
-      }
-      responses: {
-        /** @description URL temporária, cabeçalhos obrigatórios e token para confirmação. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractDocumentUploadResponse']
-          }
-        }
-        /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autorização expirada ou dados do contrato alterados após o início do envio. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Serviço de documentos indisponível. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContractsByIdDocumentsUploads']
     delete?: never
     options?: never
     head?: never
@@ -3069,79 +664,7 @@ export interface paths {
       cookie?: never
     }
     /** Consulta o histórico autorizado do contrato */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Histórico paginado, sem CPF, IP ou dados do arquivo. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractHistoryResponse']
-          }
-        }
-        /** @description Entrada inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O perfil não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no escopo autorizado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Estado do contrato ou assinaturas impedem a operação. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getContractsByIdHistory']
     put?: never
     post?: never
     delete?: never
@@ -3163,81 +686,7 @@ export interface paths {
      * Gestor confirma o vínculo de um locatário pelo e-mail da parte
      * @description Somente OWNER do tenant do contrato. Localiza uma conta RENTER ativa pelo e-mail da parte RENTER e persiste seu ID. Não substitui vínculo com outro usuário. A conta pode pertencer ao tenant compartilhado de locatários.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-          partyId: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['LinkContractPartyUserRequest']
-        }
-      }
-      responses: {
-        /** @description Vínculo confirmado, inclusive quando já existe para o mesmo usuário. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractPartyUserLink']
-          }
-        }
-        /** @description E-mail inválido ou campos não permitidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Somente gestores podem confirmar o vínculo. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato ou parte locatária não encontrados no tenant, ou conta RENTER ativa não encontrada. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postContractsByIdPartiesByPartyIdLinkUser']
     delete?: never
     options?: never
     head?: never
@@ -3257,81 +706,27 @@ export interface paths {
      * Registra manualmente uma assinatura com PDF comprobatório
      * @description Segue a mesma regra de acesso da consulta do contrato: um ator AGENT recebe 404 opaco para um contrato de imóvel do qual não é responsável. RENTER não registra assinaturas, mesmo nos contratos que consegue consultar. Exige um PDF enviado à revisão atual do contrato. Registra método manual, autor, data, hash do arquivo, IP confiável quando disponível e navegador. A integração com provedor externo ainda depende de escolha do produto.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-          partyId: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['SignContractPartyRequest']
-        }
-      }
-      responses: {
-        /** @description Assinatura registrada; contrato ativado se era a última assinatura pendente. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractResponse']
-          }
-        }
-        /** @description Entrada inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticado como RENTER — não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato ou parte não encontrados neste tenant, ou contrato de imóvel de outro responsável (AGENT). */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Esta parte já assinou o contrato. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
+    post: operations['postContractsByIdPartiesByPartyIdSign']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/contracts/{id}/rent-adjustment': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
     }
+    get?: never
+    put?: never
+    /**
+     * Registra o reajuste do aluguel de um contrato ativo
+     * @description O valor é decidido por corretor, imobiliária ou proprietário; o sistema não o calcula. Atualiza o valor do contrato e as cobranças a receber ainda pendentes com vencimento a partir da vigência (pagas, canceladas e anteriores não mudam), registra no histórico e avisa por e-mail todas as partes. Uma falha no envio não desfaz o reajuste: `emailsNotSent` informa quantos e-mails falharam.
+     */
+    post: operations['postContractsByIdRentAdjustment']
     delete?: never
     options?: never
     head?: never
@@ -3349,67 +744,7 @@ export interface paths {
      * Lista oportunidades elegíveis para gerar contrato
      * @description Somente gestores e corretores. Retorna propostas aceitas, não arquivadas e ainda sem contrato. O corretor acessa somente imóveis sob sua responsabilidade. Busca, contagem e paginação aplicam o mesmo escopo. Inclui resumos do imóvel e do proprietário para revisão no cadastro.
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          search?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Oportunidades autorizadas e contagem total. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContractOpportunitiesResponse']
-          }
-        }
-        /** @description Busca ou paginação inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação ausente ou inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O ator não pode gerenciar contratos. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getContractsOpportunities']
     put?: never
     post?: never
     delete?: never
@@ -3429,113 +764,13 @@ export interface paths {
      * Lista uma página dos contatos autorizados do tenant
      * @description Requer autenticação (Bearer). Cada contato traz `propertyCount`: quantas oportunidades ativas estão vinculadas a ele (contagem sempre do tenant inteiro, não recortada por corretor). Aceita filtro por tipo e busca textual por nome/e-mail. Quando o ator tem papel AGENT, a listagem é restrita aos contatos com pelo menos uma oportunidade em imóvel do qual o ator é responsável; gestores da imobiliária veem todo o tenant.
      */
-    get: {
-      parameters: {
-        query?: {
-          includeArchived?: 'true' | 'false'
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          q?: string
-          sortBy?: 'name' | 'type' | 'lastInteraction' | 'createdAt'
-          sortDirection?: 'asc' | 'desc'
-          type?: components['schemas']['ContactType']
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de contatos do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListContactsResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmContacts']
     put?: never
     /**
      * Cria um contato no tenant autenticado
      * @description Requer autenticação (Bearer). E-mail é único por tenant — tentar criar com um e-mail já usado responde 409.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateContactRequest']
-        }
-      }
-      responses: {
-        /** @description Contato criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContactResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe um contato com este e-mail neste tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmContacts']
     delete?: never
     options?: never
     head?: never
@@ -3553,183 +788,21 @@ export interface paths {
      * Consulta um contato do tenant autenticado
      * @description Requer autenticação (Bearer). Um ator AGENT recebe 404 opaco para um contato sem nenhuma oportunidade em imóvel do qual é responsável.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Contato encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContactResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contato não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmContactsById']
     put?: never
     post?: never
     /**
      * Arquiva (soft delete) um contato
      * @description Requer autenticação (Bearer). Contato arquivado some das listagens padrão, mas suas oportunidades vinculadas continuam intactas.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Contato arquivado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContactResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contato não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deleteCrmContactsById']
     options?: never
     head?: never
     /**
      * Atualiza parcialmente um contato
      * @description Requer autenticação (Bearer). Atualiza apenas os campos informados; ao menos um campo deve ser enviado. Trocar o e-mail para um já usado por outro contato do mesmo tenant responde 409.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['PatchContactRequest']
-        }
-      }
-      responses: {
-        /** @description Contato atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ContactResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contato não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe outro contato com este e-mail neste tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchCrmContactsById']
     trace?: never
   }
   '/crm/contacts/{id}/interactions': {
@@ -3740,162 +813,10 @@ export interface paths {
       cookie?: never
     }
     /** Lists authorized lead contact attempts and outcomes */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Paginated interaction history. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionsPage']
-          }
-        }
-        /** @description Invalid pagination. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Record not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmContactsByIdInteractions']
     put?: never
     /** Records a contact shortcut attempt without confirming contact */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['StartCrmInteractionRequest']
-        }
-      }
-      responses: {
-        /** @description Created or replayed idempotent attempt. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionResponse']
-          }
-        }
-        /** @description Invalid input. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Request identifier conflict. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contact channel unavailable. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmContactsByIdInteractions']
     delete?: never
     options?: never
     head?: never
@@ -3916,80 +837,7 @@ export interface paths {
     options?: never
     head?: never
     /** Confirms the outcome of a pending contact attempt */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CompleteCrmInteractionRequest']
-        }
-      }
-      responses: {
-        /** @description Recorded outcome. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionResponse']
-          }
-        }
-        /** @description Invalid input. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Actor cannot complete this attempt. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Attempt not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Outcome already recorded. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchCrmInteractionsById']
     trace?: never
   }
   '/crm/leads': {
@@ -4003,119 +851,13 @@ export interface paths {
      * Lista os leads do tenant autenticado
      * @description Requer autenticação (Bearer). Um lead é um contato bruto, ainda sem imóvel específico nem valor proposto — antes de virar uma Oportunidade formal. Quando o ator tem papel AGENT, a listagem é restrita aos leads dos quais o ator é responsável; gestores da imobiliária veem todo o tenant.
      */
-    get: {
-      parameters: {
-        query?: {
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          q?: string
-          sortBy?: 'name' | 'interest' | 'budget' | 'stage' | 'source' | 'lastContact' | 'createdAt'
-          sortDirection?: 'asc' | 'desc'
-          stage?: components['schemas']['LeadStage']
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de leads do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListLeadsResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmLeads']
     put?: never
     /**
      * Cria um lead no tenant autenticado
      * @description Requer autenticação (Bearer). O ator autenticado vira o responsável pelo lead. Locatários (RENTER) não podem criar leads (403).
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateLeadRequest']
-        }
-      }
-      responses: {
-        /** @description Lead criado, em estágio NEW. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LeadResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator com papel RENTER tentando criar um lead. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postCrmLeads']
     delete?: never
     options?: never
     head?: never
@@ -4133,56 +875,7 @@ export interface paths {
      * Consulta um lead do tenant autenticado
      * @description Requer autenticação (Bearer). Um ator AGENT recebe 404 opaco para um lead do qual não é responsável — mesma regra de `properties`.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lead encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LeadResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmLeadsById']
     put?: never
     post?: never
     delete?: never
@@ -4192,69 +885,7 @@ export interface paths {
      * Atualiza o estágio ou as observações de um lead
      * @description Requer autenticação (Bearer). Atualiza apenas os campos informados (`stage` e/ou `notes`); ao menos um deve ser enviado.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['PatchLeadRequest']
-        }
-      }
-      responses: {
-        /** @description Lead atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LeadResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchCrmLeadsById']
     trace?: never
   }
   '/crm/leads/{id}/contact': {
@@ -4267,80 +898,7 @@ export interface paths {
     get?: never
     put?: never
     /** Links a lead to an authorized contact or creates a contact explicitly */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['LinkLeadContactRequest']
-        }
-      }
-      responses: {
-        /** @description Linked lead. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LeadResponse']
-          }
-        }
-        /** @description Invalid contact. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead or contact not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Conflicting link or duplicate contact email. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmLeadsByIdContact']
     delete?: never
     options?: never
     head?: never
@@ -4360,80 +918,7 @@ export interface paths {
      * Converte um lead numa Oportunidade formal
      * @description Requer autenticação (Bearer). Cria uma Oportunidade em DRAFT a partir do lead (nome/e-mail/telefone e observações são copiados), vinculando o imóvel e o valor informados — os dois dados que um lead ainda não tem. O lead passa para o estágio PROPOSAL e fica vinculado à oportunidade criada; não pode ser convertido de novo (409). `propertyId` precisa pertencer ao tenant do ator (404 caso contrário); um AGENT só pode converter usando um imóvel do qual é responsável (403).
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ConvertLeadRequest']
-        }
-      }
-      responses: {
-        /** @description Lead convertido — retorna o lead atualizado e o id da nova oportunidade. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ConvertLeadResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator com papel AGENT tentando converter usando um imóvel do qual não é responsável. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead ou imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O lead já foi convertido em oportunidade. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmLeadsByIdConvert']
     delete?: never
     options?: never
     head?: never
@@ -4448,162 +933,10 @@ export interface paths {
       cookie?: never
     }
     /** Lists authorized lead contact attempts and outcomes */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Paginated interaction history. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionsPage']
-          }
-        }
-        /** @description Invalid pagination. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Record not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmLeadsByIdInteractions']
     put?: never
     /** Records a contact shortcut attempt without confirming contact */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['StartCrmInteractionRequest']
-        }
-      }
-      responses: {
-        /** @description Created or replayed idempotent attempt. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionResponse']
-          }
-        }
-        /** @description Invalid input. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Lead not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Request identifier conflict. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contact channel unavailable. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmLeadsByIdInteractions']
     delete?: never
     options?: never
     head?: never
@@ -4621,141 +954,13 @@ export interface paths {
      * Lista uma página das oportunidades autorizadas do tenant
      * @description Requer autenticação (Bearer). Retorna apenas as oportunidades do próprio tenant do ator. Por padrão exclui as arquivadas (soft delete); use includeArchived=true para incluí-las. Filtra por status e/ou por contato vinculado. Quando o ator tem papel AGENT, a listagem é restrita às oportunidades de imóveis dos quais o ator é responsável; gestores da imobiliária veem todo o tenant.
      */
-    get: {
-      parameters: {
-        query?: {
-          contactId?: string
-          includeArchived?: 'true' | 'false'
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          q?: string
-          sortBy?: 'name' | 'property' | 'proposedValue' | 'status' | 'createdAt' | 'updatedAt'
-          sortDirection?: 'asc' | 'desc'
-          status?: components['schemas']['OpportunityStatus']
-          statuses?: string
-          summaryScope?: 'all' | 'results'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de oportunidades do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListOpportunitiesResponse']
-          }
-        }
-        /** @description Parâmetros de busca inválidos (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmOpportunities']
     put?: never
     /**
      * Cria uma oportunidade manualmente
      * @description Requer autenticação (Bearer). Para leads que chegam fora do formulário público do marketplace (ex.: telefone, WhatsApp). `propertyId` precisa pertencer ao tenant do ator (404 caso contrário); se `contactId` for informado, também precisa pertencer ao tenant. Nasce em DRAFT por padrão (prospecção) — pode nascer em SENT quando o corretor está registrando uma proposta já feita fora do sistema. Não aceita ACCEPTED/IN_NEGOTIATION/REJECTED como estado inicial: essas transições só acontecem através da timeline (PATCH ou /respond). Um ator com papel AGENT só pode criar oportunidades em imóveis dos quais é responsável (403 caso contrário); gestores da imobiliária podem usar qualquer imóvel do tenant.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateOpportunityRequest']
-        }
-      }
-      responses: {
-        /** @description Oportunidade criada. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator com papel AGENT tentando criar em um imóvel do qual não é responsável. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel ou contato informado não pertence a este tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postCrmOpportunities']
     delete?: never
     options?: never
     head?: never
@@ -4773,192 +978,21 @@ export interface paths {
      * Consulta uma oportunidade do tenant autenticado
      * @description Requer autenticação (Bearer). Uma oportunidade de outro tenant responde 404 (opaco), igual a um id inexistente — nunca revela se o registro existe em outro tenant. O mesmo 404 opaco vale para um ator AGENT consultando uma oportunidade de imóvel do qual não é responsável.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Oportunidade encontrada. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmOpportunitiesById']
     put?: never
     post?: never
     /**
      * Arquiva (soft delete) ou exclui permanentemente uma oportunidade
      * @description Requer autenticação (Bearer). Por padrão faz soft delete (marca arquivadaEm e retorna a oportunidade arquivada, 200). Com permanent=true, remove o registro do banco definitivamente (204).
      */
-    delete: {
-      parameters: {
-        query?: {
-          permanent?: 'true' | 'false'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Oportunidade arquivada (soft delete). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityResponse']
-          }
-        }
-        /** @description Oportunidade excluída permanentemente (permanent=true). */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deleteCrmOpportunitiesById']
     options?: never
     head?: never
     /**
      * Atualiza parcialmente uma oportunidade
      * @description Requer autenticação (Bearer). Atualiza apenas os campos informados; ao menos um campo deve ser enviado. Aplica a máquina de estados do CRM e preserva campos omitidos. Quando há contato vinculado, as alterações do interessado também atualizam o cadastro e as demais oportunidades vinculadas.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['PatchOpportunityRequest']
-        }
-      }
-      responses: {
-        /** @description Oportunidade atualizada. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Transição de status inválida para o funil. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchCrmOpportunitiesById']
     trace?: never
   }
   '/crm/opportunities/{id}/activities': {
@@ -4972,124 +1006,13 @@ export interface paths {
      * Lista a timeline de atividades de uma oportunidade
      * @description Requer autenticação (Bearer). Ordem mais recente primeiro. Inclui notas manuais, mudanças de status e respostas a propostas.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Timeline da oportunidade. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListOpportunityActivitiesResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmOpportunitiesByIdActivities']
     put?: never
     /**
      * Adiciona uma nota manual à timeline da oportunidade
      * @description Requer autenticação (Bearer).
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateOpportunityActivityRequest']
-        }
-      }
-      responses: {
-        /** @description Nota registrada na timeline. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityActivityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postCrmOpportunitiesByIdActivities']
     delete?: never
     options?: never
     head?: never
@@ -5104,77 +1027,7 @@ export interface paths {
       cookie?: never
     }
     /** Lists authorized lead contact attempts and outcomes */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Paginated interaction history. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CrmInteractionsPage']
-          }
-        }
-        /** @description Invalid pagination. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CRM access required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Record not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmOpportunitiesByIdInteractions']
     put?: never
     post?: never
     delete?: never
@@ -5194,73 +1047,9 @@ export interface paths {
     put?: never
     /**
      * Responde a uma proposta: aceitar, recusar ou pedir mais informações
-     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida — só uma oportunidade em SENT, IN_NEGOTIATION ou REJECTED pode ser respondida (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
+     * @description Requer autenticação (Bearer). É a decisão do corretor sobre a proposta recebida e segue as mesmas transições do PATCH. SENT e IN_NEGOTIATION aceitam qualquer ação; REJECTED só aceita REQUEST_INFORMATION, que reabre a negociação (DRAFT ainda não foi enviada; ACCEPTED já teve desfecho e é pré-requisito para o Contrato). A resposta é registrada na timeline da oportunidade como uma atividade PROPOSAL_ANSWERED.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RespondOpportunityRequest']
-        }
-      }
-      responses: {
-        /** @description Oportunidade respondida — novo status e a atividade registrada na timeline. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['RespondOpportunityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description A oportunidade não está num status respondível (ex.: já ACCEPTED, ou ainda DRAFT). */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postCrmOpportunitiesByIdRespond']
     delete?: never
     options?: never
     head?: never
@@ -5279,87 +1068,7 @@ export interface paths {
      * Troca o responsável pela oportunidade
      * @description Requer autenticação (Bearer). Só o OWNER troca. O novo responsável precisa estar ativo na equipe; a troca fica na timeline (RESPONSIBLE_CHANGED) e na auditoria. O AGENT passa a ver só as oportunidades em que é o responsável.
      */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['AssignOpportunityResponsibleRequest']
-        }
-      }
-      responses: {
-        /** @description Oportunidade com o novo responsável. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OpportunityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator não é OWNER. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Oportunidade não encontrada neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description O responsável escolhido não está ativo na equipe. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    put: operations['putCrmOpportunitiesByIdResponsible']
     post?: never
     delete?: never
     options?: never
@@ -5378,76 +1087,7 @@ export interface paths {
      * Seleciona imóveis autorizados para negociação no CRM
      * @description Requer equipe autenticada. Inclui imóveis publicados ou não; restringe o tenant e, para AGENT, o responsável pelo imóvel. Busca e paginação são feitas no servidor.
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          q?: string
-          status?: 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página de imóveis autorizados. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              pagination: {
-                page: number
-                pageCount: number
-                pageSize: number
-                totalCount: number
-              }
-              properties: components['schemas']['CrmPropertySummary'][]
-            }
-          }
-        }
-        /** @description Consulta inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil sem acesso ao CRM. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmProperties']
     put?: never
     post?: never
     delete?: never
@@ -5467,95 +1107,7 @@ export interface paths {
      * Consulta o imóvel autorizado de uma oportunidade
      * @description Aplica as mesmas permissões da seleção de imóveis, inclusive aos não publicados.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Detalhe autorizado do imóvel. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              property: components['schemas']['CrmPropertySummary'] & {
-                address: {
-                  city: string
-                  complement: string | null
-                  latitude: number | null
-                  longitude: number | null
-                  neighborhood: string
-                  number: string
-                  state: string
-                  street: string
-                  zipCode: string
-                } | null
-                description: string | null
-                media: {
-                  id: string
-                  order: number
-                  type: string
-                  url: string
-                }[]
-              }
-            }
-          }
-        }
-        /** @description Identificador inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação inválida. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil sem acesso ao CRM. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel inexistente ou sem autorização. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmPropertiesById']
     put?: never
     post?: never
     delete?: never
@@ -5575,54 +1127,7 @@ export interface paths {
      * Lista quem pode ser responsável por uma oportunidade
      * @description Requer autenticação (Bearer). Só o OWNER consulta. Traz a equipe ativa do tenant (OWNER e AGENT com vínculo aprovado e sem convite pendente).
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Equipe ativa, em ordem alfabética. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListOpportunityResponsiblesResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Ator não é OWNER. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getCrmResponsibles']
     put?: never
     post?: never
     delete?: never
@@ -5642,54 +1147,7 @@ export interface paths {
      * Números e listas do dashboard do usuário (OWNER vê a imobiliária, AGENT o próprio)
      * @description Agrega no servidor os KPIs operacionais (leads ativos, visitas, propostas), os 5 leads mais recentes e as 5 próximas atividades. "Hoje" e "mês" seguem o fuso America/Sao_Paulo.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Dados do dashboard para o usuário autenticado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['DashboardOverviewResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Papel sem acesso ao dashboard (só OWNER e AGENT). */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getDashboardOverview']
     put?: never
     post?: never
     delete?: never
@@ -5706,126 +1164,7 @@ export interface paths {
       cookie?: never
     }
     /** Check current account eligibility for Face Check. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {string} */
-              accountType?: 'AGENCY' | 'BROKER' | 'INDIVIDUAL'
-              allowed: boolean
-              candidateVerifications: boolean
-              /** @enum {string} */
-              role?: 'OWNER' | 'AGENT' | 'RENTER' | 'PROPERTY_OWNER'
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckAccess']
     put?: never
     post?: never
     delete?: never
@@ -5845,121 +1184,7 @@ export interface paths {
      * Read the invited capture session.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureSession']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckCaptureByToken']
     put?: never
     post?: never
     delete?: never
@@ -5981,129 +1206,7 @@ export interface paths {
      * Request explicit human assistance.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            contact: string
-            /** @enum {string|null} */
-            reason: 'noCamera' | 'accessibility' | 'noConsent' | 'other' | null
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureSession']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenAlternative']
     delete?: never
     options?: never
     head?: never
@@ -6121,123 +1224,7 @@ export interface paths {
      * Get the server-issued movement sequence.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              challenges: ('turnLeft' | 'turnRight' | 'closer')[]
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckCaptureByTokenChallenges']
     put?: never
     post?: never
     delete?: never
@@ -6259,129 +1246,7 @@ export interface paths {
      * Record explicit acceptance of the versioned privacy and deletion notice.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {boolean} */
-            accepted: true
-            termsVersion: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureSession']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenConsent']
     delete?: never
     options?: never
     head?: never
@@ -6401,135 +1266,7 @@ export interface paths {
      * Inspect and store a document side privately.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /** @enum {string} */
-            documentType: 'RG' | 'CNH' | 'RNE'
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            image: string
-            /** Format: uuid */
-            planId?: string
-            /** @enum {string} */
-            side: 'front' | 'back'
-          }
-        }
-      }
-      responses: {
-        /** @description Capture accepted. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenDocument']
     delete?: never
     options?: never
     head?: never
@@ -6549,138 +1286,7 @@ export interface paths {
      * Suggest document crops without approving identity.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            image: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              regions: {
-                height: number
-                width: number
-                x: number
-                y: number
-              }[]
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenDocumentRegions']
     delete?: never
     options?: never
     head?: never
@@ -6700,141 +1306,7 @@ export interface paths {
      * Get transient face placement feedback after document capture. Preview images are not stored; this does not verify identity. Maximum 512 KiB and one megapixel.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            image: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              face: {
-                height: number
-                width: number
-                x: number
-                y: number
-              } | null
-              faceCount: number
-              height: number
-              width: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenFraming']
     delete?: never
     options?: never
     head?: never
@@ -6854,131 +1326,7 @@ export interface paths {
      * Inspect the baseline selfie.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /** Format: uuid */
-            planId?: string
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            selfie: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture accepted. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenLiveness']
     delete?: never
     options?: never
     head?: never
@@ -6998,137 +1346,7 @@ export interface paths {
      * Check one issued movement in the permitted order and time window.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /** @enum {string} */
-            challenge: 'turnLeft' | 'turnRight' | 'closer'
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            image: string
-            /** Format: uuid */
-            planId?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              remaining: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenLivenessFrame']
     delete?: never
     options?: never
     head?: never
@@ -7148,134 +1366,7 @@ export interface paths {
      * Issue or resume a session-bound plan before local movement capture. No images are uploaded; restarting preserves the consent deadline and rejection limits.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            restart?: boolean
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              challenges: ('turnLeft' | 'turnRight' | 'closer')[]
-              /** Format: date-time */
-              expiresAt: string
-              /** Format: uuid */
-              planId: string
-              step: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenLivenessPlan']
     delete?: never
     options?: never
     head?: never
@@ -7295,131 +1386,7 @@ export interface paths {
      * Start or resume the current server-issued movement. Preserves accepted steps and the overall capture deadline.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            planId?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              challenges: ('turnLeft' | 'turnRight' | 'closer')[]
-              step: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenLivenessStart']
     delete?: never
     options?: never
     head?: never
@@ -7439,134 +1406,7 @@ export interface paths {
      * Check face proximity for the active challenge.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': {
-            /**
-             * Format: binary
-             * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
-             */
-            image: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              closerRatio: number | null
-              ready: boolean
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenProximity']
     delete?: never
     options?: never
     head?: never
@@ -7584,121 +1424,7 @@ export interface paths {
      * Read the actual verification status.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureStatus']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckCaptureByTokenStatus']
     put?: never
     post?: never
     delete?: never
@@ -7720,137 +1446,7 @@ export interface paths {
      * Submit complete captures for server analysis and human review.
      * @description The single-session capture token is the credential. Expiration, current requester/property eligibility, origin and distributed rate limits are checked server-side.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          token: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            planId?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Capture response. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureStatus']
-          }
-        }
-        /** @description Images received once; server analysis and human review continue after this response. */
-        202: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckCaptureStatus']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckCaptureByTokenSubmit']
     delete?: never
     options?: never
     head?: never
@@ -7865,138 +1461,7 @@ export interface paths {
       cookie?: never
     }
     /** Summarize real verifications in the operator portfolio. */
-    get: {
-      parameters: {
-        query?: {
-          scope?: 'real'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              autoApprovalRate: number
-              autoApproved: number
-              completed: number
-              daily: {
-                approved: number
-                day: string
-                redo: number
-                rejected?: number
-                review: number
-              }[]
-              inReview: number
-              medianDecisionSeconds: number | null
-              /** Format: date-time */
-              oldestReviewAt: string | null
-              redoRequests: number
-              reviewQueue: components['schemas']['FaceCheckSession'][]
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckMetricsOverview']
     put?: never
     post?: never
     delete?: never
@@ -8013,144 +1478,7 @@ export interface paths {
       cookie?: never
     }
     /** List only verifications explicitly associated with the current verified candidate account. Does not grant provider console access. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              items: {
-                agencyName: string
-                /** Format: uri */
-                captureUrl: string | null
-                /** Format: date-time */
-                createdAt: string
-                /** Format: date-time */
-                expiresAt: string
-                /** Format: uuid */
-                id: string
-                propertyTitle: string
-                /** @enum {string} */
-                status:
-                  | 'CREATED'
-                  | 'IN_PROGRESS'
-                  | 'SUBMITTED'
-                  | 'PROCESSING'
-                  | 'RESUBMISSION_REQUESTED'
-                  | 'REVIEW'
-                  | 'APPROVED'
-                  | 'REJECTED'
-                  | 'EXPIRED'
-                  | 'ABANDONED'
-              }[]
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckMyVerifications']
     put?: never
     post?: never
     delete?: never
@@ -8167,122 +1495,7 @@ export interface paths {
       cookie?: never
     }
     /** Count all explicitly associated verifications and those with a currently valid capture link. Returns only counts; pending eligibility checks expiry, capture deadline, requester eligibility and encrypted payload integrity. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              count: number
-              pendingCount: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckMyVerificationsCount']
     put?: never
     post?: never
     delete?: never
@@ -8299,123 +1512,7 @@ export interface paths {
       cookie?: never
     }
     /** List properties available to this operator. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              address?: string
-              id: string
-              title: string
-            }[]
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckProperties']
     put?: never
     post?: never
     delete?: never
@@ -8432,269 +1529,10 @@ export interface paths {
       cookie?: never
     }
     /** List verification sessions in the current property portfolio. */
-    get: {
-      parameters: {
-        query?: {
-          filter?: 'all' | 'review' | 'open' | 'redo' | 'approved' | 'rejected' | 'closed'
-          page?: number | null
-          pageSize?: number
-          q?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              counts: {
-                [key: string]: number
-              }
-              items: components['schemas']['FaceCheckSession'][]
-              total: number
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckSessions']
     put?: never
     /** Request a real verification for a managed property. */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {string} */
-            acceptedDocument: 'ANY' | 'RG' | 'CNH' | 'RNE'
-            /** Format: email */
-            contact: string
-            /** @default  */
-            cpf?: string
-            expiresInHours: 24 | 48 | 168
-            personName: string
-            propertyId: string
-            /**
-             * @default RENT
-             * @enum {string}
-             */
-            purpose?: 'RENT' | 'BUY'
-            reference: string
-          }
-        }
-      }
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** Format: uri */
-              captureUrl: string
-              session: components['schemas']['FaceCheckSession']
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckSessions']
     delete?: never
     options?: never
     head?: never
@@ -8709,123 +1547,7 @@ export interface paths {
       cookie?: never
     }
     /** Read a verification and its audit metadata. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              session: components['schemas']['FaceCheckSession']
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckSessionsById']
     put?: never
     post?: never
     delete?: never
@@ -8844,134 +1566,7 @@ export interface paths {
     get?: never
     put?: never
     /** Record a human decision and queue immediate evidence deletion. Overrides require explicit acknowledgement, reason and justification. */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {string} */
-            decision: 'approve' | 'redo' | 'reject'
-            manualOverride?: boolean
-            note: string
-            /** @enum {string|null} */
-            reason: 'match' | 'mismatch' | 'illegible' | 'tampered' | 'liveness' | null
-          }
-        }
-      }
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              session: components['schemas']['FaceCheckSession']
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckSessionsByIdDecision']
     delete?: never
     options?: never
     head?: never
@@ -8988,123 +1583,7 @@ export interface paths {
     get?: never
     put?: never
     /** Audit the current operator viewing retained evidence. */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              session: components['schemas']['FaceCheckSession']
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckSessionsByIdEvidenceView']
     delete?: never
     options?: never
     head?: never
@@ -9119,123 +1598,7 @@ export interface paths {
       cookie?: never
     }
     /** Read a retained image after current portfolio authorization. Never returns a public URL. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-          kind: ('front' | 'back' | 'selfie') | string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Private image, no-store. Terminal or expired evidence is unavailable. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'image/jpeg': string
-            'image/png': string
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckSessionsByIdEvidenceByKind']
     put?: never
     post?: never
     delete?: never
@@ -9254,123 +1617,7 @@ export interface paths {
     get?: never
     put?: never
     /** Request a new capture without reviving deleted images. */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              session: components['schemas']['FaceCheckSession']
-            }
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    post: operations['postFaceCheckSessionsByIdReopen']
     delete?: never
     options?: never
     head?: never
@@ -9385,242 +1632,9 @@ export interface paths {
       cookie?: never
     }
     /** Read tenant settings. Automatic biometric approval is disabled. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckSettings']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    get: operations['getFaceCheckSettings']
     /** Update tenant settings. Only OWNER can write; the agency name comes from the account. */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            agencyName?: string
-            allowGalleryUpload: boolean
-            faceMatchThreshold: number
-            maxAttempts: number
-          }
-        }
-      }
-      responses: {
-        /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckSettings']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        413: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-        /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FaceCheckError']
-          }
-        }
-      }
-    }
+    put: operations['putFaceCheckSettings']
     post?: never
     delete?: never
     options?: never
@@ -9639,146 +1653,13 @@ export interface paths {
      * Lista cobranças autorizadas para o usuário autenticado
      * @description OWNER consulta o tenant. PROPERTY_OWNER vê as cobranças dos contratos dos imóveis dele. RENTER vê só RECEIVABLE dos contratos em que é RENTER. AGENT recebe 403. O filtro status=OVERDUE traz pendentes e agendadas vencidas; PENDING e SCHEDULED trazem só as que ainda não venceram.
      */
-    get: {
-      parameters: {
-        query?: {
-          contractId?: string
-          dueMonth?: string
-          page?: number
-          pageSize?: number
-          search?: string
-          status?: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
-          type?: 'RECEIVABLE' | 'PAYABLE'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página de cobranças. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargesResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getFinancialCharges']
     put?: never
     /**
      * Cria uma cobrança (avulsa ou vinculada a um contrato)
      * @description O código COB-AAAA-NNNN é sequencial por tenant. A criação fica no histórico.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateChargeRequest']
-        }
-      }
-      responses: {
-        /** @description Cobrança criada. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contrato não encontrado no tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postFinancialCharges']
     delete?: never
     options?: never
     head?: never
@@ -9793,210 +1674,21 @@ export interface paths {
       cookie?: never
     }
     /** Detalha uma cobrança no escopo do usuário */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Cobrança. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getFinancialChargesById']
     put?: never
     post?: never
     /**
      * Exclui uma cobrança sem movimento
      * @description Só pendente ou agendada que nunca teve pagamento, estorno ou cancelamento. A exclusão fica no histórico.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Cobrança excluída. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    delete: operations['deleteFinancialChargesById']
     options?: never
     head?: never
     /**
      * Edita descrição, tipo, valor ou vencimento
      * @description Não troca status (use payment, payment-reversal e cancel). Paga ou cancelada só aceita mudar a descrição. A mudança fica no histórico.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateChargeRequest']
-        }
-      }
-      responses: {
-        /** @description Cobrança atualizada. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchFinancialChargesById']
     trace?: never
   }
   '/financial/charges/{id}/cancel': {
@@ -10012,80 +1704,7 @@ export interface paths {
      * Cancela uma cobrança pendente, agendada ou atrasada
      * @description Motivo obrigatório. Cancelada não reabre.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ChargeReasonRequest']
-        }
-      }
-      responses: {
-        /** @description Cobrança cancelada. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postFinancialChargesByIdCancel']
     delete?: never
     options?: never
     head?: never
@@ -10100,65 +1719,7 @@ export interface paths {
       cookie?: never
     }
     /** Histórico de auditoria da cobrança (só OWNER) */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Eventos, do mais recente ao mais antigo. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeHistoryResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getFinancialChargesByIdHistory']
     put?: never
     post?: never
     delete?: never
@@ -10180,89 +1741,7 @@ export interface paths {
      * Registra o pagamento de uma cobrança pendente, agendada ou atrasada
      * @description Grava quem deu baixa. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RegisterChargePaymentRequest']
-        }
-      }
-      responses: {
-        /** @description Pagamento registrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_RECEIPT_INVALID. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postFinancialChargesByIdPayment']
     delete?: never
     options?: never
     head?: never
@@ -10279,83 +1758,10 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Estorna o pagamento (paga volta a pendente)
-     * @description Motivo obrigatório. O comprovante continua acessível pelo histórico.
+     * Estorna o pagamento (volta ao status de antes do pagamento)
+     * @description Motivo obrigatório. A cobrança volta a pendente ou agendada, conforme estava quando o pagamento foi registrado (pendente se não houver registro). O comprovante continua acessível pelo histórico.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ChargeReasonRequest']
-        }
-      }
-      responses: {
-        /** @description Pagamento estornado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postFinancialChargesByIdPaymentReversal']
     delete?: never
     options?: never
     head?: never
@@ -10375,89 +1781,7 @@ export interface paths {
      * Gera a URL assinada para enviar o comprovante do pagamento
      * @description PDF, JPG ou PNG até 10 MB. O arquivo vai direto para o S3 e o uploadToken é usado em POST /payment.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['InitChargeReceiptUploadRequest']
-        }
-      }
-      responses: {
-        /** @description URL e token de envio. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeReceiptUploadResponse']
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Cobrança não encontrada no escopo do usuário. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_ALREADY_SETTLED. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_RECEIPT_STORAGE_UNAVAILABLE. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postFinancialChargesByIdReceiptUploads']
     delete?: never
     options?: never
     head?: never
@@ -10475,84 +1799,7 @@ export interface paths {
      * URL temporária para baixar um comprovante
      * @description Quem vê a cobrança baixa o comprovante vigente. Comprovantes antigos (estornados) só o OWNER do tenant da cobrança, pelo histórico.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-          receiptId: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description URL assinada (60 s). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ChargeReceiptDownloadResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_RECEIPT_NOT_FOUND. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description CHARGE_RECEIPT_INVALID. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CHARGE_RECEIPT_STORAGE_UNAVAILABLE. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getFinancialChargesByIdReceiptsByReceiptIdDownload']
     put?: never
     post?: never
     delete?: never
@@ -10572,66 +1819,7 @@ export interface paths {
      * Exporta em CSV as cobranças com vencimento no mês (só OWNER)
      * @description A receber e a pagar. Separador ";", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8 para abrir no Excel. O locale só muda cabeçalhos e rótulos.
      */
-    get: {
-      parameters: {
-        query: {
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          month: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Arquivo CSV. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'text/csv': string
-          }
-        }
-        /** @description Corpo, parâmetros ou query inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getFinancialChargesExport']
     put?: never
     post?: never
     delete?: never
@@ -10649,58 +1837,9 @@ export interface paths {
     }
     /**
      * Resumo financeiro do tenant (só OWNER)
-     * @description monthlyReceivable soma RECEIVABLE não canceladas com vencimento no mês (month, padrão o atual) e monthlySeries os 6 meses que terminam nele. overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.
+     * @description monthlyReceivable soma as RECEIVABLE ainda em aberto (PENDING ou SCHEDULED) com vencimento no mês (month, padrão o atual). monthlySeries traz os 6 meses que terminam nele com o total faturado de cada um (RECEIVABLE não canceladas, pagas ou em aberto). overdueTotal, defaultRatePercentage e occupancyRatePercentage são a posição de hoje; upcomingDues traz até 5 cobranças pendentes que vencem de hoje em diante. Valores em BRL.
      */
-    get: {
-      parameters: {
-        query?: {
-          month?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Resumo. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FinancialSummary']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getFinancialSummary']
     put?: never
     post?: never
     delete?: never
@@ -10716,76 +1855,115 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Consulta conexão pessoal no tenant; gestor, corretor ou proprietário; nunca retorna token */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Estado da conexão */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              accountId?: string
-              configured: boolean
-              connected: boolean
-              expired?: boolean
-              /** Format: date-time */
-              expiresAt?: string
-              username?: string
-            }
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    /**
+     * Consulta a conexão pessoal do usuário com o Instagram
+     * @description Gestor, corretor ou proprietário. Nunca retorna o token da Meta. Com a integração desligada responde `configured: false`.
+     */
+    get: operations['getInstagramConnection']
     put?: never
     post?: never
-    /** Desconecta a conta local e cancela trabalhos pendentes; gestor, corretor ou proprietário */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Desconectado */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
+    /**
+     * Desconecta a conta e cancela trabalhos pendentes
+     * @description Gestor, corretor ou proprietário. Idempotente.
+     */
+    delete: operations['deleteInstagramConnection']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/instagram/data-deletion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
     }
+    get?: never
+    put?: never
+    /**
+     * Callback de exclusão de dados da Meta
+     * @description Remove os dados da integração e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta.
+     */
+    post: operations['postInstagramDataDeletion']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/instagram/deauthorize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Callback de desautorização da Meta
+     * @description Remove os dados da integração do usuário indicado no `signed_request`.
+     */
+    post: operations['postInstagramDeauthorize']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/instagram/deletion-status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Status público de uma exclusão de dados */
+    get: operations['getInstagramDeletionStatus']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/instagram/media/{id}/{index}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Imagem preparada para a Meta baixar
+     * @description URL assinada e temporária (até 48 h) usada pela Meta para buscar a foto da publicação.
+     */
+    get: operations['getInstagramMediaByIdByIndex']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/instagram/oauth/callback': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Retorno do Instagram Login
+     * @description Chamado pelo navegador ao voltar da Meta com `code` e `state`. Usa a sessão do Ketris e o cookie de estado; sempre redireciona para `/pt/dashboard/profile?instagram=connected|error`.
+     */
+    get: operations['getInstagramOauthCallback']
+    put?: never
+    post?: never
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -10800,40 +1978,11 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Inicia Instagram Login e emite cookie seguro; gestor, corretor ou proprietário */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description URL oficial de autorização */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** Format: uri */
-              authorizationUrl: string
-            }
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    /**
+     * Inicia o Instagram Login
+     * @description Gestor, corretor ou proprietário. Emite o cookie seguro de estado e devolve a URL oficial de autorização da Meta.
+     */
+    post: operations['postInstagramOauthStart']
     delete?: never
     options?: never
     head?: never
@@ -10847,125 +1996,17 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Consulta histórico pessoal do imóvel autorizado no tenant; gestor, corretor ou proprietário */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          propertyId: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Publicações */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              publications: {
-                accountId: string
-                /** Format: date-time */
-                createdAt: string
-                errorCode: string | null
-                id: string
-                permalink: string | null
-                propertyId: string
-                /** @enum {string} */
-                status:
-                  | 'QUEUED'
-                  | 'PREPARING'
-                  | 'READY'
-                  | 'PUBLISHING'
-                  | 'VERIFYING'
-                  | 'PUBLISHED'
-                  | 'FAILED'
-                  | 'BLOCKED'
-                  | 'CANCELLED'
-              }[]
-            }
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    /**
+     * Lista as publicações do usuário para um imóvel
+     * @description Gestor, corretor ou proprietário com acesso atual ao imóvel.
+     */
+    get: operations['getInstagramPropertiesByPropertyIdPublications']
     put?: never
     /**
-     * Registra envio após revisão; imóvel precisa estar publicado; gestor, corretor ou proprietário
-     * @description Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.
+     * Registra a publicação de um imóvel após revisão
+     * @description Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          propertyId: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            caption: string
-            imageUrls: string[]
-          }
-        }
-      }
-      responses: {
-        /** @description Publicação registrada ou existente */
-        202: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              publication: {
-                accountId: string
-                /** Format: date-time */
-                createdAt: string
-                errorCode: string | null
-                id: string
-                permalink: string | null
-                propertyId: string
-                /** @enum {string} */
-                status:
-                  | 'QUEUED'
-                  | 'PREPARING'
-                  | 'READY'
-                  | 'PUBLISHING'
-                  | 'VERIFYING'
-                  | 'PUBLISHED'
-                  | 'FAILED'
-                  | 'BLOCKED'
-                  | 'CANCELLED'
-              }
-            }
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postInstagramPropertiesByPropertyIdPublications']
     delete?: never
     options?: never
     head?: never
@@ -10982,39 +2023,10 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Retenta somente falhas anteriores à confirmação; gestor, corretor ou proprietário
-     * @description Somente o solicitante com acesso atual ao imóvel pode tentar novamente. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.
+     * Tenta de novo uma publicação que falhou antes da confirmação
+     * @description Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Nova tentativa registrada */
-        202: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Estado não permite tentativa segura */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postInstagramPublicationsByIdRetry']
     delete?: never
     options?: never
     head?: never
@@ -11034,57 +2046,7 @@ export interface paths {
      * Admin regulariza vinculos explicitos de proprietario e locatario
      * @description O ADMIN do tenant do contrato confirma o vínculo. A parte deve ser RENTER e o usuário RENTER ativo deve ter o mesmo e-mail normalizado, inclusive no tenant compartilhado. O mesmo vínculo é idempotente; outro usuário não pode substituí-lo. O vínculo do chamado ao contrato é uma operação separada. Registros antigos não são vinculados automaticamente.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': {
-            contractId: string
-            ownerId?: string
-            partyId?: string
-            renterId?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Vinculos regularizados e auditados. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Somente admin do tenant. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Parte locatária ou conta RENTER ativa não encontrada. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description E-mail divergente, vínculo existente com outro usuário ou alteração concorrente. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceLinks']
     delete?: never
     options?: never
     head?: never
@@ -11102,40 +2064,7 @@ export interface paths {
      * Autoriza a leitura de anexo privado por chamado
      * @description Aceita Bearer ou sessão válida. Confere prefixo, vínculo do anexo e acesso atual ao chamado antes de emitir URL temporária de leitura por 60 segundos. Resposta sem cache público. O arquivo é servido pelo S3, sem atravessar o limite de resposta da função.
      */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          key: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Redirecionamento autorizado para leitura privada. */
-        302: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Arquivo não encontrado ou fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Storage indisponível. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceMediaByKey']
     put?: never
     post?: never
     delete?: never
@@ -11152,59 +2081,7 @@ export interface paths {
       cookie?: never
     }
     /** Contratos permitidos e usuarios para administracao */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Opcoes limitadas ao usuario autenticado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              contracts: {
-                agentId: string
-                code: string
-                id: string
-                ownerId: string | null
-                parties: {
-                  id: string
-                  name: string
-                  role: string
-                  userId: string | null
-                }[]
-                propertyId: string
-                propertyTitle: string
-                renterIds: string[]
-                status: string
-              }[]
-              users: {
-                id: string
-                name: string
-                /** @enum {string} */
-                role: 'OWNER' | 'AGENT' | 'RENTER' | 'PROPERTY_OWNER'
-              }[]
-            }
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceOptions']
     put?: never
     post?: never
     delete?: never
@@ -11224,116 +2101,13 @@ export interface paths {
      * Lista prestadores autorizados da imobiliária
      * @description Gestão consulta o catálogo do próprio tenant. Outros usuários precisam informar um chamado no qual já podem atribuir prestador; o catálogo pertence ao tenant do chamado, inclusive para RENTER de tenant compartilhado. Prestadores inativos só aparecem para a gestão quando solicitado.
      */
-    get: {
-      parameters: {
-        query?: {
-          includeInactive?: 'true' | 'false'
-          page?: number
-          pageSize?: number
-          search?: string
-          ticketId?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página do catálogo autorizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceProvidersResponse']
-          }
-        }
-        /** @description Catálogo não permitido. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceProviders']
     put?: never
     /**
      * Cadastra ou reutiliza prestador com os mesmos dados no tenant autorizado
      * @description Quem já pode atribuir prestador pode cadastrar no catálogo do tenant do chamado. Gestão também pode cadastrar sem chamado. Cadastros idênticos são reutilizados; inativos exigem reativação pela gestão. Não altera snapshots de chamados existentes.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateMaintenanceProviderRequest']
-        }
-      }
-      responses: {
-        /** @description Prestador cadastrado ou reutilizado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceProviderResponse']
-          }
-        }
-        /** @description Dados inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Cadastro não permitido. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Prestador idêntico está inativo. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceProviders']
     delete?: never
     options?: never
     head?: never
@@ -11357,63 +2131,7 @@ export interface paths {
      * Gestão edita, inativa ou reativa um prestador do próprio tenant
      * @description Registra autor, data e campos alterados na mesma transação. Mantém os dados já registrados em chamados e atividades. Prestadores inativos ficam indisponíveis para novas atribuições.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateMaintenanceProviderRequest']
-        }
-      }
-      responses: {
-        /** @description Prestador atualizado e auditado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceProviderResponse']
-          }
-        }
-        /** @description Dados inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Somente gestão. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Prestador fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Dados duplicados ou alteração concorrente. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchMaintenanceProvidersById']
     trace?: never
   }
   '/maintenance/tickets': {
@@ -11424,126 +2142,10 @@ export interface paths {
       cookie?: never
     }
     /** Lista chamados de manutenção do tenant autenticado */
-    get: {
-      parameters: {
-        query?: {
-          archived?: 'true' | 'false'
-          category?: 'PLUMBING' | 'ELECTRICAL' | 'STRUCTURAL' | 'PAINTING' | 'OTHER'
-          contractId?: string
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          priority?: 'NORMAL' | 'HIGH' | 'URGENT'
-          propertyId?: string
-          search?: string
-          status?:
-            | 'OPEN'
-            | 'IN_PROGRESS'
-            | 'RESOLVED'
-            | 'CLOSED'
-            | 'AWAITING_CONFIRMATION'
-            | 'DISPUTED'
-            | 'CANCELED'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de chamados do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketsResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceTickets']
     put?: never
     /** Abre um novo chamado de manutenção para um imóvel do tenant */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateMaintenanceTicketRequest']
-        }
-      }
-      responses: {
-        /** @description Chamado criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTickets']
     delete?: never
     options?: never
     head?: never
@@ -11558,146 +2160,15 @@ export interface paths {
       cookie?: never
     }
     /** Consulta um chamado de manutenção do tenant autenticado */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Chamado encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketResponse']
-          }
-        }
-        /** @description Chamado não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceTicketsById']
     put?: never
     post?: never
     /** Exclui um chamado de manutenção */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Chamado arquivado sem remover dados; somente admin. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deleteMaintenanceTicketsById']
     options?: never
     head?: never
     /** Atualiza dados de um chamado de manutenção */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateMaintenanceTicketRequest']
-        }
-      }
-      responses: {
-        /** @description Chamado atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Chamado ou imóvel não encontrados neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchMaintenanceTicketsById']
     trace?: never
   }
   '/maintenance/tickets/{id}/actions': {
@@ -11713,148 +2184,7 @@ export interface paths {
      * Executa transicoes, atribuicoes, troca de prestador e restauracao autorizadas
      * @description linkContract: somente ADMIN do tenant associa explicitamente o chamado a um contrato do mesmo imovel, inclusive encerrados e arquivados, preservando seu ciclo de vida e registrando a alteracao no historico. RENTER vinculado ao contrato pode finalizar chamados ativos e nao arquivados com action=finish, marcando RESOLVED diretamente e registrando autor e data. Pode reabrir chamados RESOLVED com status OPEN e reason obrigatorio. A acao schedule exige prestador definido e scheduledAt com data, hora e fuso; permite agendar ou reagendar sem editar os demais campos e registra as datas e o prestador no historico. As permissoes existentes da equipe permanecem.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json':
-            | {
-                /** @enum {string} */
-                action: 'linkContract'
-                contractId: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'schedule'
-                /** Format: date-time */
-                scheduledAt: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'start'
-              }
-            | {
-                /** @enum {string} */
-                action: 'complete'
-              }
-            | {
-                /** @enum {string} */
-                action: 'finish'
-              }
-            | {
-                /** @enum {string} */
-                action: 'confirm'
-              }
-            | {
-                /** @enum {string} */
-                action: 'cancel'
-              }
-            | {
-                /** @enum {string} */
-                action: 'assume'
-              }
-            | {
-                /** @enum {string} */
-                action: 'restore'
-              }
-            | {
-                /** @enum {string} */
-                action: 'contest'
-                reason: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'reopen'
-                reason?: string
-                /** @enum {string} */
-                status: 'OPEN' | 'IN_PROGRESS'
-              }
-            | {
-                /** @enum {string} */
-                action: 'assign'
-                responsibleId: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'provider'
-                provider: {
-                  /** Format: email */
-                  email?: string | null
-                  id?: string
-                  name?: string
-                  notes?: string | null
-                  phone?: string | null
-                }
-              }
-            | {
-                /** @enum {string} */
-                action: 'requestReplacement'
-                reason: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'approveReplacement'
-                provider: {
-                  /** Format: email */
-                  email?: string | null
-                  id?: string
-                  name?: string
-                  notes?: string | null
-                  phone?: string | null
-                }
-                requestId: string
-              }
-            | {
-                /** @enum {string} */
-                action: 'rejectReplacement'
-                reason: string
-                requestId: string
-              }
-        }
-      }
-      responses: {
-        /** @description Acao e historico gravados juntos. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketResponse']
-          }
-        }
-        /** @description Acao nao permitida. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Estado invalido ou alteracao concorrente. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdActions']
     delete?: never
     options?: never
     head?: never
@@ -11869,47 +2199,7 @@ export interface paths {
       cookie?: never
     }
     /** Lista a linha do tempo de um chamado de manutenção */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Linha do tempo do chamado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceActivitiesResponse']
-          }
-        }
-        /** @description Chamado não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMaintenanceTicketsByIdActivities']
     put?: never
     post?: never
     delete?: never
@@ -11929,58 +2219,9 @@ export interface paths {
     put?: never
     /**
      * Envia imagem privada para um chamado autorizado
-     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público.
+     * @description Compatibilidade multipart: um arquivo JPEG, PNG ou WebP no campo file. Na Vercel, prefira /attachments/upload e /attachments/complete para suportar o limite completo de 8 MB sem atravessar o limite de corpo da função. Exige collaborate; a leitura é autenticada por chamado e sem cache público. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'multipart/form-data': components['schemas']['MaintenanceAttachmentUpload']
-        }
-      }
-      responses: {
-        /** @description Anexo e atividade registrados. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceAttachmentResponse']
-          }
-        }
-        /** @description Arquivo inválido, vazio ou acima do limite. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado encerrado, arquivado ou alterado. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdAttachments']
     delete?: never
     options?: never
     head?: never
@@ -11998,58 +2239,9 @@ export interface paths {
     put?: never
     /**
      * Confirma imagem enviada, revalidando acesso e integridade
-     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade.
+     * @description Revalida acesso e colaboração, identidade do autor e chamado da autorização e metadados/tamanho/SHA-256 do objeto no S3. Anexo e atividade são gravados juntos. Repetir uma confirmação já concluída não cria outro registro nem outra atividade. Depois da conferência, a imagem limpa é gravada em outro caminho, que o envio direto não alcança, e o objeto original é apagado; um arquivo recusado também é apagado. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['MaintenanceCompleteUploadRequest']
-        }
-      }
-      responses: {
-        /** @description Anexo registrado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceAttachmentResponse']
-          }
-        }
-        /** @description Arquivo divergente ou autorização inválida. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado, tenant ou autor fora do escopo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Autorização expirada, chamado encerrado ou alteração concorrente. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdAttachmentsComplete']
     delete?: never
     options?: never
     head?: never
@@ -12069,63 +2261,7 @@ export interface paths {
      * Autoriza envio direto de imagem privada de até 8 MB
      * @description Exige collaborate no chamado. Retorna URL de PUT e autorização assinada vinculada a usuário, chamado, tenant, nome, tamanho, tipo e SHA-256. Envie ao S3 usando somente os cabeçalhos retornados, sem o token de sessão. A URL expira em 10 minutos. O anexo só aparece após a confirmação.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['MaintenanceUploadMetadata']
-        }
-      }
-      responses: {
-        /** @description Envio autorizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenancePrepareUploadResponse']
-          }
-        }
-        /** @description Metadados inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado sem acesso. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Chamado não permite anexos. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Storage indisponível. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdAttachmentsUpload']
     delete?: never
     options?: never
     head?: never
@@ -12145,60 +2281,7 @@ export interface paths {
      * Adiciona uma mensagem/nota à linha do tempo do chamado
      * @description Requer a permissao comment. RENTER vinculado pode acrescentar notas em chamados RESOLVED sem alterar os dados originais ou a resolucao. Isso nao libera anexos, que dependem de collaborate.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['AddMaintenanceTicketNoteRequest']
-        }
-      }
-      responses: {
-        /** @description Nota registrada. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceActivityResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Chamado não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdNotes']
     delete?: never
     options?: never
     head?: never
@@ -12218,53 +2301,7 @@ export interface paths {
      * Conclui atendimento e solicita confirmacao da resolucao
      * @description Atalho para a ação complete. Não exige corpo; quando enviado, o JSON deve ser um objeto vazio. As permissões e a confirmação seguem o mesmo fluxo de /actions.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ResolveMaintenanceTicketRequest']
-        }
-      }
-      responses: {
-        /** @description Chamado aguardando confirmacao. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MaintenanceTicketResponse']
-          }
-        }
-        /** @description Chamado não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Chamado já está resolvido ou fechado. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postMaintenanceTicketsByIdResolve']
     delete?: never
     options?: never
     head?: never
@@ -12282,40 +2319,7 @@ export interface paths {
      * Lista imobiliárias com perfil público publicado
      * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          q?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de perfis públicos de imobiliárias. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListAgenciesResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceAgencies']
     put?: never
     post?: never
     delete?: never
@@ -12335,47 +2339,7 @@ export interface paths {
      * Consulta o perfil público de uma imobiliária
      * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil público da imobiliária. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetAgencyProfileResponse']
-          }
-        }
-        /** @description Perfil não encontrado ou não publicado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceAgenciesById']
     put?: never
     post?: never
     delete?: never
@@ -12395,40 +2359,7 @@ export interface paths {
      * Lista corretores com perfil público publicado
      * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-          q?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de perfis públicos de corretores. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListBrokersResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceBrokers']
     put?: never
     post?: never
     delete?: never
@@ -12448,47 +2379,7 @@ export interface paths {
      * Consulta o perfil público de um corretor
      * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil público do corretor. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetBrokerProfileResponse']
-          }
-        }
-        /** @description Perfil não encontrado ou não publicado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceBrokersById']
     put?: never
     post?: never
     delete?: never
@@ -12508,45 +2399,7 @@ export interface paths {
      * Lista os imóveis favoritos de quem está logado
      * @description Qualquer usuário de tenant logado. Retorna só os favoritos do próprio usuário, do mais recente para o mais antigo, até o limite. O favorito guarda o tenant de quem salvou e pode apontar para imóvel de qualquer tenant (mesma exceção do marketplace público). Imóvel que deixou de estar publicado volta com available=false e só título, cidade e bairro.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Favoritos do usuário. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['FavoritePropertiesResponse']
-          }
-        }
-        /** @description Autenticação obrigatória. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceFavorites']
     put?: never
     post?: never
     delete?: never
@@ -12567,127 +2420,13 @@ export interface paths {
      * Salva um imóvel publicado nos favoritos
      * @description Idempotente: se o imóvel já estava salvo, devolve a data original. Só imóveis publicados podem ser salvos.
      */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          propertyId: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel salvo. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['SavedFavoriteProperty']
-          }
-        }
-        /** @description ID do imóvel inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação obrigatória. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel não encontrado ou não publicado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Limite de favoritos atingido. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    put: operations['putMarketplaceFavoritesByPropertyId']
     post?: never
     /**
      * Remove um imóvel dos favoritos
      * @description Idempotente: responde 204 mesmo que o imóvel não estivesse salvo.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          propertyId: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel removido dos favoritos. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description ID do imóvel inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Autenticação obrigatória. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deleteMarketplaceFavoritesByPropertyId']
     options?: never
     head?: never
     patch?: never
@@ -12704,38 +2443,7 @@ export interface paths {
      * Consulta uma imagem pública de perfil
      * @description Rota pública. Serve somente chaves sob profiles/brokers/ e profiles/agencies/; outros prefixos e segmentos inválidos retornam 404 antes da consulta ao armazenamento.
      */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          key: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/octet-stream': string
-            'image/jpeg': string
-            'image/png': string
-            'image/webp': string
-          }
-        }
-        /** @description Imagem inexistente ou chave fora do escopo permitido. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceMediaByKey']
     put?: never
     post?: never
     delete?: never
@@ -12752,131 +2460,9 @@ export interface paths {
       cookie?: never
     }
     /** Get the current actor’s public profile address. */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          kind: 'broker' | 'agency'
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Own public profile address. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnPublicProfileAddress']
-          }
-        }
-        /** @description Invalid kind or handle. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description The actor cannot edit this profile kind. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceProfilesByKindAddress']
     /** Claim or replace the current actor’s address after publishing the profile. Previous handles are released immediately; no aliases are retained. */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          kind: 'broker' | 'agency'
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['SavePublicProfileAddress']
-        }
-      }
-      responses: {
-        /** @description Saved public profile address. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnPublicProfileAddress']
-          }
-        }
-        /** @description Invalid kind or handle. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description The actor cannot edit this profile kind. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description The handle is already assigned or the profile is not published. The previous address remains unchanged. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    put: operations['putMarketplaceProfilesByKindAddress']
     post?: never
     delete?: never
     options?: never
@@ -12892,69 +2478,7 @@ export interface paths {
       cookie?: never
     }
     /** Check availability for a published profile in the shared broker and agency namespace. */
-    get: {
-      parameters: {
-        query: {
-          handle: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          kind: 'broker' | 'agency'
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Availability is advisory; saving also enforces uniqueness. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PublicProfileAddressAvailability']
-          }
-        }
-        /** @description Invalid kind or handle. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description The actor cannot edit this profile kind. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Publish the profile before checking or editing its address. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getMarketplaceProfilesByKindAddressAvailability']
     put?: never
     post?: never
     delete?: never
@@ -12971,98 +2495,9 @@ export interface paths {
       cookie?: never
     }
     /** Consulta o próprio perfil público de imobiliária do tenant autenticado */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil (rascunho ou publicado) do tenant autenticado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnAgencyProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceProfilesAgency']
     /** Salva o próprio perfil público de imobiliária do tenant autenticado */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['SaveAgencyProfileRequest']
-        }
-      }
-      responses: {
-        /** @description Perfil salvo (continua rascunho até publicar). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnAgencyProfileResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    put: operations['putMarketplaceProfilesAgency']
     post?: never
     delete?: never
     options?: never
@@ -13080,63 +2515,7 @@ export interface paths {
     get?: never
     put?: never
     /** Publica o perfil público de imobiliária do tenant autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil publicado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnAgencyProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil ainda não foi salvo nenhuma vez. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Faltam campos obrigatórios para publicar. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postMarketplaceProfilesAgencyPublish']
     delete?: never
     options?: never
     head?: never
@@ -13153,54 +2532,7 @@ export interface paths {
     get?: never
     put?: never
     /** Despublica o perfil público de imobiliária do tenant autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil despublicado (volta a rascunho). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnAgencyProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil ainda não foi salvo nenhuma vez. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMarketplaceProfilesAgencyUnpublish']
     delete?: never
     options?: never
     head?: never
@@ -13215,98 +2547,9 @@ export interface paths {
       cookie?: never
     }
     /** Consulta o próprio perfil público de corretor do usuário autenticado */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil (rascunho ou publicado) do usuário autenticado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnBrokerProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceProfilesBroker']
     /** Salva o próprio perfil público de corretor do usuário autenticado */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['SaveBrokerProfileRequest']
-        }
-      }
-      responses: {
-        /** @description Perfil salvo (continua rascunho até publicar). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnBrokerProfileResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    put: operations['putMarketplaceProfilesBroker']
     post?: never
     delete?: never
     options?: never
@@ -13324,63 +2567,7 @@ export interface paths {
     get?: never
     put?: never
     /** Publica o perfil público de corretor do usuário autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil publicado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnBrokerProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil ainda não foi salvo nenhuma vez. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Faltam campos obrigatórios para publicar. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postMarketplaceProfilesBrokerPublish']
     delete?: never
     options?: never
     head?: never
@@ -13397,54 +2584,7 @@ export interface paths {
     get?: never
     put?: never
     /** Despublica o perfil público de corretor do usuário autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Perfil despublicado (volta a rascunho). */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['OwnBrokerProfileResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Perfil ainda não foi salvo nenhuma vez. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMarketplaceProfilesBrokerUnpublish']
     delete?: never
     options?: never
     head?: never
@@ -13462,69 +2602,9 @@ export interface paths {
     put?: never
     /**
      * Envia imagem do perfil público (avatar, banner ou logo)
-     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil.
+     * @description broker-avatar e broker-banner exigem perfil de corretor; agency-logo e agency-banner exigem gestor da imobiliária. A chave é derivada do usuário ou do tenant autenticado. Devolve a URL pública para salvar no perfil. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': components['schemas']['ProfileMediaUploadRequest']
-        }
-      }
-      responses: {
-        /** @description Imagem enviada. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ProfileMediaUploadResponse']
-          }
-        }
-        /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado ou destino inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Papel sem permissão para o destino informado. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postMarketplaceProfilesMedia']
     delete?: never
     options?: never
     head?: never
@@ -13542,62 +2622,7 @@ export interface paths {
      * Busca imóveis publicados no marketplace público
      * @description Rota pública, sem autenticação. Retorna apenas imóveis com status PUBLISHED, de todos os tenants (é o marketplace público da Ketris — exceção documentada ao isolamento por tenant do Princípio II). Aceita filtros opcionais por finalidade (purpose), tipo de imóvel, cidade (match exato) ou localização (location, substring em bairro/cidade), faixa de preço, número mínimo de quartos, área mínima, vaga de garagem, ordenação e busca textual. Resultado paginado: page (padrão 1) e pageSize (padrão 12, máximo 50); totalCount traz o total de imóveis que atendem aos filtros.
      */
-    get: {
-      parameters: {
-        query?: {
-          city?: string
-          hasParking?: 'true' | 'false'
-          latitude?: number | null
-          location?: string
-          longitude?: number | null
-          maxPrice?: number | null
-          minArea?: number | null
-          minBedrooms?: number | null
-          minPrice?: number | null
-          page?: number
-          pageSize?: number
-          propertyType?:
-            'APARTMENT' | 'HOUSE' | 'STUDIO' | 'PENTHOUSE' | 'COMMERCIAL' | 'LOFT' | 'OTHER'
-          purpose?: 'RENT' | 'SALE' | 'BOTH'
-          q?: string
-          sortBy?: 'recent' | 'priceAsc' | 'priceDesc'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página de imóveis publicados que atendem aos filtros. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['SearchPropertiesResponse']
-          }
-        }
-        /** @description Parâmetros de busca inválidos (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceProperties']
     put?: never
     post?: never
     delete?: never
@@ -13617,47 +2642,7 @@ export interface paths {
      * Consulta o detalhe de um imóvel publicado
      * @description Rota pública, sem autenticação. Retorna o detalhe completo (endereço, mídias, valores) de um imóvel apenas quando ele está PUBLISHED. Imóvel inexistente ou não publicado responde 404.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetPropertyResponse']
-          }
-        }
-        /** @description Imóvel não encontrado ou não publicado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplacePropertiesById']
     put?: never
     post?: never
     delete?: never
@@ -13679,78 +2664,7 @@ export interface paths {
      * Envia uma proposta de interesse em um imóvel publicado
      * @description Rota pública, sem autenticação (o interessado não precisa ter conta). Cria uma oportunidade (lead) no CRM do tenant dono do imóvel, com status SENT, vinculada ao imóvel e aos dados de contato do interessado. Quando o valor proposto é omitido, assume o valor anunciado do imóvel.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['SubmitInquiryRequest']
-        }
-      }
-      responses: {
-        /** @description Oportunidade criada a partir da proposta. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['SubmitInquiryResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel não encontrado ou não publicado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Limite por cliente ou por imóvel e e-mail excedido. Retry-After indica quando tentar novamente. */
-        429: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Contador compartilhado temporariamente indisponível; nenhuma proposta é aceita sem a verificação. */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postMarketplacePropertiesByIdInquiries']
     delete?: never
     options?: never
     head?: never
@@ -13768,36 +2682,7 @@ export interface paths {
      * Números públicos do marketplace
      * @description Rota pública, sem autenticação. Conta imóveis publicados, perfis de corretor publicados e cidades distintas com imóvel publicado. Resposta com cache público de 5 minutos.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Números do marketplace. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['MarketplaceStatsResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getMarketplaceStats']
     put?: never
     post?: never
     delete?: never
@@ -13814,45 +2699,7 @@ export interface paths {
       cookie?: never
     }
     /** Lista todos os platform admins */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de platform admins. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListPlatformAdminsResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformAdmins']
     put?: never
     post?: never
     delete?: never
@@ -13869,207 +2716,18 @@ export interface paths {
       cookie?: never
     }
     /** Consulta um platform admin */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Platform admin encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetPlatformAdminResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Platform admin não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformAdminsById']
     put?: never
     post?: never
     /**
      * Desativa um platform admin — soft delete (papel ADMIN)
      * @description Um platform admin não pode desativar a própria conta por esta rota.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Platform admin desativado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdatePlatformAdminResponse']
-          }
-        }
-        /** @description Tentativa de desativar a própria conta. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Platform admin não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deletePlatformAdminsById']
     options?: never
     head?: never
     /** Atualiza nome, e-mail, papel ou reativa um platform admin (papel ADMIN) */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdatePlatformAdminRequest']
-        }
-      }
-      responses: {
-        /** @description Platform admin atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdatePlatformAdminResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Platform admin não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe um platform admin com este e-mail. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchPlatformAdminsById']
     trace?: never
   }
   '/platform/finance': {
@@ -14083,45 +2741,7 @@ export interface paths {
      * Receita recorrente da plataforma calculada pelos planos (MRR, churn e mensalidades)
      * @description Os valores são mensalidades CALCULADAS a partir do plano de cada tipo de conta e do uso atual: não há integração de cobrança nem de pagamento, nada é faturado ou recebido. Só contas ACTIVE entram no MRR; o tenant de sistema dos locatários não é cobrado. Churn do mês (fuso America/Sao_Paulo): base = contas ACTIVE às 00:00 do dia 1 (TRIAL e SUSPENDED não entram); cancelamentos = contas da base que mudaram para CANCELED no mês, contadas uma vez, mesmo que reativadas depois. É calculado pelo histórico de situações, então não muda retroativamente.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Resumo financeiro do mês corrente. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PlatformFinanceResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformFinance']
     put?: never
     post?: never
     delete?: never
@@ -14143,58 +2763,7 @@ export interface paths {
      * Autentica um platform admin por e-mail e senha
      * @description Independente do login de tenant (/auth/login) — token assinado com uma chave própria, sem tenantId nenhum no payload.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['LoginPlatformRequest']
-        }
-      }
-      responses: {
-        /** @description Login bem-sucedido. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['LoginPlatformResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Credenciais inválidas ou conta desativada. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postPlatformLogin']
     delete?: never
     options?: never
     head?: never
@@ -14211,47 +2780,7 @@ export interface paths {
     get?: never
     put?: never
     /** Revoga o refresh token da sessão de plataforma */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RefreshPlatformTokenRequest']
-        }
-      }
-      responses: {
-        /** @description Sessão revogada, inclusive se o token já estiver inválido. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postPlatformLogout']
     delete?: never
     options?: never
     head?: never
@@ -14266,45 +2795,7 @@ export interface paths {
       cookie?: never
     }
     /** Métricas agregadas da plataforma (tenants, corretores, imóveis, crescimento) */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Visão geral da plataforma. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PlatformOverviewResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformOverview']
     put?: never
     post?: never
     delete?: never
@@ -14321,45 +2812,7 @@ export interface paths {
       cookie?: never
     }
     /** Lista os planos da plataforma (um por tipo de conta) com as contas ativas em cada um */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Planos. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListPlatformPlansResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformPlans']
     put?: never
     post?: never
     delete?: never
@@ -14382,78 +2835,7 @@ export interface paths {
     options?: never
     head?: never
     /** Edita o preço, o limite incluso e o preço por unidade extra de um plano */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdatePlatformPlanRequest']
-        }
-      }
-      responses: {
-        /** @description Plano atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdatePlatformPlanResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado, ou admin desativado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só platform admins com a função ADMIN podem fazer esta alteração (FORBIDDEN). */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Tipo de conta inexistente. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchPlatformPlansByAccountType']
     trace?: never
   }
   '/platform/refresh': {
@@ -14469,58 +2851,7 @@ export interface paths {
      * Troca um refresh token de platform admin válido por um novo access token
      * @description Mesma rotação já usada em /auth/refresh, num par de tokens separado.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RefreshPlatformTokenRequest']
-        }
-      }
-      responses: {
-        /** @description Novo access token e refresh token emitidos. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['RefreshPlatformTokenResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Refresh token inválido, expirado, revogado ou de um platform admin inexistente. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postPlatformRefresh']
     delete?: never
     options?: never
     head?: never
@@ -14535,35 +2866,7 @@ export interface paths {
       cookie?: never
     }
     /** Saúde real da plataforma: banco de dados, tempo no ar e erros recentes do Sentry */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Medição feita no momento da requisição. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['SystemHealthResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getPlatformSystemHealth']
     put?: never
     post?: never
     delete?: never
@@ -14583,125 +2886,10 @@ export interface paths {
      * Lista os tenants da plataforma, paginados
      * @description Busca por nome ou slug, filtros de situação e tipo de conta. `statusCounts` traz os totais por situação com a busca e o tipo aplicados.
      */
-    get: {
-      parameters: {
-        query?: {
-          accountType?: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
-          page?: number
-          pageSize?: number
-          q?: string
-          status?: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Página de tenants. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListTenantsResponse']
-          }
-        }
-        /** @description Parâmetros de busca inválidos. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformTenants']
     put?: never
     /** Cria um novo tenant (papel ADMIN) */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateTenantRequest']
-        }
-      }
-      responses: {
-        /** @description Tenant criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['CreateTenantResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe um tenant com este slug. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postPlatformTenants']
     delete?: never
     options?: never
     head?: never
@@ -14716,56 +2904,7 @@ export interface paths {
       cookie?: never
     }
     /** Consulta um tenant com a mensalidade calculada */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Tenant encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['GetPlatformTenantResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Tenant não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformTenantsById']
     put?: never
     post?: never
     delete?: never
@@ -14791,80 +2930,7 @@ export interface paths {
      * Define o tipo de conta e a situação de um tenant
      * @description O tipo de conta define o plano usado no cálculo da mensalidade (ver /platform/plans). Toda mudança de situação é registrada no histórico (base do churn) com data e autor; reativar adiciona uma nova mudança, sem apagar o cancelamento anterior. canceledAt é só a data do cancelamento atual (exibição): preenchida ao cancelar, limpa ao reativar.
      */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateTenantAccountRequest']
-        }
-      }
-      responses: {
-        /** @description Tenant atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UpdateTenantAccountResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado, ou admin desativado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só platform admins com a função ADMIN podem fazer esta alteração (FORBIDDEN). */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Tenant não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    patch: operations['patchPlatformTenantsByIdAccount']
     trace?: never
   }
   '/platform/tenants/{id}/users': {
@@ -14878,59 +2944,7 @@ export interface paths {
      * Lista os usuários de um tenant, paginados
      * @description Um platform admin enxerga todos os usuários do tenant, de qualquer papel.
      */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de usuários do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ListTenantUsersResponse']
-          }
-        }
-        /** @description Access token de platform admin ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Tenant não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPlatformTenantsByIdUsers']
     put?: never
     post?: never
     delete?: never
@@ -14948,111 +2962,12 @@ export interface paths {
     }
     /**
      * Lista imóveis do tenant autenticado
-     * @description RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio.
+     * @description RENTER consulta somente imóveis com contrato ACTIVE e vínculo explícito de RENTER ao seu usuário, inclusive de outras imobiliárias quando a conta está no tenant compartilhado de locatários (contrato e imóvel da mesma imobiliária), independentemente do status do anúncio. Na listagem, `media` traz só a capa (a mídia de menor posição); a galeria completa vem em GET /properties/{id}.
      */
-    get: {
-      parameters: {
-        query?: {
-          locale?: 'pt-BR' | 'en-US' | 'es-ES'
-          page?: number
-          pageSize?: number
-          purpose?: 'RENT' | 'SALE' | 'BOTH'
-          search?: string
-          sortBy?:
-            'title' | 'type' | 'saleValue' | 'rentalValue' | 'status' | 'broker' | 'updatedAt'
-          sortOrder?: 'asc' | 'desc'
-          status?: 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de imóveis do tenant. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertiesResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getProperties']
     put?: never
     /** Cria imóvel em rascunho para o tenant autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['CreateTenantPropertyRequest']
-        }
-      }
-      responses: {
-        /** @description Imóvel criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertyResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postProperties']
     delete?: never
     options?: never
     head?: never
@@ -15070,146 +2985,15 @@ export interface paths {
      * Consulta imóvel do tenant autenticado
      * @description RENTER tem acesso somente de leitura aos imóveis dos próprios contratos ATIVOS. Imóveis sem vínculo autorizado retornam 404.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel encontrado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertyResponse']
-          }
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPropertiesById']
     put?: never
     post?: never
     /** Inativa imóvel do tenant autenticado */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel inativado. Dados, mídias e vínculos preservados. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    delete: operations['deletePropertiesById']
     options?: never
     head?: never
     /** Atualiza imóvel do tenant autenticado */
-    patch: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['UpdateTenantPropertyRequest']
-        }
-      }
-      responses: {
-        /** @description Imóvel atualizado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertyResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    patch: operations['patchPropertiesById']
     trace?: never
   }
   '/properties/{id}/history': {
@@ -15220,68 +3004,7 @@ export interface paths {
       cookie?: never
     }
     /** Lists authorized property audit history */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Property audit history. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PropertyHistoryPage']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Property audit history unavailable for this role. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Property or event not found in the authorized scope. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPropertiesByIdHistory']
     put?: never
     post?: never
     delete?: never
@@ -15298,66 +3021,7 @@ export interface paths {
       cookie?: never
     }
     /** Reads one authorized property audit event */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          eventId: string
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Property audit history. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PropertyHistoryResponse']
-          }
-        }
-        /** @description Authentication required. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Property audit history unavailable for this role. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Property or event not found in the authorized scope. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPropertiesByIdHistoryByEventId']
     put?: never
     post?: never
     delete?: never
@@ -15376,56 +3040,7 @@ export interface paths {
     get?: never
     put?: never
     /** Publica imóvel completo do tenant autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel publicado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertyResponse']
-          }
-        }
-        /** @description Imóvel incompleto para publicação. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postPropertiesByIdPublish']
     delete?: never
     options?: never
     head?: never
@@ -15442,47 +3057,7 @@ export interface paths {
     get?: never
     put?: never
     /** Despublica imóvel do tenant autenticado */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Imóvel despublicado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TenantPropertyResponse']
-          }
-        }
-        /** @description Imóvel não encontrado neste tenant. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postPropertiesByIdUnpublish']
     delete?: never
     options?: never
     head?: never
@@ -15497,57 +3072,7 @@ export interface paths {
       cookie?: never
     }
     /** Lists active approved brokers in the agency for property access grants */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Brokers selectable by the agency manager. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PropertyBrokersResponse']
-          }
-        }
-        /** @description Unauthenticated. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Agency management required. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPropertiesBrokers']
     put?: never
     post?: never
     delete?: never
@@ -15567,78 +3092,9 @@ export interface paths {
     put?: never
     /**
      * Envia uma imagem de imóvel
-     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB.
+     * @description Disponível para a equipe da imobiliária e proprietários. Aceita JPEG, PNG e WebP até 8 MiB. O conteúdo é conferido: só imagens JPEG, PNG ou WebP válidas e estáticas são aceitas. A imagem é regravada na orientação correta e sem metadados (EXIF, inclusive GPS): JPEG continua JPEG, e PNG ou WebP viram WebP.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'multipart/form-data': components['schemas']['UploadTenantPropertyMediaRequest']
-        }
-      }
-      responses: {
-        /** @description Imagem enviada. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['UploadTenantPropertyMediaResponse']
-          }
-        }
-        /** @description Arquivo ausente, vazio, muito grande ou com formato não suportado. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Papel sem permissão para gerenciar imóveis. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postPropertiesMedia']
     delete?: never
     options?: never
     head?: never
@@ -15656,47 +3112,7 @@ export interface paths {
      * Consulta uma imagem pública de imóvel
      * @description Serve somente chaves sob properties/. Outros prefixos e segmentos inválidos retornam 404 antes da consulta ao armazenamento.
      */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          key: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Conteúdo binário com cache público imutável por um ano. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/octet-stream': string
-            'image/jpeg': string
-            'image/png': string
-            'image/webp': string
-          }
-        }
-        /** @description Imagem inexistente ou chave fora do escopo permitido. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    get: operations['getPropertiesMediaByKey']
     put?: never
     post?: never
     delete?: never
@@ -15713,57 +3129,7 @@ export interface paths {
       cookie?: never
     }
     /** Lista proprietários ativos do mesmo tenant */
-    get: {
-      parameters: {
-        query?: {
-          page?: number
-          pageSize?: number
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Usuários PROPERTY_OWNER ativos do tenant, disponíveis à equipe da imobiliária. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['PropertyOwnersResponse']
-          }
-        }
-        /** @description Não autenticado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Papel sem permissão para listar proprietários. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getPropertiesOwners']
     put?: never
     post?: never
     delete?: never
@@ -15785,69 +3151,27 @@ export interface paths {
      * Cadastro público — cria uma conta nova na Ketris
      * @description Rota pública, sem autenticação. Proprietário/imobiliária/construtora e corretor autônomo criam um tenant; locatário entra no tenant compartilhado. Corretor com agencyId solicita vínculo a uma imobiliária AGENCY ACTIVE/TRIAL. Toda conta nova precisa confirmar o e-mail por código antes de receber sessão; o vínculo do corretor também exige aprovação da gestão. A resposta contém email, tenantId e emailSent, sem tokens. Se o envio falhar, a conta é preservada e emailSent=false permite solicitar outro código. Telefone, CRECI e aceite/data são persistidos.
      */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['RegisterRequest']
-        }
-      }
-      responses: {
-        /** @description Conta criada, aguardando confirmação de e-mail. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['RegisterResponse']
-          }
-        }
-        /** @description Vínculo criado, aguardando confirmação de e-mail e aprovação da gestão. */
-        202: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['RegisterResponse']
-          }
-        }
-        /** @description Corpo da requisição inválido (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Imobiliária (agencyId) não encontrada. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Já existe uma conta com este e-mail nesse tenant. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
+    post: operations['postRegister']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/session/logout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
     }
+    get?: never
+    put?: never
+    /**
+     * Encerra a sessão do navegador e revoga o refresh token dela
+     * @description Lê o refresh token do cookie de sessão do NextAuth (tenant ou platform admin) e o revoga. Não exige Bearer nem corpo. Idempotente: sem sessão, também retorna 204. O cookie em si é removido em seguida por `POST /auth/signout` do NextAuth.
+     */
+    post: operations['postSessionLogout']
     delete?: never
     options?: never
     head?: never
@@ -15865,54 +3189,7 @@ export interface paths {
      * Equipe de corretores com os números do mês
      * @description Vendas = contratos ativados no mês nos imóveis do corretor. Leads = em aberto (não convertidos). Retornos = contatos registrados nas oportunidades no mês. Tempo de resposta = mediana dos últimos 30 dias (leads e oportunidades). O status compara as vendas com o ritmo esperado da meta.
      */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Equipe. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TeamOverviewResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getTeam']
     put?: never
     post?: never
     delete?: never
@@ -15931,69 +3208,7 @@ export interface paths {
     get?: never
     put?: never
     /** Convida um corretor por e-mail (link de uso único, válido por 7 dias) */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['InviteBrokerRequest']
-        }
-      }
-      responses: {
-        /** @description Convite criado. */
-        201: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['InviteBrokerResponse']
-          }
-        }
-        /** @description Corpo inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description E-mail já usado nesta imobiliária. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postTeamInvitations']
     delete?: never
     options?: never
     head?: never
@@ -16011,65 +3226,7 @@ export interface paths {
     put?: never
     post?: never
     /** Cancela um convite pendente */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Convite cancelado. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Convite pendente não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O convidado já tem imóveis, leads ou eventos. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    delete: operations['deleteTeamInvitationsById']
     options?: never
     head?: never
     patch?: never
@@ -16085,71 +3242,7 @@ export interface paths {
     get?: never
     put?: never
     /** Reenvia o convite; o link anterior deixa de valer */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ResendTeamInvitationRequest']
-        }
-      }
-      responses: {
-        /** @description Convite reenviado. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              emailDelivered: boolean
-            }
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Convite pendente não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postTeamInvitationsByIdResend']
     delete?: never
     options?: never
     head?: never
@@ -16164,116 +3257,10 @@ export interface paths {
       cookie?: never
     }
     /** Consulta um convite pelo token (público) */
-    get: {
-      parameters: {
-        query: {
-          token: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Convite. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              invitation: components['schemas']['TeamInvitationPreview']
-            }
-          }
-        }
-        /** @description Convite não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getTeamInvitationsAccept']
     put?: never
     /** Aceita o convite definindo a senha (público, uso único) */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['AcceptTeamInvitationRequest']
-        }
-      }
-      responses: {
-        /** @description Senha definida. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              email: string
-            }
-          }
-        }
-        /** @description Corpo inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Convite não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Convite já usado. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Convite expirado. */
-        410: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postTeamInvitationsAccept']
     delete?: never
     options?: never
     head?: never
@@ -16290,63 +3277,7 @@ export interface paths {
     get?: never
     put?: never
     /** Reativa um corretor */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Reativado. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Corretor não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    post: operations['postTeamMembersByIdActivate']
     delete?: never
     options?: never
     head?: never
@@ -16363,80 +3294,7 @@ export interface paths {
     get?: never
     put?: never
     /** Desativa o corretor transferindo toda a carteira para outro corretor */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['DeactivateBrokerRequest']
-        }
-      }
-      responses: {
-        /** @description Corretor desativado; quantidades transferidas. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              transferred: components['schemas']['TeamTransferResponse']
-            }
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Corretor não encontrado ou já inativo. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Destino inválido ou tentativa de desativar a própria conta. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postTeamMembersByIdDeactivate']
     delete?: never
     options?: never
     head?: never
@@ -16451,142 +3309,9 @@ export interface paths {
       cookie?: never
     }
     /** Histórico de metas do corretor (mais recente primeiro) */
-    get: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Histórico. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              goals: components['schemas']['TeamGoalChange'][]
-            }
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Corretor não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getTeamMembersByIdGoal']
     /** Define a meta mensal de vendas do corretor (vale até mudar) */
-    put: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['SetBrokerGoalRequest']
-        }
-      }
-      responses: {
-        /** @description Meta gravada. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              goal: components['schemas']['TeamGoalChange']
-            }
-          }
-        }
-        /** @description Corpo inválido. */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Corretor não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    put: operations['putTeamMembersByIdGoal']
     post?: never
     delete?: never
     options?: never
@@ -16604,80 +3329,7 @@ export interface paths {
     get?: never
     put?: never
     /** Shares or revokes access to selected existing portfolio items */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['ShareBrokerPortfolioRequest']
-        }
-      }
-      responses: {
-        /** @description Counts of changed portfolio access grants. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              shared: components['schemas']['TeamTransferResponse']
-            }
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Source member not found. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Invalid destination or empty selection. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postTeamMembersByIdShare']
     delete?: never
     options?: never
     head?: never
@@ -16694,80 +3346,7 @@ export interface paths {
     get?: never
     put?: never
     /** Transfere imóveis (com as oportunidades), leads e eventos futuros de um corretor ou da própria imobiliária para outro membro da equipe */
-    post: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['TransferBrokerPortfolioRequest']
-        }
-      }
-      responses: {
-        /** @description Quantidades transferidas. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              transferred: components['schemas']['TeamTransferResponse']
-            }
-          }
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Corretor não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Destino inválido ou nenhum item escolhido. */
-        422: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    post: operations['postTeamMembersByIdTransfer']
     delete?: never
     options?: never
     head?: never
@@ -16788,65 +3367,7 @@ export interface paths {
      * Recusa um pedido de vínculo pendente
      * @description Remove o cadastro de um corretor que pediu para entrar na imobiliária e ainda não foi aprovado. Ele nunca acessou a imobiliária, então o cadastro é apagado e o e-mail fica livre para um novo pedido. Corretores já aprovados não são afetados: para retirá-los da equipe, use a desativação.
      */
-    delete: {
-      parameters: {
-        query?: never
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Pedido recusado. */
-        204: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Access token ausente, inválido ou expirado. */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description Pedido de vínculo pendente não encontrado. */
-        404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description O corretor já tem imóveis, leads ou eventos. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-      }
-    }
+    delete: operations['deleteTeamMembershipRequestsById']
     options?: never
     head?: never
     patch?: never
@@ -16863,47 +3384,7 @@ export interface paths {
      * Busca imobiliárias elegíveis para novos vínculos de corretor
      * @description Rota pública. Busca por nome sem distinguir maiúsculas/minúsculas, limitada a 20 tenants AGENCY com status ACTIVE ou TRIAL. Usada no cadastro de corretor. Exige ao menos 2 caracteres não vazios em q; com menos que isso (ou q ausente) devolve lista vazia, para que a rota pública não enumere imobiliárias.
      */
-    get: {
-      parameters: {
-        query?: {
-          q?: string
-        }
-        header: {
-          /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-          'X-Ketris-Api-Version': '3'
-        }
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Lista de tenants que combinam com a busca. */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['SearchTenantsResponse']
-          }
-        }
-        /** @description Parâmetros de busca inválidos (falha de validação Zod). */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['ErrorResponse']
-          }
-        }
-        /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-        409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
+    get: operations['getTenantsSearch']
     put?: never
     post?: never
     delete?: never
@@ -16924,6 +3405,27 @@ export interface components {
     }
     AddMaintenanceTicketNoteRequest: {
       message: string
+    }
+    AdjustContractRentRequest: {
+      amount: number
+      /**
+       * Format: date
+       * @example 2027-02-05
+       */
+      effectiveFrom: string
+      /**
+       * @default pt-BR
+       * @example pt-BR
+       * @enum {string}
+       */
+      locale?: 'pt-BR' | 'en-US' | 'es-ES'
+      reason?: string | null
+    }
+    AdjustContractRentResponse: {
+      adjustedCharges: number
+      /** @description Contrato atualizado. */
+      contract?: unknown
+      emailsNotSent: number
     }
     /** @enum {string} */
     AdjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
@@ -17136,7 +3638,7 @@ export interface components {
     AvatarUploadResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }
@@ -17581,7 +4083,12 @@ export interface components {
       amount: number
       contractId?: string
       description?: string
-      dueDate: string | null
+      /**
+       * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
+       * @example 2026-12-10
+       */
+      dueDate: string
       /** @enum {string} */
       status: 'PENDING' | 'SCHEDULED'
       /** @enum {string} */
@@ -18204,6 +4711,36 @@ export interface components {
       name: string
       sha256: string
       size: number
+    }
+    InstagramConnection: {
+      accountId?: string
+      /** @description false quando INSTAGRAM_ENABLED não está ativo. */
+      configured: boolean
+      connected: boolean
+      expired?: boolean
+      /** Format: date-time */
+      expiresAt?: string
+      username?: string
+    }
+    InstagramPublication: {
+      accountId: string
+      /** Format: date-time */
+      createdAt: string
+      errorCode: string | null
+      id: string
+      permalink: string | null
+      propertyId: string
+      /** @enum {string} */
+      status:
+        | 'QUEUED'
+        | 'PREPARING'
+        | 'READY'
+        | 'PUBLISHING'
+        | 'VERIFYING'
+        | 'PUBLISHED'
+        | 'FAILED'
+        | 'BLOCKED'
+        | 'CANCELLED'
     }
     InviteBrokerRequest: {
       /**
@@ -19591,7 +6128,12 @@ export interface components {
       refreshToken: string
     }
     RegisterChargePaymentRequest: {
-      paidAt: string | null
+      /**
+       * Format: date
+       * @description Data do pagamento (AAAA-MM-DD), no máximo hoje no fuso de São Paulo.
+       * @example 2026-12-01
+       */
+      paidAt: string
       paymentMethod: string
       receiptUploadToken?: string
     }
@@ -20111,6 +6653,11 @@ export interface components {
     TenantPropertyResponse: {
       property: components['schemas']['TenantProperty']
     }
+    TenantPropertySaveResponse: {
+      /** @description Verdadeiro quando o serviço de mapas estava indisponível e o endereço ficou sem coordenadas. */
+      locationPending: boolean
+      property: components['schemas']['TenantProperty']
+    }
     TenantPropertyValues: {
       condoFee: number | null
       price: number
@@ -20176,7 +6723,12 @@ export interface components {
     UpdateChargeRequest: {
       amount?: number
       description?: string | null
-      dueDate?: string | null
+      /**
+       * Format: date
+       * @description Vencimento (AAAA-MM-DD), de 5 anos atrás até 10 anos à frente no fuso de São Paulo.
+       * @example 2026-12-10
+       */
+      dueDate?: string
       /** @enum {string} */
       type?: 'RECEIVABLE' | 'PAYABLE'
     }
@@ -20322,7 +6874,7 @@ export interface components {
     UploadTenantPropertyMediaResponse: {
       media: {
         /** @enum {string} */
-        contentType: 'image/jpeg' | 'image/png' | 'image/webp'
+        contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
     }
@@ -20358,4 +6910,15151 @@ export interface components {
   pathItems: never
 }
 export type $defs = Record<string, never>
-export type operations = Record<string, never>
+export interface operations {
+  getAgencyDashboardOverview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Visão geral da agência para o tenant autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgencyOverviewResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator sem permissão para ver a visão geral da agência. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaEvents: {
+    parameters: {
+      query?: {
+        from?: string | null
+        responsibleId?: string
+        to?: string | null
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de eventos no período (AgendaEvent para a equipe, RenterAgendaEvent para RENTER). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventsResponse']
+        }
+      }
+      /** @description Parâmetros de período inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAgendaEvents: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateAgendaEventRequest']
+      }
+    }
+    responses: {
+      /** @description Evento criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (inclui visita com menos de 30 minutos) ou e-mail que não pode ser vinculado (AGENDA_EVENT_USER_LINK_UNAVAILABLE — mesma resposta para qualquer motivo). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description propertyId ou responsibleId informado não existe neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O responsável já tem outro evento agendado nesse horário. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaEventsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Evento encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventReadResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento inexistente, de outro tenant ou (para RENTER) sem vínculo com o usuário — a mesma resposta em todos os casos, para não permitir enumerar IDs. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchAgendaEventsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateAgendaEventRequest']
+      }
+    }
+    responses: {
+      /** @description Evento atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (inclui VISIT com menos de 30 minutos) ou e-mail que não pode ser vinculado (AGENDA_EVENT_USER_LINK_UNAVAILABLE). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento ou propertyId não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAgendaEventsByIdCancel: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelAgendaEventRequest']
+      }
+    }
+    responses: {
+      /** @description Evento cancelado com motivo, autor e data registrados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventResponse']
+        }
+      }
+      /** @description Informe um motivo de cancelamento válido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAgendaEventsByIdOutcome: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RecordAgendaEventOutcomeRequest']
+      }
+    }
+    responses: {
+      /** @description Resultado registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventResponse']
+        }
+      }
+      /** @description Corpo inválido, interesse ausente em visita realizada (AGENDA_VISIT_INTEREST_REQUIRED), interesse fora de visita realizada (AGENDA_VISIT_INTEREST_NOT_ALLOWED) ou ausência em evento interno (AGENDA_NO_SHOW_INTERNAL_EVENT). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão para registrar o resultado deste evento. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAgendaEventsByIdReschedule: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RescheduleAgendaEventRequest']
+      }
+    }
+    responses: {
+      /** @description Evento reagendado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaEventResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (inclui VISIT com menos de 30 minutos). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão para alterar este evento. O RENTER pode gerenciar os eventos que criou, conforme as regras de acesso. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaProperties: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        search?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de imóveis autorizados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaPropertyOptionsResponse']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthEmailChangeVerify: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PublicConfirmEmailChange']
+      }
+    }
+    responses: {
+      /** @description Novo e-mail confirmado e sessões da conta alvo invalidadas. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Dados, solicitação ou código inválidos, expirados ou já consumidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Novo e-mail passou a ser utilizado por outra conta do mesmo tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthEmailVerificationCodes: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RequestSignupVerification']
+      }
+    }
+    responses: {
+      /** @description Solicitação processada. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de solicitações de código excedido. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthEmailVerificationCodesVerify: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConfirmSignupVerification']
+      }
+    }
+    responses: {
+      /** @description E-mail confirmado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ConfirmSignupVerificationResponse']
+        }
+      }
+      /** @description Dados ou código de confirmação inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Conta ou tenant sem acesso permitido. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthLogin: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['LoginRequest']
+      }
+    }
+    responses: {
+      /** @description Sessão autenticada ou próxima etapa necessária para concluir o acesso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LoginResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Credenciais inválidas. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Conta desativada, vínculo pendente ou acesso do tenant bloqueado. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. Retry-After indica quando tentar novamente. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthLogout: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['LogoutRequest']
+      }
+    }
+    responses: {
+      /** @description Refresh token revogado (ou já estava revogado/inexistente). */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthMeAvatar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['AvatarUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Avatar enviado para posterior atualização do perfil. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvatarUploadResponse']
+        }
+      }
+      /** @description Arquivo inválido ou com conteúdo que não é uma imagem válida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Não autenticado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário desativado. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado no tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthMeEmailChange: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RequestEmailChange']
+      }
+    }
+    responses: {
+      /** @description Solicitação processada; o e-mail atual é preservado até a confirmação. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Conta ou tenant sem acesso permitido. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado no tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de solicitações de código excedido. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthMeEmailChangeVerify: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConfirmEmailChange']
+      }
+    }
+    responses: {
+      /** @description E-mail atualizado após confirmação do código. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Dados ou código de confirmação inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Conta ou tenant sem acesso permitido. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado no tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthMePassword: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ChangeOwnPasswordRequest']
+      }
+    }
+    responses: {
+      /** @description Senha alterada. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod) ou senha atual incorreta (code INVALID_CURRENT_PASSWORD). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido, expirado, ou usuário inexistente/inativo. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAuthMediaByKey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imagem de avatar. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': string
+          'image/png': string
+          'image/webp': string
+        }
+      }
+      /** @description Imagem inexistente ou chave inválida. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  postAuthPasswordResetCodes: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RequestPasswordResetCodeRequest']
+      }
+    }
+    responses: {
+      /** @description Código enviado (ou e-mail desconhecido — resposta idêntica). */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthPasswordResetCodesVerify: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['VerifyPasswordResetCodeRequest']
+      }
+    }
+    responses: {
+      /** @description Código válido: token de redefinição emitido ou seleção de tenant necessária. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VerifyPasswordResetCodeResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Código inválido, expirado ou com tentativas excedidas. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthRefresh: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshTokenRequest']
+      }
+    }
+    responses: {
+      /** @description Novo access token e refresh token emitidos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RefreshTokenResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Refresh token inválido, expirado, revogado ou de um usuário inexistente. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthResetPassword: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ResetPasswordRequest']
+      }
+    }
+    responses: {
+      /** @description Senha redefinida e sessões anteriores invalidadas. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token de redefinição inválido, expirado, ou de outro usuário. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAuthUsers: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        pendingApproval?: 'true' | 'false'
+        pendingInvitation?: 'true' | 'false'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de usuários do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListUsersResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthUsers: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateUserRequest']
+      }
+    }
+    responses: {
+      /** @description Usuário criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CreateUserResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAuthUsersById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Usuário encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetUserResponse']
+        }
+      }
+      /** @description Parâmetro de identificação inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteAuthUsersById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Usuário desativado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdateUserResponse']
+        }
+      }
+      /** @description Tentativa de desativar a própria conta. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchAuthUsersById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateUserRequest']
+      }
+    }
+    responses: {
+      /** @description Usuário atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdateUserResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchAuthUsersByIdApprove: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Vínculo aprovado (ou já estava aprovado). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdateUserResponse']
+        }
+      }
+      /** @description Parâmetro de identificação inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário autenticado sem permissão para esta operação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthUsersByIdEmailChange: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RequestEmailChange']
+      }
+    }
+    responses: {
+      /** @description Solicitação processada; o e-mail atual permanece até a confirmação. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Dados ou parâmetro inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem permissão de gestão para alterar outro usuário. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Usuário não encontrado no tenant do ator. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Intervalo mínimo entre solicitações não respeitado. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio. */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContracts: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        period?: 'ALL' | 'THIS_MONTH' | 'NEXT_90_DAYS'
+        propertyId?: string
+        search?: string
+        sortBy?: 'property' | 'tenant' | 'amount' | 'startDate' | 'endDate' | 'status' | 'updatedAt'
+        sortOrder?: 'asc' | 'desc'
+        status?:
+          'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
+        type?: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de contratos visíveis para o ator. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContracts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateContractRequest']
+      }
+    }
+    responses: {
+      /** @description Contrato criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticado como RENTER — não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant, ou de imóvel de outro responsável (AGENT). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não aceita ou já tem contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Contrato encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado neste tenant, de imóvel de outro responsável (AGENT), ou sem vínculo do RENTER como parte locatária. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchContractsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['EditContractRequest']
+      }
+    }
+    responses: {
+      /** @description Contrato atualizado com histórico transacional. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdCancel: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['TransitionContractRequest']
+      }
+    }
+    responses: {
+      /** @description Contrato atualizado com histórico transacional. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdClose: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['TransitionContractRequest']
+      }
+    }
+    responses: {
+      /** @description Contrato atualizado com histórico transacional. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdDocuments: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ConfirmContractDocumentRequest']
+      }
+    }
+    responses: {
+      /** @description Documento privado registrado, sem expor sua chave de storage. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractDocumentResponse']
+        }
+      }
+      /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de documentos indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsByIdDocumentsByDocumentIdDownload: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        documentId: string
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description URL temporária de download, com resposta sem cache. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractDocumentDownloadResponse']
+        }
+      }
+      /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de documentos indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdDocumentsUploads: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['InitContractDocumentRequest']
+      }
+    }
+    responses: {
+      /** @description URL temporária, cabeçalhos obrigatórios e token para confirmação. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractDocumentUploadResponse']
+        }
+      }
+      /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de documentos indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsByIdHistory: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Histórico paginado, sem CPF, IP ou dados do arquivo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractHistoryResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdPartiesByPartyIdLinkUser: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        partyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['LinkContractPartyUserRequest']
+      }
+    }
+    responses: {
+      /** @description Vínculo confirmado, inclusive quando já existe para o mesmo usuário. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractPartyUserLink']
+        }
+      }
+      /** @description E-mail inválido ou campos não permitidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Somente gestores podem confirmar o vínculo. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou parte locatária não encontrados no tenant, ou conta RENTER ativa não encontrada. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdPartiesByPartyIdSign: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        partyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SignContractPartyRequest']
+      }
+    }
+    responses: {
+      /** @description Assinatura registrada; contrato ativado se era a última assinatura pendente. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticado como RENTER — não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou parte não encontrados neste tenant, ou contrato de imóvel de outro responsável (AGENT). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdRentAdjustment: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AdjustContractRentRequest']
+      }
+    }
+    responses: {
+      /** @description Reajuste registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdjustContractRentResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsOpportunities: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        search?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Oportunidades autorizadas e contagem total. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractOpportunitiesResponse']
+        }
+      }
+      /** @description Busca ou paginação inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O ator não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmContacts: {
+    parameters: {
+      query?: {
+        includeArchived?: 'true' | 'false'
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        q?: string
+        sortBy?: 'name' | 'type' | 'lastInteraction' | 'createdAt'
+        sortDirection?: 'asc' | 'desc'
+        type?: components['schemas']['ContactType']
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de contatos do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListContactsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmContacts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateContactRequest']
+      }
+    }
+    responses: {
+      /** @description Contato criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContactResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe um contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmContactsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Contato encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContactResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contato não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteCrmContactsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Contato arquivado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContactResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contato não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchCrmContactsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchContactRequest']
+      }
+    }
+    responses: {
+      /** @description Contato atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContactResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contato não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe outro contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmContactsByIdInteractions: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Paginated interaction history. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionsPage']
+        }
+      }
+      /** @description Invalid pagination. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Record not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmContactsByIdInteractions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['StartCrmInteractionRequest']
+      }
+    }
+    responses: {
+      /** @description Created or replayed idempotent attempt. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionResponse']
+        }
+      }
+      /** @description Invalid input. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contact channel unavailable. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchCrmInteractionsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CompleteCrmInteractionRequest']
+      }
+    }
+    responses: {
+      /** @description Recorded outcome. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionResponse']
+        }
+      }
+      /** @description Invalid input. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Actor cannot complete this attempt. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Attempt not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Outcome already recorded. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmLeads: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        q?: string
+        sortBy?: 'name' | 'interest' | 'budget' | 'stage' | 'source' | 'lastContact' | 'createdAt'
+        sortDirection?: 'asc' | 'desc'
+        stage?: components['schemas']['LeadStage']
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de leads do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListLeadsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmLeads: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateLeadRequest']
+      }
+    }
+    responses: {
+      /** @description Lead criado, em estágio NEW. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeadResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator com papel RENTER tentando criar um lead. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmLeadsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lead encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeadResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchCrmLeadsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchLeadRequest']
+      }
+    }
+    responses: {
+      /** @description Lead atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeadResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmLeadsByIdContact: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['LinkLeadContactRequest']
+      }
+    }
+    responses: {
+      /** @description Linked lead. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeadResponse']
+        }
+      }
+      /** @description Invalid contact. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead or contact not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Conflicting link or duplicate contact email. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmLeadsByIdConvert: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ConvertLeadRequest']
+      }
+    }
+    responses: {
+      /** @description Lead convertido — retorna o lead atualizado e o id da nova oportunidade. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ConvertLeadResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator com papel AGENT tentando converter usando um imóvel do qual não é responsável. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead ou imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O lead já foi convertido em oportunidade. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmLeadsByIdInteractions: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Paginated interaction history. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionsPage']
+        }
+      }
+      /** @description Invalid pagination. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Record not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmLeadsByIdInteractions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['StartCrmInteractionRequest']
+      }
+    }
+    responses: {
+      /** @description Created or replayed idempotent attempt. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionResponse']
+        }
+      }
+      /** @description Invalid input. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Lead not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contact channel unavailable. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmOpportunities: {
+    parameters: {
+      query?: {
+        contactId?: string
+        includeArchived?: 'true' | 'false'
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        q?: string
+        sortBy?: 'name' | 'property' | 'proposedValue' | 'status' | 'createdAt' | 'updatedAt'
+        sortDirection?: 'asc' | 'desc'
+        status?: components['schemas']['OpportunityStatus']
+        statuses?: string
+        summaryScope?: 'all' | 'results'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de oportunidades do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListOpportunitiesResponse']
+        }
+      }
+      /** @description Parâmetros de busca inválidos (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmOpportunities: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateOpportunityRequest']
+      }
+    }
+    responses: {
+      /** @description Oportunidade criada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator com papel AGENT tentando criar em um imóvel do qual não é responsável. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel ou contato informado não pertence a este tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmOpportunitiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Oportunidade encontrada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteCrmOpportunitiesById: {
+    parameters: {
+      query?: {
+        permanent?: 'true' | 'false'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Oportunidade arquivada (soft delete). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityResponse']
+        }
+      }
+      /** @description Oportunidade excluída permanentemente (permanent=true). */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchCrmOpportunitiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchOpportunityRequest']
+      }
+    }
+    responses: {
+      /** @description Oportunidade atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmOpportunitiesByIdActivities: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Timeline da oportunidade. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListOpportunityActivitiesResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmOpportunitiesByIdActivities: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateOpportunityActivityRequest']
+      }
+    }
+    responses: {
+      /** @description Nota registrada na timeline. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityActivityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmOpportunitiesByIdInteractions: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Paginated interaction history. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrmInteractionsPage']
+        }
+      }
+      /** @description Invalid pagination. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CRM access required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Record not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postCrmOpportunitiesByIdRespond: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RespondOpportunityRequest']
+      }
+    }
+    responses: {
+      /** @description Oportunidade respondida — novo status e a atividade registrada na timeline. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RespondOpportunityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: INVALID_STATUS_TRANSITION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putCrmOpportunitiesByIdResponsible: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AssignOpportunityResponsibleRequest']
+      }
+    }
+    responses: {
+      /** @description Oportunidade com o novo responsável. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpportunityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator não é OWNER. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Oportunidade não encontrada neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O responsável escolhido não está ativo na equipe. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmProperties: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        q?: string
+        status?: 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de imóveis autorizados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            pagination: {
+              page: number
+              pageCount: number
+              pageSize: number
+              totalCount: number
+            }
+            properties: components['schemas']['CrmPropertySummary'][]
+          }
+        }
+      }
+      /** @description Consulta inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao CRM. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmPropertiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Detalhe autorizado do imóvel. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            property: components['schemas']['CrmPropertySummary'] & {
+              address: {
+                city: string
+                complement: string | null
+                latitude: number | null
+                longitude: number | null
+                neighborhood: string
+                number: string
+                state: string
+                street: string
+                zipCode: string
+              } | null
+              description: string | null
+              media: {
+                id: string
+                order: number
+                type: string
+                url: string
+              }[]
+            }
+          }
+        }
+      }
+      /** @description Identificador inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao CRM. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel inexistente ou sem autorização. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getCrmResponsibles: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Equipe ativa, em ordem alfabética. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListOpportunityResponsiblesResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ator não é OWNER. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getDashboardOverview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Dados do dashboard para o usuário autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DashboardOverviewResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem acesso ao dashboard (só OWNER e AGENT). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFaceCheckAccess: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            accountType?: 'AGENCY' | 'BROKER' | 'INDIVIDUAL'
+            allowed: boolean
+            candidateVerifications: boolean
+            /** @enum {string} */
+            role?: 'OWNER' | 'AGENT' | 'RENTER' | 'PROPERTY_OWNER'
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckCaptureByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureSession']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenAlternative: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          contact: string
+          /** @enum {string|null} */
+          reason: 'noCamera' | 'accessibility' | 'noConsent' | 'other' | null
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureSession']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckCaptureByTokenChallenges: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            challenges: ('turnLeft' | 'turnRight' | 'closer')[]
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenConsent: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {boolean} */
+          accepted: true
+          termsVersion: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureSession']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenDocument: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** @enum {string} */
+          documentType: 'RG' | 'CNH' | 'RNE'
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          image: string
+          /** Format: uuid */
+          planId?: string
+          /** @enum {string} */
+          side: 'front' | 'back'
+        }
+      }
+    }
+    responses: {
+      /** @description Capture accepted. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenDocumentRegions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          image: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            regions: {
+              height: number
+              width: number
+              x: number
+              y: number
+            }[]
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenFraming: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          image: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            face: {
+              height: number
+              width: number
+              x: number
+              y: number
+            } | null
+            faceCount: number
+            height: number
+            width: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenLiveness: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: uuid */
+          planId?: string
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          selfie: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture accepted. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenLivenessFrame: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** @enum {string} */
+          challenge: 'turnLeft' | 'turnRight' | 'closer'
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          image: string
+          /** Format: uuid */
+          planId?: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            remaining: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenLivenessPlan: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          restart?: boolean
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            challenges: ('turnLeft' | 'turnRight' | 'closer')[]
+            /** Format: date-time */
+            expiresAt: string
+            /** Format: uuid */
+            planId: string
+            step: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenLivenessStart: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId?: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            challenges: ('turnLeft' | 'turnRight' | 'closer')[]
+            step: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenProximity: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * Format: binary
+           * @description JPEG/PNG, at most 3 MiB and 16 million decoded pixels.
+           */
+          image: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            closerRatio: number | null
+            ready: boolean
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckCaptureByTokenStatus: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureStatus']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckCaptureByTokenSubmit: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId?: string
+        }
+      }
+    }
+    responses: {
+      /** @description Capture response. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureStatus']
+        }
+      }
+      /** @description Images received once; server analysis and human review continue after this response. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckCaptureStatus']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckMetricsOverview: {
+    parameters: {
+      query?: {
+        scope?: 'real'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            autoApprovalRate: number
+            autoApproved: number
+            completed: number
+            daily: {
+              approved: number
+              day: string
+              redo: number
+              rejected?: number
+              review: number
+            }[]
+            inReview: number
+            medianDecisionSeconds: number | null
+            /** Format: date-time */
+            oldestReviewAt: string | null
+            redoRequests: number
+            reviewQueue: components['schemas']['FaceCheckSession'][]
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckMyVerifications: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            items: {
+              agencyName: string
+              /** Format: uri */
+              captureUrl: string | null
+              /** Format: date-time */
+              createdAt: string
+              /** Format: date-time */
+              expiresAt: string
+              /** Format: uuid */
+              id: string
+              propertyTitle: string
+              /** @enum {string} */
+              status:
+                | 'CREATED'
+                | 'IN_PROGRESS'
+                | 'SUBMITTED'
+                | 'PROCESSING'
+                | 'RESUBMISSION_REQUESTED'
+                | 'REVIEW'
+                | 'APPROVED'
+                | 'REJECTED'
+                | 'EXPIRED'
+                | 'ABANDONED'
+            }[]
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckMyVerificationsCount: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            count: number
+            pendingCount: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckProperties: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            address?: string
+            id: string
+            title: string
+          }[]
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckSessions: {
+    parameters: {
+      query?: {
+        filter?: 'all' | 'review' | 'open' | 'redo' | 'approved' | 'rejected' | 'closed'
+        page?: number | null
+        pageSize?: number
+        q?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            counts: {
+              [key: string]: number
+            }
+            items: components['schemas']['FaceCheckSession'][]
+            total: number
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckSessions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          acceptedDocument: 'ANY' | 'RG' | 'CNH' | 'RNE'
+          /** Format: email */
+          contact: string
+          /** @default  */
+          cpf?: string
+          expiresInHours: 24 | 48 | 168
+          personName: string
+          propertyId: string
+          /**
+           * @default RENT
+           * @enum {string}
+           */
+          purpose?: 'RENT' | 'BUY'
+          reference: string
+        }
+      }
+    }
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** Format: uri */
+            captureUrl: string
+            session: components['schemas']['FaceCheckSession']
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckSessionsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            session: components['schemas']['FaceCheckSession']
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckSessionsByIdDecision: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          decision: 'approve' | 'redo' | 'reject'
+          manualOverride?: boolean
+          note: string
+          /** @enum {string|null} */
+          reason: 'match' | 'mismatch' | 'illegible' | 'tampered' | 'liveness' | null
+        }
+      }
+    }
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            session: components['schemas']['FaceCheckSession']
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckSessionsByIdEvidenceView: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            session: components['schemas']['FaceCheckSession']
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckSessionsByIdEvidenceByKind: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        kind: ('front' | 'back' | 'selfie') | string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Private image, no-store. Terminal or expired evidence is unavailable. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': string
+          'image/png': string
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  postFaceCheckSessionsByIdReopen: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            session: components['schemas']['FaceCheckSession']
+          }
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFaceCheckSettings: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckSettings']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  putFaceCheckSettings: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          agencyName?: string
+          allowGalleryUpload: boolean
+          faceMatchThreshold: number
+          maxAttempts: number
+        }
+      }
+    }
+    responses: {
+      /** @description Authenticated response with operation-specific authorization. Provider console routes remain tenant-scoped; candidate routes expose only explicitly associated self-service metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckSettings']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FaceCheckError']
+        }
+      }
+    }
+  }
+  getFinancialCharges: {
+    parameters: {
+      query?: {
+        contractId?: string
+        dueMonth?: string
+        page?: number
+        pageSize?: number
+        search?: string
+        status?: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
+        type?: 'RECEIVABLE' | 'PAYABLE'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de cobranças. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargesResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialCharges: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateChargeRequest']
+      }
+    }
+    responses: {
+      /** @description Cobrança criada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialChargesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Cobrança. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteFinancialChargesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Cobrança excluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchFinancialChargesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateChargeRequest']
+      }
+    }
+    responses: {
+      /** @description Cobrança atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialChargesByIdCancel: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ChargeReasonRequest']
+      }
+    }
+    responses: {
+      /** @description Cobrança cancelada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialChargesByIdHistory: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Eventos, do mais recente ao mais antigo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeHistoryResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialChargesByIdPayment: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RegisterChargePaymentRequest']
+      }
+    }
+    responses: {
+      /** @description Pagamento registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_RECEIPT_INVALID. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialChargesByIdPaymentReversal: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ChargeReasonRequest']
+      }
+    }
+    responses: {
+      /** @description Pagamento estornado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialChargesByIdReceiptUploads: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['InitChargeReceiptUploadRequest']
+      }
+    }
+    responses: {
+      /** @description URL e token de envio. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeReceiptUploadResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_ALREADY_SETTLED. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_RECEIPT_STORAGE_UNAVAILABLE. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialChargesByIdReceiptsByReceiptIdDownload: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        receiptId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description URL assinada (60 s). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeReceiptDownloadResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_RECEIPT_NOT_FOUND. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_RECEIPT_INVALID. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_RECEIPT_STORAGE_UNAVAILABLE. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialChargesExport: {
+    parameters: {
+      query: {
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        month: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Arquivo CSV. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialSummary: {
+    parameters: {
+      query?: {
+        month?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Resumo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FinancialSummary']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getInstagramConnection: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Estado da conexão. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InstagramConnection']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteInstagramConnection: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Conta desconectada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** @enum {boolean} */
+            connected: false
+          }
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInstagramDataDeletion: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/x-www-form-urlencoded': {
+          /** @description Payload assinado pela Meta (HMAC-SHA256). */
+          signed_request: string
+        }
+      }
+    }
+    responses: {
+      /** @description Exclusão concluída. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            confirmation_code: string
+            /** Format: uri */
+            url: string
+          }
+        }
+      }
+      /** @description INSTAGRAM_INVALID_SIGNATURE: assinatura inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInstagramDeauthorize: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/x-www-form-urlencoded': {
+          /** @description Payload assinado pela Meta (HMAC-SHA256). */
+          signed_request: string
+        }
+      }
+    }
+    responses: {
+      /** @description Dados removidos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** @enum {boolean} */
+            success: true
+          }
+        }
+      }
+      /** @description INSTAGRAM_INVALID_SIGNATURE: assinatura inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getInstagramDeletionStatus: {
+    parameters: {
+      query: {
+        receipt: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Exclusão concluída. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** Format: date-time */
+            completed_at: string
+            confirmation_code: string
+            scope: string
+            /** @enum {string} */
+            status: 'completed'
+          }
+        }
+      }
+      /** @description INSTAGRAM_INVALID_RECEIPT: comprovante inválido. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getInstagramMediaByIdByIndex: {
+    parameters: {
+      query: {
+        expires: string
+        signature: string
+      }
+      header?: never
+      path: {
+        id: string
+        index: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imagem JPEG. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': string
+        }
+      }
+      /** @description Assinatura inválida, expirada ou imagem indisponível (corpo vazio). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  getInstagramOauthCallback: {
+    parameters: {
+      query?: {
+        code?: string
+        error?: string
+        state?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Redirecionamento para o perfil com o resultado. */
+      307: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInstagramOauthStart: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description URL oficial de autorização. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** Format: uri */
+            authorizationUrl: string
+          }
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getInstagramPropertiesByPropertyIdPublications: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        propertyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Publicações. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            publications: components['schemas']['InstagramPublication'][]
+          }
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_PROPERTY_NOT_FOUND: imóvel não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInstagramPropertiesByPropertyIdPublications: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        propertyId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          caption: string
+          /** @default [] */
+          imageCrops?: {
+            aspectRatio?: number
+            url: string
+            x: number
+            y: number
+            zoom: number
+          }[]
+          imageUrls: string[]
+        }
+      }
+    }
+    responses: {
+      /** @description Publicação registrada ou já existente. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            publication: components['schemas']['InstagramPublication']
+          }
+        }
+      }
+      /** @description Legenda ou imagens inválidas, ou conta precisa ser reconectada. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_PROPERTY_NOT_FOUND: imóvel não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInstagramPublicationsByIdRetry: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Nova tentativa registrada; o processamento continua em segundo plano. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            /** @enum {boolean} */
+            queued: true
+          }
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil sem acesso ao Instagram ou ao imóvel. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_PUBLICATION_NOT_FOUND: publicação não encontrada. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_RETRY_UNAVAILABLE: o estado atual não permite nova tentativa segura. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceLinks: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': {
+          contractId: string
+          ownerId?: string
+          partyId?: string
+          renterId?: string
+        }
+      }
+    }
+    responses: {
+      /** @description Vinculos regularizados e auditados. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo ou parâmetros inválidos (falha de validação). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Somente admin do tenant. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Parte locatária ou conta RENTER ativa não encontrada. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail divergente, vínculo existente com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceMediaByKey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Redirecionamento autorizado para leitura privada. */
+      302: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Arquivo não encontrado ou fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Storage indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  getMaintenanceOptions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Opcoes limitadas ao usuario autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            contracts: {
+              agentId: string
+              code: string
+              id: string
+              ownerId: string | null
+              parties: {
+                id: string
+                name: string
+                role: string
+                userId: string | null
+              }[]
+              propertyId: string
+              propertyTitle: string
+              renterIds: string[]
+              status: string
+            }[]
+            users: {
+              id: string
+              name: string
+              /** @enum {string} */
+              role: 'OWNER' | 'AGENT' | 'RENTER' | 'PROPERTY_OWNER'
+            }[]
+          }
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceProviders: {
+    parameters: {
+      query?: {
+        includeInactive?: 'true' | 'false'
+        page?: number
+        pageSize?: number
+        search?: string
+        ticketId?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página do catálogo autorizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceProvidersResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Catálogo não permitido. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceProviders: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateMaintenanceProviderRequest']
+      }
+    }
+    responses: {
+      /** @description Prestador cadastrado ou reutilizado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceProviderResponse']
+        }
+      }
+      /** @description Dados inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cadastro não permitido. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prestador idêntico está inativo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchMaintenanceProvidersById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateMaintenanceProviderRequest']
+      }
+    }
+    responses: {
+      /** @description Prestador atualizado e auditado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceProviderResponse']
+        }
+      }
+      /** @description Dados inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Somente gestão. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prestador fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados duplicados ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceTickets: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false'
+        category?: 'PLUMBING' | 'ELECTRICAL' | 'STRUCTURAL' | 'PAINTING' | 'OTHER'
+        contractId?: string
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        priority?: 'NORMAL' | 'HIGH' | 'URGENT'
+        propertyId?: string
+        search?: string
+        status?:
+          | 'OPEN'
+          | 'IN_PROGRESS'
+          | 'RESOLVED'
+          | 'CLOSED'
+          | 'AWAITING_CONFIRMATION'
+          | 'DISPUTED'
+          | 'CANCELED'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de chamados do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTickets: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateMaintenanceTicketRequest']
+      }
+    }
+    responses: {
+      /** @description Chamado criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceTicketsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Chamado encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteMaintenanceTicketsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Chamado arquivado sem remover dados; somente admin. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchMaintenanceTicketsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateMaintenanceTicketRequest']
+      }
+    }
+    responses: {
+      /** @description Chamado atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado ou imóvel não encontrados neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdActions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json':
+          | {
+              /** @enum {string} */
+              action: 'linkContract'
+              contractId: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'schedule'
+              /** Format: date-time */
+              scheduledAt: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'start'
+            }
+          | {
+              /** @enum {string} */
+              action: 'complete'
+            }
+          | {
+              /** @enum {string} */
+              action: 'finish'
+            }
+          | {
+              /** @enum {string} */
+              action: 'confirm'
+            }
+          | {
+              /** @enum {string} */
+              action: 'cancel'
+            }
+          | {
+              /** @enum {string} */
+              action: 'assume'
+            }
+          | {
+              /** @enum {string} */
+              action: 'restore'
+            }
+          | {
+              /** @enum {string} */
+              action: 'contest'
+              reason: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'reopen'
+              reason?: string
+              /** @enum {string} */
+              status: 'OPEN' | 'IN_PROGRESS'
+            }
+          | {
+              /** @enum {string} */
+              action: 'assign'
+              responsibleId: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'provider'
+              provider: {
+                /** Format: email */
+                email?: string | null
+                id?: string
+                name?: string
+                notes?: string | null
+                phone?: string | null
+              }
+            }
+          | {
+              /** @enum {string} */
+              action: 'requestReplacement'
+              reason: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'approveReplacement'
+              provider: {
+                /** Format: email */
+                email?: string | null
+                id?: string
+                name?: string
+                notes?: string | null
+                phone?: string | null
+              }
+              requestId: string
+            }
+          | {
+              /** @enum {string} */
+              action: 'rejectReplacement'
+              reason: string
+              requestId: string
+            }
+      }
+    }
+    responses: {
+      /** @description Acao e historico gravados juntos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketResponse']
+        }
+      }
+      /** @description Corpo ou parâmetros inválidos (falha de validação). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Acao nao permitida. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado invalido ou alteracao concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceTicketsByIdActivities: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Linha do tempo do chamado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceActivitiesResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdAttachments: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'multipart/form-data': components['schemas']['MaintenanceAttachmentUpload']
+      }
+    }
+    responses: {
+      /** @description Anexo e atividade registrados. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceAttachmentResponse']
+        }
+      }
+      /** @description Arquivo inválido, vazio, acima do limite ou com conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado encerrado, arquivado ou alterado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdAttachmentsComplete: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['MaintenanceCompleteUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Anexo registrado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceAttachmentResponse']
+        }
+      }
+      /** @description Arquivo divergente, autorização inválida ou conteúdo que não é uma imagem JPEG, PNG ou WebP válida e estática (o arquivo não é vinculado ao chamado). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado, tenant ou autor fora do escopo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada, chamado encerrado ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Storage indisponível ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). O arquivo enviado continua disponível para concluir de novo. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdAttachmentsUpload: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['MaintenanceUploadMetadata']
+      }
+    }
+    responses: {
+      /** @description Envio autorizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenancePrepareUploadResponse']
+        }
+      }
+      /** @description Metadados inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado sem acesso. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não permite anexos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Storage indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdNotes: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AddMaintenanceTicketNoteRequest']
+      }
+    }
+    responses: {
+      /** @description Nota registrada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceActivityResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdResolve: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ResolveMaintenanceTicketRequest']
+      }
+    }
+    responses: {
+      /** @description Chamado aguardando confirmacao. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado já está resolvido ou fechado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceAgencies: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        q?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de perfis públicos de imobiliárias. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListAgenciesResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceAgenciesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil público da imobiliária. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetAgencyProfileResponse']
+        }
+      }
+      /** @description Perfil não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceBrokers: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        q?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de perfis públicos de corretores. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListBrokersResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceBrokersById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil público do corretor. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetBrokerProfileResponse']
+        }
+      }
+      /** @description Perfil não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceFavorites: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Favoritos do usuário. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FavoritePropertiesResponse']
+        }
+      }
+      /** @description Autenticação obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putMarketplaceFavoritesByPropertyId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        propertyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel salvo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SavedFavoriteProperty']
+        }
+      }
+      /** @description ID do imóvel inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de favoritos atingido. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteMarketplaceFavoritesByPropertyId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        propertyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel removido dos favoritos. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description ID do imóvel inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação obrigatória. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceMediaByKey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/octet-stream': string
+          'image/jpeg': string
+          'image/png': string
+          'image/webp': string
+        }
+      }
+      /** @description Imagem inexistente ou chave fora do escopo permitido. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  getMarketplaceProfilesByKindAddress: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        kind: 'broker' | 'agency'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Own public profile address. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnPublicProfileAddress']
+        }
+      }
+      /** @description Invalid kind or handle. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description The actor cannot edit this profile kind. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putMarketplaceProfilesByKindAddress: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        kind: 'broker' | 'agency'
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePublicProfileAddress']
+      }
+    }
+    responses: {
+      /** @description Saved public profile address. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnPublicProfileAddress']
+        }
+      }
+      /** @description Invalid kind or handle. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description The actor cannot edit this profile kind. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description The handle is already assigned or the profile is not published. The previous address remains unchanged. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceProfilesByKindAddressAvailability: {
+    parameters: {
+      query: {
+        handle: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        kind: 'broker' | 'agency'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Availability is advisory; saving also enforces uniqueness. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicProfileAddressAvailability']
+        }
+      }
+      /** @description Invalid kind or handle. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description The actor cannot edit this profile kind. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Publish the profile before checking or editing its address. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceProfilesAgency: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil (rascunho ou publicado) do tenant autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnAgencyProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putMarketplaceProfilesAgency: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SaveAgencyProfileRequest']
+      }
+    }
+    responses: {
+      /** @description Perfil salvo (continua rascunho até publicar). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnAgencyProfileResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceProfilesAgencyPublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil publicado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnAgencyProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil ainda não foi salvo nenhuma vez. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Faltam campos obrigatórios para publicar. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceProfilesAgencyUnpublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil despublicado (volta a rascunho). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnAgencyProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil ainda não foi salvo nenhuma vez. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceProfilesBroker: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil (rascunho ou publicado) do usuário autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnBrokerProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putMarketplaceProfilesBroker: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SaveBrokerProfileRequest']
+      }
+    }
+    responses: {
+      /** @description Perfil salvo (continua rascunho até publicar). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnBrokerProfileResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceProfilesBrokerPublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil publicado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnBrokerProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil ainda não foi salvo nenhuma vez. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Faltam campos obrigatórios para publicar. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceProfilesBrokerUnpublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Perfil despublicado (volta a rascunho). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnBrokerProfileResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil de outro tipo de conta (corretor × imobiliária) ou sem permissão de edição. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil ainda não foi salvo nenhuma vez. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceProfilesMedia: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['ProfileMediaUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Imagem enviada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProfileMediaUploadResponse']
+        }
+      }
+      /** @description Arquivo ausente, vazio, maior que 8 MiB, de tipo não suportado, com conteúdo que não é uma imagem válida ou destino inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem permissão para o destino informado. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). Tente novamente em instantes. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceProperties: {
+    parameters: {
+      query?: {
+        city?: string
+        hasParking?: 'true' | 'false'
+        latitude?: number | null
+        location?: string
+        longitude?: number | null
+        maxPrice?: number | null
+        minArea?: number | null
+        minBedrooms?: number | null
+        minPrice?: number | null
+        page?: number
+        pageSize?: number
+        propertyType?:
+          'APARTMENT' | 'HOUSE' | 'STUDIO' | 'PENTHOUSE' | 'COMMERCIAL' | 'LOFT' | 'OTHER'
+        purpose?: 'RENT' | 'SALE' | 'BOTH'
+        q?: string
+        sortBy?: 'recent' | 'priceAsc' | 'priceDesc'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de imóveis publicados que atendem aos filtros. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SearchPropertiesResponse']
+        }
+      }
+      /** @description Parâmetros de busca inválidos (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplacePropertiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetPropertyResponse']
+        }
+      }
+      /** @description Imóvel não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplacePropertiesByIdInquiries: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SubmitInquiryRequest']
+      }
+    }
+    responses: {
+      /** @description Oportunidade criada a partir da proposta. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubmitInquiryResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite por cliente ou por imóvel e e-mail excedido. Retry-After indica quando tentar novamente. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contador compartilhado temporariamente indisponível; nenhuma proposta é aceita sem a verificação. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceStats: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Números do marketplace. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MarketplaceStatsResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformAdmins: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de platform admins. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListPlatformAdminsResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformAdminsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Platform admin encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetPlatformAdminResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Platform admin não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deletePlatformAdminsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Platform admin desativado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdatePlatformAdminResponse']
+        }
+      }
+      /** @description Tentativa de desativar a própria conta. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Platform admin não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchPlatformAdminsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdatePlatformAdminRequest']
+      }
+    }
+    responses: {
+      /** @description Platform admin atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdatePlatformAdminResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Platform admin não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe um platform admin com este e-mail. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformFinance: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Resumo financeiro do mês corrente. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlatformFinanceResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformLogin: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['LoginPlatformRequest']
+      }
+    }
+    responses: {
+      /** @description Login bem-sucedido. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LoginPlatformResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Credenciais inválidas ou conta desativada. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. Retry-After indica quando tentar novamente. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformLogout: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshPlatformTokenRequest']
+      }
+    }
+    responses: {
+      /** @description Sessão revogada, inclusive se o token já estiver inválido. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformOverview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Visão geral da plataforma. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlatformOverviewResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformPlans: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Planos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListPlatformPlansResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchPlatformPlansByAccountType: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdatePlatformPlanRequest']
+      }
+    }
+    responses: {
+      /** @description Plano atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdatePlatformPlanResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado, ou admin desativado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com a função ADMIN podem fazer esta alteração (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tipo de conta inexistente. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformRefresh: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshPlatformTokenRequest']
+      }
+    }
+    responses: {
+      /** @description Novo access token e refresh token emitidos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RefreshPlatformTokenResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Refresh token inválido, expirado, revogado ou de um platform admin inexistente. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformSystemHealth: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Medição feita no momento da requisição. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SystemHealthResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformTenants: {
+    parameters: {
+      query?: {
+        accountType?: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+        page?: number
+        pageSize?: number
+        q?: string
+        status?: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de tenants. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListTenantsResponse']
+        }
+      }
+      /** @description Parâmetros de busca inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformTenants: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateTenantRequest']
+      }
+    }
+    responses: {
+      /** @description Tenant criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CreateTenantResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com o papel ADMIN podem executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe um tenant com este slug. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformTenantsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Tenant encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetPlatformTenantResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchPlatformTenantsByIdAccount: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateTenantAccountRequest']
+      }
+    }
+    responses: {
+      /** @description Tenant atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UpdateTenantAccountResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado, ou admin desativado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com a função ADMIN podem fazer esta alteração (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformTenantsByIdUsers: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de usuários do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListTenantUsersResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getProperties: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        page?: number
+        pageSize?: number
+        purpose?: 'RENT' | 'SALE' | 'BOTH'
+        search?: string
+        sortBy?: 'title' | 'type' | 'saleValue' | 'rentalValue' | 'status' | 'broker' | 'updatedAt'
+        sortOrder?: 'asc' | 'desc'
+        status?: 'DRAFT' | 'PUBLISHED' | 'RENTED' | 'SOLD' | 'INACTIVE'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de imóveis do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertiesResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postProperties: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['CreateTenantPropertyRequest']
+      }
+    }
+    responses: {
+      /** @description Imóvel criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertySaveResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel encontrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertyResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deletePropertiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel inativado. Dados, mídias e vínculos preservados. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchPropertiesById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateTenantPropertyRequest']
+      }
+    }
+    responses: {
+      /** @description Imóvel atualizado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertySaveResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesByIdHistory: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Property audit history. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PropertyHistoryPage']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Property audit history unavailable for this role. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Property or event not found in the authorized scope. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesByIdHistoryByEventId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        eventId: string
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Property audit history. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PropertyHistoryResponse']
+        }
+      }
+      /** @description Authentication required. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Property audit history unavailable for this role. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Property or event not found in the authorized scope. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPropertiesByIdPublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel publicado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertyResponse']
+        }
+      }
+      /** @description Imóvel incompleto para publicação. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPropertiesByIdUnpublish: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Imóvel despublicado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPropertyResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imóvel não encontrado neste tenant. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesBrokers: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Brokers selectable by the agency manager. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PropertyBrokersResponse']
+        }
+      }
+      /** @description Unauthenticated. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Agency management required. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPropertiesMedia: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['UploadTenantPropertyMediaRequest']
+      }
+    }
+    responses: {
+      /** @description Imagem enviada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UploadTenantPropertyMediaResponse']
+        }
+      }
+      /** @description Arquivo ausente, vazio, muito grande, com formato não suportado ou com conteúdo que não é uma imagem válida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem permissão para gerenciar imóveis. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). O arquivo não é lido. */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio maior que o limite de 8 MiB, recusado antes da leitura (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE) ou falha temporária ao processar a imagem (IMAGE_PROCESSING_UNAVAILABLE). */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesMediaByKey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Conteúdo binário com cache público imutável por um ano. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/octet-stream': string
+          'image/jpeg': string
+          'image/png': string
+          'image/webp': string
+        }
+      }
+      /** @description Imagem inexistente ou chave fora do escopo permitido. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Serviço de imagens indisponível (PROPERTY_MEDIA_STORAGE_UNAVAILABLE). */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPropertiesOwners: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Usuários PROPERTY_OWNER ativos do tenant, disponíveis à equipe da imobiliária. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PropertyOwnersResponse']
+        }
+      }
+      /** @description Não autenticado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem permissão para listar proprietários. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postRegister: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest']
+      }
+    }
+    responses: {
+      /** @description Conta criada, aguardando confirmação de e-mail. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RegisterResponse']
+        }
+      }
+      /** @description Vínculo criado, aguardando confirmação de e-mail e aprovação da gestão. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RegisterResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Imobiliária (agencyId) não encontrada. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postSessionLogout: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Sessão revogada, ou não havia sessão. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTeam: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Equipe. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TeamOverviewResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamInvitations: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['InviteBrokerRequest']
+      }
+    }
+    responses: {
+      /** @description Convite criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InviteBrokerResponse']
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description E-mail já usado nesta imobiliária. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteTeamInvitationsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite cancelado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite pendente não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O convidado já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamInvitationsByIdResend: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ResendTeamInvitationRequest']
+      }
+    }
+    responses: {
+      /** @description Convite reenviado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            emailDelivered: boolean
+          }
+        }
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite pendente não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTeamInvitationsAccept: {
+    parameters: {
+      query: {
+        token: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            invitation: components['schemas']['TeamInvitationPreview']
+          }
+        }
+      }
+      /** @description Token do convite ausente ou inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamInvitationsAccept: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AcceptTeamInvitationRequest']
+      }
+    }
+    responses: {
+      /** @description Senha definida. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            email: string
+          }
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite já usado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite expirado. */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamMembersByIdActivate: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Reativado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Corretor não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamMembersByIdDeactivate: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['DeactivateBrokerRequest']
+      }
+    }
+    responses: {
+      /** @description Corretor desativado; quantidades transferidas. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            transferred: components['schemas']['TeamTransferResponse']
+          }
+        }
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Corretor não encontrado ou já inativo. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Destino inválido ou tentativa de desativar a própria conta. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTeamMembersByIdGoal: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Histórico. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            goals: components['schemas']['TeamGoalChange'][]
+          }
+        }
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Corretor não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putTeamMembersByIdGoal: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SetBrokerGoalRequest']
+      }
+    }
+    responses: {
+      /** @description Meta gravada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            goal: components['schemas']['TeamGoalChange']
+          }
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Corretor não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamMembersByIdShare: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ShareBrokerPortfolioRequest']
+      }
+    }
+    responses: {
+      /** @description Counts of changed portfolio access grants. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            shared: components['schemas']['TeamTransferResponse']
+          }
+        }
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Source member not found. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Invalid destination or empty selection. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTeamMembersByIdTransfer: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['TransferBrokerPortfolioRequest']
+      }
+    }
+    responses: {
+      /** @description Quantidades transferidas. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            transferred: components['schemas']['TeamTransferResponse']
+          }
+        }
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Corretor não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Destino inválido ou nenhum item escolhido. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteTeamMembershipRequestsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Pedido recusado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Parâmetros ou corpo inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia a equipe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Pedido de vínculo pendente não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsSearch: {
+    parameters: {
+      query?: {
+        q?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Lista de tenants que combinam com a busca. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SearchTenantsResponse']
+        }
+      }
+      /** @description Parâmetros de busca inválidos (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+}

@@ -51,6 +51,8 @@ it('keeps the owner session valid when another user logs in and out through a se
     findRecentlyRotatedByTokenHash: async () => null,
     rotate: vi.fn(),
     revokeAllForUser: vi.fn(),
+    findRotatedByTokenHash: vi.fn().mockResolvedValue(null),
+    invalidateAccessTokens: vi.fn().mockResolvedValue(undefined),
     revokeById: async (id) => {
       rows.delete(id)
     },
@@ -61,6 +63,7 @@ it('keeps the owner session valid when another user logs in and out through a se
     { compare: async () => true, hash: vi.fn() },
     tokens,
     repository,
+    { isBlocked: async () => false, blockedForSeconds: async () => 0, recordFailure: vi.fn() },
   )
   const validate = new ValidateSessionTokensUseCase(tokens, repository)
   const agencySession = await login.execute({ email: owner.email, password: 'synthetic-password' })

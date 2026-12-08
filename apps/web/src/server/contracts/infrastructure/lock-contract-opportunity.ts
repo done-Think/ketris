@@ -25,11 +25,12 @@ export async function lockContractOpportunity(
       propertyId: true,
       proposedValue: true,
       status: true,
-      contract: { select: { id: true } },
+      contracts: { where: { status: { not: 'CANCELED' } }, select: { id: true }, take: 1 },
     },
   })
   if (!opportunity) throw new OpportunityNotFoundError()
-  if (opportunity.contract) throw new OpportunityAlreadyHasContractError()
+  // A canceled contract does not hold the proposal: the manager can issue the correct one.
+  if (opportunity.contracts.length > 0) throw new OpportunityAlreadyHasContractError()
   if (opportunity.status !== 'ACCEPTED') throw new OpportunityNotAcceptedError()
   return opportunity
 }

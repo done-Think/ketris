@@ -122,6 +122,7 @@ export function MaintenanceDashboardPage() {
         onChange={(event) => handlePropertyFilterChange(event.target.value)}
         size="small"
         sx={maintenanceStyles.extraStyleSx2}
+        slotProps={{ htmlInput: { 'aria-label': t('filterDialog.property') } }}
       >
         <MenuItem value="all">
           <Stack direction="row" spacing={0.7} alignItems="center">

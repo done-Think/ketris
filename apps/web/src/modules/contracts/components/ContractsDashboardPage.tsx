@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, Box, Button, Stack } from '@mui/material'
 import { useSession } from 'next-auth/react'
@@ -25,7 +26,15 @@ import { useContractTableState } from '../hooks/use-contract-table-state'
 import { ContractsDashboardHeader } from './ContractsDashboardHeader'
 import { ContractsFilters } from './ContractsFilters'
 import { ContractsSummaryCards } from './ContractsSummaryCards'
-import { ContractsTable } from './ContractsTable'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const ContractsTable = dynamic(
+  () => import('./ContractsTable').then((panel) => panel.ContractsTable),
+  {
+    loading: () => <PanelSkeleton height={420} />,
+  },
+)
 
 export function ContractsDashboardPage() {
   const router = useRouter()

@@ -41,6 +41,8 @@ export function useUpdateLeadStage() {
   return useMutation({
     mutationFn: ({ leadId, stage }: { leadId: string; stage: LeadApiStage }) =>
       crmService.updateLeadStage(leadId, { stage }),
+    // The leads board shows no error of its own for a failed stage move.
+    meta: { errorToast: true },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: crmQueryKeys.leadsTenant(tenantId) })
     },

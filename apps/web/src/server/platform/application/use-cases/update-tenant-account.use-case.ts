@@ -1,4 +1,10 @@
-import { TenantAccountChangedConcurrentlyError, TenantNotFoundError } from '../../domain/errors'
+import { isSystemTenant } from '@server/shared/domain/system-tenants'
+
+import {
+  SystemTenantProtectedError,
+  TenantAccountChangedConcurrentlyError,
+  TenantNotFoundError,
+} from '../../domain/errors'
 import type { PlatformTenant } from '../../types/platform-tenant'
 import { resolveCanceledAt } from '../../domain/tenant-account'
 import type { PlatformTenantRepository } from '../ports/platform-tenant-repository.port'
@@ -15,6 +21,11 @@ export class UpdateTenantAccountUseCase {
 
     if (!tenant) {
       throw new TenantNotFoundError()
+    }
+
+    // Suspending or retyping the system tenant would lock out every renter of every agency.
+    if (isSystemTenant(tenant.slug)) {
+      throw new SystemTenantProtectedError()
     }
 
     const now = this.now()

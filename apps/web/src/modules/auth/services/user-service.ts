@@ -1,6 +1,7 @@
 import type { AppLocale } from '@/i18n/types/locale.types'
 
 import { BaseService } from '@shared/lib/api/base-service'
+import { fetchAllPages, totalPagesOf } from '@shared/lib/api/fetch-all-pages'
 
 import type {
   ApproveMembershipResponse,
@@ -28,21 +29,16 @@ export class UserService extends BaseService {
     return this.http.post<void>('/auth/me/email-change/verify', { email, code })
   }
 
-  async list(pendingApproval?: boolean): Promise<TenantUser[]> {
-    const users: TenantUser[] = []
-    let page = 1
-    while (true) {
-      const result = await this.http.get<ListUsersResponse>(this.path, {
-        params: {
-          page,
-          pageSize: 100,
-          ...(pendingApproval === undefined ? {} : { pendingApproval }),
-        },
-      })
-      users.push(...result.users)
-      if (result.users.length === 0 || page * result.pageSize >= result.total) return users
-      page += 1
-    }
+  list(pendingApproval?: boolean): Promise<TenantUser[]> {
+    const filter = pendingApproval === undefined ? {} : { pendingApproval }
+    return fetchAllPages((page) =>
+      this.http
+        .get<ListUsersResponse>(this.path, { params: { page, pageSize: 100, ...filter } })
+        .then((result) => ({
+          items: result.users,
+          totalPages: totalPagesOf(result.total, result.pageSize),
+        })),
+    )
   }
 
   create(payload: CreateTenantUserPayload): Promise<TenantUser> {

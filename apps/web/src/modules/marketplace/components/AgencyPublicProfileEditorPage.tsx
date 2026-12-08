@@ -6,7 +6,6 @@ import { useSnackbar } from 'notistack'
 import { useMemo, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { RhfMaskedTextField, RhfTextField } from '@shared/components/form'
 
 import {
@@ -67,7 +66,7 @@ export function AgencyPublicProfileEditorPage() {
 function AgencyProfileEditor({ profile }: AgencyProfileEditorProps) {
   const published = profile?.status === 'PUBLISHED'
   const { data: address } = useOwnProfileAddress('agency', published)
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const t = useTranslations('marketplace.agencyProfileEditor')
   const tFeatures = useTranslations('marketplace.propertyFeatures')
   const { data: tenantAgents } = useTenantAgents()

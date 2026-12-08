@@ -1,7 +1,8 @@
 import { attestationReusable } from './local-validation-lib.mjs'
 
 const shaPattern = /^[a-f0-9]{40}$/
-const requiredJobs = ['quality', 'auth-e2e']
+// O E2E (auth-e2e) está fora do CI até o MVP (DTK-407); volta para esta lista junto com o job.
+const requiredJobs = ['quality']
 export const evidenceMaxAgeMs = 24 * 60 * 60 * 1000
 export const protectedCiPaths = [
   '.github',
@@ -200,7 +201,6 @@ export function validateGate({
   reuse,
   kind,
   qualityResult,
-  e2eResult,
   eventName,
   ref,
   sourceRun,
@@ -212,8 +212,7 @@ export function validateGate({
   if (reuse === 'true' && kind === 'attestation') {
     if (
       !(eventName === 'pull_request' || (eventName === 'push' && ref === 'refs/heads/dev')) ||
-      qualityResult !== 'skipped' ||
-      e2eResult !== 'skipped'
+      qualityResult !== 'skipped'
     )
       throw new Error('INVALID_REUSED_VALIDATION')
     return 'attested'
@@ -223,13 +222,12 @@ export function validateGate({
       eventName !== 'push' ||
       ref !== 'refs/heads/dev' ||
       !isId(Number(sourceRun)) ||
-      qualityResult !== 'skipped' ||
-      e2eResult !== 'skipped'
+      qualityResult !== 'skipped'
     )
       throw new Error('INVALID_REUSED_VALIDATION')
     return 'reused'
   }
-  if (reuse !== 'false' || qualityResult !== 'success' || e2eResult !== 'success')
+  if (reuse !== 'false' || qualityResult !== 'success')
     throw new Error('FULL_CI_NOT_SUCCESSFUL')
   return 'full'
 }

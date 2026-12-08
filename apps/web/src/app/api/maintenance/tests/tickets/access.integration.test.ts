@@ -33,7 +33,7 @@ describe('/api/maintenance access (database integration)', () => {
       )
       expect(note.status).toBe(201)
       const attachment = await attachFile(
-        attachmentRequest(id, env.fixture.renter.token),
+        await attachmentRequest(id, env.fixture.renter.token),
         context(id),
       )
       expect(attachment.status).toBe(201)
@@ -73,7 +73,8 @@ describe('/api/maintenance access (database integration)', () => {
       ).toBe(200)
       const uploadCount = uploadToStorage.mock.calls.length
       expect(
-        (await attachFile(attachmentRequest(id, env.fixture.renter.token), context(id))).status,
+        (await attachFile(await attachmentRequest(id, env.fixture.renter.token), context(id)))
+          .status,
       ).toBe(409)
       expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
       expect(
@@ -98,7 +99,9 @@ describe('/api/maintenance access (database integration)', () => {
         expect(
           (await getTicket(request(`tickets/${id}`, 'GET', user.token), context(id))).status,
         ).toBe(404)
-        expect((await attachFile(attachmentRequest(id, user.token), context(id))).status).toBe(404)
+        expect(
+          (await attachFile(await attachmentRequest(id, user.token), context(id))).status,
+        ).toBe(404)
       }
       expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
     },
@@ -109,7 +112,7 @@ describe('/api/maintenance access (database integration)', () => {
     const actions = [
       { action: 'assume' },
       { action: 'assign', responsibleId: env.fixture.agent.id },
-      { action: 'requestReplacement', reason: 'Denied' },
+      { action: 'requestReplacement', reason: 'Denied by the test' },
       { action: 'start' },
       { action: 'complete' },
       { action: 'cancel' },
@@ -345,5 +348,19 @@ describe('/api/maintenance access (database integration)', () => {
     expect(row.activities.map((a) => a.type)).toEqual(
       expect.arrayContaining(['DELETION', 'RESTORATION']),
     )
+  })
+
+  it('rejects HTML disguised as a PNG attachment before it reaches storage', async () => {
+    const id = await create()
+    const uploadCount = uploadToStorage.mock.calls.length
+    const html = Buffer.from('<html><script>alert(1)</script></html>')
+    const response = await attachFile(
+      await attachmentRequest(id, env.fixture.renter.token, html),
+      context(id),
+    )
+    expect(response.status).toBe(400)
+    expect((await response.json()).error.code).toBe('MAINTENANCE_ATTACHMENT_VALIDATION_ERROR')
+    expect(uploadToStorage).toHaveBeenCalledTimes(uploadCount)
+    expect(await prisma.maintenanceTicketAttachment.count({ where: { ticketId: id } })).toBe(0)
   })
 })

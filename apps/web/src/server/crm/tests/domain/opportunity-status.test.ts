@@ -3,9 +3,31 @@ import { describe, expect, it } from 'vitest'
 import {
   allowedNextStatuses,
   canRespond,
+  canRespondWith,
   canTransition,
   statusForResponse,
 } from '../../domain/opportunity-status'
+import type { OpportunityResponseAction } from '../../domain/opportunity-status'
+import type { OpportunityStatus } from '../../domain/opportunity.entity'
+
+const statuses: OpportunityStatus[] = ['DRAFT', 'SENT', 'IN_NEGOTIATION', 'ACCEPTED', 'REJECTED']
+const actions: OpportunityResponseAction[] = ['ACCEPT', 'REJECT', 'REQUEST_INFORMATION']
+
+const transitionTable: Record<OpportunityStatus, OpportunityStatus[]> = {
+  DRAFT: ['DRAFT', 'SENT', 'REJECTED'],
+  SENT: ['SENT', 'IN_NEGOTIATION', 'ACCEPTED', 'REJECTED'],
+  IN_NEGOTIATION: ['SENT', 'IN_NEGOTIATION', 'ACCEPTED', 'REJECTED'],
+  ACCEPTED: ['ACCEPTED'],
+  REJECTED: ['IN_NEGOTIATION', 'REJECTED'],
+}
+
+const responseTable: Record<OpportunityStatus, OpportunityResponseAction[]> = {
+  DRAFT: [],
+  SENT: ['ACCEPT', 'REJECT', 'REQUEST_INFORMATION'],
+  IN_NEGOTIATION: ['ACCEPT', 'REJECT', 'REQUEST_INFORMATION'],
+  ACCEPTED: [],
+  REJECTED: ['REQUEST_INFORMATION'],
+}
 
 describe('canTransition', () => {
   it('permite transições do funil normal', () => {
@@ -70,5 +92,37 @@ describe('canRespond', () => {
 
   it('não permite responder de novo uma oportunidade já aceita', () => {
     expect(canRespond('ACCEPTED')).toBe(false)
+  })
+})
+
+describe('tabela exaustiva de transições', () => {
+  it.each(statuses.flatMap((from) => statuses.map((to) => [from, to] as const)))(
+    'canTransition(%s, %s) segue a tabela',
+    (from, to) => {
+      expect(canTransition(from, to)).toBe(transitionTable[from].includes(to))
+    },
+  )
+})
+
+describe('canRespondWith', () => {
+  it.each(statuses.flatMap((status) => actions.map((action) => [status, action] as const)))(
+    'responder %s com %s segue a tabela de respostas',
+    (status, action) => {
+      expect(canRespondWith(status, action)).toBe(responseTable[status].includes(action))
+    },
+  )
+
+  it.each(statuses.flatMap((status) => actions.map((action) => [status, action] as const)))(
+    'responder %s com %s nunca permite uma transição que o PATCH recusaria',
+    (status, action) => {
+      if (canRespondWith(status, action)) {
+        expect(canRespond(status)).toBe(true)
+        expect(canTransition(status, statusForResponse(action))).toBe(true)
+      }
+    },
+  )
+
+  it('não deixa aceitar uma proposta recusada', () => {
+    expect(canRespondWith('REJECTED', 'ACCEPT')).toBe(false)
   })
 })

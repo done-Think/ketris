@@ -7,6 +7,11 @@ import {
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
+import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
+import {
+  imageProcessingUnavailableResponses,
+  imageUploadSizeResponses,
+} from '@server/shared/http/image-upload-responses'
 
 import { createUserRequestSchema, createUserResponseSchema } from './schemas/create-user.schema'
 import {
@@ -49,18 +54,21 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     tags: ['Auth'],
     summary: 'Envia o avatar do usuário autenticado',
     description:
-      'Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada.',
+      'Qualquer usuário ativo pode enviar o próprio avatar, inclusive RENTER. O destino é definido pela identidade autenticada. ' +
+      sanitizedImageUploadDescription,
     security: [{ bearerAuth: [] }],
     request: {
       body: { required: true, content: { 'multipart/form-data': { schema: avatarUploadSchema } } },
     },
     responses: {
+      ...imageUploadSizeResponses,
+      ...imageProcessingUnavailableResponses,
       201: {
         description: 'Avatar enviado para posterior atualização do perfil.',
         content: { 'application/json': { schema: avatarUploadResponseSchema } },
       },
       400: {
-        description: 'Arquivo inválido.',
+        description: 'Arquivo inválido ou com conteúdo que não é uma imagem válida.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       401: {
@@ -87,7 +95,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     request: { params: avatarMediaParamsSchema },
     responses: {
       200: {
-        description: 'Imagem de avatar.',
+        description:
+          'Imagem de avatar. Responde com X-Content-Type-Options: nosniff e Content-Security-Policy com sandbox.',
         content: {
           'image/jpeg': { schema: avatarBinarySchema },
           'image/png': { schema: avatarBinarySchema },
@@ -126,6 +135,13 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       },
       403: {
         description: 'Conta desativada, vínculo pendente ou acesso do tenant bloqueado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      429: {
+        description:
+          'Limite de tentativas atingido (`RATE_LIMIT_EXCEEDED`): pelo endereço de origem ou pelas ' +
+          'falhas de senha acumuladas no mesmo e-mail, mesmo vindas de outros endereços. ' +
+          'Retry-After indica quando tentar novamente.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -168,7 +184,9 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Requer um access token de um usuário com papel OWNER. O usuário criado sempre pertence ao ' +
       'mesmo tenant do dono autenticado (tenantId nunca vem do corpo da requisição). O papel ' +
-      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER.',
+      'aceito por este endpoint é OWNER, AGENT ou PROPERTY_OWNER. A conta criada ainda não tem o ' +
+      'e-mail confirmado: no primeiro login a pessoa recebe um código por e-mail e só entra depois ' +
+      'de confirmá-lo (resposta PENDING_EMAIL_VERIFICATION do login).',
     security: [{ bearerAuth: [] }],
     request: {
       body: {
@@ -490,6 +508,20 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: 'post',
+    path: '/session/logout',
+    tags: ['Auth'],
+    summary: 'Encerra a sessão do navegador e revoga o refresh token dela',
+    description:
+      'Lê o refresh token do cookie de sessão do NextAuth (tenant ou platform admin) e o revoga. ' +
+      'Não exige Bearer nem corpo. Idempotente: sem sessão, também retorna 204. O cookie em si é ' +
+      'removido em seguida por `POST /auth/signout` do NextAuth.',
+    responses: {
+      204: { description: 'Sessão revogada, ou não havia sessão.' },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
     path: '/auth/me/password',
     tags: ['Auth'],
     summary: 'Troca a senha do próprio usuário autenticado',
@@ -593,6 +625,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       404: { description: 'Usuário não encontrado no tenant.', content: jsonError },
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: { description: 'Limite de solicitações de código excedido.', content: jsonError },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
+        content: jsonError,
+      },
     },
   })
 
@@ -649,6 +686,11 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: { description: 'E-mail já utilizado no tenant.', content: jsonError },
       429: {
         description: 'Intervalo mínimo entre solicitações não respeitado.',
+        content: jsonError,
+      },
+      502: {
+        description:
+          'O provedor de e-mail recusou o envio do código (`EMAIL_DELIVERY_FAILED`); aguarde 1 minuto e solicite um novo envio.',
         content: jsonError,
       },
     },

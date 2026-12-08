@@ -1,4 +1,10 @@
-import type { Property } from '../types/property'
+import type { Property, PropertyStatus } from '../types/property'
+
+export const PUBLISHABLE_STATUSES: readonly PropertyStatus[] = ['DRAFT', 'INACTIVE']
+
+export function canPublishFromStatus(status: PropertyStatus): boolean {
+  return PUBLISHABLE_STATUSES.includes(status)
+}
 
 export function getPublishMissingFields(property: Property): string[] {
   const missingFields: string[] = []

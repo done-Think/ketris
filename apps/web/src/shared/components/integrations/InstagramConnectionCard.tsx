@@ -1,5 +1,6 @@
 'use client'
 
+import { queryDomainKeys } from '@shared/config/query-domains'
 import { canConnectInstagram } from '@shared/lib/auth/instagram-access'
 
 import { useEffect, useState } from 'react'
@@ -28,9 +29,10 @@ function PersonalInstagramConnectionCard() {
     const url = new URL(window.location.href)
     const result = url.searchParams.get('instagram')
     if (!result) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the OAuth callback result from the URL once after mount, then removes it from the address bar
     setError(result === 'error')
-    client.invalidateQueries({ queryKey: ['instagram-connection'] })
-    client.invalidateQueries({ queryKey: ['instagram-publications'] })
+    client.invalidateQueries({ queryKey: queryDomainKeys.instagramConnection })
+    client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
     url.searchParams.delete('instagram')
     window.history.replaceState(null, '', url)
   }, [client])

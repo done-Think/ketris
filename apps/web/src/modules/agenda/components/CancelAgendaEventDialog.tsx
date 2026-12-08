@@ -1,7 +1,5 @@
 'use client'
 
-import { styles } from '../styles/cancel-agenda-event-dialog.styles'
-
 import {
   Button,
   CircularProgress,
@@ -45,7 +43,7 @@ function CancelAgendaEventDialogContent({
   return (
     <Dialog open={open} onClose={() => !pending && onClose()}>
       <form noValidate onSubmit={handleSubmit(onConfirm)}>
-        <DialogTitle sx={styles.dialogTitle}>{t('title')}</DialogTitle>
+        <DialogTitle>{t('title')}</DialogTitle>
         <DialogContent>
           <Typography color="text.secondary">{t('description', { title })}</Typography>
           <RhfTextField

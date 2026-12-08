@@ -13,6 +13,17 @@ import { GET as getContract } from '../[id]/route'
 import { GET, POST } from '../route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
+/** Rent is generated for the whole period: one charge a month on the due day, none after the end date. */
+function expectOneChargePerMonthUntilEnd(charges: { dueDate: Date }[], endDate: Date) {
+  const dueDates = charges.map((charge) => charge.dueDate).sort((a, b) => a.getTime() - b.getTime())
+  const months = dueDates.map((date) => date.getUTCFullYear() * 12 + date.getUTCMonth())
+  expect(dueDates.length).toBeGreaterThan(1)
+  expect(new Set(months).size).toBe(dueDates.length)
+  months.slice(1).forEach((month, index) => expect(month - months[index]).toBe(1))
+  expect(dueDates.every((date) => date.getUTCDate() === 5)).toBe(true)
+  expect(dueDates.every((date) => date <= endDate)).toBe(true)
+}
+
 describe('/api/contracts (integração)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -198,6 +209,22 @@ describe('/api/contracts (integração)', () => {
       email: tenantPartyEmail,
       phone: '11999999999',
     },
+  }
+
+  async function createAvailableProperty(title: string) {
+    const source = await prisma.property.findUniqueOrThrow({ where: { id: propertyId } })
+    const property = await prisma.property.create({
+      data: {
+        tenantId,
+        responsibleId: source.responsibleId,
+        title,
+        purpose: 'RENT',
+        type: 'APARTMENT',
+        price: 2500,
+        status: 'PUBLISHED',
+      },
+    })
+    return property.id
   }
 
   async function createContractForNewOpportunity() {
@@ -591,7 +618,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('CONTRACT_PARTY_ALREADY_SIGNED')
   })
 
-  it('ativa o contrato, aluga o imóvel e gera a primeira cobrança quando a última parte assina (pelo OWNER)', async () => {
+  it('ativa o contrato, aluga o imóvel e gera as cobranças de todo o período quando a última parte assina (pelo OWNER)', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${tenantPartyId}/sign`,
@@ -617,10 +644,10 @@ describe('/api/contracts (integração)', () => {
     expect(property.status).toBe('RENTED')
 
     const charges = await prisma.charge.findMany({ where: { contractId: contractId } })
-    expect(charges).toHaveLength(1)
-    expect(charges[0].status).toBe('PENDING')
-    expect(charges[0].type).toBe('RECEIVABLE')
-    expect(charges[0].amount.toNumber()).toBe(2500)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
+    expect(charges.every((charge) => charge.status === 'PENDING')).toBe(true)
+    expect(charges.every((charge) => charge.type === 'RECEIVABLE')).toBe(true)
+    expect(charges.every((charge) => charge.amount.toNumber() === 2500)).toBe(true)
   })
 
   it('consulta o contrato ativado pelo id', async () => {
@@ -644,11 +671,12 @@ describe('/api/contracts (integração)', () => {
   })
 
   it('quando duas pessoas assinam a mesma parte ao mesmo tempo, só uma assina e o contrato ativa uma vez', async () => {
+    const concurrentPropertyId = await createAvailableProperty('Apartamento Paula Reis')
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
-        propertyId: propertyId,
-        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        propertyId: concurrentPropertyId,
+        responsibleId: await propertyResponsibleId(prisma, concurrentPropertyId),
         interestedName: 'Paula Reis',
         interestedEmail: 'paula@example.com',
         proposedValue: 3100,
@@ -695,15 +723,16 @@ describe('/api/contracts (integração)', () => {
     ).toMatchObject({ name: winnerName })
 
     const charges = await prisma.charge.findMany({ where: { contractId: contract.id } })
-    expect(charges).toHaveLength(1)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
   it('quando as duas últimas partes assinam ao mesmo tempo, o contrato ativa uma única vez', async () => {
+    const concurrentPropertyId = await createAvailableProperty('Apartamento Lucas Prado')
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
-        propertyId: propertyId,
-        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        propertyId: concurrentPropertyId,
+        responsibleId: await propertyResponsibleId(prisma, concurrentPropertyId),
         interestedName: 'Lucas Prado',
         interestedEmail: 'lucas@example.com',
         proposedValue: 2800,
@@ -738,7 +767,7 @@ describe('/api/contracts (integração)', () => {
     const stored = await prisma.contract.findUniqueOrThrow({ where: { id: contract.id } })
     expect(stored.status).toBe('ACTIVE')
     const charges = await prisma.charge.findMany({ where: { contractId: contract.id } })
-    expect(charges).toHaveLength(1)
+    expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
   it('recusa a segunda criação simultânea para a mesma proposta com conflito', async () => {
@@ -768,6 +797,47 @@ describe('/api/contracts (integração)', () => {
     const responses = await Promise.all([create(), create()])
     expect(responses.map((response) => response.status).sort()).toEqual([201, 409])
     expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(1)
+  })
+
+  it('permite novo contrato para a proposta cujo contrato foi cancelado e volta a bloquear um terceiro', async () => {
+    const opportunity = await prisma.opportunity.create({
+      data: {
+        tenantId,
+        propertyId: propertyId,
+        responsibleId: await propertyResponsibleId(prisma, propertyId),
+        interestedName: 'Reemissão',
+        interestedEmail: 'reissue@example.test',
+        proposedValue: 2500,
+        status: 'ACCEPTED',
+      },
+    })
+    const create = () =>
+      POST(
+        buildRequest(
+          'http://localhost/api/contracts',
+          'POST',
+          { ...createPayload, opportunityId: opportunity.id },
+          actorToken,
+        ),
+      )
+
+    const first = await create()
+    expect(first.status).toBe(201)
+    const firstId = (await first.json()).contract.id
+    await prisma.contract.update({ where: { id: firstId }, data: { status: 'CANCELED' } })
+
+    const catalogBefore = await prisma.opportunity.count({
+      where: { id: opportunity.id, contracts: { none: { status: { not: 'CANCELED' } } } },
+    })
+    expect(catalogBefore).toBe(1)
+
+    const second = await create()
+    expect(second.status).toBe(201)
+
+    const third = await create()
+    expect(third.status).toBe(409)
+    expect((await third.json()).error.code).toBe('CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT')
+    expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(2)
   })
 
   it('gera um código livre após excluir um contrato anterior da sequência', async () => {

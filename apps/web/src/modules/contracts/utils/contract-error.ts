@@ -1,4 +1,6 @@
 import axios from 'axios'
+import { getApiErrorCode } from '@shared/utils/error-message'
+import type { ApiErrorCode } from '@shared/types/api-error'
 import type { SchemaMessageTranslator } from '@shared/types'
 import type { TranslationKey } from '@/i18n/types/messages.types'
 
@@ -6,6 +8,9 @@ const codes = [
   'CONFLICT',
   'CONTRACT_EDITING_LOCKED',
   'CONTRACT_TRANSITION_NOT_ALLOWED',
+  'CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED',
+  'CONTRACT_RENT_ADJUSTMENT_INVALID',
+  'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT',
   'CONTRACT_DOCUMENT_NOT_FOUND',
   'CONTRACT_DOCUMENT_OUTDATED',
   'CONTRACT_EVIDENCE_REQUIRED',
@@ -16,23 +21,22 @@ const codes = [
   'CONTRACT_PARTY_ALREADY_SIGNED',
   'CONTRACT_RENTER_USER_NOT_FOUND',
   'CONTRACT_LANDLORD_USER_NOT_FOUND',
-  'CONTRACT_PARTY_EMAIL_MISMATCH',
-  'CONTRACT_RENTER_USER_AMBIGUOUS',
-  'CONTRACT_PARTY_ALREADY_LINKED',
   'CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT',
   'CONTRACT_OPPORTUNITY_NOT_ACCEPTED',
   'FORBIDDEN',
   'UNAUTHORIZED',
 ] as const satisfies readonly TranslationKey<'contracts.errors'>[]
 
-const translationKeys = new Map<string, (typeof codes)[number]>(codes.map((code) => [code, code]))
+const translationKeys = new Map<ApiErrorCode, (typeof codes)[number]>(
+  codes.map((code) => [code, code]),
+)
 
 export function contractError(
   error: unknown,
   t: SchemaMessageTranslator<TranslationKey<'contracts.errors'>>,
 ) {
-  const code = axios.isAxiosError(error) ? error.response?.data?.error?.code : null
-  const key = typeof code === 'string' ? translationKeys.get(code) : undefined
+  const code = getApiErrorCode(error)
+  const key = code ? translationKeys.get(code) : undefined
   return t(key ?? 'generic')
 }
 

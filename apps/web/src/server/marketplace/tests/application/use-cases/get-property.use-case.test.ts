@@ -85,7 +85,12 @@ describe('GetPropertyUseCase', () => {
     const deps = createDeps(
       vi.fn().mockResolvedValue({ ...detail, latitude: null, longitude: null }),
     )
-    const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -25.42, longitude: -49.27 }) }
+    const geocoder = {
+      locate: vi.fn().mockResolvedValue({
+        status: 'found',
+        coordinates: { latitude: -25.42, longitude: -49.27 },
+      }),
+    }
     const result = await new GetPropertyUseCase(deps.propertyRepository, geocoder).execute({
       propertyId: detail.id,
     })

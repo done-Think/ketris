@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { parseContractFormDate } from '../utils/contract-date'
-import { cpfDigits, createCpfSchema, isValidCpf } from '@shared/schemas/cpf-schema'
+import { createCpfSchema, isValidCpf } from '@shared/schemas/cpf-schema'
 import { createPhoneSchema } from '@shared/schemas/phone-schema'
 import type { SchemaMessageTranslator } from '@shared/types'
 import type { TranslationKey } from '@/i18n/types/messages.types'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 function addGuarantorTextIssue(
   context: z.RefinementCtx,
@@ -108,8 +109,8 @@ export function createContractSchema(
           message: t('endAfterStart'),
           path: ['endDate'],
         })
-      const ownerCpf = cpfDigits(values.ownerCpf)
-      const tenantCpf = cpfDigits(values.tenantCpf)
+      const ownerCpf = digitsOnly(values.ownerCpf)
+      const tenantCpf = digitsOnly(values.tenantCpf)
       if (ownerCpf && ownerCpf === tenantCpf)
         context.addIssue({
           code: z.ZodIssueCode.custom,
@@ -118,7 +119,7 @@ export function createContractSchema(
         })
       if (!values.hasGuarantor && values.guaranteeType !== 'GUARANTOR') return
 
-      const guarantorCpf = cpfDigits(values.guarantorCpf)
+      const guarantorCpf = digitsOnly(values.guarantorCpf)
       if (guarantorCpf && (guarantorCpf === ownerCpf || guarantorCpf === tenantCpf))
         context.addIssue({
           code: z.ZodIssueCode.custom,

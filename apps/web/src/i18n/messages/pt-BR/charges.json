@@ -94,6 +94,16 @@
       "direction": "Tipo",
       "status": "Status inicial"
     },
+    "contractPicker": {
+      "label": "Contrato (opcional)",
+      "help": "Vincule a cobrança a um contrato ativo para ela aparecer no contrato e para o locatário e o proprietário. Busque por código, imóvel ou locatário.",
+      "loading": "Buscando contratos…",
+      "empty": "Nenhum contrato ativo encontrado",
+      "loadError": "Não foi possível carregar os contratos",
+      "clear": "Limpar",
+      "open": "Abrir",
+      "close": "Fechar"
+    },
     "directions": {
       "receivable": "A receber",
       "payable": "A pagar"
@@ -107,7 +117,8 @@
       "descriptionTooLong": "Use até 500 caracteres",
       "amountPositive": "O valor deve ser maior que zero",
       "amountTooHigh": "Valor acima do limite",
-      "dateInvalid": "Informe uma data válida"
+      "dateInvalid": "Informe uma data válida",
+      "dueDateOutOfRange": "O vencimento deve ficar entre 5 anos atrás e 10 anos à frente."
     }
   },
   "reasonDialog": {
@@ -120,7 +131,7 @@
     },
     "reverse": {
       "title": "Estornar pagamento",
-      "description": "A cobrança volta para pendente. O pagamento e o comprovante ficam no histórico.",
+      "description": "A cobrança volta ao status de antes do pagamento (pendente ou agendada). O pagamento e o comprovante ficam no histórico.",
       "reason": "Motivo do estorno",
       "cancel": "Voltar",
       "confirm": "Estornar pagamento"
@@ -150,6 +161,7 @@
     "receiptHint": "PDF, JPG ou PNG até 10 MB.",
     "errors": {
       "dateInvalid": "Informe uma data válida",
+      "paymentDateFuture": "A data do pagamento não pode ser no futuro",
       "paymentMethodRequired": "Informe a forma de pagamento",
       "paymentMethodTooLong": "Use até 100 caracteres",
       "receiptType": "Envie um PDF, JPG ou PNG",

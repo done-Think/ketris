@@ -89,11 +89,6 @@ export type RegistrationDetailsScreenProps = {
 
 export type EmailVerificationStepProps = {
   verification: PendingEmailVerificationOutput
+  firstAccess?: boolean
   onConfirmed: (response: ConfirmSignupVerificationResponseDTO) => Promise<unknown>
 }
-
-export interface RegisterErrorBody {
-  error?: { code?: string }
-}
-
-export type RegisterResponseBody = RegisterResponseDTO

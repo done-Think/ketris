@@ -9,11 +9,12 @@ import { ApiError } from '../../services/api-error'
 
 export function ErrorNotice({ error }: ErrorNoticeProps) {
   const t = useTranslations('face_check.common.errors')
+  const code = extractErrorCode(error)
 
   return (
     <Alert severity="error" variant="outlined">
-      {t.has(extractErrorCode(error))
-        ? t(extractErrorCode(error))
+      {code
+        ? t(code)
         : error instanceof ApiError && error.message !== error.code
           ? error.message
           : t('UNKNOWN')}

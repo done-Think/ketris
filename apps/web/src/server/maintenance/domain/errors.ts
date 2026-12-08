@@ -18,15 +18,6 @@ export class MaintenancePropertyNotFoundError extends AppError {
   }
 }
 
-export class MaintenanceTicketAlreadyResolvedError extends AppError {
-  constructor() {
-    super('Este chamado já foi resolvido ou fechado.', {
-      status: 409,
-      code: 'MAINTENANCE_TICKET_ALREADY_RESOLVED',
-    })
-  }
-}
-
 export class MaintenanceAttachmentValidationError extends AppError {
   constructor(message: string) {
     super(message, { status: 400, code: 'MAINTENANCE_ATTACHMENT_VALIDATION_ERROR' })
@@ -44,6 +35,15 @@ export class MaintenanceProviderInactiveError extends AppError {
     super('O prestador está inativo. Solicite a reativação à gestão.', {
       status: 409,
       code: 'MAINTENANCE_PROVIDER_INACTIVE',
+    })
+  }
+}
+
+export class MaintenanceReplacementSameProviderError extends AppError {
+  constructor() {
+    super('Escolha um prestador diferente do atual para aprovar a troca.', {
+      status: 409,
+      code: 'MAINTENANCE_REPLACEMENT_SAME_PROVIDER',
     })
   }
 }

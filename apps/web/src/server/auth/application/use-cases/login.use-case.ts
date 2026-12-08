@@ -1,8 +1,15 @@
 import type { LoginOutput } from '../../types/use-case-outputs'
 import type { LoginInput } from '../../types/use-case-inputs'
-import { InvalidCredentialsError, TenantSelectionRequiredError } from '../../domain/errors'
+import { normalizeEmail } from '@server/shared/normalize-email'
+
+import {
+  InvalidCredentialsError,
+  TenantSelectionRequiredError,
+  TooManyLoginAttemptsError,
+} from '../../domain/errors'
 import { INVALID_CREDENTIAL_PASSWORD_HASH } from '../../domain/credential-timing'
 import { issueAuthenticatedSession } from '../issue-authenticated-session'
+import type { CodeAttemptLimiter } from '../ports/code-attempt-limiter.port'
 import type { PasswordHasher } from '../ports/password-hasher.port'
 import type { RefreshTokenRepository } from '../ports/refresh-token-repository.port'
 import type { TokenService } from '../ports/token-service.port'
@@ -14,9 +21,23 @@ export class LoginUseCase {
     private readonly passwordHasher: PasswordHasher,
     private readonly tokenService: TokenService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
+    private readonly attempts: CodeAttemptLimiter,
   ) {}
 
   async execute(input: LoginInput): Promise<LoginOutput> {
+    const email = normalizeEmail(input.email)
+    const blockedFor = await this.attempts.blockedForSeconds('LOGIN', email)
+    if (blockedFor > 0) throw new TooManyLoginAttemptsError(blockedFor)
+    try {
+      return await this.authenticate(input)
+    } catch (error) {
+      if (error instanceof InvalidCredentialsError)
+        await this.attempts.recordFailure('LOGIN', email)
+      throw error
+    }
+  }
+
+  private async authenticate(input: LoginInput): Promise<LoginOutput> {
     const candidates = await this.userRepository.findManyByEmail(input.email)
     if (candidates.length === 0) {
       await this.passwordHasher.compare(input.password, INVALID_CREDENTIAL_PASSWORD_HASH)

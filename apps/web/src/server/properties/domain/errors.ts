@@ -45,18 +45,12 @@ export class PropertyPublishValidationError extends AppError {
   readonly missingFields: string[]
 }
 
-export class ContractPropertyTransitionError extends AppError {
+export class PropertyPublishStatusNotAllowedError extends AppError {
   constructor() {
-    super('Contrato não está ativo para transicionar o imóvel.', {
+    super('Somente imóveis em rascunho ou inativos podem ser publicados.', {
       status: 409,
-      code: 'CONTRACT_NOT_ACTIVE',
+      code: 'PROPERTY_PUBLISH_STATUS_NOT_ALLOWED',
     })
-  }
-}
-
-export class ContractNotFoundError extends NotFoundError {
-  constructor() {
-    super('Contrato não encontrado.')
   }
 }
 

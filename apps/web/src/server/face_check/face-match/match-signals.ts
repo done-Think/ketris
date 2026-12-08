@@ -1,8 +1,4 @@
-import type {
-  ReviewReason,
-  SessionAlert,
-  SessionSignal,
-} from '@server/face_check/types/session.types'
+import type { SessionAlert, SessionSignal } from '@server/face_check/types/session.types'
 
 import type { FaceMatchResult } from '../types/face-match.types'
 
@@ -46,10 +42,6 @@ export function buildMatchSignals(result: FaceMatchResult): SessionSignal[] {
   }
 
   return signals
-}
-
-export function reviewReasonFor(result: FaceMatchResult): ReviewReason {
-  return result.similarity === null ? 'faceNotFound' : 'experimentalMatch'
 }
 
 export function livenessSignal(liveScore: number): SessionSignal {

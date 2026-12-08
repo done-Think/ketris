@@ -4,6 +4,8 @@ import type {
   ContractEditData,
   ContractHistoryPage,
   ContractManualSignatureEvidence,
+  ContractRentAdjustment,
+  ContractRentAdjustmentResult,
   ContractTransition,
   ContractWorkflowScope,
 } from '../../types/workflow'
@@ -15,6 +17,11 @@ export interface ContractWorkflowRepository {
     scope: ContractWorkflowScope,
     transition: ContractTransition,
   ): Promise<Contract>
+  adjustRent(
+    contractId: string,
+    scope: ContractWorkflowScope,
+    adjustment: ContractRentAdjustment,
+  ): Promise<ContractRentAdjustmentResult>
   signParty(
     contractId: string,
     partyId: string,

@@ -94,6 +94,16 @@
       "direction": "Tipo",
       "status": "Estado inicial"
     },
+    "contractPicker": {
+      "label": "Contrato (opcional)",
+      "help": "Vincula el cobro a un contrato activo para que aparezca en el contrato y para el arrendatario y el propietario. Busca por código, inmueble o arrendatario.",
+      "loading": "Buscando contratos…",
+      "empty": "No se encontró ningún contrato activo",
+      "loadError": "No se pudieron cargar los contratos",
+      "clear": "Limpiar",
+      "open": "Abrir",
+      "close": "Cerrar"
+    },
     "directions": {
       "receivable": "A cobrar",
       "payable": "A pagar"
@@ -107,7 +117,8 @@
       "descriptionTooLong": "Usa hasta 500 caracteres",
       "amountPositive": "El importe debe ser mayor que cero",
       "amountTooHigh": "Importe superior al límite",
-      "dateInvalid": "Indica una fecha válida"
+      "dateInvalid": "Indica una fecha válida",
+      "dueDateOutOfRange": "El vencimiento debe estar entre 5 años atrás y 10 años adelante."
     }
   },
   "reasonDialog": {
@@ -120,7 +131,7 @@
     },
     "reverse": {
       "title": "Revertir pago",
-      "description": "El cobro vuelve a pendiente. El pago y el comprobante quedan en el historial.",
+      "description": "El cobro vuelve al estado que tenía antes del pago (pendiente o programado). El pago y el comprobante quedan en el historial.",
       "reason": "Motivo de la reversión",
       "cancel": "Volver",
       "confirm": "Revertir pago"
@@ -150,6 +161,7 @@
     "receiptHint": "PDF, JPG o PNG hasta 10 MB.",
     "errors": {
       "dateInvalid": "Indica una fecha válida",
+      "paymentDateFuture": "La fecha del pago no puede ser futura",
       "paymentMethodRequired": "Indica la forma de pago",
       "paymentMethodTooLong": "Usa hasta 100 caracteres",
       "receiptType": "Envía un PDF, JPG o PNG",

@@ -7,7 +7,6 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import { useLocale, useTranslations } from 'next-intl'
 import { useSnackbar } from 'notistack'
 import { getPathname } from '@/i18n/navigation'
-import type { AppLocale } from '@/i18n/types/locale.types'
 import { buildPublicProfileAddress } from '@shared/utils/public-profile-handle'
 import { useOwnProfileAddress } from '../../hooks/use-profile-address'
 import { useMarketplaceActorKey } from '../../hooks/use-marketplace-actor-key'
@@ -29,7 +28,7 @@ export function PublicProfileAddressPanel({ kind, published }: ProfileAddressPan
 
 function PublishedProfileAddressPanel({ kind }: Pick<ProfileAddressPanelProps, 'kind'>) {
   const t = useTranslations('marketplace.profileAddress')
-  const locale = useLocale() as AppLocale
+  const locale = useLocale()
   const scope = useMarketplaceActorKey()
   const { enqueueSnackbar } = useSnackbar()
   const address = useOwnProfileAddress(kind)
@@ -95,7 +94,7 @@ function PublishedProfileAddressPanel({ kind }: Pick<ProfileAddressPanelProps, '
           </Stack>
           {editing ? (
             <PublicProfileAddressDialog
-              key={`${scope}:${kind}`}
+              key={`${scope.join(':')}:${kind}`}
               kind={kind}
               handle={data.handle}
               onClose={() => setEditing(false)}

@@ -76,10 +76,11 @@ export class ChargeReceiptInvalidError extends AppError {
 }
 
 export class ChargeReceiptStorageUnavailableError extends AppError {
-  constructor() {
+  constructor(cause?: unknown) {
     super('Serviço de comprovantes indisponível.', {
       status: 503,
       code: 'CHARGE_RECEIPT_STORAGE_UNAVAILABLE',
+      cause,
     })
   }
 }
@@ -96,5 +97,14 @@ export class ChargeReceiptUploadExpiredError extends AppError {
 export class ChargeReceiptUploadInvalidError extends AppError {
   constructor() {
     super('Autorização de envio inválida.', { status: 400, code: 'CHARGE_RECEIPT_UPLOAD_INVALID' })
+  }
+}
+
+export class ChargeInvalidSystemChargeError extends AppError {
+  constructor() {
+    super('Cobrança automática com valor ou vencimento inválido.', {
+      status: 422,
+      code: 'CHARGE_INVALID_SYSTEM_CHARGE',
+    })
   }
 }

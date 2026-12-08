@@ -1,6 +1,6 @@
 'use client'
 
-import * as maintenanceStyles from '../styles/maintenance-links-dialog.styles'
+import * as maintenanceStyles from '../styles/maintenance-dialog-form.styles'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import {

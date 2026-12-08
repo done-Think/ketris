@@ -95,8 +95,11 @@ export function mapHistoryEventFromApi(event: ApiChargeAuditEvent): ChargeHistor
 }
 
 export function buildCreateChargePayload(values: ChargeFormValues): CreateChargePayload {
+  const description = values.description.trim()
+
   return {
-    description: values.description.trim(),
+    ...(values.contract ? { contractId: values.contract.id } : {}),
+    ...(description ? { description } : {}),
     type: directionToApiType[values.direction],
     amount: values.amount,
     dueDate: values.dueDate,
@@ -119,18 +122,26 @@ export function buildUpdateChargePayload(
     description,
     type: directionToApiType[values.direction],
     amount: values.amount,
-    dueDate: values.dueDate,
+    ...(values.dueDate !== charge.dueDate ? { dueDate: values.dueDate } : {}),
   }
 }
 
 export function chargeToFormValues(charge: ChargeListRow | null): ChargeFormValues {
   return charge
     ? {
+        contract: null,
         description: charge.description ?? '',
         amount: charge.amount,
         dueDate: charge.dueDate,
         direction: charge.direction,
         status: charge.status === 'scheduled' ? 'scheduled' : 'pending',
       }
-    : { description: '', amount: 0, dueDate: '', direction: 'receivable', status: 'pending' }
+    : {
+        contract: null,
+        description: '',
+        amount: 0,
+        dueDate: '',
+        direction: 'receivable',
+        status: 'pending',
+      }
 }

@@ -3,8 +3,8 @@ import { ZERO_SHA } from './local-validation-lib.mjs'
 import { runLocal } from './pre-push-validate.mjs'
 
 // `npm run validate:local`: roda a suíte COMPLETA (inclui integração, Face Check e, conforme o diff,
-// o motor Python e o E2E) no commit atual, sem precisar de um push. Se passar, grava a atestação
-// "full" e a envia ao remoto: o CI então dispensa `quality` e `auth-e2e` para este conteúdo.
+// o motor Python e, com KETRIS_VALIDATE_E2E=1, o E2E) no commit atual, sem precisar de um push. Se passar, grava a atestação
+// "full" e a envia ao remoto: o CI então dispensa `quality` para este conteúdo.
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const head = git('rev-parse', 'HEAD')

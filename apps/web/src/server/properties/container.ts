@@ -12,7 +12,6 @@ import { DeletePropertyUseCase } from './application/use-cases/delete-property.u
 import { GetPropertyUseCase } from './application/use-cases/get-property.use-case'
 import { ListPropertiesUseCase } from './application/use-cases/list-properties.use-case'
 import { PublishPropertyUseCase } from './application/use-cases/publish-property.use-case'
-import { TransitionPropertyFromActiveContractUseCase } from './application/use-cases/transition-property-from-active-contract.use-case'
 import { UnpublishPropertyUseCase } from './application/use-cases/unpublish-property.use-case'
 import { UpdatePropertyUseCase } from './application/use-cases/update-property.use-case'
 import { UploadPropertyMediaUseCase } from './application/use-cases/upload-property-media.use-case'
@@ -21,6 +20,7 @@ import { S3PropertyMediaStorage } from './infrastructure/s3-property-media-stora
 import { LocalPropertyMediaStorage } from './infrastructure/local-property-media-storage'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import { addressGeocoder } from '@server/shared/location/geocoder'
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const propertyRepository = new PrismaPropertyRepository()
 const propertyBrokers = new PrismaPropertyBrokerDirectory()
@@ -56,8 +56,8 @@ export const propertiesContainer = {
   deletePropertyUseCase: new DeletePropertyUseCase(propertyRepository),
   publishPropertyUseCase: new PublishPropertyUseCase(propertyRepository),
   unpublishPropertyUseCase: new UnpublishPropertyUseCase(propertyRepository),
-  transitionPropertyFromActiveContractUseCase: new TransitionPropertyFromActiveContractUseCase(
-    propertyRepository,
+  uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(
+    propertyMediaStorage,
+    new SharpImageSanitizer(),
   ),
-  uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(propertyMediaStorage),
 }

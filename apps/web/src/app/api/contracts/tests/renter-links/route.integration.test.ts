@@ -19,6 +19,8 @@ import { GET as readCharge } from '../../../financial/charges/[id]/route'
 import { GET as listContracts } from '../../route'
 import { GET as readContract } from '../../[id]/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
+import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 
 const { upload, download } = vi.hoisted(() => ({ upload: vi.fn(), download: vi.fn() }))
 vi.mock('@server/maintenance/infrastructure/s3-maintenance-attachment-storage', () => ({
@@ -396,7 +398,7 @@ describe('Contracts, financial and maintenance share explicit renter links', () 
         await actOnTicket(
           request(`maintenance/tickets/${ticket.id}/actions`, renter.token, {
             action: 'schedule',
-            scheduledAt: '2026-10-24T14:00:00-03:00',
+            scheduledAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
           }),
           ctx,
         )
@@ -421,12 +423,10 @@ describe('Contracts, financial and maintenance share explicit renter links', () 
       ).status,
     ).toBe(200)
     const form = new FormData()
-    form.set('file', new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' }))
+    form.set('file', new File([new Uint8Array(tinyPng)], 'photo.png', { type: 'image/png' }))
     const attached = await uploadAttachment(
-      new NextRequest('http://localhost/api/maintenance/upload', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${renter.token}` },
-        body: form,
+      await createMultipartRequest('http://localhost/api/maintenance/upload', form, {
+        authorization: `Bearer ${renter.token}`,
       }),
       ctx,
     )

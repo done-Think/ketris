@@ -8,6 +8,8 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect } from 'vitest'
 import { POST as act } from '../../tickets/[id]/actions/route'
 import { POST } from '../../tickets/route'
+import { tinyPng } from '@server/shared/tests/fixtures/uploaded-image-files'
+import { createMultipartRequest } from '@server/shared/tests/fixtures/multipart-request'
 import { uploadToStorage } from './maintenance-storage'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
@@ -154,14 +156,14 @@ export function setupMaintenanceIntegration() {
     return act(request(`tickets/${id}/actions`, 'POST', token, body), context(id))
   }
 
-  function attachmentRequest(id: string, token: string) {
+  function attachmentRequest(id: string, token: string, content: Uint8Array = tinyPng) {
     const formData = new FormData()
-    formData.set('file', new File(['test image'], 'repair.png', { type: 'image/png' }))
-    return new NextRequest(`http://localhost/api/maintenance/tickets/${id}/attachments`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}` },
-      body: formData,
-    })
+    formData.set('file', new File([new Uint8Array(content)], 'repair.png', { type: 'image/png' }))
+    return createMultipartRequest(
+      `http://localhost/api/maintenance/tickets/${id}/attachments`,
+      formData,
+      { authorization: `Bearer ${token}` },
+    )
   }
   async function legacyTicket(status: MaintenanceTicketStatus = 'CLOSED', archived = false) {
     return prisma.maintenanceTicket.create({
@@ -186,7 +188,10 @@ export function setupMaintenanceIntegration() {
     })
   }
 
-  async function anotherContract(propertyId = fixture.property.id) {
+  async function anotherContract(
+    propertyId = fixture.property.id,
+    status: 'ACTIVE' | 'CLOSED' = 'ACTIVE',
+  ) {
     const renter = await prisma.user.create({
       data: {
         tenantId: fixture.tenant.id,
@@ -213,7 +218,7 @@ export function setupMaintenanceIntegration() {
         propertyId: propertyId,
         sourceOpportunityId: opportunity.id,
         code: `TEST-${randomUUID()}`,
-        status: 'ACTIVE',
+        status,
         amount: 2500,
         dueDay: 5,
         startDate: new Date('2027-01-01'),

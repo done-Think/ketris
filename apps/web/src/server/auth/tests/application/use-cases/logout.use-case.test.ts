@@ -19,6 +19,8 @@ function createDeps(overrides?: {
     findRecentlyRotatedByTokenHash: vi.fn().mockResolvedValue(null),
     revokeById: vi.fn().mockResolvedValue(undefined),
     revokeAllForUser: vi.fn().mockResolvedValue(undefined),
+    findRotatedByTokenHash: vi.fn().mockResolvedValue(null),
+    invalidateAccessTokens: vi.fn().mockResolvedValue(undefined),
   }
 
   return { refreshTokenRepository }
@@ -32,6 +34,17 @@ describe('LogoutUseCase', () => {
     await useCase.execute({ refreshToken: 'token-original' })
 
     expect(deps.refreshTokenRepository.revokeById).toHaveBeenCalledWith(stored.id)
+  })
+
+  it('invalida os access tokens da conta ao sair', async () => {
+    const deps = createDeps()
+
+    await new LogoutUseCase(deps.refreshTokenRepository).execute({ refreshToken: 'token-original' })
+
+    expect(deps.refreshTokenRepository.invalidateAccessTokens).toHaveBeenCalledWith(
+      stored.userId,
+      stored.tenantId,
+    )
   })
 
   it('procura pelo hash do token, nunca pelo valor em texto puro', async () => {
@@ -51,6 +64,7 @@ describe('LogoutUseCase', () => {
 
     await expect(useCase.execute({ refreshToken: 'token-invalido' })).resolves.toBeUndefined()
     expect(deps.refreshTokenRepository.revokeById).not.toHaveBeenCalled()
+    expect(deps.refreshTokenRepository.invalidateAccessTokens).not.toHaveBeenCalled()
   })
 
   it('revoga o token que substituiu um refresh token recém-rotacionado (cookie desatualizado)', async () => {

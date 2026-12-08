@@ -16,6 +16,8 @@ import { GET, POST } from '../../charges/route'
 import { GET as getSummary } from '../../summary/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
+const futureYear = new Date().getUTCFullYear() + 9
+
 describe('/api/financial/charges (integração)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -274,6 +276,112 @@ describe('/api/financial/charges (integração)', () => {
     linkedChargeId = json.charge.id
   })
 
+  it('lista só as cobranças do contrato quando filtrada por contractId (aba Pagamentos)', async () => {
+    const response = await GET(
+      buildRequest(
+        `http://localhost/api/financial/charges?contractId=${contractId}`,
+        'GET',
+        undefined,
+        actorToken,
+      ),
+    )
+    const json = await response.json()
+    const ids = json.items.map((item: { id: string }) => item.id)
+
+    expect(response.status).toBe(200)
+    expect(ids).toContain(linkedChargeId)
+    expect(ids).not.toContain(avulsaChargeId)
+  })
+
+  it('retorna 403 quando um corretor tenta vincular uma cobrança a um contrato', async () => {
+    const response = await POST(
+      buildRequest(
+        'http://localhost/api/financial/charges',
+        'POST',
+        { contractId, type: 'RECEIVABLE', amount: 90, dueDate: '2026-11-05', status: 'PENDING' },
+        agentToken,
+      ),
+    )
+
+    expect(response.status).toBe(403)
+  })
+
+  it('retorna 404 ao vincular a cobrança a um contrato de outro tenant', async () => {
+    const other = await prisma.tenant.create({
+      data: { name: 'Outro tenant', slug: `financial-other-${randomUUID()}` },
+    })
+    try {
+      const otherOwner = await prisma.user.create({
+        data: {
+          tenantId: other.id,
+          name: 'Outro proprietário',
+          email: `outro-${randomUUID()}@ketris.dev`,
+          passwordHash: 'hash-fake',
+          role: 'OWNER',
+        },
+      })
+      const property = await prisma.property.create({
+        data: {
+          tenantId: other.id,
+          responsibleId: otherOwner.id,
+          title: 'Casa em outro tenant',
+          purpose: 'RENT',
+          type: 'HOUSE',
+          price: 3000,
+          status: 'RENTED',
+        },
+      })
+      const opportunity = await prisma.opportunity.create({
+        data: {
+          tenantId: other.id,
+          propertyId: property.id,
+          responsibleId: otherOwner.id,
+          interestedName: 'Outro locatário',
+          interestedEmail: 'outro@example.com',
+          proposedValue: 3000,
+          status: 'ACCEPTED',
+        },
+      })
+      const foreignContract = await prisma.contract.create({
+        data: {
+          tenantId: other.id,
+          propertyId: property.id,
+          sourceOpportunityId: opportunity.id,
+          code: `CTR-${randomUUID()}`,
+          type: 'RESIDENTIAL',
+          amount: 3000,
+          dueDay: 5,
+          startDate: new Date('2026-10-01'),
+          endDate: new Date('2027-10-01'),
+          adjustmentIndex: 'IGPM',
+          guaranteeType: 'DEPOSIT',
+          status: 'ACTIVE',
+        },
+      })
+
+      const response = await POST(
+        buildRequest(
+          'http://localhost/api/financial/charges',
+          'POST',
+          {
+            contractId: foreignContract.id,
+            type: 'RECEIVABLE',
+            amount: 90,
+            dueDate: '2026-11-05',
+            status: 'PENDING',
+          },
+          actorToken,
+        ),
+      )
+      const json = await response.json()
+
+      expect(response.status).toBe(404)
+      expect(json.error.code).toBe('CHARGE_CONTRACT_NOT_FOUND')
+    } finally {
+      await prisma.tenant.delete({ where: { id: other.id } })
+    }
+  })
+
   it('lista as cobranças do tenant, com busca textual por locatário', async () => {
     const response = await GET(
       buildRequest(
@@ -375,7 +483,7 @@ describe('/api/financial/charges (integração)', () => {
       buildRequest(
         `http://localhost/api/financial/charges/${avulsaChargeId}`,
         'PATCH',
-        { description: 'Conta de luz - atualizada', amount: 200, dueDate: '2099-10-15' },
+        { description: 'Conta de luz - atualizada', amount: 200, dueDate: `${futureYear}-10-15` },
         actorToken,
       ),
       { params: Promise.resolve({ id: avulsaChargeId }) },
@@ -509,7 +617,7 @@ describe('/api/financial/charges (integração)', () => {
           description: 'Lançada por engano',
           type: 'PAYABLE',
           amount: 50,
-          dueDate: '2099-01-01',
+          dueDate: `${futureYear}-01-01`,
           status: 'SCHEDULED',
         },
         actorToken,

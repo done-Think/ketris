@@ -6,15 +6,20 @@ import { toPlatformTenantResponse } from '@server/platform/domain/platform-tenan
 import { toTenantSummaryResponse } from '@server/platform/domain/tenant-summary.entity'
 import {
   PLATFORM_MANAGER_ROLES,
+  PLATFORM_READER_ROLES,
   requirePlatformAdminRole,
 } from '@server/platform/require-platform-admin-role'
-import { requirePlatformBearerAuth } from '@server/platform/require-platform-bearer-auth'
 import { createTenantRequestSchema } from '@server/platform/schemas/create-tenant.schema'
 import { listTenantsQuerySchema } from '@server/platform/schemas/list-tenants.schema'
 import { parseJsonBody, parseQuery, withErrorHandling } from '@server/shared/http'
 
 export const GET = withErrorHandling(async (request: NextRequest) => {
-  await requirePlatformBearerAuth(request, platformContainer.tokenService)
+  await requirePlatformAdminRole(
+    request,
+    platformContainer.tokenService,
+    platformContainer.platformAdminRepository,
+    PLATFORM_READER_ROLES,
+  )
 
   const query = parseQuery(request, listTenantsQuerySchema)
   const { items, ...page } = await platformContainer.listTenantsUseCase.execute(query)

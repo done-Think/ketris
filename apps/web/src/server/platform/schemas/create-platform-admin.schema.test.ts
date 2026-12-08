@@ -24,4 +24,18 @@ describe('createPlatformAdminRequestSchema', () => {
 
     expect(result.success).toBe(false)
   })
+
+  it('rejeita senha acima de 72 bytes mesmo com menos de 72 caracteres', () => {
+    const result = createPlatformAdminRequestSchema.safeParse({
+      name: 'Sócio Ketris',
+      email: 'socio@ketris.dev',
+      password: 'é'.repeat(40),
+      role: 'ADMIN',
+    })
+
+    expect(result.success).toBe(false)
+    expect(result.success ? undefined : result.error.issues[0]?.message).toBe(
+      'Senha muito longa. Use menos caracteres.',
+    )
+  })
 })

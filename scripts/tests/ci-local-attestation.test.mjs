@@ -68,7 +68,7 @@ test('PR sem atestação, com conteúdo diferente ou pulada roda a suíte comple
   assert.equal((await planValidation(prContext({ attestationFor: undefined }), {})).reuse, false)
 })
 
-test('atestação rápida do pre-push não dispensa o CI: o E2E continua sendo o portão do PR', async () => {
+test('atestação rápida do pre-push não dispensa o CI: integração e Face Check são o portão do PR', async () => {
   const result = await planValidation(
     prContext({ attestationFor: async () => attestation({ scope: 'fast' }) }),
     {},
@@ -150,7 +150,6 @@ test('gate aceita reuso por atestação em PR e em push, e recusa o resto', () =
     reuse: 'true',
     kind: 'attestation',
     qualityResult: 'skipped',
-    e2eResult: 'skipped',
     tree,
     actualTree: tree,
   }

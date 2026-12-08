@@ -4,7 +4,10 @@ import { prisma } from '@server/db/prisma'
 import { ConflictError, ForbiddenError } from '@server/shared/errors'
 import { normalizeEmail } from '@server/shared/normalize-email'
 import { permissionsFor } from '../application/authorization'
-import { MaintenancePropertyNotFoundError } from '../domain/errors'
+import {
+  MaintenancePropertyNotFoundError,
+  MaintenanceReplacementSameProviderError,
+} from '../domain/errors'
 import type { MaintenanceSummaryRow } from '../types/maintenance-summary'
 import type {
   MaintenanceActor,
@@ -356,6 +359,8 @@ export class PrismaMaintenanceTicketRepository implements MaintenanceTicketRepos
           ticket.tenantId,
           changes.provider,
         )
+        if (request?.kind === 'decision' && request.approved && record.id === ticket.provider?.id)
+          throw new MaintenanceReplacementSameProviderError()
         const snapshot = {
           id: record.id,
           name: record.name,
@@ -395,6 +400,12 @@ export class PrismaMaintenanceTicketRepository implements MaintenanceTicketRepos
         await tx.maintenanceTicketActivity.create({ data: activityData(ticket.id, activity) }),
       )
     })
+  }
+  async findUploadedAttachment(ticket: MaintenanceTicket, uploadId: string) {
+    const row = await prisma.maintenanceTicketAttachment.findFirst({
+      where: { uploadId, ticketId: ticket.id },
+    })
+    return row ? toAttachment(row) : null
   }
   async addAttachment(ticket: MaintenanceTicket, attachment: NewMaintenanceAttachment) {
     return prisma.$transaction(async (tx) => {

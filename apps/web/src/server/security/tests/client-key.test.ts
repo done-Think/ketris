@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getAuthRateLimitKey, getTrustedClientAddress } from '../client-key'
+import {
+  assertTrustedClientAddressSource,
+  getAuthRateLimitKey,
+  getTrustedClientAddress,
+} from '../client-key'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -88,5 +92,29 @@ describe('trusted auth rate-limit identity', () => {
   it('requires a configured secret', () => {
     vi.stubEnv('AUTH_TOKEN_SECRET', '')
     expect(() => getAuthRateLimitKey(new Headers())).toThrow()
+  })
+})
+
+describe('trusted client address source at startup', () => {
+  const message =
+    'Rate limiting needs a trusted client IP in production: deploy on Vercel or set TRUSTED_CLIENT_IP_HEADER to the header your proxy overwrites.'
+
+  it('refuses production without Vercel or a trusted proxy header', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL', '')
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', '  ')
+
+    expect(() => assertTrustedClientAddressSource()).toThrow(message)
+  })
+
+  it.each([
+    { NODE_ENV: 'production', VERCEL: '1', TRUSTED_CLIENT_IP_HEADER: '' },
+    { NODE_ENV: 'production', VERCEL: '', TRUSTED_CLIENT_IP_HEADER: 'CloudFront-Viewer-Address' },
+    { NODE_ENV: 'development', VERCEL: '', TRUSTED_CLIENT_IP_HEADER: '' },
+    { NODE_ENV: 'test', VERCEL: '', TRUSTED_CLIENT_IP_HEADER: '' },
+  ])('accepts %o', (env) => {
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value)
+
+    expect(() => assertTrustedClientAddressSource()).not.toThrow()
   })
 })

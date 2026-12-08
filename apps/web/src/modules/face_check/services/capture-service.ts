@@ -6,9 +6,8 @@ import type {
   CaptureStatusView,
   ConsentInput,
 } from '../types'
-import type { ChallengesResponse, LivenessSequenceState } from '../types/api.types'
+import type { LivenessSequenceState } from '../types/api.types'
 import type { DocumentRegionsResult } from '../types/document-import.types'
-import type { LivenessProximityResult } from '../types/liveness-proximity.types'
 import type { FaceFramingResult } from '../types/face-framing.types'
 import type {
   DocumentImageUploadInput,
@@ -76,11 +75,6 @@ export const captureService = {
       timeout: 4000,
     })
   },
-  proximity: (token: string, image: Blob, signal: AbortSignal) =>
-    request<LivenessProximityResult>(`${capturePath(token)}/proximity`, photoForm('image', image), {
-      signal,
-      timeout: 4000,
-    }),
   documentRegions: (token: string, image: Blob, signal?: AbortSignal) =>
     request<DocumentRegionsResult>(
       `${capturePath(token)}/document-regions`,
@@ -101,9 +95,6 @@ export const captureService = {
       }),
       { signal },
     ),
-  getChallenges: async (token: string, signal?: AbortSignal) =>
-    (await request<ChallengesResponse>(`${capturePath(token)}/challenges`, undefined, { signal }))
-      .challenges,
   uploadSelfie: (token: string, image: Blob, signal?: AbortSignal, planId?: string) =>
     request<void>(
       `${capturePath(token)}/liveness`,

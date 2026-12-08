@@ -3,7 +3,9 @@ import { toAuthenticatedUser } from '../../../auth/application/authenticated-use
 import type { PasswordHasher } from '@server/auth/application/ports/password-hasher.port'
 import type { UserRepository } from '@server/auth/application/ports/user-repository.port'
 
-import { TenantNotFoundError } from '../../domain/errors'
+import { isSystemTenant } from '@server/shared/domain/system-tenants'
+
+import { SystemTenantProtectedError, TenantNotFoundError } from '../../domain/errors'
 import type { TenantRepository } from '../ports/tenant-repository.port'
 import type { CreateTenantAdminInput, CreateTenantAdminOutput } from '../../types/use-case-inputs'
 
@@ -19,6 +21,11 @@ export class CreateTenantAdminUseCase {
 
     if (!tenant) {
       throw new TenantNotFoundError()
+    }
+
+    // An OWNER of the system tenant could list every renter of the platform.
+    if (isSystemTenant(tenant.slug)) {
+      throw new SystemTenantProtectedError()
     }
 
     const existing = await this.userRepository.findByEmail(input.email, input.tenantId)

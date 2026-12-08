@@ -360,6 +360,7 @@
       "validation": {
         "required": "Campo obrigatório.",
         "reasonTooLong": "Use até 5.000 caracteres.",
+        "reasonTooShort": "Use ao menos 10 caracteres.",
         "nameTooLong": "Use até 200 caracteres.",
         "phoneTooLong": "Use até 50 caracteres.",
         "emailTooLong": "Use até 254 caracteres.",
@@ -402,6 +403,7 @@
       "coordinationNotice": "Antes de marcar o atendimento aqui, combine a data e o horário com o prestador selecionado.",
       "required": "Informe a data e o horário do atendimento.",
       "invalid": "Informe uma data e um horário válidos.",
+      "inPast": "Escolha uma data e um horário a partir de agora.",
       "success": "Data do atendimento salva.",
       "error": "Não foi possível salvar a data do atendimento."
     },
@@ -454,11 +456,11 @@
       "validation": "Revise os dados informados.",
       "ticketNotFound": "Chamado não encontrado ou sem acesso.",
       "propertyNotFound": "Contrato ou imóvel não encontrado para este usuário.",
-      "alreadyResolved": "Este chamado já está encerrado.",
       "attachmentInvalid": "Use uma imagem JPEG, PNG ou WebP de até 8 MB.",
       "providerNotFound": "Prestador não encontrado nesta imobiliária.",
       "providerInactive": "Este prestador está inativo. Solicite a reativação à gestão.",
       "providerExists": "Já existe um prestador com esses dados nesta imobiliária.",
+      "replacementSameProvider": "Escolha um prestador diferente do atual para aprovar a troca.",
       "storageUnavailable": "O serviço de anexos está indisponível. Tente novamente mais tarde.",
       "uploadExpired": "A autorização de envio expirou. Envie o arquivo novamente.",
       "uploadInvalid": "Não foi possível confirmar este envio. Envie o arquivo novamente."

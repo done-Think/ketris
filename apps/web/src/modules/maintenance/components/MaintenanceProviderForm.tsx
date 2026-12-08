@@ -1,6 +1,6 @@
 'use client'
 
-import * as maintenanceStyles from '../styles/maintenance-provider-form.styles'
+import * as maintenanceStyles from '../styles/maintenance-dialog-form.styles'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material'

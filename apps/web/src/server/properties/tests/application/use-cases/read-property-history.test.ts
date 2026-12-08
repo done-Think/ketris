@@ -10,7 +10,6 @@ function setup() {
     update: vi.fn(),
     setStatus: vi.fn(),
     listPage: vi.fn(),
-    findContractProperty: vi.fn(),
     findRenterContractProperty: vi.fn(),
     findByTenantAndId: vi.fn().mockResolvedValue(property),
   }

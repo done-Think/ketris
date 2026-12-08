@@ -43,6 +43,7 @@ export function EmailVerificationStep(props: EmailVerificationStepProps) {
         sx={styles.box3}
       >
         <Stack spacing={2}>
+          {props.firstAccess ? <Alert severity="info">{t('firstAccess')}</Alert> : null}
           {!props.verification.emailSent && !resend.isSuccess ? (
             <Alert severity="warning">{t('deliveryFailed')}</Alert>
           ) : null}

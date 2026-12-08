@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 import type {
   StartLeadInteractionInput,
   StartLeadInteractionOutput,
@@ -26,8 +28,8 @@ export class StartLeadInteractionUseCase {
     assertCrmAccess(input.actorRole)
     const lead = await this.leads.findById(input.leadId)
     if (!lead || lead.tenantId !== input.actorTenantId) throw new LeadNotFoundError()
-    assertLeadAccess(lead.responsibleId, input.actorId, input.actorRole)
-    if (input.channel === 'EMAIL' ? !lead.email : !lead.phone.replace(/\D/g, ''))
+    assertLeadAccess(lead.responsibleId, input.actorId, input.actorRole, lead.accessUserIds)
+    if (input.channel === 'EMAIL' ? !lead.email : !digitsOnly(lead.phone))
       throw new InteractionChannelUnavailableError()
     const existing = await this.repository.findByRequestId(input.requestId)
     if (existing) {

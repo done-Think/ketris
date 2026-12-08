@@ -34,7 +34,12 @@ export class PrismaContractRepository implements ContractRepository {
   ): Promise<EligibleOpportunity | null> {
     const opportunity = await prisma.opportunity.findFirst({
       where: { tenantId, id: opportunityId, ...opportunityScopeWhere(scope) },
-      select: { id: true, propertyId: true, status: true, contract: { select: { id: true } } },
+      select: {
+        id: true,
+        propertyId: true,
+        status: true,
+        contracts: { where: { status: { not: 'CANCELED' } }, select: { id: true }, take: 1 },
+      },
     })
 
     if (!opportunity) return null
@@ -43,7 +48,7 @@ export class PrismaContractRepository implements ContractRepository {
       id: opportunity.id,
       propertyId: opportunity.propertyId,
       status: opportunity.status,
-      hasContract: opportunity.contract !== null,
+      hasContract: opportunity.contracts.length > 0,
     }
   }
 

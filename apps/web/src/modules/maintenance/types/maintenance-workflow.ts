@@ -20,4 +20,5 @@ export interface MaintenanceWorkflowFormProps {
 export interface MaintenanceProviderPickerProps {
   control: Control<MaintenanceWorkflowFormValues>
   ticketId: string
+  replacedProviderId?: string
 }

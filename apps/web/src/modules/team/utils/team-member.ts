@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 import type { BrokerTeamMenuAction, TeamMember, TeamMemberState } from '../types/team'
 import type { TransferDestination } from '../types/broker-team'
 
@@ -28,7 +30,7 @@ export function teamMemberMenuActions(member: TeamMember): readonly BrokerTeamMe
 }
 
 function phoneDigits(phone: string | null): string | null {
-  const digits = phone?.replace(/\D/g, '') ?? ''
+  const digits = digitsOnly(phone ?? '')
   if (digits.length < 10) return null
 
   return digits.length <= 11 ? `${BRAZIL_COUNTRY_CODE}${digits}` : digits

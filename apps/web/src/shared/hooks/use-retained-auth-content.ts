@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 export function useRetainedAuthContent(
   authorized: boolean,
@@ -8,9 +8,10 @@ export function useRetainedAuthContent(
   loading: boolean,
 ): boolean {
   const [previouslyAuthorized, setPreviouslyAuthorized] = useState(authorized)
-  useEffect(() => {
-    if (authorized) setPreviouslyAuthorized(true)
-    else if (!unavailable && !loading) setPreviouslyAuthorized(false)
-  }, [authorized, unavailable, loading])
-  return authorized || (previouslyAuthorized && (unavailable || loading))
+  // Derived during render instead of copying props into state from an effect.
+  let retained = previouslyAuthorized
+  if (authorized) retained = true
+  else if (!unavailable && !loading) retained = false
+  if (retained !== previouslyAuthorized) setPreviouslyAuthorized(retained)
+  return authorized || (retained && (unavailable || loading))
 }

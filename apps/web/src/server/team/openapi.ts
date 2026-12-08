@@ -39,7 +39,12 @@ function managerRoute(config: Omit<RouteConfig, 'tags' | 'security'>): RouteConf
     ...config,
     tags: ['Team'],
     security: [{ bearerAuth: [] }],
-    responses: { ...managerErrors, ...config.responses },
+    responses: {
+      ...managerErrors,
+      // Toda rota com parâmetros ou corpo valida a entrada antes de chegar ao caso de uso.
+      ...(config.request ? { 400: error('Parâmetros ou corpo inválidos.') } : {}),
+      ...config.responses,
+    },
   }
 }
 
@@ -213,6 +218,7 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
         ...json(z.object({ invitation: teamInvitationPreviewSchema })),
       },
       404: error('Convite não encontrado.'),
+      400: error('Token do convite ausente ou inválido.'),
     },
   })
   registry.registerPath({

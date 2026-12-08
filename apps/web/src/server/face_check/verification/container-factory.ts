@@ -1,5 +1,3 @@
-import { randomBytes, randomUUID } from 'node:crypto'
-
 import { similarityPolicy } from '@server/face_check/config/similarity-policy'
 import type { VerificationSettings } from '@server/face_check/types/session.types'
 
@@ -44,11 +42,6 @@ export function defaultSettings(agencyName: string): VerificationSettings {
     maxAttempts: defaultMaxAttempts,
     allowGalleryUpload: true,
   }
-}
-
-export const defaultIdentity = {
-  newToken: () => randomBytes(32).toString('hex'),
-  newId: () => randomUUID(),
 }
 
 export function buildVerificationUseCases(deps: VerificationDependencies) {

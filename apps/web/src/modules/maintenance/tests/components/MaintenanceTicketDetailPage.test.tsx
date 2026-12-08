@@ -2,7 +2,7 @@ import { maintenanceTicketFixture } from '../fixtures/maintenance-ticket'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MaintenanceMutationOverrides } from '../../types/testing'
 
 import { MaintenanceTicketDetailPage } from '../../components/MaintenanceTicketDetailPage'
@@ -149,7 +149,12 @@ describe('MaintenanceTicketDetailPage', () => {
     mockMutations()
   })
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('keeps scheduling disabled without a provider and enables it after assignment', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 24, 9, 0) })
     mockSession('RENTER')
     mockTicketQuery({ data: { ...mockTicket, provider: null } })
     const { rerender } = render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
@@ -185,7 +190,14 @@ describe('MaintenanceTicketDetailPage', () => {
     await userEvent.selectOptions(hour, '14')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar data' }))
     expect(mutation).not.toHaveBeenCalled()
+    await userEvent.selectOptions(hour, '08')
     await userEvent.selectOptions(minute, '23')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar data' }))
+    expect(
+      await screen.findByText('Escolha uma data e um horário a partir de agora.'),
+    ).toBeInTheDocument()
+    expect(mutation).not.toHaveBeenCalled()
+    await userEvent.selectOptions(hour, '14')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar data' }))
     await waitFor(() =>
       expect(mutation).toHaveBeenCalledWith({

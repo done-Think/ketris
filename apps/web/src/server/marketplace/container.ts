@@ -27,6 +27,7 @@ import { LocalProfileMediaStorage } from './infrastructure/local-profile-media-s
 import { S3ProfileMediaStorage } from './infrastructure/s3-profile-media-storage'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import { addressGeocoder } from '@server/shared/location/geocoder'
+import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 import { ResolvePublishedPropertyLocationsUseCase } from './application/use-cases/resolve-published-property-locations.use-case'
 import { PrismaPublishedPropertyLocationRepository } from './infrastructure/prisma-published-property-location.repository'
 import { ProfileAddressUseCase } from './application/use-cases/profile-address.use-case'
@@ -75,6 +76,9 @@ export const marketplaceContainer = {
   publishAgencyProfileUseCase: new PublishAgencyProfileUseCase(agencyProfileRepository),
   unpublishAgencyProfileUseCase: new UnpublishAgencyProfileUseCase(agencyProfileRepository),
 
-  uploadProfileMediaUseCase: new UploadProfileMediaUseCase(profileMediaStorage),
+  uploadProfileMediaUseCase: new UploadProfileMediaUseCase(
+    profileMediaStorage,
+    new SharpImageSanitizer(),
+  ),
   getProfileMediaUseCase: new GetProfileMediaUseCase(profileMediaStorage),
 }

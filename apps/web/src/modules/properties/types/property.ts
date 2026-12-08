@@ -19,15 +19,11 @@ export interface PropertyListing {
   featured: boolean
 }
 
-export type ApiPropertyListing = components['schemas']['TenantPropertyListing']
-
 export type PropertyPurpose = components['schemas']['TenantProperty']['purpose']
 
 export type PropertyStatus = components['schemas']['TenantProperty']['status']
 
 export type PropertyAddress = NonNullable<components['schemas']['TenantPropertyAddress']>
-
-export type PropertyMediaType = components['schemas']['TenantPropertyMedia']['type']
 
 export type PropertyMedia = Omit<ApiPropertyMedia, 'position'> & { order: number }
 
@@ -66,6 +62,8 @@ export interface Property {
   characteristics: PropertyCharacteristics
   listing: PropertyListing
 }
+
+export type SavedProperty = Property & { locationPending: boolean }
 
 export interface PropertyFormValues {
   brokerIds?: string[]

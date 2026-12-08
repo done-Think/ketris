@@ -1,13 +1,10 @@
 import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
-
-export function cpfDigits(value: string): string {
-  return value.replace(/\D/g, '')
-}
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 export function isValidCpf(value: string): boolean {
-  const digits = cpfDigits(value)
+  const digits = digitsOnly(value)
   if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false
 
   const calcCheckDigit = (base: string, startingFactor: number): number => {

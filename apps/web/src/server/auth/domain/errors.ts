@@ -3,11 +3,15 @@ import type { TenantLoginChoice } from '../types/tenant-login'
 import type { EmailVerificationIdentity } from '../types/pending-email-verification'
 
 export class EmailDeliveryFailedError extends AppError {
-  constructor() {
-    super('Não foi possível enviar o código de confirmação. Solicite um novo envio.', {
-      status: 502,
-      code: 'EMAIL_DELIVERY_FAILED',
-    })
+  constructor(cause?: unknown) {
+    super(
+      'Não foi possível enviar o código de confirmação. Aguarde 1 minuto e solicite um novo envio.',
+      {
+        status: 502,
+        code: 'EMAIL_DELIVERY_FAILED',
+        cause,
+      },
+    )
   }
 }
 
@@ -47,6 +51,15 @@ export class EmailVerificationRateLimitError extends AppError {
 export class TooManyCodeAttemptsError extends AppError {
   constructor() {
     super('Muitas tentativas de confirmação. Aguarde antes de tentar novamente.', {
+      status: 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+    })
+  }
+}
+
+export class TooManyLoginAttemptsError extends AppError {
+  constructor(readonly retryAfter: number) {
+    super('Muitas tentativas de login. Aguarde antes de tentar novamente.', {
       status: 429,
       code: 'RATE_LIMIT_EXCEEDED',
     })
@@ -112,7 +125,7 @@ export class EmailAlreadyInUseError extends AppError {
 
 export class PhoneAlreadyInUseError extends AppError {
   constructor() {
-    super('Este telefone já está em uso nesta conta.', {
+    super('Já existe uma conta com este telefone.', {
       status: 409,
       code: 'PHONE_ALREADY_IN_USE',
     })

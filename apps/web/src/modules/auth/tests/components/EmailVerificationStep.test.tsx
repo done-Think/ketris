@@ -51,6 +51,10 @@ describe('EmailVerificationStep', () => {
       code: '123456',
     })
   })
+  it('não mostra o aviso de primeiro acesso no cadastro', () => {
+    renderStep()
+    expect(screen.queryByText(/Primeiro acesso/)).not.toBeInTheDocument()
+  })
   it('rejeita código inválido sem concluir nem criar sessão', async () => {
     vi.mocked(authService.confirmSignupCode).mockRejectedValue({
       isAxiosError: true,

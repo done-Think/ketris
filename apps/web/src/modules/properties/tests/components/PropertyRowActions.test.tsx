@@ -131,6 +131,13 @@ describe('PropertyRowActions', () => {
     expect(screen.queryByRole('menuitem', { name: 'Inativar' })).not.toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeVisible()
   })
+  it('does not offer Publicar for a rented property', async () => {
+    mockSession('OWNER', 'owner-1')
+    renderActions({ apiStatus: 'RENTED', status: 'rented' })
+    await userEvent.click(screen.getByRole('button', { name: /Mais ações/ }))
+    expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeVisible()
+    expect(screen.queryByRole('menuitem', { name: 'Publicar' })).not.toBeInTheDocument()
+  })
   it('never offers renter management actions even if responsible user IDs match', () => {
     mockSession('RENTER', property.responsibleUserId)
     mockMutations()

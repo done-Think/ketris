@@ -36,6 +36,6 @@ it.each([
   ['pt-BR', 'R$ 1.234.567,50'],
   ['en-US', 'R$1,234,567.50'],
   ['es-ES', '1.234.567,50 BRL'],
-])('formats BRL in %s without converting the registered value', (locale, expected) => {
+] as const)('formats BRL in %s without converting the registered value', (locale, expected) => {
   expect(formatPropertyCurrency(1234567.5, createFormatter({ locale }))).toBe(expected)
 })

@@ -9,6 +9,48 @@ afterEach(() => {
   if (fixture) cy.task('cleanupMaintenanceFixtures', fixture.tenantIds)
   fixture = null
 })
+const crcTable = Array.from({ length: 256 }, (_, value) => {
+  let crc = value
+  for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1
+  return crc >>> 0
+})
+function crc32(bytes: Uint8Array) {
+  let crc = 0xffffffff
+  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8)
+  return (crc ^ 0xffffffff) >>> 0
+}
+function pngChunk(type: string, data: Uint8Array) {
+  const chunk = new Uint8Array(12 + data.length)
+  const view = new DataView(chunk.buffer)
+  view.setUint32(0, data.length)
+  chunk.set(
+    Array.from(type, (letter) => letter.charCodeAt(0)),
+    4,
+  )
+  chunk.set(data, 8)
+  view.setUint32(8 + data.length, crc32(chunk.subarray(4, 8 + data.length)))
+  return chunk
+}
+function pngWithFillerChunks(base64Png: string, totalSize: number) {
+  const png = Uint8Array.from(atob(base64Png), (letter) => letter.charCodeAt(0))
+  const endChunkStart = png.length - 12
+  const fillerSize = totalSize - png.length
+  const chunkCount = Math.ceil(fillerSize / (1024 * 1024 + 12))
+  const dataSize = fillerSize - 12 * chunkCount
+  const chunks = Array.from({ length: chunkCount }, (_, index) =>
+    pngChunk(
+      'prVt',
+      new Uint8Array(Math.floor(dataSize / chunkCount) + (index === 0 ? dataSize % chunkCount : 0)),
+    ),
+  )
+  const file = new Uint8Array(totalSize)
+  let offset = 0
+  for (const part of [png.subarray(0, endChunkStart), ...chunks, png.subarray(endChunkStart)]) {
+    file.set(part, offset)
+    offset += part.length
+  }
+  return file
+}
 function setup(renter = false) {
   cy.task<MaintenanceFixtureResult>('seedMaintenanceFixtures', {
     suffix: Date.now() + '-' + Math.floor(Math.random() * 10000),
@@ -142,29 +184,51 @@ describe('Maintenance real workflows', () => {
     cy.contains('button', 'Definir prestador').should('not.exist')
     cy.get('input[name="scheduledDate"]').should('be.disabled')
     cy.contains('button', 'Salvar data').should('be.disabled')
+    cy.intercept('POST', '**/attachments/upload').as('prepareUpload')
     cy.intercept('POST', '**/attachments/complete').as('completeUpload')
+    let original!: ReturnType<typeof pngWithFillerChunks>
     cy.window().then((win) => {
-      const bytes = new win.Uint8Array(8 * 1024 * 1024)
-      const png = win.atob(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=',
+      const bytes = pngWithFillerChunks(
+        'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWOQqzghV3GCAUIBACOuBXkyPgc+AAAAAElFTkSuQmCC',
+        8 * 1024 * 1024,
       )
-      for (let index = 0; index < png.length; index++) bytes[index] = png.charCodeAt(index)
+      original = bytes
       const transfer = new win.DataTransfer()
       transfer.items.add(new win.File([bytes], 'repair-8mb.png', { type: 'image/png' }))
       const input = win.document.querySelector<HTMLInputElement>('input[type="file"]')!
       input.files = transfer.files
       input.dispatchEvent(new win.Event('change', { bubbles: true }))
     })
-    cy.wait('@completeUpload', { timeout: 45000 }).then(({ response }) => {
-      expect(response?.statusCode).to.eq(201)
-      cy.request({ url: response!.body.attachment.url, followRedirect: false }).then((result) => {
+    const expectSanitizedAttachment = (url: string) =>
+      cy.request({ url, followRedirect: false }).then((result) => {
         expect(result.status).to.eq(302)
         expect(result.headers['cache-control']).to.eq('private, no-store')
         cy.window().then(async (win) => {
           const image = await win.fetch(String(result.headers.location))
           expect(image.status).to.eq(200)
-          expect((await image.arrayBuffer()).byteLength).to.eq(8 * 1024 * 1024)
+          expect(image.headers.get('content-type')).to.eq('image/webp')
+          const stored = new Uint8Array(await image.arrayBuffer())
+          expect(stored.byteLength).to.be.lessThan(8 * 1024 * 1024)
+          expect(String.fromCharCode(...stored.subarray(8, 12))).to.eq('WEBP')
         })
+      })
+    cy.wait('@prepareUpload').then(({ response: prepared }) => {
+      const upload: { url: string; headers: Record<string, string> } = prepared!.body.upload
+      cy.wait('@completeUpload', { timeout: 45000 }).then(({ response }) => {
+        expect(response?.statusCode).to.eq(201)
+        const url: string = response!.body.attachment.url
+        expect(url).to.match(/\/clean\/[^/]+-repair-8mb\.webp$/)
+        expectSanitizedAttachment(url)
+        cy.window().then(async (win) => {
+          expect((await win.fetch(upload.url, { method: 'HEAD' })).status).to.eq(404)
+          const replay = await win.fetch(upload.url, {
+            method: 'PUT',
+            headers: upload.headers,
+            body: new win.Blob([original]),
+          })
+          expect(replay.status).to.eq(200)
+        })
+        expectSanitizedAttachment(url)
       })
     })
     cy.get('textarea[name="message"]').type('Prestador confirmou a visita, sem dados fictícios.')

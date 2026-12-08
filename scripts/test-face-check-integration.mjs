@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { npmCommand } from './pre-push-validate.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const server = new URL(
@@ -41,7 +42,7 @@ try {
     [path.join(root, 'node_modules/prisma/build/index.js'), 'migrate', 'deploy'],
     path.join(root, 'apps/web'),
   )
-  run('npm', [
+  const npm = npmCommand([
     'run',
     'test:integration',
     '-w',
@@ -51,6 +52,7 @@ try {
     '--minWorkers=1',
     '--maxWorkers=1',
   ])
+  run(npm.cmd, npm.args)
 } finally {
   if (created) await administrator.query(`DROP DATABASE "${databaseName}" WITH (FORCE)`)
   await administrator.end()

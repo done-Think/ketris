@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { createNewPasswordSchema } from '@shared/schemas/new-password-schema'
 import type { SchemaMessageTranslator } from '@shared/types'
 
 export function createTenantAdminSchema(
@@ -8,6 +9,7 @@ export function createTenantAdminSchema(
     | 'emailRequired'
     | 'nameRequired'
     | 'passwordConfirmationRequired'
+    | 'passwordTooLong'
     | 'passwordTooShort'
     | 'passwordsDoNotMatch'
   >,
@@ -16,7 +18,7 @@ export function createTenantAdminSchema(
     .object({
       name: z.string().min(1, t('nameRequired')),
       email: z.string().min(1, t('emailRequired')).email(t('emailInvalid')),
-      password: z.string().min(8, t('passwordTooShort')),
+      password: createNewPasswordSchema(t),
       confirmPassword: z.string().min(1, t('passwordConfirmationRequired')),
     })
     .refine((data) => data.password === data.confirmPassword, {

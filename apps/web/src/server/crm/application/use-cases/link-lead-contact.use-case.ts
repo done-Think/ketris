@@ -34,7 +34,7 @@ export class LinkLeadContactUseCase {
     assertCrmAccess(input.actorRole)
     const lead = await this.leads.findById(input.leadId)
     if (!lead || lead.tenantId !== input.actorTenantId) throw new LeadNotFoundError()
-    assertLeadAccess(lead.responsibleId, input.actorId, input.actorRole)
+    assertLeadAccess(lead.responsibleId, input.actorId, input.actorRole, lead.accessUserIds)
     if (lead.contactId) {
       if ('contactId' in input && input.contactId === lead.contactId) return lead
       throw new LeadContactConflictError()

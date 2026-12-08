@@ -11,6 +11,7 @@ export class LogoutUseCase {
 
     if (stored) {
       await this.refreshTokenRepository.revokeById(stored.id)
+      await this.refreshTokenRepository.invalidateAccessTokens(stored.userId, stored.tenantId)
       return
     }
 
@@ -18,6 +19,9 @@ export class LogoutUseCase {
       tokenHash,
       REFRESH_TOKEN_ROTATION_GRACE_SECONDS,
     )
-    if (rotated?.rotatedTo) await this.refreshTokenRepository.revokeById(rotated.rotatedTo)
+    if (rotated?.rotatedTo) {
+      await this.refreshTokenRepository.revokeById(rotated.rotatedTo)
+      await this.refreshTokenRepository.invalidateAccessTokens(rotated.userId, rotated.tenantId)
+    }
   }
 }

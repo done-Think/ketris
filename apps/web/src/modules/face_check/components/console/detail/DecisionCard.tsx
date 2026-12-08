@@ -96,6 +96,7 @@ function DecisionForm({ session }: SessionCardProps) {
       reviewedEvidence: false,
     },
   })
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const decision = watch('decision')
   const manualOverride = decision === 'approve' && watch('manualOverride')
   const overrideAllowed = session.manualOverrideAllowed === true

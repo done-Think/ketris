@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@server/db/prisma', () => ({
-  prisma: { charge: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() } },
+  prisma: { charge: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
 }))
 
 import { prisma } from '@server/db/prisma'
@@ -27,6 +27,12 @@ describe('PrismaChargeRepository read authorization', () => {
     vi.mocked(prisma.charge.findMany).mockResolvedValue([])
     vi.mocked(prisma.charge.count).mockResolvedValue(0)
     vi.mocked(prisma.charge.findFirst).mockResolvedValue(null)
+    vi.mocked(prisma.$queryRaw)
+      .mockReset()
+      .mockResolvedValueOnce([
+        { ALL: 0, PENDING: 0, OVERDUE: 0, PAID: 0, SCHEDULED: 0, CANCELED: 0, totalCount: 0 },
+      ])
+      .mockResolvedValueOnce([])
     vi.clearAllMocks()
   })
 
@@ -39,18 +45,17 @@ describe('PrismaChargeRepository read authorization', () => {
       pageSize: 5,
     })
     const listQuery = vi.mocked(prisma.charge.findMany).mock.calls[0][0]!
-    const countQueries = vi.mocked(prisma.charge.count).mock.calls.map((call) => call[0]!)
-    expect(countQueries).toHaveLength(7)
-    expect(countQueries[0].where).toEqual(listQuery.where)
-    for (const count of countQueries) {
-      expect((count.where?.AND as object[]).slice(0, 2)).toEqual(
-        (listQuery.where?.AND as object[]).slice(0, 2),
-      )
-    }
-    const and = listQuery.where?.AND as object[]
+    expect(prisma.charge.count).not.toHaveBeenCalled()
+    const queries = vi
+      .mocked(prisma.$queryRaw)
+      .mock.calls.map((call) => call[0] as { values: unknown[] })
+    expect(queries).toHaveLength(2)
+    for (const query of queries) expect(query.values).toContain('renter-1')
+    expect(queries[1].values.slice(-2)).toEqual([5, 5])
+    const and = (listQuery.where?.AND as { AND: object[] }[])[0].AND
     expect(and[0]).toEqual(renterRestriction)
     expect((and[1] as { OR: unknown[] }).OR).toHaveLength(4)
-    expect(listQuery).toMatchObject({ skip: 5, take: 5 })
+    expect(listQuery.where?.AND).toContainEqual({ id: { in: [] } })
   })
 
   it('keeps the renter restriction when accounts payable are requested directly on the port', async () => {

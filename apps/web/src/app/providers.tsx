@@ -14,19 +14,25 @@ import { SnackbarProvider } from 'notistack'
 import { useMemo, useState } from 'react'
 
 import { formats } from '@/i18n/formats'
+import { useAppDashboardNotifications } from './dashboard-notifications'
 import type { LocaleProvidersProps, ProvidersProps } from '@/i18n/types/provider.types'
-import { HttpClientSessionBridge, LogoutNoticeListener } from '@shared/components/providers'
+import {
+  HttpClientSessionBridge,
+  LogoutNoticeListener,
+  MutationErrorSnackbar,
+} from '@shared/components/providers'
 import { AuthAvailabilityBoundary } from '@shared/components/layout/AuthAvailabilityBoundary'
+import { DashboardNotificationsProvider } from '@shared/components/layout/DashboardNotificationsSource'
 import { makeQueryClient } from '@shared/lib/query/query-client'
 import { getDatePickerLocaleText, getLocalizedTheme } from '@shared/theme/localized-theme'
 
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children, nonce }: ProvidersProps) {
   const [queryClient] = useState(() => makeQueryClient())
   const locale = useLocale()
   const theme = useMemo(() => getLocalizedTheme(locale), [locale])
 
   return (
-    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+    <AppRouterCacheProvider options={{ enableCssLayer: true, nonce }}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <SessionRecoveryProvider>
@@ -38,7 +44,10 @@ export function Providers({ children }: ProvidersProps) {
               anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
               <LogoutNoticeListener />
-              <AuthAvailabilityBoundary>{children}</AuthAvailabilityBoundary>
+              <MutationErrorSnackbar />
+              <DashboardNotificationsProvider useNotifications={useAppDashboardNotifications}>
+                <AuthAvailabilityBoundary>{children}</AuthAvailabilityBoundary>
+              </DashboardNotificationsProvider>
             </SnackbarProvider>
             <ReactQueryDevtools initialIsOpen={false} />
           </QueryClientProvider>

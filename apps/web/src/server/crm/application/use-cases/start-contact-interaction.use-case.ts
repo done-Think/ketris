@@ -1,3 +1,5 @@
+import { digitsOnly } from '@shared/lib/utils/digits'
+
 import type {
   StartContactInteractionInput,
   StartContactInteractionOutput,
@@ -28,7 +30,7 @@ export class StartContactInteractionUseCase {
     const contact = await this.getContact.execute(input)
     if (contact.tenantId !== input.actorTenantId || contact.archivedAt)
       throw new ContactNotFoundError()
-    if (input.channel === 'EMAIL' ? !contact.email : !contact.phone?.replace(/\D/g, ''))
+    if (input.channel === 'EMAIL' ? !contact.email : !digitsOnly(contact.phone ?? ''))
       throw new InteractionChannelUnavailableError()
     const existing = await this.repository.findByRequestId(input.requestId)
     if (existing) {

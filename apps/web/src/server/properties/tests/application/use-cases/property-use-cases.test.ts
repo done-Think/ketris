@@ -2,8 +2,8 @@ import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  ContractPropertyTransitionError,
   PropertyNotFoundError,
+  PropertyPublishStatusNotAllowedError,
   PropertyPublishValidationError,
   PropertyPublicationForbiddenError,
 } from '../../../domain/errors'
@@ -14,7 +14,6 @@ import { DeletePropertyUseCase } from '../../../application/use-cases/delete-pro
 import { GetPropertyUseCase } from '../../../application/use-cases/get-property.use-case'
 import { ListPropertiesUseCase } from '../../../application/use-cases/list-properties.use-case'
 import { PublishPropertyUseCase } from '../../../application/use-cases/publish-property.use-case'
-import { TransitionPropertyFromActiveContractUseCase } from '../../../application/use-cases/transition-property-from-active-contract.use-case'
 import { UnpublishPropertyUseCase } from '../../../application/use-cases/unpublish-property.use-case'
 import { UpdatePropertyUseCase } from '../../../application/use-cases/update-property.use-case'
 
@@ -86,12 +85,6 @@ function createRepository(overrides?: Partial<PropertyRepository>): PropertyRepo
     update: vi.fn().mockResolvedValue(property),
     setStatus: vi.fn().mockResolvedValue(property),
     findRenterContractProperty: vi.fn(),
-    findContractProperty: vi.fn().mockResolvedValue({
-      contractId: 'contract-1',
-      propertyId: property.id,
-      contractStatus: 'ACTIVE',
-      purpose: 'RENT',
-    }),
     ...overrides,
   }
 }
@@ -139,7 +132,12 @@ describe('properties use cases', () => {
   })
   it('resolves and persists the address coordinates when creating without manual coordinates', async () => {
     const repository = createRepository()
-    const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -25.42, longitude: -49.27 }) }
+    const geocoder = {
+      locate: vi.fn().mockResolvedValue({
+        status: 'found',
+        coordinates: { latitude: -25.42, longitude: -49.27 },
+      }),
+    }
     await new CreatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
       actorTenantId: 'tenant-1',
       actorUserId: 'user-1',
@@ -159,13 +157,54 @@ describe('properties use cases', () => {
     )
   })
 
+  it.each([
+    ['unavailable', true],
+    ['notFound', false],
+  ] as const)(
+    'saves the property without coordinates when the geocoder answers %s',
+    async (status, locationPending) => {
+      const repository = createRepository()
+      const geocoder = { locate: vi.fn().mockResolvedValue({ status }) }
+      const saved = await new CreatePropertyUseCase(
+        repository,
+        createOwnerDirectory(),
+        geocoder,
+      ).execute({
+        actorTenantId: 'tenant-1',
+        actorUserId: 'user-1',
+        actorRole: 'AGENT',
+        title: property.title,
+        purpose: property.purpose,
+        type: property.type,
+        price: property.values.price,
+        address: { ...property.address!, latitude: null, longitude: null },
+      })
+      expect(saved.locationPending).toBe(locationPending)
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: expect.objectContaining({ latitude: null, longitude: null }),
+        }),
+        'user-1',
+      )
+    },
+  )
+
   it('geocodes a changed address instead of retaining its old coordinates', async () => {
     const oldAddress = { ...property.address!, latitude: -23.55, longitude: -46.63 }
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue({ ...property, address: oldAddress }),
     })
-    const geocoder = { locate: vi.fn().mockResolvedValue({ latitude: -22.43, longitude: -45.45 }) }
-    await new UpdatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
+    const geocoder = {
+      locate: vi.fn().mockResolvedValue({
+        status: 'found',
+        coordinates: { latitude: -22.43, longitude: -45.45 },
+      }),
+    }
+    const saved = await new UpdatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      geocoder,
+    ).execute({
       actorTenantId: 'tenant-1',
       actorId: 'user-1',
       actorRole: 'AGENT',
@@ -181,6 +220,7 @@ describe('properties use cases', () => {
       }),
       'user-1',
     )
+    expect(saved.locationPending).toBe(false)
   })
 
   it('cria imóvel sempre no tenant e responsável do ator autenticado', async () => {
@@ -476,6 +516,46 @@ describe('properties use cases', () => {
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
+  it.each(['RENTED', 'SOLD', 'PUBLISHED'] as const)(
+    'não publica um imóvel com status %s',
+    async (status) => {
+      const repository = createRepository({
+        findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status }),
+      })
+
+      await expect(
+        new PublishPropertyUseCase(repository).execute({
+          actorTenantId: 'tenant-1',
+          actorId: 'user-1',
+          id: 'property-1',
+          actorRole: 'OWNER',
+        }),
+      ).rejects.toThrow(PropertyPublishStatusNotAllowedError)
+      expect(repository.setStatus).not.toHaveBeenCalled()
+    },
+  )
+
+  it('publica um imóvel inativo de novo', async () => {
+    const repository = createRepository({
+      findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status: 'INACTIVE' }),
+    })
+
+    await new PublishPropertyUseCase(repository).execute({
+      actorTenantId: 'tenant-1',
+      actorId: 'user-1',
+      id: 'property-1',
+      actorRole: 'OWNER',
+    })
+
+    expect(repository.setStatus).toHaveBeenCalledWith(
+      'tenant-1',
+      'property-1',
+      'PUBLISHED',
+      expect.any(Date),
+      'user-1',
+    )
+  })
+
   it('bloqueia RENTER ao tentar publicar imóvel', async () => {
     const repository = createRepository()
     const useCase = new PublishPropertyUseCase(repository)
@@ -663,48 +743,5 @@ describe('properties use cases', () => {
         }),
       ).rejects.toThrow(PropertyNotFoundError)
     })
-  })
-
-  it('marca imóvel como alugado quando contrato ativo de aluguel é processado', async () => {
-    const repository = createRepository()
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-1' })
-
-    expect(repository.findContractProperty).toHaveBeenCalledWith('tenant-1', 'contract-1')
-    expect(repository.setStatus).toHaveBeenCalledWith('tenant-1', 'property-1', 'RENTED', null)
-  })
-
-  it('marca imóvel como vendido quando contrato ativo de venda é processado', async () => {
-    const repository = createRepository({
-      findContractProperty: vi.fn().mockResolvedValue({
-        contractId: 'contract-2',
-        propertyId: 'property-2',
-        contractStatus: 'ACTIVE',
-        purpose: 'SALE',
-      }),
-    })
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-2' })
-
-    expect(repository.setStatus).toHaveBeenCalledWith('tenant-1', 'property-2', 'SOLD', null)
-  })
-
-  it('não altera imóvel quando contrato associado ainda não está ativo', async () => {
-    const repository = createRepository({
-      findContractProperty: vi.fn().mockResolvedValue({
-        contractId: 'contract-1',
-        propertyId: 'property-1',
-        contractStatus: 'AWAITING_SIGNATURE',
-        purpose: 'RENT',
-      }),
-    })
-    const useCase = new TransitionPropertyFromActiveContractUseCase(repository)
-
-    await expect(
-      useCase.execute({ actorTenantId: 'tenant-1', contractId: 'contract-1' }),
-    ).rejects.toThrow(ContractPropertyTransitionError)
-    expect(repository.setStatus).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -14,7 +15,15 @@ import { overviewStyles } from '../../../styles/console.styles'
 import { NewVerificationDialog } from '../new-verification/NewVerificationDialog'
 import { KpiGrid } from './KpiGrid'
 import { ReviewQueueCard } from './ReviewQueueCard'
-import { SessionsByDayCard } from './SessionsByDayCard'
+import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
+
+// DataGrid and chart panels load in their own chunk; the skeleton is their Suspense fallback.
+const SessionsByDayCard = dynamic(
+  () => import('./SessionsByDayCard').then((panel) => panel.SessionsByDayCard),
+  {
+    loading: () => <PanelSkeleton height={360} />,
+  },
+)
 
 export function OverviewPage() {
   const t = useTranslations('face_check.console.overview')

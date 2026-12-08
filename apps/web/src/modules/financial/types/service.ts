@@ -3,15 +3,9 @@ export type ApiChargeType = components['schemas']['Charge']['type']
 
 export type ApiChargeStatus = components['schemas']['Charge']['status']
 
-export type ApiStoredChargeStatus = NonNullable<
-  components['schemas']['ChargeAuditEvent']['fromStatus']
->
-
 export type ApiNewChargeStatus = components['schemas']['CreateChargeRequest']['status']
 
 export type ApiChargeAuditAction = components['schemas']['ChargeAuditEvent']['action']
-
-export type ApiChargeReceipt = NonNullable<components['schemas']['ChargeReceipt']>
 
 export type ApiCharge = components['schemas']['Charge']
 

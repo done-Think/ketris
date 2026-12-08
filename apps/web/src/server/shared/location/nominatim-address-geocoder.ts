@@ -1,8 +1,10 @@
-import { captureException } from '@sentry/nextjs'
 import { z } from 'zod'
 
 import type { RateLimitStore } from '@server/security/types/rate-limit.types'
-import type { AddressCoordinates, AddressGeocoder, GeocodingAddress } from './address-geocoder.port'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
+import { digitsOnly } from '@shared/lib/utils/digits'
+import type { AddressGeocoder, AddressLocation, GeocodingAddress } from './address-geocoder.port'
 import { brazilianStates } from './brazilian-states'
 
 const coordinate = z
@@ -35,19 +37,17 @@ function normalizedStreet(value: string) {
 }
 
 export class NominatimAddressGeocoder implements AddressGeocoder {
-  private readonly cache = new Map<
-    string,
-    { expiresAt: number; value: AddressCoordinates | null }
-  >()
-  private readonly pending = new Map<string, Promise<AddressCoordinates | null>>()
+  private readonly cache = new Map<string, { expiresAt: number; value: AddressLocation }>()
+  private readonly pending = new Map<string, Promise<AddressLocation>>()
 
   constructor(
     private readonly searchUrl: string,
     private readonly userAgent: string,
     private readonly quota: RateLimitStore,
+    private readonly failures: FailureReporter = failureReporter,
   ) {}
 
-  async locate(address: GeocodingAddress): Promise<AddressCoordinates | null> {
+  async locate(address: GeocodingAddress): Promise<AddressLocation> {
     const key = JSON.stringify(
       [
         address.street,
@@ -55,7 +55,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
         address.city,
         address.state,
         address.neighborhood ?? '',
-        address.zipCode?.replace(/\D/g, '') ?? '',
+        digitsOnly(address.zipCode ?? ''),
       ].map(normalized),
     )
     const cached = this.cache.get(key)
@@ -72,7 +72,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
     }
   }
 
-  private async lookup(address: GeocodingAddress, key: string): Promise<AddressCoordinates | null> {
+  private async lookup(address: GeocodingAddress, key: string): Promise<AddressLocation> {
     try {
       for (const freeForm of [false, true]) {
         // Both strategies share the same bucket across tenants, workers and instances.
@@ -82,7 +82,7 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
           await new Promise((resolve) => setTimeout(resolve, quota.retryAfter * 1000))
           quota = await this.quota.consume({ key: 'application', policy: requestPolicy })
         }
-        if (!quota.allowed) return null
+        if (!quota.allowed) return { status: 'unavailable' }
         const url = new URL(this.searchUrl)
         url.searchParams.set('format', 'jsonv2')
         url.searchParams.set('addressdetails', '1')
@@ -124,17 +124,18 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
         const results = resultsSchema.parse(await response.json())
         const result = results.find((candidate) => this.matchesAddress(candidate.address, address))
         if (result) {
-          const value = { latitude: result.lat, longitude: result.lon }
+          const value: AddressLocation = {
+            status: 'found',
+            coordinates: { latitude: result.lat, longitude: result.lon },
+          }
           this.remember(key, value, 86400000)
           return value
         }
       }
-      this.remember(key, null, 900000)
-      return null
+      return this.remember(key, { status: 'notFound' }, 900000)
     } catch (error) {
-      captureException(error)
-      this.remember(key, null, 10000)
-      return null
+      this.failures.report({ module: 'location', operation: 'geocoding', error })
+      return this.remember(key, { status: 'unavailable' }, 10000)
     }
   }
 
@@ -157,9 +158,10 @@ export class NominatimAddressGeocoder implements AddressGeocoder {
     )
   }
 
-  private remember(key: string, value: AddressCoordinates | null, ttl: number) {
+  private remember(key: string, value: AddressLocation, ttl: number) {
     this.cache.delete(key)
     if (this.cache.size >= cacheLimit) this.cache.delete(this.cache.keys().next().value!)
     this.cache.set(key, { value, expiresAt: Date.now() + ttl })
+    return value
   }
 }

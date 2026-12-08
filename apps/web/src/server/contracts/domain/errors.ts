@@ -96,6 +96,15 @@ export class ContractEditingLockedError extends AppError {
   }
 }
 
+export class ContractPropertyHasActiveContractError extends AppError {
+  constructor() {
+    super('O imóvel já tem um contrato ativo. Encerre-o antes de ativar outro.', {
+      status: 409,
+      code: 'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT',
+    })
+  }
+}
+
 export class ContractTransitionNotAllowedError extends AppError {
   constructor() {
     super('O estado atual do contrato não permite essa operação.', {
@@ -138,5 +147,20 @@ export class ContractDocumentInvalidError extends AppError {
       status: 400,
       code: 'CONTRACT_DOCUMENT_INVALID',
     })
+  }
+}
+
+export class ContractRentAdjustmentNotAllowedError extends AppError {
+  constructor() {
+    super('Só é possível reajustar o aluguel de um contrato ativo.', {
+      status: 409,
+      code: 'CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED',
+    })
+  }
+}
+
+export class ContractRentAdjustmentInvalidError extends AppError {
+  constructor(message: string) {
+    super(message, { status: 422, code: 'CONTRACT_RENT_ADJUSTMENT_INVALID' })
   }
 }

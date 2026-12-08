@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { VerificationError } from '../verification/domain/verification-error'
 import {
   captureAll,
   createInput,
@@ -187,6 +188,24 @@ describe('face_check real capture workflow', () => {
         note: '',
       }),
     ).rejects.toMatchObject({ code: 'VERIFICATION_INCOMPLETE' })
+  })
+
+  it('reports an engine failure during the photo match without blocking the review', async () => {
+    const failure = new VerificationError('ANALYSIS_TIMEOUT')
+    const engine = passingEngine()
+    engine.match = async () => {
+      throw failure
+    }
+    const h = verificationHarness(engine)
+    const reportFailure = vi.fn()
+    h.deps.reportFailure = reportFailure
+    const session = await captureAll(h)
+
+    await h.cases.submitCaptureUseCase.execute(session.token)
+
+    expect(await h.cases.getSessionUseCase.execute(session.id)).toMatchObject({ status: 'REVIEW' })
+    expect(reportFailure).toHaveBeenCalledTimes(1)
+    expect(reportFailure).toHaveBeenCalledWith('photo_match', failure)
   })
 
   it('retains a photo and unavailable diagnostics when inspection fails', async () => {

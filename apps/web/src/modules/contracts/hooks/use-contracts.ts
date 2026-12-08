@@ -6,6 +6,7 @@ import type { ContractListFilters, EditContractPayload } from '../types/service'
 import type { CreateContractFormValues } from '../types/contract'
 import { buildCreateContractPayload } from '../utils/contract-adapter'
 import type {
+  ContractRentAdjustmentPayload,
   ContractSignMutationInput,
   ContractTransitionMutationInput,
   ContractLinkMutationInput,
@@ -72,6 +73,15 @@ export function useTransitionContract(contractId: string) {
   return useMutation({
     mutationFn: ({ action, reason }: ContractTransitionMutationInput) =>
       contractsService.transition(contractId, action, reason),
+    onSuccess: invalidate,
+  })
+}
+
+export function useAdjustContractRent(contractId: string) {
+  const invalidate = useInvalidateContracts()
+  return useMutation({
+    mutationFn: (payload: ContractRentAdjustmentPayload) =>
+      contractsService.adjustRent(contractId, payload),
     onSuccess: invalidate,
   })
 }
