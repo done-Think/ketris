@@ -201,7 +201,8 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   esses registros não entram na fila de processamento. Não há alteração de schema.
 - A consulta usa o `mediaId` publicado e solicita `id,permalink`. Um erro 100/subcode 33
   sem indicação transitória só vira indisponibilidade depois de validar a identidade
-  da conta e a permissão `instagram_business_basic`. Outros erros, falta de ID ou
+  da conta em `me?fields=user_id`, que exige `instagram_business_basic`. O host
+  `graph.instagram.com` não oferece `me/permissions`. Outros erros, falta de ID ou
   credencial inválida impedem confirmar a disponibilidade e não liberam reenvio.
   Outros formatos de erro da Meta exigem nova análise; não são tratados como exclusão.
 - A tela retira "Ver publicação" somente quando a mídia é confirmada como indisponível.
