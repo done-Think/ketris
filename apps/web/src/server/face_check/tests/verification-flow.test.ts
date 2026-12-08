@@ -229,6 +229,32 @@ describe('face_check real capture workflow', () => {
     expect(h.photos.size).toBe(1)
   })
 
+  it('keeps the capture link usable after an engine timeout so the same step can be retried', async () => {
+    const engine = passingEngine()
+    const inspect = engine.inspect
+    engine.inspect = vi.fn(inspect).mockRejectedValueOnce(new VerificationError('ANALYSIS_TIMEOUT'))
+    const h = verificationHarness(engine)
+    const session = await h.cases.createSessionUseCase.execute(createInput)
+    await h.cases.consentUseCase.execute(session.token, {
+      accepted: true,
+      termsVersion: 'camera-2026-10-31-retention-v1',
+    })
+    const statusBefore = (await h.cases.getSessionUseCase.execute(session.id)).status
+
+    await expect(
+      h.cases.uploadDocumentPhotoUseCase.execute(session.token, 'front', 'RG', photo(1)),
+    ).rejects.toMatchObject({ code: 'ANALYSIS_TIMEOUT' })
+    expect((await h.cases.getSessionUseCase.execute(session.id)).status).toBe(statusBefore)
+
+    await h.cases.uploadDocumentPhotoUseCase.execute(session.token, 'front', 'RG', photo(1))
+    await h.cases.uploadDocumentPhotoUseCase.execute(session.token, 'back', 'RG', photo(2))
+    await h.cases.uploadSelfieUseCase.execute(session.token, photo(3))
+    for (const challenge of await h.cases.getChallengesUseCase.execute(session.token))
+      await h.cases.verifyLivenessFrameUseCase.execute(session.token, challenge, photo(4))
+    await h.cases.submitCaptureUseCase.execute(session.token)
+    expect((await h.cases.getSessionUseCase.execute(session.id)).status).toBe('REVIEW')
+  })
+
   it('checks consent, document order and the issued challenge deadline on the server', async () => {
     const h = verificationHarness()
     const session = await h.cases.createSessionUseCase.execute(createInput)

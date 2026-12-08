@@ -113,6 +113,38 @@ describe('transactional inquiry contact quota', () => {
     await expect(repositories[1].create(inquiry())).resolves.toMatchObject({ leadEmail: email })
   })
 
+  it('keeps a separate budget for each property and email pair', async () => {
+    vi.stubEnv('MARKETPLACE_CONTACT_INQUIRY_LIMIT', '1')
+    const otherEmail = `other-${randomUUID()}@example.test`
+    const otherProperty = await prisma.property.create({
+      data: {
+        tenantId,
+        responsibleId: (await prisma.user.findFirstOrThrow({ where: { tenantId } })).id,
+        title: 'Second quota property',
+        purpose: 'RENT',
+        type: 'APARTMENT',
+        price: 1000,
+        status: 'PUBLISHED',
+      },
+    })
+    const keys = [
+      inquiryContactRateLimitKey(propertyId, otherEmail),
+      inquiryContactRateLimitKey(otherProperty.id, email),
+    ].map((key) => `marketplace-property-contact:${key}`)
+    try {
+      await repositories[0].create(inquiry())
+      await expect(repositories[0].create(inquiry())).rejects.toThrow(InquiryQuotaExceededError)
+      await expect(
+        repositories[0].create(inquiry({ leadEmail: otherEmail })),
+      ).resolves.toMatchObject({ leadEmail: otherEmail })
+      await expect(
+        repositories[0].create(inquiry({ propertyId: otherProperty.id })),
+      ).resolves.toMatchObject({ leadEmail: email })
+    } finally {
+      await prisma.authRateLimitBucket.deleteMany({ where: { key: { in: keys } } })
+    }
+  })
+
   it('keeps the counter failure as the cause and stores no proposal', async () => {
     const failure = new Error('counter offline')
     vi.spyOn(PostgresRateLimitStore.prototype, 'consume').mockRejectedValueOnce(failure)

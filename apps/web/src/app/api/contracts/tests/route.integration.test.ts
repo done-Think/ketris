@@ -770,6 +770,65 @@ describe('/api/contracts (integração)', () => {
     expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
+  it('activates only one of two contracts for the same property signed at the same time', async () => {
+    const sharedPropertyId = await createAvailableProperty('Apartamento disputado')
+    const contracts = []
+    for (const name of ['Renata Lima', 'Otávio Reis']) {
+      const opportunity = await prisma.opportunity.create({
+        data: {
+          tenantId,
+          propertyId: sharedPropertyId,
+          responsibleId: await propertyResponsibleId(prisma, sharedPropertyId),
+          interestedName: name,
+          interestedEmail: `${randomUUID()}@example.com`,
+          proposedValue: 2500,
+          status: 'ACCEPTED',
+        },
+      })
+      const created = await POST(
+        buildRequest(
+          'http://localhost/api/contracts',
+          'POST',
+          { ...createPayload, opportunityId: opportunity.id },
+          actorToken,
+        ),
+      )
+      expect(created.status).toBe(201)
+      contracts.push((await created.json()).contract)
+    }
+    const signAs = (contractId: string, partyId: string, documentId: string) =>
+      signParty(
+        buildRequest(
+          `http://localhost/api/contracts/${contractId}/parties/${partyId}/sign`,
+          'POST',
+          { documentId },
+          actorToken,
+        ),
+        partyContext(contractId, partyId),
+      )
+    const lastSignatures = []
+    for (const contract of contracts) {
+      const proof = await createVerifiedContractProof(contract.id, actorId)
+      const [first, last] = contract.parties as { id: string }[]
+      expect((await signAs(contract.id, first.id, proof.id)).status).toBe(200)
+      lastSignatures.push(() => signAs(contract.id, last.id, proof.id))
+    }
+
+    const responses = await Promise.all(lastSignatures.map((sign) => sign()))
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
+    const refused = responses.find((response) => response.status === 409)!
+    expect(await refused.json()).toMatchObject({
+      error: { code: 'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT' },
+    })
+    const stored = await prisma.contract.findMany({
+      where: { id: { in: contracts.map((contract) => contract.id) } },
+    })
+    expect(stored.filter((contract) => contract.status === 'ACTIVE')).toHaveLength(1)
+    const inactive = stored.find((contract) => contract.status !== 'ACTIVE')!
+    expect(await prisma.charge.count({ where: { contractId: inactive.id } })).toBe(0)
+  })
+
   it('recusa a segunda criação simultânea para a mesma proposta com conflito', async () => {
     const opportunity = await prisma.opportunity.create({
       data: {

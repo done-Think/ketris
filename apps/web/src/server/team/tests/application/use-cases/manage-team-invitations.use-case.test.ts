@@ -261,24 +261,55 @@ describe('aceite do convite', () => {
     )
   })
 
-  it('recusa convite expirado, já usado ou inexistente', async () => {
-    const make = (value: StoredTeamInvitation | null) =>
-      new AcceptTeamInvitationUseCase(
-        invitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(value) }),
-        hasher,
-        () => now,
-      ).execute({
+  function acceptWith(value: StoredTeamInvitation | null, at = now) {
+    const invitations = invitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(value) })
+    const result = new AcceptTeamInvitationUseCase(invitations, hasher, () => at).execute({
+      token: 'token-valido-123456',
+      password: 'senha-forte-123',
+      document: '52998224725',
+    })
+    return { invitations, result }
+  }
+
+  it('rejects an unknown invitation', async () => {
+    await expect(acceptWith(null).result).rejects.toBeInstanceOf(TeamInvitationNotFoundError)
+  })
+
+  it('rejects an invitation that was already accepted', async () => {
+    const { invitations, result } = acceptWith({ ...stored, acceptedAt: now })
+    await expect(result).rejects.toBeInstanceOf(TeamInvitationAlreadyAcceptedError)
+    expect(invitations.accept).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invitation exactly when it expires', async () => {
+    const { invitations, result } = acceptWith(stored, stored.expiresAt)
+    await expect(result).rejects.toBeInstanceOf(TeamInvitationExpiredError)
+    expect(invitations.accept).not.toHaveBeenCalled()
+  })
+
+  it('accepts an invitation one millisecond before it expires', async () => {
+    const lastMoment = new Date(stored.expiresAt.getTime() - 1)
+    const { invitations, result } = acceptWith(stored, lastMoment)
+    await expect(result).resolves.toEqual({ email: stored.email, tenantId: stored.tenantId })
+    expect(invitations.accept).toHaveBeenCalledWith(
+      hashTeamInvitationToken('token-valido-123456'),
+      'hash:senha-forte-123',
+      '52998224725',
+      lastMoment,
+    )
+  })
+
+  it('reports a lost race as already accepted', async () => {
+    const invitations = invitationRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(stored),
+      accept: vi.fn().mockResolvedValue(false),
+    })
+    await expect(
+      new AcceptTeamInvitationUseCase(invitations, hasher, () => now).execute({
         token: 'token-valido-123456',
         password: 'senha-forte-123',
         document: '52998224725',
-      })
-
-    await expect(make(null)).rejects.toBeInstanceOf(TeamInvitationNotFoundError)
-    await expect(make({ ...stored, acceptedAt: now })).rejects.toBeInstanceOf(
-      TeamInvitationAlreadyAcceptedError,
-    )
-    await expect(make({ ...stored, expiresAt: now })).rejects.toBeInstanceOf(
-      TeamInvitationExpiredError,
-    )
+      }),
+    ).rejects.toBeInstanceOf(TeamInvitationAlreadyAcceptedError)
   })
 })
