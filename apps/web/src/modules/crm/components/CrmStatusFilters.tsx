@@ -2,6 +2,7 @@ import { Box, MenuItem, Stack, TextField } from '@mui/material'
 import * as crmStyles from '../styles/crm-status-filters.styles'
 
 import { DashboardStatusFilterButton } from '@shared/components/layout'
+import { getStatusFilterCountSx } from '@shared/styles/status-filter-count.styles'
 
 import type { CrmFilterOptionLabelProps, CrmStatusFiltersProps } from '../types/status-filters'
 
@@ -79,7 +80,7 @@ function FilterOptionLabel({ active, count, label }: CrmFilterOptionLabelProps) 
   return (
     <Box component="span" sx={crmStyles.boxSx}>
       <Box component="span">{label}</Box>
-      <Box component="span" sx={crmStyles.getBoxSx(active)}>
+      <Box component="span" sx={getStatusFilterCountSx(active)}>
         {count}
       </Box>
     </Box>

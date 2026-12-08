@@ -31,5 +31,4 @@ export const styles = {
     fontWeight: 900,
     mb: 2.4,
   } satisfies SxProps<Theme>,
-  dialogTitle: { letterSpacing: 0 } satisfies SxProps<Theme>,
 }

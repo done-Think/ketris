@@ -18,7 +18,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import * as crmStyles from '../../styles/contact-form-dialog.styles'
+import * as crmStyles from '../../styles/form-dialog.styles'
 
 import { RhfMaskedTextField } from '@shared/components/form'
 
@@ -63,9 +63,7 @@ function ContactFormDialogForm({
   return (
     <Dialog open={open} onClose={() => !isPending && onClose()} fullWidth maxWidth="sm">
       <Box component="form" noValidate onSubmit={handleSubmit(onSave)}>
-        <DialogTitle sx={crmStyles.dialogTitleSx}>
-          {title ?? (initialValues ? t('editTitle') : t('createTitle'))}
-        </DialogTitle>
+        <DialogTitle>{title ?? (initialValues ? t('editTitle') : t('createTitle'))}</DialogTitle>
         <DialogContent>
           {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
           <Box sx={crmStyles.boxSx}>
@@ -120,7 +118,7 @@ function ContactFormDialogForm({
               minRows={3}
               error={Boolean(errors.notes)}
               helperText={errors.notes?.message}
-              sx={crmStyles.textFieldSx}
+              sx={crmStyles.fullWidthSx}
               {...register('notes')}
             />
           </Box>

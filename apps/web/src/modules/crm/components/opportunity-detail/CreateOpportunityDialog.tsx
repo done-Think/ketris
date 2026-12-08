@@ -16,7 +16,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
-import * as crmStyles from '../../styles/create-opportunity-dialog.styles'
+import * as crmStyles from '../../styles/form-dialog.styles'
 import { OpportunityTermsFields } from './OpportunityTermsFields'
 
 import { createOpportunityFormSchema } from '../../schemas/opportunity-schema'
@@ -75,14 +75,14 @@ function CreateOpportunityDialogForm({
     <FormProvider {...form}>
       <Dialog open={open} onClose={() => !isPending && onClose()} fullWidth maxWidth="sm">
         <Box component="form" noValidate onSubmit={handleSubmit(onSave)}>
-          <DialogTitle sx={crmStyles.dialogTitleSx}>{t('createTitle')}</DialogTitle>
+          <DialogTitle>{t('createTitle')}</DialogTitle>
           <DialogContent>
             <Box sx={crmStyles.boxSx}>
               <Controller
                 control={control}
                 name="property"
                 render={({ field }) => (
-                  <Box sx={crmStyles.boxSx2}>
+                  <Box sx={crmStyles.fullWidthSx}>
                     <PropertyAutocomplete
                       value={field.value}
                       onChange={field.onChange}
@@ -178,7 +178,7 @@ function CreateOpportunityDialogForm({
                 minRows={3}
                 error={Boolean(errors.notes)}
                 helperText={errors.notes?.message}
-                sx={crmStyles.boxSx2}
+                sx={crmStyles.fullWidthSx}
                 {...register('notes')}
               />
             </Box>

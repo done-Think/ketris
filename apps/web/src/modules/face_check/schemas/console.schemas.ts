@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { similarityPolicy } from '../utils/similarity-policy'
-import { isValidCpf } from '../utils/cpf'
+import { isValidCpf } from '@shared/schemas/cpf-schema'
 
 export const newVerificationSchema = z.object({
   propertyId: z.string().trim().min(1, { message: 'propertyRequired' }),

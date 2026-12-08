@@ -1,6 +1,6 @@
 'use client'
 
-import * as maintenanceStyles from '../styles/maintenance-workflow-form.styles'
+import * as maintenanceStyles from '../styles/maintenance-dialog-form.styles'
 
 import { MaintenanceProviderPicker } from './MaintenanceProviderPicker'
 

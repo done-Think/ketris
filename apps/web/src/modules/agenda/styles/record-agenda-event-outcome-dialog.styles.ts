@@ -10,7 +10,7 @@ const groupedOption = {
 } as const
 
 export const styles = {
-  dialogTitle: { letterSpacing: 0, fontWeight: 900 } satisfies SxProps<Theme>,
+  dialogTitle: { fontWeight: 900 } satisfies SxProps<Theme>,
   description: { color: brand.neutral[500], mb: 2 } satisfies SxProps<Theme>,
   label: {
     color: brand.graphite[500],

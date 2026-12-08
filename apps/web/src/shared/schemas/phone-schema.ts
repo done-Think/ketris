@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 export function isValidPhone(value: string): boolean {
-  const digits = value.replace(/\D/g, '')
+  const digits = digitsOnly(value)
   return digits.length === 10 || digits.length === 11
 }
 

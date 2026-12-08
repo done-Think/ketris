@@ -18,11 +18,12 @@ import {
 } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import * as crmStyles from '../../styles/contact-actions.styles'
 
 import type { InteractionChannel } from '../../types/interaction'
 import type { ContactActionsProps } from '../../types/contact'
-import { getPhoneDigits, getWhatsAppUrl } from '../../utils/contact-links'
+import { getWhatsAppUrl } from '../../utils/contact-links'
 
 export function ContactActions({
   contact,
@@ -36,7 +37,7 @@ export function ContactActions({
   const tShortcuts = useTranslations('crm.contacts.shortcuts')
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const moreOptionsLabel = t('moreOptions', { name: contact.name })
-  const phoneDigits = getPhoneDigits(contact.phone)
+  const phoneDigits = digitsOnly(contact.phone)
 
   const closeMenu = () => setMenuAnchor(null)
 
@@ -118,7 +119,7 @@ export function ContactActions({
             size="small"
             disabled={!hasMenuItems}
             onClick={(event) => setMenuAnchor(event.currentTarget)}
-            sx={crmStyles.iconButtonSx2}
+            sx={crmStyles.iconButtonSx}
           >
             <MoreHorizRoundedIcon sx={crmStyles.iconSx} />
           </IconButton>

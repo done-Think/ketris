@@ -3,8 +3,7 @@ import enCommon from '@/i18n/messages/en-US/common.json'
 import esCommon from '@/i18n/messages/es-ES/common.json'
 import type { AppLocale } from '@/i18n/types/locale.types'
 import type { DashboardLead } from '../../types/lead'
-import { formatLeadRelativeDate } from '../../utils/format-lead'
-import { formatMonthlyCurrency } from '../../utils/formatters'
+import { formatMonthlyCurrency, formatRelativeDate } from '../../utils/formatters'
 
 import type { FixtureLead } from '../../types/fixtures'
 
@@ -115,7 +114,7 @@ export function getLeadListFixtures(locale: AppLocale, now = new Date()): Dashbo
             }).format(budgetAmount),
       budgetAmount,
       lastContactAt,
-      lastContact: formatLeadRelativeDate(lastContactAt, locale, now),
+      lastContact: formatRelativeDate(lastContactAt, now, locale),
     }
   })
 }

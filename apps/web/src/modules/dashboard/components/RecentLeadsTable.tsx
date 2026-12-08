@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { formatLeadBudget } from '@shared/lib/utils/lead-budget'
 
 import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
+import { digitsOnly } from '@shared/lib/utils/digits'
 
 import type { RecentLeadsTableProps } from '../types/dashboard-overview'
 import { getStatusChipStyles, styles } from '../styles/recent-leads-table.styles'
@@ -80,7 +81,7 @@ export function RecentLeadsTable({ leads, onLeadSelect }: RecentLeadsTableProps)
                     <TableCell sx={styles.tableCell2}>
                       <Stack direction="row" spacing={1.5}>
                         <MuiLink
-                          href={`tel:${lead.phone.replace(/\D/g, '')}`}
+                          href={`tel:${digitsOnly(lead.phone)}`}
                           underline="none"
                           sx={styles.muiLink}
                         >

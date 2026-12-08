@@ -46,18 +46,3 @@ export function getMenuItemStyles(active: boolean): SxProps<Theme> {
     },
   }
 }
-
-export function getCountStyles(active: boolean): SxProps<Theme> {
-  return {
-    display: 'grid',
-    minWidth: 26,
-    height: 26,
-    placeItems: 'center',
-    px: 0.6,
-    borderRadius: `${radius.full}px`,
-    bgcolor: active ? brand.magenta[500] : alpha.graphite[6],
-    color: active ? surface.lightText : brand.neutral[500],
-    fontSize: 15,
-    fontWeight: 900,
-  }
-}

@@ -1,6 +1,6 @@
 import { Box, MenuItem } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import * as crmStyles from '../../styles/create-lead-interest-step.styles'
+import * as crmStyles from '../../styles/create-lead-step.styles'
 
 import { RhfMoneyField, RhfTextField } from '@shared/components/form'
 

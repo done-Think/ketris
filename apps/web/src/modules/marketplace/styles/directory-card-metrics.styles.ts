@@ -35,14 +35,6 @@ export function getTypographyStyles({
   return { color: 'text.secondary', fontSize: 10, fontWeight: labelFontWeight }
 }
 
-export function getTypographyStyles2({
-  labelFontWeight,
-}: {
-  labelFontWeight: number
-}): SxProps<Theme> {
-  return { color: 'text.secondary', fontSize: 10, fontWeight: labelFontWeight }
-}
-
 export function getTypographyStyles3({
   valueFontWeight,
 }: {

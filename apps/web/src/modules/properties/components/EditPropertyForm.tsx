@@ -2,7 +2,7 @@
 
 import { useSession } from 'next-auth/react'
 
-import { styles } from '../styles/edit-property-form.styles'
+import { styles } from '../styles/property-form-page.styles'
 
 import { useForm, useWatch } from 'react-hook-form'
 import { Divider } from '@mui/material'

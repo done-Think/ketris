@@ -3,7 +3,8 @@ import '@server/openapi/zod-extend'
 import { z } from 'zod'
 import { contractDateSchema } from './contract-date.schema'
 import { isValidPhone } from '@shared/schemas/phone-schema'
-import { cpfDigits, isValidCpf } from '@shared/schemas/cpf-schema'
+import { isValidCpf } from '@shared/schemas/cpf-schema'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import type { ContractPartiesIdentity } from '../types/contract-parties-identity'
 import {
   adjustmentIndexSchema,
@@ -30,9 +31,9 @@ export function refineDistinctContractParties(
   value: ContractPartiesIdentity,
   context: z.RefinementCtx,
 ) {
-  const owner = cpfDigits(value.owner.cpf)
-  const tenant = cpfDigits(value.tenant.cpf)
-  const guarantor = value.guarantor ? cpfDigits(value.guarantor.cpf) : null
+  const owner = digitsOnly(value.owner.cpf)
+  const tenant = digitsOnly(value.tenant.cpf)
+  const guarantor = value.guarantor ? digitsOnly(value.guarantor.cpf) : null
 
   if (owner === tenant) {
     context.addIssue({

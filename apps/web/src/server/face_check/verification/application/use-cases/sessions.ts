@@ -6,7 +6,7 @@ import type {
   SessionListResult,
   VerificationSession,
 } from '@server/face_check/types/session.types'
-import { cpfDigits } from '@server/face_check/utils/cpf'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import { invitationEmailSchema } from '../../../schemas/invitation-email.schemas'
 
 import type { CapturedImage } from '../../../types/face-match.types'
@@ -79,7 +79,7 @@ export function createSessionUseCase(deps: VerificationDependencies) {
           id: deps.newId(),
           personName: input.personName.trim(),
           agencyName: settings.agencyName,
-          cpf: cpfDigits(input.cpf ?? '') || null,
+          cpf: digitsOnly(input.cpf ?? '') || null,
           reference: input.reference.trim() || null,
           contact: email,
           acceptedDocument: input.acceptedDocument,

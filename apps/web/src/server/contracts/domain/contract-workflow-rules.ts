@@ -1,4 +1,5 @@
 import { normalizeEmail } from '@server/shared/normalize-email'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import type { Contract } from './contract.entity'
 import type { NewContractParty } from '../types/contract-entity'
 import type {
@@ -47,9 +48,9 @@ function partyValues(party: NewContractParty) {
   return [
     party.role,
     party.name.trim(),
-    party.cpf.replace(/\D/g, ''),
+    digitsOnly(party.cpf),
     normalizeEmail(party.email),
-    party.phone?.replace(/\D/g, '') ?? '',
+    digitsOnly(party.phone ?? ''),
   ]
 }
 
