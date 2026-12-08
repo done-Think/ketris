@@ -19,7 +19,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { useSnackbar } from 'notistack'
-import axios from 'axios'
+import { readApiErrorBody } from '@shared/utils/api-error'
 import { getApiErrorCode } from '@shared/utils/error-message'
 
 import { platformAdminRoles } from '../config/platform-admins'
@@ -65,9 +65,7 @@ export function EditPlatformAdminDialog({ admin, onClose }: EditPlatformAdminDia
       const message =
         getApiErrorCode(error) === 'LAST_PLATFORM_ADMIN'
           ? errorsT('lastPlatformAdmin')
-          : axios.isAxiosError(error) && typeof error.response?.data?.error?.message === 'string'
-            ? error.response.data.error.message
-            : t('updateError')
+          : (readApiErrorBody(error)?.message ?? t('updateError'))
       enqueueSnackbar(message, { variant: 'error' })
     }
   }

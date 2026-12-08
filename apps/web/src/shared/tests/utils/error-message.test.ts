@@ -62,4 +62,13 @@ describe('getApiErrorCode', () => {
     expect(getApiErrorCode(new Error('network'))).toBeUndefined()
     expect(getApiErrorCode({ isAxiosError: true, response: { data: {} } })).toBeUndefined()
   })
+
+  it('returns undefined for a code outside the API catalog', () => {
+    const error = {
+      isAxiosError: true,
+      response: { data: { error: { code: 'NOT_A_KETRIS_CODE' } } },
+    }
+
+    expect(getApiErrorCode(error)).toBeUndefined()
+  })
 })

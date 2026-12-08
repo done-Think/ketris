@@ -1,8 +1,10 @@
+import type { ApiErrorCode } from '@shared/types/api-error'
+
 export class AppError extends Error {
   readonly status: number
-  readonly code: string
+  readonly code: ApiErrorCode
 
-  constructor(message: string, options: { status: number; code: string; cause?: unknown }) {
+  constructor(message: string, options: { status: number; code: ApiErrorCode; cause?: unknown }) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause })
     this.name = new.target.name
     this.status = options.status
