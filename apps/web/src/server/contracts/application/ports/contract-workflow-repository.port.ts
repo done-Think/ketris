@@ -3,7 +3,6 @@ import type { ContractReadScope } from '../../types/contract-entity'
 import type {
   ContractEditData,
   ContractHistoryPage,
-  ContractManualSignatureEvidence,
   ContractRentAdjustment,
   ContractRentAdjustmentResult,
   ContractTransition,

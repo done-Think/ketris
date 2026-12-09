@@ -11,7 +11,6 @@ import type {
   UpdateOpportunityInput,
 } from '../types/opportunity'
 import type { CrmPropertySearchFilters } from '../types/property'
-import type { InteractionTarget } from '../types/interaction'
 
 export function useOpportunities(filters: OpportunityFilters = {}) {
   const scope = useTenantSessionScope()
