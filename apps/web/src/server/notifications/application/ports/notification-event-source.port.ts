@@ -1,0 +1,32 @@
+export interface ProposalEventData {
+  tenantId: string
+  propertyTitle: string
+  responsibleId: string
+  interestedName: string
+  interestedEmail: string
+}
+
+export interface ContractEventData {
+  tenantId: string
+  propertyId: string
+  propertyTitle: string
+  responsibleId: string
+  ownerId: string | null
+  partyUserIds: string[]
+}
+
+export interface MaintenanceEventData {
+  tenantId: string
+  propertyTitle: string
+  ticketTitle: string
+  responsibleIds: string[]
+  ownerId: string | null
+  renterUserIds: string[]
+}
+
+/** Reads what the notices of each event need, so the modules that raise events only send an id. */
+export interface NotificationEventSource {
+  proposal(id: string): Promise<ProposalEventData | null>
+  contract(id: string): Promise<ContractEventData | null>
+  maintenance(id: string): Promise<MaintenanceEventData | null>
+}

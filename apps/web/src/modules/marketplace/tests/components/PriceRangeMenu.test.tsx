@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { PriceRangeMenu } from '../../components/PriceRangeMenu'
 
 describe('free marketplace price range', () => {
   it('accepts a maximum above ten thousand and commits only on apply', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const update = vi.fn()
     const close = vi.fn()
     render(
@@ -26,7 +26,7 @@ describe('free marketplace price range', () => {
   })
 
   it('removes the upper limit when the maximum field is cleared', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const update = vi.fn()
     render(
       <PriceRangeMenu
@@ -42,7 +42,7 @@ describe('free marketplace price range', () => {
   })
 
   it('blocks a reversed range instead of silently changing the entered values', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const update = vi.fn()
     render(
       <PriceRangeMenu

@@ -13,6 +13,7 @@ import { POST as unpublish } from '../[id]/unpublish/route'
 import { POST as publish } from '../[id]/publish/route'
 import { GET as list } from '../[id]/history/route'
 import { GET as detail } from '../[id]/history/[eventId]/route'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 describe('property publication permissions and persisted history', () => {
   const tokens = new JoseTokenService()
@@ -279,7 +280,7 @@ describe('property publication permissions and persisted history', () => {
       (await PATCH(request(manager.token, 'PATCH', { brokerIds: [departing.id] }), context(row.id)))
         .status,
     ).toBe(200)
-    await new PrismaUserRepository().deactivate(departing.id, agency, {
+    await new PrismaUserRepository(userDeactivationHooks).deactivate(departing.id, agency, {
       kind: 'USER',
       id: manager.id,
     })
@@ -309,7 +310,7 @@ describe('property publication permissions and persisted history', () => {
       (await PATCH(request(manager.token, 'PATCH', { brokerIds: [member.id] }), context(row.id)))
         .status,
     ).toBe(200)
-    const users = new PrismaUserRepository()
+    const users = new PrismaUserRepository(userDeactivationHooks)
     await users.update(member.id, {
       tenantId: agency,
       role: 'PROPERTY_OWNER',

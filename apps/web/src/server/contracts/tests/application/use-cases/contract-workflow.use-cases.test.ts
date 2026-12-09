@@ -13,7 +13,6 @@ function setup() {
     edit: vi.fn<ContractWorkflowRepository['edit']>().mockResolvedValue(contract),
     transition: vi.fn<ContractWorkflowRepository['transition']>().mockResolvedValue(contract),
     adjustRent: vi.fn<ContractWorkflowRepository['adjustRent']>(),
-    signParty: vi.fn<ContractWorkflowRepository['signParty']>(),
     history: vi.fn<ContractWorkflowRepository['history']>(),
   }
   const data = {

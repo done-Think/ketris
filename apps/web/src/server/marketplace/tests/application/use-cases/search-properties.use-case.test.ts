@@ -37,15 +37,16 @@ function createDeps(search?: PublicPropertyRepository['search']) {
 }
 
 describe('SearchPropertiesUseCase', () => {
-  it('re-runs the database search after saving coordinates so proximity ordering and pagination remain consistent', async () => {
-    const search = vi
-      .fn()
-      .mockResolvedValueOnce({
-        items: [{ ...summary, latitude: null, longitude: null }],
-        totalCount: 1,
-      })
-      .mockResolvedValueOnce({ items: [summary], totalCount: 1 })
+  it('answers at once with the pending flag and geocodes missing coordinates only after the response', async () => {
+    const search = vi.fn().mockResolvedValue({
+      items: [{ ...summary, latitude: null, longitude: null }],
+      totalCount: 1,
+    })
     const deps = createDeps(search)
+    const locate = vi.fn().mockResolvedValue({
+      status: 'found',
+      coordinates: { latitude: summary.latitude, longitude: summary.longitude },
+    })
     const locations = new ResolvePublishedPropertyLocationsUseCase(
       {
         findCandidates: vi
@@ -53,22 +54,35 @@ describe('SearchPropertiesUseCase', () => {
           .mockResolvedValue([{ propertyId: summary.id, address: {}, updatedAt: new Date() }]),
         saveResult: vi.fn().mockResolvedValue(true),
       },
-      {
-        locate: vi.fn().mockResolvedValue({
-          status: 'found',
-          coordinates: { latitude: summary.latitude, longitude: summary.longitude },
-        }),
-      },
+      { locate },
     )
-    const result = await new SearchPropertiesUseCase(deps.propertyRepository, locations).execute({
-      page: 1,
-      pageSize: 12,
-      latitude: -25.4,
-      longitude: -49.2,
-    })
-    expect(search).toHaveBeenCalledTimes(2)
-    expect(result.items[0]).toEqual(summary)
-    expect(search.mock.calls[1]).toEqual(search.mock.calls[0])
+    const deferred: Array<() => Promise<unknown>> = []
+    const result = await new SearchPropertiesUseCase(deps.propertyRepository, locations).execute(
+      { page: 1, pageSize: 12, latitude: -25.4, longitude: -49.2 },
+      (task) => deferred.push(task),
+    )
+    expect(result.mapLocationsPending).toBe(true)
+    expect(search).toHaveBeenCalledTimes(1)
+    expect(locate).not.toHaveBeenCalled()
+    expect(deferred).toHaveLength(1)
+    await deferred[0]!()
+    expect(locate).toHaveBeenCalledTimes(1)
+  })
+  it('does not flag or schedule anything when every result already has coordinates', async () => {
+    const deps = createDeps()
+    const findCandidates = vi.fn().mockResolvedValue([])
+    const locations = new ResolvePublishedPropertyLocationsUseCase(
+      { findCandidates, saveResult: vi.fn() },
+      { locate: vi.fn() },
+    )
+    const defer = vi.fn()
+    const result = await new SearchPropertiesUseCase(deps.propertyRepository, locations).execute(
+      { page: 1, pageSize: 12 },
+      defer,
+    )
+    expect(result).not.toHaveProperty('mapLocationsPending')
+    expect(findCandidates).not.toHaveBeenCalled()
+    expect(defer).not.toHaveBeenCalled()
   })
   it('separa filtros e página ao consultar o repositório e devolve a página pedida', async () => {
     const search = vi.fn().mockResolvedValue({ items: [summary], totalCount: 31 })

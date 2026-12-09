@@ -2,13 +2,14 @@ import { Prisma } from '@prisma/client'
 import {
   readPropertyAccessHistory,
   recordPropertyAccessHistory,
-} from '@server/properties/infrastructure/property-access-history'
-import { revokePropertyBrokerAccess } from '@server/properties/infrastructure/property-broker-access'
+} from '@server/properties/public/property-access'
+import { revokePropertyBrokerAccess } from '@server/properties/public/property-access'
 
 import { prisma } from '@server/db/prisma'
+import { lockCrmTenant } from '@server/crm/public/broker-access'
 import { shareBrokerPortfolio } from './share-broker-portfolio'
 import type { TeamShareCommand } from '../types/team-repository'
-import { recordUserAudit } from '@server/auth/infrastructure/user-audit'
+import { recordUserAudit } from '@server/auth/public/user-audit'
 import {
   lockPortfolioPeople,
   propertyPortfolioCounts,
@@ -43,7 +44,7 @@ async function moveItems(
   command: TeamTransferCommand,
 ): Promise<TeamTransferResult> {
   const { tenantId, sourceId, destinationId, items, opportunityScope, now, actor } = command
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`crm:${tenantId}`}, 0))`
+  await lockCrmTenant(tx, tenantId)
   await lockPortfolioPeople(tx, command)
   const [properties, leads, opportunities, events] = await Promise.all([
     items.properties

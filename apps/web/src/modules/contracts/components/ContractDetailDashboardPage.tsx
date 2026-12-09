@@ -235,6 +235,7 @@ export function ContractDetailDashboardPage({
                 documents={data.documents}
                 dataRevision={data.dataRevision}
                 contractId={contractId}
+                canGenerate={canManage && canEdit}
               />
             </Box>
             {canManage && (

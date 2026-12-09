@@ -3,7 +3,7 @@ vi.mock('../../hooks/use-contacts', () => ({
 }))
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -213,7 +213,7 @@ describe('OpportunityDetail', () => {
   })
 
   it('confirms and persists a status change through PATCH', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: /mover de etapa/i }))
@@ -235,7 +235,7 @@ describe('OpportunityDetail', () => {
   })
 
   it('responds to the proposal with a message through the respond endpoint', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
@@ -261,7 +261,7 @@ describe('OpportunityDetail', () => {
   })
 
   it('requires a message to request more information and accepts without one', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
@@ -281,7 +281,7 @@ describe('OpportunityDetail', () => {
 
   it('shows the API error and keeps the dialog open when the answer fails', async () => {
     mocks.respond.mockRejectedValue(new Error('falhou'))
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Responder proposta' }))
@@ -306,7 +306,7 @@ describe('OpportunityDetail', () => {
   })
 
   it('edits API-compatible fields and observations', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Editar dados' }))
@@ -332,7 +332,7 @@ describe('OpportunityDetail', () => {
   })
 
   it('requires confirmation before soft-archiving', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('button', { name: 'Arquivar oportunidade' }))
@@ -376,7 +376,7 @@ describe('OpportunityDetail', () => {
     expect(mocks.refetchOpportunity).toHaveBeenCalled()
   })
   it('preserves unsaved edits through refetches and mutation-state changes', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const { rerender } = renderDetail()
     await user.click(screen.getByRole('button', { name: 'Editar dados' }))
     const notes = screen.getByLabelText('Observações')
@@ -411,7 +411,7 @@ describe('OpportunityDetail', () => {
       isError: false,
       isLoading: false,
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDetail()
     await user.click(screen.getByRole('button', { name: 'Editar dados' }))
     expect(screen.getByLabelText('Condição 1')).toHaveValue(conditions[0])
@@ -476,7 +476,7 @@ describe('OpportunityDetail', () => {
       responsibleId: 'agent-2',
       responsibleName: 'Bruno Corretor',
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDetail()
 
     await user.click(screen.getByRole('combobox', { name: 'Responsável pela oportunidade' }))

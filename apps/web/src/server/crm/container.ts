@@ -26,6 +26,7 @@ import { ListCrmPropertiesUseCase } from './application/use-cases/list-crm-prope
 import { ListLeadsUseCase } from './application/use-cases/list-leads.use-case'
 import { ListOpportunitiesUseCase } from './application/use-cases/list-opportunities.use-case'
 import { ListOpportunityActivitiesUseCase } from './application/use-cases/list-opportunity-activities.use-case'
+import { notificationEvents } from '@server/notifications/public/notify'
 import { RespondToOpportunityUseCase } from './application/use-cases/respond-to-opportunity.use-case'
 import { UpdateContactUseCase } from './application/use-cases/update-contact.use-case'
 import { UpdateLeadUseCase } from './application/use-cases/update-lead.use-case'
@@ -98,6 +99,7 @@ function buildUseCases(db: CrmDatabase, scope: CrmScope) {
     respondToOpportunityUseCase: new RespondToOpportunityUseCase(
       opportunityRepository,
       activityRepository,
+      notificationEvents,
     ),
     archiveOpportunityUseCase: new ArchiveOpportunityUseCase(opportunityRepository),
     deleteOpportunityUseCase: new DeleteOpportunityUseCase(opportunityRepository),

@@ -3,6 +3,7 @@
 import { styles } from '../styles/registration-details-form.styles'
 
 import { useMemo, useState } from 'react'
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Box,
@@ -47,6 +48,7 @@ const passwordFields: ReadonlyArray<RegistrationPasswordField> = [
 
 export function RegistrationDetailsForm({ profile, onSubmit }: RegistrationDetailsFormProps) {
   const t = useTranslations('auth.registerDetails')
+  const hydrated = useHydrated()
   const [visiblePasswordFields, setVisiblePasswordFields] = useState<
     ReadonlySet<RegistrationPasswordFieldName>
   >(new Set())
@@ -331,7 +333,7 @@ export function RegistrationDetailsForm({ profile, onSubmit }: RegistrationDetai
       <Button
         type="submit"
         variant="contained"
-        disabled={isSubmitting || !acceptTerms}
+        disabled={!hydrated || isSubmitting || !acceptTerms}
         sx={styles.button}
       >
         {t('submit')}

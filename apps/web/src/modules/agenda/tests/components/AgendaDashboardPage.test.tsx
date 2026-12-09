@@ -10,6 +10,7 @@ import { useAgendaAgents } from '../../hooks/use-agenda-agents'
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import dayjs from 'dayjs'
 import { useSession } from 'next-auth/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -534,7 +535,7 @@ describe('AgendaDashboardPage', () => {
         }),
       ],
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     const { container } = renderPage()
 
     expect(screen.getByText(/Visita Jardim Paulista - /)).toBeVisible()

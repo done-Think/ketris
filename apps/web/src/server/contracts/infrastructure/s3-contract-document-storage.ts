@@ -63,6 +63,20 @@ export class S3ContractDocumentStorage implements ContractDocumentStorage {
     })
   }
 
+  put(key: string, bytes: Uint8Array, sha256: string) {
+    return this.access(async (client, bucket) => {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: bytes,
+          ContentType: CONTRACT_DOCUMENT_CONTENT_TYPE,
+          ChecksumSHA256: Buffer.from(sha256, 'hex').toString('base64'),
+        }),
+      )
+    })
+  }
+
   inspect(key: string) {
     return this.access(async (client, bucket) => {
       const metadata = await client.send(
@@ -91,7 +105,7 @@ export class S3ContractDocumentStorage implements ContractDocumentStorage {
     })
   }
 
-  downloadUrl(key: string, name: string) {
+  downloadUrl(key: string, name: string, inline = false) {
     return this.access((client, bucket) =>
       getSignedUrl(
         client,
@@ -99,7 +113,10 @@ export class S3ContractDocumentStorage implements ContractDocumentStorage {
           Bucket: bucket,
           Key: key,
           ResponseContentDisposition:
-            'attachment; filename="' + (sanitizeUploadFilename(name) || 'contract.pdf') + '"',
+            (inline ? 'inline' : 'attachment') +
+            '; filename="' +
+            (sanitizeUploadFilename(name) || 'contract.pdf') +
+            '"',
           ResponseCacheControl: 'private, no-store',
           ResponseContentType: CONTRACT_DOCUMENT_CONTENT_TYPE,
         }),

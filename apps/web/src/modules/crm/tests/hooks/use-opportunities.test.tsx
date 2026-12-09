@@ -10,8 +10,8 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { crmQueryKeys } from '../../config/crm-query-keys'
 import {
-  crmQueryKeys,
   useCrmProperties,
   useOpportunities,
   useUpdateOpportunity,

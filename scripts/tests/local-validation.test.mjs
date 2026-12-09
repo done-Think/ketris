@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { globSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   ZERO_SHA,
@@ -7,6 +8,7 @@ import {
   attestationReusable,
   buildAttestation,
   buildChecks,
+  e2eSpecGlob,
   isDeletion,
   isProtectedRef,
   needsE2E,
@@ -287,7 +289,7 @@ test('buildChecks rápido (padrão) só traz o que cabe em 1 a 2 minutos', () =>
   for (const id of ['conventions', 'api', 'typecheck', 'lint', 'unit']) {
     assert.ok(fast.includes(id), `falta ${id}`)
   }
-  for (const id of ['integration', 'face-check', 'engine', 'e2e']) {
+  for (const id of ['coverage', 'face-check', 'engine', 'e2e']) {
     assert.equal(fast.includes(id), false, `${id} não deve rodar no pre-push rápido`)
   }
   assert.ok(fast.indexOf('typecheck') < fast.indexOf('unit'))
@@ -296,9 +298,10 @@ test('buildChecks rápido (padrão) só traz o que cabe em 1 a 2 minutos', () =>
 test('buildChecks completo inclui integração e só pede E2E e motor quando o diff pede', () => {
   const without = buildChecks({ scope: 'full' }).map((check) => check.id)
   const withE2E = buildChecks({ scope: 'full', e2e: true }).map((check) => check.id)
-  for (const id of ['unit', 'integration', 'face-check']) {
+  for (const id of ['coverage', 'face-check']) {
     assert.ok(without.includes(id), `falta ${id}`)
   }
+  assert.equal(without.includes('unit'), false)
   assert.equal(without.includes('e2e'), false)
   assert.equal(withE2E.at(-1), 'e2e')
   assert.ok(buildChecks({ scope: 'full', engine: true }).some((check) => check.id === 'engine'))
@@ -430,7 +433,7 @@ test('pre-push: padrão é rápido, grava atestação "fast" e envia a nota', ()
   const h = harness({ input: pushLine() })
   assert.equal(h.execute(), 0)
   assert.ok(h.calls.run.includes('unit'))
-  for (const id of ['integration', 'face-check', 'e2e']) {
+  for (const id of ['coverage', 'face-check', 'e2e']) {
     assert.equal(h.calls.run.includes(id), false, id)
   }
   const writes = noteWrites(h.calls)
@@ -442,7 +445,7 @@ test('pre-push: padrão é rápido, grava atestação "fast" e envia a nota', ()
 test('pre-push: escopo completo (validate:local) roda integração sem E2E e grava "full"', () => {
   const h = harness({ input: pushLine(), env: { KETRIS_VALIDATE_SCOPE: 'full' } })
   assert.equal(h.execute(), 0)
-  for (const id of ['unit', 'integration', 'face-check']) {
+  for (const id of ['coverage', 'face-check']) {
     assert.ok(h.calls.run.includes(id), id)
   }
   // E2E fora da validação padrão até o MVP (DTK-407).
@@ -467,7 +470,7 @@ test('pre-push: escopo completo não roda E2E quando o diff não toca o app', ()
   })
   assert.equal(h.execute(), 0)
   assert.equal(h.calls.run.includes('e2e'), false)
-  assert.ok(h.calls.run.includes('integration'))
+  assert.ok(h.calls.run.includes('coverage'))
 })
 
 test('pre-push: teste quebrado bloqueia o push e não grava atestação', () => {
@@ -552,7 +555,7 @@ test('pre-push: escopo completo não aceita atestação rápida, mas aceita a co
   const full = { KETRIS_VALIDATE_SCOPE: 'full' }
   const onFast = harness({ input: pushLine(), env: full, existingNote: noteJson() })
   onFast.execute()
-  assert.ok(onFast.calls.run.includes('integration'))
+  assert.ok(onFast.calls.run.includes('coverage'))
 
   const onFull = harness({
     input: pushLine(),
@@ -579,4 +582,14 @@ test('pre-push: não recursa quando o próprio hook empurra a nota', () => {
   const h = harness({ input: pushLine(), env: { KETRIS_PREPUSH_ACTIVE: '1' } })
   assert.equal(h.execute(), 0)
   assert.equal(h.calls.run.length, 0)
+})
+
+test('o E2E local roda todo spec de cypress/e2e, em qualquer pasta', () => {
+  const web = fileURLToPath(new URL('../../apps/web', import.meta.url))
+  const all = readdirSync(`${web}/cypress/e2e`, { recursive: true })
+    .filter((file) => file.endsWith('.cy.ts'))
+    .map((file) => `cypress/e2e/${file}`)
+    .sort()
+  assert.ok(all.length > 0)
+  assert.deepEqual(globSync(e2eSpecGlob, { cwd: web }).sort(), all)
 })

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "limitations": "The Python test replaces decode_photo, framing and document_regions with stubs: it checks the request and response shape of each route, not what the real models return. When the /framing or /document-regions response changes, update this file and run the engine tests with the real models.",
+  "image": "AQID",
+  "endpoints": {
+    "/framing": {
+      "request": { "image": "AQID" },
+      "response": {
+        "width": 640,
+        "height": 480,
+        "faceCount": 1,
+        "face": { "x": 0.31, "y": 0.18, "width": 0.36, "height": 0.48 }
+      }
+    },
+    "/proximity": {
+      "request": { "selfie": "AQID", "image": "AQID" },
+      "response": { "ready": true, "closerRatio": 1.18 }
+    },
+    "/document-regions": {
+      "request": { "image": "AQID" },
+      "response": { "regions": [{ "x": 0.08, "y": 0.12, "width": 0.84, "height": 0.7 }] }
+    },
+    "/match": {
+      "request": { "document": "AQID", "selfie": "AQID" },
+      "response": {
+        "similarity": 0.71,
+        "document": { "opened": true, "facesFound": 1, "detectionScore": 0.93, "interocularPx": 48.5 },
+        "selfie": { "opened": true, "facesFound": 1, "detectionScore": 0.97, "interocularPx": 92.1 },
+        "engine": {
+          "detector": "yunet_2023mar",
+          "recognizer": "sface_2021dec",
+          "text": "rapidocr_3.10.0_ppocrv6",
+          "antiSpoof": "minifasnet_v2+v1se"
+        }
+      }
+    },
+    "/inspect": {
+      "request": {
+        "kind": "front",
+        "image": "AQID",
+        "expected": { "name": "Maria Silva", "cpf": "52998224725" }
+      },
+      "response": {
+        "issues": [],
+        "hashes": ["5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"],
+        "liveScore": 0.91,
+        "document": {
+          "cardDetected": true,
+          "documentType": "RG",
+          "cpfRead": true,
+          "cpfMatches": true,
+          "nameFound": true
+        },
+        "metrics": {
+          "width": 1280,
+          "height": 960,
+          "brightness": 132.4,
+          "sharpness": 241.7,
+          "textRegions": 14,
+          "realProbability": 0.94,
+          "faces": [{ "areaRatio": 0.04, "interocularPx": 48.5 }]
+        },
+        "limits": { "minSharpness": 80, "minBrightness": 60 }
+      }
+    },
+    "/liveness": {
+      "request": { "selfie": "AQID", "frames": [{ "challenge": "turnLeft", "image": "AQID" }] },
+      "response": {
+        "passed": true,
+        "issues": [],
+        "liveScore": 0.88,
+        "frames": [{ "yawDelta": -18.2, "closerRatio": null, "similarity": 0.74, "realProbability": 0.93 }],
+        "limits": { "minYawDelta": 12 }
+      }
+    }
+  }
+}

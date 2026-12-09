@@ -1,14 +1,17 @@
 import 'server-only'
+import { randomUUID } from 'node:crypto'
 
 import { InitContractDocumentUploadUseCase } from './application/use-cases/init-contract-document-upload.use-case'
 import { ConfirmContractDocumentUploadUseCase } from './application/use-cases/confirm-contract-document-upload.use-case'
+import { GenerateContractDocumentUseCase } from './application/use-cases/generate-contract-document.use-case'
+import { PdfLibContractRenderer } from './infrastructure/pdf-lib-contract-renderer'
 import { DownloadContractDocumentUseCase } from './application/use-cases/download-contract-document.use-case'
 import { PrismaContractDocumentRepository } from './infrastructure/prisma-contract-document.repository'
 import { S3ContractDocumentStorage } from './infrastructure/s3-contract-document-storage'
 import { JoseContractUploadTickets } from './infrastructure/jose-contract-upload-tickets'
-import { UuidContractDocumentIds } from './infrastructure/uuid-contract-document-ids'
 import type { Prisma } from '@prisma/client'
 import { PrismaContractPartyLinkTransaction } from './infrastructure/prisma-contract-party-link-transaction'
+import { notificationEvents } from '@server/notifications/public/notify'
 import { CreateContractFromOpportunityUseCase } from './application/use-cases/create-contract-from-opportunity.use-case'
 import { GetContractUseCase } from './application/use-cases/get-contract.use-case'
 import { ListContractsUseCase } from './application/use-cases/list-contracts.use-case'
@@ -33,17 +36,31 @@ const documentRepository = new PrismaContractDocumentRepository()
 const documentStorage = new S3ContractDocumentStorage()
 const uploadTickets = new JoseContractUploadTickets()
 
+const contractEvents = {
+  readyToSign: (contractId: string, actorId: string | null) =>
+    notificationEvents.contractChanged(contractId, 'CONTRACT_READY_TO_SIGN', actorId),
+  activated: (contractId: string, actorId: string | null) =>
+    notificationEvents.contractChanged(contractId, 'CONTRACT_ACTIVATED', actorId),
+}
+
 export const contractsContainer = {
   initContractDocumentUploadUseCase: new InitContractDocumentUploadUseCase(
     documentRepository,
     documentStorage,
     uploadTickets,
-    new UuidContractDocumentIds(),
+    { generate: randomUUID },
   ),
   confirmContractDocumentUploadUseCase: new ConfirmContractDocumentUploadUseCase(
     documentRepository,
     documentStorage,
     uploadTickets,
+  ),
+  generateContractDocumentUseCase: new GenerateContractDocumentUseCase(
+    contractRepository,
+    documentRepository,
+    documentStorage,
+    new PdfLibContractRenderer(),
+    { generate: randomUUID },
   ),
   downloadContractDocumentUseCase: new DownloadContractDocumentUseCase(
     documentRepository,
@@ -64,10 +81,11 @@ export const contractsContainer = {
   ),
   createContractFromOpportunityUseCase: new CreateContractFromOpportunityUseCase(
     contractRepository,
+    contractEvents,
   ),
   listContractsUseCase: new ListContractsUseCase(contractRepository),
   getContractUseCase: new GetContractUseCase(contractRepository),
-  signContractPartyUseCase: new SignContractPartyUseCase(contractRepository),
+  signContractPartyUseCase: new SignContractPartyUseCase(contractRepository, contractEvents),
   linkContractPartyUserUseCase: new LinkContractPartyUserUseCase(
     new PrismaContractPartyLinkTransaction(),
   ),

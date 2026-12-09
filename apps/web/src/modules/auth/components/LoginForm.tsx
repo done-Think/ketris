@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import type { FormEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
@@ -47,6 +48,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
   const t = useTranslations('auth.login')
   const validation = useTranslations('validation')
   const registrationText = useTranslations('auth.registerDetails.pendingApproval')
+  const hydrated = useHydrated()
   const [showPassword, setShowPassword] = useState(false)
   const {
     error,
@@ -190,7 +192,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
             variant="contained"
             size="large"
             fullWidth
-            disabled={isSubmitting || (tenants.length > 0 && !selectedTenantId)}
+            disabled={!hydrated || isSubmitting || (tenants.length > 0 && !selectedTenantId)}
             sx={[authPrimaryButtonSx, styles.submitButton]}
           >
             {isSubmitting ? <CircularProgress color="inherit" size={21} /> : t('submit')}

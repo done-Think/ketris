@@ -1,11 +1,17 @@
 import type { Prisma } from '@prisma/client'
-import type { TeamPortfolioAccessCommand } from '../types/team-repository'
 
-export async function updateCrmPortfolioAccess(
+export interface CrmBrokerAccessCommand {
+  tenantId: string
+  sourceId: string
+  destinationId: string
+  items: { leads?: boolean; opportunities?: boolean }
+  revoke?: boolean
+}
+
+export async function updateCrmBrokerAccess(
   tx: Prisma.TransactionClient,
-  command: TeamPortfolioAccessCommand,
+  { tenantId, sourceId, destinationId, items, revoke }: CrmBrokerAccessCommand,
 ) {
-  const { tenantId, sourceId, destinationId, items, revoke } = command
   const sourceAccess = {
     OR: [{ responsibleId: sourceId }, { brokerAccess: { some: { tenantId, userId: sourceId } } }],
   }
@@ -98,4 +104,32 @@ export async function updateCrmPortfolioAccess(
       })
   }
   return { leadIds, opportunityIds }
+}
+
+export async function recordCrmBrokerAccessAudit(
+  tx: Prisma.TransactionClient,
+  {
+    tenantId,
+    actorId,
+    leadIds,
+    opportunityIds,
+  }: { tenantId: string; actorId: string; leadIds: string[]; opportunityIds: string[] },
+) {
+  for (const [entityType, ids] of [
+    ['LEAD', leadIds],
+    ['OPPORTUNITY', opportunityIds],
+  ] as const) {
+    if (ids.length)
+      await tx.crmAuditEvent.createMany({
+        data: ids.map((entityId) => ({
+          tenantId,
+          entityType,
+          entityId,
+          actorUserId: actorId,
+          actorRole: 'OWNER',
+          action: 'UPDATED',
+          changedFields: ['brokerAccess'],
+        })),
+      })
+  }
 }

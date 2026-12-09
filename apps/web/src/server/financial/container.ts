@@ -1,4 +1,5 @@
 import 'server-only'
+import { randomUUID } from 'node:crypto'
 
 import { CancelChargeUseCase } from './application/use-cases/cancel-charge.use-case'
 import { CreateChargeUseCase } from './application/use-cases/create-charge.use-case'
@@ -16,7 +17,6 @@ import { UpdateChargeUseCase } from './application/use-cases/update-charge.use-c
 import { JoseChargeReceiptUploadTickets } from './infrastructure/jose-charge-receipt-upload-tickets'
 import { PrismaChargeRepository } from './infrastructure/prisma-charge.repository'
 import { S3ChargeReceiptStorage } from './infrastructure/s3-charge-receipt-storage'
-import { UuidChargeReceiptIds } from './infrastructure/uuid-charge-receipt-ids'
 
 const chargeRepository = new PrismaChargeRepository()
 const receiptStorage = new S3ChargeReceiptStorage()
@@ -40,7 +40,7 @@ export const financialContainer = {
     chargeRepository,
     receiptStorage,
     receiptTickets,
-    new UuidChargeReceiptIds(),
+    { generate: randomUUID },
   ),
   downloadChargeReceiptUseCase: new DownloadChargeReceiptUseCase(chargeRepository, receiptStorage),
   getFinancialSummaryUseCase: new GetFinancialSummaryUseCase(chargeRepository),

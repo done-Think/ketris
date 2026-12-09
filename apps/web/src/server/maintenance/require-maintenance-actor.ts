@@ -1,4 +1,4 @@
-import { authContainer } from '@server/auth/container'
+import { authContainer } from '@server/auth/public/auth-container'
 import { requireBearerAuth } from '@server/auth/require-bearer-auth'
 import { UnauthorizedError } from '@server/shared/errors'
 import { getServerSession } from 'next-auth'

@@ -273,6 +273,9 @@ Configure no ambiente do backend, sem prefixo `NEXT_PUBLIC_`:
 | `FACE_CHECK_S3_BUCKET_NAME`      | Bucket privado de evidências; pode ser o uploads existente com as permissões abaixo |
 | `FACE_CHECK_RETENTION_SECRET`    | Segredo aleatório de pelo menos 32 bytes, igual na aplicação e no scheduler         |
 
+`FACE_CHECK_RETENTION_SECRET` é exclusivo dos workers do Face Check: não há fallback para
+`CRON_SECRET` (ver [ADR-0008](adr/0008-jobs-agendados-segredos-por-job.md)).
+
 O runtime reutiliza as credenciais/região AWS da aplicação. O exemplo sem
 segredos está em [face-check.env.example](face-check.env.example). O motor e seu
 Dockerfile estão documentados em [face-check-engine.md](face-check-engine.md).

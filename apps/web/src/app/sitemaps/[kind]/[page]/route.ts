@@ -2,10 +2,13 @@ import { buildSitemapEntries, getRecordHref, serializeSitemap } from '@/i18n/sit
 import {
   countPublicSitemapRecords,
   listPublicSitemapRecords,
-} from '@server/marketplace/infrastructure/prisma-sitemap.reader'
+} from '@server/marketplace/public/sitemap-reader'
 import { isSitemapKind, sitemapPageSize } from '@server/marketplace/types/sitemap'
 
 export const dynamic = 'force-dynamic'
+
+// The sitemap lists only public, session-independent records, so shared caches may keep it.
+const sitemapCacheControl = 'public, s-maxage=300, stale-while-revalidate=600'
 
 export async function GET(
   _request: Request,
@@ -28,6 +31,9 @@ export async function GET(
     buildSitemapEntries(getRecordHref(kind, record), record.updatedAt),
   )
   return new Response(serializeSitemap(entries), {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': sitemapCacheControl,
+    },
   })
 }

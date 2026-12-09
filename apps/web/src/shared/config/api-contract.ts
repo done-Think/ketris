@@ -1,6 +1,12 @@
 export const API_CONTRACT_VERSION = '3'
 export const API_CONTRACT_HEADER = 'X-Ketris-Api-Version'
 
+const schedulerWorkerPaths: ReadonlySet<string> = new Set([
+  '/api/internal/face_check/analysis',
+  '/api/internal/face_check/cleanup',
+  '/api/internal/face_check/invitations',
+])
+
 export function requiresApiContract(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '')
   return !(
@@ -8,7 +14,8 @@ export function requiresApiContract(pathname: string): boolean {
     path.startsWith('/api/docs/') ||
     path === '/api/platform/system/health' ||
     // Bearer-authenticated workers called by GitHub Actions scripts, which are not API clients.
-    path.startsWith('/api/internal/face_check/') ||
+    // An exact list: a new route under the same prefix must opt in here on purpose.
+    schedulerWorkerPaths.has(path) ||
     path === '/api/cron/instagram' ||
     /^\/api\/auth\/(csrf|providers|session|signin|signout|callback|error|verify-request)(\/|$)/.test(
       path,

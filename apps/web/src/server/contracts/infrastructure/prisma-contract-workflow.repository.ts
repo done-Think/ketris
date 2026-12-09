@@ -3,12 +3,11 @@ import type { ContractWorkflowRepository } from '../application/ports/contract-w
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractEditData, ContractTransition, ContractWorkflowScope } from '../types/workflow'
 import type { ContractReadScope } from '../types/contract-entity'
-import type { ContractManualSignatureEvidence, ContractRentAdjustment } from '../types/workflow'
+import type { ContractRentAdjustment } from '../types/workflow'
 import { ContractNotFoundError } from '../domain/errors'
 import { editContract } from './edit-contract'
 import { transitionContract } from './transition-contract'
 import { adjustContractRent } from './adjust-contract-rent'
-import { registerManualContractSignature } from './register-manual-contract-signature'
 import { contractReadWhere } from './contract-query'
 import { toContractActor } from './prisma-contract.mapper'
 
@@ -25,15 +24,6 @@ export class PrismaContractWorkflowRepository implements ContractWorkflowReposit
 
   adjustRent(contractId: string, scope: ContractWorkflowScope, adjustment: ContractRentAdjustment) {
     return adjustContractRent(this.protector, contractId, scope, adjustment)
-  }
-
-  signParty(
-    contractId: string,
-    partyId: string,
-    scope: ContractWorkflowScope,
-    evidence: ContractManualSignatureEvidence,
-  ) {
-    return registerManualContractSignature(this.protector, contractId, partyId, scope, evidence)
   }
 
   history(contractId: string, scope: ContractReadScope, page: number, pageSize: number) {

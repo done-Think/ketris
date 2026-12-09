@@ -68,7 +68,11 @@ describe('handleRouteError reporting', () => {
 
   it('summarizes a cause that is not an Error without its content', () => {
     handleRouteError(
-      new AppError('Falhou.', { status: 500, code: 'FAILED', cause: { email: 'ana@ketris.dev' } }),
+      new AppError('Falhou.', {
+        status: 500,
+        code: 'STORAGE_UNAVAILABLE',
+        cause: { email: 'ana@ketris.dev' },
+      }),
     )
 
     const reported = captureException.mock.calls[0][0]
@@ -77,7 +81,7 @@ describe('handleRouteError reporting', () => {
   })
 
   it.each([500, 502, 503])('reports a mapped %i error', (status) => {
-    handleRouteError(new AppError('Falhou.', { status, code: 'FAILED' }))
+    handleRouteError(new AppError('Falhou.', { status, code: 'STORAGE_UNAVAILABLE' }))
 
     expect(captureException).toHaveBeenCalledTimes(1)
   })
@@ -85,7 +89,7 @@ describe('handleRouteError reporting', () => {
   it.each([400, 401, 403, 404, 409, 422, 429, 499])(
     'does not report a mapped %i error',
     (status) => {
-      const response = handleRouteError(new AppError('Recusado.', { status, code: 'REFUSED' }))
+      const response = handleRouteError(new AppError('Recusado.', { status, code: 'FORBIDDEN' }))
 
       expect(response.status).toBe(status)
       expect(captureException).not.toHaveBeenCalled()

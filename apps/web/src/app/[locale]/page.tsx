@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 
 import { ScopedMessages } from '@/i18n/scoped-messages'
@@ -33,20 +34,34 @@ async function recentProperties(page: number) {
   return asJson({ properties: items, totalCount, page, pageSize })
 }
 
+const homeRevalidateSeconds = 120
+
+// Anonymous data shared by every visitor: it never depends on the session, so one cached read
+// serves all requests inside the window instead of issuing the queries on each access.
+const cachedRecentProperties = unstable_cache(recentProperties, ['marketplace-home-recent'], {
+  revalidate: homeRevalidateSeconds,
+  tags: ['marketplace-home'],
+})
+const cachedMarketplaceStats = unstable_cache(
+  async () => asJson(await marketplaceContainer.getMarketplaceStatsUseCase.execute()),
+  ['marketplace-home-stats'],
+  { revalidate: homeRevalidateSeconds, tags: ['marketplace-home'] },
+)
+
 export default async function HomeRoute() {
   const queryClient = new QueryClient()
   await Promise.allSettled([
     queryClient.prefetchQuery({
       queryKey: marketplaceQueryKeys.recent(1, featuredPropertiesCount),
-      queryFn: () => recentProperties(1),
+      queryFn: () => cachedRecentProperties(1),
     }),
     queryClient.prefetchQuery({
       queryKey: marketplaceQueryKeys.recent(2, featuredPropertiesCount),
-      queryFn: () => recentProperties(2),
+      queryFn: () => cachedRecentProperties(2),
     }),
     queryClient.prefetchQuery({
       queryKey: marketplaceQueryKeys.stats(),
-      queryFn: () => marketplaceContainer.getMarketplaceStatsUseCase.execute(),
+      queryFn: () => cachedMarketplaceStats(),
     }),
   ])
 

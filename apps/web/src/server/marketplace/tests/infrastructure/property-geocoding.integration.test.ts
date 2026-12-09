@@ -133,13 +133,14 @@ describe('property address geocoding persistence', () => {
     const { resolver, geocoder } = locations()
     // Isolate this result set while retaining the actual search SQL and pagination.
     const search = new SearchPropertiesUseCase(publicProperties, resolver)
-    const result = await search.execute({
-      q: token,
-      page: 1,
-      pageSize: 100,
-      latitude: -25.4,
-      longitude: -49.2,
-    })
+    const query = { q: token, page: 1, pageSize: 100, latitude: -25.4, longitude: -49.2 }
+    const deferred: Array<() => Promise<unknown>> = []
+    const first = await search.execute(query, (task) => deferred.push(task))
+    expect(first.mapLocationsPending).toBe(true)
+    expect(geocoder.locate).not.toHaveBeenCalled()
+    await Promise.all(deferred.map((task) => task()))
+    const result = await search.execute(query, (task) => deferred.push(task))
+    expect(result.mapLocationsPending).toBeUndefined()
     expect(result.items.find(({ id }) => id === property.id)).toMatchObject(coordinates)
     geocoder.locate.mockClear()
     const detail = await new GetPropertyUseCase(publicProperties, geocoder, resolver).execute({

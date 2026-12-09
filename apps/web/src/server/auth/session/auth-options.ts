@@ -2,11 +2,11 @@ import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import type { JWT } from 'next-auth/jwt'
 
-import { authContainer } from '@server/auth/container'
+import { authContainer } from '@server/auth/public/auth-container'
 import { AccountDeactivatedError, InvalidCredentialsError } from '@server/auth/domain/errors'
 import { userRoleSchema } from '@server/auth/schemas/user.schema'
 import { assertUserCanAuthenticate } from '@server/auth/domain/user-access-policy'
-import { platformContainer } from '@server/platform/container'
+import { platformContainer } from '@server/platform/public/platform-container'
 import {
   InvalidPlatformCredentialsError,
   TooManyPlatformLoginAttemptsError,

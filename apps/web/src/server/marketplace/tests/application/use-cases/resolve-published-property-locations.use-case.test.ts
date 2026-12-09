@@ -61,6 +61,30 @@ describe('resolving published property locations', () => {
     expect(geocoder.locate).toHaveBeenCalledTimes(2)
     expect(repository.saveResult).toHaveBeenCalledTimes(2)
   })
+  it('checks for pending candidates with a single-row read and no external lookup', async () => {
+    const { repository, geocoder, useCase } = setup()
+    expect(await useCase.hasPending(['property-1'])).toBe(true)
+    expect(repository.findCandidates).toHaveBeenCalledWith(['property-1'], 1)
+    expect(geocoder.locate).not.toHaveBeenCalled()
+    expect(await useCase.hasPending([])).toBe(false)
+  })
+  it('does not geocode an address that another overlapping request is already resolving', async () => {
+    const { repository, geocoder, useCase } = setup()
+    let release: () => void = () => undefined
+    geocoder.locate.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ status: 'unavailable' })
+        }),
+    )
+    const first = useCase.execute(['property-1'])
+    await vi.waitFor(() => expect(geocoder.locate).toHaveBeenCalledTimes(1))
+    await useCase.execute(['property-1'])
+    expect(geocoder.locate).toHaveBeenCalledTimes(1)
+    release()
+    await first
+    expect(repository.saveResult).toHaveBeenCalledTimes(1)
+  })
   it.each(['notFound', 'unavailable'] as const)(
     'records a %s attempt without inventing coordinates',
     async (status) => {

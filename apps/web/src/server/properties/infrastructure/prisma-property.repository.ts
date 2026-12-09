@@ -1,5 +1,6 @@
 import { resolveMutationAuthor } from '@server/shared/persistence/mutation-author'
 import { lockPropertyBrokers, replacePropertyBrokers } from './property-broker-access'
+import { propertyBrokerAccessWhere } from './property-access-policy'
 import { activePropertyBrokerWhere } from './property-broker-eligibility'
 import { recordPropertyHistory } from './record-property-history'
 import {
@@ -198,20 +199,9 @@ export class PrismaPropertyRepository implements PropertyRepository {
       ],
       purpose: filters.purpose,
       ...(filters.responsibleId
-        ? {
-            OR: [
-              { responsibleId: filters.responsibleId },
-              {
-                brokerAccess: {
-                  some: {
-                    tenantId: filters.tenantId,
-                    userId: filters.responsibleId,
-                    user: activePropertyBrokerWhere(filters.tenantId),
-                  },
-                },
-              },
-            ],
-          }
+        ? propertyBrokerAccessWhere(filters.tenantId, filters.responsibleId, {
+            includeSharedBrokers: true,
+          })
         : {}),
       ownerId: filters.ownerId,
     }

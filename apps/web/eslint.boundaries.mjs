@@ -2,8 +2,8 @@
 // `no-restricted-imports`, so no extra plugin is needed. Tests are exempt: they wire real
 // adapters on purpose.
 //
-// Severity: a rule starts as `warn` while it still has violations to fix and is promoted to
-// `error` as soon as the code complies. Keep the lists below in sync with `src/server/`.
+// A module exposes what others may call under `src/server/<module>/public/`. Keep the module
+// list below in sync with `src/server/`.
 const serverModules = [
   'agency-dashboard',
   'agenda',
@@ -23,16 +23,20 @@ const serverModules = [
   'team',
 ]
 
+// Whole modules a server module must not depend on, not even through `public/`.
+const forbiddenDependencies = {
+  // Properties call auth, so auth reacts to a user leaving through UserDeactivationHook, wired
+  // in src/server/composition/, instead of importing properties.
+  auth: ['properties'],
+}
+
 const testGlobs = ['**/tests/**', '**/*.test.{ts,tsx}', '**/*.spec.{ts,tsx}']
 
 const severity = {
-  // Already clean: block regressions.
   modulesToServer: 'error',
   sharedToModules: 'error',
-  // Still have violations: they are fixed by the `public/` API per module (DTK-275), and these
-  // two rules are promoted to `error` in that task.
-  appToInfrastructure: 'warn',
-  serverCrossInfrastructure: 'warn',
+  appToInfrastructure: 'error',
+  serverCrossInfrastructure: 'error',
 }
 
 const infrastructureGlobs = (moduleName) => [
@@ -103,8 +107,12 @@ export const importBoundaryConfigs = [
             .filter((other) => other !== moduleName)
             .flatMap((other) => infrastructureGlobs(other)),
           message:
-            'Do not import another module infrastructure or container. Expose what is needed through that module public API.',
+            'Do not import another module infrastructure or container. Import from that module public/ folder.',
         },
+        ...(forbiddenDependencies[moduleName] ?? []).map((other) => ({
+          group: [`@server/${other}`, `@server/${other}/**`],
+          message: `${moduleName} must not depend on ${other}. Invert the dependency with a hook wired in src/server/composition/.`,
+        })),
       ]),
     },
   })),

@@ -2,7 +2,7 @@ import 'server-only'
 
 import { PrismaAgendaPropertyCatalog } from './infrastructure/prisma-agenda-property-catalog'
 import { ListAgendaPropertiesUseCase } from './application/use-cases/list-agenda-properties.use-case'
-import { PrismaUserRepository } from '@server/auth/infrastructure/prisma-user.repository'
+import { PrismaUserRepository } from '@server/auth/public/user-repository'
 import { PrismaAgendaPropertyLookup } from './infrastructure/prisma-agenda-property-lookup'
 
 import { CancelAgendaEventUseCase } from './application/use-cases/cancel-agenda-event.use-case'
@@ -13,9 +13,10 @@ import { ListAgendaEventsUseCase } from './application/use-cases/list-agenda-eve
 import { RescheduleAgendaEventUseCase } from './application/use-cases/reschedule-agenda-event.use-case'
 import { UpdateAgendaEventUseCase } from './application/use-cases/update-agenda-event.use-case'
 import { PrismaAgendaEventRepository } from './infrastructure/prisma-agenda-event.repository'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 const agendaEventRepository = new PrismaAgendaEventRepository()
-const userRepository = new PrismaUserRepository()
+const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const propertyRepository = new PrismaAgendaPropertyLookup()
 
 const propertyCatalog = new PrismaAgendaPropertyCatalog()

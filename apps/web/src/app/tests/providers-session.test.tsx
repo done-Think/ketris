@@ -11,6 +11,10 @@ vi.mock('@/i18n/navigation', async () => ({
   ...(await vi.importActual<typeof import('@/i18n/navigation')>('@/i18n/navigation')),
   useRouter: () => routerMock,
 }))
+vi.mock('next/navigation', async () => ({
+  ...(await vi.importActual<typeof import('next/navigation')>('next/navigation')),
+  usePathname: () => '/pt/dashboard',
+}))
 vi.mock('@/app/dashboard-notifications', () => ({ useAppDashboardNotifications: () => [] }))
 
 const tenantSession: Session = {

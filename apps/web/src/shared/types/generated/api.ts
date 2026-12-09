@@ -636,6 +636,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/documents/generate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Gera o PDF do contrato a partir do modelo padrão
+     * @description Preenche o modelo do tipo do contrato (residencial, comercial ou temporada) com os dados cadastrados e registra o PDF como nova versão do documento, ligada à revisão atual. Recusa gerar se algum dado obrigatório estiver vazio ou se o contrato já não puder ser editado.
+     */
+    post: operations['postContractsByIdDocumentsGenerate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/{id}/documents/uploads': {
     parameters: {
       query?: never
@@ -2685,6 +2705,67 @@ export interface paths {
     get: operations['getMarketplaceStats']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/notifications': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista os avisos mais recentes de quem está autenticado
+     * @description Devolve até 30 avisos, do mais novo para o mais antigo, e o total de avisos não lidos.
+     */
+    get: operations['getNotifications']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/notifications/preferences': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as preferências de aviso por tipo e canal
+     * @description Todo tipo é listado; sem escolha salva, o sino e o e-mail ficam ligados.
+     */
+    get: operations['getNotificationsPreferences']
+    /** Liga ou desliga o sino e o e-mail de um tipo de aviso */
+    put: operations['putNotificationsPreferences']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/notifications/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Marca avisos como lidos
+     * @description Use `ids: "all"` para marcar todos. Só afeta os avisos de quem está autenticado.
+     */
+    post: operations['postNotificationsRead']
     delete?: never
     options?: never
     head?: never
@@ -5524,6 +5605,9 @@ export interface components {
       publishedProperties: number
       servedCities: number
     }
+    MarkNotificationsReadRequest: {
+      ids: 'all' | string[]
+    }
     /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários. */
     MonthlyCharge: {
       basePrice: number
@@ -5542,6 +5626,38 @@ export interface components {
        */
       usageUnit: 'PROPERTIES' | 'BROKERS'
     } | null
+    NotificationItem: {
+      /** Format: date-time */
+      createdAt: string
+      href: string | null
+      id: string
+      kind: components['schemas']['NotificationKind']
+      params: {
+        [key: string]: string
+      }
+      read: boolean
+    }
+    /** @enum {string} */
+    NotificationKind:
+      | 'PROPOSAL_RECEIVED'
+      | 'PROPOSAL_ANSWERED'
+      | 'CONTRACT_READY_TO_SIGN'
+      | 'CONTRACT_ACTIVATED'
+      | 'MAINTENANCE_OPENED'
+      | 'MAINTENANCE_UPDATED'
+      | 'MAINTENANCE_COMPLETED'
+    NotificationPreference: {
+      email: boolean
+      inApp: boolean
+      kind: components['schemas']['NotificationKind']
+    }
+    NotificationPreferencesResponse: {
+      items: components['schemas']['NotificationPreference'][]
+    }
+    NotificationsResponse: {
+      items: components['schemas']['NotificationItem'][]
+      unreadCount: number
+    }
     Opportunity: {
       accessUserIds?: string[]
       archivedAt: string | null
@@ -9314,7 +9430,9 @@ export interface operations {
   }
   getContractsByIdDocumentsByDocumentIdDownload: {
     parameters: {
-      query?: never
+      query?: {
+        inline?: 'true' | 'false'
+      }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
         'X-Ketris-Api-Version': '3'
@@ -9334,6 +9452,85 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ContractDocumentDownloadResponse']
+        }
+      }
+      /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de documentos indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdDocumentsGenerate: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Documento gerado e registrado, sem expor sua chave de storage. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractDocumentResponse']
         }
       }
       /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
@@ -19329,6 +19526,194 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MarketplaceStatsResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getNotifications: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Avisos e total de não lidos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationsResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getNotificationsPreferences: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Preferências por tipo de aviso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationPreferencesResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putNotificationsPreferences: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['NotificationPreference']
+      }
+    }
+    responses: {
+      /** @description Preferência salva. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationPreference']
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postNotificationsRead: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['MarkNotificationsReadRequest']
+      }
+    }
+    responses: {
+      /** @description Avisos marcados como lidos. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
         }
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */

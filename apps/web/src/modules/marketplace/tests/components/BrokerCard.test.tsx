@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -75,7 +75,7 @@ describe('BrokerCard', () => {
   })
 
   it('shows the broker region tooltip inside the clickable card', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderBrokerCard()
 
     await user.hover(screen.getAllByText('Jardins, São Paulo')[1])

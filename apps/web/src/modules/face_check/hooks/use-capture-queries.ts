@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { SessionStatus } from '../types'
 
 import { captureService } from '../services/capture-service'
-import { captureKeys } from './capture-query-keys'
+import { captureKeys } from '../config/capture-query-keys'
 
 const waitingForAgency: SessionStatus[] = ['REVIEW', 'REJECTED']
 

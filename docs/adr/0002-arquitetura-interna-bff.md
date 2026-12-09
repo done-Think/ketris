@@ -195,6 +195,14 @@ exclusivamente sobre contas com papel `OWNER` ou `AGENT`. Decisões:
 - **Um ADMIN não pode se autodesativar** por esta rota (`CannotDeactivateSelfError`, 400) — evita o caso de
   um admin acidentalmente se trancar para fora do próprio tenant.
 
+## Convenção: container por requisição no CRM
+
+Os módulos de servidor expõem um container singleton (`container.ts`) que monta casos de uso uma única vez. O CRM é a exceção deliberada: `server/crm/container.ts` constrói os casos de uso por requisição (`buildUseCases` / `scopedUseCase`), porque cada operação precisa do escopo do ator e do tenant. As mutações passam por `runCrmMutation`, que abre a transação e injeta o escopo nos repositórios. Novos módulos devem usar o container singleton e só adotar o padrão por requisição quando o escopo do ator alterar a montagem das dependências.
+
+## Convenção: chaves de query no front-end
+
+Toda fábrica de chaves do TanStack Query fica em `modules/<modulo>/config/<modulo>-query-keys.ts`, nunca dentro dos hooks. Os hooks e os testes importam de `config/`, e o prefixo de domínio vem de `@shared/config/query-domains`. Chaves inline em hooks são proibidas.
+
 ## Convenção: sem comentários no código
 
 Nomes de arquivos, classes, funções e variáveis devem ser autoexplicativos; contexto, racional e trade-offs

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { CreateSessionInput, DecisionInput, VerificationSettings } from '../types'
 
 import { consoleService } from '../services/console-service'
-import { consoleKeys } from './console-query-keys'
+import { consoleKeys } from '../config/console-query-keys'
 
 function useInvalidateSessions() {
   const queryClient = useQueryClient()

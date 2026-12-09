@@ -5,6 +5,7 @@ import { CreateAgendaEventUseCase } from '../../application/use-cases/create-age
 import { PrismaUserRepository } from '@server/auth/infrastructure/prisma-user.repository'
 import { PrismaAgendaPropertyLookup } from '../../infrastructure/prisma-agenda-property-lookup'
 import { createAgendaFixture } from '../fixtures/agenda-database'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 let tenantId: string | undefined
 afterEach(async () => {
@@ -34,7 +35,7 @@ it('reserva o responsável atomicamente em duas criações simultâneas', async 
   })
   const useCase = new CreateAgendaEventUseCase(
     repository,
-    new PrismaUserRepository(),
+    new PrismaUserRepository(userDeactivationHooks),
     new PrismaAgendaPropertyLookup(),
   )
   const input = {

@@ -91,7 +91,9 @@ describe('public sitemap records', () => {
       params: Promise.resolve({ kind: 'agencies', page: '0.xml' }),
     })
     expect(response.status).toBe(200)
-    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=300, stale-while-revalidate=600',
+    )
     expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
     const xml = await response.text()
     expect(xml).toContain('/pt/imobiliarias/canonical-agency/12345</loc>')

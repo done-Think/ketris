@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { isAgencyManager } from '@server/auth/domain/roles'
 import { prisma } from '@server/db/prisma'
+import { propertyBrokerAccessWhere } from '@server/properties/public/property-access'
 import { ConflictError, ForbiddenError } from '@server/shared/errors'
 import { normalizeEmail } from '@server/shared/normalize-email'
 import { permissionsFor } from '../application/authorization'
@@ -85,7 +86,9 @@ export class PrismaMaintenanceTicketRepository implements MaintenanceTicketRepos
         }
       : { tenantId: actor.actorTenantId, property: { tenantId: actor.actorTenantId } }
     if (actor.actorRole === 'AGENT')
-      where.property = { tenantId: actor.actorTenantId, responsibleId: actor.actorId }
+      where.property = propertyBrokerAccessWhere(actor.actorTenantId, actor.actorId, {
+        includeSharedBrokers: false,
+      })
     else if (actor.actorRole === 'PROPERTY_OWNER')
       where.property = { tenantId: actor.actorTenantId, ownerId: actor.actorId }
     else if (actor.actorRole === 'RENTER')

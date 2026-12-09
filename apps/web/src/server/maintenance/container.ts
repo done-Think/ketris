@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { contractsContainer } from '@server/contracts/container'
+import { notificationEvents } from '@server/notifications/public/notify'
+import { contractsContainer } from '@server/contracts/public/contracts-container'
 import { randomUUID } from 'node:crypto'
 import { ActOnMaintenanceTicketUseCase } from './application/use-cases/act-on-maintenance-ticket.use-case'
 import { AddMaintenanceTicketNoteUseCase } from './application/use-cases/add-maintenance-ticket-note.use-case'
@@ -43,6 +44,15 @@ const maintenanceAttachmentStorage = new S3MaintenanceAttachmentStorage()
 const maintenanceUploadTickets = new JoseMaintenanceUploadTickets()
 const maintenanceImageSanitizer = new SharpImageSanitizer()
 
+const maintenanceEvents = {
+  opened: (ticketId: string, actorId: string) =>
+    notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_OPENED', actorId),
+  updated: (ticketId: string, actorId: string) =>
+    notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_UPDATED', actorId),
+  completed: (ticketId: string, actorId: string) =>
+    notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_COMPLETED', actorId),
+}
+
 export const maintenanceContainer = {
   prepareMaintenanceAttachmentUploadUseCase: new PrepareMaintenanceAttachmentUploadUseCase(
     maintenanceTicketRepository,
@@ -71,17 +81,29 @@ export const maintenanceContainer = {
     maintenanceTicketRepository,
     maintenanceAttachmentStorage,
   ),
-  actOnMaintenanceTicketUseCase: new ActOnMaintenanceTicketUseCase(maintenanceTicketRepository),
+  actOnMaintenanceTicketUseCase: new ActOnMaintenanceTicketUseCase(
+    maintenanceTicketRepository,
+    maintenanceEvents,
+  ),
   listMaintenanceOptionsUseCase: new ListMaintenanceOptionsUseCase(maintenanceTicketRepository),
   regularizeMaintenanceLinksUseCase: new RegularizeMaintenanceLinksUseCase(
     maintenanceTicketRepository,
   ),
-  createMaintenanceTicketUseCase: new CreateMaintenanceTicketUseCase(maintenanceTicketRepository),
+  createMaintenanceTicketUseCase: new CreateMaintenanceTicketUseCase(
+    maintenanceTicketRepository,
+    maintenanceEvents,
+  ),
   listMaintenanceTicketsUseCase: new ListMaintenanceTicketsUseCase(maintenanceTicketRepository),
   getMaintenanceTicketUseCase: new GetMaintenanceTicketUseCase(maintenanceTicketRepository),
-  updateMaintenanceTicketUseCase: new UpdateMaintenanceTicketUseCase(maintenanceTicketRepository),
+  updateMaintenanceTicketUseCase: new UpdateMaintenanceTicketUseCase(
+    maintenanceTicketRepository,
+    maintenanceEvents,
+  ),
   deleteMaintenanceTicketUseCase: new DeleteMaintenanceTicketUseCase(maintenanceTicketRepository),
-  resolveMaintenanceTicketUseCase: new ResolveMaintenanceTicketUseCase(maintenanceTicketRepository),
+  resolveMaintenanceTicketUseCase: new ResolveMaintenanceTicketUseCase(
+    maintenanceTicketRepository,
+    maintenanceEvents,
+  ),
   addMaintenanceTicketNoteUseCase: new AddMaintenanceTicketNoteUseCase(maintenanceTicketRepository),
   listMaintenanceTicketActivitiesUseCase: new ListMaintenanceTicketActivitiesUseCase(
     maintenanceTicketRepository,

@@ -4,15 +4,29 @@ import { styles } from '@shared/styles/dashboard-notifications-button.styles'
 
 import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded'
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded'
+import MarkEmailUnreadOutlinedIcon from '@mui/icons-material/MarkEmailUnreadOutlined'
 import PersonAddAlt1RoundedIcon from '@mui/icons-material/PersonAddAlt1Rounded'
 import FaceRetouchingNaturalOutlinedIcon from '@mui/icons-material/FaceRetouchingNaturalOutlined'
-import { Badge, Box, Divider, IconButton, Popover, Stack, Tooltip, Typography } from '@mui/material'
+import {
+  Badge,
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  Popover,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { useRouter } from '@/i18n/navigation'
 
-import { useDashboardNotificationsSource } from './DashboardNotificationsSource'
+import {
+  useDashboardNotificationPreferencesDialog,
+  useDashboardNotificationsSource,
+} from './DashboardNotificationsSource'
 
 import type {
   DashboardNotificationItem,
@@ -23,6 +37,7 @@ const notificationKindIcons = {
   todayVisit: EventAvailableRoundedIcon,
   assignedEvent: PersonAddAlt1RoundedIcon,
   faceCheckVerification: FaceRetouchingNaturalOutlinedIcon,
+  event: MarkEmailUnreadOutlinedIcon,
 }
 
 function NotificationsView({
@@ -33,12 +48,15 @@ function NotificationsView({
   const router = useRouter()
   const t = useTranslations('dashboard.notificationsCenter')
   const notificationItems = notifications ?? []
+  const renderPreferencesDialog = useDashboardNotificationPreferencesDialog()
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
   const isOpen = Boolean(anchorEl)
 
   const closeNotifications = () => setAnchorEl(null)
 
   const selectNotification = (notification: DashboardNotificationItem) => {
+    notification.onSelect?.()
     if (onNotificationSelect) {
       onNotificationSelect(notification)
     } else if (notification.href) {
@@ -49,7 +67,7 @@ function NotificationsView({
   }
 
   const hasNotificationAction = (notification: DashboardNotificationItem) =>
-    Boolean(onNotificationSelect || notification.href)
+    Boolean(onNotificationSelect || notification.href || notification.onSelect)
 
   return (
     <>
@@ -114,7 +132,27 @@ function NotificationsView({
             </Box>
           )}
         </Stack>
+        {renderPreferencesDialog ? (
+          <>
+            <Divider sx={styles.divider} />
+            <Box sx={{ p: 1, display: 'flex', justifyContent: 'flex-end' }}>
+              <Button
+                size="small"
+                onClick={() => {
+                  closeNotifications()
+                  setPreferencesOpen(true)
+                }}
+              >
+                {t('preferences.open')}
+              </Button>
+            </Box>
+          </>
+        ) : null}
       </Popover>
+      {renderPreferencesDialog?.({
+        open: preferencesOpen,
+        onClose: () => setPreferencesOpen(false),
+      })}
     </>
   )
 }

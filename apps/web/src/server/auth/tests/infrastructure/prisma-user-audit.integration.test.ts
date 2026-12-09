@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaUserRepository } from '../../infrastructure/prisma-user.repository'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
-const repository = new PrismaUserRepository()
+const repository = new PrismaUserRepository(userDeactivationHooks)
 let tenantId: string
 let actorId: string
 let platformId: string

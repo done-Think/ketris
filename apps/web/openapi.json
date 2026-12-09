@@ -6312,6 +6312,79 @@
           "redoReason": { "type": "string", "nullable": true }
         },
         "required": ["status", "progress", "attemptsLeft", "redoReason"]
+      },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "PROPOSAL_RECEIVED",
+          "PROPOSAL_ANSWERED",
+          "CONTRACT_READY_TO_SIGN",
+          "CONTRACT_ACTIVATED",
+          "MAINTENANCE_OPENED",
+          "MAINTENANCE_UPDATED",
+          "MAINTENANCE_COMPLETED"
+        ]
+      },
+      "NotificationItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/NotificationKind" },
+          "params": { "type": "object", "additionalProperties": { "type": "string" } },
+          "href": { "type": "string", "nullable": true },
+          "read": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "kind", "params", "href", "read", "createdAt"]
+      },
+      "NotificationsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationItem" }
+          },
+          "unreadCount": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["items", "unreadCount"]
+      },
+      "MarkNotificationsReadRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "anyOf": [
+              { "type": "string", "enum": ["all"] },
+              {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            ]
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      },
+      "NotificationPreference": {
+        "type": "object",
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/NotificationKind" },
+          "inApp": { "type": "boolean" },
+          "email": { "type": "boolean" }
+        },
+        "required": ["kind", "inApp", "email"],
+        "additionalProperties": false
+      },
+      "NotificationPreferencesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationPreference" }
+          }
+        },
+        "required": ["items"]
       }
     },
     "parameters": {}
@@ -14091,6 +14164,71 @@
         "operationId": "postContractsByIdDocuments"
       }
     },
+    "/contracts/{id}/documents/generate": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Gera o PDF do contrato a partir do modelo padrão",
+        "description": "Preenche o modelo do tipo do contrato (residencial, comercial ou temporada) com os dados cadastrados e registra o PDF como nova versão do documento, ligada à revisão atual. Recusa gerar se algum dado obrigatório estiver vazio ou se o contrato já não puder ser editado.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento gerado e registrado, sem expor sua chave de storage.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractDocumentResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Metadados inválidos ou conteúdo incompatível com o PDF autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Serviço de documentos indisponível.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdDocumentsGenerate"
+      }
+    },
     "/contracts/{id}/documents/{documentId}/download": {
       "get": {
         "tags": ["Contracts"],
@@ -14109,6 +14247,12 @@
             "required": true,
             "name": "documentId",
             "in": "path"
+          },
+          {
+            "schema": { "type": "string", "enum": ["true", "false"] },
+            "required": false,
+            "name": "inline",
+            "in": "query"
           },
           {
             "in": "header",
@@ -21287,6 +21431,182 @@
           }
         },
         "operationId": "postFaceCheckCaptureByTokenAlternative"
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notificações"],
+        "summary": "Lista os avisos mais recentes de quem está autenticado",
+        "description": "Devolve até 30 avisos, do mais novo para o mais antigo, e o total de avisos não lidos.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Avisos e total de não lidos.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationsResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticação necessária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getNotifications",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/notifications/read": {
+      "post": {
+        "tags": ["Notificações"],
+        "summary": "Marca avisos como lidos",
+        "description": "Use `ids: \"all\"` para marcar todos. Só afeta os avisos de quem está autenticado.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MarkNotificationsReadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Avisos marcados como lidos." },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação necessária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postNotificationsRead",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/notifications/preferences": {
+      "get": {
+        "tags": ["Notificações"],
+        "summary": "Lista as preferências de aviso por tipo e canal",
+        "description": "Todo tipo é listado; sem escolha salva, o sino e o e-mail ficam ligados.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Preferências por tipo de aviso.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationPreferencesResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticação necessária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getNotificationsPreferences",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      },
+      "put": {
+        "tags": ["Notificações"],
+        "summary": "Liga ou desliga o sino e o e-mail de um tipo de aviso",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotificationPreference" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferência salva.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationPreference" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação necessária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "putNotificationsPreferences",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
       }
     }
   },

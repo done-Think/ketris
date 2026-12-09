@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -43,7 +43,7 @@ function renderMobileSearchBox(overrides: Partial<MobileSearchBoxProps> = {}) {
 
 describe('MobileSearchBox', () => {
   it('opens a full-screen dialog with the same filters as the desktop search', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderMobileSearchBox()
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -58,7 +58,7 @@ describe('MobileSearchBox', () => {
   })
 
   it('opens the selected filter menu and closes everything on dismiss', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const props = renderMobileSearchBox()
 
     await user.click(screen.getByRole('button', { name: 'Buscar por bairro, cidade...' }))

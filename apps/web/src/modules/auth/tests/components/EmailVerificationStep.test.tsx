@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EmailVerificationStep } from '../../components/EmailVerificationStep'
@@ -27,7 +27,7 @@ function renderStep(onConfirmed = vi.fn().mockResolvedValue(undefined)) {
   }
 }
 async function submitCode() {
-  const user = userEvent.setup()
+  const user = setupUser()
   await user.type(screen.getAllByLabelText(/Código de verificação/)[0], '123456')
   await user.click(screen.getByRole('button', { name: /^Confirmar$/ }))
 }

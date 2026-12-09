@@ -5,7 +5,7 @@ import type { AlternativeRequestInput, CaptureMode, CaptureSessionView } from '.
 
 import { captureService } from '../services/capture-service'
 import { useCaptureRequestSignal } from '../stores/CaptureFlowProvider'
-import { captureKeys } from './capture-query-keys'
+import { captureKeys } from '../config/capture-query-keys'
 
 function useSetCaptureSession(token: string) {
   const queryClient = useQueryClient()

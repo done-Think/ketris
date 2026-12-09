@@ -12,12 +12,14 @@ describe('requiresApiContract', () => {
     expect(requiresApiContract(path)).toBe(false)
   })
 
-  it.each(['/api/properties', '/api/internal/other', '/api/auth/me'])(
-    'still requires the contract on %s',
-    (path) => {
-      expect(requiresApiContract(path)).toBe(true)
-    },
-  )
+  it.each([
+    '/api/properties',
+    '/api/internal/other',
+    '/api/internal/face_check/new-worker',
+    '/api/auth/me',
+  ])('still requires the contract on %s', (path) => {
+    expect(requiresApiContract(path)).toBe(true)
+  })
 
   it.each([
     '/api/instagram/oauth/callback',

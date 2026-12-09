@@ -54,13 +54,15 @@ model Tenant {
   faceCheckRateLimits           FaceCheckRateLimit[]
   statusChanges                 TenantStatusChange[]
 
-  crmAuditEvents        CrmAuditEvent[]
-  teamInvitations       TeamInvitation[]
-  brokerGoals           BrokerGoal[]
-  portfolioTransfers    PortfolioTransfer[]
-  favoriteProperties    FavoriteProperty[]
-  instagramConnections  InstagramConnection[]
-  instagramPublications InstagramPublication[]
+  crmAuditEvents          CrmAuditEvent[]
+  teamInvitations         TeamInvitation[]
+  brokerGoals             BrokerGoal[]
+  portfolioTransfers      PortfolioTransfer[]
+  favoriteProperties      FavoriteProperty[]
+  userNotifications       UserNotification[]
+  notificationPreferences NotificationPreference[]
+  instagramConnections    InstagramConnection[]
+  instagramPublications   InstagramPublication[]
 
   @@map("tenants")
 }
@@ -181,6 +183,8 @@ model UserAuditEvent {
 
 model User {
   leadBrokerAccess        LeadBrokerAccess[]
+  notifications           UserNotification[]
+  notificationPreferences NotificationPreference[]
   opportunityBrokerAccess OpportunityBrokerAccess[]
   id                      String                    @id @default(cuid())
   tenantId                String
@@ -287,16 +291,16 @@ model User {
 }
 
 model RefreshToken {
-  id        String    @id @default(cuid())
-  tokenHash String    @unique
-  userId    String
-  tenantId  String
-  expiresAt DateTime
-  revokedAt DateTime?
-  rotatedAt DateTime?
+  id           String    @id @default(cuid())
+  tokenHash    String    @unique
+  userId       String
+  tenantId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  rotatedAt    DateTime?
   replacedById String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now()) @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
 
   user User @relation(fields: [userId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
@@ -728,6 +732,56 @@ model FavoriteProperty {
 }
 
 // ---------------------------------------------------------------------------
+// Avisos persistidos e preferências (módulo `notifications`)
+// ---------------------------------------------------------------------------
+
+enum NotificationKind {
+  PROPOSAL_RECEIVED
+  PROPOSAL_ANSWERED
+  CONTRACT_READY_TO_SIGN
+  CONTRACT_ACTIVATED
+  MAINTENANCE_OPENED
+  MAINTENANCE_UPDATED
+  MAINTENANCE_COMPLETED
+}
+
+// Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,
+// então cada pessoa o vê no próprio idioma.
+model UserNotification {
+  id        String           @id @default(cuid())
+  tenantId  String
+  userId    String
+  kind      NotificationKind
+  params    Json             @default("{}")
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@index([tenantId])
+  @@map("user_notifications")
+}
+
+// Opt-out por tipo e canal: sem linha, o aviso chega no sino e por e-mail.
+model NotificationPreference {
+  userId   String
+  tenantId String
+  kind     NotificationKind
+  inApp    Boolean          @default(true)
+  email    Boolean          @default(true)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@id([userId, kind])
+  @@index([tenantId])
+  @@map("notification_preferences")
+}
+
+// ---------------------------------------------------------------------------
 // Oportunidade / Proposta (módulo `crm`)
 // ---------------------------------------------------------------------------
 
@@ -821,12 +875,12 @@ enum LeadStage {
 model Lead {
   brokerAccess   LeadBrokerAccess[]
   contactId      String?
-  contact        Contact?         @relation(fields: [contactId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  contact        Contact?           @relation(fields: [contactId, tenantId], references: [id, tenantId], onDelete: NoAction)
   interactions   CrmInteraction[]
   lastContactAt  DateTime?
   updatedById    String?
-  updatedBy      User?            @relation("LeadUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  id             String           @id @default(cuid())
+  updatedBy      User?              @relation("LeadUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  id             String             @id @default(cuid())
   tenantId       String
   responsibleId  String
   propertyId     String?
@@ -836,12 +890,12 @@ model Lead {
   interest       String
   budget         String
   source         LeadSource
-  stage          LeadStage        @default(NEW)
+  stage          LeadStage          @default(NEW)
   firstContactAt DateTime?
   notes          String?
-  opportunityId  String?          @unique
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  opportunityId  String?            @unique
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   responsible User         @relation("LeadResponsible", fields: [responsibleId], references: [id])
@@ -1020,11 +1074,11 @@ model Contract {
 
   @@unique([id, tenantId])
   @@unique([tenantId, code])
+  @@unique([propertyId], map: "contracts_one_active_per_property", where: raw("status = 'ACTIVE'"))
+  @@unique([sourceOpportunityId], map: "contracts_one_open_per_opportunity", where: raw("status <> 'CANCELED'"))
   @@index([updatedById])
   @@index([tenantId])
   @@index([tenantId, status])
-  @@unique([propertyId], map: "contracts_one_active_per_property", where: raw("status = 'ACTIVE'"))
-  @@unique([sourceOpportunityId], map: "contracts_one_open_per_opportunity", where: raw("status <> 'CANCELED'"))
   @@index([sourceOpportunityId])
   @@index([tenantId, createdAt(sort: Desc), id], map: "contracts_tenant_created_at_id_idx")
   @@index([tenantId, updatedAt(sort: Desc), id], map: "contracts_tenant_updated_at_id_idx")

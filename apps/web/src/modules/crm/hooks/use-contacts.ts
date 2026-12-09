@@ -1,35 +1,10 @@
 import { queryDomainKeys } from '@shared/config/query-domains'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { crmQueryKeys } from './use-opportunities'
+import { crmContactQueryKeys, crmQueryKeys } from '../config/crm-query-keys'
 
 import { crmService } from '../services/crm-service'
 import type { ContactFilters, UpdateContactInput } from '../types/contact'
-
-function normalizeFilters(filters: ContactFilters) {
-  return {
-    ...filters,
-    type: filters.type ?? null,
-    q: filters.q ?? null,
-    includeArchived: filters.includeArchived ?? false,
-  }
-}
-
-export const crmContactQueryKeys = {
-  all: queryDomainKeys.crmContacts,
-  tenant: (tenantId: string | undefined) => [...crmContactQueryKeys.all, tenantId] as const,
-  lists: (tenantId: string | undefined) =>
-    [...crmContactQueryKeys.tenant(tenantId), 'list'] as const,
-  list: (
-    tenantId: string | undefined,
-    filters: ContactFilters = {},
-    actorKey: readonly string[] = [],
-  ) => [...crmContactQueryKeys.lists(tenantId), actorKey, normalizeFilters(filters)] as const,
-  details: (tenantId: string | undefined) =>
-    [...crmContactQueryKeys.tenant(tenantId), 'detail'] as const,
-  detail: (tenantId: string | undefined, contactId: string, actorKey: readonly string[] = []) =>
-    [...crmContactQueryKeys.details(tenantId), contactId, actorKey] as const,
-}
 
 export function useContacts(filters: ContactFilters = {}) {
   const scope = useTenantSessionScope()

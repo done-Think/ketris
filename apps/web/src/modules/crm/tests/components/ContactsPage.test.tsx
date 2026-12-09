@@ -3,7 +3,7 @@ vi.mock('../../hooks/use-leads', () => ({
 }))
 import { ThemeProvider } from '@mui/material'
 import { render, screen, within, waitFor, fireEvent } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -119,7 +119,7 @@ describe('ContactsPage', () => {
   })
 
   it('opens a prefilled lead form from the existing contact action', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderContactsPage()
     const table = screen.getByRole('table', { name: 'Contatos do CRM' })
     await user.click(within(table).getByRole('button', { name: 'Mais opções para Ricardo Mendes' }))
@@ -129,7 +129,7 @@ describe('ContactsPage', () => {
   })
 
   it('records a direct contact attempt and opens its history from the email menu item', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderContactsPage()
     const table = screen.getByRole('table', { name: 'Contatos do CRM' })
     expect(within(table).queryByRole('link', { name: contact.email })).not.toBeInTheDocument()
@@ -147,7 +147,7 @@ describe('ContactsPage', () => {
   })
 
   it('opens and closes the interaction history for the selected contact', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderContactsPage()
     await user.click(
       within(screen.getByRole('table', { name: 'Contatos do CRM' })).getByRole('button', {
@@ -162,7 +162,7 @@ describe('ContactsPage', () => {
   })
 
   it('opens the create dialog and saves a new contact', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mocks.createContactMutateAsync.mockResolvedValueOnce(contact)
     renderContactsPage()
 
@@ -179,7 +179,7 @@ describe('ContactsPage', () => {
   })
 
   it('opens the edit dialog pre-filled and saves the changes', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mocks.updateContactMutateAsync.mockResolvedValueOnce(contact)
     renderContactsPage()
 
@@ -196,7 +196,7 @@ describe('ContactsPage', () => {
   })
 
   it('archives a contact after confirming', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mocks.archiveContactMutateAsync.mockResolvedValueOnce({
       ...contact,
       archivedAt: '2026-09-01T00:00:00.000Z',

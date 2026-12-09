@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { useForm } from 'react-hook-form'
@@ -69,7 +70,7 @@ describe('CreatePropertyValuesStepFields', () => {
   })
 
   it('lets the user replace or clear the optional observation without losing selected conditions', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     let observation = ''
     render(
       <Wrapper
@@ -90,7 +91,7 @@ describe('CreatePropertyValuesStepFields', () => {
     expect(screen.getByRole('checkbox', { name: 'Exige caução' })).toBeChecked()
   })
   it('allows financing with a down payment and blocks the incompatible cash-only option', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Wrapper />)
     await user.click(screen.getByRole('checkbox', { name: 'Aceita financiamento' }))
     await user.click(screen.getByRole('checkbox', { name: 'Exige entrada' }))
@@ -103,7 +104,7 @@ describe('CreatePropertyValuesStepFields', () => {
   })
 
   it('offers the deposit option only for rental properties and supports keyboard selection', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Wrapper purpose={['RENT']} />)
     expect(screen.queryByRole('checkbox', { name: 'Aceita financiamento' })).not.toBeInTheDocument()
     const deposit = screen.getByRole('checkbox', { name: 'Exige caução' })
@@ -126,7 +127,7 @@ describe('CreatePropertyValuesStepFields', () => {
   it.each(['hover', 'keyboard', 'click'])(
     'explains the condition on %s and closes on Escape',
     async (interaction) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<Wrapper />)
       const help = screen.getByRole('button', { name: 'Sobre as condições de negociação' })
       if (interaction === 'hover') await user.hover(help)

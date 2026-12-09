@@ -10,5 +10,6 @@ export const authQueryKeys = {
       scope.role ?? null,
     ] as const,
   users: (scope: AuthQueryScope) => [...authQueryKeys.scope(scope), 'users'] as const,
+  agencySearch: (query: string) => ['register', 'agencies', query] as const,
   currentUser: (scope: AuthQueryScope) => [...authQueryKeys.scope(scope), 'current-user'] as const,
 }

@@ -11,7 +11,7 @@ import {
   readLocalUpload,
   getContentTypeFromMediaKey,
 } from '@server/shared/storage/local-media-storage'
-import { propertyMediaStorageError } from '@server/properties/infrastructure/property-media-storage-error'
+import { propertyMediaStorageError } from '@server/properties/public/property-media-storage-error'
 
 export const GET = withErrorHandling(
   async (_request: NextRequest, context: PropertyMediaRouteContext) => {

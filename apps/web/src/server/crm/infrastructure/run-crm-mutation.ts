@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
 import { ContactEmailAlreadyExistsError, CrmRecordNotFoundError } from '../domain/errors'
+import { lockCrmTenant } from './crm-tenant-lock'
 import type { CrmDatabase, CrmScope } from '../types/prisma'
 
 export async function runCrmMutation<T>(
@@ -9,7 +10,7 @@ export async function runCrmMutation<T>(
 ): Promise<T> {
   try {
     return await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`crm:${scope.actorTenantId}`}, 0))`
+      await lockCrmTenant(tx, scope.actorTenantId)
       return work(tx)
     })
   } catch (error) {

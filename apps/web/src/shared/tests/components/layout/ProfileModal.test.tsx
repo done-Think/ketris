@@ -1,7 +1,7 @@
 import LogoutIcon from '@mui/icons-material/Logout'
 import { createRef, useRef, useState } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ProfileModal } from '../../../components/layout/ProfileModal'
@@ -94,7 +94,7 @@ function ProfileMenuHarness({ onClose = vi.fn() }: { onClose?: () => void }) {
 
 describe('ProfileModal acessibilidade', () => {
   it('mantém o foco dentro do painel ao navegar com Tab', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<ProfileMenuHarness />)
 
     await user.click(screen.getByRole('button', { name: 'Abrir perfil' }))
@@ -108,7 +108,7 @@ describe('ProfileModal acessibilidade', () => {
   })
 
   it('fecha com Esc e devolve o foco ao botão que abriu', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     render(<ProfileMenuHarness onClose={onClose} />)
     const opener = screen.getByRole('button', { name: 'Abrir perfil' })
