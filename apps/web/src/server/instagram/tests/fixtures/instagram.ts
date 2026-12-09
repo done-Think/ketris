@@ -5,6 +5,7 @@ import type {
   InstagramMedia,
   InstagramTokenVault,
 } from '../../application/ports/instagram-api.port'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 import type { InstagramRepository } from '../../application/ports/instagram-repository.port'
 import type {
   InstagramConnection,
@@ -129,5 +130,6 @@ export function dependencies() {
       .mockReturnValue('https://ketris.example/photo.jpg?signature=signed'),
     remove: vi.fn<InstagramMedia['remove']>().mockResolvedValue(undefined),
   } satisfies InstagramMedia
-  return { repository, api, vault, media }
+  const failures = { report: vi.fn<FailureReporter['report']>() } satisfies FailureReporter
+  return { repository, api, vault, media, failures }
 }

@@ -196,7 +196,8 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     summary: 'Retorno do Instagram Login',
     description:
       'Chamado pelo navegador ao voltar da Meta com `code` e `state`. Usa a sessão do Ketris e o ' +
-      'cookie de estado; sempre redireciona para `/pt/dashboard/profile?instagram=connected|error`.',
+      'cookie de estado; redireciona para `/{locale}/dashboard/profile?instagram=connected|error` ' +
+      'no idioma do cookie `NEXT_LOCALE`.',
     request: {
       query: z.object({
         code: z.string().optional(),

@@ -59,7 +59,13 @@ describe('Reviewed Instagram photo crops', () => {
   it('uses the saved crop when the background worker prepares the photo', async () => {
     const d = dependencies()
     d.repository.claim.mockResolvedValue({ ...publication(), imageCrops: [crop] })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.media.prepare).toHaveBeenCalledWith('tenant-a', 'job-1', [url], [crop])
   })
   it.each([

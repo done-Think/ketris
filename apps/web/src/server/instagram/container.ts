@@ -10,7 +10,9 @@ import { MetaInstagramApi } from './infrastructure/meta-instagram-api'
 import { PrismaInstagramRepository } from './infrastructure/prisma-instagram.repository'
 import { EncryptedInstagramTokenVault } from './infrastructure/token-vault'
 import { S3InstagramMedia } from './infrastructure/s3-instagram-media'
+import { RunInstagramMaintenanceUseCase } from './application/use-cases/run-instagram-maintenance.use-case'
 import { DeleteInstagramDataUseCase } from './application/use-cases/delete-instagram-data.use-case'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { CheckPropertyInstagramPublicationsUseCase } from './application/use-cases/check-property-instagram-publications.use-case'
 
 const repository = new PrismaInstagramRepository()
@@ -19,6 +21,13 @@ const vault = new EncryptedInstagramTokenVault()
 const media = new S3InstagramMedia()
 const check = new CheckInstagramPublicationUseCase(repository, api, vault)
 const list = new ListInstagramPublicationsUseCase(repository)
+const processPublication = new ProcessInstagramPublicationUseCase(
+  repository,
+  api,
+  vault,
+  media,
+  failureReporter,
+)
 export const instagramContainer = {
   repository,
   list,
@@ -26,6 +35,7 @@ export const instagramContainer = {
   retry: new RetryInstagramPublicationUseCase(repository),
   connect: new ConnectInstagramUseCase(repository, api, vault),
   queue: new QueueInstagramPublicationUseCase(repository, vault, api),
-  process: new ProcessInstagramPublicationUseCase(repository, api, vault, media),
+  process: processPublication,
+  maintenance: new RunInstagramMaintenanceUseCase(repository, processPublication, failureReporter),
   deleteData: new DeleteInstagramDataUseCase(repository, media),
 }

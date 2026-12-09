@@ -1958,7 +1958,7 @@ export interface paths {
     }
     /**
      * Retorno do Instagram Login
-     * @description Chamado pelo navegador ao voltar da Meta com `code` e `state`. Usa a sessão do Ketris e o cookie de estado; sempre redireciona para `/pt/dashboard/profile?instagram=connected|error`.
+     * @description Chamado pelo navegador ao voltar da Meta com `code` e `state`. Usa a sessão do Ketris e o cookie de estado; redireciona para `/{locale}/dashboard/profile?instagram=connected|error` no idioma do cookie `NEXT_LOCALE`.
      */
     get: operations['getInstagramOauthCallback']
     put?: never
