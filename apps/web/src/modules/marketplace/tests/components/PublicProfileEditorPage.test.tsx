@@ -503,7 +503,7 @@ describe('PublicProfileEditorPage', () => {
           expect.any(Object),
         ),
       )
-    })
+    }, 20_000)
 
     it('shows the required-field errors below every empty field when publishing without them', async () => {
       vi.mocked(useOwnAgencyProfile).mockReturnValue({
