@@ -1,23 +1,24 @@
-import { updateCrmPortfolioAccess } from './crm-portfolio-access'
 import type { Prisma } from '@prisma/client'
+import { shareAgendaEventParticipants } from '@server/agenda/public/participants'
 import { recordUserAudit } from '@server/auth/public/user-audit'
 import {
-  readPropertyAccessHistory,
-  recordPropertyAccessHistory,
-} from '@server/properties/public/property-access'
+  lockCrmTenant,
+  recordCrmBrokerAccessAudit,
+  updateCrmBrokerAccess,
+} from '@server/crm/public/broker-access'
+import { sharePropertyBrokerAccess } from '@server/properties/public/broker-access'
 import { InvalidTransferDestinationError, TeamMemberNotFoundError } from '../domain/errors'
 import type { TeamPortfolioAccessCommand } from '../types/team-repository'
 import type { TeamTransferResult } from '../types/team'
 import { lockPortfolioPeople } from './property-portfolio'
-import { lockAgendaEvent } from '@server/agenda/public/agenda-visit-reservation'
 
+// The team module only orchestrates: each module owns the writes to its own tables.
 export async function shareBrokerPortfolio(
   tx: Prisma.TransactionClient,
   command: TeamPortfolioAccessCommand,
 ): Promise<TeamTransferResult> {
-  const { tenantId, sourceId, destinationId, items, actor, now } = command
-  await tx.$queryRaw`SELECT id FROM tenants WHERE id = ${tenantId} FOR UPDATE`
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`crm:${tenantId}`}, 0))`
+  const { tenantId, sourceId, destinationId, items, actor, now, revoke } = command
+  await lockCrmTenant(tx, tenantId)
   await lockPortfolioPeople(tx, command)
   const source = await tx.user.findFirst({
     where: { tenantId, id: sourceId, OR: [{ role: 'AGENT' }, { role: 'OWNER', id: actor.id }] },
@@ -35,131 +36,38 @@ export async function shareBrokerPortfolio(
     opportunityIds: [],
     eventIds: [],
   }
-  if (items.properties) {
-    const propertyScope: Prisma.PropertyWhereInput = {
+  if (items.properties)
+    result.propertyIds = await sharePropertyBrokerAccess(tx, {
       tenantId,
-      OR: [
-        { responsibleId: sourceId },
-        {
-          brokerAccess: {
-            some: {
-              tenantId,
-              userId: sourceId,
-              user: {
-                active: true,
-                role: 'AGENT',
-                membershipApprovedAt: { not: null },
-                OR: [{ teamInvitation: null }, { teamInvitation: { acceptedAt: { not: null } } }],
-              },
-            },
-          },
-        },
-      ],
-    }
-    const properties = await tx.property.findMany({
-      where: propertyScope,
-      select: { id: true },
+      sourceId,
+      destinationId,
+      actorId: actor.id,
+      revoke,
     })
-    const before = await readPropertyAccessHistory(
-      tx,
-      tenantId,
-      properties.map((row) => row.id),
-    )
-    const authorized = await tx.property.findMany({
-      where: { AND: [propertyScope, { id: { in: before.map((row) => row.id) } }] },
-      select: { id: true, responsibleId: true },
-    })
-    const existing = await tx.propertyBrokerAccess.findMany({
-      where: { tenantId, userId: destinationId },
-      select: { propertyId: true },
-    })
-    const existingIds = new Set(existing.map((row) => row.propertyId))
-    const targets = authorized.filter(
-      (row) =>
-        row.responsibleId !== destinationId &&
-        (command.revoke ? existingIds.has(row.id) : !existingIds.has(row.id)),
-    )
-    if (command.revoke) {
-      await tx.propertyBrokerAccess.deleteMany({
-        where: {
-          tenantId,
-          userId: destinationId,
-          propertyId: { in: targets.map((row) => row.id) },
-        },
-      })
-    } else if (targets.length)
-      await tx.propertyBrokerAccess.createMany({
-        data: targets.map((row) => ({ tenantId, propertyId: row.id, userId: destinationId })),
-        skipDuplicates: true,
-      })
-    await recordPropertyAccessHistory(tx, tenantId, before, actor.id)
-    result.propertyIds = targets.map((row) => row.id)
-  }
-  const crmAccess = await updateCrmPortfolioAccess(tx, command)
+  const crmAccess = await updateCrmBrokerAccess(tx, {
+    tenantId,
+    sourceId,
+    destinationId,
+    items,
+    revoke,
+  })
   result.leadIds = crmAccess.leadIds
   result.opportunityIds = crmAccess.opportunityIds
-  if (items.futureEvents) {
-    const events = await tx.agendaEvent.findMany({
-      where: {
-        tenantId,
-        responsibleId: sourceId,
-        start: { gte: now },
-        status: { in: ['CONFIRMED', 'PENDING', 'RESCHEDULE'] },
-      },
-      select: { id: true },
-      orderBy: { id: 'asc' },
+  if (items.futureEvents)
+    result.eventIds = await shareAgendaEventParticipants(tx, {
+      tenantId,
+      sourceId,
+      destinationId,
+      actorId: actor.id,
+      now,
+      revoke,
     })
-    for (const event of events) {
-      await lockAgendaEvent(tx, tenantId, event.id)
-      const current = await tx.agendaEvent.findFirst({
-        where: {
-          tenantId,
-          id: event.id,
-          responsibleId: sourceId,
-          start: { gte: now },
-          status: { in: ['CONFIRMED', 'PENDING', 'RESCHEDULE'] },
-        },
-        select: { id: true, ownerUserId: true },
-      })
-      if (!current || current.ownerUserId === destinationId) continue
-      const shared = command.revoke
-        ? await tx.agendaEventParticipant.deleteMany({
-            where: { eventId: current.id, userId: destinationId },
-          })
-        : await tx.agendaEventParticipant.createMany({
-            data: [{ eventId: current.id, userId: destinationId }],
-            skipDuplicates: true,
-          })
-      if (!shared.count) continue
-      await tx.agendaEventAudit.create({
-        data: {
-          tenantId,
-          eventId: current.id,
-          actorUserId: actor.id,
-          action: 'UPDATED',
-          changedFields: ['participants'],
-        },
-      })
-      result.eventIds.push(current.id)
-    }
-  }
-  for (const [entityType, ids] of [
-    ['LEAD', result.leadIds],
-    ['OPPORTUNITY', result.opportunityIds],
-  ] as const) {
-    if (ids.length)
-      await tx.crmAuditEvent.createMany({
-        data: ids.map((entityId) => ({
-          tenantId,
-          entityType,
-          entityId,
-          actorUserId: actor.id,
-          actorRole: 'OWNER',
-          action: 'UPDATED',
-          changedFields: ['brokerAccess'],
-        })),
-      })
-  }
+  await recordCrmBrokerAccessAudit(tx, {
+    tenantId,
+    actorId: actor.id,
+    leadIds: result.leadIds,
+    opportunityIds: result.opportunityIds,
+  })
   await recordUserAudit(tx, {
     tenantId,
     userId: destinationId,

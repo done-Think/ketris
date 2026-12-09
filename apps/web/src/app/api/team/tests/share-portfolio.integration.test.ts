@@ -293,6 +293,53 @@ describe('Share broker portfolio', () => {
     ).toBe(2)
   })
 
+  it('revokes access idempotently and only for the selected recipient', async () => {
+    const { tenantId, ownerToken, sourceId } = integration.fixture
+    const kept = (await user('Kept recipient')).id
+    const revoked = (await user('Revoked recipient')).id
+    const items = { properties: true, leads: true, opportunities: false, futureEvents: true }
+    expect((await request([kept, revoked], items)).status).toBe(200)
+    const grants = await prisma.propertyBrokerAccess.count({ where: { tenantId, userId: revoked } })
+    expect(grants).toBeGreaterThan(0)
+    const first = await request(revoked, items, ownerToken, sourceId, true)
+    expect(first.status).toBe(200)
+    expect((await first.json()).shared.properties).toBe(grants)
+    expect(await prisma.propertyBrokerAccess.count({ where: { tenantId, userId: revoked } })).toBe(
+      0,
+    )
+    const again = await request(revoked, items, ownerToken, sourceId, true)
+    expect(again.status).toBe(200)
+    expect((await again.json()).shared).toMatchObject({ properties: 0, leads: 0, futureEvents: 0 })
+    expect(await prisma.propertyBrokerAccess.count({ where: { tenantId, userId: kept } })).toBe(
+      grants,
+    )
+    expect(await prisma.agendaEventParticipant.count({ where: { userId: revoked } })).toBe(0)
+  })
+
+  it('serializes concurrent shares to the same recipient without duplicates or deadlocks', async () => {
+    const { tenantId } = integration.fixture
+    const destinationId = (await user('Concurrent recipient')).id
+    const items = { properties: true, leads: true, opportunities: true, futureEvents: true }
+    const responses = await Promise.all([
+      request(destinationId, items),
+      request(destinationId, items),
+      request(destinationId, items),
+    ])
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 200])
+    const totals = await Promise.all(
+      responses.map(async (response) => (await response.json()).shared),
+    )
+    expect(totals.reduce((sum, shared) => sum + shared.properties, 0)).toBe(
+      await prisma.propertyBrokerAccess.count({ where: { tenantId, userId: destinationId } }),
+    )
+    const participants = await prisma.agendaEventParticipant.groupBy({
+      by: ['eventId'],
+      where: { userId: destinationId },
+      _count: true,
+    })
+    expect(participants.every((row) => row._count === 1)).toBe(true)
+  })
+
   it('rejects foreign, inactive and unapproved recipients, foreign sources and non-managers', async () => {
     const { foreignUserId, sourceId, ownerToken, agentToken } = integration.fixture
     const items = { properties: true, leads: true, opportunities: true, futureEvents: true }
