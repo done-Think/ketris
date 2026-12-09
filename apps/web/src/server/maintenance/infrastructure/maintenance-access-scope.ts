@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { isAgencyManager } from '@server/auth/domain/roles'
+import { propertyBrokerAccessWhere } from '@server/properties/public/property-access'
 import type { MaintenanceActor } from '../types/maintenance-ticket'
 import type { MaintenanceContractRow } from '../types/prisma-maintenance-ticket-repository'
 
@@ -19,7 +20,11 @@ export function maintenanceTicketScope(
   if (actor.actorRole === 'AGENT')
     base.OR = [
       { responsibleId: actor.actorId },
-      { property: { responsibleId: actor.actorId, tenantId: actor.actorTenantId } },
+      {
+        property: propertyBrokerAccessWhere(actor.actorTenantId, actor.actorId, {
+          includeSharedBrokers: false,
+        }),
+      },
     ]
   else if (actor.actorRole === 'PROPERTY_OWNER')
     base.OR = [

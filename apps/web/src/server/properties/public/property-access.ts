@@ -4,3 +4,12 @@ export {
   readPropertyAccessHistory,
   recordPropertyAccessHistory,
 } from '../infrastructure/property-access-history'
+export {
+  canAccessProperty,
+  propertyBrokerAccessWhere,
+} from '../infrastructure/property-access-policy'
+export type {
+  PropertyAccessActor,
+  PropertyAccessPolicyOptions,
+  PropertyAccessSubject,
+} from '../infrastructure/property-access-policy'
