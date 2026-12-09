@@ -3,6 +3,7 @@
 import { Controller, type FieldPath, type FieldValues } from 'react-hook-form'
 import { TextField } from '@mui/material'
 
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import type { RhfMaskedTextFieldProps } from '@shared/types'
 
 import { MaskedInput } from './MaskedInput'
@@ -20,6 +21,7 @@ export function RhfMaskedTextField<
   slotProps,
   ...textFieldProps
 }: RhfMaskedTextFieldProps<TFieldValues, TName>) {
+  const hydrated = useHydrated()
   return (
     <Controller
       control={control}
@@ -43,6 +45,7 @@ export function RhfMaskedTextField<
             htmlInput: {
               ...slotProps?.htmlInput,
               mask,
+              ...(hydrated ? {} : { readOnly: true }),
             },
           }}
         />

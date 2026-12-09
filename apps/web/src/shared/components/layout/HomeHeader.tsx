@@ -3,6 +3,7 @@
 import { styles } from '@shared/styles/home-header.styles'
 
 import { useState } from 'react'
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import {
   Avatar,
   Box,
@@ -41,6 +42,7 @@ export function HomeHeader({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const closeMobileMenu = () => setIsMobileMenuOpen(false)
   const t = useTranslations('marketplace.header')
+  const hydrated = useHydrated()
   const { data: session, status } = useSession()
   const showNotifications = status === 'authenticated' && session?.scope === 'tenant'
   const announcePropertyHref = status === 'authenticated' ? '/dashboard/properties' : '/login'
@@ -142,6 +144,7 @@ export function HomeHeader({
               aria-label={t('openMenu')}
               aria-controls="home-mobile-menu"
               aria-expanded={isMobileMenuOpen ? 'true' : undefined}
+              disabled={!hydrated}
               onClick={() => setIsMobileMenuOpen(true)}
               size="small"
               sx={styles.iconButton2}
