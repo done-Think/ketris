@@ -5,7 +5,7 @@ vi.mock('../../hooks/use-contacts', () => ({
   useCrmContactOptions: () => ({ data: [], isFetching: false }),
 }))
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CreateOpportunityDialog } from '../../components/opportunity-detail/CreateOpportunityDialog'
@@ -50,7 +50,7 @@ describe('CreateOpportunityDialog', () => {
   })
 
   it('validates required fields before saving', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onSave = vi.fn()
     render(
       <CreateOpportunityDialog
@@ -69,7 +69,7 @@ describe('CreateOpportunityDialog', () => {
   })
 
   it('selects a property and submits the form', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onSave = vi.fn()
     render(
       <CreateOpportunityDialog
@@ -101,7 +101,7 @@ describe('CreateOpportunityDialog', () => {
   })
 
   it('calls onClose from the cancel button', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     render(
       <CreateOpportunityDialog
@@ -118,7 +118,7 @@ describe('CreateOpportunityDialog', () => {
   })
 
   it('lets the OWNER pick another responsible, defaulting to themselves', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onSave = vi.fn()
     render(
       <CreateOpportunityDialog

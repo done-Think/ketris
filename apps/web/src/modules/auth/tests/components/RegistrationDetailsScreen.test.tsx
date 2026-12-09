@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { signIn } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,7 +44,7 @@ function renderScreen() {
   )
 }
 
-async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
+async function fillAndSubmit(user: ReturnType<typeof setupUser>) {
   await user.type(screen.getByLabelText(/Nome completo/), 'Corretor Teste')
   await user.type(screen.getByLabelText(/E-mail/), 'corretor@ketris.dev')
   await user.type(screen.getByLabelText(/Telefone/), '11999999999')
@@ -68,7 +68,7 @@ describe('RegistrationDetailsScreen', () => {
   })
 
   it('mostra passo 2 de 3 nos dados e passo 3 de 3 na confirmação do e-mail e no cadastro enviado', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'PENDING_APPROVAL',
       email: 'corretor@ketris.dev',
@@ -97,7 +97,7 @@ describe('RegistrationDetailsScreen', () => {
   }, 20000)
 
   it('troca pra tela de confirmação quando o cadastro fica pendente de aprovação', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'PENDING_APPROVAL',
       email: 'corretor@ketris.dev',
@@ -114,7 +114,7 @@ describe('RegistrationDetailsScreen', () => {
   }, 20000)
 
   it('pede confirmação de e-mail antes de redirecionar quando o cadastro é concluído', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'REGISTERED',
       user: {
@@ -152,7 +152,7 @@ describe('RegistrationDetailsScreen', () => {
   }, 20000)
 
   it('mostra a mensagem de erro sem trocar de tela quando o cadastro falha', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(registrationService.register).mockRejectedValue({
       isAxiosError: true,
       response: { data: { error: { code: 'EMAIL_ALREADY_IN_USE' } } },

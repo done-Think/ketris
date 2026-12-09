@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { createTheme, ThemeProvider } from '@mui/material'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,7 +35,7 @@ describe('property table navigation', () => {
   })
 
   it('requests another server page and resets pagination when sorting a column', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <ThemeProvider theme={theme}>
         <PropertiesDashboardPage />
@@ -59,7 +59,7 @@ describe('property table navigation', () => {
   })
 
   it('requests the selected page size from the server', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     // jsdom evaluates media types, but not viewport widths. Render the desktop controls.
     const desktopTheme = createTheme(theme)
     desktopTheme.breakpoints.up = () => '@media screen'

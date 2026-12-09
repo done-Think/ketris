@@ -1,6 +1,7 @@
 import { maintenanceTicketFixture } from '../fixtures/maintenance-ticket'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MaintenanceMutationOverrides } from '../../types/testing'
@@ -232,7 +233,7 @@ describe('MaintenanceTicketDetailPage', () => {
         permissions: { ...mockTicket.permissions!, edit: false, provider: false, complete: false },
       },
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     expect(
       screen.queryByRole('button', {
@@ -305,7 +306,7 @@ describe('MaintenanceTicketDetailPage', () => {
         },
       },
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     expect(screen.getByText(/Você pode acrescentar notas ou reabrir este chamado/)).toBeVisible()
     expect(screen.getByText(mockTicket.description)).toBeVisible()
@@ -337,7 +338,7 @@ describe('MaintenanceTicketDetailPage', () => {
         },
       },
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     await user.click(screen.getByRole('button', { name: 'Reabrir chamado' }))
     expect(screen.queryByLabelText('Status de reabertura')).not.toBeInTheDocument()
@@ -368,7 +369,7 @@ describe('MaintenanceTicketDetailPage', () => {
         },
       },
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     expect(
       screen.getByText(/Se o problema foi resolvido, você pode finalizar o chamado/),
@@ -437,7 +438,7 @@ describe('MaintenanceTicketDetailPage', () => {
           ),
         },
       } as unknown as ReturnType<typeof useMaintenanceOptions>)
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
       const actionMutation = vi.mocked(useMaintenanceAction).mock.results[0].value
       await user.click(screen.getByRole('button', { name: 'Associar contrato' }))
@@ -494,7 +495,7 @@ describe('MaintenanceTicketDetailPage', () => {
           },
         },
       })
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
       expect(screen.queryByRole('button', { name: 'Concluir atendimento' })).not.toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Finalizar chamado' }))
@@ -520,14 +521,14 @@ describe('MaintenanceTicketDetailPage', () => {
         },
       },
     })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     await user.click(screen.getByRole('button', { name: 'Finalizar chamado' }))
     await user.keyboard('{Escape}')
     expect(vi.mocked(useMaintenanceAction).mock.results[0].value.mutateAsync).not.toHaveBeenCalled()
   })
   it('completes service through the action mutation after confirmation', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
 
     const actionMutation = vi.mocked(useMaintenanceAction).mock.results[0].value
@@ -541,7 +542,7 @@ describe('MaintenanceTicketDetailPage', () => {
   })
 
   it('sends a note through the add-note mutation and clears the field on success', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
 
     const addNoteMutation = vi.mocked(useAddMaintenanceTicketNote).mock.results[0].value
@@ -586,7 +587,7 @@ describe('MaintenanceTicketDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Salvar data' })).toBeDisabled()
   })
   it('lets the agency team open and submit the existing provider modal', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
     await user.click(screen.getByRole('button', { name: 'Definir prestador' }))
     const confirm = screen.getByRole('button', { name: 'Confirmar' })
@@ -635,7 +636,7 @@ describe('MaintenanceTicketDetailPage', () => {
   })
 
   it('uploads a file through the attach-files button and the hidden file input', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceTicketDetailPage ticketId="MNT-0089" />)
 
     const uploadMutation = vi.mocked(useUploadMaintenanceTicketAttachment).mock.results[0].value

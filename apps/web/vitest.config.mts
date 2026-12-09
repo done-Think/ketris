@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   ssr: { noExternal: ['next-intl'] },
   test: {
+    name: 'unit',
     environment: 'jsdom',
     globals: true,
     minWorkers: 1,
@@ -13,11 +14,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/*.integration.test.ts'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'html'],
-      exclude: ['**/*.d.ts', '**/*.config.*', 'src/test/**'],
-    },
   },
   resolve: {
     alias: {

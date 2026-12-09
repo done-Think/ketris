@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -150,7 +150,7 @@ describe('Property contract participants', () => {
       .spyOn(contractsService, 'get')
       .mockRejectedValueOnce(new Error('Private contract details'))
       .mockResolvedValueOnce(leaseFixture())
-    const user = userEvent.setup()
+    const user = setupUser()
     renderSidebar()
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar os participantes do contrato.',

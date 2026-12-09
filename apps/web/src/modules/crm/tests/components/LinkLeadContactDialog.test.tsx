@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { theme } from '@shared/theme/theme'
 import { LinkLeadContactDialog } from '../../components/interactions/LinkLeadContactDialog'
@@ -59,7 +59,7 @@ beforeEach(() => {
 })
 describe('Explicit contact linking dialog', () => {
   it('requires a contact selection and links its ID instead of guessing by email', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const close = show()
     await user.click(screen.getByRole('button', { name: 'Vincular contato' }))
     expect(mocks.save).not.toHaveBeenCalled()
@@ -69,7 +69,7 @@ describe('Explicit contact linking dialog', () => {
     expect(close).toHaveBeenCalledOnce()
   })
   it('opens an explicit prefilled contact form before creating a new contact', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     show()
     await user.click(screen.getByRole('button', { name: 'Criar contato' }))
     expect(screen.getByLabelText(/^Nome/)).toHaveValue(lead.name)
@@ -83,7 +83,7 @@ describe('Explicit contact linking dialog', () => {
     )
   })
   it('does not create or link anything when cancelled', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const close = show()
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(close).toHaveBeenCalledOnce()

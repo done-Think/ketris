@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AgencyAutocomplete } from '../../components/AgencyAutocomplete'
@@ -30,7 +30,7 @@ describe('AgencyAutocomplete', () => {
   })
 
   it('não consulta a API nem lista imobiliárias antes de digitar ao menos 2 caracteres', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderAutocomplete()
 
     await user.click(screen.getByRole('combobox'))
@@ -41,7 +41,7 @@ describe('AgencyAutocomplete', () => {
   })
 
   it('busca (com debounce) e mostra as opções encontradas', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([
       { id: 'agency-1', name: 'Imobiliária Alameda' },
     ])
@@ -55,7 +55,7 @@ describe('AgencyAutocomplete', () => {
   })
 
   it('chama onChange com a imobiliária escolhida', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([
       { id: 'agency-1', name: 'Imobiliária Alameda' },
     ])
@@ -69,7 +69,7 @@ describe('AgencyAutocomplete', () => {
   })
 
   it('mostra o texto de nenhuma opção encontrada', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([])
 
     renderAutocomplete()

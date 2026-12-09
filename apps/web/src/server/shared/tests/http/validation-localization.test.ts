@@ -250,11 +250,11 @@ describe('request validation localization', () => {
     })
     const manual = new RequestValidationError(
       [validationIssue('file', 'fileRequired')],
-      'PROFILE_MEDIA_INVALID',
+      'MALFORMED_JSON_BODY',
     )
     expect(await handleRouteError(manual, request('en-US')).json()).toMatchObject({
       error: {
-        code: 'PROFILE_MEDIA_INVALID',
+        code: 'MALFORMED_JSON_BODY',
         issues: [{ path: 'file', message: 'Upload a file in the file field.' }],
       },
     })
@@ -269,9 +269,9 @@ describe('request validation localization', () => {
     const after = schema.safeParse('invalid')
     expect(after.success).toBe(false)
     if (!before.success && !after.success) expect(after.error.issues).toEqual(before.error.issues)
-    const error = new AppError('Mensagem de domínio.', { status: 409, code: 'DOMAIN_CONFLICT' })
+    const error = new AppError('Mensagem de domínio.', { status: 409, code: 'CONFLICT' })
     expect(await handleRouteError(error, request('en-US')).json()).toEqual({
-      error: { code: 'DOMAIN_CONFLICT', message: 'Mensagem de domínio.' },
+      error: { code: 'CONFLICT', message: 'Mensagem de domínio.' },
     })
   })
 })

@@ -4,7 +4,7 @@ import {
   maintenanceTicketFixture,
 } from '../fixtures/maintenance-ticket'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -297,7 +297,7 @@ describe('MaintenanceDashboardPage', () => {
         },
         isLoading: false,
       } as unknown as ReturnType<typeof useMaintenanceTickets>)
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<MaintenanceDashboardPage />)
       await user.click(
         screen.getByRole('button', { name: 'Ações do chamado Vazamento na cozinha' }),
@@ -353,7 +353,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('filters tickets by property', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
 
     await user.click(screen.getByRole('combobox', { name: 'Imóvel' }))
@@ -364,7 +364,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('opens filtered by the contract from the URL and clears that filter', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     navigation.search = new URLSearchParams({ contractId: 'contract-9' })
     render(<MaintenanceDashboardPage />)
 
@@ -387,7 +387,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('filters tickets by status', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
 
     await user.click(screen.getByRole('button', { name: /^Aberto/ }))
@@ -397,7 +397,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('filters by category through the shared controls and preserves global metrics', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
     await user.click(screen.getByRole('button', { name: 'Filtros' }))
     const dialog = screen.getByRole('dialog', { name: 'Filtros' })
@@ -413,7 +413,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('creates a ticket through the mutation and closes the dialog on success', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
 
     const createMutation = vi.mocked(useCreateMaintenanceTicket).mock.results[0].value
@@ -438,7 +438,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('prefills the edit dialog from the fetched ticket and saves through the update mutation', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
 
     await user.click(screen.getByRole('button', { name: 'Ações do chamado Vazamento na cozinha' }))
@@ -457,7 +457,7 @@ describe('MaintenanceDashboardPage', () => {
   })
 
   it('deletes a ticket after confirmation', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<MaintenanceDashboardPage />)
 
     const deleteMutation = vi.mocked(useDeleteMaintenanceTicket).mock.results[0].value

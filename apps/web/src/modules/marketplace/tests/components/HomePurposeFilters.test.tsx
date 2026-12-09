@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { expect, it, vi } from 'vitest'
 import { HomePage } from '../../components/HomePage'
 import { marketplaceService } from '../../services/marketplace-service'
@@ -54,7 +54,7 @@ it('updates the featured properties on purpose selection and preserves the price
     page: filters.page ?? 1,
     pageSize: filters.pageSize ?? 6,
   }))
-  const user = userEvent.setup()
+  const user = setupUser()
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<HomePage />, {
     wrapper: ({ children }: { children: ReactNode }) => (

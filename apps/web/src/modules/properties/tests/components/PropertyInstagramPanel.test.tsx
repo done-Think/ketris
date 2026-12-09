@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertyInstagramPanel } from '../../components/PropertyInstagramPanel'
 import { dashboardProperties } from '../fixtures/dashboard-properties'
@@ -58,7 +59,7 @@ describe('Personal Instagram publication panel', () => {
   }
 
   async function openReview() {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInstagramPanel property={property} />)
     await user.click(screen.getByRole('button', { name: 'Revisar publicação no Instagram' }))
     const dialog = screen.getByRole('dialog')

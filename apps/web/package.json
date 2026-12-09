@@ -15,7 +15,7 @@
     "typecheck": "node ../../scripts/typecheck.mjs",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --config vitest.coverage.config.mts --coverage",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "e2e": "cypress run",
     "e2e:open": "cypress open",

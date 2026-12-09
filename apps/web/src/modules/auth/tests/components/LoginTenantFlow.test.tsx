@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { signIn } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -51,7 +51,7 @@ describe('seleção de imobiliária vinculada às credenciais do formulário', (
   it.each(['email', 'password'] as const)(
     'limpa a seleção ao alterar %s e revalida as novas credenciais',
     async (field) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       render(
         <AuthQueryTestProvider>
           <LoginForm callbackUrl="/dashboard" />
@@ -88,7 +88,7 @@ describe('seleção de imobiliária vinculada às credenciais do formulário', (
         ],
       })
       .mockResolvedValue(authenticated)
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <LoginForm callbackUrl="/dashboard" />

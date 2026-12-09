@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useForm } from 'react-hook-form'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -54,7 +54,7 @@ describe('property address by postal code', () => {
     'accepts pasted CEP %s and looks it up using eight digits',
     async (value) => {
       lookup.mockResolvedValue(address)
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<Wrapper />)
       await user.click(screen.getByLabelText('CEP'))
       await user.paste(value)

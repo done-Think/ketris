@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import type { ReactElement } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -166,7 +166,7 @@ describe('PublicProfileEditorPage', () => {
           data: { ...draftAgencyProfile, status: 'PUBLISHED' },
         } as ReturnType<typeof useOwnAgencyProfile>)
       addressMocks.handles[kind] = handle
-      const user = userEvent.setup()
+      const user = setupUser()
       const view = renderWithTheme(<Component />)
       await user.click(screen.getByRole('button', { name: 'Visualizar' }))
       const preview = within(screen.getByRole('dialog'))
@@ -200,7 +200,7 @@ describe('PublicProfileEditorPage', () => {
       vi.mocked(useOwnAgencyProfile).mockReturnValue({ data: null } as ReturnType<
         typeof useOwnAgencyProfile
       >)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<Component />)
       await user.click(screen.getByRole('button', { name: 'Visualizar' }))
       const preview = within(screen.getByRole('dialog'))
@@ -255,7 +255,7 @@ describe('PublicProfileEditorPage', () => {
 
   describe('edit lock toggle', () => {
     it('starts with fields disabled and unlocks them after clicking Editar (broker)', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<PublicProfileEditorPage />)
 
       expect(screen.getByLabelText('Nome exibido')).toBeDisabled()
@@ -269,7 +269,7 @@ describe('PublicProfileEditorPage', () => {
     })
 
     it('does not save or re-lock the form when clicking Editar (broker)', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<PublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Editar' }))
@@ -280,7 +280,7 @@ describe('PublicProfileEditorPage', () => {
     })
 
     it('starts with fields disabled and unlocks them after clicking Editar (agency)', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       expect(screen.getByLabelText('Nome da imobiliária')).toBeDisabled()
@@ -307,7 +307,7 @@ describe('PublicProfileEditorPage', () => {
       vi.mocked(useOwnBrokerProfile).mockReturnValue({
         data: draftBrokerProfile,
       } as unknown as ReturnType<typeof useOwnBrokerProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<PublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Publicar' }))
@@ -321,7 +321,7 @@ describe('PublicProfileEditorPage', () => {
       vi.mocked(useOwnBrokerProfile).mockReturnValue({
         data: { ...draftBrokerProfile, displayName: 'Ana Souza' },
       } as unknown as ReturnType<typeof useOwnBrokerProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<PublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Publicar' }))
@@ -366,7 +366,7 @@ describe('PublicProfileEditorPage', () => {
       brokerProfileMocks.saveMutate.mockImplementation((_payload, options) => {
         options?.onSuccess?.()
       })
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<PublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Publicar' }))
@@ -393,7 +393,7 @@ describe('PublicProfileEditorPage', () => {
       vi.mocked(useOwnAgencyProfile).mockReturnValue({
         data: { ...draftAgencyProfile, displayName: 'Imobiliária Horizonte' },
       } as unknown as ReturnType<typeof useOwnAgencyProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Editar' }))
@@ -434,7 +434,7 @@ describe('PublicProfileEditorPage', () => {
           backgroundColor: '#FFFFFF',
         },
       } as unknown as ReturnType<typeof useOwnAgencyProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Editar' }))
@@ -474,7 +474,7 @@ describe('PublicProfileEditorPage', () => {
           logoUrl,
         },
       } as unknown as ReturnType<typeof useOwnAgencyProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       expect(screen.getByLabelText('E-mail')).toHaveValue('verified@example.com')
@@ -509,7 +509,7 @@ describe('PublicProfileEditorPage', () => {
       vi.mocked(useOwnAgencyProfile).mockReturnValue({
         data: { ...draftAgencyProfile, displayName: 'Imobiliária Horizonte' },
       } as unknown as ReturnType<typeof useOwnAgencyProfile>)
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Publicar' }))
@@ -556,7 +556,7 @@ describe('PublicProfileEditorPage', () => {
       agencyProfileMocks.saveMutate.mockImplementation((_payload, options) => {
         options?.onSuccess?.()
       })
-      const user = userEvent.setup()
+      const user = setupUser()
       renderWithTheme(<AgencyPublicProfileEditorPage />)
 
       await user.click(screen.getByRole('button', { name: 'Publicar' }))

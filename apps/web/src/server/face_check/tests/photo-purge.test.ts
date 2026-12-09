@@ -269,6 +269,47 @@ describe('versioned S3 session photo purge', () => {
     expect(send).toHaveBeenCalledTimes(2)
   })
 
+  it('finishes on the next run after a partial delete failure without deleting twice', async () => {
+    const otherKey = `${prefix}synthetic-selfie.enc`
+    const first = s3Mock([
+      {
+        IsTruncated: false,
+        Versions: [
+          { Key: key, VersionId: 'v1' },
+          { Key: otherKey, VersionId: 'v2' },
+        ],
+      },
+      { Errors: [{ Key: otherKey, VersionId: 'v2', Code: 'SlowDown', Message: 'retry later' }] },
+    ])
+    await expect(
+      purgeS3SessionPhotos({
+        client: first.client,
+        bucket,
+        tenantId,
+        sessionId,
+        guard: validGuard(),
+      }),
+    ).rejects.toMatchObject(failure)
+
+    const retry = s3Mock([
+      { IsTruncated: false, Versions: [{ Key: otherKey, VersionId: 'v2' }] },
+      {},
+      emptyPage,
+    ])
+    await purgeS3SessionPhotos({
+      client: retry.client,
+      bucket,
+      tenantId,
+      sessionId,
+      guard: validGuard(),
+    })
+
+    expect(retry.send).toHaveBeenCalledTimes(3)
+    expect(retry.send.mock.calls[1][0].input).toMatchObject({
+      Delete: { Objects: [{ Key: otherKey, VersionId: 'v2' }] },
+    })
+  })
+
   it('refuses to claim deletion completed when a version or marker remains afterwards', async () => {
     for (const remaining of [
       { IsTruncated: false, Versions: [{ Key: key, VersionId: 'surviving-photo' }] },

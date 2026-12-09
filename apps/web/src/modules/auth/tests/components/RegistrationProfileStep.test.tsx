@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RegistrationProfileStep } from '../../components/RegistrationProfileStep'
@@ -27,7 +27,7 @@ describe('RegistrationProfileStep', () => {
   it.each(['Corretor', 'Imobiliária', 'Construtora', 'Administradora de condomínios', 'Locatário'])(
     'permite selecionar o perfil %s pela caixa inteira',
     async (profileName) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderProfileStep()
 
       await user.click(screen.getByRole('radio', { name: profileName }))
@@ -38,7 +38,7 @@ describe('RegistrationProfileStep', () => {
   )
 
   it('permite alterar a seleção usando o teclado', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderProfileStep()
 
     const ownerOption = screen.getByRole('radio', { name: 'Proprietário' })
@@ -49,7 +49,7 @@ describe('RegistrationProfileStep', () => {
   })
 
   it('entrega o perfil selecionado ao avançar', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderProfileStep()
 
     await user.click(screen.getByRole('radio', { name: 'Imobiliária' }))

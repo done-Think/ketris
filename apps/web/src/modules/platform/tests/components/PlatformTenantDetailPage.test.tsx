@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -188,7 +188,7 @@ describe('PlatformTenantDetailPage', () => {
   })
 
   it('abre a edição da conta pelo cabeçalho', async () => {
-    const userEvents = userEvent.setup()
+    const userEvents = setupUser()
     renderPage()
 
     await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
@@ -201,7 +201,7 @@ describe('PlatformTenantDetailPage', () => {
   })
 
   it('cria o administrador com a senha visível sob demanda', async () => {
-    const userEvents = userEvent.setup()
+    const userEvents = setupUser()
     createAdmin.mockResolvedValue({ email: 'admin@ketris.dev' })
     renderPage()
     const form = screen.getByRole('region', { name: 'Novo administrador' })

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AuthQueryTestProvider } from '../fixtures/auth-query-provider'
@@ -22,13 +22,13 @@ function axiosErrorWithCode(code: string) {
   })
 }
 
-async function goToCodeStep(user: ReturnType<typeof userEvent.setup>) {
+async function goToCodeStep(user: ReturnType<typeof setupUser>) {
   await user.type(screen.getByLabelText('E-mail'), 'usuario@email.com')
   await user.click(screen.getByRole('button', { name: 'Enviar código' }))
   await screen.findByRole('heading', { name: 'Verifique seu e-mail' })
 }
 
-async function completeCodeStep(user: ReturnType<typeof userEvent.setup>) {
+async function completeCodeStep(user: ReturnType<typeof setupUser>) {
   await goToCodeStep(user)
   const boxes = screen.getAllByLabelText(/Código de verificação/)
   await user.click(boxes[0])
@@ -63,7 +63,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('valida o e-mail antes de avançar, sem pedir código nenhum', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -78,7 +78,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('pede o código por e-mail e avança pro passo do código, sem os campos de nova senha juntos', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -99,7 +99,7 @@ describe('PasswordRecoveryScreen', () => {
       axiosErrorWithCode('RATE_LIMIT_EXCEEDED'),
     )
 
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -118,7 +118,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('verifica o código automaticamente ao completar os 6 dígitos e avança pra nova senha', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -143,7 +143,7 @@ describe('PasswordRecoveryScreen', () => {
       axiosErrorWithCode('INVALID_RESET_CODE'),
     )
 
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -164,7 +164,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('exige pelo menos 8 caracteres na nova senha', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -181,7 +181,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('rejeita quando as senhas não coincidem', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -198,7 +198,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('permite mostrar e ocultar a senha digitada, em cada campo de forma independente', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -221,7 +221,7 @@ describe('PasswordRecoveryScreen', () => {
   })
 
   it('redefine a senha com sucesso, enviando o resetToken obtido na verificação, e mostra a confirmação', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -248,7 +248,7 @@ describe('PasswordRecoveryScreen', () => {
       axiosErrorWithCode('UNKNOWN'),
     )
 
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -277,7 +277,7 @@ describe('PasswordRecoveryScreen', () => {
         ],
       })
       .mockResolvedValueOnce({ resetToken: 'selected-account-token' })
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -315,7 +315,7 @@ describe('PasswordRecoveryScreen', () => {
     vi.mocked(passwordRecoveryService.resetPassword).mockRejectedValue(
       axiosErrorWithCode('INVALID_RESET_TOKEN'),
     )
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />

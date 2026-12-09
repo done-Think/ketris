@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RegistrationDetailsForm } from '../../components/RegistrationDetailsForm'
@@ -31,7 +31,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it('botão de criar conta fica desabilitado até os termos serem aceitos', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderForm('broker')
 
     const submitButton = screen.getByRole('button', { name: 'Criar conta' })
@@ -45,7 +45,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it('valida os campos obrigatórios antes de continuar', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const submit = vi.fn()
     renderForm('broker', submit)
 
@@ -76,7 +76,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it('alterna a visibilidade de senha e confirmar senha de forma independente', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderForm('broker')
 
     const passwordInput = screen.getByLabelText(/^Senha/)
@@ -99,7 +99,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it('envia dados válidos e normalizados para um proprietário', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const submit = vi.fn()
     renderForm('owner', submit)
 

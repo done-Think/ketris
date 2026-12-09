@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TenantUsersList } from '../../components/TenantUsersList'
@@ -16,7 +16,7 @@ vi.mock('../../hooks/use-platform-actor', () => ({
 
 describe('existing Platform list behavior', () => {
   it('reaches the users after the hundredth record through the server pages', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     vi.mocked(useTenantUsers).mockImplementation((_tenantId, page: number, pageSize: number) => ({
       data: {
         users: Array.from({ length: pageSize }, (_, index) => ({

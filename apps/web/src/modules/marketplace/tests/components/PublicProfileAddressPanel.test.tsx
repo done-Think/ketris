@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { theme } from '@shared/theme/theme'
 import { PublicProfileAddressPanel } from '../../components/public-profile-editor/PublicProfileAddressPanel'
@@ -31,7 +31,7 @@ function setup(published = true) {
   const view = render(tree(published))
   return {
     submit,
-    user: userEvent.setup(),
+    user: setupUser(),
     setPublished: (value: boolean) => view.rerender(tree(value)),
   }
 }

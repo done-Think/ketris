@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -29,7 +29,7 @@ function renderForm() {
 }
 
 async function submit(email = 'socia@ketris.dev', password = 'senha-forte-123') {
-  const user = userEvent.setup()
+  const user = setupUser()
   await user.type(screen.getByLabelText('E-mail'), email)
   await user.type(screen.getByLabelText('Senha'), password)
   await user.click(screen.getByRole('button', { name: 'Entrar' }))

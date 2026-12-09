@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { notFound } from 'next/navigation'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -172,7 +173,7 @@ describe('Renter properties', () => {
   )
 
   it('allows only data and media tabs and does not fetch administrative contracts', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyDetailDashboardPage propertyId={property.id} />)
     expect(screen.getByText('My rented apartment')).toBeVisible()
     expect(
