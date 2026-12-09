@@ -49,6 +49,10 @@
         "title": "Contract activated",
         "message": "The contract for {property} was activated."
       },
+      "contractExpiring": {
+        "title": "Contract about to expire",
+        "message": "The contract for {property} ends in {days} days."
+      },
       "maintenanceOpened": {
         "title": "Maintenance ticket opened",
         "message": "The ticket \"{ticket}\" was opened for {property}."
@@ -79,6 +83,7 @@
         "PROPOSAL_ANSWERED": "Proposal answered",
         "CONTRACT_READY_TO_SIGN": "Contract ready to sign",
         "CONTRACT_ACTIVATED": "Contract activated",
+        "CONTRACT_EXPIRING": "Contract about to expire",
         "MAINTENANCE_OPENED": "Maintenance ticket opened",
         "MAINTENANCE_UPDATED": "Maintenance ticket updated",
         "MAINTENANCE_COMPLETED": "Maintenance ticket completed"

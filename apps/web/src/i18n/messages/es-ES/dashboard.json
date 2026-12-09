@@ -49,6 +49,10 @@
         "title": "Contrato activado",
         "message": "El contrato de {property} fue activado."
       },
+      "contractExpiring": {
+        "title": "Contrato próximo a vencer",
+        "message": "El contrato de {property} vence en {days} días."
+      },
       "maintenanceOpened": {
         "title": "Solicitud de mantenimiento abierta",
         "message": "Se abrió la solicitud \"{ticket}\" en {property}."
@@ -79,6 +83,7 @@
         "PROPOSAL_ANSWERED": "Propuesta respondida",
         "CONTRACT_READY_TO_SIGN": "Contrato listo para firmar",
         "CONTRACT_ACTIVATED": "Contrato activado",
+        "CONTRACT_EXPIRING": "Contrato próximo a vencer",
         "MAINTENANCE_OPENED": "Solicitud de mantenimiento abierta",
         "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
         "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida"

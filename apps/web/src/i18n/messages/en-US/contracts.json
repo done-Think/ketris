@@ -388,6 +388,8 @@
     "FORBIDDEN": "Your role does not allow this operation.",
     "UNAUTHORIZED": "Check your access and try again.",
     "CONFLICT": "The link conflicts with the current data or matches multiple accounts. Review the data before trying again.",
+    "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Only an active contract can be renewed, amended or terminated.",
+    "CONTRACT_LIFECYCLE_INVALID": "Review the dates, amounts and reason entered.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Only the rent of an active contract can be adjusted.",
     "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date."
   },

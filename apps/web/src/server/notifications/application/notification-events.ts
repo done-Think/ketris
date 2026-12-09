@@ -76,6 +76,25 @@ export class NotificationEvents {
     })
   }
 
+  async contractExpiring(contractId: string, daysLeft: number): Promise<void> {
+    const data = await this.guard(() => this.source.contract(contractId))
+    if (!data) return
+    const owners = await this.guard(() => this.repository.findOwnerIds(data.tenantId))
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind: 'CONTRACT_EXPIRING',
+      recipientIds: [
+        ...data.partyUserIds,
+        data.responsibleId,
+        ...(data.ownerId ? [data.ownerId] : []),
+        ...(owners ?? []),
+      ],
+      params: { property: data.propertyTitle, days: String(daysLeft) },
+      href: `/dashboard/contracts/${encodeURIComponent(contractId)}`,
+      actorId: null,
+    })
+  }
+
   async maintenanceChanged(
     ticketId: string,
     kind: Extract<

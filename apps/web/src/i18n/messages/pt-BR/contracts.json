@@ -388,6 +388,8 @@
     "FORBIDDEN": "Seu perfil não permite essa operação.",
     "UNAUTHORIZED": "Confirme seu acesso e tente novamente.",
     "CONFLICT": "O vínculo conflita com os dados atuais ou há contas ambíguas. Revise os dados antes de tentar novamente.",
+    "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Só é possível renovar, aditivar ou rescindir um contrato ativo.",
+    "CONTRACT_LIFECYCLE_INVALID": "Revise as datas, os valores e o motivo informados.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Só é possível reajustar o aluguel de um contrato ativo.",
     "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise o novo valor e a vigência do reajuste."
   },

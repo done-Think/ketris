@@ -238,6 +238,7 @@ model User {
   closedContracts           Contract[]                    @relation("ContractClosedBy")
   uploadedContractDocuments ContractDocument[]
   contractAuditEvents       ContractAuditEvent[]
+  contractAmendments        ContractAmendment[]           @relation("ContractAmendmentCreatedBy")
   paidCharges               Charge[]                      @relation("ChargePaidBy")
   canceledCharges           Charge[]                      @relation("ChargeCanceledBy")
   createdCharges            Charge[]                      @relation("ChargeCreatedBy")
@@ -743,6 +744,7 @@ enum NotificationKind {
   MAINTENANCE_OPENED
   MAINTENANCE_UPDATED
   MAINTENANCE_COMPLETED
+  CONTRACT_EXPIRING
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,
@@ -1054,23 +1056,27 @@ model Contract {
   closedAt            DateTime?
   closedById          String?
   closureReason       String?
+  // Data de saída combinada num distrato ainda por vir: o contrato é encerrado nessa data.
+  scheduledExitDate   DateTime?
   dataRevision        Int             @default(0)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
-  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  activatedBy        User?                @relation("ContractActivatedBy", fields: [activatedById], references: [id], onDelete: SetNull)
-  createdBy          User?                @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  canceledBy         User?                @relation("ContractCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
-  closedBy           User?                @relation("ContractClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  tenant             Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  activatedBy        User?                  @relation("ContractActivatedBy", fields: [activatedById], references: [id], onDelete: SetNull)
+  createdBy          User?                  @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  canceledBy         User?                  @relation("ContractCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
+  closedBy           User?                  @relation("ContractClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   // Restrict (não Cascade): um contrato nunca pode desaparecer junto com o imóvel excluído.
-  property           Property             @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  sourceOpportunity  Opportunity          @relation(fields: [sourceOpportunityId], references: [id])
+  property           Property               @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  sourceOpportunity  Opportunity            @relation(fields: [sourceOpportunityId], references: [id])
   parties            ContractParty[]
   charges            Charge[]
   documents          ContractDocument[]
   maintenanceTickets MaintenanceTicket[]
   auditEvents        ContractAuditEvent[]
+  amendments         ContractAmendment[]
+  expiryNotices      ContractExpiryNotice[]
 
   @@unique([id, tenantId])
   @@unique([tenantId, code])
@@ -1103,6 +1109,7 @@ model ContractDocument {
   contract   Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
   uploadedBy User?               @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   signatures ContractSignature[]
+  amendments ContractAmendment[]
 
   @@index([contractId])
   @@map("contract_documents")
@@ -1168,6 +1175,56 @@ model ContractSignature {
   document      ContractDocument? @relation(fields: [documentId], references: [id], onDelete: NoAction)
 
   @@map("contract_signatures")
+}
+
+enum ContractAmendmentKind {
+  RENEWAL
+  AMENDMENT
+  TERMINATION
+}
+
+// Versão do contrato: cada renovação, aditivo ou distrato guarda o que valia antes e o que passou
+// a valer, então o contrato original continua consultável.
+model ContractAmendment {
+  id            String                @id @default(cuid())
+  tenantId      String
+  contractId    String
+  version       Int
+  kind          ContractAmendmentKind
+  effectiveDate DateTime              @db.Date
+  reason        String?
+  before        Json
+  after         Json
+  penaltyAmount Decimal?              @db.Decimal(12, 2)
+  documentId    String?
+  createdById   String?
+  createdAt     DateTime              @default(now())
+
+  contract  Contract          @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  document  ContractDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdBy User?             @relation("ContractAmendmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([contractId, version])
+  @@index([tenantId, contractId])
+  @@index([documentId])
+  @@index([createdById])
+  @@map("contract_amendments")
+}
+
+// Registra o aviso de vencimento já enviado (90, 60 ou 30 dias) para a data de término vigente.
+model ContractExpiryNotice {
+  id         String   @id @default(cuid())
+  tenantId   String
+  contractId String
+  endDate    DateTime @db.Date
+  daysBefore Int
+  sentAt     DateTime @default(now())
+
+  contract Contract @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([contractId, endDate, daysBefore])
+  @@index([tenantId, contractId])
+  @@map("contract_expiry_notices")
 }
 
 enum ContractAuditAction {
