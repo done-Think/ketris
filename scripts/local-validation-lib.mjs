@@ -252,9 +252,7 @@ export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}
       cmd: 'npm',
       args: ['run', 'face-check:test:integration'],
     },
-  ].filter((check) =>
-    full ? check.id !== 'unit' : !['coverage', 'face-check'].includes(check.id),
-  )
+  ].filter((check) => (full ? check.id !== 'unit' : !['coverage', 'face-check'].includes(check.id)))
   if (full && engine) {
     checks.push({
       id: 'engine',
