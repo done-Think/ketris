@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { propertyBrokerAccessWhere } from '@server/properties/public/property-access'
 import { resolveFaceCheckActor } from '../require-face-check-actor'
 import { FaceCheckError } from '../http/errors'
 import type { FaceCheckActor, FaceCheckDatabase, FaceCheckScope } from '../types/access'
@@ -15,6 +16,12 @@ const eligibleUser = {
       in: ['AGENCY', 'BROKER', 'INDIVIDUAL'] as ('AGENCY' | 'BROKER' | 'INDIVIDUAL')[],
     },
   },
+}
+
+// Face Check stays reserved to the responsible broker: the verification is requested on behalf of
+// the person who answers for the property, so brokers it was only shared with do not count.
+function faceCheckPropertyWhere(tenantId: string, brokerId: string) {
+  return propertyBrokerAccessWhere(tenantId, brokerId, { includeSharedBrokers: false })
 }
 
 export class FaceCheckAccessScope {
@@ -37,7 +44,7 @@ export class FaceCheckAccessScope {
       return {
         tenantId: actor.tenantId,
         ...(actor.role === 'AGENT'
-          ? { property: { tenantId: actor.tenantId, responsibleId: actor.actorId } }
+          ? { property: faceCheckPropertyWhere(actor.tenantId, actor.actorId) }
           : {}),
       }
     }
@@ -64,7 +71,7 @@ export class FaceCheckAccessScope {
       where: {
         id: propertyId,
         tenantId: actor.tenantId,
-        ...(actor.role === 'AGENT' ? { responsibleId: actor.actorId } : {}),
+        ...(actor.role === 'AGENT' ? faceCheckPropertyWhere(actor.tenantId, actor.actorId) : {}),
       },
       select: { id: true },
     })

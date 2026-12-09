@@ -3,6 +3,7 @@ import type { UserRole } from '@server/auth/domain/user.entity'
 import { ForbiddenError } from '@server/shared/errors'
 
 import { PropertyNotFoundError, PropertyPublicationForbiddenError } from '../domain/errors'
+import { canAccessProperty } from '../infrastructure/property-access-policy'
 import type { Property, PropertyAccessTarget } from '../types/property'
 
 export function assertCanRemovePropertyPublication(property: Property, actorRole: UserRole): void {
@@ -21,12 +22,8 @@ export function assertPropertyAccess(
   actorRole: UserRole,
 ): void {
   if (isAgencyManager(actorRole)) return
-  if (
-    actorRole === 'AGENT' &&
-    (property.responsibleId === actorId || property.brokerIds?.includes(actorId))
-  )
+  if (canAccessProperty({ id: actorId, role: actorRole }, property, { includeSharedBrokers: true }))
     return
-  if (isPropertyOwner(actorRole) && property.ownerId === actorId) return
 
   throw new PropertyNotFoundError()
 }
