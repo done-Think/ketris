@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     ssr: { noExternal: ['next-intl'] },
     test: {
+      name: 'integration',
       environment: 'node',
       globals: true,
       include: ['src/**/*.integration.test.ts'],

@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
+import { globSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +12,12 @@ import { ciLikeEnv, withTemporaryDatabase } from './run-with-temp-db.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ports = { app: 3000, mailbox: 3101, storage: 3102 }
+const rateLimitSpecDir = 'cypress/e2e/rate-limit/'
+const defaultLimits = {
+  AUTH_RATE_LIMIT_MAX: '10',
+  API_RATE_LIMIT_MAX: '300',
+  MARKETPLACE_INQUIRY_RATE_LIMIT_MAX: '5',
+}
 
 // Mesmo bloco `env` do job `auth-e2e`. Credenciais AWS e perfis do .env local são anulados para
 // que o E2E só fale com os stubs locais das portas 3101/3102.
@@ -75,6 +82,38 @@ async function waitForServer() {
   throw new Error('O servidor de teste não iniciou em 90 segundos.')
 }
 
+async function runCypress(label, specs, env) {
+  const start = npmCommand(['run', 'start', '-w', '@ketris/web', '--', '--hostname', 'localhost'])
+  const server = spawn(start.cmd, start.args, { cwd: root, env, stdio: 'ignore', detached: true })
+  try {
+    await waitForServer()
+    step(
+      label,
+      [
+        'exec',
+        '-w',
+        '@ketris/web',
+        '--',
+        'cypress',
+        'run',
+        '--browser',
+        'electron',
+        '--config',
+        `baseUrl=http://localhost:${ports.app}`,
+        '--spec',
+        specs.join(','),
+      ],
+      env,
+    )
+  } finally {
+    try {
+      stopProcessTree(server.pid)
+    } catch {
+      /* já encerrado */
+    }
+  }
+}
+
 async function main() {
   for (const [name, port] of Object.entries(ports)) {
     if (!(await portIsFree(port)))
@@ -91,35 +130,12 @@ async function main() {
       ...env,
       NODE_OPTIONS: '--max-old-space-size=4096',
     })
-    const start = npmCommand(['run', 'start', '-w', '@ketris/web', '--', '--hostname', 'localhost'])
-    const server = spawn(start.cmd, start.args, { cwd: root, env, stdio: 'ignore', detached: true })
-    try {
-      await waitForServer()
-      step(
-        'Cypress (Electron)',
-        [
-          'exec',
-          '-w',
-          '@ketris/web',
-          '--',
-          'cypress',
-          'run',
-          '--browser',
-          'electron',
-          '--config',
-          `baseUrl=http://localhost:${ports.app}`,
-          '--spec',
-          e2eSpecGlob,
-        ],
-        env,
-      )
-    } finally {
-      try {
-        stopProcessTree(server.pid)
-      } catch {
-        /* já encerrado */
-      }
-    }
+    const specs = globSync(e2eSpecGlob, { cwd: path.join(root, 'apps/web') })
+    const regular = specs.filter((spec) => !spec.startsWith(rateLimitSpecDir))
+    const rateLimit = specs.filter((spec) => spec.startsWith(rateLimitSpecDir))
+    await runCypress('Cypress (Electron)', regular, env)
+    if (rateLimit.length)
+      await runCypress('Cypress com os limites padrão', rateLimit, { ...env, ...defaultLimits })
   })
 }
 

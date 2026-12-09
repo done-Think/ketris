@@ -99,21 +99,21 @@ describe('face_check failure telemetry', () => {
     sentry.unavailable = true
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const handler = withFaceCheckErrors(async () => {
-      throw new FaceCheckError('ENGINE_UNAVAILABLE', 503)
+      throw new FaceCheckError('STORAGE_UNAVAILABLE', 503)
     })
 
     const response = await handler(new Request('https://app.test/api/face_check/sessions'))
 
     expect(response.status).toBe(503)
-    expect(await response.json()).toMatchObject({ error: { code: 'ENGINE_UNAVAILABLE' } })
+    expect(await response.json()).toMatchObject({ error: { code: 'STORAGE_UNAVAILABLE' } })
     expect(() =>
-      reportFaceCheckFailure('liveness_check', new FaceCheckError('ENGINE_DOWN', 503)),
+      reportFaceCheckFailure('liveness_check', new FaceCheckError('ANALYSIS_UNAVAILABLE', 503)),
     ).not.toThrow()
   })
 
   it('sends the same failure once per minute', () => {
     vi.useFakeTimers()
-    const failure = new FaceCheckError('SES_UNAVAILABLE', 503)
+    const failure = new FaceCheckError('EMAIL_DELIVERY_UNAVAILABLE', 503)
 
     reportFaceCheckFailure('invitation_email', failure)
     reportFaceCheckFailure('invitation_email', failure)

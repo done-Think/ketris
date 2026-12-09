@@ -54,6 +54,7 @@ import bcrypt from 'bcryptjs'
 import { defineConfig } from 'cypress'
 
 import { createAuthMailbox } from './cypress/support/auth-mailbox'
+import { testsPassedOnRetry } from './cypress/support/retried-tests'
 import { createSessionCookies } from './cypress/support/session-cookies'
 import type { SessionCookieInput } from './cypress/types/session-cookies'
 import { getDatabaseUrl } from './src/server/db/database-url'
@@ -70,6 +71,7 @@ export default defineConfig({
     baseUrl: 'http://localhost:3000',
     supportFile: 'cypress/support/e2e.ts',
     specPattern: 'cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',
+    retries: { runMode: 2, openMode: 0 },
     video: false,
     async setupNodeEvents(on, config) {
       const mailboxPort = Number(process.env.AUTH_E2E_MAILBOX_PORT ?? 0)
@@ -252,7 +254,9 @@ export default defineConfig({
         },
       })
 
-      on('after:run', async () => {
+      on('after:run', async (results) => {
+        const retried = testsPassedOnRetry('runs' in results ? results : {})
+        if (retried.length) console.warn(`Passaram só numa nova tentativa:\n${retried.join('\n')}`)
         await prisma.$disconnect()
         if (mailbox) await mailbox.stop()
         if (contractStorage) await contractStorage.close()

@@ -173,24 +173,7 @@ export function appendTrailers(message, trailers) {
   return lines.join('\n') + '\n'
 }
 
-const e2eSpecs = [
-  'auth',
-  'agenda',
-  'contracts',
-  'crm',
-  'face_check',
-  'maintenance',
-  'financial',
-  'properties',
-  'marketplace',
-  'platform',
-  'team',
-  'journey',
-]
-export const e2eSpecGlob = [
-  ...e2eSpecs.map((name) => `cypress/e2e/${name}/**/*.cy.ts`),
-  'cypress/e2e/login.cy.ts',
-].join(',')
+export const e2eSpecGlob = 'cypress/e2e/**/*.cy.ts'
 
 // O `tsc` do projeto passa de ~2 GB de heap (o padrão do Node em muitas máquinas) e aborta com
 // "heap out of memory"; o runner do CI tem mais memória e não sofre com isso.
@@ -259,9 +242,9 @@ export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}
       ...withDatabase('npm', 'run', 'test:run', '-w', '@ketris/web'),
     },
     {
-      id: 'integration',
-      label: 'Testes de integração',
-      ...withDatabase('npm', 'run', 'test:integration', '-w', '@ketris/web'),
+      id: 'coverage',
+      label: 'Testes unitários e de integração com cobertura mínima',
+      ...withDatabase('npm', 'run', 'test:coverage', '-w', '@ketris/web'),
     },
     {
       id: 'face-check',
@@ -269,7 +252,7 @@ export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}
       cmd: 'npm',
       args: ['run', 'face-check:test:integration'],
     },
-  ].filter((check) => full || !['integration', 'face-check'].includes(check.id))
+  ].filter((check) => (full ? check.id !== 'unit' : !['coverage', 'face-check'].includes(check.id)))
   if (full && engine) {
     checks.push({
       id: 'engine',
