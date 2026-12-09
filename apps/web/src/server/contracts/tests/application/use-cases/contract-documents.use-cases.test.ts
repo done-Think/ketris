@@ -37,6 +37,7 @@ function setup() {
       sha256: descriptor.sha256,
       pdf: true,
     }),
+    put: vi.fn<ContractDocumentStorage['put']>().mockResolvedValue(undefined),
     downloadUrl: vi
       .fn<ContractDocumentStorage['downloadUrl']>()
       .mockResolvedValue('https://storage.example.test/download'),

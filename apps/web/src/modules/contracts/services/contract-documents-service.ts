@@ -41,8 +41,20 @@ export class ContractDocumentsService extends BaseService {
       .then((result) => result.document)
   }
 
-  download(contractId: string, documentId: string): Promise<ContractDocumentDownload> {
-    return this.http.get('/contracts/' + contractId + '/documents/' + documentId + '/download')
+  download(
+    contractId: string,
+    documentId: string,
+    inline = false,
+  ): Promise<ContractDocumentDownload> {
+    return this.http.get('/contracts/' + contractId + '/documents/' + documentId + '/download', {
+      params: inline ? { inline: 'true' } : undefined,
+    })
+  }
+
+  generate(contractId: string) {
+    return this.http
+      .post<ContractDocumentResponse>('/contracts/' + contractId + '/documents/generate', {})
+      .then((result) => result.document)
   }
 }
 

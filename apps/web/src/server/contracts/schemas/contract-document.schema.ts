@@ -36,6 +36,11 @@ export const confirmContractDocumentRequestSchema = z
   .object({ uploadToken: z.string().min(1).max(8000) })
   .strict()
   .openapi('ConfirmContractDocumentRequest')
+export const contractDocumentDownloadQuerySchema = z
+  .object({ inline: z.enum(['true', 'false']).optional() })
+  .strict()
+  .openapi('ContractDocumentDownloadQuery')
+
 export const contractDocumentParamsSchema = z
   .object({ id: z.string().min(1), documentId: z.string().min(1) })
   .strict()

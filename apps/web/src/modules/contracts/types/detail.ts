@@ -28,6 +28,7 @@ export interface ContractDocumentsPanelProps {
   documents: ApiContractDocument[]
   dataRevision: number
   contractId: string
+  canGenerate?: boolean
 }
 export interface ContractPartiesPanelProps {
   parties: ApiContractParty[]

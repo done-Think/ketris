@@ -57,6 +57,7 @@
     "next-auth": "4.24.15",
     "next-intl": "^4.13.7",
     "notistack": "3.0.2",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "6.4.299",
     "pg": "^8.23.0",
     "qrcode.react": "4.2.0",

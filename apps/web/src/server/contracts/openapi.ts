@@ -4,6 +4,7 @@ import {
   contractDocumentUploadResponseSchema,
   contractDocumentResponseSchema,
   contractDocumentParamsSchema,
+  contractDocumentDownloadQuerySchema,
   contractDocumentDownloadResponseSchema,
 } from './schemas/contract-document.schema'
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
@@ -119,6 +120,23 @@ export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
     },
   })
   registry.registerPath({
+    method: 'post',
+    path: '/contracts/{id}/documents/generate',
+    tags: ['Contracts'],
+    summary: 'Gera o PDF do contrato a partir do modelo padrão',
+    description:
+      'Preenche o modelo do tipo do contrato (residencial, comercial ou temporada) com os dados cadastrados e registra o PDF como nova versão do documento, ligada à revisão atual. Recusa gerar se algum dado obrigatório estiver vazio ou se o contrato já não puder ser editado.',
+    security: [{ bearerAuth: [] }],
+    request: { params: contractIdParamsSchema },
+    responses: {
+      ...documentErrors,
+      200: {
+        description: 'Documento gerado e registrado, sem expor sua chave de storage.',
+        content: { 'application/json': { schema: contractDocumentResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
     method: 'get',
     path: '/contracts/{id}/documents/{documentId}/download',
     tags: ['Contracts'],
@@ -126,7 +144,7 @@ export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Aplica as mesmas permissões de leitura do contrato, inclusive vínculo do locatário. Confere a integridade antes de emitir uma URL de download válida por um minuto. Documentos legados sem arquivo privado comprovado permanecem no histórico e não geram uma URL.',
     security: [{ bearerAuth: [] }],
-    request: { params: contractDocumentParamsSchema },
+    request: { params: contractDocumentParamsSchema, query: contractDocumentDownloadQuerySchema },
     responses: {
       ...documentErrors,
       200: {

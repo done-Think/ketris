@@ -30,7 +30,7 @@ export class DownloadContractDocumentUseCase {
     if (!info.pdf || info.sha256 !== document.sha256 || info.size !== document.size)
       throw new ContractDocumentInvalidError()
     return {
-      url: await this.storage.downloadUrl(document.objectKey, document.name),
+      url: await this.storage.downloadUrl(document.objectKey, document.name, input.inline),
       expiresAt: new Date(Date.now() + CONTRACT_DOCUMENT_DOWNLOAD_TTL_SECONDS * 1000),
     }
   }
