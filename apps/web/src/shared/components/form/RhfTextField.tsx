@@ -16,6 +16,7 @@ export function RhfTextField<
   shouldUnregister,
   disabled,
   slotProps,
+  inputProps,
   ...textFieldProps
 }: RhfTextFieldProps<TFieldValues, TName>) {
   const hydrated = useHydrated()
@@ -35,6 +36,7 @@ export function RhfTextField<
           slotProps={{
             ...slotProps,
             htmlInput: {
+              ...inputProps,
               ...(typeof slotProps?.htmlInput === 'object' ? slotProps.htmlInput : undefined),
               ...(hydrated ? {} : { readOnly: true }),
             },
