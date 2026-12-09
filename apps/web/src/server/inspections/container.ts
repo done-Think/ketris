@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 import { InspectionAccess } from './application/inspection-access'
 import {
