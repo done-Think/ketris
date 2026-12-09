@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import { Avatar, Box, Button, Divider, Stack, Typography } from '@mui/material'
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
@@ -12,6 +13,7 @@ import { styles } from '../../styles/property-contact-card.styles'
 
 export function PropertyContactCard({ property }: PropertyContactCardProps) {
   const t = useTranslations('marketplace.propertyDetail')
+  const hydrated = useHydrated()
   const [inquiryMode, setInquiryMode] = useState<PropertyInquiryMode | null>(null)
 
   return (
@@ -26,7 +28,13 @@ export function PropertyContactCard({ property }: PropertyContactCardProps) {
       </Typography>
 
       <Stack spacing={1} sx={styles.stack}>
-        <Button variant="contained" size="large" fullWidth onClick={() => setInquiryMode('visit')}>
+        <Button
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={!hydrated}
+          onClick={() => setInquiryMode('visit')}
+        >
           {t('scheduleVisit')}
         </Button>
         <Button
@@ -34,6 +42,7 @@ export function PropertyContactCard({ property }: PropertyContactCardProps) {
           color="secondary"
           size="large"
           fullWidth
+          disabled={!hydrated}
           onClick={() => setInquiryMode('proposal')}
         >
           {t('sendProposal')}

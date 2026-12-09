@@ -1,6 +1,7 @@
 'use client'
 
 import { TextField } from '@mui/material'
+import { useHydrated } from '@shared/hooks/use-hydrated'
 import { Controller, type FieldPath, type FieldValues } from 'react-hook-form'
 
 import type { RhfTextFieldProps } from '@shared/types'
@@ -14,8 +15,10 @@ export function RhfTextField<
   rules,
   shouldUnregister,
   disabled,
+  slotProps,
   ...textFieldProps
 }: RhfTextFieldProps<TFieldValues, TName>) {
+  const hydrated = useHydrated()
   return (
     <Controller
       control={control}
@@ -29,6 +32,13 @@ export function RhfTextField<
           disabled={disabled}
           error={Boolean(fieldState.error)}
           helperText={fieldState.error?.message ?? textFieldProps.helperText}
+          slotProps={{
+            ...slotProps,
+            htmlInput: {
+              ...(typeof slotProps?.htmlInput === 'object' ? slotProps.htmlInput : undefined),
+              ...(hydrated ? {} : { readOnly: true }),
+            },
+          }}
         />
       )}
     />
