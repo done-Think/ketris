@@ -24,7 +24,7 @@ function setup(preferences: Record<string, { inApp: boolean; email: boolean }> =
 const base = {
   tenantId: 't1',
   kind: 'PROPOSAL_RECEIVED' as const,
-  params: { property: 'Casa', name: 'Ana' },
+  params: { property: 'Casa', contact: 'Ana' },
   href: '/dashboard/proposals?proposalId=p1',
 }
 

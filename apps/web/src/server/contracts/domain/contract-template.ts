@@ -1,4 +1,5 @@
 import { formatCurrency } from '@shared/lib/utils/format'
+import { digitsOnly } from '@shared/lib/utils/digits'
 import type { Contract } from './contract.entity'
 import type { ContractType } from '../types/contract'
 import { ContractTemplateIncompleteError } from './errors'
@@ -49,7 +50,7 @@ const date = new Intl.DateTimeFormat('pt-BR', {
 })
 
 function formatCpf(value: string) {
-  const digits = value.replace(/\D/g, '')
+  const digits = digitsOnly(value)
   return digits.length === 11
     ? `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
     : value
