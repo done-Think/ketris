@@ -384,7 +384,7 @@ describeIsolated(
         expect(evidence.property?.mediaCount).to.eq(1)
         expect(evidence.opportunity?.status).to.eq('ACCEPTED')
         expect(evidence.contract).to.include({ status: 'CLOSED', signatureCount: 2 })
-        const rent = evidence.charges.find((charge) => charge.type === 'RECEIVABLE')
+        const rent = evidence.charges.find((charge) => charge.id === state.chargeId)
         expect(rent).to.include({ status: 'PAID', amount: 3000 })
         expect(evidence.agenda).to.deep.include({ kind: 'VISIT', status: 'CONFIRMED' })
         expect(evidence.maintenance).to.have.length(1)
