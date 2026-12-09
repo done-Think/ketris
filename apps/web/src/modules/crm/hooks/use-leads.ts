@@ -8,7 +8,7 @@ import type {
   LeadApiStage,
   LeadListFilters,
 } from '../types/lead'
-import { crmQueryKeys } from './use-opportunities'
+import { crmQueryKeys } from '../config/crm-query-keys'
 
 export function useLeads(filters: LeadListFilters = {}) {
   const scope = useTenantSessionScope()

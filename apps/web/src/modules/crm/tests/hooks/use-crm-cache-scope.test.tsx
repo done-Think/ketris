@@ -3,7 +3,8 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { useSession } from 'next-auth/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { crmQueryKeys, useOpportunities } from '../../hooks/use-opportunities'
+import { crmQueryKeys } from '../../config/crm-query-keys'
+import { useOpportunities } from '../../hooks/use-opportunities'
 import { crmService } from '../../services/crm-service'
 
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))

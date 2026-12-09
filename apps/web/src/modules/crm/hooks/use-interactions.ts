@@ -6,8 +6,7 @@ import type {
   InteractionTarget,
   StartInteractionPayload,
 } from '../types/interaction'
-import { crmContactQueryKeys } from './use-contacts'
-import { crmQueryKeys } from './use-opportunities'
+import { crmContactQueryKeys, crmQueryKeys } from '../config/crm-query-keys'
 
 export function invalidateContactHistory(queryClient: QueryClient, tenantId: string | undefined) {
   return Promise.all([

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTenantSessionScope } from '@shared/hooks/use-tenant-session-scope'
 import { makeQueryClient } from '@shared/lib/query/query-client'
 
-import { consoleKeys } from '../hooks/console-query-keys'
+import { consoleKeys } from '../config/console-query-keys'
 import { useOverview, useSession, useSessionList } from '../hooks/use-console-queries'
 import { normalizeApiError } from '../services/api-error'
 import { consoleService } from '../services/console-service'

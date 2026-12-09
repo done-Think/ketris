@@ -1,3 +1,4 @@
+import { propertyQueryKeys } from '../config/property-query-keys'
 import { queryDomainKeys } from '@shared/config/query-domains'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
@@ -7,24 +8,6 @@ import { keepPreviousInScope, useQueryScope } from '@shared/hooks/use-query-scop
 import { propertiesService } from '../services/properties-service'
 import type { QueryClient } from '@tanstack/react-query'
 import type { PropertyFormValues, PropertyListFilters } from '../types/property'
-
-export const propertyQueryKeys = {
-  all: queryDomainKeys.properties,
-  mediaUpload: [...queryDomainKeys.properties, 'mediaUpload'] as const,
-  list: (
-    tenantId: string | undefined,
-    userId: string | undefined,
-    role: string | undefined,
-    filters: PropertyListFilters,
-  ) => [...propertyQueryKeys.all, 'list', tenantId, userId, role, filters] as const,
-  page: (
-    tenantId: string | undefined,
-    userId: string | undefined,
-    role: string | undefined,
-    filters: PropertyListFilters,
-  ) => [...propertyQueryKeys.all, 'page', tenantId, userId, role, filters] as const,
-  detail: (id: string) => [...propertyQueryKeys.all, id] as const,
-}
 
 export function usePropertyPage(filters: PropertyListFilters) {
   const { scope, tenantId, userId, role } = useQueryScope()

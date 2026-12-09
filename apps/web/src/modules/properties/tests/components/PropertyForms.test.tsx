@@ -89,6 +89,7 @@ configure({ asyncUtilTimeout: 8000 })
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(lookupPostalCode).mockResolvedValue(null)
   state.upload.mockReset()
   state.owners = []
   state.contacts = []
