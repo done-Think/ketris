@@ -11,10 +11,7 @@ import { journeyPassword, newRun, open, uiLogin } from '../../support/journey-ui
 // management dashboard, with real data on screen. Problems already reported in Jira are listed
 // below and logged; any other violation fails the test.
 
-const knownIssues: { rule: string; pages?: RegExp; card: string }[] = [
-  // Theme colours (brand pink, secondary grey, status colours) below 4.5:1.
-  { rule: 'color-contrast', card: 'DTK-358' },
-]
+const knownIssues: { rule: string; pages?: RegExp; card: string }[] = []
 
 // Presses Tab until the focused element matches, as someone without a mouse would.
 function tabUntil(matches: (element: Element) => boolean, description: string, presses = 40) {
