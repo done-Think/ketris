@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "limitations": "The Python test replaces decode_photo, framing and document_regions with stubs: it checks the request and response shape of each route, not what the real models return. When the /framing or /document-regions response changes, update this file and run the engine tests with the real models.",
   "image": "AQID",
   "endpoints": {
     "/framing": {
