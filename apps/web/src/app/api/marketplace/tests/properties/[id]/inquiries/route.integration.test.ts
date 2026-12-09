@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
 import { inquiryContactRateLimitKey } from '@server/marketplace/infrastructure/inquiry-rate-limit'
+import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
 
 import { POST } from '../../../../properties/[id]/inquiries/route'
 
@@ -182,6 +183,26 @@ describe('POST /api/marketplace/properties/[id]/inquiries (integração)', () =>
       expect(second.headers.get('Cache-Control')).toBe('no-store')
     } finally {
       vi.unstubAllEnvs()
+    }
+  })
+
+  it('answers 503 without storing a proposal when the quota counter is unavailable', async () => {
+    const consume = vi
+      .spyOn(PostgresRateLimitStore.prototype, 'consume')
+      .mockRejectedValueOnce(new Error('counter offline'))
+    const before = await prisma.opportunity.count({ where: { propertyId: publishedId } })
+    try {
+      const response = await POST(
+        buildRequest(publishedId, { leadName: 'Visitor', leadEmail: quotaEmail }),
+        { params: Promise.resolve({ id: publishedId }) },
+      )
+      expect(response.status).toBe(503)
+      const body = await response.json()
+      expect(body).toMatchObject({ error: { code: 'INQUIRY_RATE_LIMIT_UNAVAILABLE' } })
+      expect(JSON.stringify(body)).not.toContain('counter offline')
+      expect(await prisma.opportunity.count({ where: { propertyId: publishedId } })).toBe(before)
+    } finally {
+      consume.mockRestore()
     }
   })
 })
