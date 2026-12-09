@@ -37,8 +37,9 @@ import { RequestEmailChangeUseCase } from './application/use-cases/request-email
 import { ConfirmPublicEmailChangeUseCase } from './application/use-cases/confirm-public-email-change.use-case'
 import { ConfirmEmailChangeUseCase } from './application/use-cases/confirm-email-change.use-case'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
-const userRepository = new PrismaUserRepository()
+const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const passwordHasher = new BcryptPasswordHasher()
 const jwtService = new JoseTokenService()
 const validateAccessTokenUseCase = new ValidateAccessTokenUseCase(jwtService, userRepository)

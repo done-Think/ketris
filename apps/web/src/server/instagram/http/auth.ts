@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { authContainer } from '@server/auth/container'
+import { authContainer } from '@server/auth/public/auth-container'
 import { requireBearerAuth } from '@server/auth/require-bearer-auth'
 import { assertInstagramActor } from '../domain/access'
 import type { InstagramActor } from '../types/instagram'

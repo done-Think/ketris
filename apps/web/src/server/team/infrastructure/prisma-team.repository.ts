@@ -2,13 +2,13 @@ import { Prisma } from '@prisma/client'
 import {
   readPropertyAccessHistory,
   recordPropertyAccessHistory,
-} from '@server/properties/infrastructure/property-access-history'
-import { revokePropertyBrokerAccess } from '@server/properties/infrastructure/property-broker-access'
+} from '@server/properties/public/property-access'
+import { revokePropertyBrokerAccess } from '@server/properties/public/property-access'
 
 import { prisma } from '@server/db/prisma'
 import { shareBrokerPortfolio } from './share-broker-portfolio'
 import type { TeamShareCommand } from '../types/team-repository'
-import { recordUserAudit } from '@server/auth/infrastructure/user-audit'
+import { recordUserAudit } from '@server/auth/public/user-audit'
 import {
   lockPortfolioPeople,
   propertyPortfolioCounts,

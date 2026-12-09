@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { activePropertyBrokerWhere } from '@server/properties/infrastructure/property-broker-eligibility'
+import { activePropertyBrokerWhere } from '@server/properties/public/property-access'
 
 // Without brokerId the scope covers the whole tenant (managers). With brokerId it keeps the
 // properties the broker is responsible for or was given access to.

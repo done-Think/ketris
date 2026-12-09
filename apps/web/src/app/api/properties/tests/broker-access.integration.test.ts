@@ -8,6 +8,7 @@ import { PrismaTeamRepository } from '@server/team/infrastructure/prisma-team.re
 import { GET, POST } from '../route'
 import { GET as getProperty, PATCH } from '../[id]/route'
 import { GET as listBrokers } from '../brokers/route'
+import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
 describe('property broker access through the API', () => {
   const tokens = new JoseTokenService()
@@ -154,7 +155,7 @@ describe('property broker access through the API', () => {
   it('removes grants on deactivation and does not restore them on reactivation', async () => {
     const departing = await createUser(tenantId, 'AGENT')
     const id = await createProperty([departing.id, second.id])
-    await new PrismaUserRepository().deactivate(departing.id, tenantId, {
+    await new PrismaUserRepository(userDeactivationHooks).deactivate(departing.id, tenantId, {
       kind: 'USER',
       id: owner.id,
     })

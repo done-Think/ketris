@@ -1,0 +1,1 @@
+export { contractsContainer } from '../container'
