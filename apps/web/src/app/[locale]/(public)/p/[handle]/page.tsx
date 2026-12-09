@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -14,8 +15,29 @@ import { AgencyPublicProfilePage, BrokerPublicProfilePage } from '@modules/marke
 import { toAgencyProfile } from '@modules/marketplace/utils/agency-profile-adapter'
 import { toBrokerProfile } from '@modules/marketplace/utils/broker-profile-adapter'
 
-// Renaming must immediately release the previous address, including previously visited URLs.
+// Renaming must immediately release the previous address, including previously visited URLs, so the
+// handle is always resolved live. Only the profile content, keyed by profile id, is cached briefly.
 export const dynamic = 'force-dynamic'
+
+const profileRevalidateSeconds = 60
+
+const loadBrokerProfile = unstable_cache(
+  async (id: string) => {
+    const profile = await marketplaceContainer.getBrokerProfileUseCase.execute({ id })
+    return { ...profile, publishedAt: profile.publishedAt?.toISOString() ?? null }
+  },
+  ['marketplace-broker-profile'],
+  { revalidate: profileRevalidateSeconds, tags: ['marketplace-profile'] },
+)
+
+const loadAgencyProfile = unstable_cache(
+  async (id: string) => {
+    const profile = await marketplaceContainer.getAgencyProfileUseCase.execute({ id })
+    return { ...profile, publishedAt: profile.publishedAt?.toISOString() ?? null }
+  },
+  ['marketplace-agency-profile'],
+  { revalidate: profileRevalidateSeconds, tags: ['marketplace-profile'] },
+)
 
 const getProfile = cache(async (handle: string, locale: AppLocale) => {
   const address = await marketplaceContainer.profileAddressUseCase.resolve(handle)
@@ -23,30 +45,18 @@ const getProfile = cache(async (handle: string, locale: AppLocale) => {
   const tFeatures = await getTranslations({ locale, namespace: 'marketplace.propertyFeatures' })
   try {
     if (address.kind === 'broker') {
-      const profile = await marketplaceContainer.getBrokerProfileUseCase.execute({
-        id: address.profileId,
-      })
+      const profile = await loadBrokerProfile(address.profileId)
       return {
         kind: 'broker' as const,
         handle: address.handle,
-        profile: toBrokerProfile(
-          { ...profile, publishedAt: profile.publishedAt?.toISOString() ?? null },
-          locale,
-          tFeatures,
-        ),
+        profile: toBrokerProfile(profile, locale, tFeatures),
       }
     }
-    const profile = await marketplaceContainer.getAgencyProfileUseCase.execute({
-      id: address.profileId,
-    })
+    const profile = await loadAgencyProfile(address.profileId)
     return {
       kind: 'agency' as const,
       handle: address.handle,
-      profile: toAgencyProfile(
-        { ...profile, publishedAt: profile.publishedAt?.toISOString() ?? null },
-        locale,
-        tFeatures,
-      ),
+      profile: toAgencyProfile(profile, locale, tFeatures),
     }
   } catch (error) {
     if (error instanceof BrokerProfileNotFoundError || error instanceof AgencyProfileNotFoundError)

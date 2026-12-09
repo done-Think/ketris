@@ -7,6 +7,9 @@ import { isSitemapKind, sitemapPageSize } from '@server/marketplace/types/sitema
 
 export const dynamic = 'force-dynamic'
 
+// The sitemap lists only public, session-independent records, so shared caches may keep it.
+const sitemapCacheControl = 'public, s-maxage=300, stale-while-revalidate=600'
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ kind: string; page: string }> },
@@ -28,6 +31,9 @@ export async function GET(
     buildSitemapEntries(getRecordHref(kind, record), record.updatedAt),
   )
   return new Response(serializeSitemap(entries), {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': sitemapCacheControl,
+    },
   })
 }
