@@ -1,0 +1,15 @@
+import type { components } from '../api'
+
+export type InspectionKindDTO = components['schemas']['InspectionKind']
+export type InspectionStatusDTO = components['schemas']['InspectionStatus']
+export type InspectionItemConditionDTO = components['schemas']['InspectionItemCondition']
+export type InspectionPhotoDTO = components['schemas']['InspectionPhoto']
+export type InspectionItemDTO = components['schemas']['InspectionItem']
+export type InspectionDTO = components['schemas']['Inspection']
+export type InspectionDifferenceDTO = components['schemas']['InspectionDifference']
+export type ContractInspectionsResponseDTO = components['schemas']['ContractInspectionsResponse']
+export type CreateInspectionRequestDTO = components['schemas']['CreateInspectionRequest']
+export type UpdateInspectionRequestDTO = components['schemas']['UpdateInspectionRequest']
+export type InspectionItemRequestDTO = components['schemas']['InspectionItemRequest']
+export type AcknowledgeInspectionRequestDTO = components['schemas']['AcknowledgeInspectionRequest']
+export type CompleteInspectionResponseDTO = components['schemas']['CompleteInspectionResponse']

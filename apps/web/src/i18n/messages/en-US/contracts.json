@@ -401,7 +401,23 @@
     "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Only an active contract can be renewed, amended or terminated.",
     "CONTRACT_LIFECYCLE_INVALID": "Review the dates, amounts and reason entered.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Only the rent of an active contract can be adjusted.",
-    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date."
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date.",
+    "INSPECTION_NOT_FOUND": "Inspection not found.",
+    "INSPECTION_CONTRACT_STATUS": "The current contract status does not allow this inspection.",
+    "INSPECTION_COMPLETED": "The inspection is already completed and can no longer be changed.",
+    "INSPECTION_ALREADY_EXISTS": "This contract already has an inspection of this type.",
+    "INSPECTION_ENTRY_REQUIRED": "Complete the entry inspection before the exit one.",
+    "INSPECTION_NOT_COMPLETED": "The inspection is not completed yet.",
+    "INSPECTION_ALREADY_ACKNOWLEDGED": "You have already acknowledged this inspection.",
+    "INSPECTION_ITEM_INVALID": "Enter the room and the item.",
+    "INSPECTION_EMPTY": "Record at least one item before completing the inspection.",
+    "INSPECTION_PHOTO_REQUIRED": "Add at least one photo to items that are not in good condition.",
+    "INSPECTION_TOO_MANY_ITEMS": "The inspection reached the item limit.",
+    "INSPECTION_TOO_MANY_PHOTOS": "Each item accepts up to 6 photos.",
+    "INSPECTION_PHOTO_INVALID": "Send a valid JPG, PNG or WEBP photo.",
+    "INSPECTION_PHOTO_TOO_LARGE": "Photo too large. The limit is 8MB.",
+    "INSPECTION_COMMENT_REQUIRED": "Explain why you disagree.",
+    "INSPECTION_STORAGE_UNAVAILABLE": "Photo storage is unavailable. Try again."
   },
   "edit": {
     "title": "Edit contract",
@@ -503,6 +519,65 @@
       "RENEWAL": "Renewal",
       "AMENDMENT": "Amendment",
       "TERMINATION": "Termination"
+    }
+  },
+  "inspections": {
+    "title": "Inspection",
+    "retry": "Try again",
+    "empty": "There is no inspection recorded for this contract yet.",
+    "kinds": {
+      "ENTRY": "Move-in inspection",
+      "EXIT": "Move-out inspection"
+    },
+    "start": {
+      "ENTRY": "Start move-in inspection",
+      "EXIT": "Start move-out inspection"
+    },
+    "draft": "In progress",
+    "completedAt": "Completed on {date}",
+    "noItems": "No items recorded yet.",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "removeItem": "Remove item",
+    "photoAlt": "Photo of {item}",
+    "photoUnavailable": "Photo unavailable",
+    "complete": "Complete inspection and generate report",
+    "reportAttached": "The PDF report was attached to the contract documents.",
+    "acknowledgedAgreed": "{role} agrees.",
+    "acknowledgedDisagreed": "{role} disagreed",
+    "pending": "Waiting for acknowledgement from: {roles}.",
+    "agree": "I agree",
+    "disagree": "I disagree",
+    "disagreeReason": "Reason for disagreement",
+    "sendDisagreement": "Send disagreement",
+    "roles": {
+      "LANDLORD": "Owner",
+      "RENTER": "Renter"
+    },
+    "conditions": {
+      "EXCELLENT": "Excellent",
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor",
+      "DAMAGED": "Damaged"
+    },
+    "form": {
+      "room": "Room",
+      "name": "Item",
+      "condition": "Condition",
+      "notes": "Notes",
+      "add": "Add item"
+    },
+    "comparison": {
+      "title": "Move-in x move-out comparison",
+      "none": "No difference between move-in and move-out.",
+      "entry": "{room} · {name}: {kind} (move-in: {from}; move-out: {to})",
+      "kinds": {
+        "WORSENED": "got worse",
+        "IMPROVED": "improved",
+        "NEW": "new item at move-out",
+        "MISSING": "item not recorded at move-out"
+      }
     }
   }
 }

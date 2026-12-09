@@ -401,7 +401,23 @@
     "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Solo se puede renovar, modificar o rescindir un contrato activo.",
     "CONTRACT_LIFECYCLE_INVALID": "Revise las fechas, los valores y el motivo indicados.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Solo se puede reajustar el alquiler de un contrato activo.",
-    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise el nuevo valor y la vigencia del reajuste."
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise el nuevo valor y la vigencia del reajuste.",
+    "INSPECTION_NOT_FOUND": "Inspección no encontrada.",
+    "INSPECTION_CONTRACT_STATUS": "El estado actual del contrato no permite esta inspección.",
+    "INSPECTION_COMPLETED": "La inspección ya fue concluida y no se puede modificar.",
+    "INSPECTION_ALREADY_EXISTS": "Este contrato ya tiene una inspección de este tipo.",
+    "INSPECTION_ENTRY_REQUIRED": "Concluya la inspección de entrada antes que la de salida.",
+    "INSPECTION_NOT_COMPLETED": "La inspección aún no fue concluida.",
+    "INSPECTION_ALREADY_ACKNOWLEDGED": "Ya registró su conformidad con esta inspección.",
+    "INSPECTION_ITEM_INVALID": "Indique la habitación y el elemento.",
+    "INSPECTION_EMPTY": "Registre al menos un elemento antes de concluir la inspección.",
+    "INSPECTION_PHOTO_REQUIRED": "Agregue al menos una foto a los elementos que no están en buen estado.",
+    "INSPECTION_TOO_MANY_ITEMS": "La inspección alcanzó el límite de elementos.",
+    "INSPECTION_TOO_MANY_PHOTOS": "Cada elemento acepta hasta 6 fotos.",
+    "INSPECTION_PHOTO_INVALID": "Envíe una foto JPG, PNG o WEBP válida.",
+    "INSPECTION_PHOTO_TOO_LARGE": "Foto demasiado grande. El límite es 8MB.",
+    "INSPECTION_COMMENT_REQUIRED": "Explique el motivo del desacuerdo.",
+    "INSPECTION_STORAGE_UNAVAILABLE": "El almacenamiento de fotos no está disponible. Inténtelo de nuevo."
   },
   "edit": {
     "title": "Editar contrato",
@@ -503,6 +519,65 @@
       "RENEWAL": "Renovación",
       "AMENDMENT": "Adenda",
       "TERMINATION": "Rescisión"
+    }
+  },
+  "inspections": {
+    "title": "Inspección",
+    "retry": "Reintentar",
+    "empty": "Aún no hay inspección registrada para este contrato.",
+    "kinds": {
+      "ENTRY": "Inspección de entrada",
+      "EXIT": "Inspección de salida"
+    },
+    "start": {
+      "ENTRY": "Iniciar inspección de entrada",
+      "EXIT": "Iniciar inspección de salida"
+    },
+    "draft": "En curso",
+    "completedAt": "Concluida el {date}",
+    "noItems": "Aún no hay elementos registrados.",
+    "addPhoto": "Agregar foto",
+    "removePhoto": "Quitar foto",
+    "removeItem": "Quitar elemento",
+    "photoAlt": "Foto de {item}",
+    "photoUnavailable": "Foto no disponible",
+    "complete": "Concluir inspección y generar informe",
+    "reportAttached": "El informe en PDF se adjuntó a los documentos del contrato.",
+    "acknowledgedAgreed": "{role} está de acuerdo.",
+    "acknowledgedDisagreed": "{role} no está de acuerdo",
+    "pending": "Pendiente de conformidad de: {roles}.",
+    "agree": "Estoy de acuerdo",
+    "disagree": "No estoy de acuerdo",
+    "disagreeReason": "Motivo del desacuerdo",
+    "sendDisagreement": "Enviar desacuerdo",
+    "roles": {
+      "LANDLORD": "Propietario",
+      "RENTER": "Inquilino"
+    },
+    "conditions": {
+      "EXCELLENT": "Excelente",
+      "GOOD": "Bueno",
+      "FAIR": "Regular",
+      "POOR": "Malo",
+      "DAMAGED": "Dañado"
+    },
+    "form": {
+      "room": "Habitación",
+      "name": "Elemento",
+      "condition": "Estado",
+      "notes": "Observaciones",
+      "add": "Agregar elemento"
+    },
+    "comparison": {
+      "title": "Comparación entrada x salida",
+      "none": "Sin diferencias entre la entrada y la salida.",
+      "entry": "{room} · {name}: {kind} (entrada: {from}; salida: {to})",
+      "kinds": {
+        "WORSENED": "empeoró",
+        "IMPROVED": "mejoró",
+        "NEW": "elemento nuevo en la salida",
+        "MISSING": "elemento no registrado en la salida"
+      }
     }
   }
 }
