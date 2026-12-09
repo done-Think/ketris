@@ -21,11 +21,24 @@ export function withSentry(task: SentryTask) {
   if (pendingTasks.length < maxPendingTasks) pendingTasks.push(task)
 }
 
+function runPendingTask(sentry: SentrySdk, task: SentryTask) {
+  try {
+    task(sentry)
+  } catch (error) {
+    sentry.captureException(error)
+  }
+}
+
 export function startSentry(setup: SentryTask) {
-  starting ??= import('@sentry/nextjs').then((sentry) => {
-    setup(sentry)
-    sdk = sentry
-    for (const task of pendingTasks.splice(0)) task(sentry)
-  })
+  starting ??= import('@sentry/nextjs')
+    .then((sentry) => {
+      setup(sentry)
+      sdk = sentry
+      for (const task of pendingTasks.splice(0)) runPendingTask(sentry, task)
+    })
+    .catch((error: unknown) => {
+      starting = undefined
+      throw error
+    })
   return starting
 }

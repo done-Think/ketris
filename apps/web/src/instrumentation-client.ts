@@ -91,27 +91,35 @@ const privacy = installFaceCheckBrowserPrivacy({
 })
 
 function initSentry(Sentry: SentrySdk) {
+  if (!Sentry.isInitialized())
+    Sentry.init({
+      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      environment:
+        process.env.NEXT_PUBLIC_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development',
+      tracesSampler: faceCheckTracesSampler(process.env.NODE_ENV === 'development' ? 1.0 : 0.1),
+      ...withInstagramTelemetry({
+        beforeSend: beforeSendFaceCheckEvent,
+        beforeSendTransaction: beforeSendFaceCheckTransaction,
+        beforeBreadcrumb: beforeFaceCheckBreadcrumb,
+        beforeSendLog: beforeFaceCheckLog,
+      }),
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+      integrations: [faceCheckPrivacyIntegration()],
+    })
   window.removeEventListener('error', reportEarlyError)
   window.removeEventListener('unhandledrejection', reportEarlyRejection)
-  if (Sentry.isInitialized()) return
-  Sentry.init({
-    dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    environment: process.env.NEXT_PUBLIC_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development',
-    tracesSampler: faceCheckTracesSampler(process.env.NODE_ENV === 'development' ? 1.0 : 0.1),
-    ...withInstagramTelemetry({
-      beforeSend: beforeSendFaceCheckEvent,
-      beforeSendTransaction: beforeSendFaceCheckTransaction,
-      beforeBreadcrumb: beforeFaceCheckBreadcrumb,
-      beforeSendLog: beforeFaceCheckLog,
-    }),
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
-    integrations: [faceCheckPrivacyIntegration()],
-  })
 }
 
 function scheduleSentry() {
-  const start = () => void startSentry(initSentry)
+  const retryDelays = [1000, 2000]
+  let retries = 0
+  const start = () => {
+    void startSentry(initSentry).catch(() => {
+      const delay = retryDelays[retries++]
+      if (delay !== undefined) setTimeout(start, delay)
+    })
+  }
   if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 })
   else setTimeout(start, 1)
 }

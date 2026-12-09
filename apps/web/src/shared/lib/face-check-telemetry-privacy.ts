@@ -21,7 +21,6 @@ export const faceCheckDiagnosticOperations = [
   'invitation_email',
 ] as const
 const faceCheckDiagnosticCode = /^[A-Z][A-Z0-9_]{0,63}$/
-const undeliveredSdkKey = 'sdkProcessingMetadata'
 let browserPrivacyBoundary = false
 
 export function isFaceCheckTelemetryReference(value: string): boolean {
@@ -56,15 +55,17 @@ export function containsFaceCheckTelemetry(value: unknown): boolean {
     seen.add(item)
     try {
       return Object.entries(item).some(
-        ([key, child]) =>
-          key !== undeliveredSdkKey &&
-          (isFaceCheckTelemetryReference(key) || visit(child, depth + 1)),
+        ([key, child]) => isFaceCheckTelemetryReference(key) || visit(child, depth + 1),
       )
     } catch {
       return true
     }
   }
   return visit(value, 0)
+}
+
+function containsDeliveredEventTelemetry(event: Event): boolean {
+  return containsFaceCheckTelemetry({ ...event, sdkProcessingMetadata: undefined })
 }
 
 export function faceCheckBrowserPrivacyActive(): boolean {
@@ -120,14 +121,13 @@ export function minimalFaceCheckDiagnostic(event: Event): ErrorEvent {
 
 export function beforeSendFaceCheckEvent(event: ErrorEvent): ErrorEvent | null {
   if (isDiagnostic(event)) return minimalFaceCheckDiagnostic(event)
-  return faceCheckBrowserPrivacyActive() || containsFaceCheckTelemetry(event) ? null : event
+  return faceCheckBrowserPrivacyActive() || containsDeliveredEventTelemetry(event) ? null : event
 }
 
 export function beforeSendFaceCheckTransaction(event: TransactionEvent): TransactionEvent | null {
   if (faceCheckBrowserPrivacyActive()) return null
   const spans = event.spans ?? []
   const privateIds = new Set(spans.filter(containsFaceCheckTelemetry).map((span) => span.span_id))
-  // Descendants belong to the private request even if their own description omits its URL.
   let changed = true
   while (changed) {
     changed = false
@@ -145,7 +145,7 @@ export function beforeSendFaceCheckTransaction(event: TransactionEvent): Transac
   const sanitized = privateIds.size
     ? { ...event, spans: spans.filter((span) => !privateIds.has(span.span_id)) }
     : event
-  return containsFaceCheckTelemetry(sanitized) ? null : sanitized
+  return containsDeliveredEventTelemetry(sanitized) ? null : sanitized
 }
 
 export function beforeFaceCheckBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
@@ -212,10 +212,11 @@ export function faceCheckPrivacyIntegration(): Integration {
     },
     processEvent(event) {
       if (isDiagnostic(event)) return minimalFaceCheckDiagnostic(event)
-      // Integrations run before beforeSendTransaction; use the same child-span filtering here.
       if (event.type === 'transaction')
         return beforeSendFaceCheckTransaction(event as TransactionEvent)
-      return faceCheckBrowserPrivacyActive() || containsFaceCheckTelemetry(event) ? null : event
+      return faceCheckBrowserPrivacyActive() || containsDeliveredEventTelemetry(event)
+        ? null
+        : event
     },
   }
 }

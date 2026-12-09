@@ -277,6 +277,85 @@ describe('browser telemetry Replay lifecycle', () => {
 })
 
 describe('deferred browser SDK start', () => {
+  it('retries failed initialization and keeps early error handlers until recovery', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete')
+    try {
+      sdk.init.mockImplementationOnce(() => {
+        throw new Error('Initialization failed')
+      })
+      await import('@/instrumentation-client')
+      const { currentSentry, withSentry } = await import('@shared/lib/telemetry/browser-sentry')
+      const task = vi.fn()
+      withSentry(task)
+      await vi.advanceTimersByTimeAsync(1)
+      await vi.dynamicImportSettled()
+      expect(sdk.init).toHaveBeenCalledOnce()
+      expect(currentSentry()).toBeUndefined()
+      expect(task).not.toHaveBeenCalled()
+
+      const error = new Error('Error during recovery')
+      const reason = new Error('Rejection during recovery')
+      window.dispatchEvent(new ErrorEvent('error', { error }))
+      window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason }))
+      await vi.advanceTimersByTimeAsync(1000)
+      await vi.dynamicImportSettled()
+      expect(sdk.init).toHaveBeenCalledTimes(2)
+      expect(currentSentry()).toBeDefined()
+      expect(task).toHaveBeenCalledOnce()
+      expect(sdk.captureException).toHaveBeenCalledWith(error, expect.anything())
+      expect(sdk.captureException).toHaveBeenCalledWith(reason, expect.anything())
+
+      const sdkHandler = (event: ErrorEvent) => event.preventDefault()
+      window.addEventListener('error', sdkHandler)
+      window.dispatchEvent(
+        new ErrorEvent('error', { error: new Error('SDK owns this error'), cancelable: true }),
+      )
+      window.removeEventListener('error', sdkHandler)
+      expect(sdk.captureException).toHaveBeenCalledTimes(2)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(sdk.init).toHaveBeenCalledTimes(2)
+    } finally {
+      readyState.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops automatic initialization after three failures without discarding the pending queue', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete')
+    const listeners = vi.spyOn(window, 'addEventListener')
+    try {
+      sdk.init.mockImplementation(() => {
+        throw new Error('Initialization unavailable')
+      })
+      await import('@/instrumentation-client')
+      const { currentSentry, startSentry, withSentry } =
+        await import('@shared/lib/telemetry/browser-sentry')
+      const task = vi.fn()
+      withSentry(task)
+      for (const delay of [1, 1000, 2000, 10_000]) {
+        await vi.advanceTimersByTimeAsync(delay)
+        await vi.dynamicImportSettled()
+      }
+      expect(sdk.init).toHaveBeenCalledTimes(3)
+      expect(currentSentry()).toBeUndefined()
+      expect(task).not.toHaveBeenCalled()
+
+      await startSentry(() => undefined)
+      expect(task).toHaveBeenCalledOnce()
+    } finally {
+      for (const [type, listener] of listeners.mock.calls) {
+        if (type === 'error' || type === 'unhandledrejection')
+          window.removeEventListener(type, listener)
+      }
+      listeners.mockRestore()
+      readyState.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
   it('starts the SDK after the current task instead of during module evaluation', async () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.test/1')
     await import('@/instrumentation-client')
