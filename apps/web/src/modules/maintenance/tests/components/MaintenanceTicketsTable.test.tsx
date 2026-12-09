@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MaintenanceTicketsTable } from '../../components/MaintenanceTicketsTable'
@@ -56,7 +56,7 @@ describe('MaintenanceTicketsTable', () => {
   })
 
   it('opens the action menu only when the user can edit or delete', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const { onOpenMenu } = renderTable([ticket])
 
     await user.click(screen.getByRole('button', { name: /Vazamento na cozinha/ }))

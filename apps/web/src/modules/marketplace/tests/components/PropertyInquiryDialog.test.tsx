@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -32,7 +32,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('validates required fields before submitting', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInquiryDialog open mode="visit" propertyId="property-1" onClose={vi.fn()} />)
 
     await user.click(screen.getByRole('button', { name: 'Enviar' }))
@@ -42,7 +42,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('submits the inquiry with the filled-in data', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     render(<PropertyInquiryDialog open mode="visit" propertyId="property-1" onClose={onClose} />)
 
@@ -56,13 +56,13 @@ describe('PropertyInquiryDialog', () => {
     )
   })
 
-  async function fillContact(user: ReturnType<typeof userEvent.setup>) {
+  async function fillContact(user: ReturnType<typeof setupUser>) {
     await user.type(screen.getByLabelText('Nome'), 'Maria Silva')
     await user.type(screen.getByLabelText('E-mail'), 'maria@exemplo.com')
   }
 
   it('sends no proposed value when the field is empty or only zeros were typed', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInquiryDialog open mode="proposal" propertyId="property-1" onClose={vi.fn()} />)
     await fillContact(user)
 
@@ -83,7 +83,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('formats the proposed value in reais, filling the cents from the right', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInquiryDialog open mode="proposal" propertyId="property-1" onClose={vi.fn()} />)
     await fillContact(user)
 
@@ -99,7 +99,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('masks the phone with area code and stops at 11 digits', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInquiryDialog open mode="visit" propertyId="property-1" onClose={vi.fn()} />)
     await fillContact(user)
 
@@ -114,7 +114,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('rejects an incomplete phone but keeps the phone optional', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<PropertyInquiryDialog open mode="visit" propertyId="property-1" onClose={vi.fn()} />)
     await fillContact(user)
 
@@ -134,7 +134,7 @@ describe('PropertyInquiryDialog', () => {
   })
 
   it('explains the wait when the proposal limit is reached', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mutate.mockImplementation((_payload, options: { onError: (error: unknown) => void }) =>
       options.onError(
         new AxiosError('Too Many Requests', '429', undefined, undefined, {

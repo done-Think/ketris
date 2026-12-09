@@ -9,6 +9,7 @@ vi.mock('../../hooks/use-agenda-properties', () => ({
 import { ThemeProvider } from '@mui/material'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -53,7 +54,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('creates an internal collective event without client, phone or property', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     const onCreate = renderDialog(vi.fn(), { canManageAudience: true })
     await user.click(screen.getByRole('checkbox', { name: 'Evento interno da equipe' }))
     await user.type(screen.getByLabelText('Título'), 'Reunião da equipe')
@@ -69,7 +70,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('requires a specific agent when the administrator directs an internal event', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     const onCreate = renderDialog(vi.fn(), {
       canManageAudience: true,
       agentOptions: [{ id: 'agent-1', name: 'Corretor Ana' }],
@@ -105,7 +106,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('shows the custom property field when "Outro" is selected', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     renderDialog()
 
     await user.click(screen.getByLabelText('Imóvel em questão'))
@@ -115,7 +116,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('submits valid data through onCreate', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     const onCreate = renderDialog()
 
     await user.type(screen.getByLabelText('Título'), 'Visita apartamento')
@@ -135,7 +136,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('submits the selected event kind through onCreate', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     const onCreate = renderDialog()
 
     await user.type(screen.getByLabelText('Título'), 'Visita apartamento')
@@ -153,7 +154,7 @@ describe('AgendaEventFormDialog', () => {
   })
 
   it('rejects a visit scheduled for less than 30 minutes', async () => {
-    const user = userEvent.setup({ delay: null })
+    const user = setupUser()
     const onCreate = renderDialog()
 
     await user.type(screen.getByLabelText('Título'), 'Visita rápida')

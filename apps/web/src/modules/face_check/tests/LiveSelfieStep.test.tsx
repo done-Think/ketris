@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -115,15 +115,15 @@ function open() {
       </CaptureFlowProvider>
     </QueryClientProvider>,
   )
-  return { ...view, client, user: userEvent.setup() }
+  return { ...view, client, user: setupUser() }
 }
-async function nextPose(user: ReturnType<typeof userEvent.setup>) {
+async function nextPose(user: ReturnType<typeof setupUser>) {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Próximo' })).toBeEnabled())
   await user.click(screen.getByRole('button', { name: 'Próximo' }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Capturar foto' })).toBeEnabled())
   await user.click(screen.getByRole('button', { name: 'Capturar foto' }))
 }
-async function captureAll(user: ReturnType<typeof userEvent.setup>) {
+async function captureAll(user: ReturnType<typeof setupUser>) {
   await user.click(await screen.findByRole('button', { name: 'Tirar selfie' }))
   expect(captureService.uploadSelfie).not.toHaveBeenCalled()
   await nextPose(user)

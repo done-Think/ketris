@@ -1,5 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useForm } from 'react-hook-form'
 import { expect, it } from 'vitest'
 
@@ -34,7 +35,7 @@ it('keeps the displayed time read-only and offers only whole and half hours', as
 })
 
 it('maps numeric typing to the nearest displayed option instead of accepting free minutes', async () => {
-  const user = userEvent.setup()
+  const user = setupUser()
   render(<Form />)
   await user.click(screen.getByRole('combobox', { name: 'Horário' }))
   await user.keyboard('17')

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -78,7 +78,7 @@ describe('Face Check sidebar navigation', () => {
   it('supports explicit keyboard expansion while collapsed and accessible child labels', async () => {
     navigation.pathname = '/dashboard/properties'
     const onNavigate = vi.fn()
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <AppShellNavigationGroup item={faceCheck} active={false} collapsed onNavigate={onNavigate} />,
     )

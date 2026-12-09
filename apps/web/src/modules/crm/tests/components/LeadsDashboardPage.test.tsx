@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@mui/material'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
@@ -169,7 +169,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('opens the create lead dialog from the header button', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(screen.getByRole('button', { name: 'Novo Lead' }))
@@ -178,7 +178,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('submits the create lead form calling the create mutation with the right payload', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const mutate = vi.fn()
     vi.mocked(useCreateLead).mockReturnValue({
       mutate,
@@ -211,7 +211,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('opens the contact dialog with the selected lead when clicking Contato', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     const table = screen.getByRole('table', { name: 'Leads do CRM' })
@@ -226,7 +226,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('filters the list by search term', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.type(screen.getByLabelText('Buscar leads'), 'Rafael')
@@ -238,7 +238,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('filters the list by stage and shows per-filter counts', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(screen.getByRole('combobox', { name: 'Filtrar leads por status' }))
@@ -250,7 +250,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('sorts leads through the table column headers', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(screen.getByRole('button', { name: 'Orçamento' }))
@@ -262,7 +262,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('navigates between pages using the dashboard pagination', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     expect(screen.queryAllByText('Patrícia Lima')).toHaveLength(0)
@@ -282,7 +282,7 @@ describe('LeadsDashboardPage', () => {
   })
 
   it('calls the update-stage mutation when a stage is changed from the contact dialog', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const mutate = vi.fn()
     vi.mocked(useUpdateLeadStage).mockReturnValue({
       mutate,
@@ -309,7 +309,7 @@ describe('LeadsDashboardPage', () => {
     vi.mocked(useUpdateLeadStage).mockImplementation(actual.useUpdateLeadStage)
     const updateLeadStage = vi.spyOn(crmService, 'updateLeadStage').mockImplementation(answer)
     onTestFinished(() => updateLeadStage.mockRestore())
-    const user = userEvent.setup()
+    const user = setupUser()
     render(
       <QueryClientProvider client={makeQueryClient({ reportError: vi.fn() })}>
         <ThemeProvider theme={theme}>

@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -372,7 +372,7 @@ describe('AppShell collapsible desktop navigation', () => {
   })
 
   it('keeps the active navigation item while toggling the desktop sidebar', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
 
     const { unmount } = renderShell()
 
@@ -408,7 +408,7 @@ describe('AppShell collapsible desktop navigation', () => {
   })
 
   it('shows translated tooltips for collapsed navigation icons', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
 
     renderShell()
 
@@ -421,7 +421,7 @@ describe('AppShell collapsible desktop navigation', () => {
   it('opens the authenticated user profile from the expanded sidebar', async () => {
     renderShell()
 
-    await userEvent.setup().click(screen.getAllByRole('button', { name: 'Editar perfil' })[0])
+    await setupUser().click(screen.getAllByRole('button', { name: 'Editar perfil' })[0])
 
     expect(routerMock.push).toHaveBeenCalledWith('/dashboard/profile')
   })
@@ -430,7 +430,7 @@ describe('AppShell collapsible desktop navigation', () => {
     useSidebarPreferencesStore.getState().setCollapsed(true)
     renderShell()
 
-    await userEvent.setup().click(screen.getAllByRole('button', { name: 'Editar perfil' })[0])
+    await setupUser().click(screen.getAllByRole('button', { name: 'Editar perfil' })[0])
 
     expect(routerMock.push).toHaveBeenCalledWith('/dashboard/profile')
     expect(useSidebarPreferencesStore.getState().isCollapsed).toBe(true)
@@ -445,7 +445,7 @@ describe('AppShell marketplace logout shortcut', () => {
   })
 
   it('clears the session before returning to the public marketplace', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
 
     renderShell()
 
@@ -464,7 +464,7 @@ describe('AppShell marketplace logout shortcut', () => {
         finishLogout = resolve
       }),
     )
-    const user = userEvent.setup()
+    const user = setupUser()
     const view = renderShell()
     await user.click(screen.getAllByRole('button', { name: /sair e voltar/i })[0])
     expect(screen.getByRole('status')).toHaveTextContent('Saindo da conta…')
@@ -499,7 +499,7 @@ describe('AppShell marketplace logout shortcut', () => {
 
   it('keeps the dashboard hidden after a failed sign-out and allows a retry', async () => {
     vi.mocked(clearClientSession).mockRejectedValueOnce(new Error('Network unavailable'))
-    const user = userEvent.setup()
+    const user = setupUser()
     renderShell()
     await user.click(screen.getAllByRole('button', { name: /sair e voltar/i })[0])
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir a saída.')

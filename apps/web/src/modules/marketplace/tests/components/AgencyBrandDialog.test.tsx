@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -131,7 +131,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('applies the edited colors without touching the page until Aplicar', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     const nameColor = screen.getByLabelText('Cor do nome')
@@ -147,7 +147,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('discards the changes on Cancelar', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.type(screen.getByLabelText('Cor do nome'), '#0A2540')
@@ -158,7 +158,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('fills the three colors from a ready-made palette', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     const ocean = screen.getByRole('button', { name: 'Usar a paleta Oceano' })
@@ -178,7 +178,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('warns when the name becomes hard to read on the background', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.type(screen.getByLabelText('Cor do nome'), '#FFE14D')
@@ -189,7 +189,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('blocks Aplicar while a color is not a valid hex code', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.type(screen.getByLabelText('Cor do nome'), '#12')
@@ -210,7 +210,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('outlines in the preview where a color appears while hovering it, keeping the real color', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.hover(screen.getByLabelText('Fundo da marca'))
@@ -228,7 +228,7 @@ describe('AgencyBrandDialog', () => {
   })
 
   it('outlines the agency name with the highlights color while the name color is empty', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog()
 
     await user.hover(screen.getByLabelText('Cor dos destaques'))
@@ -246,7 +246,7 @@ describe('AgencyBrandDialog', () => {
       primaryColor: '#1B7F3B',
       secondaryColor: '#123821',
     }
-    const user = userEvent.setup()
+    const user = setupUser()
     renderDialog({ ...initialValues, logoUrl: '/api/marketplace/media/logo.png' })
 
     expect(screen.getByText('Sugestão a partir do logotipo:')).toBeVisible()
@@ -279,7 +279,7 @@ describe('AgencyBrandDialog', () => {
     }
 
     it('walks through logo, colors, cover and review before applying', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderDialog(emptyValues, 'wizard')
 
       expect(screen.getByRole('heading', { name: 'Envie o logotipo' })).toBeVisible()
@@ -315,7 +315,7 @@ describe('AgencyBrandDialog', () => {
     })
 
     it('goes back a step and keeps what was chosen', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderDialog(emptyValues, 'wizard')
 
       await user.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -336,7 +336,7 @@ describe('AgencyBrandDialog', () => {
     })
 
     it('stays on the colors step and shows the error while a color is not a valid hex code', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderDialog(emptyValues, 'wizard')
 
       await user.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -354,7 +354,7 @@ describe('AgencyBrandDialog', () => {
     })
 
     it('closes without applying on Cancelar during the steps', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderDialog(emptyValues, 'wizard')
 
       await user.click(screen.getByRole('button', { name: 'Cancelar' }))
@@ -364,7 +364,7 @@ describe('AgencyBrandDialog', () => {
     })
 
     it('switches to the single-screen panel on demand', async () => {
-      const user = userEvent.setup()
+      const user = setupUser()
       renderDialog(emptyValues, 'wizard')
 
       await user.click(screen.getByRole('button', { name: 'Ver tudo em uma tela' }))

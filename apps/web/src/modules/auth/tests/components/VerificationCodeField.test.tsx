@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it } from 'vitest'
 import { useForm, useWatch } from 'react-hook-form'
 
@@ -29,7 +29,7 @@ describe('VerificationCodeField', () => {
   })
 
   it('avança automaticamente pra próxima caixa ao digitar cada dígito', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<TestHarness />)
 
     const boxes = getBoxes()
@@ -43,7 +43,7 @@ describe('VerificationCodeField', () => {
   })
 
   it('distribui os dígitos entre as caixas ao colar o código inteiro', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<TestHarness />)
 
     const boxes = getBoxes()
@@ -57,7 +57,7 @@ describe('VerificationCodeField', () => {
   })
 
   it('cola corretamente mesmo quando o clipboard tem caracteres não numéricos', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<TestHarness />)
 
     const boxes = getBoxes()
@@ -68,7 +68,7 @@ describe('VerificationCodeField', () => {
   })
 
   it('Backspace numa caixa vazia apaga a anterior e move o foco pra ela', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<TestHarness />)
 
     const boxes = getBoxes()
@@ -85,7 +85,7 @@ describe('VerificationCodeField', () => {
   })
 
   it('navega entre as caixas com as setas do teclado', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<TestHarness />)
 
     const boxes = getBoxes()

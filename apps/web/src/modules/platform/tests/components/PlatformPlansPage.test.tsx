@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -95,7 +95,7 @@ describe('PlatformPlansPage', () => {
   })
 
   it('edita um plano mostrando o exemplo calculado e envia os valores em número', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mutateAsync.mockResolvedValue({})
     renderPage()
 
@@ -125,7 +125,7 @@ describe('PlatformPlansPage', () => {
   })
 
   it('não salva valores inválidos', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.click(screen.getByRole('button', { name: 'Editar plano Imobiliária' }))

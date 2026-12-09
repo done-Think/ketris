@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InstagramPostEditor } from '@shared/components/integrations/InstagramPostEditor'
 import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
@@ -83,7 +83,7 @@ describe('Instagram publication review', () => {
     'moves the middle photo with the keyboard toward %s and keeps focus on an enabled arrow',
     async (direction) => {
       const onSelectionChange = vi.fn()
-      const user = userEvent.setup()
+      const user = setupUser()
       render(<Editor initialSelected={photos} onSelectionChange={onSelectionChange} />)
       const actions = screen.getByRole('group', { name: 'Foto 2 de 3' })
       const earlier = within(actions).getByRole('button', { name: 'Mover em direção ao início' })
@@ -173,7 +173,7 @@ describe('Instagram publication review', () => {
   }
 
   async function editFirst() {
-    const user = userEvent.setup()
+    const user = setupUser()
     await user.click(screen.getAllByRole('button', { name: 'Editar enquadramento' })[0])
     const editor = screen.getByRole('group', { name: 'Editar enquadramento' })
     const image = within(editor).getByRole('img')
@@ -315,7 +315,7 @@ describe('Instagram publication review', () => {
   )
 
   it('blocks saving when the image cannot load', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     await user.click(screen.getAllByRole('button', { name: 'Editar enquadramento' })[0])
     const editor = screen.getByRole('group', { name: 'Editar enquadramento' })
@@ -335,7 +335,7 @@ describe('Instagram publication review', () => {
     }
   })
   it('reframes and saves the entire carousel when the first selected photo changes', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     const [landscape, portrait, square] = screen.getAllByRole('img')
     loadPhoto(landscape, 1200, 900)
@@ -375,7 +375,7 @@ describe('Instagram publication review', () => {
     expect(notice).not.toHaveTextContent('1080')
   })
   it('keeps the full editable caption and allows photo selection before confirming', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     await user.clear(screen.getByRole('textbox', { name: 'Legenda' }))
     await user.type(screen.getByRole('textbox', { name: 'Legenda' }), 'Final caption')
@@ -387,7 +387,7 @@ describe('Instagram publication review', () => {
     expect(screen.queryByRole('button', { name: 'Confirmar publicação' })).not.toBeInTheDocument()
   })
   it('reorders the selected photos without dropping their selection', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     const actions = screen.getByRole('group', { name: 'Foto 1 de 2' })
     expect(
@@ -412,7 +412,7 @@ describe('Instagram publication review', () => {
   })
 
   it('allows keyboard reordering through the photo arrows', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     expect(screen.queryByRole('button', { name: /Arrastar foto/ })).not.toBeInTheDocument()
     const actions = screen.getByRole('group', { name: 'Foto 1 de 2' })
@@ -427,7 +427,7 @@ describe('Instagram publication review', () => {
   })
 
   it('shows the arrow tooltip on hover', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     const actions = screen.getByRole('group', { name: 'Foto 1 de 2' })
     await user.hover(within(actions).getByRole('button', { name: 'Mover em direção ao fim' }))
@@ -435,7 +435,7 @@ describe('Instagram publication review', () => {
   })
 
   it('shows the arrow tooltip on keyboard focus', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<Editor />)
     const actions = screen.getByRole('group', { name: 'Foto 1 de 2' })
     actions.focus()

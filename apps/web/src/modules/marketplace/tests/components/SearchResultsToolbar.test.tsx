@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -9,7 +9,7 @@ import { SearchResultsToolbar } from '../../components/search-results/SearchResu
 
 describe('SearchResultsToolbar', () => {
   it('names the sort select so assistive technology can announce it', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const setSortOption = vi.fn()
     render(
       <ThemeProvider theme={theme}>

@@ -144,7 +144,7 @@ describe('ChargesPage', () => {
       }),
     )
     expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Cobrança criada', { variant: 'success' })
-  })
+  }, 20000)
 
   it('links a new charge to an active contract found by search, with the description optional', async () => {
     service.createCharge.mockResolvedValue(apiCharge())

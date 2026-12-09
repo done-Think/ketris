@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NewVerificationDialog } from '../components/console/new-verification/NewVerificationDialog'
 
@@ -20,7 +20,7 @@ beforeEach(() => create.mockReset())
 describe('manual verification recipient', () => {
   it('shows an explicitly labeled email field and submits that address as the candidate contact', async () => {
     render(<NewVerificationDialog open onClose={vi.fn()} />)
-    const user = userEvent.setup()
+    const user = setupUser()
     const email = screen.getByRole('textbox', { name: /e-mail/i })
     expect(email).toBeVisible()
     await user.click(screen.getByRole('combobox', { name: /Imóvel/ }))
@@ -43,7 +43,7 @@ describe('manual verification recipient', () => {
     'does not create a verification without a valid email: %s',
     async (contact) => {
       render(<NewVerificationDialog open onClose={vi.fn()} />)
-      const user = userEvent.setup()
+      const user = setupUser()
       await user.click(screen.getByRole('combobox', { name: /Imóvel/ }))
       await user.click(screen.getByRole('option', { name: 'Test property' }))
       await user.type(screen.getByRole('textbox', { name: /Nome da pessoa/ }), 'Test Candidate')

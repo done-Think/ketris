@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PropertyAutocomplete } from '../../components/opportunity-detail/PropertyAutocomplete'
@@ -59,7 +59,7 @@ describe('PropertyAutocomplete', () => {
   })
 
   it('renders options returned by the properties query', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     mockPropertiesQuery({ data: [property] })
 
     render(<PropertyAutocomplete value={null} onChange={vi.fn()} />)
@@ -70,7 +70,7 @@ describe('PropertyAutocomplete', () => {
   })
 
   it('calls onChange with the selected property', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onChange = vi.fn()
     mockPropertiesQuery({ data: [property] })
 
@@ -83,7 +83,7 @@ describe('PropertyAutocomplete', () => {
   })
 
   it('shows the empty state message when no properties match', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
 
     render(<PropertyAutocomplete value={null} onChange={vi.fn()} />)
 

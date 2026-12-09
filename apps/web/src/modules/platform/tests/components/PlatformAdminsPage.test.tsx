@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -84,7 +84,7 @@ describe('PlatformAdminsPage', () => {
   })
 
   it('filtra por busca, situação e função e limpa os filtros', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     renderPage()
 
     await user.type(screen.getByLabelText('Buscar por nome ou e-mail'), 'bruno')
@@ -103,7 +103,7 @@ describe('PlatformAdminsPage', () => {
   })
 
   it('desativa um admin ativo só depois da confirmação', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     deactivate.mockResolvedValue(admins[0])
     renderPage()
 
@@ -120,7 +120,7 @@ describe('PlatformAdminsPage', () => {
   })
 
   it('reativa um admin inativo direto pelo menu', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     activate.mockResolvedValue(admins[1])
     renderPage()
 
@@ -131,7 +131,7 @@ describe('PlatformAdminsPage', () => {
   })
 
   it('abre a edição já preenchida com os dados do admin', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     update.mockResolvedValue(admins[1])
     renderPage()
 
@@ -171,7 +171,7 @@ describe('PlatformAdminsPage', () => {
   it.each(['deactivate', 'edit'] as const)(
     'explains LAST_PLATFORM_ADMIN and keeps the %s dialog open',
     async (mode) => {
-      const user = userEvent.setup()
+      const user = setupUser()
       const error = {
         isAxiosError: true,
         response: { data: { error: { code: 'LAST_PLATFORM_ADMIN' } } },

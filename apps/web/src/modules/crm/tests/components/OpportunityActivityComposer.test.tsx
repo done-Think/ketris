@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OpportunityActivityComposer } from '../../components/opportunity-detail/OpportunityActivityComposer'
@@ -20,7 +20,7 @@ describe('OpportunityActivityComposer', () => {
   })
 
   it('records a real contact separately from a note and clears the successful entry', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<OpportunityActivityComposer opportunityId="opportunity" />)
     fireEvent.mouseDown(screen.getByLabelText('Tipo de atividade'))
     await user.click(screen.getByRole('option', { name: 'Contato realizado' }))
@@ -37,7 +37,7 @@ describe('OpportunityActivityComposer', () => {
   })
 
   it('does not record an empty activity', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<OpportunityActivityComposer opportunityId="opportunity" />)
     await user.type(screen.getByLabelText('Descrição'), '   ')
     await user.click(screen.getByRole('button', { name: 'Registrar atividade' }))

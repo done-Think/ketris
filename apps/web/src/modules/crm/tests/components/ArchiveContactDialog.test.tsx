@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ArchiveContactDialog } from '../../components/contacts-list/ArchiveContactDialog'
@@ -17,7 +17,7 @@ describe('ArchiveContactDialog', () => {
   })
 
   it('calls onConfirm and onClose from their respective buttons', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onConfirm = vi.fn()
     const onClose = vi.fn()
     render(<ArchiveContactDialog open isPending={false} onClose={onClose} onConfirm={onConfirm} />)

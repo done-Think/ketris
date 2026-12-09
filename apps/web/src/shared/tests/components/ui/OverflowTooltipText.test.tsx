@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OverflowTooltipText } from '@shared/components/ui/OverflowTooltipText'
@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe('OverflowTooltipText', () => {
   it('shows the full text on hover when the column truncates it', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<OverflowTooltipText>Full property address</OverflowTooltipText>)
 
     await user.hover(screen.getByText('Full property address'))
@@ -40,7 +40,7 @@ describe('OverflowTooltipText', () => {
 
   it('does not show a tooltip when the text fits', async () => {
     contentWidth = 100
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<OverflowTooltipText>Short text</OverflowTooltipText>)
 
     const text = screen.getByText('Short text')
@@ -51,7 +51,7 @@ describe('OverflowTooltipText', () => {
   })
 
   it('supports keyboard focus and rechecks truncation when resized', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     render(<OverflowTooltipText>Full property address</OverflowTooltipText>)
 
     await user.tab()

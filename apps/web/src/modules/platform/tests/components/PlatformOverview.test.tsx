@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { act, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { theme } from '@shared/theme/theme'
@@ -282,7 +282,7 @@ describe('PlatformShell', () => {
   })
 
   it('opens and closes the mobile platform navigation', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
 
     render(
       <ThemeProvider theme={theme}>

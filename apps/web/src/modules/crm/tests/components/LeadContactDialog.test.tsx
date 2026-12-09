@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { setupUser } from '@/test/user-event'
 import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -88,7 +88,7 @@ describe('LeadContactDialog', () => {
   })
 
   it('calls onClose from the close button', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onClose = vi.fn()
     renderDialog({ onClose })
 
@@ -97,7 +97,7 @@ describe('LeadContactDialog', () => {
   })
 
   it('calls onConvertRequest with the lead when the convert button is clicked', async () => {
-    const user = userEvent.setup()
+    const user = setupUser()
     const onConvertRequest = vi.fn()
     renderDialog({ onConvertRequest })
 
