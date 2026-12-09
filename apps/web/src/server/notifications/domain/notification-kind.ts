@@ -1,0 +1,45 @@
+export const notificationKinds = [
+  'PROPOSAL_RECEIVED',
+  'PROPOSAL_ANSWERED',
+  'CONTRACT_READY_TO_SIGN',
+  'CONTRACT_ACTIVATED',
+  'MAINTENANCE_OPENED',
+  'MAINTENANCE_UPDATED',
+  'MAINTENANCE_COMPLETED',
+] as const
+
+export type NotificationKind = (typeof notificationKinds)[number]
+
+// Message key of each kind under `dashboard.notificationsCenter.events`.
+export const notificationMessageKeys: Record<NotificationKind, string> = {
+  PROPOSAL_RECEIVED: 'proposalReceived',
+  PROPOSAL_ANSWERED: 'proposalAnswered',
+  CONTRACT_READY_TO_SIGN: 'contractReadyToSign',
+  CONTRACT_ACTIVATED: 'contractActivated',
+  MAINTENANCE_OPENED: 'maintenanceOpened',
+  MAINTENANCE_UPDATED: 'maintenanceUpdated',
+  MAINTENANCE_COMPLETED: 'maintenanceCompleted',
+}
+
+export type NotificationParams = Record<string, string>
+
+export interface NotificationPreference {
+  kind: NotificationKind
+  inApp: boolean
+  email: boolean
+}
+
+export interface UserNotificationRecord {
+  id: string
+  kind: NotificationKind
+  params: NotificationParams
+  href: string | null
+  readAt: Date | null
+  createdAt: Date
+}
+
+export interface NotificationRecipient {
+  id: string
+  name: string
+  email: string
+}

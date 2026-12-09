@@ -1,0 +1,81 @@
+import { prisma } from '@server/db/prisma'
+
+import type {
+  ContractEventData,
+  MaintenanceEventData,
+  NotificationEventSource,
+  ProposalEventData,
+} from '../application/ports/notification-event-source.port'
+
+export class PrismaNotificationEventSource implements NotificationEventSource {
+  async proposal(id: string): Promise<ProposalEventData | null> {
+    const row = await prisma.opportunity.findUnique({
+      where: { id },
+      select: {
+        tenantId: true,
+        responsibleId: true,
+        interestedName: true,
+        interestedEmail: true,
+        property: { select: { title: true } },
+      },
+    })
+    if (!row) return null
+    return {
+      tenantId: row.tenantId,
+      propertyTitle: row.property.title,
+      responsibleId: row.responsibleId,
+      interestedName: row.interestedName,
+      interestedEmail: row.interestedEmail,
+    }
+  }
+
+  async contract(id: string): Promise<ContractEventData | null> {
+    const row = await prisma.contract.findUnique({
+      where: { id },
+      select: {
+        tenantId: true,
+        propertyId: true,
+        property: { select: { title: true, responsibleId: true, ownerId: true } },
+        parties: { select: { userId: true } },
+      },
+    })
+    if (!row) return null
+    return {
+      tenantId: row.tenantId,
+      propertyId: row.propertyId,
+      propertyTitle: row.property.title,
+      responsibleId: row.property.responsibleId,
+      ownerId: row.property.ownerId,
+      partyUserIds: row.parties.flatMap((party) => (party.userId ? [party.userId] : [])),
+    }
+  }
+
+  async maintenance(id: string): Promise<MaintenanceEventData | null> {
+    const row = await prisma.maintenanceTicket.findUnique({
+      where: { id },
+      select: {
+        tenantId: true,
+        title: true,
+        responsibleId: true,
+        property: { select: { title: true, responsibleId: true, ownerId: true } },
+        contract: {
+          select: { parties: { where: { role: 'RENTER' }, select: { userId: true } } },
+        },
+      },
+    })
+    if (!row) return null
+    return {
+      tenantId: row.tenantId,
+      propertyTitle: row.property.title,
+      ticketTitle: row.title,
+      responsibleIds: [
+        row.property.responsibleId,
+        ...(row.responsibleId ? [row.responsibleId] : []),
+      ],
+      ownerId: row.property.ownerId,
+      renterUserIds: (row.contract?.parties ?? []).flatMap((party) =>
+        party.userId ? [party.userId] : [],
+      ),
+    }
+  }
+}

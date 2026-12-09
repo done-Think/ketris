@@ -8,10 +8,14 @@ import {
 } from '../../domain/errors'
 import type { Contract } from '../../domain/contract.entity'
 import type { NewContractParty } from '../../types/contract-entity'
+import type { ContractEvents } from '../ports/contract-events.port'
 import type { ContractRepository } from '../ports/contract-repository.port'
 
 export class CreateContractFromOpportunityUseCase {
-  constructor(private readonly contractRepository: ContractRepository) {}
+  constructor(
+    private readonly contractRepository: ContractRepository,
+    private readonly events?: ContractEvents,
+  ) {}
 
   async execute(input: CreateContractFromOpportunityInput): Promise<Contract> {
     const scope = resolveContractManageScope(input.actorId, input.actorRole)
@@ -47,7 +51,7 @@ export class CreateContractFromOpportunityUseCase {
       parties.push({ ...input.guarantor, role: 'GUARANTOR' })
     }
 
-    return this.contractRepository.create(
+    const contract = await this.contractRepository.create(
       {
         tenantId: input.actorTenantId,
         actorId: input.actorId,
@@ -64,5 +68,7 @@ export class CreateContractFromOpportunityUseCase {
       },
       scope,
     )
+    await this.events?.readyToSign(contract.id, input.actorId)
+    return contract
   }
 }

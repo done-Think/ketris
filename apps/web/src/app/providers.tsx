@@ -18,6 +18,7 @@ import {
   MutationErrorSnackbar,
 } from '@shared/components/providers'
 import { AuthAvailabilityBoundary } from '@shared/components/layout/AuthAvailabilityBoundary'
+import { renderNotificationPreferencesDialog } from '@modules/notifications/dashboard-notifications'
 import { DashboardNotificationsProvider } from '@shared/components/layout/DashboardNotificationsSource'
 import { makeQueryClient } from '@shared/lib/query/query-client'
 import { getLocalizedTheme } from '@shared/theme/localized-theme'
@@ -41,7 +42,10 @@ export function Providers({ children, nonce, session }: ProvidersProps) {
             >
               <LogoutNoticeListener />
               <MutationErrorSnackbar />
-              <DashboardNotificationsProvider useNotifications={useAppDashboardNotifications}>
+              <DashboardNotificationsProvider
+                useNotifications={useAppDashboardNotifications}
+                renderPreferencesDialog={renderNotificationPreferencesDialog}
+              >
                 <AuthAvailabilityBoundary>{children}</AuthAvailabilityBoundary>
               </DashboardNotificationsProvider>
             </SnackbarProvider>

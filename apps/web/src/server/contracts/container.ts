@@ -9,6 +9,7 @@ import { S3ContractDocumentStorage } from './infrastructure/s3-contract-document
 import { JoseContractUploadTickets } from './infrastructure/jose-contract-upload-tickets'
 import type { Prisma } from '@prisma/client'
 import { PrismaContractPartyLinkTransaction } from './infrastructure/prisma-contract-party-link-transaction'
+import { notificationEvents } from '@server/notifications/public/notify'
 import { CreateContractFromOpportunityUseCase } from './application/use-cases/create-contract-from-opportunity.use-case'
 import { GetContractUseCase } from './application/use-cases/get-contract.use-case'
 import { ListContractsUseCase } from './application/use-cases/list-contracts.use-case'
@@ -32,6 +33,13 @@ const workflowRepository = new PrismaContractWorkflowRepository(new AesContractD
 const documentRepository = new PrismaContractDocumentRepository()
 const documentStorage = new S3ContractDocumentStorage()
 const uploadTickets = new JoseContractUploadTickets()
+
+const contractEvents = {
+  readyToSign: (contractId: string, actorId: string | null) =>
+    notificationEvents.contractChanged(contractId, 'CONTRACT_READY_TO_SIGN', actorId),
+  activated: (contractId: string, actorId: string | null) =>
+    notificationEvents.contractChanged(contractId, 'CONTRACT_ACTIVATED', actorId),
+}
 
 export const contractsContainer = {
   initContractDocumentUploadUseCase: new InitContractDocumentUploadUseCase(
@@ -64,10 +72,11 @@ export const contractsContainer = {
   ),
   createContractFromOpportunityUseCase: new CreateContractFromOpportunityUseCase(
     contractRepository,
+    contractEvents,
   ),
   listContractsUseCase: new ListContractsUseCase(contractRepository),
   getContractUseCase: new GetContractUseCase(contractRepository),
-  signContractPartyUseCase: new SignContractPartyUseCase(contractRepository),
+  signContractPartyUseCase: new SignContractPartyUseCase(contractRepository, contractEvents),
   linkContractPartyUserUseCase: new LinkContractPartyUserUseCase(
     new PrismaContractPartyLinkTransaction(),
   ),

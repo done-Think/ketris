@@ -19,12 +19,14 @@ import {
 } from '@shared/contracts/crm/opportunity-status'
 import { assertOpportunityAccess, assertCrmAccess } from '../authorization'
 import type { ActivityRepository } from '../ports/activity-repository.port'
+import type { OpportunityEvents } from '../ports/opportunity-events.port'
 import type { OpportunityRepository } from '../ports/opportunity-repository.port'
 
 export class RespondToOpportunityUseCase {
   constructor(
     private readonly opportunityRepository: OpportunityRepository,
     private readonly activityRepository: ActivityRepository,
+    private readonly events?: OpportunityEvents,
   ) {}
 
   async execute(input: RespondToOpportunityInput): Promise<RespondToOpportunityOutput> {
@@ -62,6 +64,16 @@ export class RespondToOpportunityUseCase {
       previousStatus: current.status,
       newStatus: nextStatus,
     })
+
+    await this.events?.proposalAnswered(
+      current.id,
+      input.action === 'ACCEPT'
+        ? 'accepted'
+        : input.action === 'REJECT'
+          ? 'rejected'
+          : 'moreInformation',
+      input.actorId ?? null,
+    )
 
     return { opportunity, activity }
   }
