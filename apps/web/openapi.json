@@ -502,6 +502,28 @@
         },
         "required": ["items", "total", "page", "pageSize"]
       },
+      "AmendContractRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "effectiveFrom": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "guaranteeType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
+          },
+          "notes": { "type": "string", "nullable": true, "maxLength": 10000 },
+          "documentId": { "type": "string", "nullable": true, "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      },
       "AuthenticatedUserResponse": {
         "type": "object",
         "properties": {
@@ -943,6 +965,17 @@
         },
         "required": ["items", "totalCount", "page", "pageSize"]
       },
+      "ContractLifecycleResponse": {
+        "type": "object",
+        "properties": {
+          "contract": { "nullable": true, "description": "Contrato atualizado." },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "affectedCharges": { "type": "integer", "minimum": 0 },
+          "penaltyAmount": { "type": "number", "nullable": true, "minimum": 0 },
+          "closureScheduled": { "type": "boolean" }
+        },
+        "required": ["version", "affectedCharges", "penaltyAmount", "closureScheduled"]
+      },
       "ContractListItem": {
         "type": "object",
         "properties": {
@@ -1089,6 +1122,86 @@
         ]
       },
       "ContractType": { "type": "string", "enum": ["RESIDENTIAL", "COMMERCIAL", "SEASONAL"] },
+      "ContractVersion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "kind": { "type": "string", "enum": ["RENEWAL", "AMENDMENT", "TERMINATION"] },
+          "effectiveDate": { "type": "string" },
+          "reason": { "type": "string", "nullable": true },
+          "before": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "penaltyAmount": { "type": "number", "nullable": true },
+          "documentId": { "type": "string", "nullable": true },
+          "actor": { "$ref": "#/components/schemas/ContractActor" },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "effectiveDate",
+          "reason",
+          "before",
+          "after",
+          "penaltyAmount",
+          "documentId",
+          "actor",
+          "createdAt"
+        ]
+      },
+      "ContractVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ContractVersion" } }
+        },
+        "required": ["items"]
+      },
       "ConvertLeadRequest": {
         "type": "object",
         "properties": {
@@ -3767,6 +3880,21 @@
         },
         "required": ["outcome", "email", "tenantId", "emailSent"]
       },
+      "RenewContractRequest": {
+        "type": "object",
+        "properties": {
+          "endDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "reason": { "type": "string", "nullable": true, "maxLength": 1000 }
+        },
+        "required": ["endDate"],
+        "additionalProperties": false
+      },
       "RequestEmailChange": {
         "type": "object",
         "properties": {
@@ -4015,6 +4143,17 @@
           }
         },
         "required": ["leadName", "leadEmail"],
+        "additionalProperties": false
+      },
+      "TerminateContractRequest": {
+        "type": "object",
+        "properties": {
+          "exitDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 10000 },
+          "penaltyMonths": { "type": "number", "nullable": true, "minimum": 0, "maximum": 12 },
+          "chargePenalty": { "type": "boolean", "default": true }
+        },
+        "required": ["exitDate", "reason"],
         "additionalProperties": false
       },
       "AgendaEventEditableStatus": {
@@ -5393,145 +5532,6 @@
         },
         "required": ["amount", "effectiveFrom"],
         "additionalProperties": false
-      },
-      "ContractLifecycleResponse": {
-        "type": "object",
-        "properties": {
-          "contract": { "nullable": true, "description": "Contrato atualizado." },
-          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
-          "affectedCharges": { "type": "integer", "minimum": 0 },
-          "penaltyAmount": { "type": "number", "nullable": true, "minimum": 0 },
-          "closureScheduled": { "type": "boolean" }
-        },
-        "required": ["version", "affectedCharges", "penaltyAmount", "closureScheduled"]
-      },
-      "RenewContractRequest": {
-        "type": "object",
-        "properties": {
-          "endDate": { "type": "string", "format": "date", "example": "2027-02-05" },
-          "amount": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 0.01,
-            "maximum": 9999999999.99
-          },
-          "reason": { "type": "string", "nullable": true, "maxLength": 1000 }
-        },
-        "required": ["endDate"],
-        "additionalProperties": false
-      },
-      "AmendContractRequest": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 0.01,
-            "maximum": 9999999999.99
-          },
-          "effectiveFrom": { "type": "string", "format": "date", "example": "2027-02-05" },
-          "guaranteeType": {
-            "type": "string",
-            "nullable": true,
-            "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
-          },
-          "notes": { "type": "string", "nullable": true, "maxLength": 10000 },
-          "documentId": { "type": "string", "nullable": true, "minLength": 1 },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
-        },
-        "required": ["reason"],
-        "additionalProperties": false
-      },
-      "TerminateContractRequest": {
-        "type": "object",
-        "properties": {
-          "exitDate": { "type": "string", "format": "date", "example": "2027-02-05" },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 10000 },
-          "penaltyMonths": { "type": "number", "nullable": true, "minimum": 0, "maximum": 12 },
-          "chargePenalty": { "type": "boolean", "default": true }
-        },
-        "required": ["exitDate", "reason"],
-        "additionalProperties": false
-      },
-      "ContractVersion": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
-          "kind": { "type": "string", "enum": ["RENEWAL", "AMENDMENT", "TERMINATION"] },
-          "effectiveDate": { "type": "string" },
-          "reason": { "type": "string", "nullable": true },
-          "before": {
-            "type": "object",
-            "properties": {
-              "amount": { "type": "number" },
-              "dueDay": { "type": "integer" },
-              "endDate": { "type": "string" },
-              "guaranteeType": { "type": "string" },
-              "notes": { "type": "string", "nullable": true },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "DRAFT",
-                  "IN_REVIEW",
-                  "AWAITING_SIGNATURE",
-                  "SIGNED",
-                  "ACTIVE",
-                  "CLOSED",
-                  "CANCELED"
-                ]
-              }
-            },
-            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
-          },
-          "after": {
-            "type": "object",
-            "properties": {
-              "amount": { "type": "number" },
-              "dueDay": { "type": "integer" },
-              "endDate": { "type": "string" },
-              "guaranteeType": { "type": "string" },
-              "notes": { "type": "string", "nullable": true },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "DRAFT",
-                  "IN_REVIEW",
-                  "AWAITING_SIGNATURE",
-                  "SIGNED",
-                  "ACTIVE",
-                  "CLOSED",
-                  "CANCELED"
-                ]
-              }
-            },
-            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
-          },
-          "penaltyAmount": { "type": "number", "nullable": true },
-          "documentId": { "type": "string", "nullable": true },
-          "actor": { "$ref": "#/components/schemas/ContractActor" },
-          "createdAt": { "type": "string" }
-        },
-        "required": [
-          "id",
-          "version",
-          "kind",
-          "effectiveDate",
-          "reason",
-          "before",
-          "after",
-          "penaltyAmount",
-          "documentId",
-          "actor",
-          "createdAt"
-        ]
-      },
-      "ContractVersionsResponse": {
-        "type": "object",
-        "properties": {
-          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ContractVersion" } }
-        },
-        "required": ["items"]
       },
       "LinkContractPartyUserRequest": {
         "type": "object",
