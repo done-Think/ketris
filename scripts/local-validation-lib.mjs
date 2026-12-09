@@ -257,11 +257,11 @@ export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}
     checks.push({
       id: 'engine',
       label: 'Motor Face Check (Python)',
-      // Mesmos quatro módulos do CI: os demais exigem os modelos pesados do motor.
+      // Mesmos cinco módulos do CI: os demais exigem os modelos pesados do motor.
       cmd: 'sh',
       args: [
         '-c',
-        ['request_limits', 'http_service', 'startup', 'metrics']
+        ['request_limits', 'http_service', 'startup', 'metrics', 'engine_contract']
           .map((name) => `python3 -m unittest discover -s tests -p 'test_${name}.py'`)
           .join(' && '),
       ],
