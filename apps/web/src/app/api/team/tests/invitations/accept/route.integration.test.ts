@@ -9,6 +9,7 @@ import {
   generateTeamInvitationToken,
   hashTeamInvitationToken,
 } from '@server/team/domain/team-invitation-token'
+import { runWhileRowIsLocked } from '@server/shared/tests/fixtures/row-lock-barrier'
 
 import { DELETE as cancelInvitation } from '../../../invitations/[id]/route'
 import { POST as acceptInvitation } from '../../../invitations/accept/route'
@@ -40,7 +41,7 @@ describe('POST /api/team/invitations/accept (edge cases)', () => {
         emailVerifiedAt: null,
       },
     })
-    await prisma.teamInvitation.create({
+    const invitation = await prisma.teamInvitation.create({
       data: {
         tenantId,
         userId: user.id,
@@ -49,7 +50,7 @@ describe('POST /api/team/invitations/accept (edge cases)', () => {
         createdByName: 'Dona',
       },
     })
-    return { token, userId: user.id }
+    return { token, userId: user.id, invitationId: invitation.id }
   }
 
   function randomCpf() {
@@ -103,12 +104,15 @@ describe('POST /api/team/invitations/accept (edge cases)', () => {
   })
 
   it('accepts only once when two requests arrive together', async () => {
-    const { token, userId } = await invite()
+    const { token, userId, invitationId } = await invite()
 
     const document = randomCpf()
-    const statuses = (await Promise.all([accept(token, document), accept(token, document)])).map(
-      (r) => r.status,
-    )
+    const statuses = (
+      await runWhileRowIsLocked('team_invitations', invitationId, [
+        () => accept(token, document),
+        () => accept(token, document),
+      ])
+    ).map((r) => r.status)
 
     expect(statuses.sort()).toEqual([200, 409])
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })

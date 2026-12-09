@@ -12,6 +12,7 @@ import { POST as signParty } from '../[id]/parties/[partyId]/sign/route'
 import { GET as getContract } from '../[id]/route'
 import { GET, POST } from '../route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
+import { runWhileRowIsLocked } from '@server/shared/tests/fixtures/row-lock-barrier'
 
 /** Rent is generated for the whole period: one charge a month on the due day, none after the end date. */
 function expectOneChargePerMonthUntilEnd(charges: { dueDate: Date }[], endDate: Date) {
@@ -814,7 +815,7 @@ describe('/api/contracts (integração)', () => {
       lastSignatures.push(() => signAs(contract.id, last.id, proof.id))
     }
 
-    const responses = await Promise.all(lastSignatures.map((sign) => sign()))
+    const responses = await runWhileRowIsLocked('properties', sharedPropertyId, lastSignatures)
 
     expect(responses.map((response) => response.status).sort()).toEqual([200, 409])
     const refused = responses.find((response) => response.status === 409)!
