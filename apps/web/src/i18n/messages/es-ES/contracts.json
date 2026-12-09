@@ -285,6 +285,16 @@
     "rentAdjusted": {
       "success": "Reajuste registrado. Se avisó a las partes por correo.",
       "partial": "Reajuste registrado, pero {count, plural, one {# correo no se envió} other {# correos no se enviaron}}. Avise a las partes directamente."
+    },
+    "renew": "Renovar",
+    "amend": "Adenda",
+    "terminate": "Rescisión",
+    "lifecycleDone": {
+      "renewal": "Contrato renovado. Se generaron los cobros del nuevo período.",
+      "amendment": "Adenda registrada.",
+      "termination": "Rescisión registrada y contrato cerrado. Multa por rescisión: {penalty}.",
+      "terminationScheduled": "Rescisión registrada. El contrato se cerrará en la fecha de salida. Multa por rescisión: {penalty}.",
+      "noPenalty": "sin multa"
     }
   },
   "documents": {
@@ -426,5 +436,73 @@
     "reasonTooLong": "Use hasta 1.000 caracteres.",
     "back": "Volver",
     "confirm": "Registrar reajuste"
+  },
+  "lifecycle": {
+    "back": "Volver",
+    "amount": "Nuevo valor del alquiler",
+    "newRent": "Alquiler del nuevo período",
+    "reason": "Motivo",
+    "reasonOptional": "Observación (opcional)",
+    "reasonRequired": "Indique el motivo.",
+    "reasonTooLong": "Use hasta 1.000 caracteres.",
+    "amountRequired": "Indique el valor.",
+    "dateRequired": "Indique la vigencia.",
+    "dateOutOfPeriod": "La vigencia debe estar dentro del período del contrato.",
+    "nothingChanged": "Cambie el valor o la garantía, o adjunte el documento de la adenda.",
+    "endDate": "Nuevo vencimiento",
+    "endDateHelp": "Vencimiento actual: {date}. Se generan los cobros mensuales de los meses añadidos.",
+    "endDateRequired": "Indique el nuevo vencimiento.",
+    "endDateAfterCurrent": "El nuevo vencimiento debe ser posterior al actual.",
+    "effectiveFrom": "Vigencia del nuevo valor",
+    "effectiveFromHelp": "Primer vencimiento con el nuevo valor. Los cobros pagados o anteriores no cambian.",
+    "guarantee": "Garantía",
+    "document": "Documento de la adenda (opcional)",
+    "documentHelp": "Elija un documento ya adjunto al contrato, como la adenda firmada.",
+    "noDocument": "Ninguno",
+    "exitDate": "Fecha de salida",
+    "exitDateHelp": "El contrato se cierra en esta fecha. Los cobros pendientes posteriores se cancelan.",
+    "exitDateRequired": "Indique la fecha de salida.",
+    "exitDateBeforeStart": "La fecha de salida no puede ser anterior al inicio.",
+    "penaltyMonths": "Multa pactada (en alquileres)",
+    "penaltyMonthsHelp": "Se reduce en proporción al tiempo que falta hasta el vencimiento (Ley de Inquilinato de Brasil, art. 4).",
+    "penaltyMonthsInvalid": "Use un valor entre 0 y 12.",
+    "chargePenalty": "Generar el cobro de la multa por rescisión",
+    "guaranteeOptions": {
+      "GUARANTOR": "Fiador",
+      "DEPOSIT": "Depósito de garantía",
+      "SURETY_BOND": "Seguro de caución",
+      "CAPITALIZATION_BOND": "Título de capitalización"
+    },
+    "renewal": {
+      "title": "Renovar contrato",
+      "notice": "El contrato sigue siendo el mismo: las condiciones anteriores se guardan como versión y el cobro continúa sin interrupción.",
+      "confirm": "Renovar"
+    },
+    "amendment": {
+      "title": "Registrar adenda",
+      "notice": "Un nuevo valor vale para los cobros pendientes desde la vigencia. La versión anterior queda en el historial de versiones.",
+      "confirm": "Registrar adenda"
+    },
+    "termination": {
+      "title": "Registrar rescisión",
+      "notice": "Calcula la multa proporcional, cancela los cobros pendientes posteriores a la salida y cierra el contrato en la fecha de salida.",
+      "confirm": "Registrar rescisión"
+    }
+  },
+  "versions": {
+    "title": "Historial de versiones",
+    "retry": "Intentar de nuevo",
+    "empty": "El contrato aún no tiene renovaciones, adendas ni rescisión.",
+    "entry": "Versión {version} · {kind}",
+    "effective": "Vigencia desde {date}",
+    "rent": "Alquiler: {from} → {to}",
+    "end": "Vencimiento: {from} → {to}",
+    "guarantee": "Garantía: {from} → {to}",
+    "penalty": "Multa por rescisión: {amount}",
+    "kinds": {
+      "RENEWAL": "Renovación",
+      "AMENDMENT": "Adenda",
+      "TERMINATION": "Rescisión"
+    }
   }
 }

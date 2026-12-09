@@ -15,11 +15,17 @@ export interface ContractDetailHeaderProps {
   canCancel: boolean
   canClose: boolean
   canAdjustRent: boolean
+  canRenew: boolean
+  canAmend: boolean
+  canTerminate: boolean
   busy: boolean
   onEdit: () => void
   onCancel: () => void
   onClose: () => void
   onAdjustRent: () => void
+  onRenew: () => void
+  onAmend: () => void
+  onTerminate: () => void
 }
 export interface ContractInfoPanelProps {
   contract: ContractListItem

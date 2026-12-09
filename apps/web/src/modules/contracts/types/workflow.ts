@@ -65,3 +65,26 @@ export interface ContractRentAdjustmentDialogProps {
   onClose: () => void
   onConfirm: (values: ContractRentAdjustmentFormValues) => void
 }
+
+export type ContractLifecycleMode = 'renewal' | 'amendment' | 'termination'
+
+export interface ContractLifecycleFormValues {
+  endDate: string
+  amount: number
+  effectiveFrom: string
+  guaranteeType: string
+  documentId: string
+  exitDate: string
+  penaltyMonths: number
+  chargePenalty: boolean
+  reason: string
+}
+
+export interface ContractLifecycleDialogProps {
+  mode: ContractLifecycleMode
+  contract: Pick<ApiContract, 'amount' | 'startDate' | 'endDate' | 'guaranteeType' | 'documents'>
+  pending: boolean
+  error: unknown
+  onClose: () => void
+  onConfirm: (values: ContractLifecycleFormValues) => void
+}

@@ -285,6 +285,16 @@
     "rentAdjusted": {
       "success": "Reajuste registrado. As partes foram avisadas por e-mail.",
       "partial": "Reajuste registrado, mas {count, plural, one {# e-mail não foi enviado} other {# e-mails não foram enviados}}. Avise as partes diretamente."
+    },
+    "renew": "Renovar",
+    "amend": "Aditivo",
+    "terminate": "Distrato",
+    "lifecycleDone": {
+      "renewal": "Contrato renovado. As cobranças do novo período já foram geradas.",
+      "amendment": "Aditivo registrado.",
+      "termination": "Distrato registrado e contrato encerrado. Multa rescisória: {penalty}.",
+      "terminationScheduled": "Distrato registrado. O contrato será encerrado na data de saída. Multa rescisória: {penalty}.",
+      "noPenalty": "sem multa"
     }
   },
   "documents": {
@@ -426,5 +436,73 @@
     "reasonTooLong": "Use até 1.000 caracteres.",
     "back": "Voltar",
     "confirm": "Registrar reajuste"
+  },
+  "lifecycle": {
+    "back": "Voltar",
+    "amount": "Novo valor do aluguel",
+    "newRent": "Aluguel do novo período",
+    "reason": "Motivo",
+    "reasonOptional": "Observação (opcional)",
+    "reasonRequired": "Informe o motivo.",
+    "reasonTooLong": "Use até 1.000 caracteres.",
+    "amountRequired": "Informe o valor.",
+    "dateRequired": "Informe a vigência.",
+    "dateOutOfPeriod": "A vigência deve estar dentro do período do contrato.",
+    "nothingChanged": "Altere o valor, a garantia ou anexe o documento do aditivo.",
+    "endDate": "Novo término",
+    "endDateHelp": "Término atual: {date}. As cobranças mensais dos meses acrescentados são geradas.",
+    "endDateRequired": "Informe o novo término.",
+    "endDateAfterCurrent": "O novo término deve ser posterior ao atual.",
+    "effectiveFrom": "Vigência do novo valor",
+    "effectiveFromHelp": "Primeiro vencimento com o novo valor. Cobranças pagas ou anteriores não mudam.",
+    "guarantee": "Garantia",
+    "document": "Documento do aditivo (opcional)",
+    "documentHelp": "Escolha um documento já anexado ao contrato, como o aditivo assinado.",
+    "noDocument": "Nenhum",
+    "exitDate": "Data de saída",
+    "exitDateHelp": "O contrato é encerrado nesta data. Cobranças pendentes que vencem depois dela são canceladas.",
+    "exitDateRequired": "Informe a data de saída.",
+    "exitDateBeforeStart": "A data de saída não pode ser anterior ao início.",
+    "penaltyMonths": "Multa pactuada (em aluguéis)",
+    "penaltyMonthsHelp": "Reduzida proporcionalmente ao tempo que falta para o término (Lei do Inquilinato, art. 4º).",
+    "penaltyMonthsInvalid": "Use um valor entre 0 e 12.",
+    "chargePenalty": "Gerar a cobrança da multa rescisória",
+    "guaranteeOptions": {
+      "GUARANTOR": "Fiador",
+      "DEPOSIT": "Caução",
+      "SURETY_BOND": "Seguro fiança",
+      "CAPITALIZATION_BOND": "Título de capitalização"
+    },
+    "renewal": {
+      "title": "Renovar contrato",
+      "notice": "O contrato continua o mesmo: o histórico fica guardado como versão e a cobrança segue sem interrupção.",
+      "confirm": "Renovar"
+    },
+    "amendment": {
+      "title": "Registrar aditivo",
+      "notice": "Um novo valor vale para as cobranças pendentes a partir da vigência. A versão anterior fica guardada no histórico de versões.",
+      "confirm": "Registrar aditivo"
+    },
+    "termination": {
+      "title": "Registrar distrato",
+      "notice": "Calcula a multa rescisória proporcional, cancela as cobranças pendentes após a saída e encerra o contrato na data de saída.",
+      "confirm": "Registrar distrato"
+    }
+  },
+  "versions": {
+    "title": "Histórico de versões",
+    "retry": "Tentar novamente",
+    "empty": "O contrato ainda não teve renovações, aditivos ou distrato.",
+    "entry": "Versão {version} · {kind}",
+    "effective": "Vigência em {date}",
+    "rent": "Aluguel: {from} → {to}",
+    "end": "Término: {from} → {to}",
+    "guarantee": "Garantia: {from} → {to}",
+    "penalty": "Multa rescisória: {amount}",
+    "kinds": {
+      "RENEWAL": "Renovação",
+      "AMENDMENT": "Aditivo",
+      "TERMINATION": "Distrato"
+    }
   }
 }
