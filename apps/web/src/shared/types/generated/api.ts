@@ -2691,6 +2691,67 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/notifications': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista os avisos mais recentes de quem está autenticado
+     * @description Devolve até 30 avisos, do mais novo para o mais antigo, e o total de avisos não lidos.
+     */
+    get: operations['getNotifications']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/notifications/preferences': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as preferências de aviso por tipo e canal
+     * @description Todo tipo é listado; sem escolha salva, o sino e o e-mail ficam ligados.
+     */
+    get: operations['getNotificationsPreferences']
+    /** Liga ou desliga o sino e o e-mail de um tipo de aviso */
+    put: operations['putNotificationsPreferences']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/notifications/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Marca avisos como lidos
+     * @description Use `ids: "all"` para marcar todos. Só afeta os avisos de quem está autenticado.
+     */
+    post: operations['postNotificationsRead']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/platform/admins': {
     parameters: {
       query?: never
@@ -5524,6 +5585,9 @@ export interface components {
       publishedProperties: number
       servedCities: number
     }
+    MarkNotificationsReadRequest: {
+      ids: 'all' | string[]
+    }
     /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários. */
     MonthlyCharge: {
       basePrice: number
@@ -5542,6 +5606,38 @@ export interface components {
        */
       usageUnit: 'PROPERTIES' | 'BROKERS'
     } | null
+    NotificationItem: {
+      /** Format: date-time */
+      createdAt: string
+      href: string | null
+      id: string
+      kind: components['schemas']['NotificationKind']
+      params: {
+        [key: string]: string
+      }
+      read: boolean
+    }
+    /** @enum {string} */
+    NotificationKind:
+      | 'PROPOSAL_RECEIVED'
+      | 'PROPOSAL_ANSWERED'
+      | 'CONTRACT_READY_TO_SIGN'
+      | 'CONTRACT_ACTIVATED'
+      | 'MAINTENANCE_OPENED'
+      | 'MAINTENANCE_UPDATED'
+      | 'MAINTENANCE_COMPLETED'
+    NotificationPreference: {
+      email: boolean
+      inApp: boolean
+      kind: components['schemas']['NotificationKind']
+    }
+    NotificationPreferencesResponse: {
+      items: components['schemas']['NotificationPreference'][]
+    }
+    NotificationsResponse: {
+      items: components['schemas']['NotificationItem'][]
+      unreadCount: number
+    }
     Opportunity: {
       accessUserIds?: string[]
       archivedAt: string | null
@@ -19329,6 +19425,194 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MarketplaceStatsResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getNotifications: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Avisos e total de não lidos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationsResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getNotificationsPreferences: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Preferências por tipo de aviso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationPreferencesResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putNotificationsPreferences: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['NotificationPreference']
+      }
+    }
+    responses: {
+      /** @description Preferência salva. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationPreference']
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postNotificationsRead: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['MarkNotificationsReadRequest']
+      }
+    }
+    responses: {
+      /** @description Avisos marcados como lidos. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação necessária. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
         }
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */

@@ -13,7 +13,14 @@ function useNoNotifications(): DashboardNotificationItem[] {
   return noNotifications
 }
 
+/** Dialog where the person chooses which notices they want, injected like the source. */
+export type DashboardNotificationPreferencesDialog = (props: {
+  open: boolean
+  onClose: () => void
+}) => ReactNode
+
 const SourceContext = createContext<DashboardNotificationsSource>(useNoNotifications)
+const PreferencesContext = createContext<DashboardNotificationPreferencesDialog | null>(null)
 
 /**
  * Slot for the shell's notification sources. `shared` cannot import modules, so the app layer,
@@ -22,12 +29,24 @@ const SourceContext = createContext<DashboardNotificationsSource>(useNoNotificat
  */
 export function DashboardNotificationsProvider({
   useNotifications,
+  renderPreferencesDialog,
   children,
 }: {
   useNotifications: DashboardNotificationsSource
+  renderPreferencesDialog?: DashboardNotificationPreferencesDialog
   children: ReactNode
 }) {
-  return <SourceContext.Provider value={useNotifications}>{children}</SourceContext.Provider>
+  return (
+    <SourceContext.Provider value={useNotifications}>
+      <PreferencesContext.Provider value={renderPreferencesDialog ?? null}>
+        {children}
+      </PreferencesContext.Provider>
+    </SourceContext.Provider>
+  )
+}
+
+export function useDashboardNotificationPreferencesDialog() {
+  return useContext(PreferencesContext)
 }
 
 export function useDashboardNotificationsSource(): DashboardNotificationItem[] {

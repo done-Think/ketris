@@ -6,10 +6,14 @@ import {
   ContractPartyNotFoundError,
 } from '../../domain/errors'
 import type { Contract } from '../../domain/contract.entity'
+import type { ContractEvents } from '../ports/contract-events.port'
 import type { ContractRepository } from '../ports/contract-repository.port'
 
 export class SignContractPartyUseCase {
-  constructor(private readonly contractRepository: ContractRepository) {}
+  constructor(
+    private readonly contractRepository: ContractRepository,
+    private readonly events?: ContractEvents,
+  ) {}
 
   async execute(input: SignContractPartyInput): Promise<Contract> {
     const scope = resolveContractManageScope(input.actorId, input.actorRole)
@@ -33,7 +37,7 @@ export class SignContractPartyUseCase {
       throw new ContractPartyAlreadySignedError()
     }
 
-    return this.contractRepository.signParty(
+    const signed = await this.contractRepository.signParty(
       input.actorTenantId,
       input.contractId,
       input.partyId,
@@ -41,5 +45,8 @@ export class SignContractPartyUseCase {
       { documentId: input.documentId, clientIp: input.clientIp, userAgent: input.userAgent },
       scope,
     )
+    if (signed.status === 'ACTIVE' && contract.status !== 'ACTIVE')
+      await this.events?.activated(signed.id, input.actorId)
+    return signed
   }
 }

@@ -123,7 +123,9 @@ export function AgendaDashboardPage() {
   const closeEventDialog = () => setSelectedEvent(null)
 
   const openNotificationEvent = (notification: DashboardNotificationItem) => {
-    const event = events.find((agendaEvent) => agendaEvent.id === notification.href?.query?.eventId)
+    const href = notification.href
+    const eventId = href && 'query' in href ? href.query?.eventId : undefined
+    const event = events.find((agendaEvent) => agendaEvent.id === eventId)
     if (!event) return
 
     showScheduledWeek(dayjs(event.scheduledDate))

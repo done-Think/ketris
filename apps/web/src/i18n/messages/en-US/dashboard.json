@@ -26,11 +26,63 @@
     "tooltip": "Notifications",
     "ariaLabel": "Open notifications",
     "title": "Notifications",
-    "subtitle": "Pending verifications, today’s visits and assigned appointments",
+    "subtitle": "Proposals, contracts, maintenance, pending verifications, today’s visits and assigned appointments",
     "empty": "No alerts to show.",
     "faceCheckVerification": {
       "title": "{count, plural, one {Pending verification} other {Pending verifications}}",
       "message": "{count, plural, one {You have one pending verification. Click to submit your documents and take a selfie.} other {You have # pending verifications. Click to start the next one.}}"
+    },
+    "events": {
+      "proposalReceived": {
+        "title": "New proposal received",
+        "message": "{contact} sent a proposal for {property}."
+      },
+      "proposalAnswered": {
+        "title": "Proposal answered",
+        "message": "{outcome, select, accepted {Your proposal for {property} was accepted.} rejected {Your proposal for {property} was declined.} other {Your proposal for {property} got a reply and needs more information.}}"
+      },
+      "contractReadyToSign": {
+        "title": "Contract ready to sign",
+        "message": "The contract for {property} is ready to be signed."
+      },
+      "contractActivated": {
+        "title": "Contract activated",
+        "message": "The contract for {property} was activated."
+      },
+      "maintenanceOpened": {
+        "title": "Maintenance ticket opened",
+        "message": "The ticket \"{ticket}\" was opened for {property}."
+      },
+      "maintenanceUpdated": {
+        "title": "Maintenance ticket updated",
+        "message": "The ticket \"{ticket}\" for {property} was updated."
+      },
+      "maintenanceCompleted": {
+        "title": "Maintenance ticket completed",
+        "message": "The ticket \"{ticket}\" for {property} was completed."
+      }
+    },
+    "email": {
+      "greeting": "Hello, {name}!",
+      "cta": "Open in Ketris",
+      "footer": "You get this notice because of your notification preferences. To turn this type off, open the notifications in the dashboard and adjust your preferences."
+    },
+    "preferences": {
+      "open": "Preferences",
+      "title": "Notification preferences",
+      "description": "Choose how you want to be told about each event.",
+      "inApp": "In the bell",
+      "email": "By e-mail",
+      "close": "Close",
+      "kinds": {
+        "PROPOSAL_RECEIVED": "Proposal received",
+        "PROPOSAL_ANSWERED": "Proposal answered",
+        "CONTRACT_READY_TO_SIGN": "Contract ready to sign",
+        "CONTRACT_ACTIVATED": "Contract activated",
+        "MAINTENANCE_OPENED": "Maintenance ticket opened",
+        "MAINTENANCE_UPDATED": "Maintenance ticket updated",
+        "MAINTENANCE_COMPLETED": "Maintenance ticket completed"
+      }
     }
   },
   "overview": {

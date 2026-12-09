@@ -14,6 +14,7 @@ import { PublishAgencyProfileUseCase } from './application/use-cases/publish-age
 import { PublishBrokerProfileUseCase } from './application/use-cases/publish-broker-profile.use-case'
 import { SaveAgencyProfileUseCase } from './application/use-cases/save-agency-profile.use-case'
 import { SaveBrokerProfileUseCase } from './application/use-cases/save-broker-profile.use-case'
+import { notificationEvents } from '@server/notifications/public/notify'
 import { SubmitInquiryUseCase } from './application/use-cases/submit-inquiry.use-case'
 import { UnpublishAgencyProfileUseCase } from './application/use-cases/unpublish-agency-profile.use-case'
 import { UnpublishBrokerProfileUseCase } from './application/use-cases/unpublish-broker-profile.use-case'
@@ -56,7 +57,11 @@ export const marketplaceContainer = {
     propertyLocations,
   ),
   getMarketplaceStatsUseCase: new GetMarketplaceStatsUseCase(new PrismaMarketplaceStatsReader()),
-  submitInquiryUseCase: new SubmitInquiryUseCase(propertyRepository, inquiryRepository),
+  submitInquiryUseCase: new SubmitInquiryUseCase(
+    propertyRepository,
+    inquiryRepository,
+    notificationEvents,
+  ),
   favoritePropertiesUseCase: new FavoritePropertiesUseCase(
     new PrismaFavoritePropertyRepository(),
     propertyRepository,

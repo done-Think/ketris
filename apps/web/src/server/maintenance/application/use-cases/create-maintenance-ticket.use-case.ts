@@ -1,11 +1,15 @@
 import { ConflictError } from '@server/shared/errors'
 import type { CreateMaintenanceTicketInput } from '../../types/use-case-inputs'
+import type { MaintenanceEvents } from '../ports/maintenance-events.port'
 import type { MaintenanceTicketRepository } from '../ports/maintenance-ticket-repository.port'
 import { publicTicket } from '../present-maintenance-ticket'
 import { validateContract } from '../workflow'
 
 export class CreateMaintenanceTicketUseCase {
-  constructor(private readonly repository: MaintenanceTicketRepository) {}
+  constructor(
+    private readonly repository: MaintenanceTicketRepository,
+    private readonly events?: MaintenanceEvents,
+  ) {}
   async execute(input: CreateMaintenanceTicketInput) {
     const contract = await validateContract(
       this.repository,
@@ -27,6 +31,7 @@ export class CreateMaintenanceTicketUseCase {
       openedById: input.actorId,
       openedByName: input.actorName,
     })
+    await this.events?.opened(ticket.id, input.actorId)
     return publicTicket(ticket, input)
   }
 }

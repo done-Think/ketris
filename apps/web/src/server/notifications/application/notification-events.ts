@@ -1,0 +1,113 @@
+import type { NotificationKind } from '../domain/notification-kind'
+import type { NotificationEventSource } from './ports/notification-event-source.port'
+import type { NotificationRepository } from './ports/notification-repository.port'
+import type { NotificationService } from './notification-service'
+
+export type ProposalResponseOutcome = 'accepted' | 'rejected' | 'moreInformation'
+
+/**
+ * The events that raise notices. The modules where they happen only send an id: who is told,
+ * with what text and through which channel is decided here. Never throws.
+ */
+export class NotificationEvents {
+  constructor(
+    private readonly source: NotificationEventSource,
+    private readonly repository: NotificationRepository,
+    private readonly service: NotificationService,
+  ) {}
+
+  async proposalReceived(proposalId: string): Promise<void> {
+    const data = await this.guard(() => this.source.proposal(proposalId))
+    if (!data) return
+    const owners = await this.guard(() => this.repository.findOwnerIds(data.tenantId))
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind: 'PROPOSAL_RECEIVED',
+      recipientIds: [data.responsibleId, ...(owners ?? [])],
+      params: { contact: data.interestedName, property: data.propertyTitle },
+      href: `/dashboard/proposals?proposalId=${encodeURIComponent(proposalId)}`,
+    })
+  }
+
+  async proposalAnswered(
+    proposalId: string,
+    outcome: ProposalResponseOutcome,
+    actorId: string | null,
+  ): Promise<void> {
+    const data = await this.guard(() => this.source.proposal(proposalId))
+    if (!data) return
+    // The interested person usually has no account: the e-mail goes to the address they left.
+    const accountIds = await this.guard(() =>
+      this.repository.findUserIdsByEmail(data.tenantId, data.interestedEmail),
+    )
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind: 'PROPOSAL_ANSWERED',
+      recipientIds: accountIds ?? [],
+      externalRecipients: accountIds?.length
+        ? []
+        : [{ name: data.interestedName, email: data.interestedEmail }],
+      params: { property: data.propertyTitle, outcome },
+      href: null,
+      actorId,
+    })
+  }
+
+  async contractChanged(
+    contractId: string,
+    kind: Extract<NotificationKind, 'CONTRACT_READY_TO_SIGN' | 'CONTRACT_ACTIVATED'>,
+    actorId: string | null,
+  ): Promise<void> {
+    const data = await this.guard(() => this.source.contract(contractId))
+    if (!data) return
+    const owners = await this.guard(() => this.repository.findOwnerIds(data.tenantId))
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind,
+      recipientIds: [
+        ...data.partyUserIds,
+        data.responsibleId,
+        ...(data.ownerId ? [data.ownerId] : []),
+        ...(owners ?? []),
+      ],
+      params: { property: data.propertyTitle },
+      href: `/dashboard/contracts/${encodeURIComponent(contractId)}`,
+      actorId,
+    })
+  }
+
+  async maintenanceChanged(
+    ticketId: string,
+    kind: Extract<
+      NotificationKind,
+      'MAINTENANCE_OPENED' | 'MAINTENANCE_UPDATED' | 'MAINTENANCE_COMPLETED'
+    >,
+    actorId: string | null,
+  ): Promise<void> {
+    const data = await this.guard(() => this.source.maintenance(ticketId))
+    if (!data) return
+    const owners = await this.guard(() => this.repository.findOwnerIds(data.tenantId))
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind,
+      recipientIds: [
+        ...data.responsibleIds,
+        ...(owners ?? []),
+        ...(data.ownerId ? [data.ownerId] : []),
+        ...data.renterUserIds,
+      ],
+      params: { property: data.propertyTitle, ticket: data.ticketTitle },
+      href: '/dashboard/maintenance',
+      actorId,
+    })
+  }
+
+  private async guard<T>(read: () => Promise<T>): Promise<T | null> {
+    try {
+      return await read()
+    } catch (error) {
+      this.service.reportFailure('read_event', error)
+      return null
+    }
+  }
+}

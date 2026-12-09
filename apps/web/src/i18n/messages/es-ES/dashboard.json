@@ -26,11 +26,63 @@
     "tooltip": "Notificaciones",
     "ariaLabel": "Abrir notificaciones",
     "title": "Notificaciones",
-    "subtitle": "Verificaciones pendientes, visitas de hoy y citas asignadas",
+    "subtitle": "Propuestas, contratos, mantenimiento, verificaciones pendientes, visitas de hoy y citas asignadas",
     "empty": "No hay alertas para mostrar.",
     "faceCheckVerification": {
       "title": "{count, plural, one {Verificación pendiente} other {Verificaciones pendientes}}",
       "message": "{count, plural, one {Tienes una verificación pendiente. Haz clic para enviar tus documentos y tomar una selfie.} other {Tienes # verificaciones pendientes. Haz clic para iniciar la siguiente.}}"
+    },
+    "events": {
+      "proposalReceived": {
+        "title": "Nueva propuesta recibida",
+        "message": "{contact} envió una propuesta para {property}."
+      },
+      "proposalAnswered": {
+        "title": "Propuesta respondida",
+        "message": "{outcome, select, accepted {Tu propuesta para {property} fue aceptada.} rejected {Tu propuesta para {property} fue rechazada.} other {Tu propuesta para {property} recibió una respuesta y pide más información.}}"
+      },
+      "contractReadyToSign": {
+        "title": "Contrato listo para firmar",
+        "message": "El contrato de {property} está listo para recibir las firmas."
+      },
+      "contractActivated": {
+        "title": "Contrato activado",
+        "message": "El contrato de {property} fue activado."
+      },
+      "maintenanceOpened": {
+        "title": "Solicitud de mantenimiento abierta",
+        "message": "Se abrió la solicitud \"{ticket}\" en {property}."
+      },
+      "maintenanceUpdated": {
+        "title": "Solicitud de mantenimiento actualizada",
+        "message": "La solicitud \"{ticket}\" en {property} fue actualizada."
+      },
+      "maintenanceCompleted": {
+        "title": "Solicitud de mantenimiento concluida",
+        "message": "La solicitud \"{ticket}\" en {property} fue concluida."
+      }
+    },
+    "email": {
+      "greeting": "¡Hola, {name}!",
+      "cta": "Abrir en Ketris",
+      "footer": "Recibes este aviso según tus preferencias de notificación. Para desactivar este tipo de aviso, abre las notificaciones en el panel y ajusta las preferencias."
+    },
+    "preferences": {
+      "open": "Preferencias",
+      "title": "Preferencias de aviso",
+      "description": "Elige cómo quieres que te avisemos de cada evento.",
+      "inApp": "En la campana",
+      "email": "Por correo",
+      "close": "Cerrar",
+      "kinds": {
+        "PROPOSAL_RECEIVED": "Propuesta recibida",
+        "PROPOSAL_ANSWERED": "Propuesta respondida",
+        "CONTRACT_READY_TO_SIGN": "Contrato listo para firmar",
+        "CONTRACT_ACTIVATED": "Contrato activado",
+        "MAINTENANCE_OPENED": "Solicitud de mantenimiento abierta",
+        "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
+        "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida"
+      }
     }
   },
   "overview": {
