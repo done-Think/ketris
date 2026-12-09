@@ -164,3 +164,12 @@ export class ContractRentAdjustmentInvalidError extends AppError {
     super(message, { status: 422, code: 'CONTRACT_RENT_ADJUSTMENT_INVALID' })
   }
 }
+
+export class ContractTemplateIncompleteError extends AppError {
+  constructor(readonly missing: string[]) {
+    super(`Complete os dados do contrato antes de gerar o PDF: ${missing.join(', ')}.`, {
+      status: 422,
+      code: 'CONTRACT_TEMPLATE_INCOMPLETE',
+    })
+  }
+}

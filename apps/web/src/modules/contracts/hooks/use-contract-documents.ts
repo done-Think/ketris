@@ -15,6 +15,15 @@ export function useUploadContractDocument(
 
 export function useDownloadContractDocument(contractId: string) {
   return useMutation({
-    mutationFn: (documentId: string) => contractDocumentsService.download(contractId, documentId),
+    mutationFn: ({ documentId, inline }: { documentId: string; inline?: boolean }) =>
+      contractDocumentsService.download(contractId, documentId, inline),
+  })
+}
+
+export function useGenerateContractDocument(contractId: string) {
+  const invalidate = useInvalidateContracts()
+  return useMutation({
+    mutationFn: () => contractDocumentsService.generate(contractId),
+    onSuccess: invalidate,
   })
 }

@@ -14164,6 +14164,71 @@
         "operationId": "postContractsByIdDocuments"
       }
     },
+    "/contracts/{id}/documents/generate": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Gera o PDF do contrato a partir do modelo padrão",
+        "description": "Preenche o modelo do tipo do contrato (residencial, comercial ou temporada) com os dados cadastrados e registra o PDF como nova versão do documento, ligada à revisão atual. Recusa gerar se algum dado obrigatório estiver vazio ou se o contrato já não puder ser editado.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento gerado e registrado, sem expor sua chave de storage.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractDocumentResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Metadados inválidos ou conteúdo incompatível com o PDF autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Serviço de documentos indisponível.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdDocumentsGenerate"
+      }
+    },
     "/contracts/{id}/documents/{documentId}/download": {
       "get": {
         "tags": ["Contracts"],
@@ -14182,6 +14247,12 @@
             "required": true,
             "name": "documentId",
             "in": "path"
+          },
+          {
+            "schema": { "type": "string", "enum": ["true", "false"] },
+            "required": false,
+            "name": "inline",
+            "in": "query"
           },
           {
             "in": "header",

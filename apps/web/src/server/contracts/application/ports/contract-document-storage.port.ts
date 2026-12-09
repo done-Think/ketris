@@ -9,8 +9,10 @@ export interface ContractDocumentStorage {
     key: string,
     descriptor: ContractDocumentDescriptor,
   ): Promise<ContractDocumentUploadLocation>
+  /** Stores a PDF the server generated itself, with its checksum verified by the storage. */
+  put(key: string, bytes: Uint8Array, sha256: string): Promise<void>
   inspect(key: string): Promise<ContractDocumentObjectInfo>
-  downloadUrl(key: string, name: string): Promise<string>
+  downloadUrl(key: string, name: string, inline?: boolean): Promise<string>
 }
 
 export interface ContractDocumentUploadTickets {

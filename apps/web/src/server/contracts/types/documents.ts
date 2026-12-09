@@ -51,4 +51,6 @@ export interface ConfirmContractDocumentUploadInput extends ContractMutationActo
 
 export interface DownloadContractDocumentInput extends ContractMutationActor {
   documentId: string
+  /** Opens in the browser (preview) instead of downloading. */
+  inline?: boolean
 }

@@ -636,6 +636,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/documents/generate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Gera o PDF do contrato a partir do modelo padrão
+     * @description Preenche o modelo do tipo do contrato (residencial, comercial ou temporada) com os dados cadastrados e registra o PDF como nova versão do documento, ligada à revisão atual. Recusa gerar se algum dado obrigatório estiver vazio ou se o contrato já não puder ser editado.
+     */
+    post: operations['postContractsByIdDocumentsGenerate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/{id}/documents/uploads': {
     parameters: {
       query?: never
@@ -9410,7 +9430,9 @@ export interface operations {
   }
   getContractsByIdDocumentsByDocumentIdDownload: {
     parameters: {
-      query?: never
+      query?: {
+        inline?: 'true' | 'false'
+      }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
         'X-Ketris-Api-Version': '3'
@@ -9430,6 +9452,85 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ContractDocumentDownloadResponse']
+        }
+      }
+      /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Serviço de documentos indisponível. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdDocumentsGenerate: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Documento gerado e registrado, sem expor sua chave de storage. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractDocumentResponse']
         }
       }
       /** @description Metadados inválidos ou conteúdo incompatível com o PDF autorizado. */
