@@ -154,6 +154,35 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   fila/histórico de publicações, com unicidade e índices. As tabelas nascem vazias; não
   migra contas e não altera imóveis existentes. Sem DROP, passa na regra do release de
   staging e está declarada em `infra/deploy/staging.json`.
+- `20261209202950_instagram_foreign_keys` e `20261209202952_validate_instagram_foreign_keys`
+  ligam os registros do Instagram ao tenant, ao usuário e ao imóvel, sempre com o
+  `tenantId` no par. Publicações apontam para `properties` e `users`, e conexões apontam
+  para `users`, com `ON DELETE NO ACTION`. Estados OAuth apontam para `tenants` e
+  `users`, com `ON DELETE CASCADE`. A primeira migration confere os órfãos, aborta se
+  encontrar algum e adiciona as FKs como `NOT VALID`. A segunda valida as linhas
+  existentes. Imóveis e usuários costumam ser inativados, não apagados. Apagar de forma
+  física um imóvel ou usuário com publicações ou conexão do Instagram passa a ser
+  recusado até a exclusão desses dados. A exclusão do tenant continua em cascata.
+  Diagnóstico somente de leitura antes do deploy:
+
+  ```sql
+  SELECT count(*) AS orphan_publications FROM instagram_publications p
+  WHERE NOT EXISTS (SELECT 1 FROM properties r WHERE r.id = p."propertyId" AND r."tenantId" = p."tenantId")
+     OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = p."requestedBy" AND u."tenantId" = p."tenantId");
+  SELECT count(*) AS orphan_connections FROM instagram_connections c
+  WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.id = c."connectedBy" AND u."tenantId" = c."tenantId");
+  SELECT count(*) AS orphan_states FROM instagram_oauth_states s
+  WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.id = s."actorId" AND u."tenantId" = s."tenantId");
+  ```
+
+- `20261209220000_instagram_deletion_requests` cria a tabela `instagram_deletion_requests`,
+  que nasce vazia. Cada linha é um pedido de exclusão da Meta: o código de confirmação
+  (UUID aleatório, chave primária), o `oauthUserId`, as chaves gravadas e os prefixos
+  capturados no bloqueio, o status `PENDING`/`COMPLETED`, `sweepAfter`, tentativas, último
+  erro, lease e datas. A tabela não tem FK nem `tenantId`: o pedido pertence ao usuário da
+  Meta e precisa sobreviver à exclusão do tenant para terminar a limpeza do S3. Na
+  conclusão, o `oauthUserId`, as chaves e os prefixos são apagados. A linha que sobra só
+  tem o código, o status e as datas, e a cron a apaga 90 dias depois de `completedAt`.
 - O release de staging (`scripts/staging-release.mjs`) aplica a migration com
   `prisma migrate deploy` antes de promover o deploy.
 - Histórico e nova tentativa são restritos ao solicitante e exigem vínculo atual com
@@ -169,16 +198,44 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   (`instagramRequestMediaWaitMs`) e publica na mesma chamada. No caso normal, o post sai
   sem depender do agendador. A fila persistente permite retomar interrupções.
 - `apps/web/vercel.json` agenda um Vercel Cron diário (`0 9 * * *`, 06:00 em Brasília)
-  para `GET /api/cron/instagram`. O plano Hobby aceita só cron diário. A chamada processa
-  todos os pedidos vencidos em até 60 s, renova tokens que vencem em até 7 dias e limpa
-  estados OAuth vencidos. Tokens expirados não são renovados.
+  para `GET /api/cron/instagram`. O plano Hobby aceita só cron diário. A rota tem
+  `maxDuration = 120`. Ela primeiro faz a varredura final dos pedidos de exclusão
+  vencidos, com 30 s de orçamento e no máximo 20 pedidos. Depois processa os pedidos de
+  publicação vencidos por até 45 s, renova tokens que vencem em até 7 dias até 65 s
+  contados do início da manutenção e limpa estados OAuth vencidos. Tokens expirados não
+  são renovados. A resposta inclui `deletionsCompleted` e `deletionFailures`, e responde
+  500 quando uma renovação ou uma varredura de exclusão falha.
 - Defina `CRON_SECRET` nas variáveis de ambiente da Vercel. A Vercel envia
   `Authorization: Bearer <CRON_SECRET>` sozinha. Sem a variável, a rota responde 401.
-  Com `INSTAGRAM_ENABLED=false`, a rota responde 200 sem processar nada.
+  Com `INSTAGRAM_ENABLED=false`, a rota ainda faz a varredura dos pedidos de exclusão,
+  que usa só o banco e o S3, e não processa publicações nem tokens.
 - Um pedido que não terminar na primeira tentativa espera o cron do dia seguinte, ou o
   botão "Tentar de novo" no detalhe do imóvel. No plano Pro, o cron pode rodar a cada
   minuto (`* * * * *`).
-- O backend precisa de S3 GetObject/PutObject e DeleteObject no prefixo de fotos. Não
+- As cópias preparadas ficam em `instagram/<tenantId>/<jobId>/<runId>/<índice>.jpg`, fora
+  do prefixo `properties/` das fotos originais. Uma limpeza de `properties/` não alcança
+  essas cópias. O caminho vem de um único helper, `domain/prepared-media-key.ts`. O
+  `runId` é um UUID novo em cada preparação. Assim, duas execuções do mesmo job nunca
+  gravam nem apagam os arquivos uma da outra. Cópias
+  gravadas antes desta mudança continuam em `properties/<tenantId>/instagram/<jobId>/`.
+  Elas não são movidas: a chave fica gravada em `preparedKeys`, e a exclusão a usa.
+  A chave da foto original vem de `propertyMediaKeyFromUrl`, exposta por
+  `server/properties/public/property-media-key.ts`.
+- O bucket de uploads tem versionamento. Apagar uma cópia exige apagar cada versão e cada
+  delete marker com o `VersionId`; um DELETE simples só esconde os bytes. A policy
+  `infra/terraform/iam.tf` dá `ListBucketVersions` com condição de prefixo e
+  `DeleteObject`/`DeleteObjectVersion` somente em `instagram/*` e
+  `properties/*/instagram/*`. As fotos originais dos imóveis continuam sem permissão de
+  exclusão. Aplique o Terraform antes do deploy desta versão. Sem a policy nova, a
+  limpeza recebe AccessDenied: o pedido de exclusão fica `pending`, a falha vai para o
+  Sentry e a cron tenta de novo, mas o pedido não termina até a policy existir.
+- Toda chamada ao S3 deste adapter (`GetObject` com a leitura do corpo, `PutObject`,
+  cada página de `ListObjectVersions` e cada lote de `DeleteObjects`) recebe um
+  `abortSignal` com o menor prazo entre 30 s e o orçamento restante da etapa. O sinal
+  cancela a requisição e os retries do SDK, e fecha a conexão. Um timeout só de conexão ou
+  de socket não teria esse efeito. O teste `s3-instagram-media-transport.test.ts` prova
+  isso com o SDK real e um servidor HTTP local que trava ou falha.
+- O backend também precisa de S3 GetObject/PutObject e ListBucket. Não
   usa upload direto do navegador para a Meta. Storage local/URLs externas não são
   convertidos por este adapter; fotos antigas precisam ser reenviadas pelo cadastro.
 - Recomenda-se configurar expiração das cópias derivadas no storage, preservando os
@@ -220,9 +277,31 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   do imóvel permanecem preservados. O registro passa a acompanhar a nova tentativa.
   Publicações restauradas após a última consulta ainda podem exigir conferência manual.
 
-- AES-256-GCM v2 com IV aleatório e tenant, usuário e conta como dado autenticado.
-  A mesma cifra não pode ser aberta para outra identidade ou destino. A chave deve ser preservada e ter backup seguro; trocá-la
-  sem migração exige reconectar as contas. Token e secret não fazem parte de DTOs públicos.
+- AES-256-GCM v3 com IV aleatório e tenant, usuário e conta como dado autenticado.
+  A mesma cifra não pode ser aberta para outra identidade ou destino. A chave
+  `INSTAGRAM_TOKEN_ENCRYPTION_KEY` não é usada direto: o HKDF-SHA256 deriva uma subchave
+  por finalidade, `instagram:token-encryption` para os tokens e
+  `instagram:media-signature` para os links de mídia. Tokens `v2`, cifrados antes com a
+  chave crua, continuam legíveis. A renovação do cron grava cada token de novo em `v3`.
+  Links de mídia assinados antes do deploy deixam de valer; um novo envio gera links
+  novos. A chave deve ser preservada e ter backup seguro; trocá-la sem migração exige
+  reconectar as contas. Token e secret não fazem parte de DTOs públicos.
+- Rollback com tokens `v3`: uma versão do app anterior a esta lê só `v2`. Depois do
+  deploy, cada conexão nova e cada renovação do cron grava o token em `v3`. Se o deploy
+  voltar para uma versão anterior, essas conexões falham com
+  `INSTAGRAM_TOKEN_UNAVAILABLE`, e a pessoa precisa conectar o Instagram de novo. As
+  conexões que ainda estão em `v2` continuam a funcionar. Para medir o impacto antes do
+  rollback, conte as conexões por versão:
+
+  ```sql
+  SELECT split_part("encryptedToken", '.', 1) AS version, count(*)
+  FROM instagram_connections GROUP BY 1;
+  ```
+
+  Não existe conversão de volta para `v2`, porque ela exigiria gravar tokens com a chave
+  crua outra vez. Prefira corrigir para a frente. Se o rollback for necessário, avise as
+  pessoas com conexão `v3` para reconectar.
+
 - OAuth usa estado aleatório de 10 minutos, hash no banco, cookie HttpOnly/Secure/Lax,
   vínculo ao tenant/usuário e consumo atômico. O callback também exige a sessão do mesmo usuário, revalidada pelo token service.
 - Chamadas de token não geram spans/breadcrumbs de saída para evitar registrar query
@@ -244,11 +323,73 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   não confirmados. O histórico pessoal é preservado; trabalhos com confirmação incerta
   são bloqueados pelo worker quando a conexão não pode mais ser verificada. Não apaga posts
   que já estão no Instagram. Também é possível revogar o aplicativo pelo próprio Instagram.
-- Desautorização/exclusão assinadas removem a conexão, os registros dessa identidade e
-  as cópias de imagem conhecidas. Imóveis do site e fotos originais são dados do Ketris,
-  não são removidos por essa operação. Após exclusão do histórico, uma nova autorização
-  deve ser precedida de conferência dos posts existentes; a deduplicação apagada não pode
-  comprovar publicações antigas. Uma operação remota já em andamento pode concluir.
+- Desautorização e exclusão assinadas (`deauthorize` e `data-deletion`, as duas com
+  `maxDuration = 120`) seguem esta ordem:
+  1. Bloqueio e pedido, numa só transação: pega o advisory lock do `oauthUserId`, apaga a
+     conexão e os estados OAuth, marca como `CANCELLED` as publicações ainda não
+     publicadas, limpa o lease de todas, captura as chaves gravadas e os prefixos
+     `instagram/<tenantId>/<jobId>/` e `properties/<tenantId>/instagram/<jobId>/` de cada
+     publicação e grava o pedido `PENDING`. O banco calcula
+     `sweepAfter = clock_timestamp() + 10 min` no fim dessa transação. Se já existe um
+     pedido pendente do mesmo usuário, ele é reusado: os prefixos são somados e o
+     `sweepAfter` avança. Assim, `deauthorize` e `data-deletion` geram um pedido só.
+  2. Limpeza imediata no S3, com 60 s de orçamento: todas as versões das chaves gravadas e
+     tudo que estiver nas pastas capturadas, com nova listagem para conferir.
+  3. Apaga as linhas operacionais do usuário. O pedido e os prefixos ficam.
+  4. Varredura final pela cron, depois de `sweepAfter`: refaz o bloqueio, a limpeza do S3
+     e a exclusão das linhas, porque cada etapa é idempotente. Depois, numa transação, o
+     banco confere que não sobra conexão nem publicação do usuário e marca `COMPLETED`.
+     Essa transação confere só o banco; ela não torna a conferência do S3 atômica. A
+     garantia sobre o S3 vem de três pontos: o bloqueio persistido, o prazo de vida dos
+     escritores e a varredura posterior com a nova listagem.
+
+  A rota `data-deletion` responde com o código assim que o passo 1 grava o pedido. Se o
+  passo 2 ou 3 falhar, a falha vai para o Sentry, a resposta continua 200 e a cron
+  conclui o trabalho. Se o passo 1 falhar, a rota responde erro e a Meta repete.
+  `GET /api/instagram/deletion-status?receipt=<código>` mostra só o código, `status`
+  (`pending` ou `completed`), `requested_at` e `completed_at`. Um código desconhecido
+  recebe 404. Os recibos assinados emitidos antes desta versão continuam válidos e
+  respondem `completed`.
+
+  Com a cron diária, o pedido fica elegível 10 min depois do bloqueio e termina na
+  próxima execução da cron. Isso é uma previsão, não uma garantia de prazo: uma falha
+  adia a conclusão para uma execução seguinte. Após uma falha, o pedido continua
+  `PENDING`, soma uma tentativa, grava o código do erro e só volta a ser pego depois de
+  5 min. Uma varredura que esgota o orçamento solta o lease sem contar falha. O lease da
+  varredura dura 5 min, mais que a vida da função; um lease abandonado vence e outra
+  execução pega o pedido.
+
+  Bloqueio de trabalho novo: enquanto o pedido estiver `PENDING`, `saveConnection` (o
+  callback OAuth que já consumiu o state antes do bloqueio), `enqueue`, `retry` e `claim`
+  pegam o mesmo advisory lock (`instagram-deletion:<oauthUserId>`) e conferem o pedido na
+  mesma transação da gravação. Gravar conexão, enfileirar e reenviar respondem
+  `INSTAGRAM_DELETION_PENDING` (409); o `claim` não pega o job. Um trabalho que gravou
+  antes do bloqueio é cancelado e listado pelo passo 1.
+
+  Prazo da varredura final: um upload só existe dentro de uma das funções que rodam o
+  worker (`cron/instagram`, `POST …/publications` e `…/retry`), todas com
+  `maxDuration = 120`. Depois do bloqueio, nenhum upload novo começa, porque o worker
+  confere o lease antes e depois de cada `PutObject`. Um upload que já tinha começado
+  termina ou é abortado em até 30 s. Os 10 min cobrem esse limite com folga, além do
+  tempo do S3 para concluir uma gravação que já recebeu o corpo inteiro. O teste
+  `deletion-policy.test.ts` falha se alguma dessas rotas perder o limite ou se o prazo
+  ficar menor que o limite mais 30 s.
+
+  O worker grava cada execução numa pasta própria (`<runId>/`). Se perde o lease ou falha
+  no meio, ele apaga as versões só dessa pasta e para. A pasta de outra execução do mesmo
+  job fica intacta. Se o processo parar antes dessa limpeza, a varredura do job na
+  exclusão da conta apaga os restos. Imóveis do site e fotos originais são dados do
+  Ketris, não são removidos por essa operação. Após exclusão do histórico, uma nova
+  autorização deve ser precedida de conferência dos posts existentes; a deduplicação
+  apagada não pode comprovar publicações antigas. Uma operação remota já em andamento
+  na Meta pode concluir.
+
+## Pendências conhecidas
+
+- A preparação ainda carrega a foto original inteira em memória antes do `sharp`, com
+  limite de 12 MB por arquivo. Reduzir isso exige streaming e fica para outra task.
+- Os links de mídia assinados valem 48 h. Reduzir esse prazo exige confirmar com a Meta
+  quanto tempo ela leva para baixar a mídia, e também fica para outra task.
 
 ## Teste inicial: Horizonte Sul Imóveis
 

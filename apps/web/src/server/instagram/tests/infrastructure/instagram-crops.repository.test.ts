@@ -2,23 +2,30 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
 import { publication } from '../fixtures/instagram'
+import { runTransactionsInline } from '../fixtures/prisma-transaction'
 
-vi.mock('@server/db/prisma', () => ({
-  prisma: {
-    instagramPublication: {
-      upsert: vi.fn(),
-      updateMany: vi.fn(),
-      findUniqueOrThrow: vi.fn(),
-      findUnique: vi.fn(),
-      findFirst: vi.fn(),
-    },
-  },
-}))
+vi.mock('@server/db/prisma', async () => {
+  const { transactionalPrismaMock } = await import('../fixtures/prisma-transaction')
+  return {
+    prisma: transactionalPrismaMock({
+      instagramPublication: {
+        upsert: vi.fn(),
+        updateMany: vi.fn(),
+        findUniqueOrThrow: vi.fn(),
+        findUnique: vi.fn(),
+        findFirst: vi.fn(),
+      },
+    }),
+  }
+})
 
 const crop = { url: publication().imageUrls[0], x: 1, y: 0, zoom: 2, aspectRatio: 1.5 }
 const repository = new PrismaInstagramRepository()
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  runTransactionsInline(prisma)
+})
 
 describe('Instagram crop persistence contract', () => {
   it('writes the reviewed coordinates to the queued job and reads them back', async () => {

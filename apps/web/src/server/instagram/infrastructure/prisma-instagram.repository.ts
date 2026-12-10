@@ -1,21 +1,71 @@
 import { randomUUID } from 'node:crypto'
-import type { InstagramPublication as StoredInstagramPublication } from '@prisma/client'
+import type {
+  Prisma,
+  InstagramDeletionRequest as StoredInstagramDeletionRequest,
+  InstagramPublication as StoredInstagramPublication,
+} from '@prisma/client'
 import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
 import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
+import {
+  instagramDeletionLeaseMinutes,
+  instagramDeletionRetentionDays,
+  instagramDeletionSweepDelayMinutes,
+} from '../domain/deletion-policy'
 import { InstagramError } from '../domain/errors'
+import {
+  instagramJobMediaPrefix,
+  legacyInstagramJobMediaPrefix,
+} from '../domain/prepared-media-key'
 import type { InstagramRepository } from '../application/ports/instagram-repository.port'
 import type {
   InstagramConnection,
+  InstagramDeletionRequest,
   InstagramPublication,
   InstagramPublicationPatch,
   InstagramState,
   NewInstagramPublication,
 } from '../types/instagram'
+import {
+  assertNoInstagramDeletion,
+  lockInstagramDeletion,
+  pendingInstagramDeletion,
+} from './instagram-deletion-lock'
+
+const unique = (values: string[]) => [...new Set(values)]
 
 export class PrismaInstagramRepository implements InstagramRepository {
   private toPublication(job: StoredInstagramPublication): InstagramPublication {
     return { ...job, imageCrops: instagramPhotoCropsSchema.parse(job.imageCrops) }
+  }
+  private toDeletion(request: StoredInstagramDeletionRequest): InstagramDeletionRequest {
+    return {
+      code: request.code,
+      oauthUserId: request.oauthUserId,
+      preparedKeys: request.preparedKeys,
+      prefixes: request.prefixes,
+      status: request.status,
+      sweepAfter: request.sweepAfter,
+      leaseToken: request.leaseToken,
+      createdAt: request.createdAt,
+      completedAt: request.completedAt,
+    }
+  }
+  private async fence(tx: Prisma.TransactionClient, oauthUserId: string) {
+    const connection = await tx.instagramConnection.findUnique({ where: { oauthUserId } })
+    await tx.instagramConnection.deleteMany({ where: { oauthUserId } })
+    if (connection)
+      await tx.instagramOAuthState.deleteMany({
+        where: { tenantId: connection.tenantId, actorId: connection.connectedBy },
+      })
+    await tx.instagramPublication.updateMany({
+      where: { oauthUserId, status: { not: 'PUBLISHED' } },
+      data: { status: 'CANCELLED' },
+    })
+    await tx.instagramPublication.updateMany({
+      where: { oauthUserId },
+      data: { leaseToken: null, lockedUntil: null },
+    })
   }
   async saveState(state: InstagramState) {
     await prisma.instagramOAuthState.create({ data: state })
@@ -50,15 +100,18 @@ export class PrismaInstagramRepository implements InstagramRepository {
   }
   async saveConnection(connection: InstagramConnection) {
     try {
-      await prisma.instagramConnection.upsert({
-        where: {
-          tenantId_connectedBy: {
-            tenantId: connection.tenantId,
-            connectedBy: connection.connectedBy,
+      await prisma.$transaction(async (tx) => {
+        await assertNoInstagramDeletion(tx, connection.oauthUserId)
+        await tx.instagramConnection.upsert({
+          where: {
+            tenantId_connectedBy: {
+              tenantId: connection.tenantId,
+              connectedBy: connection.connectedBy,
+            },
           },
-        },
-        create: connection,
-        update: connection,
+          create: connection,
+          update: connection,
+        })
       })
     } catch (error) {
       if (uniqueViolation(error) === null) throw error
@@ -104,6 +157,150 @@ export class PrismaInstagramRepository implements InstagramRepository {
           },
         })
       ).count === 1
+    )
+  }
+  async requestDeletion(oauthUserId: string) {
+    return prisma.$transaction(async (tx) => {
+      await lockInstagramDeletion(tx, oauthUserId)
+      await this.fence(tx, oauthUserId)
+      const jobs = await tx.instagramPublication.findMany({
+        where: { oauthUserId },
+        select: { id: true, tenantId: true, preparedKeys: true },
+      })
+      const preparedKeys = jobs.flatMap((job) => job.preparedKeys)
+      const prefixes = jobs.flatMap((job) => [
+        instagramJobMediaPrefix(job.tenantId, job.id),
+        legacyInstagramJobMediaPrefix(job.tenantId, job.id),
+      ])
+      const pending = await tx.instagramDeletionRequest.findFirst({
+        where: { oauthUserId, status: 'PENDING' },
+      })
+      const code = pending?.code ?? randomUUID()
+      if (pending)
+        await tx.instagramDeletionRequest.update({
+          where: { code },
+          data: {
+            preparedKeys: unique([...pending.preparedKeys, ...preparedKeys]),
+            prefixes: unique([...pending.prefixes, ...prefixes]),
+          },
+        })
+      else
+        await tx.instagramDeletionRequest.create({
+          data: {
+            code,
+            oauthUserId,
+            preparedKeys: unique(preparedKeys),
+            prefixes: unique(prefixes),
+            sweepAfter: new Date(),
+          },
+        })
+      await tx.$executeRaw`UPDATE "instagram_deletion_requests"
+        SET "sweepAfter" = date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC')
+          + make_interval(mins => ${instagramDeletionSweepDelayMinutes}::integer)
+        WHERE "code" = ${code}`
+      return this.toDeletion(
+        await tx.instagramDeletionRequest.findUniqueOrThrow({ where: { code } }),
+      )
+    })
+  }
+  async fenceDeletion(oauthUserId: string) {
+    await prisma.$transaction(async (tx) => {
+      await lockInstagramDeletion(tx, oauthUserId)
+      await this.fence(tx, oauthUserId)
+    })
+  }
+  async claimDeletion() {
+    const [claimed] = await prisma.$queryRaw<
+      { code: string }[]
+    >`UPDATE "instagram_deletion_requests"
+      SET "leaseToken" = ${randomUUID()},
+        "lockedUntil" = date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC')
+          + make_interval(mins => ${instagramDeletionLeaseMinutes}::integer)
+      WHERE "code" = (
+        SELECT "code" FROM "instagram_deletion_requests"
+        WHERE "status" = 'PENDING'
+          AND "sweepAfter" <= clock_timestamp() AT TIME ZONE 'UTC'
+          AND ("lockedUntil" IS NULL OR "lockedUntil" < clock_timestamp() AT TIME ZONE 'UTC')
+        ORDER BY "createdAt"
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING "code"`
+    if (!claimed) return null
+    return this.toDeletion(
+      await prisma.instagramDeletionRequest.findUniqueOrThrow({ where: { code: claimed.code } }),
+    )
+  }
+  async completeDeletion(request: InstagramDeletionRequest) {
+    const oauthUserId = request.oauthUserId
+    if (!oauthUserId) throw new InstagramError('INSTAGRAM_DELETION_INCOMPLETE', undefined, 503)
+    await prisma.$transaction(async (tx) => {
+      await lockInstagramDeletion(tx, oauthUserId)
+      const remaining =
+        (await tx.instagramConnection.count({ where: { oauthUserId } })) +
+        (await tx.instagramPublication.count({ where: { oauthUserId } }))
+      if (remaining) throw new InstagramError('INSTAGRAM_DELETION_INCOMPLETE', undefined, 503)
+      const result = await tx.instagramDeletionRequest.updateMany({
+        where: {
+          code: request.code,
+          status: 'PENDING',
+          leaseToken: request.leaseToken,
+          sweepAfter: request.sweepAfter,
+        },
+        data: {
+          status: 'COMPLETED',
+          completedAt: new Date(),
+          oauthUserId: null,
+          preparedKeys: [],
+          prefixes: [],
+          leaseToken: null,
+          lockedUntil: null,
+          lastErrorCode: null,
+        },
+      })
+      if (!result.count) throw new InstagramError('INSTAGRAM_LEASE_LOST', undefined, 409)
+    })
+  }
+  async failDeletion(request: InstagramDeletionRequest, errorCode: string) {
+    await prisma.instagramDeletionRequest.updateMany({
+      where: { code: request.code, status: 'PENDING', leaseToken: request.leaseToken },
+      data: {
+        attempts: { increment: 1 },
+        lastErrorCode: errorCode,
+        leaseToken: null,
+        lockedUntil: new Date(Date.now() + instagramDeletionLeaseMinutes * 60_000),
+      },
+    })
+  }
+  async releaseDeletion(request: InstagramDeletionRequest) {
+    await prisma.instagramDeletionRequest.updateMany({
+      where: { code: request.code, status: 'PENDING', leaseToken: request.leaseToken },
+      data: { leaseToken: null, lockedUntil: null },
+    })
+  }
+  async deletionRequest(code: string) {
+    const request = await prisma.instagramDeletionRequest.findUnique({ where: { code } })
+    return request ? this.toDeletion(request) : null
+  }
+  async purgeCompletedDeletions() {
+    await prisma.instagramDeletionRequest.deleteMany({
+      where: {
+        status: 'COMPLETED',
+        completedAt: { lt: new Date(Date.now() - instagramDeletionRetentionDays * 86400_000) },
+      },
+    })
+  }
+  async holdsLease(job: InstagramPublication) {
+    if (!job.leaseToken) return false
+    return (
+      (await prisma.instagramPublication.count({
+        where: {
+          id: job.id,
+          tenantId: job.tenantId,
+          leaseToken: job.leaseToken,
+          status: { not: 'CANCELLED' },
+        },
+      })) === 1
     )
   }
   async deleteByOAuthUser(oauthUserId: string) {
@@ -157,31 +354,31 @@ export class PrismaInstagramRepository implements InstagramRepository {
         }
       : null
   }
-  async deletionMediaKeys(oauthUserId: string) {
-    const jobs = await prisma.instagramPublication.findMany({
-      where: { oauthUserId },
-      select: { id: true, tenantId: true },
-    })
-    return jobs.flatMap((job) =>
-      Array.from(
-        { length: 20 },
-        (_, index) => `properties/${job.tenantId}/instagram/${job.id}/${index}.jpg`,
-      ),
-    )
-  }
   async enqueue(input: NewInstagramPublication, unavailableMediaId?: string) {
-    const job = await prisma.instagramPublication
-      .upsert({
-        where: { dedupeKey: input.dedupeKey },
+    try {
+      return await this.enqueueOnce(input, unavailableMediaId)
+    } catch (error) {
+      if (!uniqueViolation(error)?.includes('dedupeKey')) throw error
+      return this.enqueueOnce(input, unavailableMediaId)
+    }
+  }
+  private enqueueOnce(input: NewInstagramPublication, unavailableMediaId?: string) {
+    return prisma.$transaction(async (tx) => {
+      await assertNoInstagramDeletion(tx, input.oauthUserId)
+      const job = await tx.instagramPublication.upsert({
+        where: { dedupeKey: input.dedupeKey, tenantId: input.tenantId },
         create: { ...input, imageCrops: input.imageCrops ?? [] },
         update: {},
       })
-      .catch((error: unknown) => {
-        if (!uniqueViolation(error)?.includes('dedupeKey')) throw error
-        return prisma.instagramPublication.findUniqueOrThrow({
-          where: { dedupeKey: input.dedupeKey, tenantId: input.tenantId },
-        })
-      })
+      return this.requeue(tx, job, input, unavailableMediaId)
+    })
+  }
+  private async requeue(
+    tx: Prisma.TransactionClient,
+    job: StoredInstagramPublication,
+    input: NewInstagramPublication,
+    unavailableMediaId?: string,
+  ) {
     if (job.requestedBy !== input.requestedBy)
       throw new InstagramError(
         'INSTAGRAM_ACCOUNT_ALREADY_USED',
@@ -199,7 +396,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
       )
     )
       return this.toPublication(job)
-    await prisma.instagramPublication.updateMany({
+    await tx.instagramPublication.updateMany({
       where: {
         id: job.id,
         requestedBy: input.requestedBy,
@@ -234,7 +431,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
       },
     })
     return this.toPublication(
-      await prisma.instagramPublication.findUniqueOrThrow({ where: { id: job.id } }),
+      await tx.instagramPublication.findUniqueOrThrow({ where: { id: job.id } }),
     )
   }
   async publications(tenantId: string, propertyId: string, userId: string) {
@@ -317,13 +514,16 @@ export class PrismaInstagramRepository implements InstagramRepository {
     })
     if (!job) return null
     const leaseToken = randomUUID()
-    const updated = await prisma.instagramPublication.updateMany({
-      where: { ...where, id: job.id },
-      data: {
-        leaseToken,
-        lockedUntil: new Date(Date.now() + 10 * 60_000),
-        attempts: { increment: 1 },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (await pendingInstagramDeletion(tx, job.oauthUserId)) return { count: 0 }
+      return tx.instagramPublication.updateMany({
+        where: { ...where, id: job.id },
+        data: {
+          leaseToken,
+          lockedUntil: new Date(Date.now() + 10 * 60_000),
+          attempts: { increment: 1 },
+        },
+      })
     })
     return updated.count
       ? { ...this.toPublication(job), leaseToken, attempts: job.attempts + 1 }
@@ -349,30 +549,35 @@ export class PrismaInstagramRepository implements InstagramRepository {
     })
   }
   async retry(tenantId: string, userId: string, id: string) {
-    const connection = await this.connection(tenantId, userId)
-    if (!connection || connection.expiresAt.getTime() <= Date.now()) return false
-    return (
-      (
-        await prisma.instagramPublication.updateMany({
-          where: {
-            id,
-            tenantId,
-            requestedBy: userId,
-            accountId: connection.accountId,
-            status: 'FAILED',
-          },
-          data: {
-            status: 'QUEUED',
-            attempts: 0,
-            connectionRevision: connection.revision,
-            containerId: null,
-            createdAt: new Date(),
-            nextAttemptAt: new Date(),
-            lastErrorCode: null,
-          },
-        })
-      ).count === 1
-    )
+    return prisma.$transaction(async (tx) => {
+      const connection = await tx.instagramConnection.findUnique({
+        where: { tenantId_connectedBy: { tenantId, connectedBy: userId } },
+      })
+      if (!connection || connection.expiresAt.getTime() <= Date.now()) return false
+      await assertNoInstagramDeletion(tx, connection.oauthUserId)
+      return (
+        (
+          await tx.instagramPublication.updateMany({
+            where: {
+              id,
+              tenantId,
+              requestedBy: userId,
+              accountId: connection.accountId,
+              status: 'FAILED',
+            },
+            data: {
+              status: 'QUEUED',
+              attempts: 0,
+              connectionRevision: connection.revision,
+              containerId: null,
+              createdAt: new Date(),
+              nextAttemptAt: new Date(),
+              lastErrorCode: null,
+            },
+          })
+        ).count === 1
+      )
+    })
   }
   async cleanupStates() {
     await prisma.instagramOAuthState.deleteMany({ where: { expiresAt: { lt: new Date() } } })
