@@ -658,6 +658,31 @@
           "updatedAt"
         ]
       },
+      "ContactImportData": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 32 },
+          "type": { "type": "string", "enum": ["OWNER", "RENTER"] },
+          "notes": { "type": "string" }
+        },
+        "required": ["name", "email", "phone", "type", "notes"],
+        "additionalProperties": false
+      },
+      "ContactImportRow": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 32 },
+          "type": { "type": "string", "enum": ["OWNER", "RENTER"] },
+          "notes": { "type": "string" },
+          "rowNumber": { "type": "integer", "minimum": 2, "maximum": 2001 }
+        },
+        "required": ["name", "email", "phone", "type", "notes", "rowNumber"],
+        "additionalProperties": false
+      },
       "ContactListItem": {
         "allOf": [
           { "$ref": "#/components/schemas/Contact" },
@@ -6385,6 +6410,82 @@
           }
         },
         "required": ["items"]
+      },
+      "ImportRowIssue": {
+        "type": "object",
+        "properties": { "path": { "type": "string" }, "message": { "type": "string" } },
+        "required": ["path", "message"]
+      },
+      "ContactImportPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": { "type": "integer", "minimum": 2, "maximum": 2001 },
+                "data": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ContactImportData" },
+                    { "nullable": true }
+                  ]
+                },
+                "issues": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ImportRowIssue" }
+                }
+              },
+              "required": ["rowNumber", "data", "issues"]
+            }
+          }
+        },
+        "required": ["rows"]
+      },
+      "SpreadsheetUploadRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Planilha CSV (separador ; ou ,, UTF-8 ou Windows-1252) com até 2 MiB e 2000 linhas."
+          }
+        },
+        "required": ["file"]
+      },
+      "ImportCommitResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": { "type": "integer", "minimum": 2, "maximum": 2001 },
+                "outcome": { "type": "string", "enum": ["created", "existing", "failed"] },
+                "issues": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ImportRowIssue" }
+                }
+              },
+              "required": ["rowNumber", "outcome", "issues"]
+            }
+          }
+        },
+        "required": ["results"]
+      },
+      "ContactImportCommitRequest": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ContactImportRow" },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": ["rows"],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -21598,6 +21699,150 @@
           }
         },
         "operationId": "putNotificationsPreferences",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/imports/contacts/preview": {
+      "post": {
+        "tags": ["Imports"],
+        "summary": "Confere a planilha de contatos sem gravar nada",
+        "description": "Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/SpreadsheetUploadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Linhas conferidas, na ordem da planilha.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContactImportPreviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o gestor da imobiliária (OWNER) importa planilhas.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "411": {
+            "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "413": {
+            "description": "Planilha maior que 2 MiB (UPLOAD_TOO_LARGE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "415": {
+            "description": "Arquivo que não é CSV, como XLSX (SPREADSHEET_FORMAT_UNSUPPORTED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postImportsContactsPreview",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/imports/contacts": {
+      "post": {
+        "tags": ["Imports"],
+        "summary": "Grava as linhas válidas de contatos",
+        "description": "Requer autenticação (Bearer). Recebe até 50 linhas por vez, conferidas de novo. Um contato com e-mail já cadastrado no tenant fica como existing. Uma linha com erro não impede as outras.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ContactImportCommitRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de cada linha: created, existing ou failed.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ImportCommitResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Linhas inválidas ou mais que o limite por envio.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o gestor da imobiliária (OWNER) importa planilhas.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postImportsContacts",
         "parameters": [
           {
             "in": "header",

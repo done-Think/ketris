@@ -1,4 +1,4 @@
-import { AppError } from '@server/shared/errors'
+import { AppError, ForbiddenError } from '@server/shared/errors'
 
 export class SpreadsheetFormatUnsupportedError extends AppError {
   constructor() {
@@ -33,5 +33,20 @@ export class SpreadsheetTooManyRowsError extends AppError {
       status: 422,
       code: 'SPREADSHEET_TOO_MANY_ROWS',
     })
+  }
+}
+
+export class SpreadsheetColumnsMissingError extends AppError {
+  constructor(missingHeaders: string[]) {
+    super(`Faltam colunas do modelo: ${missingHeaders.join(', ')}.`, {
+      status: 422,
+      code: 'SPREADSHEET_COLUMNS_MISSING',
+    })
+  }
+}
+
+export class SpreadsheetImportForbiddenError extends ForbiddenError {
+  constructor() {
+    super('Só o gestor da imobiliária importa planilhas.')
   }
 }

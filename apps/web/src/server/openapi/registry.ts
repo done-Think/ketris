@@ -7,6 +7,7 @@ import { registerAuthOpenApi } from '@server/auth/openapi'
 import { registerContractsOpenApi } from '@server/contracts/openapi'
 import { registerCrmOpenApi } from '@server/crm/openapi'
 import { registerDashboardOpenApi } from '@server/dashboard/openapi'
+import { registerDataImportOpenApi } from '@server/data-import/openapi'
 import { registerFinancialOpenApi } from '@server/financial/openapi'
 import { registerMaintenanceOpenApi } from '@server/maintenance/openapi'
 import { registerMarketplaceOpenApi } from '@server/marketplace/openapi'
@@ -45,6 +46,7 @@ registerDashboardOpenApi(registry)
 registerTeamOpenApi(registry)
 registerFaceCheckOpenApi(registry)
 registerNotificationsOpenApi(registry)
+registerDataImportOpenApi(registry)
 registerContractComponents(registry)
 
 export function generateOpenApiDocument() {
