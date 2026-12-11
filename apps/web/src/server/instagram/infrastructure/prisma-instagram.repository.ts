@@ -327,8 +327,18 @@ export class PrismaInstagramRepository implements InstagramRepository {
         expiresAt: { gt: new Date(), lt: new Date(Date.now() + 7 * 86400_000) },
         refreshedAt: { lt: new Date(Date.now() - 86400_000) },
       },
-      orderBy: { expiresAt: 'asc' },
+      orderBy: [{ refreshAttemptedAt: { sort: 'asc', nulls: 'first' } }, { expiresAt: 'asc' }],
       take: 10,
+    })
+  }
+  async recordRefreshAttempt(connection: InstagramConnection) {
+    await prisma.instagramConnection.updateMany({
+      where: {
+        tenantId: connection.tenantId,
+        connectedBy: connection.connectedBy,
+        accountId: connection.accountId,
+      },
+      data: { refreshAttemptedAt: new Date() },
     })
   }
   async property(tenantId: string, id: string) {

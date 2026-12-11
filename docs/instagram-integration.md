@@ -205,6 +205,28 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   contados do início da manutenção e limpa estados OAuth vencidos. Tokens expirados não
   são renovados. A resposta inclui `deletionsCompleted` e `deletionFailures`, e responde
   500 quando uma renovação ou uma varredura de exclusão falha.
+- A renovação tenta até 10 conexões por execução e grava `refreshAttemptedAt` antes de
+  cada tentativa. A fila começa pelas conexões nunca tentadas ou tentadas há mais tempo.
+  Uma conexão que falha sempre não toma a vez das outras.
+- Política de falha do processamento e da renovação
+  (`shouldReportInstagramFailure` em `server/instagram/domain/errors.ts`):
+  - **Ação do usuário**: `InstagramError` com status abaixo de 500 ou reconexão exigida
+    (`INSTAGRAM_RECONNECT_REQUIRED`, `INSTAGRAM_TOKEN_UNAVAILABLE`). O job fica `FAILED`
+    (botão "Tentar de novo") ou `BLOCKED` (reconectar ou conferir no Instagram). Não vai
+    ao Sentry.
+  - **Recuperação automática**: no processamento, o job vai para `VERIFYING` e o cron
+    confere de novo. Na renovação, o erro da Meta é temporário (`is_transient`) e o
+    próximo cron tenta de novo. Não vai ao Sentry.
+  - **Todo o resto vai ao Sentry**: erro que não é `InstagramError` e falha de
+    infraestrutura ou da Meta que deixa o job `FAILED` sem nova tentativa automática.
+    `FAILED` e `BLOCKED` não são retomados pelo cron.
+  - **Conferência esgotada**: quando o cron desiste de conferir um envio incerto, o job
+    passa de `VERIFYING` para `BLOCKED` e vai ao Sentry uma vez
+    (`publication_verification`, código `INSTAGRAM_CHECK_FAILED`). O motivo fica em
+    `details.reason`: `container_status` (Meta respondeu `ERROR`, `EXPIRED` ou sem
+    status), `max_attempts` (6 tentativas) ou `timeout` (24 h).
+- Depois de uma resposta 500, a Vercel não repete a chamada. A fila usa lease e
+  `nextAttemptAt`, então uma entrega duplicada não refaz trabalho já tratado.
 - Defina `CRON_SECRET` nas variáveis de ambiente da Vercel. A Vercel envia
   `Authorization: Bearer <CRON_SECRET>` sozinha. Sem a variável, a rota responde 401.
   Com `INSTAGRAM_ENABLED=false`, a rota ainda faz a varredura dos pedidos de exclusão,

@@ -1,8 +1,16 @@
 import { instagramTokenContext } from '../../domain/token-context'
 import { canPublishInstagramProperty } from '../../domain/access'
 import { isAgencyStaff, isPropertyOwner } from '@server/auth/domain/roles'
-import { InstagramError, instagramFailureDetails } from '../../domain/errors'
-import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
+import {
+  InstagramError,
+  instagramFailureDetails,
+  instagramReconnectCodes,
+  shouldReportInstagramFailure,
+} from '../../domain/errors'
+import type {
+  FailureDetails,
+  FailureReporter,
+} from '@server/shared/observability/failure-reporter.port'
 import type {
   InstagramConnection,
   InstagramProcessOptions,
@@ -168,14 +176,15 @@ export class ProcessInstagramPublicationUseCase {
         this.report('publication_permalink', error, job)
       }
     } catch (error) {
-      this.report('publication_processing', error, job)
       const uncertain = job.status === 'PUBLISHING' || job.status === 'VERIFYING'
       const reconnectRequired =
-        error instanceof InstagramError &&
-        ['INSTAGRAM_TOKEN_UNAVAILABLE', 'INSTAGRAM_RECONNECT_REQUIRED'].includes(error.code)
+        error instanceof InstagramError && instagramReconnectCodes.includes(error.code)
+      const status = uncertain ? (reconnectRequired ? 'BLOCKED' : 'VERIFYING') : 'FAILED'
+      if (shouldReportInstagramFailure(error, status === 'VERIFYING'))
+        this.report('publication_processing', error, job)
       try {
         await this.repository.patch(job, {
-          status: uncertain ? (reconnectRequired ? 'BLOCKED' : 'VERIFYING') : 'FAILED',
+          status,
           lastErrorCode:
             error instanceof InstagramError ? error.code : 'INSTAGRAM_PROCESSING_FAILED',
           nextAttemptAt: new Date(Date.now() + 60_000),
@@ -189,31 +198,47 @@ export class ProcessInstagramPublicationUseCase {
     return true
   }
 
-  private report(operation: string, error: unknown, job: InstagramPublication) {
+  private report(
+    operation: string,
+    error: unknown,
+    job: InstagramPublication,
+    details: FailureDetails = {},
+  ) {
     this.failures.report({
       module: 'instagram',
       operation,
       error,
-      details: { ...instagramFailureDetails(error), jobStatus: job.status },
+      details: { ...instagramFailureDetails(error), jobStatus: job.status, ...details },
     })
   }
 
   private async verify(job: InstagramPublication, token: string) {
-    const status = job.containerId
+    const containerStatus = job.containerId
       ? await this.api.containerStatus(job.containerId, token)
       : 'UNKNOWN'
-    if (status === 'PUBLISHED') {
+    if (containerStatus === 'PUBLISHED') {
       await this.repository.patch(job, { status: 'PUBLISHED', lastErrorCode: null })
-    } else {
-      const blocked =
-        ['ERROR', 'EXPIRED', 'UNKNOWN'].includes(status) ||
-        job.attempts >= 6 ||
-        Date.now() - job.createdAt.getTime() > 24 * 3600_000
-      await this.repository.patch(job, {
-        status: blocked ? 'BLOCKED' : 'VERIFYING',
-        lastErrorCode: 'INSTAGRAM_CHECK_BEFORE_RETRY',
-        nextAttemptAt: new Date(Date.now() + 60_000),
-      })
+      return
     }
+    const reason = ['ERROR', 'EXPIRED', 'UNKNOWN'].includes(containerStatus)
+      ? 'container_status'
+      : job.attempts >= 6
+        ? 'max_attempts'
+        : Date.now() - job.createdAt.getTime() > 24 * 3600_000
+          ? 'timeout'
+          : null
+    const status = job.status
+    await this.repository.patch(job, {
+      status: reason ? 'BLOCKED' : 'VERIFYING',
+      lastErrorCode: 'INSTAGRAM_CHECK_BEFORE_RETRY',
+      nextAttemptAt: new Date(Date.now() + 60_000),
+    })
+    if (reason)
+      this.report(
+        'publication_verification',
+        new InstagramError('INSTAGRAM_CHECK_FAILED', undefined, 502),
+        { ...job, status },
+        { containerStatus, attempts: job.attempts, reason },
+      )
   }
 }

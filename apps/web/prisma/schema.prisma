@@ -1992,19 +1992,20 @@ enum CrmInteractionKind {
 }
 
 model InstagramConnection {
-  tenantId       String
-  accountId      String   @unique
-  oauthUserId    String   @unique
-  username       String
-  encryptedToken String
-  expiresAt      DateTime
-  refreshedAt    DateTime @default(now())
-  revision       String   @default(uuid())
-  connectedBy    String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  connector      User     @relation(fields: [connectedBy, tenantId], references: [id, tenantId], onDelete: NoAction)
+  tenantId           String
+  accountId          String    @unique
+  oauthUserId        String    @unique
+  username           String
+  encryptedToken     String
+  expiresAt          DateTime
+  refreshedAt        DateTime  @default(now())
+  refreshAttemptedAt DateTime?
+  revision           String    @default(uuid())
+  connectedBy        String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  tenant             Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  connector          User      @relation(fields: [connectedBy, tenantId], references: [id, tenantId], onDelete: NoAction)
 
   @@id([tenantId, connectedBy])
   @@map("instagram_connections")

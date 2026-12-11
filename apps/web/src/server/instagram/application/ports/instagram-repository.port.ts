@@ -33,6 +33,7 @@ export interface InstagramRepository {
   deletionRequest(code: string): Promise<InstagramDeletionRequest | null>
   purgeCompletedDeletions(): Promise<void>
   expiringConnections(): Promise<InstagramConnection[]>
+  recordRefreshAttempt(connection: InstagramConnection): Promise<void>
   property(tenantId: string, propertyId: string): Promise<InstagramProperty | null>
   enqueue(
     input: NewInstagramPublication,

@@ -90,6 +90,9 @@ export function dependencies() {
       .fn<InstagramRepository['purgeCompletedDeletions']>()
       .mockResolvedValue(undefined),
     expiringConnections: vi.fn<InstagramRepository['expiringConnections']>().mockResolvedValue([]),
+    recordRefreshAttempt: vi
+      .fn<InstagramRepository['recordRefreshAttempt']>()
+      .mockResolvedValue(undefined),
     property: vi.fn<InstagramRepository['property']>().mockResolvedValue({
       id: 'property-a',
       tenantId: actor.tenantId,

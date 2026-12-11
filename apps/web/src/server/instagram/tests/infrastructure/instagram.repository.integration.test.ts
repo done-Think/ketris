@@ -90,6 +90,34 @@ describe('Instagram persistence and concurrency', () => {
       await prisma.instagramOAuthState.count({ where: { tenantId: tenantA, actorId: secondUser } }),
     ).toBe(1)
   })
+  it('renews the connections that were tried longest ago before retrying a failing one', async () => {
+    const expiring = async (hours: number) => {
+      const accountId = randomUUID()
+      return {
+        ...connection(),
+        tenantId: tenantB,
+        connectedBy: await createInstagramUser(tenantB),
+        accountId,
+        oauthUserId: accountId,
+        expiresAt: new Date(Date.now() + hours * 3600_000),
+        refreshedAt: new Date(Date.now() - 50 * 86400_000),
+      }
+    }
+    const failing = await expiring(24)
+    const healthy = await expiring(48)
+    await prisma.instagramConnection.createMany({ data: [failing, healthy] })
+    const order = async () =>
+      (await repository.expiringConnections())
+        .filter((current) => current.tenantId === tenantB)
+        .map((current) => current.accountId)
+
+    expect(await order()).toEqual([failing.accountId, healthy.accountId])
+    await repository.recordRefreshAttempt(failing)
+    expect(await order()).toEqual([healthy.accountId, failing.accountId])
+    await repository.recordRefreshAttempt(healthy)
+    expect(await order()).toEqual([failing.accountId, healthy.accountId])
+  })
+
   it('enforces one connection per account across tenants', async () => {
     await repository.saveConnection({
       ...connection(),

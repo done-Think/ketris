@@ -17,4 +17,18 @@ export const propertyQueryKeys = {
     filters: PropertyListFilters,
   ) => [...propertyQueryKeys.all, 'page', tenantId, userId, role, filters] as const,
   detail: (id: string) => [...propertyQueryKeys.all, id] as const,
+  history: (
+    id: string,
+    tenantId: string | undefined,
+    userId: string | undefined,
+    role: string | undefined,
+    page: number,
+  ) => [...propertyQueryKeys.all, 'history', id, tenantId, userId, role, page] as const,
+  historyEvent: (
+    id: string,
+    tenantId: string | undefined,
+    userId: string | undefined,
+    role: string | undefined,
+    eventId: string | null,
+  ) => [...propertyQueryKeys.all, 'history', id, tenantId, userId, role, 'event', eventId] as const,
 }

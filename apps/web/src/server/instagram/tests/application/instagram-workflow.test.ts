@@ -517,9 +517,9 @@ describe('Durable Instagram publication', () => {
 })
 
 describe('Instagram publication failure reporting', () => {
-  it('reports a processing failure with the Meta details and keeps the uncertain status', async () => {
+  it('reports a Meta failure that leaves the job failed without automatic recovery', async () => {
     const d = dependencies()
-    d.api.publish.mockRejectedValueOnce(
+    d.api.createImage.mockRejectedValueOnce(
       new InstagramError('INSTAGRAM_PROVIDER_ERROR', undefined, 502, {
         status: 500,
         code: 2,
@@ -535,7 +535,7 @@ describe('Instagram publication failure reporting', () => {
     ).execute()
     expect(d.repository.patch).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ status: 'VERIFYING', lastErrorCode: 'INSTAGRAM_PROVIDER_ERROR' }),
+      expect.objectContaining({ status: 'FAILED', lastErrorCode: 'INSTAGRAM_PROVIDER_ERROR' }),
     )
     expect(d.failures.report).toHaveBeenCalledOnce()
     expect(d.failures.report).toHaveBeenCalledWith({
@@ -546,10 +546,120 @@ describe('Instagram publication failure reporting', () => {
         providerStatus: 500,
         providerCode: 2,
         providerTransient: true,
-        jobStatus: 'PUBLISHING',
+        jobStatus: 'PREPARING',
       },
     })
     expect(JSON.stringify(d.failures.report.mock.calls[0][0].details)).not.toContain('token')
+  })
+  it('reports an unexpected error even when the job will be checked again', async () => {
+    const d = dependencies()
+    d.api.publish.mockRejectedValueOnce(new Error('Unexpected failure'))
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
+    expect(d.repository.patch).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status: 'VERIFYING' }),
+    )
+    expect(d.failures.report).toHaveBeenCalledOnce()
+  })
+  it.each([
+    [
+      'a Meta failure the scheduler checks again',
+      'publish',
+      new InstagramError('INSTAGRAM_PROVIDER_ERROR', undefined, 502, { status: 500, code: 2 }),
+      'VERIFYING',
+    ],
+    [
+      'a required reconnection',
+      'publish',
+      new InstagramError('INSTAGRAM_RECONNECT_REQUIRED', undefined, 502, {
+        status: 400,
+        code: 190,
+      }),
+      'BLOCKED',
+    ],
+    [
+      'a rejection the user retries',
+      'createImage',
+      new InstagramError('INSTAGRAM_CONTAINER_REJECTED'),
+      'FAILED',
+    ],
+  ] as const)('does not report %s', async (_, step, error, status) => {
+    const d = dependencies()
+    d.api[step].mockRejectedValueOnce(error)
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
+    expect(d.repository.patch).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status, lastErrorCode: error.code }),
+    )
+    expect(d.failures.report).not.toHaveBeenCalled()
+  })
+  it.each([
+    ['the container status', 'ERROR', 1, 'container_status'],
+    ['the attempt limit', 'IN_PROGRESS', 6, 'max_attempts'],
+  ] as const)(
+    'reports a submission blocked by %s after the automatic checks',
+    async (_, containerStatus, attempts, reason) => {
+      const d = dependencies()
+      d.repository.claim.mockResolvedValue({
+        ...publication(),
+        attempts,
+        status: 'VERIFYING',
+        containerId: 'container-1',
+      })
+      d.api.containerStatus.mockResolvedValue(containerStatus)
+      await new ProcessInstagramPublicationUseCase(
+        d.repository,
+        d.api,
+        d.vault,
+        d.media,
+        d.failures,
+      ).execute()
+      expect(d.repository.patch).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ status: 'BLOCKED' }),
+      )
+      expect(d.failures.report).toHaveBeenCalledOnce()
+      expect(d.failures.report).toHaveBeenCalledWith({
+        module: 'instagram',
+        operation: 'publication_verification',
+        error: expect.objectContaining({ code: 'INSTAGRAM_CHECK_FAILED' }),
+        details: { jobStatus: 'VERIFYING', containerStatus, attempts, reason },
+      })
+    },
+  )
+  it('does not report a submission the scheduler checks again', async () => {
+    const d = dependencies()
+    d.repository.claim.mockResolvedValue({
+      ...publication(),
+      attempts: 1,
+      status: 'VERIFYING',
+      containerId: 'container-1',
+    })
+    d.api.containerStatus.mockResolvedValue('IN_PROGRESS')
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
+    expect(d.repository.patch).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status: 'VERIFYING' }),
+    )
+    expect(d.failures.report).not.toHaveBeenCalled()
   })
   it('reports when the failed status cannot be stored and still releases the lease', async () => {
     const d = dependencies()
