@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConnectInstagramUseCase } from '../../application/use-cases/connect-instagram.use-case'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
+import { InstagramError } from '../../domain/errors'
 import { actor, connection, dependencies, publication } from '../fixtures/instagram'
 import { DeleteInstagramDataUseCase } from '../../application/use-cases/delete-instagram-data.use-case'
 
@@ -20,9 +21,13 @@ describe('Instagram repost media cleanup', () => {
       return ['new-copy.jpg']
     })
 
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
-      job.id,
-    )
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute(job.id)
 
     expect(d.media.remove).toHaveBeenCalledWith(keys)
     expect(d.media.remove.mock.invocationCallOrder[0]).toBeLessThan(
@@ -39,9 +44,13 @@ describe('Instagram repost media cleanup', () => {
     d.repository.claim.mockResolvedValue(job)
     d.media.remove.mockRejectedValue(new Error('storage denied'))
 
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
-      job.id,
-    )
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute(job.id)
 
     expect(job.status).toBe('FAILED')
     expect(job.preparedKeys).toEqual(keys)
@@ -60,9 +69,13 @@ describe('Instagram repost media cleanup', () => {
     }
     d.repository.claim.mockResolvedValue(job)
 
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(
-      job.id,
-    )
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute(job.id)
 
     expect(d.media.remove).not.toHaveBeenCalled()
     expect(d.media.prepare).not.toHaveBeenCalled()
@@ -232,7 +245,13 @@ describe('Durable Instagram publication', () => {
     })
     d.media.prepare.mockResolvedValue(['first-prepared.jpg', 'second-prepared.jpg'])
     d.api.createImage.mockResolvedValueOnce('first-child').mockResolvedValueOnce('second-child')
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.createCarousel).toHaveBeenCalledWith(
       '123',
       'private-token',
@@ -250,7 +269,13 @@ describe('Durable Instagram publication', () => {
       status: 'VERIFYING',
       containerId: 'container-1',
     })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
@@ -276,12 +301,24 @@ describe('Durable Instagram publication', () => {
         status: 'DRAFT',
         mediaUrls: publication().imageUrls,
       })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
   })
   it('persists the container and publishing state before sending the confirmation', async () => {
     const d = dependencies()
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     const publishing = d.repository.patch.mock.calls.findIndex(
       ([, patch]) => patch.status === 'PUBLISHING',
     )
@@ -301,7 +338,13 @@ describe('Durable Instagram publication', () => {
       status: 'PUBLISHING',
       containerId: 'container-1',
     })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
@@ -316,7 +359,13 @@ describe('Durable Instagram publication', () => {
       containerId: 'container-1',
     })
     d.api.containerStatus.mockResolvedValue('PUBLISHED')
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
@@ -335,7 +384,13 @@ describe('Durable Instagram publication', () => {
     }
     d.repository.property.mockResolvedValue(property)
     d.api.createImage.mockRejectedValue(new Error('upstream failure'))
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(property.status).toBe('PUBLISHED')
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
@@ -345,7 +400,13 @@ describe('Durable Instagram publication', () => {
   it('treats a publish timeout as uncertain and releases the lease', async () => {
     const d = dependencies()
     d.api.publish.mockRejectedValue(new Error('timeout'))
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ status: 'VERIFYING' }),
@@ -356,14 +417,26 @@ describe('Durable Instagram publication', () => {
     const d = dependencies()
     d.repository.claim.mockResolvedValue(null)
     await expect(
-      new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute(),
+      new ProcessInstagramPublicationUseCase(
+        d.repository,
+        d.api,
+        d.vault,
+        d.media,
+        d.failures,
+      ).execute(),
     ).resolves.toBe(false)
     expect(d.api.createImage).not.toHaveBeenCalled()
   })
   it('cancels a job when its connection was replaced', async () => {
     const d = dependencies()
     d.repository.connection.mockResolvedValue({ ...connection(), revision: 'new-connection' })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
@@ -389,6 +462,7 @@ describe('Durable Instagram publication', () => {
         d.api,
         d.vault,
         d.media,
+        d.failures,
         passTime,
       ).execute('job-1', { waitForMediaMs: 60_000 })
       expect(result).toBe(true)
@@ -406,6 +480,7 @@ describe('Durable Instagram publication', () => {
         d.api,
         d.vault,
         d.media,
+        d.failures,
         passTime,
       ).execute('job-1', { waitForMediaMs: 12_000 })
       expect(passTime).toHaveBeenCalledTimes(2)
@@ -420,11 +495,103 @@ describe('Durable Instagram publication', () => {
   it('waits for media processing without publishing prematurely', async () => {
     const d = dependencies()
     d.api.containerStatus.mockResolvedValue('IN_PROGRESS')
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ nextAttemptAt: expect.any(Date) }),
+    )
+  })
+})
+
+describe('Instagram publication failure reporting', () => {
+  it('reports a processing failure with the Meta details and keeps the uncertain status', async () => {
+    const d = dependencies()
+    d.api.publish.mockRejectedValueOnce(
+      new InstagramError('INSTAGRAM_PROVIDER_ERROR', undefined, 502, {
+        status: 500,
+        code: 2,
+        transient: true,
+      }),
+    )
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
+    expect(d.repository.patch).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status: 'VERIFYING', lastErrorCode: 'INSTAGRAM_PROVIDER_ERROR' }),
+    )
+    expect(d.failures.report).toHaveBeenCalledOnce()
+    expect(d.failures.report).toHaveBeenCalledWith({
+      module: 'instagram',
+      operation: 'publication_processing',
+      error: expect.any(InstagramError),
+      details: {
+        providerStatus: 500,
+        providerCode: 2,
+        providerTransient: true,
+        jobStatus: 'PUBLISHING',
+      },
+    })
+    expect(JSON.stringify(d.failures.report.mock.calls[0][0].details)).not.toContain('token')
+  })
+  it('reports when the failed status cannot be stored and still releases the lease', async () => {
+    const d = dependencies()
+    const writeError = new Error('Database unavailable')
+    d.api.createImage.mockRejectedValueOnce(new Error('Provider failed'))
+    d.repository.patch.mockImplementation(async (job, patch) => {
+      if (patch.status === 'FAILED') throw writeError
+      Object.assign(job, patch)
+    })
+    await expect(
+      new ProcessInstagramPublicationUseCase(
+        d.repository,
+        d.api,
+        d.vault,
+        d.media,
+        d.failures,
+      ).execute(),
+    ).resolves.toBe(true)
+    expect(d.failures.report.mock.calls.map(([failure]) => failure.operation)).toEqual([
+      'publication_processing',
+      'publication_status_write',
+    ])
+    expect(d.failures.report).toHaveBeenLastCalledWith(
+      expect.objectContaining({ error: writeError }),
+    )
+    expect(d.repository.release).toHaveBeenCalledOnce()
+  })
+  it('reports a permalink failure and keeps the publication published', async () => {
+    const d = dependencies()
+    d.api.permalink.mockRejectedValueOnce(new Error('Permalink unavailable'))
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
+    expect(d.repository.patch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status: 'PUBLISHED', mediaId: 'media-1' }),
+    )
+    expect(d.repository.patch).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ status: 'FAILED' }),
+    )
+    expect(d.failures.report).toHaveBeenCalledOnce()
+    expect(d.failures.report).toHaveBeenCalledWith(
+      expect.objectContaining({ operation: 'publication_permalink' }),
     )
   })
 })

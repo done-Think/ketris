@@ -60,7 +60,8 @@ export class PrismaInstagramRepository implements InstagramRepository {
         create: connection,
         update: connection,
       })
-    } catch {
+    } catch (error) {
+      if (uniqueViolation(error) === null) throw error
       throw new InstagramError(
         'INSTAGRAM_CONNECTION_CONFLICT',
         'Essa conta já está conectada ou houve uma alteração simultânea. Tente novamente.',
@@ -129,6 +130,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
         expiresAt: { gt: new Date(), lt: new Date(Date.now() + 7 * 86400_000) },
         refreshedAt: { lt: new Date(Date.now() - 86400_000) },
       },
+      orderBy: { expiresAt: 'asc' },
       take: 10,
     })
   }

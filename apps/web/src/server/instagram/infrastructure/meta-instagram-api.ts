@@ -13,6 +13,16 @@ const shortTokenSchema = z.object({
   permissions: z.union([z.string(), z.array(z.string())]).optional(),
 })
 
+function networkFailure(error: unknown): string {
+  if (!(error instanceof Error)) return 'UnknownError'
+  const cause: unknown = error.cause
+  const code =
+    cause && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string'
+      ? cause.code
+      : undefined
+  return code ? `${error.name}:${code.slice(0, 64)}` : error.name
+}
+
 export class MetaInstagramApi implements InstagramApi {
   private async request(
     path: string,
@@ -40,12 +50,21 @@ export class MetaInstagramApi implements InstagramApi {
         }
       })
       const raw = await response.text()
-      const result = parseMetaJson(raw)
+      let result: unknown
+      try {
+        result = parseMetaJson(raw)
+      } catch {
+        if (response.ok)
+          throw new InstagramError('INSTAGRAM_INVALID_RESPONSE', undefined, 502, {
+            status: response.status,
+          })
+      }
       if (!response.ok) {
         const error = z
           .object({
             error: z
               .object({
+                type: z.string().optional(),
                 code: z.number().optional(),
                 error_subcode: z.number().optional(),
                 is_transient: z.boolean().optional(),
@@ -53,27 +72,36 @@ export class MetaInstagramApi implements InstagramApi {
               .optional(),
           })
           .safeParse(result)
-        const code = error.success ? error.data.error?.code : undefined
+        const details = error.success ? error.data.error : undefined
+        const provider = {
+          status: response.status,
+          type: details?.type?.slice(0, 64),
+          code: details?.code,
+          subcode: details?.error_subcode,
+          transient: details?.is_transient,
+        }
         if (
           checkingMedia &&
           response.status === 400 &&
-          code === 100 &&
-          error.success &&
-          error.data.error?.error_subcode === 33 &&
-          !error.data.error.is_transient
+          provider.code === 100 &&
+          provider.subcode === 33 &&
+          !provider.transient
         ) {
-          throw new InstagramError('INSTAGRAM_MEDIA_UNAVAILABLE', undefined, 502)
+          throw new InstagramError('INSTAGRAM_MEDIA_UNAVAILABLE', undefined, 502, provider)
         }
         throw new InstagramError(
-          code === 190 ? 'INSTAGRAM_RECONNECT_REQUIRED' : 'INSTAGRAM_PROVIDER_ERROR',
+          provider.code === 190 ? 'INSTAGRAM_RECONNECT_REQUIRED' : 'INSTAGRAM_PROVIDER_ERROR',
           undefined,
           502,
+          provider,
         )
       }
       return result
     } catch (error) {
       if (error instanceof InstagramError) throw error
-      throw new InstagramError('INSTAGRAM_PROVIDER_UNAVAILABLE', undefined, 502)
+      throw new InstagramError('INSTAGRAM_PROVIDER_UNAVAILABLE', undefined, 502, {
+        network: networkFailure(error),
+      })
     }
   }
   private parse<T extends z.ZodTypeAny>(schema: T, value: unknown): z.output<T> {

@@ -63,7 +63,13 @@ async function previousPublication() {
   })
   d.api.checkPublication.mockResolvedValue({ available: false, permalink: null })
   const queue = new QueueInstagramPublicationUseCase(repository, d.vault, d.api)
-  const process = new ProcessInstagramPublicationUseCase(repository, d.api, d.vault, d.media)
+  const process = new ProcessInstagramPublicationUseCase(
+    repository,
+    d.api,
+    d.vault,
+    d.media,
+    d.failures,
+  )
   return { ...d, repository, input, oldKeys, user, queue, process, jobId: queued.id }
 }
 

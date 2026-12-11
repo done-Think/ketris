@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { instagramFailureDetails } from '../../domain/errors'
 import { MetaInstagramApi } from '../../infrastructure/meta-instagram-api'
 import { configureInstagramTestEnv } from '../fixtures/environment'
 
@@ -170,6 +171,82 @@ describe('Official Instagram Login adapter', () => {
       code: 'INSTAGRAM_RECONNECT_REQUIRED',
       message: 'Não foi possível concluir a operação no Instagram.',
     })
+  })
+  it('keeps the Meta status, type, code and subcode in the domain error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        Response.json(
+          {
+            error: {
+              type: 'OAuthException',
+              code: 190,
+              error_subcode: 463,
+              is_transient: false,
+              message: 'sensitive-secret-token',
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    const error = await new MetaInstagramApi()
+      .publish('123', 'sensitive-secret-token', 'container')
+      .catch((caught: unknown) => caught)
+    expect(error).toMatchObject({
+      code: 'INSTAGRAM_RECONNECT_REQUIRED',
+      provider: { status: 400, type: 'OAuthException', code: 190, subcode: 463, transient: false },
+    })
+    expect(instagramFailureDetails(error)).toEqual({
+      providerStatus: 400,
+      providerType: 'OAuthException',
+      providerCode: 190,
+      providerSubcode: 463,
+      providerTransient: false,
+    })
+    expect(JSON.stringify(instagramFailureDetails(error))).not.toContain('sensitive')
+  })
+  it.each([
+    { body: '<html><body>Bad Gateway</body></html>', status: 502 },
+    { body: '', status: 503 },
+  ])('keeps the HTTP status when an error body is not JSON: $status', async ({ body, status }) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(body, { status })))
+    const error = await new MetaInstagramApi()
+      .publish('123', 'token', 'container')
+      .catch((caught: unknown) => caught)
+    expect(error).toMatchObject({ code: 'INSTAGRAM_PROVIDER_ERROR', provider: { status } })
+    expect(instagramFailureDetails(error)).toEqual({ providerStatus: status })
+  })
+  it('classifies a successful response with an unreadable body as an invalid response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(new Response('<html>maintenance</html>', { status: 200 })),
+    )
+    const error = await new MetaInstagramApi()
+      .publish('123', 'token', 'container')
+      .catch((caught: unknown) => caught)
+    expect(error).toMatchObject({ code: 'INSTAGRAM_INVALID_RESPONSE', provider: { status: 200 } })
+    expect(instagramFailureDetails(error)).toEqual({ providerStatus: 200 })
+  })
+  it('keeps the network failure name and code without the provider message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValueOnce(
+        new TypeError('fetch failed', {
+          cause: Object.assign(new Error('connect to graph.instagram.com'), {
+            code: 'ECONNRESET',
+          }),
+        }),
+      ),
+    )
+    const error = await new MetaInstagramApi()
+      .publish('123', 'token', 'container')
+      .catch((caught: unknown) => caught)
+    expect(error).toMatchObject({
+      code: 'INSTAGRAM_PROVIDER_UNAVAILABLE',
+      provider: { network: 'TypeError:ECONNRESET' },
+    })
+    expect(instagramFailureDetails(error)).toEqual({ providerNetwork: 'TypeError:ECONNRESET' })
   })
   it('honors the account quota returned by Meta instead of hardcoding a limit', async () => {
     vi.stubGlobal(

@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { after, NextResponse } from 'next/server'
 import { withErrorHandling } from '@server/shared/http'
 import { instagramActor } from '@server/instagram/http/auth'
+import { reportInstagramFailure } from '@server/instagram/http/report-failure'
 import { instagramContainer } from '@server/instagram/container'
 import { getInstagramConfig, instagramRequestMediaWaitMs } from '@server/instagram/config'
 import type { InstagramPublicationContext } from '@server/instagram/types/http'
@@ -19,7 +20,9 @@ export const POST = withErrorHandling(
         await instagramContainer.process.execute(id, {
           waitForMediaMs: instagramRequestMediaWaitMs,
         })
-      } catch {}
+      } catch (error) {
+        reportInstagramFailure('publication_retry', error)
+      }
     })
     return NextResponse.json({ queued: true }, { status: 202 })
   },

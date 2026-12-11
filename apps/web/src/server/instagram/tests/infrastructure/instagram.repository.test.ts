@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
-import { publication } from '../fixtures/instagram'
+import { connection, publication } from '../fixtures/instagram'
 
 vi.mock('@server/db/prisma', () => ({
   prisma: {
@@ -11,6 +11,7 @@ vi.mock('@server/db/prisma', () => ({
       findUniqueOrThrow: vi.fn(),
       updateMany: vi.fn(),
     },
+    instagramConnection: { upsert: vi.fn() },
   },
 }))
 
@@ -131,5 +132,30 @@ describe('Instagram publication deduplication recovery', () => {
     await expect(repository.enqueue(sample)).rejects.toBe(error)
     expect(prisma.instagramPublication.upsert).toHaveBeenCalledTimes(1)
     expect(prisma.instagramPublication.updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe('Instagram connection storage', () => {
+  it('maps only a unique constraint conflict to a connection conflict', async () => {
+    vi.mocked(prisma.instagramConnection.upsert).mockRejectedValueOnce(
+      uniqueError({ target: ['accountId'] }),
+    )
+
+    await expect(repository.saveConnection(connection())).rejects.toMatchObject({
+      code: 'INSTAGRAM_CONNECTION_CONFLICT',
+      status: 409,
+    })
+  })
+
+  it.each([
+    new Prisma.PrismaClientKnownRequestError('Transaction failed', {
+      code: 'P2034',
+      clientVersion: '7.9.1',
+    }),
+    new Error('Database unavailable'),
+  ])('propagates other database errors instead of reporting a conflict: %s', async (error) => {
+    vi.mocked(prisma.instagramConnection.upsert).mockRejectedValueOnce(error)
+
+    await expect(repository.saveConnection(connection())).rejects.toBe(error)
   })
 })

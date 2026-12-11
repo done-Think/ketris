@@ -7,7 +7,11 @@ import { authOptions } from '@server/auth/session/auth-options'
 import { instagramContainer } from '@server/instagram/container'
 import { getInstagramConfig } from '@server/instagram/config'
 import { InstagramError } from '@server/instagram/domain/errors'
+import { reportInstagramFailure } from '@server/instagram/http/report-failure'
+import { AppError } from '@server/shared/errors'
 import { handleRouteError } from '@server/shared/http'
+import { resolveRequestLocale } from '@server/shared/http/request-locale'
+import { getPathname } from '@/i18n/navigation'
 
 export const runtime = 'nodejs'
 export async function GET(request: NextRequest) {
@@ -15,10 +19,12 @@ export async function GET(request: NextRequest) {
   try {
     config = getInstagramConfig()
   } catch (error) {
-    // Integração desligada ou mal configurada: sem origem confiável para redirecionar.
     return handleRouteError(error, request)
   }
-  const redirect = new URL('/pt/dashboard/profile', config.mediaOrigin)
+  const redirect = new URL(
+    getPathname({ href: '/dashboard/profile', locale: resolveRequestLocale(request) }),
+    config.mediaOrigin,
+  )
   try {
     const session = await getServerSession(authOptions)
     if (
@@ -41,7 +47,9 @@ export async function GET(request: NextRequest) {
       request.nextUrl.searchParams.get('code') ?? '',
     )
     redirect.searchParams.set('instagram', 'connected')
-  } catch {
+  } catch (error) {
+    if (!(error instanceof AppError) || error.status >= 500)
+      reportInstagramFailure('oauth_callback', error)
     redirect.searchParams.set('instagram', 'error')
   }
   const response = NextResponse.redirect(redirect)

@@ -107,7 +107,13 @@ describe('Authorization changes during processing', () => {
         status: 'PUBLISHED',
         mediaUrls: publication().imageUrls,
       })
-      await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+      await new ProcessInstagramPublicationUseCase(
+        d.repository,
+        d.api,
+        d.vault,
+        d.media,
+        d.failures,
+      ).execute()
       expect(d.api.publish).not.toHaveBeenCalled()
       expect(d.media.prepare).not.toHaveBeenCalled()
       expect(d.repository.patch).toHaveBeenCalledWith(
@@ -126,7 +132,13 @@ describe('Authorization changes during processing', () => {
       .mockReset()
       .mockResolvedValueOnce(property)
       .mockResolvedValueOnce({ ...property!, responsibleId: 'new-agent' })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.createImage).toHaveBeenCalled()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
@@ -140,7 +152,13 @@ describe('Authorization changes during processing', () => {
     async (user) => {
       const d = dependencies()
       d.repository.actor.mockResolvedValue(user)
-      await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+      await new ProcessInstagramPublicationUseCase(
+        d.repository,
+        d.api,
+        d.vault,
+        d.media,
+        d.failures,
+      ).execute()
       expect(d.api.publish).not.toHaveBeenCalled()
       expect(d.repository.patch).toHaveBeenCalledWith(
         expect.anything(),
@@ -157,7 +175,13 @@ describe('Authorization changes during processing', () => {
       status: 'VERIFYING',
       containerId: 'container-1',
     })
-    await new ProcessInstagramPublicationUseCase(d.repository, d.api, d.vault, d.media).execute()
+    await new ProcessInstagramPublicationUseCase(
+      d.repository,
+      d.api,
+      d.vault,
+      d.media,
+      d.failures,
+    ).execute()
     expect(d.api.publish).not.toHaveBeenCalled()
     expect(d.repository.patch).toHaveBeenCalledWith(
       expect.anything(),

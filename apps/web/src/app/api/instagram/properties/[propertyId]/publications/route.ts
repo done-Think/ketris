@@ -3,6 +3,7 @@ import { after, NextResponse } from 'next/server'
 import { parseJsonBody, withErrorHandling } from '@server/shared/http'
 import { instagramContainer } from '@server/instagram/container'
 import { instagramActor } from '@server/instagram/http/auth'
+import { reportInstagramFailure } from '@server/instagram/http/report-failure'
 import { publicationResponse } from '@server/instagram/http/publication-response'
 import { getInstagramConfig, instagramRequestMediaWaitMs } from '@server/instagram/config'
 import { instagramPublicationSchema } from '@server/instagram/schemas/publication.schema'
@@ -19,7 +20,9 @@ export const GET = withErrorHandling(
     after(async () => {
       try {
         await instagramContainer.checkPublications.execute(actor, propertyId)
-      } catch {}
+      } catch (error) {
+        reportInstagramFailure('publication_check', error)
+      }
     })
     return NextResponse.json(
       {
@@ -48,7 +51,9 @@ export const POST = withErrorHandling(
         await instagramContainer.process.execute(job.id, {
           waitForMediaMs: instagramRequestMediaWaitMs,
         })
-      } catch {}
+      } catch (error) {
+        reportInstagramFailure('publication_dispatch', error)
+      }
     })
     return NextResponse.json({ publication: publicationResponse(job) }, { status: 202 })
   },

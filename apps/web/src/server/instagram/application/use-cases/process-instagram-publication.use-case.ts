@@ -1,7 +1,8 @@
 import { instagramTokenContext } from '../../domain/token-context'
 import { canPublishInstagramProperty } from '../../domain/access'
 import { isAgencyStaff, isPropertyOwner } from '@server/auth/domain/roles'
-import { InstagramError } from '../../domain/errors'
+import { InstagramError, instagramFailureDetails } from '../../domain/errors'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 import type {
   InstagramConnection,
   InstagramProcessOptions,
@@ -19,6 +20,7 @@ export class ProcessInstagramPublicationUseCase {
     private readonly api: InstagramApi,
     private readonly vault: InstagramTokenVault,
     private readonly media: InstagramMedia,
+    private readonly failures: FailureReporter,
     private readonly wait: (ms: number) => Promise<void> = sleep,
   ) {}
 
@@ -161,8 +163,11 @@ export class ProcessInstagramPublicationUseCase {
       await this.repository.patch(job, { status: 'PUBLISHED', mediaId, lastErrorCode: null })
       try {
         await this.repository.patch(job, { permalink: await this.api.permalink(mediaId, token) })
-      } catch {}
+      } catch (error) {
+        this.report('publication_permalink', error, job)
+      }
     } catch (error) {
+      this.report('publication_processing', error, job)
       const uncertain = job.status === 'PUBLISHING' || job.status === 'VERIFYING'
       const reconnectRequired =
         error instanceof InstagramError &&
@@ -174,11 +179,22 @@ export class ProcessInstagramPublicationUseCase {
             error instanceof InstagramError ? error.code : 'INSTAGRAM_PROCESSING_FAILED',
           nextAttemptAt: new Date(Date.now() + 60_000),
         })
-      } catch {}
+      } catch (writeError) {
+        this.report('publication_status_write', writeError, job)
+      }
     } finally {
       await this.repository.release(job)
     }
     return true
+  }
+
+  private report(operation: string, error: unknown, job: InstagramPublication) {
+    this.failures.report({
+      module: 'instagram',
+      operation,
+      error,
+      details: { ...instagramFailureDetails(error), jobStatus: job.status },
+    })
   }
 
   private async verify(job: InstagramPublication, token: string) {
