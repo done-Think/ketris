@@ -103,7 +103,7 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     cy.contains('1 conta').should('be.visible')
   })
 
-  it('deixa o papel AGENT só ler: sem criar conta, sem editar e sem gerenciar admins', () => {
+  it('deixa o papel AGENT só ler: sem criar conta, sem editar e sem ver nem gerenciar admins', () => {
     signIn(agentEmail)
     cy.visit('/pt/platform/tenants')
     cy.contains('h1', 'Tenants').should('be.visible')
@@ -113,8 +113,10 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     cy.visit('/pt/platform/tenants/new')
     cy.contains('Só administradores com o papel Admin podem criar contas.').should('be.visible')
 
+    cy.intercept('GET', '**/api/platform/admins*').as('admins')
     cy.visit('/pt/platform/admins')
-    cy.contains('tr', agentEmail).should('be.visible')
+    cy.wait('@admins').its('response.statusCode').should('eq', 403)
+    cy.contains('tr', agentEmail).should('not.exist')
     cy.contains('button', 'Novo administrador').should('not.exist')
     cy.get('button[aria-label^="Ações para"]').should('not.exist')
 

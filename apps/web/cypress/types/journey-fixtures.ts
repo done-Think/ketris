@@ -16,7 +16,7 @@ export interface JourneyEvidence {
     documentCount: number
     auditActions: string[]
   } | null
-  charges: { type: string; status: string; amount: number; receiptCount: number }[]
+  charges: { id: string; type: string; status: string; amount: number; receiptCount: number }[]
   chargeAuditActions: string[]
   maintenance: { status: string; activityCount: number }[]
   agenda: { kind: string; status: string }[]

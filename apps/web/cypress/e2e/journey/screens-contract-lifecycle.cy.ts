@@ -65,7 +65,7 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
     cy.viewport(1440, 1000)
   })
 
-  it('1. cancela antes da ativação: sem cobranças, imóvel segue anunciado e a proposta fica presa ao contrato cancelado', () => {
+  it('1. cancela antes da ativação: sem cobranças, imóvel segue anunciado e a proposta gera um contrato novo', () => {
     seed('Cancela', 'draft').then((lease) => {
       uiLogin(lease.agency.email)
       openContract(lease.contractId)
@@ -88,9 +88,7 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
       cy.visit(`/pt/imoveis/${lease.propertyId}`)
       cy.contains('h1', lease.propertyTitle, { timeout: 60000 }).should('be.visible')
 
-      // Each proposal holds a single contract, even a cancelled one: redoing it needs a new
-      // proposal (DTK-361 asks whether that should change).
-      api<{ code?: string; error?: { code?: string } }>(
+      api<{ contract: { id: string; status: string } }>(
         'POST',
         '/contracts',
         lease.agency.token,
@@ -116,9 +114,10 @@ describeIsolated('Contrato até o fim — cancelamento, edição, meses, atraso 
             phone: '11966665555',
           },
         },
-        409,
+        201,
       ).then((body) => {
-        expect(JSON.stringify(body)).to.contain('CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT')
+        expect(body.contract.id).not.to.eq(lease.contractId)
+        expect(body.contract.status).not.to.eq('CANCELED')
       })
     })
   })

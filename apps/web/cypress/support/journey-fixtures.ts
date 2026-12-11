@@ -44,7 +44,13 @@ export async function readJourneyEvidence(
       }),
       prisma.charge.findMany({
         where: { tenantId },
-        select: { type: true, status: true, amount: true, _count: { select: { receipts: true } } },
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          amount: true,
+          _count: { select: { receipts: true } },
+        },
         orderBy: { createdAt: 'asc' },
       }),
       prisma.chargeAuditEvent.findMany({
@@ -79,6 +85,7 @@ export async function readJourneyEvidence(
       auditActions: contract.auditEvents.map((event) => event.action),
     },
     charges: charges.map((charge) => ({
+      id: charge.id,
       type: charge.type,
       status: charge.status,
       amount: Number(charge.amount),
