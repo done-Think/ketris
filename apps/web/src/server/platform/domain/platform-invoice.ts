@@ -6,15 +6,28 @@ import type {
   NewPlatformInvoice,
   PlatformInvoice,
   PlatformInvoiceResponse,
+  TrialTenant,
+  TrialTenantResponse,
 } from '../types/platform-invoice'
+import { toPlatformTenantResponse } from './platform-tenant.entity'
 import { PLATFORM_TIME_ZONE } from './platform-calendar'
 
 export const INVOICE_DUE_DAY = 10
 
 export const OVERDUE_TOLERANCE_DAYS = 10
 
+export const TRIAL_ENDING_SOON_DAYS = 7
+
+function platformToday(now: Date): Date {
+  return calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
+}
+
+function shiftDays(date: Date, days: number): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days))
+}
+
 export function invoicePeriod(issuedAt: Date): InvoicePeriod {
-  const today = calendarDateInTimeZone(issuedAt, PLATFORM_TIME_ZONE)
+  const today = platformToday(issuedAt)
   const year = today.getUTCFullYear()
   const month = today.getUTCMonth()
   const dueMonth = today.getUTCDate() < INVOICE_DUE_DAY ? month : month + 1
@@ -25,16 +38,16 @@ export function invoicePeriod(issuedAt: Date): InvoicePeriod {
   }
 }
 
-export function suspensionCutoff(now: Date): Date {
-  const today = calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
+export function overdueCutoff(now: Date): Date {
+  return platformToday(now)
+}
 
-  return new Date(
-    Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate() - OVERDUE_TOLERANCE_DAYS,
-    ),
-  )
+export function suspensionCutoff(now: Date): Date {
+  return shiftDays(platformToday(now), -OVERDUE_TOLERANCE_DAYS)
+}
+
+export function trialsEndingSoonLimit(now: Date): Date {
+  return new Date(now.getTime() + TRIAL_ENDING_SOON_DAYS * 24 * 60 * 60 * 1000)
 }
 
 export function draftInvoices(
@@ -64,10 +77,12 @@ export function toPlatformInvoiceResponse(
   invoice: PlatformInvoice,
   now: Date,
 ): PlatformInvoiceResponse {
-  const today = calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
-
   return {
     ...invoice,
-    overdue: invoice.status === 'OPEN' && invoice.dueDate.getTime() < today.getTime(),
+    overdue: invoice.status === 'OPEN' && invoice.dueDate.getTime() < overdueCutoff(now).getTime(),
   }
+}
+
+export function toTrialTenantResponse(trial: TrialTenant): TrialTenantResponse {
+  return { ...toPlatformTenantResponse(trial), trialEndsAt: trial.trialEndsAt }
 }

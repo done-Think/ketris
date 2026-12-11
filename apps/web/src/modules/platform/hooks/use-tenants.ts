@@ -8,6 +8,7 @@ import type {
   TenantListQuery,
   UpdateTenantAccountPayload,
 } from '../types/tenant'
+import type { MarkInvoicePaidInput } from '../types/platform-invoice'
 import { usePlatformActor } from './use-platform-actor'
 
 export function useTenantsPage(query: TenantListQuery) {
@@ -73,6 +74,27 @@ export function useUpdateTenantAccount() {
   return useMutation({
     mutationFn: ({ tenantId, ...payload }: UpdateTenantAccountPayload & { tenantId: string }) =>
       tenantService.updateAccount(tenantId, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: platformQueryKeys.all(actor.key) }),
+  })
+}
+
+export function useTenantInvoices(tenantId: string, enabled: boolean) {
+  const actor = usePlatformActor()
+
+  return useQuery({
+    queryKey: platformQueryKeys.tenantInvoices(actor.key, tenantId),
+    queryFn: () => tenantService.listInvoices(tenantId),
+    enabled: actor.enabled && enabled && Boolean(tenantId),
+  })
+}
+
+export function useMarkInvoicePaid() {
+  const queryClient = useQueryClient()
+  const actor = usePlatformActor()
+
+  return useMutation({
+    mutationFn: ({ tenantId, invoiceId }: MarkInvoicePaidInput) =>
+      tenantService.markInvoicePaid(tenantId, invoiceId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: platformQueryKeys.all(actor.key) }),
   })
 }

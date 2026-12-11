@@ -155,6 +155,26 @@
       "showPassword": "Mostrar senha",
       "hidePassword": "Esconder senha",
       "submit": "Criar administrador"
+    },
+    "invoices": {
+      "title": "Faturas",
+      "loadError": "Não foi possível carregar as faturas.",
+      "empty": "Nenhuma fatura emitida ainda.",
+      "dueOn": "Vence em {date}",
+      "paidOn": "Paga em {date} por {name}",
+      "status": "{state, select, PAID {Paga} OVERDUE {Vencida} other {Em aberto}}",
+      "markPaid": "Marcar como paga",
+      "confirmTitle": "Marcar a fatura de {month} como paga?",
+      "confirmDescription": "O pagamento fica registrado com a data de hoje e o seu nome. Se a conta estiver suspensa por falta de pagamento, ela volta a ficar ativa.",
+      "confirm": "Confirmar pagamento",
+      "cancel": "Cancelar",
+      "paidSuccess": "Pagamento registrado.",
+      "paidError": "Não foi possível registrar o pagamento.",
+      "errors": {
+        "forbidden": "Só administradores da plataforma com a função Admin registram pagamentos.",
+        "alreadyPaid": "Esta fatura já foi paga.",
+        "notFound": "Fatura não encontrada."
+      }
     }
   },
   "tenants": {
@@ -399,7 +419,16 @@
       "extraUnits": "{count, plural, one {+# extra} other {+# extras}}",
       "includesExtras": "inclui {amount} de extras"
     },
-    "note": "Não há cobrança automática: os valores são calculados pelo plano de cada tipo de conta e pelo uso atual. Só contas ativas entram no MRR."
+    "note": "Não há cobrança automática: os valores são calculados pelo plano de cada tipo de conta e pelo uso atual. Só contas ativas entram no MRR.",
+    "delinquency": {
+      "title": "Inadimplência",
+      "accounts": "{count, plural, =0 {Nenhuma conta com fatura vencida} one {# conta com fatura vencida} other {# contas com fatura vencida}}"
+    },
+    "trialsEndingSoon": {
+      "title": "Testes que acabam em 7 dias",
+      "empty": "Nenhum teste acaba nos próximos 7 dias.",
+      "endsOn": "Termina em {date}"
+    }
   },
   "createAccount": {
     "title": "Nova conta",

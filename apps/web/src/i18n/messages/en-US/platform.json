@@ -155,6 +155,26 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "submit": "Create administrator"
+    },
+    "invoices": {
+      "title": "Invoices",
+      "loadError": "Could not load the invoices.",
+      "empty": "No invoice issued yet.",
+      "dueOn": "Due on {date}",
+      "paidOn": "Paid on {date} by {name}",
+      "status": "{state, select, PAID {Paid} OVERDUE {Overdue} other {Open}}",
+      "markPaid": "Mark as paid",
+      "confirmTitle": "Mark the {month} invoice as paid?",
+      "confirmDescription": "The payment is recorded with today's date and your name. If the account is suspended for nonpayment, it becomes active again.",
+      "confirm": "Confirm payment",
+      "cancel": "Cancel",
+      "paidSuccess": "Payment recorded.",
+      "paidError": "Could not record the payment.",
+      "errors": {
+        "forbidden": "Only platform administrators with the Admin role record payments.",
+        "alreadyPaid": "This invoice has already been paid.",
+        "notFound": "Invoice not found."
+      }
     }
   },
   "tenants": {
@@ -399,7 +419,16 @@
       "extraUnits": "{count, plural, one {+# extra} other {+# extras}}",
       "includesExtras": "includes {amount} in extras"
     },
-    "note": "There is no automatic billing: amounts are calculated from each account type’s plan and current usage. Only active accounts count toward MRR."
+    "note": "There is no automatic billing: amounts are calculated from each account type’s plan and current usage. Only active accounts count toward MRR.",
+    "delinquency": {
+      "title": "Delinquency",
+      "accounts": "{count, plural, =0 {No account with an overdue invoice} one {# account with an overdue invoice} other {# accounts with an overdue invoice}}"
+    },
+    "trialsEndingSoon": {
+      "title": "Trials ending in 7 days",
+      "empty": "No trial ends in the next 7 days.",
+      "endsOn": "Ends on {date}"
+    }
   },
   "createAccount": {
     "title": "New account",

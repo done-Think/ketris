@@ -72,6 +72,8 @@ function createUseCase({
         tenant: tenant(reactivation ? 'ACTIVE' : status),
       })),
     findLatestStatusChange: vi.fn().mockResolvedValue(latest),
+    summarizeOpenInvoicesDueBefore: vi.fn(),
+    findInvoicesByTenant: vi.fn(),
   }
   const useCase = new MarkPlatformInvoicePaidUseCase(tenants, subscriptions, () => now)
 

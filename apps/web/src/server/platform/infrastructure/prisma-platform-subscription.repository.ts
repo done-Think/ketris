@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 
 import type { PlatformSubscriptionRepository } from '../application/ports/platform-subscription-repository.port'
 import type {
+  Delinquency,
   InvoicePayment,
   MarkPlatformInvoicePaidResult,
   NewPlatformInvoice,
@@ -135,5 +136,31 @@ export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptio
       orderBy: [{ changedAt: 'desc' }, { id: 'desc' }],
       select: { toStatus: true, reason: true },
     })
+  }
+
+  async summarizeOpenInvoicesDueBefore(cutoff: Date): Promise<Delinquency> {
+    const rows = await prisma.platformInvoice.groupBy({
+      by: ['tenantId'],
+      where: { status: 'OPEN', dueDate: { lt: cutoff } },
+      _sum: { total: true },
+    })
+
+    return {
+      accounts: rows.length,
+      amount:
+        rows.reduce(
+          (cents, row) => cents + Math.round((row._sum.total?.toNumber() ?? 0) * 100),
+          0,
+        ) / 100,
+    }
+  }
+
+  async findInvoicesByTenant(tenantId: string): Promise<PlatformInvoice[]> {
+    const invoices = await prisma.platformInvoice.findMany({
+      where: { tenantId },
+      orderBy: [{ referenceMonth: 'desc' }, { id: 'asc' }],
+    })
+
+    return invoices.map(toDomainPlatformInvoice)
   }
 }

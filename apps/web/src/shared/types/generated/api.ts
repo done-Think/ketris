@@ -3014,6 +3014,26 @@ export interface paths {
     patch: operations['patchPlatformTenantsByIdAccount']
     trace?: never
   }
+  '/platform/tenants/{id}/invoices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as faturas da plataforma de um tenant
+     * @description Da mais recente para a mais antiga. overdue indica fatura em aberto que já venceu (vencimento no dia 10, fuso America/Sao_Paulo).
+     */
+    get: operations['getPlatformTenantsByIdInvoices']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/platform/tenants/{id}/invoices/{invoiceId}/payment': {
     parameters: {
       query?: never
@@ -5132,6 +5152,9 @@ export interface components {
     ListPlatformPlansResponse: {
       plans: components['schemas']['PlatformPlan'][]
     }
+    ListTenantInvoicesResponse: {
+      invoices: components['schemas']['PlatformInvoice'][]
+    }
     ListTenantPropertiesQuery: {
       /**
        * @default pt-BR
@@ -5833,6 +5856,11 @@ export interface components {
       churnBaseAccounts: number
       /** @description canceledThisMonth / churnBaseAccounts (0–1), calculado pelo histórico de situações: uma reativação posterior não altera o churn de um mês. null sem base. */
       churnRate: number | null
+      /** @description Faturas da plataforma em aberto que já venceram: quantas contas e quanto somam, em BRL. */
+      delinquency: {
+        accounts: number
+        amount: number
+      }
       /** @description Soma das mensalidades das contas ACTIVE, em BRL (calculada pelos planos). */
       mrr: number
       payingAccounts: number
@@ -5840,6 +5868,8 @@ export interface components {
       referenceDate: string
       suspendedAccounts: number
       trialAccounts: number
+      /** @description Contas em teste que terminam nos próximos 7 dias. */
+      trialsEndingSoon: components['schemas']['TrialTenant'][]
     }
     PlatformGrowthMonth: {
       contracts: number
@@ -6914,6 +6944,10 @@ export interface components {
     }
     TransitionContractRequest: {
       reason: string
+    }
+    TrialTenant: components['schemas']['PlatformTenant'] & {
+      /** @description ISO 8601: fim do teste grátis. */
+      trialEndsAt: string
     }
     UnavailableFavoriteProperty: {
       city: string | null
@@ -20690,6 +20724,67 @@ export interface operations {
         }
       }
       /** @description O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformTenantsByIdInvoices: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Faturas do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListTenantInvoicesResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Valores de cobrança não aparecem para a função AGENT (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

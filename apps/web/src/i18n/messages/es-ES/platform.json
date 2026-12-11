@@ -155,6 +155,26 @@
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña",
       "submit": "Crear administrador"
+    },
+    "invoices": {
+      "title": "Facturas",
+      "loadError": "No se pudieron cargar las facturas.",
+      "empty": "Aún no se emitió ninguna factura.",
+      "dueOn": "Vence el {date}",
+      "paidOn": "Pagada el {date} por {name}",
+      "status": "{state, select, PAID {Pagada} OVERDUE {Vencida} other {Pendiente}}",
+      "markPaid": "Marcar como pagada",
+      "confirmTitle": "¿Marcar la factura de {month} como pagada?",
+      "confirmDescription": "El pago queda registrado con la fecha de hoy y tu nombre. Si la cuenta está suspendida por falta de pago, vuelve a quedar activa.",
+      "confirm": "Confirmar pago",
+      "cancel": "Cancelar",
+      "paidSuccess": "Pago registrado.",
+      "paidError": "No se pudo registrar el pago.",
+      "errors": {
+        "forbidden": "Solo los administradores de la plataforma con la función Admin registran pagos.",
+        "alreadyPaid": "Esta factura ya fue pagada.",
+        "notFound": "Factura no encontrada."
+      }
     }
   },
   "tenants": {
@@ -399,7 +419,16 @@
       "extraUnits": "{count, plural, one {+# extra} other {+# extras}}",
       "includesExtras": "incluye {amount} de extras"
     },
-    "note": "No hay cobro automático: los valores se calculan con el plan de cada tipo de cuenta y su uso actual. Solo las cuentas activas cuentan en el MRR."
+    "note": "No hay cobro automático: los valores se calculan con el plan de cada tipo de cuenta y su uso actual. Solo las cuentas activas cuentan en el MRR.",
+    "delinquency": {
+      "title": "Morosidad",
+      "accounts": "{count, plural, =0 {Ninguna cuenta con factura vencida} one {# cuenta con factura vencida} other {# cuentas con factura vencida}}"
+    },
+    "trialsEndingSoon": {
+      "title": "Pruebas que terminan en 7 días",
+      "empty": "Ninguna prueba termina en los próximos 7 días.",
+      "endsOn": "Termina el {date}"
+    }
   },
   "createAccount": {
     "title": "Nueva cuenta",

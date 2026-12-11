@@ -1,4 +1,4 @@
-import type { PlatformTenant } from './platform-tenant'
+import type { PlatformTenant, PlatformTenantResponse } from './platform-tenant'
 import type { TenantAccountType } from './tenant-account'
 
 export interface InvoicePeriod {
@@ -45,6 +45,15 @@ export interface PlatformBillingRunResult {
   trialsEnded: number
   invoicesCreated: number
   suspended: number
+}
+
+export interface Delinquency {
+  accounts: number
+  amount: number
+}
+
+export interface TrialTenantResponse extends PlatformTenantResponse {
+  trialEndsAt: Date
 }
 
 export interface MarkPlatformInvoicePaidInput {

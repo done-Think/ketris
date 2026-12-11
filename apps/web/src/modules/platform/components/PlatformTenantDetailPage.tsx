@@ -30,13 +30,14 @@ import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import { CreateTenantAdminForm } from './CreateTenantAdminForm'
 import { EditTenantAccountDialog } from './EditTenantAccountDialog'
+import { TenantInvoicesCard } from './TenantInvoicesCard'
 import { TenantUsersList } from './TenantUsersList'
 import { styles } from '../styles/platform-tenant-detail-page.styles'
 
 export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
   const t = useTranslations('platform.tenant')
   const accountT = useTranslations('platform.account')
-  const { canManage } = usePlatformActor()
+  const { canManage, canReadBilling } = usePlatformActor()
   const tenantQuery = useTenant(tenantId)
   const tenant = tenantQuery.data
   const [editing, setEditing] = useState(false)
@@ -116,6 +117,9 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
 
             <Stack spacing={2.4}>
               <TenantAccountCard tenant={tenant} />
+              {canReadBilling ? (
+                <TenantInvoicesCard tenantId={tenant.id} canManage={canManageTenant} />
+              ) : null}
               {canManageTenant ? (
                 <Card
                   component="section"

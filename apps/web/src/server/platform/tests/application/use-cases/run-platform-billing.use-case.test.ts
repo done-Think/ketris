@@ -67,6 +67,8 @@ function createUseCase({
     findInvoice: vi.fn(),
     markInvoicePaid: vi.fn(),
     findLatestStatusChange: vi.fn(),
+    summarizeOpenInvoicesDueBefore: vi.fn(),
+    findInvoicesByTenant: vi.fn(),
   }
   const useCase = new RunPlatformBillingUseCase(
     tenantRepository,

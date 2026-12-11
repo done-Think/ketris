@@ -4528,6 +4528,18 @@
         },
         "required": ["checkedAt", "database", "serverUptimeSeconds", "errorTracking"]
       },
+      "TrialTenant": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PlatformTenant" },
+          {
+            "type": "object",
+            "properties": {
+              "trialEndsAt": { "type": "string", "description": "ISO 8601: fim do teste grátis." }
+            },
+            "required": ["trialEndsAt"]
+          }
+        ]
+      },
       "PlatformFinanceResponse": {
         "type": "object",
         "properties": {
@@ -4575,6 +4587,17 @@
           "accounts": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/PlatformTenant" }
+          },
+          "delinquency": {
+            "type": "object",
+            "properties": { "accounts": { "type": "integer" }, "amount": { "type": "number" } },
+            "required": ["accounts", "amount"],
+            "description": "Faturas da plataforma em aberto que já venceram: quantas contas e quanto somam, em BRL."
+          },
+          "trialsEndingSoon": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TrialTenant" },
+            "description": "Contas em teste que terminam nos próximos 7 dias."
           }
         },
         "required": [
@@ -4587,7 +4610,9 @@
           "churnBaseAccounts",
           "churnRate",
           "byAccountType",
-          "accounts"
+          "accounts",
+          "delinquency",
+          "trialsEndingSoon"
         ]
       },
       "ListPlatformPlansResponse": {
@@ -4697,6 +4722,16 @@
           "paidByName",
           "createdAt"
         ]
+      },
+      "ListTenantInvoicesResponse": {
+        "type": "object",
+        "properties": {
+          "invoices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlatformInvoice" }
+          }
+        },
+        "required": ["invoices"]
       },
       "MarkPlatformInvoicePaidResponse": {
         "type": "object",
@@ -8626,6 +8661,68 @@
           }
         },
         "operationId": "patchPlatformTenantsByIdAccount"
+      }
+    },
+    "/platform/tenants/{id}/invoices": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Lista as faturas da plataforma de um tenant",
+        "description": "Da mais recente para a mais antiga. overdue indica fatura em aberto que já venceu (vencimento no dia 10, fuso America/Sao_Paulo).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID do tenant.",
+              "example": "clx1y2z3a0000abcd1234efgh"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Faturas do tenant.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ListTenantInvoicesResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token de platform admin ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Valores de cobrança não aparecem para a função AGENT (FORBIDDEN).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Tenant não encontrado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getPlatformTenantsByIdInvoices"
       }
     },
     "/platform/tenants/{id}/invoices/{invoiceId}/payment": {

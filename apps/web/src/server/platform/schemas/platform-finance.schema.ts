@@ -1,7 +1,7 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { platformTenantSchema, tenantAccountTypeSchema } from './tenant.schema'
+import { platformTenantSchema, tenantAccountTypeSchema, trialTenantSchema } from './tenant.schema'
 
 export const platformFinanceResponseSchema = z
   .object({
@@ -39,5 +39,17 @@ export const platformFinanceResponseSchema = z
       }),
     ),
     accounts: z.array(platformTenantSchema),
+    delinquency: z
+      .object({
+        accounts: z.number().int(),
+        amount: z.number(),
+      })
+      .openapi({
+        description:
+          'Faturas da plataforma em aberto que já venceram: quantas contas e quanto somam, em BRL.',
+      }),
+    trialsEndingSoon: z
+      .array(trialTenantSchema)
+      .openapi({ description: 'Contas em teste que terminam nos próximos 7 dias.' }),
   })
   .openapi('PlatformFinanceResponse')

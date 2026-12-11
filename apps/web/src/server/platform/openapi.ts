@@ -28,7 +28,10 @@ import {
   updatePlatformPlanResponseSchema,
 } from './schemas/platform-plan.schema'
 import { platformFinanceResponseSchema } from './schemas/platform-finance.schema'
-import { markPlatformInvoicePaidResponseSchema } from './schemas/platform-invoice.schema'
+import {
+  listTenantInvoicesResponseSchema,
+  markPlatformInvoicePaidResponseSchema,
+} from './schemas/platform-invoice.schema'
 import { platformOverviewResponseSchema } from './schemas/platform-overview.schema'
 import {
   loginPlatformRequestSchema,
@@ -501,6 +504,36 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         description:
           'O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a ' +
           'leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/platform/tenants/{id}/invoices',
+    tags: ['Platform'],
+    summary: 'Lista as faturas da plataforma de um tenant',
+    description:
+      'Da mais recente para a mais antiga. overdue indica fatura em aberto que já venceu ' +
+      '(vencimento no dia 10, fuso America/Sao_Paulo).',
+    security: [{ bearerAuth: [] }],
+    request: { params: tenantIdParamsSchema },
+    responses: {
+      200: {
+        description: 'Faturas do tenant.',
+        content: { 'application/json': { schema: listTenantInvoicesResponseSchema } },
+      },
+      401: {
+        description: 'Access token de platform admin ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Valores de cobrança não aparecem para a função AGENT (FORBIDDEN).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description: 'Tenant não encontrado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
