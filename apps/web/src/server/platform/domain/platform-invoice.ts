@@ -1,10 +1,17 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import type { ChargedPlatformTenant } from '../types/platform-tenant'
-import type { InvoicePeriod, NewPlatformInvoice } from '../types/platform-invoice'
+import type {
+  InvoicePeriod,
+  NewPlatformInvoice,
+  PlatformInvoice,
+  PlatformInvoiceResponse,
+} from '../types/platform-invoice'
 import { PLATFORM_TIME_ZONE } from './platform-calendar'
 
 export const INVOICE_DUE_DAY = 10
+
+export const OVERDUE_TOLERANCE_DAYS = 10
 
 export function invoicePeriod(issuedAt: Date): InvoicePeriod {
   const today = calendarDateInTimeZone(issuedAt, PLATFORM_TIME_ZONE)
@@ -16,6 +23,18 @@ export function invoicePeriod(issuedAt: Date): InvoicePeriod {
     referenceMonth: new Date(Date.UTC(year, month, 1)),
     dueDate: new Date(Date.UTC(year, dueMonth, INVOICE_DUE_DAY)),
   }
+}
+
+export function suspensionCutoff(now: Date): Date {
+  const today = calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
+
+  return new Date(
+    Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() - OVERDUE_TOLERANCE_DAYS,
+    ),
+  )
 }
 
 export function draftInvoices(
@@ -39,4 +58,16 @@ export function draftInvoices(
         ]
       : [],
   )
+}
+
+export function toPlatformInvoiceResponse(
+  invoice: PlatformInvoice,
+  now: Date,
+): PlatformInvoiceResponse {
+  const today = calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
+
+  return {
+    ...invoice,
+    overdue: invoice.status === 'OPEN' && invoice.dueDate.getTime() < today.getTime(),
+  }
 }

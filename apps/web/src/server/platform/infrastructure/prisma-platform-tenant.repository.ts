@@ -3,7 +3,10 @@ import type { Prisma, Tenant } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
 
 import type { PlatformTenantRepository } from '../application/ports/platform-tenant-repository.port'
-import type { NewTenantStatusChange } from '../types/platform-tenant-repository'
+import type {
+  NewTenantStatusChange,
+  TenantAccountUpdate,
+} from '../types/platform-tenant-repository'
 import type { PlatformTenant } from '../types/platform-tenant'
 import type { TenantUsage } from '../types/platform-plan'
 import type { TenantAccount } from '../types/tenant-account'
@@ -41,6 +44,33 @@ function tenantWhere({
         }
       : {}),
   }
+}
+
+export async function applyTenantAccountUpdate(
+  transaction: Prisma.TransactionClient,
+  tenantId: string,
+  { expected, account, statusChange }: TenantAccountUpdate,
+): Promise<PlatformTenant | null> {
+  const { count } = await transaction.tenant.updateMany({
+    where: { id: tenantId, accountType: expected.accountType, status: expected.status },
+    data: {
+      accountType: account.accountType,
+      status: account.status,
+      canceledAt: account.canceledAt,
+    },
+  })
+
+  if (count === 0) {
+    return null
+  }
+
+  if (statusChange) {
+    await transaction.tenantStatusChange.create({ data: { tenantId, ...statusChange } })
+  }
+
+  const tenant = await transaction.tenant.findUniqueOrThrow({ where: { id: tenantId } })
+
+  return toDomainPlatformTenant(tenant)
 }
 
 export class PrismaPlatformTenantRepository implements PlatformTenantRepository {
@@ -91,28 +121,9 @@ export class PrismaPlatformTenantRepository implements PlatformTenantRepository 
     account: TenantAccount,
     statusChange: NewTenantStatusChange | null,
   ): Promise<PlatformTenant | null> {
-    return prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.tenant.updateMany({
-        where: { id: tenantId, accountType: expected.accountType, status: expected.status },
-        data: {
-          accountType: account.accountType,
-          status: account.status,
-          canceledAt: account.canceledAt,
-        },
-      })
-
-      if (count === 0) {
-        return null
-      }
-
-      if (statusChange) {
-        await transaction.tenantStatusChange.create({ data: { tenantId, ...statusChange } })
-      }
-
-      const tenant = await transaction.tenant.findUniqueOrThrow({ where: { id: tenantId } })
-
-      return toDomainPlatformTenant(tenant)
-    })
+    return prisma.$transaction((transaction) =>
+      applyTenantAccountUpdate(transaction, tenantId, { expected, account, statusChange }),
+    )
   }
 
   async findStatusChanges(since: Date): Promise<TenantStatusChange[]> {

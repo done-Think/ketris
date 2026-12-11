@@ -1,8 +1,43 @@
+import type { PlatformInvoice as PrismaPlatformInvoice } from '@prisma/client'
+
 import { prisma } from '@server/db/prisma'
 
 import type { PlatformSubscriptionRepository } from '../application/ports/platform-subscription-repository.port'
-import type { NewPlatformInvoice, TrialTenant } from '../types/platform-invoice'
-import { toDomainPlatformTenant } from './prisma-platform-tenant.repository'
+import type {
+  InvoicePayment,
+  MarkPlatformInvoicePaidResult,
+  NewPlatformInvoice,
+  PlatformInvoice,
+  TrialTenant,
+} from '../types/platform-invoice'
+import type {
+  LatestTenantStatusChange,
+  TenantAccountUpdate,
+} from '../types/platform-tenant-repository'
+import {
+  applyTenantAccountUpdate,
+  toDomainPlatformTenant,
+} from './prisma-platform-tenant.repository'
+
+function toDomainPlatformInvoice(invoice: PrismaPlatformInvoice): PlatformInvoice {
+  return {
+    id: invoice.id,
+    tenantId: invoice.tenantId,
+    referenceMonth: invoice.referenceMonth,
+    dueDate: invoice.dueDate,
+    accountType: invoice.accountType,
+    usage: invoice.usage,
+    includedUnits: invoice.includedUnits,
+    extraUnits: invoice.extraUnits,
+    basePrice: invoice.basePrice.toNumber(),
+    extraAmount: invoice.extraAmount.toNumber(),
+    total: invoice.total.toNumber(),
+    status: invoice.status,
+    paidAt: invoice.paidAt,
+    paidByName: invoice.paidByName,
+    createdAt: invoice.createdAt,
+  }
+}
 
 export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptionRepository {
   async findTrialsEndingBy(limit: Date): Promise<TrialTenant[]> {
@@ -35,5 +70,70 @@ export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptio
     })
 
     return count
+  }
+
+  async findTenantIdsWithOpenInvoicesDueBefore(cutoff: Date): Promise<Set<string>> {
+    const invoices = await prisma.platformInvoice.findMany({
+      where: { status: 'OPEN', dueDate: { lt: cutoff } },
+      distinct: ['tenantId'],
+      select: { tenantId: true },
+    })
+
+    return new Set(invoices.map((invoice) => invoice.tenantId))
+  }
+
+  async hasOpenInvoiceDueBefore(
+    tenantId: string,
+    cutoff: Date,
+    exceptInvoiceId: string,
+  ): Promise<boolean> {
+    const invoice = await prisma.platformInvoice.findFirst({
+      where: { tenantId, status: 'OPEN', dueDate: { lt: cutoff }, id: { not: exceptInvoiceId } },
+      select: { id: true },
+    })
+
+    return invoice !== null
+  }
+
+  async findInvoice(tenantId: string, invoiceId: string): Promise<PlatformInvoice | null> {
+    const invoice = await prisma.platformInvoice.findFirst({ where: { id: invoiceId, tenantId } })
+
+    return invoice ? toDomainPlatformInvoice(invoice) : null
+  }
+
+  async markInvoicePaid(
+    tenantId: string,
+    invoiceId: string,
+    payment: InvoicePayment,
+    reactivation: TenantAccountUpdate | null,
+  ): Promise<MarkPlatformInvoicePaidResult | null> {
+    return prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.platformInvoice.updateMany({
+        where: { id: invoiceId, tenantId, status: 'OPEN' },
+        data: { status: 'PAID', ...payment },
+      })
+      if (count === 0) return null
+      const invoice = await transaction.platformInvoice.findFirstOrThrow({
+        where: { id: invoiceId, tenantId },
+      })
+      const reactivated = reactivation
+        ? await applyTenantAccountUpdate(transaction, tenantId, reactivation)
+        : null
+      const tenant =
+        reactivated ??
+        toDomainPlatformTenant(
+          await transaction.tenant.findUniqueOrThrow({ where: { id: tenantId } }),
+        )
+
+      return { invoice: toDomainPlatformInvoice(invoice), tenant }
+    })
+  }
+
+  async findLatestStatusChange(tenantId: string): Promise<LatestTenantStatusChange | null> {
+    return prisma.tenantStatusChange.findFirst({
+      where: { tenantId },
+      orderBy: [{ changedAt: 'desc' }, { id: 'desc' }],
+      select: { toStatus: true, reason: true },
+    })
   }
 }

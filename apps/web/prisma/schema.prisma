@@ -85,13 +85,20 @@ enum TenantStatus {
 // Histórico das mudanças de situação do tenant, base do churn mensal. É só de inclusão: reativar um
 // tenant cancelado registra uma nova mudança em vez de reescrever o passado, então o churn de um mês
 // já fechado não muda depois. Tenant.canceledAt fica apenas para exibição do cancelamento atual.
+enum TenantStatusChangeReason {
+  TRIAL_ENDED
+  NONPAYMENT
+  PAYMENT_RECEIVED
+}
+
 model TenantStatusChange {
-  id          String       @id @default(cuid())
+  id          String                    @id @default(cuid())
   tenantId    String
   fromStatus  TenantStatus
   toStatus    TenantStatus
-  changedAt   DateTime     @default(now())
+  changedAt   DateTime                  @default(now())
   changedById String?
+  reason      TenantStatusChangeReason?
 
   tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   changedBy PlatformAdmin? @relation(fields: [changedById], references: [id], onDelete: SetNull)

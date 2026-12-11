@@ -1,7 +1,8 @@
 import { chargePlatformTenants } from '../../domain/platform-tenant.entity'
-import { draftInvoices, invoicePeriod } from '../../domain/platform-invoice'
+import { draftInvoices, invoicePeriod, suspensionCutoff } from '../../domain/platform-invoice'
 import { isBillableTenant } from '../../domain/platform-plan'
 import type { PlatformBillingRunResult } from '../../types/platform-invoice'
+import type { PlatformTenant } from '../../types/platform-tenant'
 import type { PlatformPlanRepository } from '../ports/platform-plan-repository.port'
 import type { PlatformSubscriptionRepository } from '../ports/platform-subscription-repository.port'
 import type { PlatformTenantRepository } from '../ports/platform-tenant-repository.port'
@@ -11,15 +12,20 @@ export class RunPlatformBillingUseCase {
     private readonly tenants: PlatformTenantRepository,
     private readonly plans: PlatformPlanRepository,
     private readonly subscriptions: PlatformSubscriptionRepository,
+    private readonly autoSuspensionEnabled: () => boolean,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
   async execute(): Promise<PlatformBillingRunResult> {
     const now = this.now()
     const trialsEnded = await this.endTrials(now)
-    const invoicesCreated = await this.issueInvoices(now)
+    const billable = (await this.tenants.findMany()).filter(
+      (tenant) => tenant.status === 'ACTIVE' && isBillableTenant(tenant.slug),
+    )
+    const invoicesCreated = await this.issueInvoices(billable, now)
+    const suspended = this.autoSuspensionEnabled() ? await this.suspendOverdue(billable, now) : 0
 
-    return { trialsEnded, invoicesCreated }
+    return { trialsEnded, invoicesCreated, suspended }
   }
 
   private async endTrials(now: Date): Promise<number> {
@@ -30,7 +36,13 @@ export class RunPlatformBillingUseCase {
         tenant.id,
         { accountType: tenant.accountType, status: 'TRIAL' },
         { accountType: tenant.accountType, status: 'ACTIVE', canceledAt: null },
-        { fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: now, changedById: null },
+        {
+          fromStatus: 'TRIAL',
+          toStatus: 'ACTIVE',
+          changedAt: now,
+          changedById: null,
+          reason: 'TRIAL_ENDED',
+        },
       )
       if (updated) ended += 1
     }
@@ -38,16 +50,10 @@ export class RunPlatformBillingUseCase {
     return ended
   }
 
-  private async issueInvoices(now: Date): Promise<number> {
+  private async issueInvoices(active: PlatformTenant[], now: Date): Promise<number> {
     const period = invoicePeriod(now)
-    const [tenants, billed] = await Promise.all([
-      this.tenants.findMany(),
-      this.subscriptions.findBilledTenantIds(period.referenceMonth),
-    ])
-    const pending = tenants.filter(
-      (tenant) =>
-        tenant.status === 'ACTIVE' && isBillableTenant(tenant.slug) && !billed.has(tenant.id),
-    )
+    const billed = await this.subscriptions.findBilledTenantIds(period.referenceMonth)
+    const pending = active.filter((tenant) => !billed.has(tenant.id))
     if (pending.length === 0) return 0
     const [plans, usage] = await Promise.all([
       this.plans.findAll(),
@@ -57,5 +63,29 @@ export class RunPlatformBillingUseCase {
     return this.subscriptions.createInvoices(
       draftInvoices(chargePlatformTenants(pending, plans, usage), period),
     )
+  }
+
+  private async suspendOverdue(active: PlatformTenant[], now: Date): Promise<number> {
+    const overdue = await this.subscriptions.findTenantIdsWithOpenInvoicesDueBefore(
+      suspensionCutoff(now),
+    )
+    let suspended = 0
+    for (const tenant of active.filter((candidate) => overdue.has(candidate.id))) {
+      const updated = await this.tenants.updateAccount(
+        tenant.id,
+        { accountType: tenant.accountType, status: 'ACTIVE' },
+        { accountType: tenant.accountType, status: 'SUSPENDED', canceledAt: null },
+        {
+          fromStatus: 'ACTIVE',
+          toStatus: 'SUSPENDED',
+          changedAt: now,
+          changedById: null,
+          reason: 'NONPAYMENT',
+        },
+      )
+      if (updated) suspended += 1
+    }
+
+    return suspended
   }
 }

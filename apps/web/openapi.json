@@ -4645,6 +4645,67 @@
         "properties": { "tenant": { "$ref": "#/components/schemas/PlatformTenant" } },
         "required": ["tenant"]
       },
+      "PlatformInvoice": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "tenantId": { "type": "string" },
+          "referenceMonth": {
+            "type": "string",
+            "description": "Primeiro dia do mês cobrado (ISO 8601, UTC)."
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "Vencimento (ISO 8601, UTC). Sempre no dia 10."
+          },
+          "accountType": {
+            "type": "string",
+            "enum": ["INDIVIDUAL", "BROKER", "AGENCY"],
+            "description": "Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).",
+            "example": "AGENCY"
+          },
+          "usage": { "type": "integer" },
+          "includedUnits": { "type": "integer" },
+          "extraUnits": { "type": "integer" },
+          "basePrice": { "type": "number" },
+          "extraAmount": { "type": "number" },
+          "total": { "type": "number", "example": 119.97 },
+          "status": { "type": "string", "enum": ["OPEN", "PAID"] },
+          "overdue": {
+            "type": "boolean",
+            "description": "true quando está em aberto e já venceu."
+          },
+          "paidAt": { "type": "string", "nullable": true },
+          "paidByName": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "referenceMonth",
+          "dueDate",
+          "accountType",
+          "usage",
+          "includedUnits",
+          "extraUnits",
+          "basePrice",
+          "extraAmount",
+          "total",
+          "status",
+          "overdue",
+          "paidAt",
+          "paidByName",
+          "createdAt"
+        ]
+      },
+      "MarkPlatformInvoicePaidResponse": {
+        "type": "object",
+        "properties": {
+          "invoice": { "$ref": "#/components/schemas/PlatformInvoice" },
+          "tenant": { "$ref": "#/components/schemas/PlatformTenant" }
+        },
+        "required": ["invoice", "tenant"]
+      },
       "ListTenantUsersResponse": {
         "type": "object",
         "properties": {
@@ -8565,6 +8626,78 @@
           }
         },
         "operationId": "patchPlatformTenantsByIdAccount"
+      }
+    },
+    "/platform/tenants/{id}/invoices/{invoiceId}/payment": {
+      "post": {
+        "tags": ["Platform"],
+        "summary": "Marca uma fatura da plataforma como paga",
+        "description": "Registra o pagamento com data e autor. Se a conta estava suspensa por falta de pagamento e não restar outra fatura vencida além da tolerância, ela volta a ACTIVE e a mudança entra no histórico com o motivo PAYMENT_RECEIVED. Suspensões manuais não são desfeitas.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID do tenant.",
+              "example": "clx1y2z3a0000abcd1234efgh"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID da fatura.",
+              "example": "clx1y2z3a0000abcd1234efgh"
+            },
+            "required": true,
+            "name": "invoiceId",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fatura paga e situação atual da conta.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MarkPlatformInvoicePaidResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token de platform admin ausente, inválido ou expirado, ou admin desativado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só platform admins com a função ADMIN registram pagamentos (FORBIDDEN).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Tenant ou fatura não encontrados, ou a fatura é de outro tenant (TENANT_NOT_FOUND, PLATFORM_INVOICE_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "A fatura já estava paga (PLATFORM_INVOICE_ALREADY_PAID). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postPlatformTenantsByIdInvoicesByInvoiceIdPayment"
       }
     },
     "/platform/tenants/{id}/users": {

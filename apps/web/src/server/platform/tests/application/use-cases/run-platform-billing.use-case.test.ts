@@ -41,6 +41,8 @@ function createUseCase({
   tenants = [] as PlatformTenant[],
   trials = [] as TrialTenant[],
   billed = [] as string[],
+  overdue = [] as string[],
+  autoSuspension = false,
   updateResult = (id: string): PlatformTenant | null => tenant(id, 'ACTIVE'),
 } = {}) {
   const tenantRepository: PlatformTenantRepository = {
@@ -60,8 +62,19 @@ function createUseCase({
     findTrialsEndingBy: vi.fn().mockResolvedValue(trials),
     findBilledTenantIds: vi.fn().mockResolvedValue(new Set(billed)),
     createInvoices: vi.fn().mockImplementation(async (invoices: unknown[]) => invoices.length),
+    findTenantIdsWithOpenInvoicesDueBefore: vi.fn().mockResolvedValue(new Set(overdue)),
+    hasOpenInvoiceDueBefore: vi.fn(),
+    findInvoice: vi.fn(),
+    markInvoicePaid: vi.fn(),
+    findLatestStatusChange: vi.fn(),
   }
-  const useCase = new RunPlatformBillingUseCase(tenantRepository, plans, subscriptions, () => now)
+  const useCase = new RunPlatformBillingUseCase(
+    tenantRepository,
+    plans,
+    subscriptions,
+    () => autoSuspension,
+    () => now,
+  )
 
   return { useCase, tenantRepository, subscriptions }
 }
@@ -81,7 +94,13 @@ describe('RunPlatformBillingUseCase', () => {
       't1',
       { accountType: 'AGENCY', status: 'TRIAL' },
       { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
-      { fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: now, changedById: null },
+      {
+        fromStatus: 'TRIAL',
+        toStatus: 'ACTIVE',
+        changedAt: now,
+        changedById: null,
+        reason: 'TRIAL_ENDED',
+      },
     )
   })
 
@@ -129,7 +148,51 @@ describe('RunPlatformBillingUseCase', () => {
       billed: ['a1'],
     })
 
-    expect(await useCase.execute()).toEqual({ trialsEnded: 0, invoicesCreated: 0 })
+    expect(await useCase.execute()).toEqual({ trialsEnded: 0, invoicesCreated: 0, suspended: 0 })
     expect(subscriptions.createInvoices).not.toHaveBeenCalled()
+  })
+
+  it('não suspende ninguém com a suspensão automática desligada', async () => {
+    const { useCase, tenantRepository, subscriptions } = createUseCase({
+      tenants: [tenant('a1', 'ACTIVE')],
+      billed: ['a1'],
+      overdue: ['a1'],
+    })
+
+    expect((await useCase.execute()).suspended).toBe(0)
+    expect(subscriptions.findTenantIdsWithOpenInvoicesDueBefore).not.toHaveBeenCalled()
+    expect(tenantRepository.updateAccount).not.toHaveBeenCalled()
+  })
+
+  it('suspende por falta de pagamento só a conta ativa com fatura vencida além da tolerância', async () => {
+    const { useCase, tenantRepository, subscriptions } = createUseCase({
+      tenants: [
+        tenant('a1', 'ACTIVE'),
+        tenant('a2', 'ACTIVE'),
+        tenant('s1', 'SUSPENDED'),
+        tenant('renters', 'ACTIVE', 'AGENCY', RENTER_TENANT_SLUG),
+      ],
+      billed: ['a1', 'a2', 's1', 'renters'],
+      overdue: ['a1', 's1', 'renters'],
+      autoSuspension: true,
+    })
+
+    expect((await useCase.execute()).suspended).toBe(1)
+    expect(subscriptions.findTenantIdsWithOpenInvoicesDueBefore).toHaveBeenCalledWith(
+      new Date('2026-11-25T00:00:00.000Z'),
+    )
+    expect(tenantRepository.updateAccount).toHaveBeenCalledTimes(1)
+    expect(tenantRepository.updateAccount).toHaveBeenCalledWith(
+      'a1',
+      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'SUSPENDED', canceledAt: null },
+      {
+        fromStatus: 'ACTIVE',
+        toStatus: 'SUSPENDED',
+        changedAt: now,
+        changedById: null,
+        reason: 'NONPAYMENT',
+      },
+    )
   })
 })

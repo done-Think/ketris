@@ -109,4 +109,49 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     expect(await invoicesOf(expired)).toHaveLength(1)
     expect(await invoicesOf(active)).toHaveLength(1)
   })
+
+  it('suspende por falta de pagamento só com a suspensão automática ligada', async () => {
+    const late = await seedTenant('ACTIVE')
+    const onTime = await seedTenant('ACTIVE')
+    const longAgo = new Date(Date.now() - 40 * DAY_IN_MS)
+    const recent = new Date(Date.now() - 3 * DAY_IN_MS)
+    await prisma.platformInvoice.createMany({
+      data: [
+        { tenantId: late, dueDate: longAgo },
+        { tenantId: onTime, dueDate: recent },
+      ].map(({ tenantId, dueDate }) => ({
+        tenantId,
+        referenceMonth: new Date(Date.UTC(2020, 0, 1)),
+        dueDate,
+        accountType: 'INDIVIDUAL' as const,
+        usage: 1,
+        includedUnits: 5,
+        extraUnits: 0,
+        basePrice: 49.99,
+        extraAmount: 0,
+        total: 49.99,
+      })),
+    })
+    const statusOf = async (id: string) =>
+      (await prisma.tenant.findUniqueOrThrow({ where: { id } })).status
+
+    await run()
+    expect(await statusOf(late)).toBe('ACTIVE')
+
+    vi.stubEnv('PLATFORM_AUTO_SUSPENSION_ENABLED', 'true')
+    const body = await (await run()).json()
+    vi.stubEnv('PLATFORM_AUTO_SUSPENSION_ENABLED', 'false')
+
+    expect(body.suspended).toBeGreaterThanOrEqual(1)
+    expect(await statusOf(late)).toBe('SUSPENDED')
+    expect(await statusOf(onTime)).toBe('ACTIVE')
+    expect(
+      await prisma.tenantStatusChange.findMany({
+        where: { tenantId: late },
+        select: { fromStatus: true, toStatus: true, changedById: true, reason: true },
+      }),
+    ).toEqual([
+      { fromStatus: 'ACTIVE', toStatus: 'SUSPENDED', changedById: null, reason: 'NONPAYMENT' },
+    ])
+  })
 })

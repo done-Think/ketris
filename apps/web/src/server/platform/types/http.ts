@@ -38,6 +38,10 @@ export interface PlatformIdRouteContext {
   params: Promise<{ id: string }>
 }
 
+export interface PlatformInvoiceRouteContext {
+  params: Promise<{ id: string; invoiceId: string }>
+}
+
 export interface PlatformAccountTypeRouteContext {
   params: Promise<{ accountType: string }>
 }
