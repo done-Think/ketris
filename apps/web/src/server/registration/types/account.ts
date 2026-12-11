@@ -37,6 +37,7 @@ export interface NewTenantWithAdmin extends RegistrationContactInput {
   passwordHash: string
   accountType: RegistrationAccountType
   status: RegistrationTenantStatus
+  trialEndsAt?: Date
 }
 
 export interface NewRegistrationMember extends RegistrationContactInput {

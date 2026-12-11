@@ -24,6 +24,7 @@ const INTENTIONALLY_UNDOCUMENTED: Record<string, string> = {
   'GET /internal/face_check/cleanup': 'Worker do GitHub Actions autenticado por segredo próprio.',
   'GET /internal/face_check/invitations':
     'Worker do GitHub Actions autenticado por segredo próprio.',
+  'GET /internal/platform/billing': 'Worker do GitHub Actions autenticado por segredo próprio.',
 }
 
 function routeFiles(directory: string): string[] {

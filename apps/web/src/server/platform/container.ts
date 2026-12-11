@@ -26,12 +26,14 @@ import { UpdatePlatformPlanUseCase } from './application/use-cases/update-platfo
 import { UpdateTenantAccountUseCase } from './application/use-cases/update-tenant-account.use-case'
 import { PlanCapacityGuard } from './application/plan-capacity-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
+import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
 import { PrismaPlatformAdminRepository } from './infrastructure/prisma-platform-admin.repository'
 import { PrismaPlatformOverviewRepository } from './infrastructure/prisma-platform-overview.repository'
 import { PrismaPlatformRefreshTokenRepository } from './infrastructure/prisma-platform-refresh-token.repository'
 import { PrismaPlatformPlanRepository } from './infrastructure/prisma-platform-plan.repository'
+import { PrismaPlatformSubscriptionRepository } from './infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from './infrastructure/prisma-platform-tenant.repository'
 import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
@@ -46,6 +48,7 @@ const platformTenantRepository = new PrismaPlatformTenantRepository()
 const platformPlanRepository = new PrismaPlatformPlanRepository()
 const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
+const platformSubscriptionRepository = new PrismaPlatformSubscriptionRepository()
 
 export const platformContainer = {
   tokenService,
@@ -93,6 +96,11 @@ export const platformContainer = {
   updateTenantAccountUseCase: new UpdateTenantAccountUseCase(platformTenantRepository),
   planCapacityGuard: new PlanCapacityGuard(platformTenantRepository, platformPlanRepository),
   getTenantPlanUseCase: new GetTenantPlanUseCase(platformTenantRepository, platformPlanRepository),
+  runPlatformBillingUseCase: new RunPlatformBillingUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+    platformSubscriptionRepository,
+  ),
   createTenantUseCase: new CreateTenantUseCase(tenantRepository),
   listTenantUsersUseCase: new ListTenantUsersUseCase(tenantRepository, userRepository),
   createTenantAdminUseCase: new CreateTenantAdminUseCase(

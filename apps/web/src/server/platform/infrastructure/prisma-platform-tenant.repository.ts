@@ -10,7 +10,7 @@ import type { TenantAccount } from '../types/tenant-account'
 import type { TenantStatusChange } from '../types/tenant-status-history'
 import type { TenantListQuery, TenantPage, TenantStatusCounts } from '../types/tenant-list'
 
-function toDomainPlatformTenant(tenant: Tenant): PlatformTenant {
+export function toDomainPlatformTenant(tenant: Tenant): PlatformTenant {
   return {
     id: tenant.id,
     name: tenant.name,

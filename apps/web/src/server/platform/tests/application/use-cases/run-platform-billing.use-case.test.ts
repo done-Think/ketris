@@ -1,0 +1,135 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
+
+import type { PlatformPlanRepository } from '../../../application/ports/platform-plan-repository.port'
+import type { PlatformSubscriptionRepository } from '../../../application/ports/platform-subscription-repository.port'
+import type { PlatformTenantRepository } from '../../../application/ports/platform-tenant-repository.port'
+import { RunPlatformBillingUseCase } from '../../../application/use-cases/run-platform-billing.use-case'
+import type { PlatformPlan } from '../../../types/platform-plan'
+import type { TrialTenant } from '../../../types/platform-invoice'
+import type { PlatformTenant } from '../../../types/platform-tenant'
+import type { TenantAccountType, TenantStatus } from '../../../types/tenant-account'
+
+const now = new Date('2026-12-05T12:00:00.000Z')
+const createdAt = new Date('2026-11-01T00:00:00.000Z')
+
+function tenant(
+  id: string,
+  status: TenantStatus,
+  accountType: TenantAccountType = 'AGENCY',
+  slug = id,
+): PlatformTenant {
+  return { id, name: `Conta ${id}`, slug, accountType, status, canceledAt: null, createdAt }
+}
+
+function trial(id: string, slug = id): TrialTenant {
+  return { ...tenant(id, 'TRIAL', 'AGENCY', slug), trialEndsAt: new Date('2026-12-04T00:00:00Z') }
+}
+
+const agencyPlan: PlatformPlan = {
+  accountType: 'AGENCY',
+  monthlyPrice: 199.99,
+  includedUnits: 10,
+  extraUnitPrice: 19.99,
+  createdAt,
+  updatedAt: createdAt,
+  updatedBy: null,
+}
+
+function createUseCase({
+  tenants = [] as PlatformTenant[],
+  trials = [] as TrialTenant[],
+  billed = [] as string[],
+  updateResult = (id: string): PlatformTenant | null => tenant(id, 'ACTIVE'),
+} = {}) {
+  const tenantRepository: PlatformTenantRepository = {
+    findMany: vi.fn().mockResolvedValue(tenants),
+    findPage: vi.fn(),
+    countByStatus: vi.fn(),
+    findById: vi.fn(),
+    updateAccount: vi.fn().mockImplementation(async (id: string) => updateResult(id)),
+    findStatusChanges: vi.fn(),
+    countUsage: vi.fn().mockResolvedValue(new Map([['a1', { properties: 0, brokers: 12 }]])),
+  }
+  const plans: PlatformPlanRepository = {
+    findAll: vi.fn().mockResolvedValue([agencyPlan]),
+    update: vi.fn(),
+  }
+  const subscriptions: PlatformSubscriptionRepository = {
+    findTrialsEndingBy: vi.fn().mockResolvedValue(trials),
+    findBilledTenantIds: vi.fn().mockResolvedValue(new Set(billed)),
+    createInvoices: vi.fn().mockImplementation(async (invoices: unknown[]) => invoices.length),
+  }
+  const useCase = new RunPlatformBillingUseCase(tenantRepository, plans, subscriptions, () => now)
+
+  return { useCase, tenantRepository, subscriptions }
+}
+
+describe('RunPlatformBillingUseCase', () => {
+  it('encerra o teste vencido como mudança do sistema, fora o tenant de locatários', async () => {
+    const { useCase, tenantRepository, subscriptions } = createUseCase({
+      trials: [trial('t1'), trial('renters', RENTER_TENANT_SLUG)],
+    })
+
+    const result = await useCase.execute()
+
+    expect(result.trialsEnded).toBe(1)
+    expect(subscriptions.findTrialsEndingBy).toHaveBeenCalledWith(now)
+    expect(tenantRepository.updateAccount).toHaveBeenCalledTimes(1)
+    expect(tenantRepository.updateAccount).toHaveBeenCalledWith(
+      't1',
+      { accountType: 'AGENCY', status: 'TRIAL' },
+      { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
+      { fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: now, changedById: null },
+    )
+  })
+
+  it('não conta o teste que outra pessoa mudou no meio do caminho', async () => {
+    const { useCase } = createUseCase({ trials: [trial('t1')], updateResult: () => null })
+
+    expect((await useCase.execute()).trialsEnded).toBe(0)
+  })
+
+  it('gera a fatura do mês só para contas ativas cobráveis ainda sem fatura', async () => {
+    const { useCase, tenantRepository, subscriptions } = createUseCase({
+      tenants: [
+        tenant('a1', 'ACTIVE'),
+        tenant('a2', 'ACTIVE'),
+        tenant('t1', 'TRIAL'),
+        tenant('s1', 'SUSPENDED'),
+        tenant('c1', 'CANCELED'),
+        tenant('renters', 'ACTIVE', 'AGENCY', RENTER_TENANT_SLUG),
+      ],
+      billed: ['a2'],
+    })
+
+    const result = await useCase.execute()
+
+    expect(result.invoicesCreated).toBe(1)
+    expect(subscriptions.findBilledTenantIds).toHaveBeenCalledWith(
+      new Date('2026-12-01T00:00:00.000Z'),
+    )
+    expect(tenantRepository.countUsage).toHaveBeenCalledWith(['a1'])
+    expect(subscriptions.createInvoices).toHaveBeenCalledWith([
+      expect.objectContaining({
+        tenantId: 'a1',
+        referenceMonth: new Date('2026-12-01T00:00:00.000Z'),
+        dueDate: new Date('2026-12-10T00:00:00.000Z'),
+        usage: 12,
+        extraUnits: 2,
+        total: 239.97,
+      }),
+    ])
+  })
+
+  it('não grava nada quando todas as contas já têm a fatura do mês', async () => {
+    const { useCase, subscriptions } = createUseCase({
+      tenants: [tenant('a1', 'ACTIVE')],
+      billed: ['a1'],
+    })
+
+    expect(await useCase.execute()).toEqual({ trialsEnded: 0, invoicesCreated: 0 })
+    expect(subscriptions.createInvoices).not.toHaveBeenCalled()
+  })
+})

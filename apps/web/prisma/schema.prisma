@@ -30,6 +30,7 @@ model Tenant {
   accountType    TenantAccountType @default(AGENCY)
   status         TenantStatus      @default(ACTIVE)
   canceledAt     DateTime?
+  trialEndsAt    DateTime?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -53,6 +54,7 @@ model Tenant {
   faceCheckSettings             FaceCheckSettings?
   faceCheckRateLimits           FaceCheckRateLimit[]
   statusChanges                 TenantStatusChange[]
+  platformInvoices              PlatformInvoice[]
 
   crmAuditEvents          CrmAuditEvent[]
   teamInvitations         TeamInvitation[]
@@ -138,6 +140,39 @@ model PlatformPlanChange {
   @@index([accountType, changedAt])
   @@index([changedById])
   @@map("platform_plan_changes")
+}
+
+enum PlatformInvoiceStatus {
+  OPEN
+  PAID
+}
+
+model PlatformInvoice {
+  id             String                @id @default(cuid())
+  tenantId       String
+  referenceMonth DateTime              @db.Date
+  dueDate        DateTime              @db.Date
+  accountType    TenantAccountType
+  usage          Int
+  includedUnits  Int
+  extraUnits     Int
+  basePrice      Decimal               @db.Decimal(12, 2)
+  extraAmount    Decimal               @db.Decimal(12, 2)
+  total          Decimal               @db.Decimal(12, 2)
+  status         PlatformInvoiceStatus @default(OPEN)
+  paidAt         DateTime?
+  paidById       String?
+  paidByName     String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  paidBy PlatformAdmin? @relation(fields: [paidById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, referenceMonth])
+  @@index([status, dueDate])
+  @@index([paidById])
+  @@map("platform_invoices")
 }
 
 enum UserRole {
@@ -404,6 +439,7 @@ model PlatformAdmin {
   userAuditEvents     UserAuditEvent[]
   updatedPlans        PlatformPlan[]              @relation("PlatformPlanUpdatedBy")
   planChanges         PlatformPlanChange[]
+  paidInvoices        PlatformInvoice[]
 
   @@map("platform_admins")
 }

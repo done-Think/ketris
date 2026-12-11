@@ -34,6 +34,7 @@ e girar esse segredo derrubava os workers do Face Check.
 | Convites de verificação          | `/api/internal/face_check/invitations` | GitHub Actions | `FACE_CHECK_RETENTION_SECRET` |
 | Análise pendente Face Check      | `/api/internal/face_check/analysis`    | GitHub Actions | `FACE_CHECK_RETENTION_SECRET` |
 | Renovação de tokens do Instagram | `/api/cron/instagram`                  | Vercel Cron    | `CRON_SECRET`                 |
+| Cobrança diária da plataforma    | `/api/internal/platform/billing`       | GitHub Actions | `PLATFORM_BILLING_SECRET`     |
 
 Os três workers do Face Check compartilham o mesmo segredo porque pertencem ao mesmo domínio e
 rodam no mesmo workflow; ele não é reutilizado por nenhum job de outro módulo.

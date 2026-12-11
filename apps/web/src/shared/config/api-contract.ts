@@ -5,6 +5,7 @@ const schedulerWorkerPaths: ReadonlySet<string> = new Set([
   '/api/internal/face_check/analysis',
   '/api/internal/face_check/cleanup',
   '/api/internal/face_check/invitations',
+  '/api/internal/platform/billing',
 ])
 
 export function requiresApiContract(pathname: string): boolean {
