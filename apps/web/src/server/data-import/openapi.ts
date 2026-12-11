@@ -8,6 +8,10 @@ import {
   contactImportPreviewResponseSchema,
 } from './schemas/contact-import.schema'
 import {
+  propertyImportCommitRequestSchema,
+  propertyImportPreviewResponseSchema,
+} from './schemas/property-import.schema'
+import {
   importCommitResponseSchema,
   spreadsheetUploadRequestSchema,
 } from './schemas/import-result.schema'
@@ -97,6 +101,22 @@ export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
       'contatos',
       contactImportCommitRequestSchema,
       'Um contato com e-mail já cadastrado no tenant fica como existing.',
+    ),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/properties/preview',
+    ...previewDocs('imóveis', propertyImportPreviewResponseSchema),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/properties',
+    ...commitDocs(
+      'imóveis',
+      propertyImportCommitRequestSchema,
+      'O código da planilha identifica o imóvel: reenviar o mesmo código no tenant fica como ' +
+        'existing. O endereço é gravado sem coordenadas (locationPending) e o e-mail do ' +
+        'proprietário precisa ser de um contato já cadastrado.',
     ),
   })
 }

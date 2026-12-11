@@ -1,0 +1,25 @@
+import type { SpreadsheetColumnDefinition } from '@shared/types/spreadsheet-import'
+
+export const propertyImportColumns = [
+  { key: 'code', required: true },
+  { key: 'title', required: true },
+  { key: 'purpose', required: true },
+  { key: 'type', required: true },
+  { key: 'price', required: true },
+  { key: 'rentalPrice', required: false },
+  { key: 'condoFee', required: false },
+  { key: 'propertyTax', required: false },
+  { key: 'bedrooms', required: false },
+  { key: 'bathrooms', required: false },
+  { key: 'parkingSpots', required: false },
+  { key: 'areaSqm', required: false },
+  { key: 'street', required: true },
+  { key: 'number', required: true },
+  { key: 'complement', required: false },
+  { key: 'neighborhood', required: true },
+  { key: 'city', required: true },
+  { key: 'state', required: true },
+  { key: 'zipCode', required: true },
+  { key: 'ownerEmail', required: false },
+  { key: 'description', required: false },
+] as const satisfies readonly SpreadsheetColumnDefinition[]

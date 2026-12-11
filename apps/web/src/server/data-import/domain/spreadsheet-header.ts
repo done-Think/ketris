@@ -14,6 +14,19 @@ export function matchesSpreadsheetLabel(text: string, labels: SpreadsheetLabels)
   return Object.values(labels).some((label) => normalizeSpreadsheetLabel(label) === normalized)
 }
 
+export function resolveSpreadsheetOption<Option extends string>(
+  value: string,
+  options: readonly Option[],
+  labels: Record<Option, SpreadsheetLabels>,
+): string {
+  return (
+    options.find(
+      (option) =>
+        option === value.trim().toUpperCase() || matchesSpreadsheetLabel(value, labels[option]),
+    ) ?? value
+  )
+}
+
 export function resolveSpreadsheetColumns<Key extends string>(
   headers: string[],
   columns: readonly SpreadsheetColumn<Key>[],

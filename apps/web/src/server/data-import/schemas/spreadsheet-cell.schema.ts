@@ -6,6 +6,10 @@ import { startsLikeSpreadsheetFormula } from '@server/shared/spreadsheet/spreads
 import { parseLocalizedMoney } from '@shared/lib/utils/localized-money'
 import { parseSpreadsheetDate } from '../domain/spreadsheet-date'
 
+export function blankToNull(value: string): string | null {
+  return value.trim() === '' ? null : value
+}
+
 export const spreadsheetTextCellSchema = z
   .string()
   .trim()

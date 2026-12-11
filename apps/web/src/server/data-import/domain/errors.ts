@@ -50,3 +50,12 @@ export class SpreadsheetImportForbiddenError extends ForbiddenError {
     super('Só o gestor da imobiliária importa planilhas.')
   }
 }
+
+export class ImportOwnerContactNotFoundError extends AppError {
+  constructor() {
+    super('Nenhum contato ativo com o e-mail do proprietário. Importe os contatos antes.', {
+      status: 422,
+      code: 'IMPORT_OWNER_CONTACT_NOT_FOUND',
+    })
+  }
+}

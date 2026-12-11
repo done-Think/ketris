@@ -6,12 +6,49 @@
       "phone": "Teléfono",
       "type": "Tipo",
       "notes": "Notas"
+    },
+    "properties": {
+      "code": "Código",
+      "title": "Título",
+      "purpose": "Finalidad",
+      "type": "Tipo",
+      "price": "Valor",
+      "rentalPrice": "Alquiler (venta y alquiler)",
+      "condoFee": "Comunidad",
+      "propertyTax": "IBI",
+      "bedrooms": "Dormitorios",
+      "bathrooms": "Baños",
+      "parkingSpots": "Plazas de garaje",
+      "areaSqm": "Superficie (m²)",
+      "street": "Calle",
+      "number": "Número",
+      "complement": "Complemento",
+      "neighborhood": "Barrio",
+      "city": "Ciudad",
+      "state": "Estado",
+      "zipCode": "Código postal",
+      "ownerEmail": "Correo del propietario",
+      "description": "Descripción"
     }
   },
   "values": {
     "contactType": {
       "OWNER": "Propietario",
       "RENTER": "Inquilino"
+    },
+    "propertyPurpose": {
+      "RENT": "Alquiler",
+      "SALE": "Venta",
+      "BOTH": "Venta y alquiler"
+    },
+    "propertyType": {
+      "APARTMENT": "Apartamento",
+      "HOUSE": "Casa",
+      "STUDIO": "Estudio",
+      "PENTHOUSE": "Ático",
+      "COMMERCIAL": "Comercial",
+      "LOFT": "Loft",
+      "OTHER": "Otro"
     }
   }
 }

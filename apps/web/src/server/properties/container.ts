@@ -20,6 +20,7 @@ import { S3PropertyMediaStorage } from './infrastructure/s3-property-media-stora
 import { LocalPropertyMediaStorage } from './infrastructure/local-property-media-storage'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import { addressGeocoder } from '@server/shared/location/geocoder'
+import { unavailableAddressGeocoder } from '@server/shared/location/address-geocoder.port'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const propertyRepository = new PrismaPropertyRepository()
@@ -41,6 +42,13 @@ export const propertiesContainer = {
     propertyRepository,
     propertyOwnerDirectory,
     addressGeocoder,
+    propertyOwnerContacts,
+    propertyBrokers,
+  ),
+  importPropertyUseCase: new CreatePropertyUseCase(
+    propertyRepository,
+    propertyOwnerDirectory,
+    unavailableAddressGeocoder,
     propertyOwnerContacts,
     propertyBrokers,
   ),

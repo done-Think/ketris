@@ -18,6 +18,15 @@ export function spreadsheetLabels(read: (messages: typeof pt) => string): Spread
   }
 }
 
+export function spreadsheetOptionLabels<Option extends string>(
+  options: readonly Option[],
+  read: (messages: typeof pt, option: Option) => string,
+): Record<Option, SpreadsheetLabels> {
+  return Object.fromEntries(
+    options.map((option) => [option, spreadsheetLabels((messages) => read(messages, option))]),
+  ) as Record<Option, SpreadsheetLabels>
+}
+
 export function spreadsheetColumns<Key extends string>(
   kind: SpreadsheetImportKind,
   definitions: readonly SpreadsheetColumnDefinition<Key>[],
