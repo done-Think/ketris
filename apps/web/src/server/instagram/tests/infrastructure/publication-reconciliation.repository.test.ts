@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
+import { prisma } from '@server/db/prisma'
 import { publication } from '../fixtures/instagram'
+import { runTransactionsInline } from '../fixtures/prisma-transaction'
 
 const db = vi.hoisted(() => ({ upsert: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() }))
-vi.mock('@server/db/prisma', () => ({ prisma: { instagramPublication: db } }))
+vi.mock('@server/db/prisma', async () => {
+  const { transactionalPrismaMock } = await import('../fixtures/prisma-transaction')
+  return { prisma: transactionalPrismaMock({ instagramPublication: db }) }
+})
 const repository = new PrismaInstagramRepository()
 const published = () => ({
   ...publication(),
@@ -39,6 +44,7 @@ const input = () => {
 }
 beforeEach(() => {
   vi.resetAllMocks()
+  runTransactionsInline(prisma)
   db.upsert.mockResolvedValue(published())
   db.updateMany.mockResolvedValue({ count: 1 })
   db.findUniqueOrThrow.mockResolvedValue({

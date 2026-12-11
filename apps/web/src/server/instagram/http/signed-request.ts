@@ -4,6 +4,7 @@ import { getInstagramConfig } from '../config'
 import { InstagramError } from '../domain/errors'
 import { safeEqual } from '../infrastructure/token-vault'
 import { parseMetaJson } from '../infrastructure/meta-json'
+import type { InstagramDeletionStatus } from '../types/instagram'
 
 export function verifyInstagramSignedRequest(value: string) {
   try {
@@ -28,21 +29,22 @@ export function verifyInstagramSignedRequest(value: string) {
   }
 }
 
-export function deletionReceipt(code: string, completedAt: string) {
-  const payload = Buffer.from(JSON.stringify({ code, completedAt })).toString('base64url')
-  return `${payload}.${createHmac('sha256', getInstagramConfig().appSecret).update(`deletion:${payload}`).digest('base64url')}`
-}
-
-export function verifyDeletionReceipt(value: string) {
+export function legacyDeletionStatus(value: string): InstagramDeletionStatus {
   try {
     const [payload, signature] = value.split('.')
     const expected = createHmac('sha256', getInstagramConfig().appSecret)
       .update(`deletion:${payload}`)
       .digest('base64url')
     if (!signature || !safeEqual(signature, expected)) throw new Error()
-    return z
+    const receipt = z
       .object({ code: z.string().uuid(), completedAt: z.string().datetime() })
       .parse(JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')))
+    return {
+      code: receipt.code,
+      status: 'completed',
+      requestedAt: null,
+      completedAt: new Date(receipt.completedAt),
+    }
   } catch {
     throw new InstagramError('INSTAGRAM_INVALID_RECEIPT', 'Comprovante inválido.', 404)
   }

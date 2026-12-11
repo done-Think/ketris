@@ -100,6 +100,7 @@ export class ProcessInstagramPublicationUseCase {
             job.id,
             job.imageUrls,
             job.imageCrops ?? [],
+            () => this.repository.holdsLease(job),
           )
           await this.repository.patch(job, { preparedKeys })
         }

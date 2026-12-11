@@ -12,6 +12,8 @@ import { EncryptedInstagramTokenVault } from './infrastructure/token-vault'
 import { S3InstagramMedia } from './infrastructure/s3-instagram-media'
 import { RunInstagramMaintenanceUseCase } from './application/use-cases/run-instagram-maintenance.use-case'
 import { DeleteInstagramDataUseCase } from './application/use-cases/delete-instagram-data.use-case'
+import { SweepInstagramDeletionsUseCase } from './application/use-cases/sweep-instagram-deletions.use-case'
+import { GetInstagramDeletionStatusUseCase } from './application/use-cases/get-instagram-deletion-status.use-case'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { CheckPropertyInstagramPublicationsUseCase } from './application/use-cases/check-property-instagram-publications.use-case'
 
@@ -37,5 +39,7 @@ export const instagramContainer = {
   queue: new QueueInstagramPublicationUseCase(repository, vault, api),
   process: processPublication,
   maintenance: new RunInstagramMaintenanceUseCase(repository, processPublication, failureReporter),
-  deleteData: new DeleteInstagramDataUseCase(repository, media),
+  deleteData: new DeleteInstagramDataUseCase(repository, media, failureReporter),
+  sweepDeletions: new SweepInstagramDeletionsUseCase(repository, media, failureReporter),
+  deletionStatus: new GetInstagramDeletionStatusUseCase(repository),
 }

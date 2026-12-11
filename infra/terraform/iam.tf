@@ -40,12 +40,27 @@ data "aws_iam_policy_document" "app_storage" {
     resources = ["${aws_s3_bucket.uploads.arn}/face_check/*"]
   }
 
-  # Instagram publishing stores prepared copies under each tenant's instagram folder and deletes
-  # them on disconnect and on Meta data deletion requests. Property photos stay non-deletable.
+  # Instagram publishing stores prepared copies under instagram/<tenant>/<job>/ (older copies under
+  # properties/<tenant>/instagram/<job>/) and erases every version of them on reposts and on Meta
+  # data deletion requests. Property photos stay non-deletable.
   statement {
-    sid       = "DeleteInstagramMedia"
-    actions   = ["s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.uploads.arn}/properties/*/instagram/*"]
+    sid       = "ListInstagramMediaVersions"
+    actions   = ["s3:ListBucketVersions"]
+    resources = [aws_s3_bucket.uploads.arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["instagram/*", "properties/*/instagram/*"]
+    }
+  }
+
+  statement {
+    sid     = "DeleteInstagramMediaVersions"
+    actions = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+    resources = [
+      "${aws_s3_bucket.uploads.arn}/instagram/*",
+      "${aws_s3_bucket.uploads.arn}/properties/*/instagram/*",
+    ]
   }
 }
 

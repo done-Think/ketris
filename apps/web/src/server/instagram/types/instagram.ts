@@ -79,6 +79,24 @@ export type InstagramProperty = {
   status: string
   mediaUrls: string[]
 }
+export type InstagramDeletionRequest = {
+  code: string
+  oauthUserId: string | null
+  preparedKeys: string[]
+  prefixes: string[]
+  status: 'PENDING' | 'COMPLETED'
+  sweepAfter: Date
+  leaseToken: string | null
+  createdAt: Date
+  completedAt: Date | null
+}
+export type InstagramDeletionStatus = {
+  code: string
+  status: 'pending' | 'completed'
+  requestedAt: Date | null
+  completedAt: Date | null
+}
+export type InstagramDeletionSweepResult = { completed: number; failed: number }
 export type InstagramToken = { accessToken: string; expiresIn: number }
 export type InstagramIdentity = { accountId: string; oauthUserId: string; username: string }
 export type InstagramMaintenanceResult = {

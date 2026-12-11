@@ -3,17 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
 import { connection, publication } from '../fixtures/instagram'
+import { runTransactionsInline } from '../fixtures/prisma-transaction'
 
-vi.mock('@server/db/prisma', () => ({
-  prisma: {
-    instagramPublication: {
-      upsert: vi.fn(),
-      findUniqueOrThrow: vi.fn(),
-      updateMany: vi.fn(),
-    },
-    instagramConnection: { upsert: vi.fn() },
-  },
-}))
+vi.mock('@server/db/prisma', async () => {
+  const { transactionalPrismaMock } = await import('../fixtures/prisma-transaction')
+  return {
+    prisma: transactionalPrismaMock({
+      instagramPublication: {
+        upsert: vi.fn(),
+        findUniqueOrThrow: vi.fn(),
+        updateMany: vi.fn(),
+      },
+      instagramConnection: { upsert: vi.fn() },
+    }),
+  }
+})
 
 const repository = new PrismaInstagramRepository()
 const sample = {
@@ -32,7 +36,10 @@ function uniqueError(meta: Record<string, unknown>) {
   })
 }
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  runTransactionsInline(prisma)
+})
 
 describe('Instagram publication deduplication recovery', () => {
   it.each([
@@ -42,26 +49,26 @@ describe('Instagram publication deduplication recovery', () => {
         cause: { kind: 'UniqueConstraintViolation', constraint: { fields: ['"dedupeKey"'] } },
       },
     },
-  ])('returns the concurrently inserted publication for a dedupe conflict: %j', async (meta) => {
-    vi.mocked(prisma.instagramPublication.upsert).mockRejectedValueOnce(uniqueError(meta))
-    vi.mocked(prisma.instagramPublication.findUniqueOrThrow).mockResolvedValueOnce(sample)
+  ])('repeats the guarded write once after a concurrent insertion: %j', async (meta) => {
+    vi.mocked(prisma.instagramPublication.upsert)
+      .mockRejectedValueOnce(uniqueError(meta))
+      .mockResolvedValueOnce(sample)
 
     expect(await repository.enqueue(sample)).toEqual(sample)
-    expect(prisma.instagramPublication.findUniqueOrThrow).toHaveBeenCalledOnce()
-    expect(prisma.instagramPublication.findUniqueOrThrow).toHaveBeenCalledWith({
-      where: { dedupeKey: sample.dedupeKey, tenantId: sample.tenantId },
-    })
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2)
+    expect(prisma.instagramPublication.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { dedupeKey: sample.dedupeKey, tenantId: sample.tenantId },
+        update: {},
+      }),
+    )
     expect(prisma.instagramPublication.updateMany).not.toHaveBeenCalled()
   })
 
   it('preserves the requester check after recovering a concurrent insertion', async () => {
-    vi.mocked(prisma.instagramPublication.upsert).mockRejectedValueOnce(
-      uniqueError({ target: ['dedupeKey'] }),
-    )
-    vi.mocked(prisma.instagramPublication.findUniqueOrThrow).mockResolvedValueOnce({
-      ...sample,
-      requestedBy: 'another-owner',
-    })
+    vi.mocked(prisma.instagramPublication.upsert)
+      .mockRejectedValueOnce(uniqueError({ target: ['dedupeKey'] }))
+      .mockResolvedValueOnce({ ...sample, requestedBy: 'another-owner' })
 
     await expect(repository.enqueue(sample)).rejects.toMatchObject({
       code: 'INSTAGRAM_ACCOUNT_ALREADY_USED',
@@ -72,12 +79,14 @@ describe('Instagram publication deduplication recovery', () => {
   it.each(['FAILED', 'CANCELLED'] as const)(
     'preserves review and retry handling for a recovered %s publication',
     async (status) => {
-      vi.mocked(prisma.instagramPublication.upsert).mockRejectedValueOnce(
-        uniqueError({ target: ['dedupeKey'] }),
-      )
-      vi.mocked(prisma.instagramPublication.findUniqueOrThrow)
+      vi.mocked(prisma.instagramPublication.upsert)
+        .mockRejectedValueOnce(uniqueError({ target: ['dedupeKey'] }))
         .mockResolvedValueOnce({ ...sample, status })
-        .mockResolvedValueOnce({ ...sample, caption: 'Reviewed caption', status: 'QUEUED' })
+      vi.mocked(prisma.instagramPublication.findUniqueOrThrow).mockResolvedValueOnce({
+        ...sample,
+        caption: 'Reviewed caption',
+        status: 'QUEUED',
+      })
       vi.mocked(prisma.instagramPublication.updateMany).mockResolvedValueOnce({ count: 1 })
 
       expect(await repository.enqueue({ ...sample, caption: 'Reviewed caption' })).toMatchObject({
@@ -101,7 +110,7 @@ describe('Instagram publication deduplication recovery', () => {
           }),
         }),
       )
-      expect(prisma.instagramPublication.findUniqueOrThrow).toHaveBeenLastCalledWith({
+      expect(prisma.instagramPublication.findUniqueOrThrow).toHaveBeenCalledWith({
         where: { id: sample.id },
       })
     },
@@ -118,20 +127,27 @@ describe('Instagram publication deduplication recovery', () => {
     vi.mocked(prisma.instagramPublication.upsert).mockRejectedValueOnce(error)
 
     await expect(repository.enqueue(sample)).rejects.toBe(error)
-    expect(prisma.instagramPublication.findUniqueOrThrow).not.toHaveBeenCalled()
+    expect(prisma.instagramPublication.upsert).toHaveBeenCalledOnce()
     expect(prisma.instagramPublication.updateMany).not.toHaveBeenCalled()
   })
 
-  it('propagates a failed tenant-scoped recovery without creating or updating another publication', async () => {
-    const error = new Error('Publication not found for tenant')
-    vi.mocked(prisma.instagramPublication.upsert).mockRejectedValueOnce(
-      uniqueError({ target: ['dedupeKey'] }),
-    )
-    vi.mocked(prisma.instagramPublication.findUniqueOrThrow).mockRejectedValueOnce(error)
+  it('propagates a second conflict instead of retrying forever', async () => {
+    const conflict = uniqueError({ target: ['dedupeKey'] })
+    vi.mocked(prisma.instagramPublication.upsert).mockRejectedValue(conflict)
 
-    await expect(repository.enqueue(sample)).rejects.toBe(error)
-    expect(prisma.instagramPublication.upsert).toHaveBeenCalledTimes(1)
-    expect(prisma.instagramPublication.updateMany).not.toHaveBeenCalled()
+    await expect(repository.enqueue(sample)).rejects.toBe(conflict)
+    expect(prisma.instagramPublication.upsert).toHaveBeenCalledTimes(2)
+  })
+
+  it('refuses new work inside the lock while a deletion of the Meta user is pending', async () => {
+    runTransactionsInline(prisma, 1)
+
+    await expect(repository.enqueue(sample)).rejects.toMatchObject({
+      code: 'INSTAGRAM_DELETION_PENDING',
+      status: 409,
+    })
+    expect(prisma.$executeRaw).toHaveBeenCalledOnce()
+    expect(prisma.instagramPublication.upsert).not.toHaveBeenCalled()
   })
 })
 
@@ -157,5 +173,14 @@ describe('Instagram connection storage', () => {
     vi.mocked(prisma.instagramConnection.upsert).mockRejectedValueOnce(error)
 
     await expect(repository.saveConnection(connection())).rejects.toBe(error)
+  })
+
+  it('refuses a late OAuth callback while a deletion of the Meta user is pending', async () => {
+    runTransactionsInline(prisma, 1)
+
+    await expect(repository.saveConnection(connection())).rejects.toMatchObject({
+      code: 'INSTAGRAM_DELETION_PENDING',
+    })
+    expect(prisma.instagramConnection.upsert).not.toHaveBeenCalled()
   })
 })

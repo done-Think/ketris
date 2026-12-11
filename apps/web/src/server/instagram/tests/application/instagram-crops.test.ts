@@ -66,7 +66,19 @@ describe('Reviewed Instagram photo crops', () => {
       d.media,
       d.failures,
     ).execute()
-    expect(d.media.prepare).toHaveBeenCalledWith('tenant-a', 'job-1', [url], [crop])
+    expect(d.media.prepare).toHaveBeenCalledWith(
+      'tenant-a',
+      'job-1',
+      [url],
+      [crop],
+      expect.any(Function),
+    )
+    const holdsLease = d.media.prepare.mock.calls[0][4]
+    d.repository.holdsLease.mockResolvedValueOnce(false)
+    await expect(holdsLease()).resolves.toBe(false)
+    expect(d.repository.holdsLease).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'job-1', leaseToken: 'lease' }),
+    )
   })
   it.each([
     [{ ...crop }, { ...crop, url: '/second', aspectRatio: 0.8 }],
