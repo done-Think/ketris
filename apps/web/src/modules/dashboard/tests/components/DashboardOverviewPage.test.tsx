@@ -7,7 +7,7 @@ import type { UserRole } from '@shared/types/user-role'
 import { DashboardOverviewPage } from '../../components/DashboardOverviewPage'
 import { dashboardService } from '../../services/dashboard-service'
 import { apiAgencyOverview, apiDashboardOverview } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 const { session } = vi.hoisted(() => ({
   session: { tenantId: 'tenant-1', role: 'OWNER' as UserRole, user: { id: 'user-1' } },

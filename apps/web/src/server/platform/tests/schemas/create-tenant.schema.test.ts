@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createTenantRequestSchema } from './create-tenant.schema'
+import { createTenantRequestSchema } from '../../schemas/create-tenant.schema'
 
 describe('createTenantRequestSchema', () => {
   it('aceita payload válido', () => {

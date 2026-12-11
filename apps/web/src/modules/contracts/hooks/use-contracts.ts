@@ -6,6 +6,11 @@ import type { ContractListFilters, EditContractPayload } from '../types/service'
 import type { CreateContractFormValues } from '../types/contract'
 import { buildCreateContractPayload } from '../utils/contract-adapter'
 import type {
+  AmendContractPayload,
+  RenewContractPayload,
+  TerminateContractPayload,
+} from '../types/service'
+import type {
   ContractRentAdjustmentPayload,
   ContractSignMutationInput,
   ContractTransitionMutationInput,
@@ -83,6 +88,45 @@ export function useAdjustContractRent(contractId: string) {
     mutationFn: (payload: ContractRentAdjustmentPayload) =>
       contractsService.adjustRent(contractId, payload),
     onSuccess: invalidate,
+  })
+}
+
+export function useRenewContract(contractId: string) {
+  const invalidate = useInvalidateContracts()
+  return useMutation({
+    mutationFn: (payload: RenewContractPayload) => contractsService.renew(contractId, payload),
+    onSuccess: invalidate,
+  })
+}
+
+export function useAmendContract(contractId: string) {
+  const invalidate = useInvalidateContracts()
+  return useMutation({
+    mutationFn: (payload: AmendContractPayload) => contractsService.amend(contractId, payload),
+    onSuccess: invalidate,
+  })
+}
+
+export function useTerminateContract(contractId: string) {
+  const invalidate = useInvalidateContracts()
+  return useMutation({
+    mutationFn: (payload: TerminateContractPayload) =>
+      contractsService.terminate(contractId, payload),
+    onSuccess: invalidate,
+  })
+}
+
+export function useContractVersions(contractId: string, enabled: boolean) {
+  const scope = useTenantSessionScope()
+  const session = scope.session
+  return useQuery({
+    queryKey: [
+      ...contractsQueryKeys.actor(scope.tenantId, session?.user?.id, session?.role),
+      'versions',
+      contractId,
+    ],
+    queryFn: () => contractsService.versions(contractId),
+    enabled: enabled && scope.enabled && Boolean(contractId),
   })
 }
 

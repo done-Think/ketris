@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { useFinancialError } from '../../hooks/use-financial-error'
 import { useFinancialFormat } from '../../hooks/use-financial-format'
-import { apiError } from '../fixtures/render'
+import { apiError } from '../fixtures/api-error'
 
 describe('useFinancialError', () => {
   it('translates known API codes and falls back for unknown errors', () => {

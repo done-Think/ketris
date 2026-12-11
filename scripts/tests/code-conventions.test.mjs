@@ -66,6 +66,18 @@ for (const [name, file, source, count] of [
     0,
   ],
   [
+    'rejects tests outside a tests folder',
+    'apps/web/src/server/a/schemas/input.schema.test.ts',
+    'it("parses", () => {})',
+    1,
+  ],
+  [
+    'allows tests inside a tests folder',
+    'apps/web/src/server/a/tests/schemas/input.schema.test.ts',
+    'it("parses", () => {})',
+    0,
+  ],
+  [
     'allows test assertions',
     'apps/web/src/server/a/tests/x.test.ts',
     'const x = a as unknown as A',

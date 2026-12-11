@@ -17,11 +17,17 @@ export function ContractDetailHeader({
   canCancel,
   canClose,
   canAdjustRent,
+  canRenew,
+  canAmend,
+  canTerminate,
   busy,
   onEdit,
   onCancel,
   onClose,
   onAdjustRent,
+  onRenew,
+  onAmend,
+  onTerminate,
 }: ContractDetailHeaderProps) {
   const t = useTranslations('contracts.detail')
   const status = useTranslations('contracts.status')
@@ -60,6 +66,21 @@ export function ContractDetailHeader({
           {canAdjustRent && (
             <Button variant="outlined" color="secondary" disabled={busy} onClick={onAdjustRent}>
               {t('adjustRent')}
+            </Button>
+          )}
+          {canRenew && (
+            <Button variant="outlined" color="secondary" disabled={busy} onClick={onRenew}>
+              {t('renew')}
+            </Button>
+          )}
+          {canAmend && (
+            <Button variant="outlined" color="secondary" disabled={busy} onClick={onAmend}>
+              {t('amend')}
+            </Button>
+          )}
+          {canTerminate && (
+            <Button variant="outlined" sx={styles.button} disabled={busy} onClick={onTerminate}>
+              {t('terminate')}
             </Button>
           )}
           {canCancel && (

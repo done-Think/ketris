@@ -1,4 +1,4 @@
-import { seedActiveLease, type ActiveLease } from '../../support/journey-seed'
+import { leaseMonths, seedActiveLease, type ActiveLease } from '../../support/journey-seed'
 import { newRun, open, uiLogin } from '../../support/journey-ui'
 
 // The site and the dashboard in Spanish, and the main dashboard screens on a phone. Every screen is
@@ -103,7 +103,7 @@ describeIsolated('Espanhol e celular — site e painel', () => {
     cy.contains('[role="tab"]', 'Pagos').should('have.attr', 'aria-selected', 'true')
     // Spanish short dates drop the leading zeros and the century (5/12/26).
     cy.contains(/Vence el \d{1,2}\/\d{1,2}\/\d{2,4}/, { timeout: 30000 }).should('be.visible')
-    cy.get('a[aria-label^="Ver cobro"]').should('have.length', 1)
+    cy.get('a[aria-label^="Ver cobro"]').should('have.length', leaseMonths)
     open('/es/dashboard/finance/charges', '**/api/financial/charges*')
     cy.contains('Tasa de morosidad').should('be.visible')
     open('/es/dashboard/maintenance', '**/api/maintenance/tickets*')

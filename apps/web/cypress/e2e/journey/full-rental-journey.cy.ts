@@ -578,7 +578,7 @@ describeIsolated('Jornada completa — do cadastro da imobiliária ao fim da loc
       expect(evidence.contract?.documentCount).to.be.at.least(1)
       expect(evidence.contract?.partyRoles).to.deep.eq(['LANDLORD', 'RENTER'])
       expect(evidence.contract?.auditActions).to.include.members(['CREATED', 'CLOSED'])
-      const rent = evidence.charges.find((charge) => charge.type === 'RECEIVABLE')
+      const rent = evidence.charges.find((charge) => charge.id === state.chargeId)
       expect(rent).to.include({ status: 'PAID', amount: 3000 })
       expect(rent?.receiptCount).to.be.at.least(1)
       expect(evidence.charges.some((charge) => charge.type === 'PAYABLE')).to.eq(true)

@@ -14,7 +14,7 @@ import {
 import { financialService } from '../../services/financial-service'
 import { mapChargeListItemFromApi } from '../../utils/charge-adapter'
 import { apiCharge, apiListItem, auditEvent } from '../fixtures/charge'
-import { createTestQueryClient } from '../fixtures/render'
+import { createTestQueryClient } from '@/test/render'
 
 const session = vi.hoisted(() => ({
   user: { id: 'owner' },

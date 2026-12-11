@@ -285,6 +285,16 @@
     "rentAdjusted": {
       "success": "Reajuste registrado. As partes foram avisadas por e-mail.",
       "partial": "Reajuste registrado, mas {count, plural, one {# e-mail não foi enviado} other {# e-mails não foram enviados}}. Avise as partes diretamente."
+    },
+    "renew": "Renovar",
+    "amend": "Aditivo",
+    "terminate": "Distrato",
+    "lifecycleDone": {
+      "renewal": "Contrato renovado. As cobranças do novo período já foram geradas.",
+      "amendment": "Aditivo registrado.",
+      "termination": "Distrato registrado e contrato encerrado. Multa rescisória: {penalty}.",
+      "terminationScheduled": "Distrato registrado. O contrato será encerrado na data de saída. Multa rescisória: {penalty}.",
+      "noPenalty": "sem multa"
     }
   },
   "documents": {
@@ -388,8 +398,26 @@
     "FORBIDDEN": "Seu perfil não permite essa operação.",
     "UNAUTHORIZED": "Confirme seu acesso e tente novamente.",
     "CONFLICT": "O vínculo conflita com os dados atuais ou há contas ambíguas. Revise os dados antes de tentar novamente.",
+    "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Só é possível renovar, aditivar ou rescindir um contrato ativo.",
+    "CONTRACT_LIFECYCLE_INVALID": "Revise as datas, os valores e o motivo informados.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Só é possível reajustar o aluguel de um contrato ativo.",
-    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise o novo valor e a vigência do reajuste."
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Revise o novo valor e a vigência do reajuste.",
+    "INSPECTION_NOT_FOUND": "Vistoria não encontrada.",
+    "INSPECTION_CONTRACT_STATUS": "O estado atual do contrato não permite esta vistoria.",
+    "INSPECTION_COMPLETED": "A vistoria já foi concluída e não pode mais ser alterada.",
+    "INSPECTION_ALREADY_EXISTS": "Este contrato já tem uma vistoria deste tipo.",
+    "INSPECTION_ENTRY_REQUIRED": "Conclua a vistoria de entrada antes de concluir a de saída.",
+    "INSPECTION_NOT_COMPLETED": "A vistoria ainda não foi concluída.",
+    "INSPECTION_ALREADY_ACKNOWLEDGED": "Você já registrou ciência desta vistoria.",
+    "INSPECTION_ITEM_INVALID": "Informe o cômodo e o item.",
+    "INSPECTION_EMPTY": "Registre ao menos um item antes de concluir a vistoria.",
+    "INSPECTION_PHOTO_REQUIRED": "Adicione ao menos uma foto aos itens que não estão em bom estado.",
+    "INSPECTION_TOO_MANY_ITEMS": "A vistoria atingiu o limite de itens.",
+    "INSPECTION_TOO_MANY_PHOTOS": "Cada item aceita até 6 fotos.",
+    "INSPECTION_PHOTO_INVALID": "Envie uma foto JPG, PNG ou WEBP válida.",
+    "INSPECTION_PHOTO_TOO_LARGE": "Foto muito grande. O limite é 8MB.",
+    "INSPECTION_COMMENT_REQUIRED": "Explique o motivo da discordância.",
+    "INSPECTION_STORAGE_UNAVAILABLE": "O armazenamento de fotos está indisponível. Tente novamente."
   },
   "edit": {
     "title": "Editar contrato",
@@ -424,5 +452,132 @@
     "reasonTooLong": "Use até 1.000 caracteres.",
     "back": "Voltar",
     "confirm": "Registrar reajuste"
+  },
+  "lifecycle": {
+    "back": "Voltar",
+    "amount": "Novo valor do aluguel",
+    "newRent": "Aluguel do novo período",
+    "reason": "Motivo",
+    "reasonOptional": "Observação (opcional)",
+    "reasonRequired": "Informe o motivo.",
+    "reasonTooLong": "Use até 1.000 caracteres.",
+    "amountRequired": "Informe o valor.",
+    "dateRequired": "Informe a vigência.",
+    "dateOutOfPeriod": "A vigência deve estar dentro do período do contrato.",
+    "nothingChanged": "Altere o valor, a garantia ou anexe o documento do aditivo.",
+    "endDate": "Novo término",
+    "endDateHelp": "Término atual: {date}. As cobranças mensais dos meses acrescentados são geradas.",
+    "endDateRequired": "Informe o novo término.",
+    "endDateAfterCurrent": "O novo término deve ser posterior ao atual.",
+    "effectiveFrom": "Vigência do novo valor",
+    "effectiveFromHelp": "Primeiro vencimento com o novo valor. Cobranças pagas ou anteriores não mudam.",
+    "guarantee": "Garantia",
+    "document": "Documento do aditivo (opcional)",
+    "documentHelp": "Escolha um documento já anexado ao contrato, como o aditivo assinado.",
+    "noDocument": "Nenhum",
+    "exitDate": "Data de saída",
+    "exitDateHelp": "O contrato é encerrado nesta data. Cobranças pendentes que vencem depois dela são canceladas.",
+    "exitDateRequired": "Informe a data de saída.",
+    "exitDateBeforeStart": "A data de saída não pode ser anterior ao início.",
+    "penaltyMonths": "Multa pactuada (em aluguéis)",
+    "penaltyMonthsHelp": "Reduzida proporcionalmente ao tempo que falta para o término (Lei do Inquilinato, art. 4º).",
+    "penaltyMonthsInvalid": "Use um valor entre 0 e 12.",
+    "chargePenalty": "Gerar a cobrança da multa rescisória",
+    "guaranteeOptions": {
+      "GUARANTOR": "Fiador",
+      "DEPOSIT": "Caução",
+      "SURETY_BOND": "Seguro fiança",
+      "CAPITALIZATION_BOND": "Título de capitalização"
+    },
+    "renewal": {
+      "title": "Renovar contrato",
+      "notice": "O contrato continua o mesmo: o histórico fica guardado como versão e a cobrança segue sem interrupção.",
+      "confirm": "Renovar"
+    },
+    "amendment": {
+      "title": "Registrar aditivo",
+      "notice": "Um novo valor vale para as cobranças pendentes a partir da vigência. A versão anterior fica guardada no histórico de versões.",
+      "confirm": "Registrar aditivo"
+    },
+    "termination": {
+      "title": "Registrar distrato",
+      "notice": "Calcula a multa rescisória proporcional, cancela as cobranças pendentes após a saída e encerra o contrato na data de saída.",
+      "confirm": "Registrar distrato"
+    }
+  },
+  "versions": {
+    "title": "Histórico de versões",
+    "retry": "Tentar novamente",
+    "empty": "O contrato ainda não teve renovações, aditivos ou distrato.",
+    "entry": "Versão {version} · {kind}",
+    "effective": "Vigência em {date}",
+    "rent": "Aluguel: {from} → {to}",
+    "end": "Término: {from} → {to}",
+    "guarantee": "Garantia: {from} → {to}",
+    "penalty": "Multa rescisória: {amount}",
+    "kinds": {
+      "RENEWAL": "Renovação",
+      "AMENDMENT": "Aditivo",
+      "TERMINATION": "Distrato"
+    }
+  },
+  "inspections": {
+    "title": "Vistoria",
+    "retry": "Tentar novamente",
+    "empty": "Ainda não há vistoria registrada para este contrato.",
+    "kinds": {
+      "ENTRY": "Vistoria de entrada",
+      "EXIT": "Vistoria de saída"
+    },
+    "start": {
+      "ENTRY": "Iniciar vistoria de entrada",
+      "EXIT": "Iniciar vistoria de saída"
+    },
+    "draft": "Em andamento",
+    "completedAt": "Concluída em {date}",
+    "noItems": "Nenhum item registrado ainda.",
+    "addPhoto": "Adicionar foto",
+    "removePhoto": "Remover foto",
+    "removeItem": "Remover item",
+    "photoAlt": "Foto de {item}",
+    "photoUnavailable": "Foto indisponível",
+    "complete": "Concluir vistoria e gerar laudo",
+    "reportAttached": "O laudo em PDF foi anexado aos documentos do contrato.",
+    "acknowledgedAgreed": "{role} está de acordo.",
+    "acknowledgedDisagreed": "{role} discordou",
+    "pending": "Aguardando ciência de: {roles}.",
+    "agree": "Estou de acordo",
+    "disagree": "Discordo",
+    "disagreeReason": "Motivo da discordância",
+    "sendDisagreement": "Enviar discordância",
+    "roles": {
+      "LANDLORD": "Proprietário",
+      "RENTER": "Locatário"
+    },
+    "conditions": {
+      "EXCELLENT": "Ótimo",
+      "GOOD": "Bom",
+      "FAIR": "Regular",
+      "POOR": "Ruim",
+      "DAMAGED": "Danificado"
+    },
+    "form": {
+      "room": "Cômodo",
+      "name": "Item",
+      "condition": "Estado",
+      "notes": "Observações",
+      "add": "Adicionar item"
+    },
+    "comparison": {
+      "title": "Comparação entrada x saída",
+      "none": "Nenhuma diferença entre a entrada e a saída.",
+      "entry": "{room} · {name}: {kind} (entrada: {from}; saída: {to})",
+      "kinds": {
+        "WORSENED": "piorou",
+        "IMPROVED": "melhorou",
+        "NEW": "item novo na saída",
+        "MISSING": "item não registrado na saída"
+      }
+    }
   }
 }

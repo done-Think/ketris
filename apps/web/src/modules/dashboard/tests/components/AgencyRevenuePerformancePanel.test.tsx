@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AgencyRevenuePerformancePanel } from '../../components/AgencyRevenuePerformancePanel'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 vi.mock('@mui/x-charts/LineChart', () => ({
   LineChart: ({ dataset }: { dataset: unknown[] }) => (

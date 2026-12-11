@@ -45,3 +45,23 @@ export function computeRentDueDates(
   }
   return dueDates
 }
+
+/**
+ * Due dates of the rents added when a contract is renewed: one per month on the due day, from the
+ * month after the last one already charged up to the new end date.
+ */
+export function computeRenewalDueDates(
+  dueDay: number,
+  lastChargedDueDate: Date,
+  newEndDate: Date,
+): Date[] {
+  const last = toCalendarDate(lastChargedDueDate)
+  const end = toCalendarDate(newEndDate)
+  const dueDates: Date[] = []
+  for (let month = 1; dueDates.length < MAX_RENT_CHARGES_PER_CONTRACT; month += 1) {
+    const next = dueDateInMonth(dueDay, last.getUTCFullYear(), last.getUTCMonth() + month)
+    if (next > end) break
+    dueDates.push(next)
+  }
+  return dueDates
+}

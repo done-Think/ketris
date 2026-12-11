@@ -24,4 +24,10 @@ export type {
   ContractDocumentUploadResponseDTO as ContractDocumentUploadAuthorization,
   ContractDocumentResponseDTO as ContractDocumentResponse,
   ContractDocumentDownloadResponseDTO as ContractDocumentDownload,
+  RenewContractPayloadDTO as RenewContractPayload,
+  AmendContractPayloadDTO as AmendContractPayload,
+  TerminateContractPayloadDTO as TerminateContractPayload,
+  ContractLifecycleResponseDTO as ContractLifecycleResponse,
+  ContractVersionDTO as ContractVersion,
+  ContractVersionsResponseDTO as ContractVersionsResponse,
 } from '@shared/types/generated/contracts/dto'

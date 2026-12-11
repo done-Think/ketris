@@ -173,3 +173,18 @@ export class ContractTemplateIncompleteError extends AppError {
     })
   }
 }
+
+export class ContractLifecycleNotAllowedError extends AppError {
+  constructor() {
+    super('Só é possível renovar, aditivar ou rescindir um contrato ativo.', {
+      status: 409,
+      code: 'CONTRACT_LIFECYCLE_NOT_ALLOWED',
+    })
+  }
+}
+
+export class ContractLifecycleInvalidError extends AppError {
+  constructor(message: string) {
+    super(message, { status: 422, code: 'CONTRACT_LIFECYCLE_INVALID' })
+  }
+}
