@@ -81,6 +81,19 @@ export type InstagramProperty = {
 }
 export type InstagramToken = { accessToken: string; expiresIn: number }
 export type InstagramIdentity = { accountId: string; oauthUserId: string; username: string }
+export type InstagramMaintenanceResult = {
+  processed: number
+  refreshed: number
+  refreshFailures: number
+}
+export type InstagramProviderFailure = {
+  status?: number
+  type?: string
+  code?: number
+  subcode?: number
+  transient?: boolean
+  network?: string
+}
 export type InstagramConfig = {
   appId: string
   appSecret: string

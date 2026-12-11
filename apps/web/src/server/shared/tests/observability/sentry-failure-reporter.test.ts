@@ -69,6 +69,25 @@ describe('SentryFailureReporter', () => {
     expect(JSON.stringify(event)).not.toContain('secret')
   })
 
+  it('adds details as string tags without letting them replace the fixed tags', () => {
+    new SentryFailureReporter().report({
+      module: 'instagram',
+      operation: 'token_refresh',
+      error: new SesError(),
+      details: { providerCode: 190, providerTransient: false, module: 'other' },
+    })
+
+    const event = processors[0]({ event_id: 'evt-2' })
+    expect(event.tags).toEqual({
+      providerCode: '190',
+      providerTransient: 'false',
+      module: 'instagram',
+      operation: 'token_refresh',
+      errorName: 'MessageRejected',
+      errorCode: '400',
+    })
+  })
+
   it('throttles repeated reports of the same failure and resumes after the window', () => {
     const reporter = new SentryFailureReporter()
     const failure = { module: 'auth', operation: 'password_reset_email', error: new SesError() }

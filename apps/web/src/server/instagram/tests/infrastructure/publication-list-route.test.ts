@@ -9,12 +9,14 @@ const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   list: vi.fn(),
   check: vi.fn(),
+  report: vi.fn(),
 }))
 vi.mock('next/server', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/server')>()),
   after: mocks.after,
 }))
 vi.mock('@server/instagram/http/auth', () => ({ instagramActor: mocks.actor }))
+vi.mock('@server/instagram/http/report-failure', () => ({ reportInstagramFailure: mocks.report }))
 vi.mock('@server/instagram/container', () => ({
   instagramContainer: {
     list: { execute: mocks.list },
@@ -42,9 +44,11 @@ describe('Instagram publication listing response', () => {
     expect(mocks.check).not.toHaveBeenCalled()
     expect(mocks.after).toHaveBeenCalledOnce()
 
-    mocks.check.mockRejectedValue(new Error('remote check failed'))
+    const failure = new Error('remote check failed')
+    mocks.check.mockRejectedValue(failure)
     await expect(mocks.after.mock.calls[0][0]()).resolves.toBeUndefined()
     expect(mocks.check).toHaveBeenCalledWith(actor, 'property-a')
+    expect(mocks.report).toHaveBeenCalledWith('publication_check', failure)
   })
 
   it('does not schedule a check after an unauthorized property read', async () => {
