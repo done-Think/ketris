@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/nextjs'
 import type { Instrumentation } from 'next'
 
 import { assertTrustedClientAddressSource } from '@server/security/client-key'
-import { sanitizeInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
+import { sanitizeInstagramTelemetry } from '@shared/contracts/instagram/telemetry'
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'edge') {

@@ -1,4 +1,7 @@
-import type { InstagramTelemetryFilters, PrivacyFilter } from '@shared/types/instagram-telemetry'
+import type {
+  InstagramTelemetryFilters,
+  PrivacyFilter,
+} from '@shared/contracts/instagram/telemetry.types'
 
 const filtered = '[Filtered]'
 const maxDepth = 20

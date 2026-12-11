@@ -27,7 +27,9 @@ export function connection(): InstagramConnection {
     connectedBy: actor.id,
   }
 }
-export function publication(): InstagramPublication {
+export const requestId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'
+export const previousRequestId = '0d9c8b7a-6f5e-4d3c-9b2a-1f0e9d8c7b6a'
+export function publication(): InstagramPublication & { requestId: string } {
   return {
     id: 'job-1',
     tenantId: actor.tenantId,
@@ -37,6 +39,7 @@ export function publication(): InstagramPublication {
     connectionRevision: 'revision-1',
     requestedBy: actor.id,
     dedupeKey: 'dedupe',
+    requestId: previousRequestId,
     caption: 'Apartment',
     imageUrls: ['/api/properties/media/properties/tenant-a/photo.jpg'],
     preparedKeys: [],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
+import { sanitizeInstagramTelemetry } from '@shared/contracts/instagram/telemetry'
 
 describe('Instagram telemetry privacy', () => {
   it('protects an Instagram context without a URL and handles circular diagnostic data', () => {

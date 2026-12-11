@@ -2242,7 +2242,7 @@ export interface paths {
     put?: never
     /**
      * Registra a publicação de um imóvel após revisão
-     * @description Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.
+     * @description Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site. O cliente gera requestId por operação e o reutiliza nas repetições: o mesmo requestId devolve o envio atual sem colocá-lo de novo na fila.
      */
     post: operations['postInstagramPropertiesByPropertyIdPublications']
     delete?: never
@@ -2262,7 +2262,7 @@ export interface paths {
     put?: never
     /**
      * Tenta de novo uma publicação que falhou antes da confirmação
-     * @description Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.
+     * @description Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota. O mesmo requestId não cria outra tentativa.
      */
     post: operations['postInstagramPublicationsByIdRetry']
     delete?: never
@@ -18307,6 +18307,8 @@ export interface operations {
             zoom: number
           }[]
           imageUrls: string[]
+          /** Format: uuid */
+          requestId: string
         }
       }
     }
@@ -18390,7 +18392,14 @@ export interface operations {
       }
       cookie?: never
     }
-    requestBody?: never
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          requestId: string
+        }
+      }
+    }
     responses: {
       /** @description Nova tentativa registrada; o processamento continua em segundo plano. */
       202: {
@@ -18402,6 +18411,15 @@ export interface operations {
             /** @enum {boolean} */
             queued: true
           }
+        }
+      }
+      /** @description requestId ausente ou inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
         }
       }
       /** @description Access token ausente, inválido ou expirado. */

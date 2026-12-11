@@ -4,7 +4,7 @@ import {
   getInstagramCropRectangle,
   getInstagramAspectRatio,
   getInstagramOutputSize,
-} from '@shared/utils/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop'
 
 describe('Instagram crop geometry shared by preview and server', () => {
   it.each([

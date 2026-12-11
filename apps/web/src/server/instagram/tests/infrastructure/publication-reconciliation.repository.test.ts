@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
-import { publication } from '../fixtures/instagram'
+import { publication, requestId } from '../fixtures/instagram'
 
 const db = vi.hoisted(() => ({ upsert: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() }))
 vi.mock('@server/db/prisma', () => ({ prisma: { instagramPublication: db } }))
@@ -32,6 +32,7 @@ const input = () => {
     connectionRevision,
     requestedBy,
     dedupeKey,
+    requestId,
     caption,
     imageUrls,
     imageCrops: [{ url: imageUrls[0], x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }],

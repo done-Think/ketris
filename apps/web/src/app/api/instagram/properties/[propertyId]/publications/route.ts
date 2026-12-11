@@ -39,13 +39,7 @@ export const POST = withErrorHandling(
     getInstagramConfig()
     const { propertyId } = await context.params
     const body = await parseJsonBody(request, instagramPublicationSchema)
-    const job = await instagramContainer.queue.execute(
-      actor,
-      propertyId,
-      body.caption,
-      body.imageUrls,
-      body.imageCrops,
-    )
+    const job = await instagramContainer.queue.execute(actor, propertyId, body)
     after(async () => {
       try {
         await instagramContainer.process.execute(job.id, {

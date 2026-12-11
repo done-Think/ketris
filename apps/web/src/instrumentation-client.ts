@@ -11,7 +11,7 @@ import {
   faceCheckTracesSampler,
 } from '@shared/lib/face-check-telemetry-privacy'
 import { currentSentry, startSentry, withSentry } from '@shared/lib/telemetry/browser-sentry'
-import { withInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
+import { withInstagramTelemetry } from '@shared/contracts/instagram/telemetry'
 import type { SentrySdk } from '@shared/types/browser-sentry'
 
 const replayOptions: Parameters<SentrySdk['replayIntegration']>[0] = {

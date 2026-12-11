@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { InstagramPublication as StoredInstagramPublication } from '@prisma/client'
-import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
+import { instagramPhotoCropsSchema } from '@shared/contracts/instagram/photo-crop-schema'
 import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 import { InstagramError } from '../domain/errors'
@@ -198,6 +198,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
         'Este imóvel já tem um envio nesta conta Instagram.',
         409,
       )
+    if (job.requestId === input.requestId) return this.toPublication(job)
     if (
       job.status !== 'FAILED' &&
       job.status !== 'CANCELLED' &&
@@ -227,6 +228,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
         ],
       },
       data: {
+        requestId: input.requestId,
         caption: input.caption,
         imageUrls: input.imageUrls,
         imageCrops: input.imageCrops ?? [],
@@ -358,7 +360,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
       data: { leaseToken: null, lockedUntil: null },
     })
   }
-  async retry(tenantId: string, userId: string, id: string) {
+  async retry(tenantId: string, userId: string, id: string, requestId: string) {
     const connection = await this.connection(tenantId, userId)
     if (!connection || connection.expiresAt.getTime() <= Date.now()) return false
     return (
@@ -372,6 +374,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
             status: 'FAILED',
           },
           data: {
+            requestId,
             status: 'QUEUED',
             attempts: 0,
             connectionRevision: connection.revision,

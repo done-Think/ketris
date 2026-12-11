@@ -2,7 +2,7 @@ import type {
   InstagramCrop,
   InstagramCropCorner,
   InstagramImageSize,
-} from '@shared/types/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop.types'
 
 export const defaultInstagramCrop: InstagramCrop = { x: 0.5, y: 0.5, zoom: 1 }
 export const instagramMaxZoom = 3

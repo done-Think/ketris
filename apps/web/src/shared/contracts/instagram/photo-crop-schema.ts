@@ -3,7 +3,7 @@ import {
   instagramMaxZoom,
   instagramMinAspectRatio,
   instagramMaxAspectRatio,
-} from '@shared/utils/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop'
 
 export const instagramPhotoCropSchema = z
   .object({

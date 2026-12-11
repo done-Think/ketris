@@ -1,10 +1,9 @@
 import { assertInstagramActor, assertInstagramProperty } from '../../domain/access'
 import { InstagramError } from '../../domain/errors'
-import type { InstagramActor } from '../../types/instagram'
+import type { InstagramActor, QueueInstagramPublicationInput } from '../../types/instagram'
 import type { InstagramRepository } from '../ports/instagram-repository.port'
 import type { InstagramApi, InstagramTokenVault } from '../ports/instagram-api.port'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
-import { isValidInstagramPhotoCrops } from '@shared/utils/instagram-crop'
+import { isValidInstagramPhotoCrops } from '@shared/contracts/instagram/photo-crop'
 import { instagramTokenContext } from '../../domain/token-context'
 
 export class QueueInstagramPublicationUseCase {
@@ -17,9 +16,7 @@ export class QueueInstagramPublicationUseCase {
   async execute(
     actor: InstagramActor,
     propertyId: string,
-    caption: string,
-    imageUrls: string[],
-    imageCrops: InstagramPhotoCrop[] = [],
+    { caption, imageUrls, imageCrops = [], requestId }: QueueInstagramPublicationInput,
   ) {
     assertInstagramActor(actor)
     if (!isValidInstagramPhotoCrops(imageUrls, imageCrops))
@@ -78,6 +75,7 @@ export class QueueInstagramPublicationUseCase {
       connectionRevision: connection.revision,
       requestedBy: actor.id,
       dedupeKey,
+      requestId,
       caption: caption.trim(),
       imageUrls,
       imageCrops,

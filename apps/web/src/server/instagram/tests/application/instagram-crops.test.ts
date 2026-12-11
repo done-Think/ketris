@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
 import { instagramPublicationSchema } from '../../schemas/publication.schema'
-import { actor, dependencies, publication } from '../fixtures/instagram'
+import { actor, dependencies, publication, requestId } from '../fixtures/instagram'
 
 const url = publication().imageUrls[0]
 const crop = { url, x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }
@@ -13,9 +13,7 @@ describe('Reviewed Instagram photo crops', () => {
     await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
       actor,
       'property-a',
-      'Caption',
-      [url],
-      [crop],
+      { caption: 'Caption', imageUrls: [url], imageCrops: [crop], requestId },
     )
     expect(d.repository.enqueue).toHaveBeenCalledWith(
       expect.objectContaining({ imageUrls: [url], imageCrops: [crop] }),
@@ -37,21 +35,20 @@ describe('Reviewed Instagram photo crops', () => {
       new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Caption',
-        [url],
-        crops,
+        { caption: 'Caption', imageUrls: [url], imageCrops: crops, requestId },
       ),
     ).rejects.toMatchObject({ code: 'INSTAGRAM_INVALID_MEDIA' })
     expect(d.repository.enqueue).not.toHaveBeenCalled()
   })
   it('accepts existing clients without crops and validates incoming crop ranges', () => {
-    expect(instagramPublicationSchema.parse({ caption: '', imageUrls: [url] }).imageCrops).toEqual(
-      [],
-    )
+    expect(
+      instagramPublicationSchema.parse({ caption: '', imageUrls: [url], requestId }).imageCrops,
+    ).toEqual([])
     expect(
       instagramPublicationSchema.safeParse({
         caption: '',
         imageUrls: [url],
+        requestId,
         imageCrops: [{ ...crop, x: -1 }],
       }).success,
     ).toBe(false)
@@ -78,9 +75,7 @@ describe('Reviewed Instagram photo crops', () => {
       new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Caption',
-        [url, '/second'],
-        crops,
+        { caption: 'Caption', imageUrls: [url, '/second'], imageCrops: crops, requestId },
       ),
     ).rejects.toMatchObject({ code: 'INSTAGRAM_INVALID_MEDIA' })
     expect(d.repository.enqueue).not.toHaveBeenCalled()
