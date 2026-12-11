@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDashboardOverview } from '../../hooks/use-dashboard-overview'
 import { dashboardService } from '../../services/dashboard-service'
 import { apiDashboardOverview } from '../fixtures/dashboard'
-import { DashboardTestProviders } from '../fixtures/render'
+import { TestProviders } from '@/test/render'
 
 const { session } = vi.hoisted(() => ({
   session: { current: { tenantId: 'tenant-1', user: { id: 'user-1' } } as object | null },
@@ -22,7 +22,7 @@ describe('useDashboardOverview', () => {
   })
 
   it('devolve o resumo já convertido para a tela', async () => {
-    const { result } = renderHook(() => useDashboardOverview(), { wrapper: DashboardTestProviders })
+    const { result } = renderHook(() => useDashboardOverview(), { wrapper: TestProviders })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.recentLeads[0]).toMatchObject({
@@ -34,7 +34,7 @@ describe('useDashboardOverview', () => {
 
   it('não busca sem sessão', () => {
     session.current = null
-    renderHook(() => useDashboardOverview(), { wrapper: DashboardTestProviders })
+    renderHook(() => useDashboardOverview(), { wrapper: TestProviders })
 
     expect(dashboardService.getOverview).not.toHaveBeenCalled()
   })

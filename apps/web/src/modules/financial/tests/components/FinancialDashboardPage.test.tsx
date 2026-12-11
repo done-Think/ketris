@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FinancialDashboardPage } from '../../components/FinancialDashboardPage'
 import { monthKey, recentMonths } from '../../utils/month'
 import { apiListItem, listResponse, summary } from '../fixtures/charge'
-import { apiError, renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
+import { apiError } from '../fixtures/api-error'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),

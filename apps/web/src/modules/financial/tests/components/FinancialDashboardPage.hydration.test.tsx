@@ -11,7 +11,7 @@ import { theme } from '@shared/theme/theme'
 import { FinancialDashboardPage } from '../../components/FinancialDashboardPage'
 import { listResponse, summary } from '../fixtures/charge'
 import { financialServiceMock } from '../fixtures/mocks'
-import { createTestQueryClient } from '../fixtures/render'
+import { createTestQueryClient } from '@/test/render'
 
 vi.mock('../../services/financial-service', async () => ({
   financialService: (await import('../fixtures/mocks')).financialServiceMock,
