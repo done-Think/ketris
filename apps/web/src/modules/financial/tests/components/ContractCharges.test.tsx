@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ContractChargeAlerts } from '../../components/ContractChargeAlerts'
 import { ContractChargeMonths } from '../../components/ContractChargeMonths'
@@ -21,7 +21,8 @@ vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) 
 
 const { financialServiceMock: service } = await import('../fixtures/mocks')
 
-const day = (offset: number) => `${calendarDayKey(new Date(), offset)}T03:00:00.000Z`
+const today = new Date('2026-06-15T12:00:00-03:00')
+const day = (offset: number) => `${calendarDayKey(today, offset)}T03:00:00.000Z`
 
 const charges = [
   apiListItem({ id: 'late', code: 'COB-1', status: 'OVERDUE', dueDate: day(-40), amount: 2800 }),
@@ -30,10 +31,14 @@ const charges = [
 ]
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(today)
   vi.resetAllMocks()
   mocks.session = { user: { id: 'renter' }, tenantId: 'renters', role: 'RENTER' }
   service.listContractCharges.mockResolvedValue(charges)
 })
+
+afterEach(() => vi.useRealTimers())
 
 describe('ContractChargeMonths', () => {
   it('shows one card per due month with its total and situation', async () => {
