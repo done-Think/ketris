@@ -54,6 +54,7 @@ describe('Instagram persistence and concurrency', () => {
         oauthUserId: accountId,
         connectionRevision: sample.connectionRevision,
         dedupeKey: randomUUID(),
+        requestId: randomUUID(),
         caption: sample.caption,
         imageUrls: sample.imageUrls,
       })
@@ -139,6 +140,7 @@ describe('Instagram persistence and concurrency', () => {
         connectionRevision: sample.connectionRevision,
         requestedBy: sample.requestedBy,
         dedupeKey: randomUUID(),
+        requestId: randomUUID(),
         caption: sample.caption,
         imageUrls: sample.imageUrls,
         imageCrops,
@@ -162,6 +164,38 @@ describe('Instagram persistence and concurrency', () => {
       ).toEqual([])
       await repository.release(claimed.find((job) => job !== null)!)
     }
+  })
+  it('queues a failed publication again only for a new request identifier', async () => {
+    const sample = publication()
+    const input = {
+      tenantId: tenantA,
+      propertyId: `property-${randomUUID()}`,
+      accountId,
+      oauthUserId: accountId,
+      connectionRevision: sample.connectionRevision,
+      requestedBy: sample.requestedBy,
+      dedupeKey: randomUUID(),
+      requestId: randomUUID(),
+      caption: sample.caption,
+      imageUrls: sample.imageUrls,
+    }
+    const queued = await repository.enqueue(input)
+    await prisma.instagramPublication.update({
+      where: { id: queued.id },
+      data: { status: 'FAILED', lastErrorCode: 'INSTAGRAM_PROVIDER_ERROR' },
+    })
+    expect((await repository.enqueue(input)).status).toBe('FAILED')
+
+    const requestId = randomUUID()
+    const repeated = await Promise.all([
+      repository.enqueue({ ...input, requestId }),
+      repository.enqueue({ ...input, requestId }),
+    ])
+    expect(repeated.map((job) => job.status)).toEqual(['QUEUED', 'QUEUED'])
+    expect(repeated.map((job) => job.requestId)).toEqual([requestId, requestId])
+    expect(await prisma.instagramPublication.count({ where: { dedupeKey: input.dedupeKey } })).toBe(
+      1,
+    )
   })
   it('consumes OAuth states once and binds them to the actor and tenant', async () => {
     const hash = randomUUID()

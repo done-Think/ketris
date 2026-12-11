@@ -1,5 +1,5 @@
 import type { InstagramIdentity, InstagramToken } from '../../types/instagram'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 
 export interface InstagramApi {
   authorizeUrl(state: string): string

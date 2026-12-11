@@ -1,16 +1,15 @@
 'use client'
 
-import { InstagramConnectionCard } from '@shared/components/integrations/InstagramConnectionCard'
-
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
 import { useCurrentUser } from '../hooks/use-current-user'
 import { styles } from '../styles/current-user-profile-page.styles'
+import type { CurrentUserProfilePageProps } from '../types/current-user-profile'
 import { CurrentUserPersonalDataForm } from './CurrentUserPersonalDataForm'
 import { CurrentUserPasswordForm } from './CurrentUserPasswordForm'
 
-export function CurrentUserProfilePage() {
+export function CurrentUserProfilePage({ slots = {} }: CurrentUserProfilePageProps) {
   const t = useTranslations('common.profilePage')
   const profile = useCurrentUser()
   return (
@@ -38,7 +37,7 @@ export function CurrentUserProfilePage() {
               user={profile.data}
             />
             <CurrentUserPasswordForm />
-            <InstagramConnectionCard />
+            {slots.integrations}
           </>
         ) : null}
       </Stack>

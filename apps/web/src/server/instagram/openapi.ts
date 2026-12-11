@@ -4,7 +4,7 @@ import { z } from 'zod'
 import '@server/openapi/zod-extend'
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 
-import { instagramPublicationSchema } from './schemas/publication.schema'
+import { instagramPublicationSchema, instagramRetrySchema } from './schemas/publication.schema'
 
 const jsonError = (description: string) => ({
   description,
@@ -144,7 +144,9 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     description:
       'Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que ' +
       'precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação ' +
-      'repetida não produz outro post. Falha externa não altera o imóvel no site.',
+      'repetida não produz outro post. Falha externa não altera o imóvel no site. O cliente ' +
+      'gera requestId por operação e o reutiliza nas repetições: o mesmo requestId devolve o ' +
+      'envio atual sem colocá-lo de novo na fila.',
     security,
     request: {
       params: propertyParams,
@@ -171,14 +173,21 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     summary: 'Tenta de novo uma publicação que falhou antes da confirmação',
     description:
       'Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED ' +
-      'não podem ser reenviados por esta rota.',
+      'não podem ser reenviados por esta rota. O mesmo requestId não cria outra tentativa.',
     security,
-    request: { params: publicationParams },
+    request: {
+      params: publicationParams,
+      body: {
+        required: true,
+        content: { 'application/json': { schema: instagramRetrySchema } },
+      },
+    },
     responses: {
       202: {
         description: 'Nova tentativa registrada; o processamento continua em segundo plano.',
         content: { 'application/json': { schema: z.object({ queued: z.literal(true) }) } },
       },
+      400: jsonError('requestId ausente ou inválido.'),
       403: forbidden,
       404: jsonError('INSTAGRAM_PUBLICATION_NOT_FOUND: publicação não encontrada.'),
       409: jsonError(

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { z } from 'zod'
 
 import type { AppLocale } from '@/i18n/types/locale.types'
@@ -18,6 +19,14 @@ export type ChangeOwnPasswordValues = z.infer<ReturnType<typeof createChangeOwnP
 export interface ChangeOwnPasswordPayload {
   currentPassword: string
   password: string
+}
+
+export interface CurrentUserProfileSlots {
+  integrations?: ReactNode
+}
+
+export interface CurrentUserProfilePageProps {
+  slots?: CurrentUserProfileSlots
 }
 
 export interface CurrentUserProfileFormProps {

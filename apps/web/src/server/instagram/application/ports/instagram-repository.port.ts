@@ -45,6 +45,6 @@ export interface InstagramRepository {
   claim(id?: string): Promise<InstagramPublication | null>
   patch(job: InstagramPublication, patch: InstagramPublicationPatch): Promise<void>
   release(job: InstagramPublication): Promise<void>
-  retry(tenantId: string, userId: string, id: string): Promise<boolean>
+  retry(tenantId: string, userId: string, id: string, requestId: string): Promise<boolean>
   cleanupStates(): Promise<void>
 }

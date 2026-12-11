@@ -4,7 +4,7 @@ import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/
 import { ListInstagramPublicationsUseCase } from '../../application/use-cases/list-instagram-publications.use-case'
 import { RetryInstagramPublicationUseCase } from '../../application/use-cases/retry-instagram-publication.use-case'
 import { ConnectInstagramUseCase } from '../../application/use-cases/connect-instagram.use-case'
-import { actor, connection, dependencies, publication } from '../fixtures/instagram'
+import { actor, connection, dependencies, publication, requestId } from '../fixtures/instagram'
 import type { InstagramActor } from '../../types/instagram'
 
 describe('Personal Instagram permissions', () => {
@@ -17,8 +17,7 @@ describe('Personal Instagram permissions', () => {
       await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         user,
         'property-a',
-        'Reviewed',
-        publication().imageUrls,
+        { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
       )
       expect(d.repository.connection).toHaveBeenCalledWith(user.tenantId, user.id)
     },
@@ -41,15 +40,14 @@ describe('Personal Instagram permissions', () => {
         new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
           user,
           'property-a',
-          '',
-          publication().imageUrls,
+          { caption: '', imageUrls: publication().imageUrls, requestId },
         ),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
         new ListInstagramPublicationsUseCase(d.repository).execute(user, 'property-a'),
       ).rejects.toMatchObject({ status: 404 })
       await expect(
-        new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1'),
+        new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1', requestId),
       ).rejects.toMatchObject({ status: 404 })
       expect(d.repository.enqueue).not.toHaveBeenCalled()
       expect(d.repository.publications).not.toHaveBeenCalled()
@@ -69,7 +67,7 @@ describe('Personal Instagram permissions', () => {
   ])('rejects retry by a different identity', async (user) => {
     const d = dependencies()
     await expect(
-      new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1'),
+      new RetryInstagramPublicationUseCase(d.repository).execute(user, 'job-1', requestId),
     ).rejects.toMatchObject({ status: 404 })
     expect(d.repository.retry).not.toHaveBeenCalled()
   })
@@ -77,19 +75,79 @@ describe('Personal Instagram permissions', () => {
   it('permits an authorized retry only for the requester and their connection', async () => {
     const d = dependencies()
     d.repository.retry.mockResolvedValue(true)
-    await new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1')
-    expect(d.repository.retry).toHaveBeenCalledWith(actor.tenantId, actor.id, 'job-1')
+    await new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1', requestId)
+    expect(d.repository.retry).toHaveBeenCalledWith(actor.tenantId, actor.id, 'job-1', requestId)
   })
 
   it('keeps deduplication per destination account', async () => {
     const d = dependencies()
     const queue = new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api)
-    await queue.execute(actor, 'property-a', 'First', publication().imageUrls)
+    await queue.execute(actor, 'property-a', {
+      caption: 'First',
+      imageUrls: publication().imageUrls,
+      requestId,
+    })
     d.repository.connection.mockResolvedValue({ ...connection(), accountId: 'different-account' })
-    await queue.execute(actor, 'property-a', 'Second', publication().imageUrls)
+    await queue.execute(actor, 'property-a', {
+      caption: 'Second',
+      imageUrls: publication().imageUrls,
+      requestId,
+    })
     expect(d.repository.enqueue.mock.calls[0][0].dedupeKey).not.toBe(
       d.repository.enqueue.mock.calls[1][0].dedupeKey,
     )
+  })
+})
+
+describe('Repeated Instagram requests', () => {
+  it('sends the request identifier to the publication queue', async () => {
+    const d = dependencies()
+    await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
+      actor,
+      'property-a',
+      { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
+    )
+    expect(d.repository.enqueue).toHaveBeenCalledWith(expect.objectContaining({ requestId }))
+  })
+
+  it('accepts a repeated retry without starting another attempt', async () => {
+    const d = dependencies()
+    d.repository.publication.mockResolvedValue({ ...publication(), status: 'QUEUED', requestId })
+    await new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1', requestId)
+    expect(d.repository.retry).not.toHaveBeenCalled()
+  })
+
+  it('rejects a repeated retry after the property stopped being published', async () => {
+    const d = dependencies()
+    d.repository.publication.mockResolvedValue({ ...publication(), status: 'QUEUED', requestId })
+    d.repository.property.mockResolvedValue({
+      id: 'property-a',
+      tenantId: actor.tenantId,
+      responsibleId: actor.id,
+      ownerId: actor.id,
+      status: 'DRAFT',
+      mediaUrls: publication().imageUrls,
+    })
+    await expect(
+      new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1', requestId),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_RETRY_UNAVAILABLE' })
+  })
+
+  it('accepts a simultaneous retry already queued by the same request', async () => {
+    const d = dependencies()
+    d.repository.publication
+      .mockResolvedValueOnce({ ...publication(), status: 'FAILED' })
+      .mockResolvedValueOnce({ ...publication(), status: 'QUEUED', requestId })
+    await new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1', requestId)
+    expect(d.repository.retry).toHaveBeenCalledOnce()
+  })
+
+  it('rejects a retry that another request already started', async () => {
+    const d = dependencies()
+    d.repository.publication.mockResolvedValue({ ...publication(), status: 'QUEUED' })
+    await expect(
+      new RetryInstagramPublicationUseCase(d.repository).execute(actor, 'job-1', requestId),
+    ).rejects.toMatchObject({ code: 'INSTAGRAM_RETRY_UNAVAILABLE' })
   })
 })
 

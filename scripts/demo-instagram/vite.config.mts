@@ -44,6 +44,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@shared': `${source}/shared`,
+      '@modules': `${source}/modules`,
       '@': source,
       '@mui/material': fileURLToPath(
         new URL('../../apps/web/node_modules/@mui/material', import.meta.url),

@@ -13428,7 +13428,7 @@
       "post": {
         "tags": ["Instagram"],
         "summary": "Registra a publicação de um imóvel após revisão",
-        "description": "Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site.",
+        "description": "Um envio por tenant, imóvel e conta Instagram. A conta pertence ao usuário autenticado, que precisa ter acesso atual ao imóvel, e o imóvel precisa estar publicado. Uma solicitação repetida não produz outro post. Falha externa não altera o imóvel no site. O cliente gera requestId por operação e o reutiliza nas repetições: o mesmo requestId devolve o envio atual sem colocá-lo de novo na fila.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -13475,9 +13475,10 @@
                     },
                     "maxItems": 20,
                     "default": []
-                  }
+                  },
+                  "requestId": { "type": "string", "format": "uuid" }
                 },
-                "required": ["caption", "imageUrls"],
+                "required": ["caption", "imageUrls", "requestId"],
                 "additionalProperties": false
               }
             }
@@ -13542,7 +13543,7 @@
       "post": {
         "tags": ["Instagram"],
         "summary": "Tenta de novo uma publicação que falhou antes da confirmação",
-        "description": "Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota.",
+        "description": "Somente o solicitante com acesso atual ao imóvel. VERIFYING, BLOCKED, PUBLISHING e PUBLISHED não podem ser reenviados por esta rota. O mesmo requestId não cria outra tentativa.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -13559,6 +13560,19 @@
             "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "requestId": { "type": "string", "format": "uuid" } },
+                "required": ["requestId"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "Nova tentativa registrada; o processamento continua em segundo plano.",
@@ -13570,6 +13584,12 @@
                   "required": ["queued"]
                 }
               }
+            }
+          },
+          "400": {
+            "description": "requestId ausente ou inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
           "401": {

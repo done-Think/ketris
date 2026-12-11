@@ -5,12 +5,12 @@ import { getInstagramConfig } from '../config'
 import { InstagramError } from '../domain/errors'
 import { mediaSignature } from './token-vault'
 import type { InstagramMedia } from '../application/ports/instagram-api.port'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 import {
   getInstagramCropRectangle,
   getInstagramOutputSize,
   isValidInstagramPhotoCrops,
-} from '@shared/utils/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop'
 
 export class S3InstagramMedia implements InstagramMedia {
   async remove(keys: string[]) {

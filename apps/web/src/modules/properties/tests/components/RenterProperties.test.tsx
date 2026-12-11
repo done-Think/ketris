@@ -21,6 +21,7 @@ import type { Property } from '../../types/property'
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
 vi.mock('next/navigation', async () => ({
   ...(await vi.importActual<typeof import('next/navigation')>('next/navigation')),
+  useSearchParams: () => new URLSearchParams(),
   notFound: vi.fn(() => {
     throw new Error('NOT_FOUND')
   }),

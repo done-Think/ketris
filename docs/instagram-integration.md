@@ -19,10 +19,23 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
   somente na própria conta, com revisão de fotos, ordem e legenda.
 - `src/server/instagram`: casos de uso dependem de ports; Prisma, Meta, criptografia e
   preparação das imagens ficam em infrastructure; `container.ts` monta as dependências.
-- Tipos ficam em `types`. Conexão/editor reutilizáveis ficam em `shared`, sem importação
-  entre módulos do frontend. A interface usa MUI, tokens, React Hook Form e next-intl.
+- Tipos ficam em `types`. O cliente fica em `src/modules/instagram`: conexão, editor,
+  painel do imóvel, revisão do cadastro, hooks e serviço. Regras de recorte e telemetria que o
+  servidor também usa ficam em `src/shared/contracts/instagram`.
+- Nenhum módulo do frontend importa `modules/instagram`. A camada `src/app` faz a composição:
+  `dashboard/profile/page.tsx` passa a conexão em `slots.integrations` de `auth`;
+  `PropertyDetailComposition` passa `renderInstagramPanel` e `CreatePropertyComposition` passa
+  `renderInstagramReview` e `queueInstagramPublication` para `properties`. Sem essas props, o
+  imóvel funciona sem Instagram. A interface usa MUI, tokens, React Hook Form e next-intl.
 - Na última etapa do cadastro, a opção de marketplace agora chama a publicação do imóvel
   após sua criação. A opção de Instagram abre a revisão de seleção, ordem e legenda.
+- `useCreateAndPublishProperty` cria o imóvel uma vez. Se a publicação no site falhar, a tela
+  abre o detalhe do imóvel, onde o usuário corrige os dados e publica. Se o Instagram recusar o
+  envio (4xx, como conta para reconectar), a tela também abre o detalhe. Se o envio falhar por
+  rede, limite (429) ou erro do servidor (5xx), o formulário fica aberto e travado na última
+  etapa, com "Continuar publicação" e "Abrir imóvel". O próximo envio repete só o Instagram,
+  com o mesmo imóvel e o mesmo `requestId`. O `requestId` só é
+  gerado quando há envio ao Instagram.
 - O detalhe do imóvel permite acompanhar o resultado e revisar um novo envio quando
   ainda não existe publicação ou quando uma tentativa falhou antes da confirmação.
 - A publicação no site é independente. Falha de OAuth, banco da integração ou Meta não
@@ -253,6 +266,14 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   corpo recebido, tokens ou URLs de troca de credenciais aos logs da aplicação.
 - A chave única combina tenant, imóvel e conta Instagram. Repetir a solicitação não
   cria um segundo post. O conteúdo confirmado fica congelado enquanto estiver em envio.
+- Envio e nova tentativa exigem `requestId` (UUID). O envio guarda o `requestId` do pedido
+  que o colocou na fila. Um pedido com o mesmo `requestId` devolve o envio atual e não o
+  coloca de novo na fila, mesmo depois de uma falha. Um `requestId` novo é uma nova operação.
+- No cliente (`apps/web/src/modules/instagram`), enviar e tentar novamente usam mutations que
+  ignoram um segundo clique enquanto o pedido está pendente. Cada revisão aberta gera um
+  `requestId`; cada falha do envio gera um `requestId` para a nova tentativa. Repetir depois
+  de um erro de rede reutiliza o mesmo valor. A lista de publicações consulta a
+  cada 5 s com envio ativo e a cada 60 s com post publicado, e para quando a consulta falha.
 - O worker utiliza lease atômico, confere a conta/revisão, usuário ativo, papel atual,
   aprovação do corretor, tenant ativo e vínculo com o imóvel, além de seu estado publicado.
   A autorização é conferida novamente imediatamente antes de media_publish. A troca

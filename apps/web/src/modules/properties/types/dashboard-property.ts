@@ -2,7 +2,13 @@ import type { useFormatter } from 'next-intl'
 import type { FileRejection } from 'react-dropzone'
 import type { AppLocale } from '@/i18n/types/locale.types'
 import type { TextFieldProps } from '@mui/material'
-import type { Property, PropertyListing } from './property'
+import type { Property, PropertyFormValues, PropertyListing, SavedProperty } from './property'
+import type {
+  PropertyInstagramPublicationInput,
+  QueuePropertyInstagramPublication,
+  RenderPropertyInstagramPanel,
+  RenderPropertyInstagramReview,
+} from './instagram'
 import type { GridSortModel, GridPaginationModel, GridRenderCellParams } from '@mui/x-data-grid'
 import type { FormEventHandler, ReactNode } from 'react'
 import type {
@@ -112,6 +118,12 @@ export type DashboardProperty = {
 
 export type PropertyDetailDashboardPageProps = {
   propertyId: string
+  renderInstagramPanel?: RenderPropertyInstagramPanel
+}
+
+export type CreatePropertyDashboardPageProps = {
+  renderInstagramReview?: RenderPropertyInstagramReview
+  queueInstagramPublication?: QueuePropertyInstagramPublication
 }
 
 export type EditPropertyDashboardPageProps = {
@@ -160,6 +172,7 @@ export type CreatePropertyStepFieldsProps = {
   activeStepKey: CreatePropertyStepKey
   activeStepLabel: string
   propertyPurpose: CreatePropertyPurpose[]
+  renderInstagramReview?: RenderPropertyInstagramReview
 }
 
 export type CreatePropertyBasicStepFieldsProps = {
@@ -261,6 +274,12 @@ export type DashboardPropertyMappingOptions = {
 
 export type CreatePropertyPublishingStepFieldsProps = {
   control: Control<CreateDashboardPropertyFormValues>
+  renderInstagramReview?: RenderPropertyInstagramReview
+}
+
+export type PropertyInstagramReviewProps = {
+  control: Control<CreateDashboardPropertyFormValues>
+  renderInstagramReview: RenderPropertyInstagramReview
 }
 
 export type CreatePropertyActionsProps = {
@@ -398,4 +417,20 @@ export interface PropertyMoneyInputProps {
 export type PropertyMoneyFieldProps = Omit<TextFieldProps, 'value' | 'onChange' | 'type'> & {
   value: number | undefined
   onValueChange: (value: number) => void
+}
+export type CreateAndPublishPropertyInput = {
+  property: PropertyFormValues
+  publish: boolean
+  instagram: Omit<PropertyInstagramPublicationInput, 'requestId'> | null
+}
+export type CreateAndPublishPropertyResult = {
+  property: SavedProperty
+  website: 'draft' | 'published' | 'failed'
+  instagram: 'skipped' | 'queued' | 'retryable' | 'failed'
+}
+export type CreateAndPublishPropertyProgress = {
+  property: SavedProperty
+  websitePublished: boolean
+  instagramRequestId: string | null
+  done: boolean
 }

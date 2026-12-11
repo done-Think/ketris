@@ -4,7 +4,7 @@ import { CheckPropertyInstagramPublicationsUseCase } from '../../application/use
 import { ListInstagramPublicationsUseCase } from '../../application/use-cases/list-instagram-publications.use-case'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { InstagramError } from '../../domain/errors'
-import { actor, connection, dependencies, publication } from '../fixtures/instagram'
+import { actor, connection, dependencies, publication, requestId } from '../fixtures/instagram'
 
 const published = () => ({
   ...publication(),
@@ -183,8 +183,7 @@ describe('Reviewed Instagram reposting', () => {
       new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Reviewed',
-        publication().imageUrls,
+        { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
       ),
     ).rejects.toMatchObject({ code: 'INSTAGRAM_POST_STATE_CHANGED' })
     expect(d.api.publish).not.toHaveBeenCalled()
@@ -198,9 +197,12 @@ describe('Reviewed Instagram reposting', () => {
     await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
       actor,
       'property-a',
-      'Reviewed again',
-      publication().imageUrls,
-      [{ url: publication().imageUrls[0], x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }],
+      {
+        caption: 'Reviewed again',
+        imageUrls: publication().imageUrls,
+        imageCrops: [{ url: publication().imageUrls[0], x: 1, y: 0.25, zoom: 2, aspectRatio: 1.5 }],
+        requestId,
+      },
     )
     expect(d.repository.enqueue).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -221,8 +223,7 @@ describe('Reviewed Instagram reposting', () => {
       new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Reviewed',
-        publication().imageUrls,
+        { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
       ),
     ).rejects.toMatchObject({ code: 'INSTAGRAM_POST_STILL_AVAILABLE' })
     expect(d.repository.enqueue).not.toHaveBeenCalled()
@@ -238,8 +239,7 @@ describe('Reviewed Instagram reposting', () => {
       new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Reviewed',
-        publication().imageUrls,
+        { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
       ),
     ).rejects.toThrow()
     expect(d.repository.enqueue).not.toHaveBeenCalled()
@@ -253,8 +253,7 @@ describe('Reviewed Instagram reposting', () => {
       await new QueueInstagramPublicationUseCase(d.repository, d.vault, d.api).execute(
         actor,
         'property-a',
-        'Reviewed',
-        publication().imageUrls,
+        { caption: 'Reviewed', imageUrls: publication().imageUrls, requestId },
       )
       expect(d.repository.enqueue).toHaveBeenCalledWith(expect.anything())
       expect(d.api.checkPublication).not.toHaveBeenCalled()
