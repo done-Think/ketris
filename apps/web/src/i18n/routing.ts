@@ -63,6 +63,7 @@ export const routing = defineRouting({
     '/dashboard/properties/[id]': '/dashboard/properties/[id]',
     '/dashboard/properties/[id]/edit': '/dashboard/properties/[id]/edit',
     '/dashboard/properties/new': '/dashboard/properties/new',
+    '/dashboard/plan': '/dashboard/plan',
     '/dashboard/profile': '/dashboard/profile',
     '/dashboard/proposals': '/dashboard/proposals',
     '/dashboard/public-profile': '/dashboard/public-profile',

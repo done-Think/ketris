@@ -2,6 +2,7 @@ import type { ApiAgencyOverview } from '../../types/agency-service'
 import type { AgencyActivity, AgencyTopBroker } from '../../types/agency-overview'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../../types/dashboard-overview'
 import type { ApiDashboardOverview } from '../../types/service'
+import type { ApiTenantPlan } from '../../types/tenant-plan'
 
 export const apiDashboardOverview: ApiDashboardOverview = {
   metrics: {
@@ -125,4 +126,28 @@ export const topBroker: AgencyTopBroker = {
       closedAt: '20/09/2026',
     },
   ],
+}
+
+export const apiTenantPlan: ApiTenantPlan = {
+  accountType: 'INDIVIDUAL',
+  status: 'ACTIVE',
+  monthlyPrice: 49.99,
+  extraUnitPrice: 0,
+  capacity: {
+    usageUnit: 'PROPERTIES',
+    used: 2,
+    includedUnits: 2,
+    remainingUnits: 0,
+    blocksOverage: true,
+    state: 'LIMIT_REACHED',
+  },
+  monthlyCharge: {
+    usageUnit: 'PROPERTIES',
+    usage: 2,
+    includedUnits: 2,
+    extraUnits: 0,
+    basePrice: 49.99,
+    extraAmount: 0,
+    total: 49.99,
+  },
 }

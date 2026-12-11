@@ -20,6 +20,7 @@ export default async function DashboardPage() {
         'dashboard.overview',
         'dashboard.agencyOverview',
         'dashboard.leadSources',
+        'dashboard.plan',
       ]}
     >
       <DashboardOverviewPage />

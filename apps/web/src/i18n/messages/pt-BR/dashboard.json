@@ -18,6 +18,9 @@
     "team": {
       "metadataTitle": "Ketris | Equipe"
     },
+    "plan": {
+      "metadataTitle": "Ketris | Meu plano"
+    },
     "proposals": {
       "metadataTitle": "Ketris | Propostas"
     }
@@ -577,6 +580,27 @@
       "delinquency": "Inadimplência",
       "defaultRate": "Taxa de inadimplência",
       "occupancyRate": "Taxa de ocupação"
+    }
+  },
+  "plan": {
+    "title": "Meu plano",
+    "subtitle": "O plano do seu tipo de conta, o que você já usa e a mensalidade estimada.",
+    "loadError": "Não foi possível carregar o plano.",
+    "fields": {
+      "accountType": "Tipo de conta",
+      "monthlyPrice": "Mensalidade do plano",
+      "usage": "Uso",
+      "extraUnitPrice": "Unidade extra",
+      "estimatedCharge": "Mensalidade estimada"
+    },
+    "accountTypeValue": "{accountType, select, INDIVIDUAL {Pessoa física} BROKER {Corretor} other {Imobiliária}}",
+    "usageValue": "{used, number} de {included, number} {unit, select, PROPERTIES {imóveis} other {corretores}}",
+    "extraUnitPriceValue": "{price} por {unit, select, PROPERTIES {imóvel} other {corretor}} acima do incluído",
+    "noOverage": "Não cobrada: o plano bloqueia o que passar do incluído",
+    "alerts": {
+      "nearLimit": "Sua conta está perto do limite do plano: {remaining, plural, =0 {nenhuma vaga} one {resta # vaga} other {restam # vagas}} de {unit, select, PROPERTIES {imóveis} other {corretores}}.",
+      "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
+      "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
     }
   },
   "team": {

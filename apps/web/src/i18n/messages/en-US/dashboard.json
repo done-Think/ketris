@@ -18,6 +18,9 @@
     "team": {
       "metadataTitle": "Ketris | Team"
     },
+    "plan": {
+      "metadataTitle": "Ketris | My plan"
+    },
     "proposals": {
       "metadataTitle": "Ketris | Proposals"
     }
@@ -577,6 +580,27 @@
       "delinquency": "Delinquency",
       "defaultRate": "Default rate",
       "occupancyRate": "Occupancy rate"
+    }
+  },
+  "plan": {
+    "title": "My plan",
+    "subtitle": "The plan for your account type, what you already use and the estimated monthly fee.",
+    "loadError": "Could not load the plan.",
+    "fields": {
+      "accountType": "Account type",
+      "monthlyPrice": "Plan monthly fee",
+      "usage": "Usage",
+      "extraUnitPrice": "Extra unit",
+      "estimatedCharge": "Estimated monthly fee"
+    },
+    "accountTypeValue": "{accountType, select, INDIVIDUAL {Individual} BROKER {Broker} other {Agency}}",
+    "usageValue": "{used, number} of {included, number} {unit, select, PROPERTIES {properties} other {brokers}}",
+    "extraUnitPriceValue": "{price} per {unit, select, PROPERTIES {property} other {broker}} above the included amount",
+    "noOverage": "Not charged: the plan blocks anything above the included amount",
+    "alerts": {
+      "nearLimit": "Your account is close to the plan limit: {remaining, plural, =0 {no slots} one {# slot} other {# slots}} left for {unit, select, PROPERTIES {properties} other {brokers}}.",
+      "limitBlocked": "The account has reached the {unit, select, PROPERTIES {property} other {broker}} limit of its plan. New records are blocked.",
+      "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee."
     }
   },
   "team": {
