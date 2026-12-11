@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type { Envelope, ErrorEvent, TransactionEvent, Transport } from '@sentry/core'
+import { createEventEnvelope } from '@sentry/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   beforeFaceCheckBreadcrumb,
@@ -203,11 +204,173 @@ describe('FaceCheck telemetry delivery boundary', () => {
         {} as Parameters<NonNullable<typeof integration.processEvent>>[2],
       ),
     ).toEqual(sanitized)
-    const envelope: Envelope = [
-      { event_id: id, sent_at: '2026-10-31' },
-      [[{ type: 'transaction' }, sanitized]],
-    ]
+    const envelope = createEventEnvelope({ ...sanitized })
     expect(filterFaceCheckEnvelope(envelope)).toBe(envelope)
+  })
+
+  it.each(['pageload', 'navigation'])(
+    'preserves %s with Replay metadata through SDK envelope creation',
+    async (operation) => {
+      const replayOptions = { blockSelector: '[data-face-check-private]', maskAllText: true }
+      const sdkProcessingMetadata = {
+        capturedSpanScope: {
+          _client: { _options: { integrations: [{ name: 'Replay', replayOptions }] } },
+        },
+      } as unknown as TransactionEvent['sdkProcessingMetadata']
+      const transaction: TransactionEvent = {
+        type: 'transaction',
+        transaction: '/dashboard/properties',
+        request: { url: 'https://app.test/pt/dashboard/properties' },
+        sdkProcessingMetadata,
+        contexts: { trace: { trace_id: id, span_id: '1111111111111111', op: operation } },
+        sdk: {
+          name: 'sentry.javascript.nextjs',
+          version: '10.70.0',
+          integrations: ['Replay', 'BrowserTracing', 'VerificationPrivacy'],
+        },
+      }
+      const error = event({ sdkProcessingMetadata })
+      expect(beforeSendFaceCheckTransaction(transaction)).toBe(transaction)
+      expect(beforeSendFaceCheckEvent(error)).toBe(error)
+      const integration = faceCheckPrivacyIntegration()
+      expect(
+        await integration.processEvent!(
+          transaction,
+          {},
+          {} as Parameters<NonNullable<typeof integration.processEvent>>[2],
+        ),
+      ).toBe(transaction)
+      expect(
+        beforeSendFaceCheckTransaction({
+          ...transaction,
+          request: { url: captureUrl },
+        }),
+      ).toBeNull()
+      const envelope = createEventEnvelope({ ...transaction })
+      expect(envelope[1][0][1]).not.toHaveProperty('sdkProcessingMetadata')
+      expect(JSON.stringify(envelope)).not.toContain('[data-face-check-private]')
+      expect(filterFaceCheckEnvelope(envelope)).toBe(envelope)
+      const send = vi.fn(async () => ({ statusCode: 200 }))
+      await protectFaceCheckTransport({ send, flush: async () => true }).send(envelope)
+      expect(send).toHaveBeenCalledWith(envelope)
+
+      const notificationSpan = {
+        trace_id: id,
+        span_id: '2222222222222222',
+        start_timestamp: 1,
+        op: 'http.client',
+        description: 'GET /api/face_check/my-verifications/count',
+        data: { 'http.url': 'https://app.test/api/face_check/my-verifications/count' },
+      }
+      const notificationChild = {
+        trace_id: id,
+        span_id: '3333333333333333',
+        parent_span_id: notificationSpan.span_id,
+        start_timestamp: 1,
+        data: { result: 'private-notification-count' },
+      }
+      const commonSpan = {
+        trace_id: id,
+        span_id: '4444444444444444',
+        start_timestamp: 1,
+        description: 'GET /api/properties',
+        data: {},
+      }
+      const dashboardTransaction = {
+        ...transaction,
+        spans: [notificationChild, commonSpan, notificationSpan],
+      }
+      const sanitized = beforeSendFaceCheckTransaction(dashboardTransaction)!
+      expect(sanitized.spans).toEqual([commonSpan])
+      expect(dashboardTransaction.spans).toHaveLength(3)
+      expect(
+        await integration.processEvent!(
+          dashboardTransaction,
+          {},
+          {} as Parameters<NonNullable<typeof integration.processEvent>>[2],
+        ),
+      ).toEqual(sanitized)
+      const dashboardEnvelope = createEventEnvelope({ ...sanitized })
+      expect(filterFaceCheckEnvelope(dashboardEnvelope)).toBe(dashboardEnvelope)
+      expect(JSON.stringify(dashboardEnvelope)).not.toMatch(/face[_-]?check/i)
+      expect(JSON.stringify(dashboardEnvelope)).not.toContain('private-notification-count')
+      await protectFaceCheckTransport({ send, flush: async () => true }).send(dashboardEnvelope)
+      expect(send).toHaveBeenLastCalledWith(dashboardEnvelope)
+    },
+  )
+
+  it.each([
+    { sdkProcessingMetadata: { url: captureUrl } },
+    { nested: { sdkProcessingMetadata: { url: captureUrl } } },
+  ])('blocks private data in nested SDK-named fields: %j', async (extra) => {
+    const sensitive = event({ extra })
+    const transaction: TransactionEvent = { type: 'transaction', transaction: '/dashboard', extra }
+    const integration = faceCheckPrivacyIntegration()
+    const client = {} as Parameters<NonNullable<typeof integration.processEvent>>[2]
+    expect(containsFaceCheckTelemetry(sensitive)).toBe(true)
+    expect(beforeSendFaceCheckEvent(sensitive)).toBeNull()
+    expect(beforeSendFaceCheckTransaction(transaction)).toBeNull()
+    expect(await integration.processEvent!(sensitive, {}, client)).toBeNull()
+    expect(await integration.processEvent!(transaction, {}, client)).toBeNull()
+    expect(
+      filterFaceCheckEnvelope([
+        { event_id: id, sent_at: '2026-12-09T00:00:00Z' },
+        [[{ type: 'event' }, sensitive]],
+      ]),
+    ).toBeNull()
+  })
+
+  it('inspects SDK-named fields in breadcrumbs, logs and delivered envelopes', () => {
+    const data = { sdkProcessingMetadata: { url: captureUrl } }
+    expect(beforeFaceCheckBreadcrumb({ category: 'console', data })).toBeNull()
+    expect(containsFaceCheckTelemetry({ message: 'log', attributes: data })).toBe(true)
+    expect(
+      filterFaceCheckEnvelope([
+        { event_id: id, sent_at: '2026-12-09T00:00:00Z' },
+        [[{ type: 'event' }, event(data)]],
+      ]),
+    ).toBeNull()
+  })
+
+  it('removes spans containing private SDK-named data without dropping unrelated spans', () => {
+    const commonSpan = { trace_id: id, span_id: '1111111111111111', start_timestamp: 1, data: {} }
+    const privateSpan = {
+      trace_id: id,
+      span_id: '2222222222222222',
+      start_timestamp: 1,
+      data: { sdkProcessingMetadata: captureUrl },
+    }
+    const transaction: TransactionEvent = {
+      type: 'transaction',
+      transaction: '/dashboard',
+      spans: [commonSpan, privateSpan],
+    }
+    expect(beforeSendFaceCheckTransaction(transaction)?.spans).toEqual([commonSpan])
+    expect(transaction.spans).toEqual([commonSpan, privateSpan])
+  })
+
+  it.each([
+    { breadcrumbs: [{ category: 'navigation', data: { to: captureUrl } }] },
+    { contexts: { navigation: { url: captureUrl } } },
+    { extra: { source: captureUrl } },
+  ])('drops private transaction data outside internal metadata: %j', async (fields) => {
+    const transaction: TransactionEvent = {
+      type: 'transaction',
+      transaction: '/dashboard/properties',
+      sdkProcessingMetadata: {
+        replay: { blockSelector: '[data-face-check-private]' },
+      } as unknown as TransactionEvent['sdkProcessingMetadata'],
+      ...fields,
+    }
+    expect(beforeSendFaceCheckTransaction(transaction)).toBeNull()
+    const integration = faceCheckPrivacyIntegration()
+    expect(
+      await integration.processEvent!(
+        transaction,
+        {},
+        {} as Parameters<NonNullable<typeof integration.processEvent>>[2],
+      ),
+    ).toBeNull()
   })
 
   it('still drops private parent transactions and requests and preserves sampling for other parents', () => {
