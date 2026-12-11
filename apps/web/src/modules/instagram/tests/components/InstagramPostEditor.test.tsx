@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { setupUser } from '@/test/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { InstagramPostEditor } from '@shared/components/integrations/InstagramPostEditor'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import { InstagramPostEditor } from '@modules/instagram/components/InstagramPostEditor'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 
 class TestPointerEvent extends MouseEvent {
   readonly pointerId: number

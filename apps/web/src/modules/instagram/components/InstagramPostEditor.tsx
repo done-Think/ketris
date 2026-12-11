@@ -15,12 +15,15 @@ import {
 } from '@mui/material'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import type { InstagramPhotoDrag, InstagramPostEditorProps } from '@shared/types/instagram'
-import { styles } from '@shared/styles/instagram-post-editor.styles'
+import type { InstagramPhotoDrag, InstagramPostEditorProps } from '../types/instagram'
+import { styles } from '../styles/instagram-post-editor.styles'
 import { InstagramPhotoPreview } from './InstagramPhotoPreview'
 import { InstagramPhotoCropper } from './InstagramPhotoCropper'
-import { defaultInstagramCrop, getInstagramAspectRatio } from '@shared/utils/instagram-crop'
-import type { InstagramImageSize } from '@shared/types/instagram-crop'
+import {
+  defaultInstagramCrop,
+  getInstagramAspectRatio,
+} from '@shared/contracts/instagram/photo-crop'
+import type { InstagramImageSize } from '@shared/contracts/instagram/photo-crop.types'
 
 function PhotoMoveIcon({ direction }: { direction: 'earlier' | 'later' }) {
   return (

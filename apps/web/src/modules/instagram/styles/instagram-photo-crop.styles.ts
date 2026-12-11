@@ -4,8 +4,8 @@ import type {
   InstagramImageSize,
   InstagramCrop,
   InstagramCropCorner,
-} from '@shared/types/instagram-crop'
-import { getInstagramCropRectangle } from '@shared/utils/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop.types'
+import { getInstagramCropRectangle } from '@shared/contracts/instagram/photo-crop'
 
 export const styles = {
   reorderableImage: {

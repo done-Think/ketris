@@ -3,15 +3,14 @@
 import { useCallback, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import { adjustInstagramCrop, defaultInstagramCrop } from '@shared/utils/instagram-crop'
+import { adjustInstagramCrop, defaultInstagramCrop } from '@shared/contracts/instagram/photo-crop'
 import type {
   InstagramCrop,
   InstagramCropCorner,
-  InstagramCropDrag,
   InstagramImageSize,
-  InstagramPhotoCropperProps,
-} from '@shared/types/instagram-crop'
-import { styles } from '@shared/styles/instagram-photo-crop.styles'
+} from '@shared/contracts/instagram/photo-crop.types'
+import type { InstagramCropDrag, InstagramPhotoCropperProps } from '../types/instagram'
+import { styles } from '../styles/instagram-photo-crop.styles'
 
 const corners: InstagramCropCorner[] = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']
 

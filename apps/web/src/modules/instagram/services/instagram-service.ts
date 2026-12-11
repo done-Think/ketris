@@ -1,9 +1,10 @@
-import { BaseService } from './base-service'
+import { BaseService } from '@shared/lib/api/base-service'
 import type {
   InstagramConnectionState,
   InstagramPublicationInput,
+  InstagramPublicationList,
   InstagramPublicationState,
-} from '@shared/types/instagram'
+} from '../types/instagram'
 
 class InstagramService extends BaseService {
   connection() {
@@ -16,7 +17,7 @@ class InstagramService extends BaseService {
     return this.http.delete('/instagram/connection')
   }
   publications(propertyId: string) {
-    return this.http.get<{ publications: InstagramPublicationState[] }>(
+    return this.http.get<InstagramPublicationList>(
       `/instagram/properties/${encodeURIComponent(propertyId)}/publications`,
     )
   }
@@ -26,8 +27,8 @@ class InstagramService extends BaseService {
       input,
     )
   }
-  retry(id: string) {
-    return this.http.post(`/instagram/publications/${encodeURIComponent(id)}/retry`)
+  retry(id: string, requestId: string) {
+    return this.http.post(`/instagram/publications/${encodeURIComponent(id)}/retry`, { requestId })
   }
 }
 export const instagramService = new InstagramService()

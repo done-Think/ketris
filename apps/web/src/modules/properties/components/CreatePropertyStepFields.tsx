@@ -16,6 +16,7 @@ export function CreatePropertyStepFields({
   activeStepKey,
   activeStepLabel,
   propertyPurpose,
+  renderInstagramReview,
 }: CreatePropertyStepFieldsProps) {
   const hasRentPurpose = propertyPurpose.includes('RENT')
   const hasSalePurpose = propertyPurpose.includes('SALE')
@@ -52,7 +53,10 @@ export function CreatePropertyStepFields({
       ) : null}
 
       {activeStepKey === 'publishing' ? (
-        <CreatePropertyPublishingStepFields control={control} />
+        <CreatePropertyPublishingStepFields
+          control={control}
+          renderInstagramReview={renderInstagramReview}
+        />
       ) : null}
     </>
   )

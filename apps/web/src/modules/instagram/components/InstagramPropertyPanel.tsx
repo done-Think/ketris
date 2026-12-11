@@ -1,9 +1,6 @@
 'use client'
 
-import { queryDomainKeys } from '@shared/config/query-domains'
-import { canConnectInstagram } from '@shared/lib/auth/instagram-access'
-
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Alert,
   Box,
@@ -17,83 +14,114 @@ import {
 } from '@mui/material'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
-import { InstagramConnectionCard } from '@shared/components/integrations/InstagramConnectionCard'
-import { InstagramPostEditor } from '@shared/components/integrations/InstagramPostEditor'
-import { useInstagramConnection, useInstagramPublications } from '@shared/hooks/use-instagram'
-import { instagramService } from '@shared/lib/api/instagram-service'
-import { styles } from '../styles/property-instagram-panel.styles'
-import type { PropertyInstagramPanelProps } from '../types/instagram'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
+import {
+  useInstagramConnection,
+  useInstagramPublications,
+  useQueueInstagramPublication,
+  useRetryInstagramPublication,
+} from '../hooks/use-instagram'
+import { styles } from '../styles/instagram-property-panel.styles'
+import type { InstagramPropertyPanelProps, InstagramPublicationStatus } from '../types/instagram'
+import { canConnectInstagram } from '../utils/instagram-access'
+import { InstagramConnectionCard } from './InstagramConnectionCard'
+import { InstagramPostEditor } from './InstagramPostEditor'
 
-export function PropertyInstagramPanel({ property }: PropertyInstagramPanelProps) {
+const endedStatuses: readonly InstagramPublicationStatus[] = ['FAILED', 'CANCELLED']
+
+export function InstagramPropertyPanel(props: InstagramPropertyPanelProps) {
   const { data: session } = useSession()
-  return canConnectInstagram(session?.role) ? (
-    <PersonalPropertyInstagramPanel property={property} />
-  ) : null
+  return canConnectInstagram(session?.role) ? <PersonalInstagramPropertyPanel {...props} /> : null
 }
 
-function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProps) {
+function PersonalInstagramPropertyPanel({
+  propertyId,
+  published,
+  images,
+  caption: defaultCaption,
+}: InstagramPropertyPanelProps) {
   const t = useTranslations('properties.instagram')
   const connection = useInstagramConnection()
-  const publications = useInstagramPublications(property.id, Boolean(connection.data?.configured))
-  const client = useQueryClient()
+  const publications = useInstagramPublications(propertyId, Boolean(connection.data?.configured))
+  const queue = useQueueInstagramPublication()
+  const retryPublication = useRetryInstagramPublication()
   const { enqueueSnackbar } = useSnackbar()
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [caption, setCaption] = useState('')
   const [crops, setCrops] = useState<InstagramPhotoCrop[]>([])
   const [editorReady, setEditorReady] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const pending = useRef(false)
+  const reviewRequestId = useRef('')
+  const retryRequest = useRef({ key: '', requestId: '' })
+  const busy = queue.isPending || retryPublication.isPending
   const job = publications.data?.publications.find(
     (item) => item.accountId === connection.data?.accountId,
   )
-  const images = [...new Set(property.media.map((image) => image.url))]
   const unavailable = job?.status === 'PUBLISHED' && job.errorCode === 'INSTAGRAM_MEDIA_UNAVAILABLE'
   const canReview = !job || ['FAILED', 'CANCELLED'].includes(job.status) || unavailable
   const canSubmit =
     connection.data?.connected &&
     !connection.data.expired &&
-    property.apiStatus === 'PUBLISHED' &&
+    published &&
     canReview &&
     !publications.isPending &&
     !publications.isError
-  async function submit() {
-    if (!editorReady) return
-    setBusy(true)
+  async function runOnce(action: () => Promise<unknown>) {
+    if (pending.current) return
+    pending.current = true
     try {
-      await instagramService.queue(property.id, {
-        caption,
-        imageUrls: selected,
-        imageCrops: crops.filter((crop) => selected.includes(crop.url)),
-      })
-      await client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
-      enqueueSnackbar(t('queued'), { variant: 'info' })
-      setOpen(false)
-    } catch {
-      enqueueSnackbar(t('postError'), { variant: 'error' })
+      await action()
     } finally {
-      setBusy(false)
+      pending.current = false
     }
   }
-  async function retry() {
+  function submit() {
+    if (!editorReady) return
+    void runOnce(async () => {
+      try {
+        const { publication } = await queue.mutateAsync({
+          propertyId,
+          input: {
+            caption,
+            imageUrls: selected,
+            imageCrops: crops.filter((crop) => selected.includes(crop.url)),
+            requestId: reviewRequestId.current,
+          },
+        })
+        if (endedStatuses.includes(publication.status)) {
+          reviewRequestId.current = crypto.randomUUID()
+          enqueueSnackbar(t('previousAttemptFailed'), { variant: 'warning' })
+          return
+        }
+        enqueueSnackbar(t('queued'), { variant: 'info' })
+        setOpen(false)
+      } catch {
+        enqueueSnackbar(t('postError'), { variant: 'error' })
+      }
+    })
+  }
+  function retry() {
     if (!job) return
-    setBusy(true)
-    try {
-      await instagramService.retry(job.id)
-      await publications.refetch()
-    } catch {
-      enqueueSnackbar(t('postError'), { variant: 'error' })
-    } finally {
-      setBusy(false)
-    }
+    const id = job.id
+    const key = `${job.id}:${job.createdAt}`
+    if (retryRequest.current.key !== key)
+      retryRequest.current = { key, requestId: crypto.randomUUID() }
+    const { requestId } = retryRequest.current
+    void runOnce(async () => {
+      try {
+        await retryPublication.mutateAsync({ id, requestId })
+      } catch {
+        enqueueSnackbar(t('postError'), { variant: 'error' })
+      }
+    })
   }
   return (
     <Box sx={styles.root}>
       <InstagramConnectionCard />
       <Stack spacing={1.5}>
-        {job?.status === 'PUBLISHED' && (
+        {(job?.status === 'PUBLISHED' || (publications.isError && connection.data?.configured)) && (
           <Box>
             <Button
               disabled={busy || publications.isFetching}
@@ -101,9 +129,11 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
             >
               {t('refreshStatus')}
             </Button>
-            <Typography variant="caption" color="text.secondary" display="block">
-              {t('checkInterval')}
-            </Typography>
+            {job?.status === 'PUBLISHED' && (
+              <Typography variant="caption" color="text.secondary" display="block">
+                {t('checkInterval')}
+              </Typography>
+            )}
           </Box>
         )}
         {publications.isError && connection.data?.configured && (
@@ -157,11 +187,10 @@ function PersonalPropertyInstagramPanel({ property }: PropertyInstagramPanelProp
             variant="outlined"
             disabled={busy || !canSubmit}
             onClick={() => {
+              reviewRequestId.current = crypto.randomUUID()
               setEditorReady(false)
               setSelected(images.slice(0, 20))
-              setCaption(
-                `${property.title}\n${property.location}\n${property.price}`.slice(0, 2200),
-              )
+              setCaption(defaultCaption)
               setOpen(true)
             }}
           >

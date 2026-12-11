@@ -2,8 +2,9 @@
 
 import { Box } from '@mui/material'
 import { useState } from 'react'
-import type { InstagramImageSize, InstagramPhotoPreviewProps } from '@shared/types/instagram-crop'
-import { styles } from '@shared/styles/instagram-photo-crop.styles'
+import type { InstagramImageSize } from '@shared/contracts/instagram/photo-crop.types'
+import type { InstagramPhotoPreviewProps } from '../types/instagram'
+import { styles } from '../styles/instagram-photo-crop.styles'
 import { combineSx } from '@shared/utils/combine-sx'
 
 export function InstagramPhotoPreview({

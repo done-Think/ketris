@@ -1,17 +1,17 @@
 'use client'
 
-import { queryDomainKeys } from '@shared/config/query-domains'
-import { canConnectInstagram } from '@shared/lib/auth/instagram-access'
-
-import { useEffect, useState } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import InstagramIcon from '@mui/icons-material/Instagram'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import { useQueryClient } from '@tanstack/react-query'
-import { useInstagramConnection, useDisconnectInstagram } from '@shared/hooks/use-instagram'
-import { instagramService } from '@shared/lib/api/instagram-service'
-import { styles } from './instagram-connection-card.styles'
+import {
+  useConnectInstagram,
+  useDisconnectInstagram,
+  useInstagramConnection,
+} from '../hooks/use-instagram'
+import { useInstagramOAuthResult } from '../hooks/use-instagram-oauth-result'
+import { styles } from '../styles/instagram-connection-card.styles'
+import { canConnectInstagram } from '../utils/instagram-access'
 
 export function InstagramConnectionCard() {
   const { data: session } = useSession()
@@ -21,30 +21,14 @@ export function InstagramConnectionCard() {
 function PersonalInstagramConnectionCard() {
   const t = useTranslations('properties.instagram')
   const query = useInstagramConnection()
+  const connect = useConnectInstagram()
   const disconnect = useDisconnectInstagram()
-  const client = useQueryClient()
-  const [connecting, setConnecting] = useState(false)
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    const result = url.searchParams.get('instagram')
-    if (!result) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the OAuth callback result from the URL once after mount, then removes it from the address bar
-    setError(result === 'error')
-    client.invalidateQueries({ queryKey: queryDomainKeys.instagramConnection })
-    client.invalidateQueries({ queryKey: queryDomainKeys.instagramPublications })
-    url.searchParams.delete('instagram')
-    window.history.replaceState(null, '', url)
-  }, [client])
-  async function connect() {
-    setConnecting(true)
-    setError(false)
-    try {
-      window.location.assign((await instagramService.connect()).authorizationUrl)
-    } catch {
-      setError(true)
-      setConnecting(false)
-    }
+  const oauthResult = useInstagramOAuthResult()
+  const connecting = connect.isPending || connect.isSuccess
+  function startConnection() {
+    if (connecting) return
+    oauthResult.dismiss()
+    connect.mutate()
   }
   return (
     <Box sx={styles.root}>
@@ -59,7 +43,7 @@ function PersonalInstagramConnectionCard() {
             : t('connectionDescription')}
         </Typography>
         {query.data?.expired && <Alert severity="warning">{t('expired')}</Alert>}
-        {(error || query.isError || disconnect.isError) && (
+        {(oauthResult.failed || connect.isError || query.isError || disconnect.isError) && (
           <Alert severity="error">{t('connectionError')}</Alert>
         )}
         {query.data?.configured === false && <Alert severity="info">{t('unavailable')}</Alert>}
@@ -68,7 +52,7 @@ function PersonalInstagramConnectionCard() {
             type="button"
             variant="outlined"
             disabled={!query.data?.configured || connecting || disconnect.isPending}
-            onClick={connect}
+            onClick={startConnection}
           >
             {t(query.data?.connected ? 'reconnect' : 'connect')}
           </Button>
