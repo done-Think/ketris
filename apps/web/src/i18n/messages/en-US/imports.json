@@ -127,7 +127,10 @@
       "issues": "Problems",
       "noRows": "No rows in the spreadsheet.",
       "ready": "Ready",
-      "invalid": "With errors"
+      "invalid": "With errors",
+      "created": "Created",
+      "existing": "Already existed",
+      "failed": "Not imported"
     },
     "errors": {
       "SPREADSHEET_EMPTY": "The spreadsheet has no rows to import.",
@@ -137,6 +140,19 @@
       "SPREADSHEET_COLUMNS_MISSING": "Required template columns are missing. Download the template and check the headers.",
       "UPLOAD_TOO_LARGE": "The spreadsheet exceeds the maximum size.",
       "previewFailed": "The spreadsheet could not be checked. Try again."
+    },
+    "import": "Import {count, plural, one {# row} other {# rows}}",
+    "importing": "Importing {done} of {total} rows…",
+    "commitSummary": "{created, plural, one {# created} other {# created}}, {existing, plural, one {# already existed} other {# already existed}} and {failed, plural, one {# not imported} other {# not imported}}. {invalid, plural, =0 {} one {# row with errors was left out.} other {# rows with errors were left out.}}",
+    "commitFailed": "The import stopped halfway. Rows already saved are not repeated: click import again to continue.",
+    "downloadErrors": "Download errors (CSV)",
+    "errorsFileName": "errors-{fileName}",
+    "commitErrors": {
+      "IMPORT_OWNER_CONTACT_NOT_FOUND": "No contact has the owner email. Import the contacts first.",
+      "IMPORT_PROPERTY_NOT_FOUND": "No imported property has this code. Import the properties first.",
+      "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "The property already has an active contract.",
+      "CONTRACT_PROPERTY_NOT_FOUND": "The property with this code no longer exists.",
+      "CONTRACT_GUARANTOR_PARTY_REQUIRED": "Fill in the guarantor when the guarantee is a guarantor."
     }
   }
 }

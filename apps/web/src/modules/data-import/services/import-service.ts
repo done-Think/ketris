@@ -1,5 +1,10 @@
 import { BaseService } from '@shared/lib/api/base-service'
-import type { ImportKind, ImportPreviewRow } from '../types/data-import'
+import type {
+  ImportCommitResult,
+  ImportCommitRow,
+  ImportKind,
+  ImportPreviewRow,
+} from '../types/data-import'
 
 class ImportService extends BaseService {
   preview<Kind extends ImportKind>(kind: Kind, file: File): Promise<ImportPreviewRow<Kind>[]> {
@@ -10,6 +15,15 @@ class ImportService extends BaseService {
         headers: { 'Content-Type': undefined },
       })
       .then((data) => data.rows)
+  }
+
+  commit<Kind extends ImportKind>(
+    kind: Kind,
+    rows: ImportCommitRow<Kind>[],
+  ): Promise<ImportCommitResult[]> {
+    return this.http
+      .post<{ results: ImportCommitResult[] }>(`/imports/${kind}`, { rows })
+      .then((data) => data.results)
   }
 }
 

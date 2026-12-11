@@ -6670,7 +6670,11 @@
       },
       "ImportRowIssue": {
         "type": "object",
-        "properties": { "path": { "type": "string" }, "message": { "type": "string" } },
+        "properties": {
+          "path": { "type": "string" },
+          "message": { "type": "string" },
+          "code": { "type": "string" }
+        },
         "required": ["path", "message"]
       },
       "ContactImportPreviewResponse": {

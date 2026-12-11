@@ -2,6 +2,8 @@ import { contactImportColumns } from '@shared/contracts/imports/contact-import-c
 import { contractImportColumns } from '@shared/contracts/imports/contract-import-columns'
 import { propertyImportColumns } from '@shared/contracts/imports/property-import-columns'
 import { spreadsheetMaxBytes } from '@shared/contracts/imports/spreadsheet-limits'
+import type { queryDomainKeys } from '@shared/config/query-domains'
+import type { ImportKind, ImportRowStatus } from '../types/data-import'
 
 export const importKinds = ['contacts', 'properties', 'contracts'] as const
 
@@ -28,3 +30,25 @@ export const importPreviewErrorCodes = [
 ] as const
 
 export const importPreviewPageSizes = [25, 50, 100]
+
+export const importCommitErrorCodes = [
+  'IMPORT_OWNER_CONTACT_NOT_FOUND',
+  'IMPORT_PROPERTY_NOT_FOUND',
+  'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT',
+  'CONTRACT_PROPERTY_NOT_FOUND',
+  'CONTRACT_GUARANTOR_PARTY_REQUIRED',
+] as const
+
+export const importRowStatusColors = {
+  ready: 'info',
+  invalid: 'error',
+  created: 'success',
+  existing: 'default',
+  failed: 'error',
+} as const satisfies Record<ImportRowStatus, 'info' | 'error' | 'success' | 'default'>
+
+export const importInvalidatedDomains: Record<ImportKind, (keyof typeof queryDomainKeys)[]> = {
+  contacts: ['crmContacts'],
+  properties: ['properties', 'crmProperties'],
+  contracts: ['contracts', 'financial', 'properties', 'crmProperties', 'dashboard'],
+}

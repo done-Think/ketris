@@ -1,4 +1,5 @@
 import type {
+  ImportCommitResult,
   ImportDataByKind,
   ImportKind,
   ImportPreviewGridRow,
@@ -12,22 +13,39 @@ const recordSummary: { [Kind in ImportKind]: (data: ImportDataByKind[Kind]) => s
   contracts: (contract) => `${contract.code} · ${contract.propertyCode} · ${contract.tenant.name}`,
 }
 
-export function describeImportIssue(issue: ImportRowIssue, columnLabels: Record<string, string>) {
+export function describeImportIssue(
+  issue: ImportRowIssue,
+  columnLabels: Record<string, string>,
+  messagesByCode: Record<string, string>,
+) {
+  const message = (issue.code && messagesByCode[issue.code]) || issue.message
   const label = columnLabels[issue.path]
-  return label ? `${label}: ${issue.message}` : issue.message
+  return label ? `${label}: ${message}` : message
 }
 
 export function toPreviewGridRows<Kind extends ImportKind>(
   kind: Kind,
   rows: ImportPreviewRow<Kind>[],
+  results: ImportCommitResult[],
   columnLabels: Record<string, string>,
+  messagesByCode: Record<string, string>,
 ): ImportPreviewGridRow[] {
   const summarize = recordSummary[kind]
-  return rows.map((row) => ({
-    id: row.rowNumber,
-    rowNumber: row.rowNumber,
-    ready: row.data !== null,
-    record: row.data ? summarize(row.data) : '',
-    issues: row.issues.map((issue) => describeImportIssue(issue, columnLabels)),
-  }))
+  const resultByRow = new Map(results.map((result) => [result.rowNumber, result]))
+  return rows.map((row) => {
+    const result = resultByRow.get(row.rowNumber)
+    return {
+      id: row.rowNumber,
+      rowNumber: row.rowNumber,
+      status: result?.outcome ?? (row.data ? 'ready' : 'invalid'),
+      record: row.data ? summarize(row.data) : '',
+      issues: (result?.issues ?? row.issues).map((issue) =>
+        describeImportIssue(issue, columnLabels, messagesByCode),
+      ),
+    }
+  })
+}
+
+export function toCommitRows<Kind extends ImportKind>(rows: ImportPreviewRow<Kind>[]) {
+  return rows.flatMap((row) => (row.data ? [{ ...row.data, rowNumber: row.rowNumber }] : []))
 }

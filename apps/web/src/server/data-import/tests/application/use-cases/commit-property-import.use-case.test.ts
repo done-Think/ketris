@@ -76,7 +76,13 @@ describe('CommitPropertyImportUseCase', () => {
       {
         rowNumber: 2,
         outcome: 'failed',
-        issues: [{ path: '', message: new ImportOwnerContactNotFoundError().message }],
+        issues: [
+          {
+            path: '',
+            message: new ImportOwnerContactNotFoundError().message,
+            code: 'IMPORT_OWNER_CONTACT_NOT_FOUND',
+          },
+        ],
       },
     ])
     expect(repository.release).toHaveBeenCalledWith('tenant-1', 'record-1')

@@ -8,7 +8,7 @@ import { theme } from '@shared/theme/theme'
 
 import { DataImportPage } from '../../components/DataImportPage'
 
-const service = vi.hoisted(() => ({ preview: vi.fn() }))
+const service = vi.hoisted(() => ({ preview: vi.fn(), commit: vi.fn() }))
 
 vi.mock('../../services/import-service', () => ({ importService: service }))
 vi.mock('@shared/hooks/use-query-scope', () => ({
@@ -68,6 +68,46 @@ describe('DataImportPage', () => {
     expect(within(grid).getByText('Ana · ana@example.test')).toBeInTheDocument()
     expect(within(grid).getByText('E-mail: Informe um e-mail válido.')).toBeInTheDocument()
     expect(within(grid).getByText('Com erro')).toBeInTheDocument()
+  })
+
+  it('imports the ready rows and offers the errors of the other rows as CSV', async () => {
+    service.preview.mockResolvedValue([
+      {
+        rowNumber: 2,
+        data: { name: 'Ana', email: 'ana@example.test', phone: null, type: 'OWNER', notes: null },
+        issues: [],
+      },
+      { rowNumber: 3, data: null, issues: [{ path: 'email', message: 'Informe um e-mail.' }] },
+    ])
+    service.commit.mockResolvedValue([{ rowNumber: 2, outcome: 'created', issues: [] }])
+    const createObjectURL = vi.fn().mockReturnValue('blob:erros')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    const { container } = renderPage()
+
+    chooseFile(container)
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 linha' }))
+
+    expect(
+      await screen.findByText(
+        /1 criada, nenhuma já existia e nenhuma não importada\. 1 linha com erro ficou de fora\./,
+      ),
+    ).toBeVisible()
+    expect(service.commit).toHaveBeenCalledWith('contacts', [
+      {
+        rowNumber: 2,
+        name: 'Ana',
+        email: 'ana@example.test',
+        phone: null,
+        type: 'OWNER',
+        notes: null,
+      },
+    ])
+    expect(within(screen.getByRole('grid')).getByText('Criada')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar erros (CSV)' }))
+
+    const blob: Blob = createObjectURL.mock.calls[0][0]
+    expect(await blob.text()).toBe('Linha;Problemas\r\n3;E-mail: Informe um e-mail.\r\n')
   })
 
   it('explains a spreadsheet without the template columns', async () => {

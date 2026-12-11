@@ -20,10 +20,23 @@ export interface ImportPreviewRow<Kind extends ImportKind = ImportKind> {
   issues: ImportRowIssue[]
 }
 
+export type ImportCommitRow<Kind extends ImportKind = ImportKind> = ImportDataByKind[Kind] & {
+  rowNumber: number
+}
+
+export type ImportCommitResult = components['schemas']['ImportCommitResponse']['results'][number]
+
+export type ImportRowStatus = 'ready' | 'invalid' | ImportCommitResult['outcome']
+
+export interface ImportCommitProgress {
+  done: number
+  total: number
+}
+
 export interface ImportPreviewGridRow {
   id: number
   rowNumber: number
-  ready: boolean
+  status: ImportRowStatus
   record: string
   issues: string[]
 }

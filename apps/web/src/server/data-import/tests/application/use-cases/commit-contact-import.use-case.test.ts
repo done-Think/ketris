@@ -31,7 +31,11 @@ describe('CommitContactImportUseCase', () => {
     expect(results).toEqual([
       { rowNumber: 2, outcome: 'created', issues: [] },
       { rowNumber: 3, outcome: 'existing', issues: [] },
-      { rowNumber: 4, outcome: 'failed', issues: [{ path: '', message: 'Sem acesso ao CRM.' }] },
+      {
+        rowNumber: 4,
+        outcome: 'failed',
+        issues: [{ path: '', message: 'Sem acesso ao CRM.', code: 'FORBIDDEN' }],
+      },
       { rowNumber: 5, outcome: 'created', issues: [] },
     ])
     expect(importContact).toHaveBeenCalledWith({

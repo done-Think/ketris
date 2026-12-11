@@ -17,7 +17,7 @@ export const spreadsheetUploadRequestSchema = z
   .openapi('SpreadsheetUploadRequest')
 
 export const importRowIssueSchema = z
-  .object({ path: z.string(), message: z.string() })
+  .object({ path: z.string(), message: z.string(), code: z.string().optional() })
   .openapi('ImportRowIssue')
 
 export const importRowNumberSchema = z

@@ -74,7 +74,13 @@ describe('CommitContractImportUseCase', () => {
       {
         rowNumber: 2,
         outcome: 'failed',
-        issues: [{ path: '', message: new ImportPropertyNotFoundError().message }],
+        issues: [
+          {
+            path: '',
+            message: new ImportPropertyNotFoundError().message,
+            code: 'IMPORT_PROPERTY_NOT_FOUND',
+          },
+        ],
       },
     ])
     expect(importContract).not.toHaveBeenCalled()

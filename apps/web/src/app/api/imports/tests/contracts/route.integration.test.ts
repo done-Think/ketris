@@ -165,7 +165,13 @@ describe('/api/imports/contracts (integração)', () => {
     )
 
     expect((await response.json()).results).toMatchObject([
-      { rowNumber: 2, outcome: 'failed', issues: [{ message: expect.stringContaining('ativo') }] },
+      {
+        rowNumber: 2,
+        outcome: 'failed',
+        issues: [
+          { path: '', code: 'CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT', message: expect.any(String) },
+        ],
+      },
     ])
     expect(await prisma.importRecord.count({ where: { tenantId, externalKey: otherCode } })).toBe(0)
     expect(await prisma.contract.count({ where: { tenantId } })).toBe(1)

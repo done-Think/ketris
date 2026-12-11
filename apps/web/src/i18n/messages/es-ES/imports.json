@@ -127,7 +127,10 @@
       "issues": "Problemas",
       "noRows": "No hay filas en la hoja.",
       "ready": "Lista",
-      "invalid": "Con error"
+      "invalid": "Con error",
+      "created": "Creada",
+      "existing": "Ya existía",
+      "failed": "No importada"
     },
     "errors": {
       "SPREADSHEET_EMPTY": "La hoja no tiene filas para importar.",
@@ -137,6 +140,19 @@
       "SPREADSHEET_COLUMNS_MISSING": "Faltan columnas obligatorias de la plantilla. Descarga la plantilla y revisa los encabezados.",
       "UPLOAD_TOO_LARGE": "La hoja supera el tamaño máximo.",
       "previewFailed": "No se pudo revisar la hoja. Inténtalo de nuevo."
+    },
+    "import": "Importar {count, plural, one {# fila} other {# filas}}",
+    "importing": "Importando {done} de {total} filas…",
+    "commitSummary": "{created, plural, one {# creada} other {# creadas}}, {existing, plural, one {# ya existía} other {# ya existían}} y {failed, plural, one {# no importada} other {# no importadas}}. {invalid, plural, =0 {} one {# fila con error quedó fuera.} other {# filas con error quedaron fuera.}}",
+    "commitFailed": "La importación se detuvo a mitad. Las filas ya guardadas no se repiten: haz clic en importar de nuevo para continuar.",
+    "downloadErrors": "Descargar errores (CSV)",
+    "errorsFileName": "errores-{fileName}",
+    "commitErrors": {
+      "IMPORT_OWNER_CONTACT_NOT_FOUND": "Ningún contacto tiene el email del propietario. Importa los contactos antes.",
+      "IMPORT_PROPERTY_NOT_FOUND": "Ningún inmueble importado tiene este código. Importa los inmuebles antes.",
+      "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "El inmueble ya tiene un contrato activo.",
+      "CONTRACT_PROPERTY_NOT_FOUND": "El inmueble de este código ya no existe.",
+      "CONTRACT_GUARANTOR_PARTY_REQUIRED": "Rellena el fiador cuando la garantía sea fiador."
     }
   }
 }

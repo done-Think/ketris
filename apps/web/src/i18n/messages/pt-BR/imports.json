@@ -127,7 +127,10 @@
       "issues": "Problemas",
       "noRows": "Nenhuma linha na planilha.",
       "ready": "Pronta",
-      "invalid": "Com erro"
+      "invalid": "Com erro",
+      "created": "Criada",
+      "existing": "Já existia",
+      "failed": "Não importada"
     },
     "errors": {
       "SPREADSHEET_EMPTY": "A planilha não tem linhas para importar.",
@@ -137,6 +140,19 @@
       "SPREADSHEET_COLUMNS_MISSING": "Faltam colunas obrigatórias do modelo. Baixe o modelo e confira os cabeçalhos.",
       "UPLOAD_TOO_LARGE": "A planilha passa do tamanho máximo.",
       "previewFailed": "Não foi possível conferir a planilha. Tente novamente."
+    },
+    "import": "Importar {count, plural, one {# linha} other {# linhas}}",
+    "importing": "Importando {done} de {total} linhas…",
+    "commitSummary": "{created, plural, =0 {nenhuma criada} one {# criada} other {# criadas}}, {existing, plural, =0 {nenhuma já existia} one {# já existia} other {# já existiam}} e {failed, plural, =0 {nenhuma não importada} one {# não importada} other {# não importadas}}. {invalid, plural, =0 {} one {# linha com erro ficou de fora.} other {# linhas com erro ficaram de fora.}}",
+    "commitFailed": "A importação parou no meio. As linhas já gravadas não se repetem: clique em importar de novo para continuar.",
+    "downloadErrors": "Baixar erros (CSV)",
+    "errorsFileName": "erros-{fileName}",
+    "commitErrors": {
+      "IMPORT_OWNER_CONTACT_NOT_FOUND": "Nenhum contato com o e-mail do proprietário. Importe os contatos antes.",
+      "IMPORT_PROPERTY_NOT_FOUND": "Nenhum imóvel importado com esse código. Importe os imóveis antes.",
+      "CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT": "O imóvel já tem um contrato ativo.",
+      "CONTRACT_PROPERTY_NOT_FOUND": "O imóvel desse código não existe mais.",
+      "CONTRACT_GUARANTOR_PARTY_REQUIRED": "Preencha o fiador quando a garantia for fiador."
     }
   }
 }

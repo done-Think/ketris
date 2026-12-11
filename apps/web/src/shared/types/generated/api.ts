@@ -5027,6 +5027,7 @@ export interface components {
       }[]
     }
     ImportRowIssue: {
+      code?: string
       message: string
       path: string
     }

@@ -14,7 +14,7 @@ export async function commitImportRows<Row extends { rowNumber: number }>(
       results.push({
         rowNumber: row.rowNumber,
         outcome: 'failed',
-        issues: [{ path: '', message: error.message }],
+        issues: [{ path: '', message: error.message, code: error.code }],
       })
     }
   }
