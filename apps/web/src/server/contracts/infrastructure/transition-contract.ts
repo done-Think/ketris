@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import type { ContractDataProtector } from '../application/ports/contract-data-protector.port'
 import type { ContractTransition, ContractWorkflowScope } from '../types/workflow'
 import { propertyStatusOnClosure } from '../domain/contract-activation-rules'
@@ -35,39 +36,8 @@ export function transitionContract(
             }),
       },
     })
-    if (transition.action === 'CLOSE') {
-      const others = await tx.contract.count({
-        where: {
-          tenantId: scope.tenantId,
-          propertyId: contract.propertyId,
-          id: { not: contractId },
-          status: 'ACTIVE',
-        },
-      })
-      if (!others) {
-        await tx.$queryRaw`SELECT id FROM properties WHERE id = ${contract.propertyId} AND "tenantId" = ${scope.tenantId} FOR UPDATE`
-        const property = await tx.property.findFirst({
-          where: { id: contract.propertyId, tenantId: scope.tenantId },
-          select: { purpose: true, status: true },
-        })
-        const nextStatus = propertyStatusOnClosure(property, {
-          hasOtherActiveContracts: others > 0,
-        })
-        if (property && nextStatus) {
-          await tx.property.update({
-            where: { id: contract.propertyId, tenantId: scope.tenantId },
-            data: { status: nextStatus, updatedById: scope.actorId },
-          })
-          await recordPropertyFieldHistory(tx, {
-            tenantId: scope.tenantId,
-            propertyId: contract.propertyId,
-            actorId: scope.actorId,
-            action: 'STATUS_CHANGED',
-            changes: [{ field: 'status', before: property.status, after: nextStatus }],
-          })
-        }
-      }
-    }
+    if (transition.action === 'CLOSE')
+      await releasePropertyAfterClosure(tx, contract.propertyId, scope, contractId)
     await recordContractAudit(tx, {
       tenantId: scope.tenantId,
       contractId,
@@ -80,4 +50,44 @@ export function transitionContract(
     })
     return readContractAfterWrite(tx, contractId, scope.tenantId, protector)
   })
+}
+
+/** Frees the property of a contract that just closed, unless another contract is still active. */
+export async function releasePropertyAfterClosure(
+  tx: Prisma.TransactionClient,
+  propertyId: string,
+  scope: ContractWorkflowScope,
+  contractId: string,
+) {
+  const others = await tx.contract.count({
+    where: {
+      tenantId: scope.tenantId,
+      propertyId: propertyId,
+      id: { not: contractId },
+      status: 'ACTIVE',
+    },
+  })
+  if (!others) {
+    await tx.$queryRaw`SELECT id FROM properties WHERE id = ${propertyId} AND "tenantId" = ${scope.tenantId} FOR UPDATE`
+    const property = await tx.property.findFirst({
+      where: { id: propertyId, tenantId: scope.tenantId },
+      select: { purpose: true, status: true },
+    })
+    const nextStatus = propertyStatusOnClosure(property, {
+      hasOtherActiveContracts: others > 0,
+    })
+    if (property && nextStatus) {
+      await tx.property.update({
+        where: { id: propertyId, tenantId: scope.tenantId },
+        data: { status: nextStatus, updatedById: scope.actorId },
+      })
+      await recordPropertyFieldHistory(tx, {
+        tenantId: scope.tenantId,
+        propertyId: propertyId,
+        actorId: scope.actorId,
+        action: 'STATUS_CHANGED',
+        changes: [{ field: 'status', before: property.status, after: nextStatus }],
+      })
+    }
+  }
 }

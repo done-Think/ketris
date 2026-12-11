@@ -1,7 +1,8 @@
 'use client'
 
-import * as Sentry from '@sentry/nextjs'
 import { useEffect } from 'react'
+
+import { withSentry } from '@shared/lib/telemetry/browser-sentry'
 
 const globalErrorMessages = {
   'pt-BR': {
@@ -23,7 +24,7 @@ const globalErrorMessages = {
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    withSentry((Sentry) => Sentry.captureException(error))
   }, [error])
 
   const locale = getBrowserLocale()

@@ -1,0 +1,13 @@
+export type {
+  AcknowledgeInspectionRequestDTO as AcknowledgeInspectionPayload,
+  CompleteInspectionResponseDTO as CompleteInspectionResponse,
+  ContractInspectionsResponseDTO as ContractInspectionsResponse,
+  CreateInspectionRequestDTO as CreateInspectionPayload,
+  InspectionDTO as Inspection,
+  InspectionDifferenceDTO as InspectionDifference,
+  InspectionItemConditionDTO as InspectionItemCondition,
+  InspectionItemDTO as InspectionItem,
+  InspectionItemRequestDTO as InspectionItemPayload,
+  InspectionKindDTO as InspectionKind,
+  InspectionPhotoDTO as InspectionPhoto,
+} from '@shared/types/generated/inspections/dto'

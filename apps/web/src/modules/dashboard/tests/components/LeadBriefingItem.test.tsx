@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { LeadBriefingItem } from '../../components/LeadBriefingItem'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('LeadBriefingItem', () => {
   it('mostra rótulo e valor', () => {

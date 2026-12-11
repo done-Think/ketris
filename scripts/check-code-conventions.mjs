@@ -8,6 +8,8 @@ export function findConventionViolations(file, source) {
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   const violations = []
   const test = /(?:\/tests?\/|\/__tests__\/|\.(?:test|spec)\.)/.test(file)
+  if (/\.test\.tsx?$/.test(file) && !file.includes('/tests/'))
+    violations.push(`${file}:1: Keep test files in the tests/ folder next to the code.`)
   if (test || file.includes('/generated/')) return violations
   const schema = file.includes('/server/') && file.includes('/schemas/')
   const report = (node, message) =>
@@ -100,7 +102,7 @@ async function check() {
       ...findConventionViolations(path.relative(root, file), await fs.readFile(file, 'utf8')),
     )
   if (violations.length) throw new Error(violations.join('\n'))
-  console.log('Currency, validation metadata and type assertions verified.')
+  console.log('Currency, validation metadata, type assertions and test locations verified.')
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))

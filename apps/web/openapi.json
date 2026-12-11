@@ -298,6 +298,15 @@
         },
         "required": ["configured", "connected"]
       },
+      "AcknowledgeInspectionRequest": {
+        "type": "object",
+        "properties": {
+          "agreed": { "type": "boolean" },
+          "comment": { "type": "string", "nullable": true, "maxLength": 1000 }
+        },
+        "required": ["agreed"],
+        "additionalProperties": false
+      },
       "AddMaintenanceTicketNoteRequest": {
         "type": "object",
         "properties": { "message": { "type": "string", "minLength": 1, "maxLength": 10000 } },
@@ -502,6 +511,28 @@
         },
         "required": ["items", "total", "page", "pageSize"]
       },
+      "AmendContractRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "effectiveFrom": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "guaranteeType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
+          },
+          "notes": { "type": "string", "nullable": true, "maxLength": 10000 },
+          "documentId": { "type": "string", "nullable": true, "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      },
       "AuthenticatedUserResponse": {
         "type": "object",
         "properties": {
@@ -577,6 +608,11 @@
         },
         "required": ["status"],
         "additionalProperties": false
+      },
+      "CompleteInspectionResponse": {
+        "type": "object",
+        "properties": { "reportDocumentId": { "type": "string" } },
+        "required": ["reportDocumentId"]
       },
       "ConfirmContractDocumentRequest": {
         "type": "object",
@@ -943,6 +979,151 @@
         },
         "required": ["items", "totalCount", "page", "pageSize"]
       },
+      "InspectionKind": { "type": "string", "enum": ["ENTRY", "EXIT"] },
+      "InspectionStatus": { "type": "string", "enum": ["DRAFT", "COMPLETED"] },
+      "InspectionItemCondition": {
+        "type": "string",
+        "enum": ["EXCELLENT", "GOOD", "FAIR", "POOR", "DAMAGED"]
+      },
+      "InspectionPhoto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "contentType": { "type": "string" },
+          "sizeBytes": { "type": "integer" },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Link temporário para exibir a foto."
+          }
+        },
+        "required": ["id", "contentType", "sizeBytes", "url"]
+      },
+      "InspectionItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "room": { "type": "string" },
+          "name": { "type": "string" },
+          "condition": { "$ref": "#/components/schemas/InspectionItemCondition" },
+          "notes": { "type": "string", "nullable": true },
+          "photos": { "type": "array", "items": { "$ref": "#/components/schemas/InspectionPhoto" } }
+        },
+        "required": ["id", "room", "name", "condition", "notes", "photos"]
+      },
+      "InspectionPartyRole": { "type": "string", "enum": ["LANDLORD", "RENTER"] },
+      "InspectionAcknowledgement": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/InspectionPartyRole" },
+          "agreed": { "type": "boolean" },
+          "comment": { "type": "string", "nullable": true },
+          "acknowledgedAt": { "type": "string" }
+        },
+        "required": ["userId", "role", "agreed", "comment", "acknowledgedAt"]
+      },
+      "Inspection": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "contractId": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/InspectionKind" },
+          "status": { "$ref": "#/components/schemas/InspectionStatus" },
+          "notes": { "type": "string", "nullable": true },
+          "completedAt": { "type": "string", "nullable": true },
+          "reportDocumentId": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/InspectionItem" } },
+          "acknowledgements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InspectionAcknowledgement" }
+          },
+          "pendingAcknowledgements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InspectionPartyRole" }
+          }
+        },
+        "required": [
+          "id",
+          "contractId",
+          "kind",
+          "status",
+          "notes",
+          "completedAt",
+          "reportDocumentId",
+          "createdAt",
+          "items",
+          "acknowledgements",
+          "pendingAcknowledgements"
+        ]
+      },
+      "InspectionDifference": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["WORSENED", "IMPROVED", "NEW", "MISSING"] },
+          "entryCondition": {
+            "allOf": [
+              { "$ref": "#/components/schemas/InspectionItemCondition" },
+              { "nullable": true }
+            ]
+          },
+          "exitCondition": {
+            "allOf": [
+              { "$ref": "#/components/schemas/InspectionItemCondition" },
+              { "nullable": true }
+            ]
+          },
+          "entryNotes": { "type": "string", "nullable": true },
+          "exitNotes": { "type": "string", "nullable": true }
+        },
+        "required": [
+          "room",
+          "name",
+          "kind",
+          "entryCondition",
+          "exitCondition",
+          "entryNotes",
+          "exitNotes"
+        ]
+      },
+      "ContractInspectionsResponse": {
+        "type": "object",
+        "properties": {
+          "canManage": { "type": "boolean" },
+          "viewerParticipates": { "type": "boolean" },
+          "viewerCanAcknowledge": { "type": "array", "items": { "type": "string" } },
+          "inspections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Inspection" }
+          },
+          "differences": {
+            "type": "array",
+            "nullable": true,
+            "items": { "$ref": "#/components/schemas/InspectionDifference" }
+          }
+        },
+        "required": [
+          "canManage",
+          "viewerParticipates",
+          "viewerCanAcknowledge",
+          "inspections",
+          "differences"
+        ]
+      },
+      "ContractLifecycleResponse": {
+        "type": "object",
+        "properties": {
+          "contract": { "nullable": true, "description": "Contrato atualizado." },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "affectedCharges": { "type": "integer", "minimum": 0 },
+          "penaltyAmount": { "type": "number", "nullable": true, "minimum": 0 },
+          "closureScheduled": { "type": "boolean" }
+        },
+        "required": ["version", "affectedCharges", "penaltyAmount", "closureScheduled"]
+      },
       "ContractListItem": {
         "type": "object",
         "properties": {
@@ -1089,6 +1270,86 @@
         ]
       },
       "ContractType": { "type": "string", "enum": ["RESIDENTIAL", "COMMERCIAL", "SEASONAL"] },
+      "ContractVersion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "kind": { "type": "string", "enum": ["RENEWAL", "AMENDMENT", "TERMINATION"] },
+          "effectiveDate": { "type": "string" },
+          "reason": { "type": "string", "nullable": true },
+          "before": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "penaltyAmount": { "type": "number", "nullable": true },
+          "documentId": { "type": "string", "nullable": true },
+          "actor": { "$ref": "#/components/schemas/ContractActor" },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "effectiveDate",
+          "reason",
+          "before",
+          "after",
+          "penaltyAmount",
+          "documentId",
+          "actor",
+          "createdAt"
+        ]
+      },
+      "ContractVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ContractVersion" } }
+        },
+        "required": ["items"]
+      },
       "ConvertLeadRequest": {
         "type": "object",
         "properties": {
@@ -1268,6 +1529,15 @@
           "owner",
           "tenant"
         ],
+        "additionalProperties": false
+      },
+      "CreateInspectionRequest": {
+        "type": "object",
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/InspectionKind" },
+          "notes": { "type": "string", "nullable": true, "maxLength": 2000 }
+        },
+        "required": ["kind"],
         "additionalProperties": false
       },
       "CreateLeadRequest": {
@@ -2050,6 +2320,17 @@
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
         },
         "required": ["name", "size", "sha256"],
+        "additionalProperties": false
+      },
+      "InspectionItemRequest": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "condition": { "$ref": "#/components/schemas/InspectionItemCondition" },
+          "notes": { "type": "string", "nullable": true, "maxLength": 1000 }
+        },
+        "required": ["room", "name", "condition"],
         "additionalProperties": false
       },
       "LeadListQuery": {
@@ -3767,6 +4048,21 @@
         },
         "required": ["outcome", "email", "tenantId", "emailSent"]
       },
+      "RenewContractRequest": {
+        "type": "object",
+        "properties": {
+          "endDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "reason": { "type": "string", "nullable": true, "maxLength": 1000 }
+        },
+        "required": ["endDate"],
+        "additionalProperties": false
+      },
       "RequestEmailChange": {
         "type": "object",
         "properties": {
@@ -4017,6 +4313,17 @@
         "required": ["leadName", "leadEmail"],
         "additionalProperties": false
       },
+      "TerminateContractRequest": {
+        "type": "object",
+        "properties": {
+          "exitDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 10000 },
+          "penaltyMonths": { "type": "number", "nullable": true, "minimum": 0, "maximum": 12 },
+          "chargePenalty": { "type": "boolean", "default": true }
+        },
+        "required": ["exitDate", "reason"],
+        "additionalProperties": false
+      },
       "AgendaEventEditableStatus": {
         "type": "string",
         "enum": ["CONFIRMED", "PENDING", "RESCHEDULE", "CANCELLED"],
@@ -4062,6 +4369,12 @@
             "description": "E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais."
           }
         },
+        "additionalProperties": false
+      },
+      "UpdateInspectionRequest": {
+        "type": "object",
+        "properties": { "notes": { "type": "string", "nullable": true, "maxLength": 2000 } },
+        "required": ["notes"],
         "additionalProperties": false
       },
       "UpdateMaintenanceProviderRequest": {
@@ -6320,6 +6633,7 @@
           "PROPOSAL_ANSWERED",
           "CONTRACT_READY_TO_SIGN",
           "CONTRACT_ACTIVATED",
+          "CONTRACT_EXPIRING",
           "MAINTENANCE_OPENED",
           "MAINTENANCE_UPDATED",
           "MAINTENANCE_COMPLETED"
@@ -14610,6 +14924,262 @@
         "operationId": "postContractsByIdRentAdjustment"
       }
     },
+    "/contracts/{id}/renewal": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Renova um contrato ativo com novo término e, se quiser, novo valor",
+        "description": "Mantém o mesmo contrato e guarda a versão anterior no histórico de versões. Cria as cobranças mensais a receber dos meses acrescentados, a partir da última já emitida, então a cobrança segue sem interrupção.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RenewContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contrato renovado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdRenewal"
+      }
+    },
+    "/contracts/{id}/amendments": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Registra um aditivo de um contrato ativo",
+        "description": "Altera valor, garantia ou observações. Um novo valor vale para as cobranças pendentes com vencimento a partir da vigência informada. Pode apontar o documento do aditivo já anexado ao contrato.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AmendContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aditivo registrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdAmendments"
+      }
+    },
+    "/contracts/{id}/termination": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Registra o distrato de um contrato ativo",
+        "description": "Calcula a multa rescisória proporcional ao tempo que falta (Lei do Inquilinato, art. 4º), cancela as cobranças pendentes após a saída e encerra o contrato na data de saída; se a data ainda não chegou, o contrato é encerrado nela.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TerminateContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Distrato registrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdTermination"
+      }
+    },
+    "/contracts/{id}/versions": {
+      "get": {
+        "tags": ["Contracts"],
+        "summary": "Lista as versões do contrato (renovações, aditivos e distrato)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versões, da mais recente para a mais antiga.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractVersionsResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getContractsByIdVersions"
+      }
+    },
     "/contracts/{id}/history": {
       "get": {
         "tags": ["Contracts"],
@@ -15931,6 +16501,671 @@
           }
         },
         "operationId": "getFinancialChargesExport"
+      }
+    },
+    "/contracts/{id}/inspections": {
+      "get": {
+        "tags": ["Inspections"],
+        "summary": "Lista as vistorias do contrato e a comparação entrada x saída",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vistorias, diferenças e permissões do usuário.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractInspectionsResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getContractsByIdInspections"
+      },
+      "post": {
+        "tags": ["Inspections"],
+        "summary": "Abre a vistoria de entrada ou de saída do contrato",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateInspectionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vistoria criada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string" } },
+                  "required": ["id"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdInspections"
+      }
+    },
+    "/inspections/{id}": {
+      "patch": {
+        "tags": ["Inspections"],
+        "summary": "Atualiza as observações gerais da vistoria em rascunho",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateInspectionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Operação concluída." },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchInspectionsById"
+      }
+    },
+    "/inspections/{id}/items": {
+      "post": {
+        "tags": ["Inspections"],
+        "summary": "Registra um item (cômodo, estado e observações)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InspectionItemRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item criado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InspectionItem" } }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInspectionsByIdItems"
+      }
+    },
+    "/inspections/{id}/items/{itemId}": {
+      "patch": {
+        "tags": ["Inspections"],
+        "summary": "Atualiza um item da vistoria em rascunho",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          { "schema": { "type": "string" }, "required": true, "name": "itemId", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InspectionItemRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Operação concluída." },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchInspectionsByIdItemsByItemId"
+      },
+      "delete": {
+        "tags": ["Inspections"],
+        "summary": "Remove um item e suas fotos da vistoria em rascunho",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          { "schema": { "type": "string" }, "required": true, "name": "itemId", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "204": { "description": "Operação concluída." },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "deleteInspectionsByIdItemsByItemId"
+      }
+    },
+    "/inspections/{id}/items/{itemId}/photos": {
+      "post": {
+        "tags": ["Inspections"],
+        "summary": "Envia uma foto do item (multipart, campo file)",
+        "description": "Imagens JPEG, PNG ou WebP de até 8MB, até 6 por item. O app reduz a foto antes de enviar.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          { "schema": { "type": "string" }, "required": true, "name": "itemId", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "file": { "type": "string", "format": "binary" } },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Foto registrada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InspectionPhoto" } }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "413": {
+            "description": "Foto acima do limite.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInspectionsByIdItemsByItemIdPhotos"
+      }
+    },
+    "/inspections/{id}/items/{itemId}/photos/{photoId}": {
+      "delete": {
+        "tags": ["Inspections"],
+        "summary": "Remove uma foto da vistoria em rascunho",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          { "schema": { "type": "string" }, "required": true, "name": "itemId", "in": "path" },
+          { "schema": { "type": "string" }, "required": true, "name": "photoId", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "204": { "description": "Operação concluída." },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "deleteInspectionsByIdItemsByItemIdPhotosByPhotoId"
+      }
+    },
+    "/inspections/{id}/completion": {
+      "post": {
+        "tags": ["Inspections"],
+        "summary": "Conclui a vistoria e anexa o laudo em PDF ao contrato",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vistoria concluída e laudo anexado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompleteInspectionResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInspectionsByIdCompletion"
+      }
+    },
+    "/inspections/{id}/acknowledgement": {
+      "post": {
+        "tags": ["Inspections"],
+        "summary": "Registra a ciência (de acordo ou discordância) de uma parte do contrato",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AcknowledgeInspectionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Operação concluída." },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato ou vistoria não encontrados no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Dados da vistoria inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postInspectionsByIdAcknowledgement"
       }
     },
     "/maintenance/providers": {

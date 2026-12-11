@@ -13,6 +13,13 @@ function setup() {
     edit: vi.fn<ContractWorkflowRepository['edit']>().mockResolvedValue(contract),
     transition: vi.fn<ContractWorkflowRepository['transition']>().mockResolvedValue(contract),
     adjustRent: vi.fn<ContractWorkflowRepository['adjustRent']>(),
+    renew: vi.fn<ContractWorkflowRepository['renew']>(),
+    amend: vi.fn<ContractWorkflowRepository['amend']>(),
+    terminate: vi.fn<ContractWorkflowRepository['terminate']>(),
+    versions: vi.fn<ContractWorkflowRepository['versions']>(),
+    closeScheduledExits: vi.fn<ContractWorkflowRepository['closeScheduledExits']>(),
+    expiryNoticesDue: vi.fn<ContractWorkflowRepository['expiryNoticesDue']>(),
+    markExpiryNoticeSent: vi.fn<ContractWorkflowRepository['markExpiryNoticeSent']>(),
     history: vi.fn<ContractWorkflowRepository['history']>(),
   }
   const data = {

@@ -17,6 +17,7 @@ import {
 import { notFound, useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useLocale, useTranslations } from 'next-intl'
+import { formatCurrency } from '@shared/lib/utils/format'
 import { useSnackbar } from 'notistack'
 import { Link, useRouter } from '@/i18n/navigation'
 import { canAccessFeature, resolveAccessProfile } from '@shared/lib/auth/access-policy'
@@ -29,6 +30,9 @@ import { ContractPartiesPanel } from './contract-detail/ContractPartiesPanel'
 import { ContractDocumentUpload } from './contract-detail/ContractDocumentUpload'
 import { ContractManualSignatureDialog } from './contract-detail/ContractManualSignatureDialog'
 import { ContractTransitionDialog } from './contract-detail/ContractTransitionDialog'
+import { ContractLifecycleDialog } from './contract-detail/ContractLifecycleDialog'
+import { ContractInspectionsPanel } from './contract-detail/ContractInspectionsPanel'
+import { ContractVersionsPanel } from './contract-detail/ContractVersionsPanel'
 import { ContractRentAdjustmentDialog } from './contract-detail/ContractRentAdjustmentDialog'
 import { ContractEditDialog } from './contract-detail/ContractEditDialog'
 import { ContractHistoryPanel } from './contract-detail/ContractHistoryPanel'
@@ -39,7 +43,10 @@ import {
   useSignContractParty,
   useTransitionContract,
   useAdjustContractRent,
+  useAmendContract,
   useLinkContractParty,
+  useRenewContract,
+  useTerminateContract,
 } from '../hooks/use-contracts'
 import { useContractPresentation } from '../hooks/use-contract-presentation'
 import { mapContractFromApi } from '../utils/contract-adapter'
@@ -47,7 +54,12 @@ import { contractError, isContractNotFound } from '../utils/contract-error'
 import { contractPartyLinkMessageKeys } from '../config/contract-labels'
 import { contractDetailTabs, resolveContractDetailTab } from '../config/contract-detail-tabs'
 import type { ContractDetailDashboardPageProps } from '../types/contract'
-import type { ApiContractParty } from '../types/service'
+import type {
+  ApiContractGuaranteeType,
+  ApiContractParty,
+  ContractLifecycleResponse,
+} from '../types/service'
+import type { ContractLifecycleFormValues, ContractLifecycleMode } from '../types/workflow'
 
 export function ContractDetailDashboardPage({
   contractId,
@@ -64,7 +76,11 @@ export function ContractDetailDashboardPage({
   const transition = useTransitionContract(contractId)
   const link = useLinkContractParty(contractId)
   const adjustRent = useAdjustContractRent(contractId)
+  const renew = useRenewContract(contractId)
+  const amend = useAmendContract(contractId)
+  const terminate = useTerminateContract(contractId)
   const locale = useLocale()
+  const [lifecycle, setLifecycle] = useState<ContractLifecycleMode | null>(null)
   const [signParty, setSignParty] = useState<ApiContractParty | null>(null)
   const [linkParty, setLinkParty] = useState<ApiContractParty | null>(null)
   const [transitionAction, setTransitionAction] = useState<'cancel' | 'close' | null>(null)
@@ -120,7 +136,71 @@ export function ContractDetailDashboardPage({
     signature.isPending ||
     transition.isPending ||
     link.isPending ||
-    adjustRent.isPending
+    adjustRent.isPending ||
+    renew.isPending ||
+    amend.isPending ||
+    terminate.isPending
+
+  const openLifecycle = (mode: ContractLifecycleMode) => {
+    renew.reset()
+    amend.reset()
+    terminate.reset()
+    setLifecycle(mode)
+  }
+  const submitLifecycle = (mode: ContractLifecycleMode, values: ContractLifecycleFormValues) => {
+    const reason = values.reason.trim() || null
+    const onSuccess = (result: ContractLifecycleResponse) => {
+      setLifecycle(null)
+      const penalty = result.penaltyAmount ? formatCurrency(result.penaltyAmount, locale) : null
+      enqueueSnackbar(
+        mode === 'termination'
+          ? t(
+              result.closureScheduled
+                ? 'lifecycleDone.terminationScheduled'
+                : 'lifecycleDone.termination',
+              {
+                penalty: penalty ?? t('lifecycleDone.noPenalty'),
+              },
+            )
+          : t(`lifecycleDone.${mode}`),
+        { variant: 'success' },
+      )
+    }
+    if (mode === 'renewal')
+      renew.mutate(
+        {
+          endDate: values.endDate,
+          amount: values.amount === data.amount ? null : values.amount,
+          reason: reason ?? undefined,
+        },
+        { onSuccess },
+      )
+    else if (mode === 'amendment') {
+      const amountChanged = values.amount !== data.amount
+      amend.mutate(
+        {
+          amount: amountChanged ? values.amount : null,
+          effectiveFrom: amountChanged ? values.effectiveFrom : undefined,
+          guaranteeType:
+            values.guaranteeType === data.guaranteeType
+              ? null
+              : (values.guaranteeType as ApiContractGuaranteeType),
+          documentId: values.documentId || null,
+          reason: values.reason.trim(),
+        },
+        { onSuccess },
+      )
+    } else
+      terminate.mutate(
+        {
+          exitDate: values.exitDate,
+          reason: values.reason.trim(),
+          penaltyMonths: values.penaltyMonths,
+          chargePenalty: values.chargePenalty,
+        },
+        { onSuccess },
+      )
+  }
 
   return (
     <Box sx={styles.box}>
@@ -139,6 +219,9 @@ export function ContractDetailDashboardPage({
           canCancel={beforeActivation}
           canClose={data.status === 'ACTIVE'}
           canAdjustRent={data.status === 'ACTIVE'}
+          canRenew={data.status === 'ACTIVE'}
+          canAmend={data.status === 'ACTIVE'}
+          canTerminate={data.status === 'ACTIVE'}
           busy={busy}
           onEdit={() => setEditing(true)}
           onCancel={() => {
@@ -153,6 +236,9 @@ export function ContractDetailDashboardPage({
             adjustRent.reset()
             setAdjusting(true)
           }}
+          onRenew={() => openLifecycle('renewal')}
+          onAmend={() => openLifecycle('amendment')}
+          onTerminate={() => openLifecycle('termination')}
         />
         {landlordView && (
           <Alert severity="info" sx={styles.landlordAlert}>
@@ -196,6 +282,8 @@ export function ContractDetailDashboardPage({
               <ContractDetailPanel title={t('notes')} sx={styles.contractDetailPanel}>
                 <Typography sx={styles.typography4}>{contract.notes || t('emptyNotes')}</Typography>
               </ContractDetailPanel>
+              {isRenter ? null : <ContractVersionsPanel contractId={contractId} />}
+              <ContractInspectionsPanel contractId={contractId} contractStatus={data.status} />
               <Box id="history">
                 {isRenter ? null : <ContractHistoryPanel contractId={contractId} />}
               </Box>
@@ -301,6 +389,22 @@ export function ContractDetailDashboardPage({
                 },
               )
             }
+          />
+        )}
+        {lifecycle && canManage && data.status === 'ACTIVE' && (
+          <ContractLifecycleDialog
+            mode={lifecycle}
+            contract={data}
+            pending={renew.isPending || amend.isPending || terminate.isPending}
+            error={
+              lifecycle === 'renewal'
+                ? renew.error
+                : lifecycle === 'amendment'
+                  ? amend.error
+                  : terminate.error
+            }
+            onClose={() => setLifecycle(null)}
+            onConfirm={(values) => submitLifecycle(lifecycle, values)}
           />
         )}
         {editing && canManage && canEdit && (

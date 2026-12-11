@@ -7,7 +7,11 @@ import {
   contractAmountSchema,
   refineDistinctContractParties,
 } from './contract-input.schema'
-import { contractActorSchema, contractStatusSchema } from './contract.schema'
+import {
+  contractActorSchema,
+  contractGuaranteeTypeSchema,
+  contractStatusSchema,
+} from './contract.schema'
 
 export const editContractRequestSchema = createContractRequestSchema
   .innerType()
@@ -85,3 +89,78 @@ export const contractHistoryResponseSchema = z
     pageSize: z.number().int().positive(),
   })
   .openapi('ContractHistoryResponse')
+
+const calendarDateSchema = z
+  .string()
+  .date()
+  .transform((value) => new Date(`${value}T00:00:00.000Z`))
+  .openapi({ type: 'string', format: 'date', example: '2027-02-05' })
+
+export const renewContractRequestSchema = z
+  .object({
+    endDate: calendarDateSchema,
+    amount: contractAmountSchema.nullish(),
+    reason: z.string().trim().max(1000).nullish(),
+  })
+  .strict()
+  .openapi('RenewContractRequest')
+
+export const amendContractRequestSchema = z
+  .object({
+    amount: contractAmountSchema.nullish(),
+    effectiveFrom: calendarDateSchema.nullish(),
+    guaranteeType: contractGuaranteeTypeSchema.nullish(),
+    notes: z.string().trim().max(10000).nullish(),
+    documentId: z.string().trim().min(1).nullish(),
+    reason: z.string().trim().min(1).max(1000),
+  })
+  .strict()
+  .openapi('AmendContractRequest')
+
+export const terminateContractRequestSchema = z
+  .object({
+    exitDate: calendarDateSchema,
+    reason: z.string().trim().min(1).max(10000),
+    penaltyMonths: z.number().min(0).max(12).nullish(),
+    chargePenalty: z.boolean().default(true),
+  })
+  .strict()
+  .openapi('TerminateContractRequest')
+
+export const contractLifecycleResponseSchema = z
+  .object({
+    contract: z.unknown().openapi({ description: 'Contrato atualizado.' }),
+    version: z.number().int().positive(),
+    affectedCharges: z.number().int().nonnegative(),
+    penaltyAmount: z.number().nonnegative().nullable(),
+    closureScheduled: z.boolean(),
+  })
+  .openapi('ContractLifecycleResponse')
+
+const contractVersionSnapshotSchema = z.object({
+  amount: z.number(),
+  dueDay: z.number().int(),
+  endDate: z.string(),
+  guaranteeType: z.string(),
+  notes: z.string().nullable(),
+  status: contractStatusSchema,
+})
+
+export const contractVersionSchema = z
+  .object({
+    id: z.string(),
+    version: z.number().int().positive(),
+    kind: z.enum(['RENEWAL', 'AMENDMENT', 'TERMINATION']),
+    effectiveDate: z.string(),
+    reason: z.string().nullable(),
+    before: contractVersionSnapshotSchema,
+    after: contractVersionSnapshotSchema,
+    penaltyAmount: z.number().nullable(),
+    documentId: z.string().nullable(),
+    actor: contractActorSchema.nullable(),
+    createdAt: z.string(),
+  })
+  .openapi('ContractVersion')
+export const contractVersionsResponseSchema = z
+  .object({ items: z.array(contractVersionSchema) })
+  .openapi('ContractVersionsResponse')

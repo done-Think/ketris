@@ -285,6 +285,16 @@
     "rentAdjusted": {
       "success": "Adjustment saved. The parties were notified by email.",
       "partial": "Adjustment saved, but {count, plural, one {# email} other {# emails}} could not be sent. Notify the parties directly."
+    },
+    "renew": "Renew",
+    "amend": "Amendment",
+    "terminate": "Terminate",
+    "lifecycleDone": {
+      "renewal": "Contract renewed. The charges for the new period were created.",
+      "amendment": "Amendment recorded.",
+      "termination": "Termination recorded and contract closed. Early termination penalty: {penalty}.",
+      "terminationScheduled": "Termination recorded. The contract closes on the exit date. Early termination penalty: {penalty}.",
+      "noPenalty": "none"
     }
   },
   "documents": {
@@ -388,8 +398,26 @@
     "FORBIDDEN": "Your role does not allow this operation.",
     "UNAUTHORIZED": "Check your access and try again.",
     "CONFLICT": "The link conflicts with the current data or matches multiple accounts. Review the data before trying again.",
+    "CONTRACT_LIFECYCLE_NOT_ALLOWED": "Only an active contract can be renewed, amended or terminated.",
+    "CONTRACT_LIFECYCLE_INVALID": "Review the dates, amounts and reason entered.",
     "CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED": "Only the rent of an active contract can be adjusted.",
-    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date."
+    "CONTRACT_RENT_ADJUSTMENT_INVALID": "Review the new amount and the effective date.",
+    "INSPECTION_NOT_FOUND": "Inspection not found.",
+    "INSPECTION_CONTRACT_STATUS": "The current contract status does not allow this inspection.",
+    "INSPECTION_COMPLETED": "The inspection is already completed and can no longer be changed.",
+    "INSPECTION_ALREADY_EXISTS": "This contract already has an inspection of this type.",
+    "INSPECTION_ENTRY_REQUIRED": "Complete the entry inspection before the exit one.",
+    "INSPECTION_NOT_COMPLETED": "The inspection is not completed yet.",
+    "INSPECTION_ALREADY_ACKNOWLEDGED": "You have already acknowledged this inspection.",
+    "INSPECTION_ITEM_INVALID": "Enter the room and the item.",
+    "INSPECTION_EMPTY": "Record at least one item before completing the inspection.",
+    "INSPECTION_PHOTO_REQUIRED": "Add at least one photo to items that are not in good condition.",
+    "INSPECTION_TOO_MANY_ITEMS": "The inspection reached the item limit.",
+    "INSPECTION_TOO_MANY_PHOTOS": "Each item accepts up to 6 photos.",
+    "INSPECTION_PHOTO_INVALID": "Send a valid JPG, PNG or WEBP photo.",
+    "INSPECTION_PHOTO_TOO_LARGE": "Photo too large. The limit is 8MB.",
+    "INSPECTION_COMMENT_REQUIRED": "Explain why you disagree.",
+    "INSPECTION_STORAGE_UNAVAILABLE": "Photo storage is unavailable. Try again."
   },
   "edit": {
     "title": "Edit contract",
@@ -424,5 +452,132 @@
     "reasonTooLong": "Use up to 1,000 characters.",
     "back": "Back",
     "confirm": "Save adjustment"
+  },
+  "lifecycle": {
+    "back": "Back",
+    "amount": "New rent amount",
+    "newRent": "Rent for the new period",
+    "reason": "Reason",
+    "reasonOptional": "Note (optional)",
+    "reasonRequired": "Enter the reason.",
+    "reasonTooLong": "Use up to 1,000 characters.",
+    "amountRequired": "Enter the amount.",
+    "dateRequired": "Enter the effective date.",
+    "dateOutOfPeriod": "The effective date must be within the contract period.",
+    "nothingChanged": "Change the amount or the guarantee, or attach the amendment document.",
+    "endDate": "New end date",
+    "endDateHelp": "Current end date: {date}. Monthly charges for the added months are created.",
+    "endDateRequired": "Enter the new end date.",
+    "endDateAfterCurrent": "The new end date must be after the current one.",
+    "effectiveFrom": "Effective date of the new amount",
+    "effectiveFromHelp": "First due date with the new amount. Paid or earlier charges do not change.",
+    "guarantee": "Guarantee",
+    "document": "Amendment document (optional)",
+    "documentHelp": "Pick a document already attached to the contract, such as the signed amendment.",
+    "noDocument": "None",
+    "exitDate": "Exit date",
+    "exitDateHelp": "The contract closes on this date. Pending charges due after it are canceled.",
+    "exitDateRequired": "Enter the exit date.",
+    "exitDateBeforeStart": "The exit date cannot be before the start.",
+    "penaltyMonths": "Agreed penalty (in rents)",
+    "penaltyMonthsHelp": "Reduced in proportion to the time left until the end date (Brazilian Tenancy Law, art. 4).",
+    "penaltyMonthsInvalid": "Use a value between 0 and 12.",
+    "chargePenalty": "Create the charge for the early termination penalty",
+    "guaranteeOptions": {
+      "GUARANTOR": "Guarantor",
+      "DEPOSIT": "Security deposit",
+      "SURETY_BOND": "Surety bond",
+      "CAPITALIZATION_BOND": "Capitalization bond"
+    },
+    "renewal": {
+      "title": "Renew contract",
+      "notice": "The contract stays the same: the previous terms are kept as a version and billing continues without interruption.",
+      "confirm": "Renew"
+    },
+    "amendment": {
+      "title": "Record amendment",
+      "notice": "A new amount applies to pending charges from the effective date. The previous version is kept in the version history.",
+      "confirm": "Record amendment"
+    },
+    "termination": {
+      "title": "Record termination",
+      "notice": "Calculates the proportional early termination penalty, cancels pending charges after the exit and closes the contract on the exit date.",
+      "confirm": "Record termination"
+    }
+  },
+  "versions": {
+    "title": "Version history",
+    "retry": "Try again",
+    "empty": "The contract has no renewals, amendments or termination yet.",
+    "entry": "Version {version} · {kind}",
+    "effective": "Effective {date}",
+    "rent": "Rent: {from} → {to}",
+    "end": "End date: {from} → {to}",
+    "guarantee": "Guarantee: {from} → {to}",
+    "penalty": "Early termination penalty: {amount}",
+    "kinds": {
+      "RENEWAL": "Renewal",
+      "AMENDMENT": "Amendment",
+      "TERMINATION": "Termination"
+    }
+  },
+  "inspections": {
+    "title": "Inspection",
+    "retry": "Try again",
+    "empty": "There is no inspection recorded for this contract yet.",
+    "kinds": {
+      "ENTRY": "Move-in inspection",
+      "EXIT": "Move-out inspection"
+    },
+    "start": {
+      "ENTRY": "Start move-in inspection",
+      "EXIT": "Start move-out inspection"
+    },
+    "draft": "In progress",
+    "completedAt": "Completed on {date}",
+    "noItems": "No items recorded yet.",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "removeItem": "Remove item",
+    "photoAlt": "Photo of {item}",
+    "photoUnavailable": "Photo unavailable",
+    "complete": "Complete inspection and generate report",
+    "reportAttached": "The PDF report was attached to the contract documents.",
+    "acknowledgedAgreed": "{role} agrees.",
+    "acknowledgedDisagreed": "{role} disagreed",
+    "pending": "Waiting for acknowledgement from: {roles}.",
+    "agree": "I agree",
+    "disagree": "I disagree",
+    "disagreeReason": "Reason for disagreement",
+    "sendDisagreement": "Send disagreement",
+    "roles": {
+      "LANDLORD": "Owner",
+      "RENTER": "Renter"
+    },
+    "conditions": {
+      "EXCELLENT": "Excellent",
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor",
+      "DAMAGED": "Damaged"
+    },
+    "form": {
+      "room": "Room",
+      "name": "Item",
+      "condition": "Condition",
+      "notes": "Notes",
+      "add": "Add item"
+    },
+    "comparison": {
+      "title": "Move-in x move-out comparison",
+      "none": "No difference between move-in and move-out.",
+      "entry": "{room} · {name}: {kind} (move-in: {from}; move-out: {to})",
+      "kinds": {
+        "WORSENED": "got worse",
+        "IMPROVED": "improved",
+        "NEW": "new item at move-out",
+        "MISSING": "item not recorded at move-out"
+      }
+    }
   }
 }

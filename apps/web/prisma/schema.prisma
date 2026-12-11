@@ -208,75 +208,78 @@ model User {
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
 
-  tenant                    Tenant                        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  responsibleProperties     Property[]                    @relation("PropertyResponsible")
-  ownedProperties           Property[]                    @relation("PropertyOwner")
-  contractParties           ContractParty[]
-  responsibleTickets        MaintenanceTicket[]           @relation("TicketResponsible")
-  refreshTokens             RefreshToken[]
-  passwordResetCodes        PasswordResetCode[]
-  emailVerificationCodes    EmailVerificationCode[]
-  auditEvents               UserAuditEvent[]              @relation("UserAuditTarget")
-  authoredAuditEvents       UserAuditEvent[]              @relation("UserAuditActor")
-  responsibleAgendaEvents   AgendaEvent[]                 @relation("AgendaEventResponsible")
-  createdAgendaEvents       AgendaEvent[]                 @relation("AgendaEventCreatedBy")
-  ownedAgendaEvents         AgendaEvent[]                 @relation("AgendaEventOwner")
-  agendaParticipations      AgendaEventParticipant[]
-  registeredSignatures      ContractSignature[]           @relation("ContractSignatureRegistradaBy")
-  activatedContracts        Contract[]                    @relation("ContractActivatedBy")
-  responsibleLeads          Lead[]                        @relation("LeadResponsible")
-  responsibleOpportunities  Opportunity[]                 @relation("OpportunityResponsible")
-  publicProfile             BrokerPublicProfile?
-  publicAddress             PublicProfileAddress?         @relation("BrokerPublicAddress")
-  updatedPublicAddresses    PublicProfileAddress[]        @relation("PublicAddressUpdatedBy")
-  receivedHighlights        AgencyProfileHighlight[]
-  agendaAuditEvents         AgendaEventAudit[]
-  canceledAgendaEvents      AgendaEvent[]                 @relation("AgendaEventCanceledBy")
-  outcomeAgendaEvents       AgendaEvent[]                 @relation("AgendaEventOutcomeRecordedBy")
-  createdContracts          Contract[]                    @relation("ContractCreatedBy")
-  canceledContracts         Contract[]                    @relation("ContractCanceledBy")
-  closedContracts           Contract[]                    @relation("ContractClosedBy")
-  uploadedContractDocuments ContractDocument[]
-  contractAuditEvents       ContractAuditEvent[]
-  paidCharges               Charge[]                      @relation("ChargePaidBy")
-  canceledCharges           Charge[]                      @relation("ChargeCanceledBy")
-  createdCharges            Charge[]                      @relation("ChargeCreatedBy")
-  uploadedChargeReceipts    ChargeReceipt[]               @relation("ChargeReceiptSentBy")
-  chargeAuditEvents         ChargeAuditEvent[]            @relation("ChargeAuditActor")
-  openedTickets             MaintenanceTicket[]           @relation("TicketOpenedBy")
-  completedTickets          MaintenanceTicket[]           @relation("TicketCompletedBy")
-  deletedTickets            MaintenanceTicket[]           @relation("TicketDeletedBy")
-  ticketActivities          MaintenanceTicketActivity[]   @relation("ActivityTicketAuthor")
-  requestedProviderChanges  ProviderChangeRequest[]       @relation("ChangeProviderRequester")
-  decidedProviderChanges    ProviderChangeRequest[]       @relation("ChangeProviderDecidedBy")
-  createdProviders          MaintenanceProvider[]         @relation("ProviderCreatedBy")
-  updatedProviders          MaintenanceProvider[]         @relation("ProviderUpdatedBy")
-  providerActivities        MaintenanceProviderActivity[] @relation("ActivityProviderAuthor")
-  opportunityActivities     OpportunityActivity[]         @relation("OpportunityActivityAuthor")
-  updatedContacts           Contact[]                     @relation("ContactUpdatedBy")
-  archivedContacts          Contact[]                     @relation("ContactArchivedBy")
-  updatedOpportunities      Opportunity[]                 @relation("OpportunityUpdatedBy")
-  archivedOpportunities     Opportunity[]                 @relation("OpportunityArchivedBy")
-  updatedTickets            MaintenanceTicket[]           @relation("TicketUpdatedBy")
-  updatedProperties         Property[]                    @relation("PropertyUpdatedBy")
-  propertyBrokerAccess      PropertyBrokerAccess[]
-  propertyAuditEvents       PropertyAuditEvent[]
-  favoriteProperties        FavoriteProperty[]
-  updatedLeads              Lead[]                        @relation("LeadUpdatedBy")
-  updatedBrokerProfiles     BrokerPublicProfile[]         @relation("BrokerProfileUpdatedBy")
-  updatedAgencyProfiles     AgencyPublicProfile[]         @relation("AgencyProfileUpdatedBy")
-  updatedContracts          Contract[]                    @relation("ContractUpdatedBy")
-  updatedAgendaEvents       AgendaEvent[]                 @relation("AgendaEventUpdatedBy")
-  updatedCharges            Charge[]                      @relation("ChargeUpdatedBy")
-  teamInvitation            TeamInvitation?               @relation("TeamInvitationUser")
-  createdTeamInvitations    TeamInvitation[]              @relation("TeamInvitationCreatedBy")
-  goals                     BrokerGoal[]                  @relation("BrokerGoalUser")
-  definedGoals              BrokerGoal[]                  @relation("BrokerGoalDefinidaBy")
-  sourceTransfers           PortfolioTransfer[]           @relation("PortfolioTransferSource")
-  targetTransfers           PortfolioTransfer[]           @relation("PortfolioTransferTarget")
-  authoredTransfers         PortfolioTransfer[]           @relation("PortfolioTransferAuthor")
-  requestedFaceChecks       FaceCheckSession[]
-  candidateFaceChecks       FaceCheckSession[]            @relation("FaceCheckCandidate")
+  tenant                     Tenant                        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  responsibleProperties      Property[]                    @relation("PropertyResponsible")
+  ownedProperties            Property[]                    @relation("PropertyOwner")
+  contractParties            ContractParty[]
+  responsibleTickets         MaintenanceTicket[]           @relation("TicketResponsible")
+  refreshTokens              RefreshToken[]
+  passwordResetCodes         PasswordResetCode[]
+  emailVerificationCodes     EmailVerificationCode[]
+  auditEvents                UserAuditEvent[]              @relation("UserAuditTarget")
+  authoredAuditEvents        UserAuditEvent[]              @relation("UserAuditActor")
+  responsibleAgendaEvents    AgendaEvent[]                 @relation("AgendaEventResponsible")
+  createdAgendaEvents        AgendaEvent[]                 @relation("AgendaEventCreatedBy")
+  ownedAgendaEvents          AgendaEvent[]                 @relation("AgendaEventOwner")
+  agendaParticipations       AgendaEventParticipant[]
+  registeredSignatures       ContractSignature[]           @relation("ContractSignatureRegistradaBy")
+  activatedContracts         Contract[]                    @relation("ContractActivatedBy")
+  responsibleLeads           Lead[]                        @relation("LeadResponsible")
+  responsibleOpportunities   Opportunity[]                 @relation("OpportunityResponsible")
+  publicProfile              BrokerPublicProfile?
+  publicAddress              PublicProfileAddress?         @relation("BrokerPublicAddress")
+  updatedPublicAddresses     PublicProfileAddress[]        @relation("PublicAddressUpdatedBy")
+  receivedHighlights         AgencyProfileHighlight[]
+  agendaAuditEvents          AgendaEventAudit[]
+  canceledAgendaEvents       AgendaEvent[]                 @relation("AgendaEventCanceledBy")
+  outcomeAgendaEvents        AgendaEvent[]                 @relation("AgendaEventOutcomeRecordedBy")
+  createdContracts           Contract[]                    @relation("ContractCreatedBy")
+  canceledContracts          Contract[]                    @relation("ContractCanceledBy")
+  closedContracts            Contract[]                    @relation("ContractClosedBy")
+  uploadedContractDocuments  ContractDocument[]
+  contractAuditEvents        ContractAuditEvent[]
+  contractAmendments         ContractAmendment[]           @relation("ContractAmendmentCreatedBy")
+  createdInspections         Inspection[]                  @relation("InspectionCreatedBy")
+  inspectionAcknowledgements InspectionAcknowledgement[]
+  paidCharges                Charge[]                      @relation("ChargePaidBy")
+  canceledCharges            Charge[]                      @relation("ChargeCanceledBy")
+  createdCharges             Charge[]                      @relation("ChargeCreatedBy")
+  uploadedChargeReceipts     ChargeReceipt[]               @relation("ChargeReceiptSentBy")
+  chargeAuditEvents          ChargeAuditEvent[]            @relation("ChargeAuditActor")
+  openedTickets              MaintenanceTicket[]           @relation("TicketOpenedBy")
+  completedTickets           MaintenanceTicket[]           @relation("TicketCompletedBy")
+  deletedTickets             MaintenanceTicket[]           @relation("TicketDeletedBy")
+  ticketActivities           MaintenanceTicketActivity[]   @relation("ActivityTicketAuthor")
+  requestedProviderChanges   ProviderChangeRequest[]       @relation("ChangeProviderRequester")
+  decidedProviderChanges     ProviderChangeRequest[]       @relation("ChangeProviderDecidedBy")
+  createdProviders           MaintenanceProvider[]         @relation("ProviderCreatedBy")
+  updatedProviders           MaintenanceProvider[]         @relation("ProviderUpdatedBy")
+  providerActivities         MaintenanceProviderActivity[] @relation("ActivityProviderAuthor")
+  opportunityActivities      OpportunityActivity[]         @relation("OpportunityActivityAuthor")
+  updatedContacts            Contact[]                     @relation("ContactUpdatedBy")
+  archivedContacts           Contact[]                     @relation("ContactArchivedBy")
+  updatedOpportunities       Opportunity[]                 @relation("OpportunityUpdatedBy")
+  archivedOpportunities      Opportunity[]                 @relation("OpportunityArchivedBy")
+  updatedTickets             MaintenanceTicket[]           @relation("TicketUpdatedBy")
+  updatedProperties          Property[]                    @relation("PropertyUpdatedBy")
+  propertyBrokerAccess       PropertyBrokerAccess[]
+  propertyAuditEvents        PropertyAuditEvent[]
+  favoriteProperties         FavoriteProperty[]
+  updatedLeads               Lead[]                        @relation("LeadUpdatedBy")
+  updatedBrokerProfiles      BrokerPublicProfile[]         @relation("BrokerProfileUpdatedBy")
+  updatedAgencyProfiles      AgencyPublicProfile[]         @relation("AgencyProfileUpdatedBy")
+  updatedContracts           Contract[]                    @relation("ContractUpdatedBy")
+  updatedAgendaEvents        AgendaEvent[]                 @relation("AgendaEventUpdatedBy")
+  updatedCharges             Charge[]                      @relation("ChargeUpdatedBy")
+  teamInvitation             TeamInvitation?               @relation("TeamInvitationUser")
+  createdTeamInvitations     TeamInvitation[]              @relation("TeamInvitationCreatedBy")
+  goals                      BrokerGoal[]                  @relation("BrokerGoalUser")
+  definedGoals               BrokerGoal[]                  @relation("BrokerGoalDefinidaBy")
+  sourceTransfers            PortfolioTransfer[]           @relation("PortfolioTransferSource")
+  targetTransfers            PortfolioTransfer[]           @relation("PortfolioTransferTarget")
+  authoredTransfers          PortfolioTransfer[]           @relation("PortfolioTransferAuthor")
+  requestedFaceChecks        FaceCheckSession[]
+  candidateFaceChecks        FaceCheckSession[]            @relation("FaceCheckCandidate")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -743,6 +746,7 @@ enum NotificationKind {
   MAINTENANCE_OPENED
   MAINTENANCE_UPDATED
   MAINTENANCE_COMPLETED
+  CONTRACT_EXPIRING
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,
@@ -1054,23 +1058,28 @@ model Contract {
   closedAt            DateTime?
   closedById          String?
   closureReason       String?
+  // Data de saída combinada num distrato ainda por vir: o contrato é encerrado nessa data.
+  scheduledExitDate   DateTime?
   dataRevision        Int             @default(0)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
-  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  activatedBy        User?                @relation("ContractActivatedBy", fields: [activatedById], references: [id], onDelete: SetNull)
-  createdBy          User?                @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  canceledBy         User?                @relation("ContractCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
-  closedBy           User?                @relation("ContractClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  tenant             Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  activatedBy        User?                  @relation("ContractActivatedBy", fields: [activatedById], references: [id], onDelete: SetNull)
+  createdBy          User?                  @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  canceledBy         User?                  @relation("ContractCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
+  closedBy           User?                  @relation("ContractClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   // Restrict (não Cascade): um contrato nunca pode desaparecer junto com o imóvel excluído.
-  property           Property             @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  sourceOpportunity  Opportunity          @relation(fields: [sourceOpportunityId], references: [id])
+  property           Property               @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  sourceOpportunity  Opportunity            @relation(fields: [sourceOpportunityId], references: [id])
   parties            ContractParty[]
   charges            Charge[]
   documents          ContractDocument[]
   maintenanceTickets MaintenanceTicket[]
   auditEvents        ContractAuditEvent[]
+  amendments         ContractAmendment[]
+  inspections        Inspection[]
+  expiryNotices      ContractExpiryNotice[]
 
   @@unique([id, tenantId])
   @@unique([tenantId, code])
@@ -1100,9 +1109,11 @@ model ContractDocument {
   contractRevision Int?
   uploadedById     String?
 
-  contract   Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
-  uploadedBy User?               @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  signatures ContractSignature[]
+  contract    Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  uploadedBy  User?               @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  signatures  ContractSignature[]
+  amendments  ContractAmendment[]
+  inspections Inspection[]
 
   @@index([contractId])
   @@map("contract_documents")
@@ -1168,6 +1179,56 @@ model ContractSignature {
   document      ContractDocument? @relation(fields: [documentId], references: [id], onDelete: NoAction)
 
   @@map("contract_signatures")
+}
+
+enum ContractAmendmentKind {
+  RENEWAL
+  AMENDMENT
+  TERMINATION
+}
+
+// Versão do contrato: cada renovação, aditivo ou distrato guarda o que valia antes e o que passou
+// a valer, então o contrato original continua consultável.
+model ContractAmendment {
+  id            String                @id @default(cuid())
+  tenantId      String
+  contractId    String
+  version       Int
+  kind          ContractAmendmentKind
+  effectiveDate DateTime              @db.Date
+  reason        String?
+  before        Json
+  after         Json
+  penaltyAmount Decimal?              @db.Decimal(12, 2)
+  documentId    String?
+  createdById   String?
+  createdAt     DateTime              @default(now())
+
+  contract  Contract          @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  document  ContractDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdBy User?             @relation("ContractAmendmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([contractId, version])
+  @@index([tenantId, contractId])
+  @@index([documentId])
+  @@index([createdById])
+  @@map("contract_amendments")
+}
+
+// Registra o aviso de vencimento já enviado (90, 60 ou 30 dias) para a data de término vigente.
+model ContractExpiryNotice {
+  id         String   @id @default(cuid())
+  tenantId   String
+  contractId String
+  endDate    DateTime @db.Date
+  daysBefore Int
+  sentAt     DateTime @default(now())
+
+  contract Contract @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([contractId, endDate, daysBefore])
+  @@index([tenantId, contractId])
+  @@map("contract_expiry_notices")
 }
 
 enum ContractAuditAction {
@@ -1997,4 +2058,98 @@ model InstagramPublication {
   @@index([oauthUserId])
   @@index([status, nextAttemptAt])
   @@map("instagram_publications")
+}
+
+enum InspectionKind {
+  ENTRY
+  EXIT
+}
+
+enum InspectionStatus {
+  DRAFT
+  COMPLETED
+}
+
+enum InspectionItemCondition {
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+  DAMAGED
+}
+
+// Vistoria digital de um contrato: no máximo uma de entrada e uma de saída.
+model Inspection {
+  id               String           @id @default(cuid())
+  tenantId         String
+  contractId       String
+  kind             InspectionKind
+  status           InspectionStatus @default(DRAFT)
+  notes            String?
+  completedAt      DateTime?
+  reportDocumentId String?
+  createdById      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  contract         Contract                    @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  reportDocument   ContractDocument?           @relation(fields: [reportDocumentId], references: [id], onDelete: SetNull)
+  createdBy        User?                       @relation("InspectionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  items            InspectionItem[]
+  acknowledgements InspectionAcknowledgement[]
+
+  @@unique([contractId, kind])
+  @@index([tenantId, contractId])
+  @@index([reportDocumentId])
+  @@index([createdById])
+  @@map("inspections")
+}
+
+model InspectionItem {
+  id           String                  @id @default(cuid())
+  inspectionId String
+  room         String
+  name         String
+  condition    InspectionItemCondition
+  notes        String?
+  position     Int                     @default(0)
+  createdAt    DateTime                @default(now())
+
+  inspection Inspection        @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  photos     InspectionPhoto[]
+
+  @@index([inspectionId])
+  @@map("inspection_items")
+}
+
+model InspectionPhoto {
+  id          String   @id @default(cuid())
+  itemId      String
+  objectKey   String
+  contentType String
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+
+  item InspectionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("inspection_photos")
+}
+
+// Ciência de cada parte (locatário ou proprietário) sobre a vistoria concluída.
+model InspectionAcknowledgement {
+  id             String            @id @default(cuid())
+  inspectionId   String
+  userId         String
+  role           ContractPartyRole
+  agreed         Boolean
+  comment        String?
+  acknowledgedAt DateTime          @default(now())
+
+  inspection Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([inspectionId, userId])
+  @@index([userId])
+  @@map("inspection_acknowledgements")
 }

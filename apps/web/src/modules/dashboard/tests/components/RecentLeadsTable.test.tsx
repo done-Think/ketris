@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { RecentLeadsTable } from '../../components/RecentLeadsTable'
 import { recentLead } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('RecentLeadsTable', () => {
   it('mostra a mensagem de vazio', () => {

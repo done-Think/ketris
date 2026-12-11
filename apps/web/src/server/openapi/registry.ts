@@ -7,6 +7,7 @@ import { registerAuthOpenApi } from '@server/auth/openapi'
 import { registerContractsOpenApi } from '@server/contracts/openapi'
 import { registerCrmOpenApi } from '@server/crm/openapi'
 import { registerDashboardOpenApi } from '@server/dashboard/openapi'
+import { registerInspectionsOpenApi } from '@server/inspections/openapi'
 import { registerFinancialOpenApi } from '@server/financial/openapi'
 import { registerMaintenanceOpenApi } from '@server/maintenance/openapi'
 import { registerMarketplaceOpenApi } from '@server/marketplace/openapi'
@@ -39,6 +40,7 @@ registerInstagramOpenApi(registry)
 registerAgendaOpenApi(registry)
 registerContractsOpenApi(registry)
 registerFinancialOpenApi(registry)
+registerInspectionsOpenApi(registry)
 registerMaintenanceOpenApi(registry)
 registerAgencyDashboardOpenApi(registry)
 registerDashboardOpenApi(registry)

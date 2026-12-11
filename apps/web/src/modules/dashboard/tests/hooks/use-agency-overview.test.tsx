@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAgencyOverview } from '../../hooks/use-agency-overview'
 import { dashboardService } from '../../services/dashboard-service'
 import { apiAgencyOverview } from '../fixtures/dashboard'
-import { DashboardTestProviders } from '../fixtures/render'
+import { TestProviders } from '@/test/render'
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: { tenantId: 'tenant-1', user: { id: 'owner-1' } } }),
@@ -20,7 +20,7 @@ describe('useAgencyOverview', () => {
 
   it('não pede os dados da imobiliária quando desabilitado', () => {
     const { result } = renderHook(() => useAgencyOverview(false), {
-      wrapper: DashboardTestProviders,
+      wrapper: TestProviders,
     })
 
     expect(dashboardService.getAgencyOverview).not.toHaveBeenCalled()
@@ -29,7 +29,7 @@ describe('useAgencyOverview', () => {
 
   it('converte o resumo da imobiliária ', async () => {
     const { result } = renderHook(() => useAgencyOverview(true), {
-      wrapper: DashboardTestProviders,
+      wrapper: TestProviders,
     })
 
     await waitFor(() => expect(result.current.overview).not.toBeNull())

@@ -92,6 +92,12 @@ describe('ContractDetailHeader — reajuste', () => {
     onCancel: vi.fn(),
     onClose: vi.fn(),
     onAdjustRent: vi.fn(),
+    canRenew: false,
+    canAmend: false,
+    canTerminate: false,
+    onRenew: vi.fn(),
+    onAmend: vi.fn(),
+    onTerminate: vi.fn(),
   }
 
   it('oferece "Reajustar aluguel" só quando o contrato permite', () => {

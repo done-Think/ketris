@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createTenantAdminRequestSchema } from './create-tenant-admin.schema'
+import { createTenantAdminRequestSchema } from '../../schemas/create-tenant-admin.schema'
 
 describe('createTenantAdminRequestSchema', () => {
   it('aceita senha de exatamente 72 bytes', () => {

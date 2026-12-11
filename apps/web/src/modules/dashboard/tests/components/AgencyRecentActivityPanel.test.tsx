@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { AgencyRecentActivityPanel } from '../../components/AgencyRecentActivityPanel'
 import { agencyActivity } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('AgencyRecentActivityPanel', () => {
   it('monta a frase com e sem corretor', () => {
