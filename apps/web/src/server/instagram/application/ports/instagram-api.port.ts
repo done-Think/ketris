@@ -41,8 +41,10 @@ export interface InstagramMedia {
     tenantId: string,
     jobId: string,
     urls: string[],
-    crops?: InstagramPhotoCrop[],
+    crops: InstagramPhotoCrop[],
+    holdsLease: () => Promise<boolean>,
   ): Promise<string[]>
   url(jobId: string, index: number): string
-  remove(keys: string[]): Promise<void>
+  remove(keys: string[], deadline?: number): Promise<void>
+  removePrefix(prefix: string, deadline?: number): Promise<void>
 }

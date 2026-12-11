@@ -13633,7 +13633,7 @@
       "post": {
         "tags": ["Instagram (Meta)"],
         "summary": "Callback de desautorização da Meta",
-        "description": "Remove os dados da integração do usuário indicado no `signed_request`.",
+        "description": "Registra a exclusão dos dados da integração do usuário indicado no `signed_request`, bloqueia trabalho novo e faz a limpeza imediata. A cron conclui a exclusão.",
         "requestBody": {
           "required": true,
           "content": {
@@ -13653,7 +13653,7 @@
         },
         "responses": {
           "200": {
-            "description": "Dados removidos.",
+            "description": "Exclusão registrada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13679,7 +13679,7 @@
       "post": {
         "tags": ["Instagram (Meta)"],
         "summary": "Callback de exclusão de dados da Meta",
-        "description": "Remove os dados da integração e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta.",
+        "description": "Registra a exclusão, faz a limpeza imediata e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta. A exclusão fica pendente até a próxima varredura da cron.",
         "requestBody": {
           "required": true,
           "content": {
@@ -13699,7 +13699,7 @@
         },
         "responses": {
           "200": {
-            "description": "Exclusão concluída.",
+            "description": "Exclusão registrada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13738,7 +13738,7 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comprovante assinado devolvido em data-deletion."
+              "description": "Código de confirmação devolvido em data-deletion, ou o comprovante assinado antigo."
             },
             "required": true,
             "name": "receipt",
@@ -13747,18 +13747,25 @@
         ],
         "responses": {
           "200": {
-            "description": "Exclusão concluída.",
+            "description": "Estado da exclusão.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "confirmation_code": { "type": "string" },
-                    "completed_at": { "type": "string", "format": "date-time" },
-                    "status": { "type": "string", "enum": ["completed"] },
+                    "status": { "type": "string", "enum": ["pending", "completed"] },
+                    "requested_at": { "type": "string", "nullable": true, "format": "date-time" },
+                    "completed_at": { "type": "string", "nullable": true, "format": "date-time" },
                     "scope": { "type": "string" }
                   },
-                  "required": ["confirmation_code", "completed_at", "status", "scope"]
+                  "required": [
+                    "confirmation_code",
+                    "status",
+                    "requested_at",
+                    "completed_at",
+                    "scope"
+                  ]
                 }
               }
             }

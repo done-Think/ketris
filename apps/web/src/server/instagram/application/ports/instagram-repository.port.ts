@@ -1,6 +1,7 @@
 import type {
   InstagramActor,
   InstagramConnection,
+  InstagramDeletionRequest,
   InstagramPublication,
   InstagramPublicationPatch,
   InstagramProperty,
@@ -21,8 +22,16 @@ export interface InstagramRepository {
   saveConnection(connection: InstagramConnection): Promise<void>
   refreshConnection(connection: InstagramConnection): Promise<boolean>
   disconnect(tenantId: string, userId: string): Promise<void>
+  requestDeletion(userId: string): Promise<InstagramDeletionRequest>
+  fenceDeletion(userId: string): Promise<void>
+  holdsLease(job: InstagramPublication): Promise<boolean>
   deleteByOAuthUser(userId: string): Promise<void>
-  deletionMediaKeys(userId: string): Promise<string[]>
+  claimDeletion(): Promise<InstagramDeletionRequest | null>
+  completeDeletion(request: InstagramDeletionRequest): Promise<void>
+  failDeletion(request: InstagramDeletionRequest, errorCode: string): Promise<void>
+  releaseDeletion(request: InstagramDeletionRequest): Promise<void>
+  deletionRequest(code: string): Promise<InstagramDeletionRequest | null>
+  purgeCompletedDeletions(): Promise<void>
   expiringConnections(): Promise<InstagramConnection[]>
   recordRefreshAttempt(connection: InstagramConnection): Promise<void>
   property(tenantId: string, propertyId: string): Promise<InstagramProperty | null>

@@ -8,8 +8,8 @@ import type { InstagramMaintenanceResult } from '../../types/instagram'
 import type { InstagramRepository } from '../ports/instagram-repository.port'
 import type { ProcessInstagramPublicationUseCase } from './process-instagram-publication.use-case'
 
-const jobsBudgetMs = 60_000
-const totalBudgetMs = 90_000
+const jobsBudgetMs = 45_000
+const totalBudgetMs = 65_000
 
 export class RunInstagramMaintenanceUseCase {
   constructor(

@@ -9,6 +9,7 @@ import type { FailureReporter } from '@server/shared/observability/failure-repor
 import type { InstagramRepository } from '../../application/ports/instagram-repository.port'
 import type {
   InstagramConnection,
+  InstagramDeletionRequest,
   InstagramPublication,
   InstagramActor,
 } from '../../types/instagram'
@@ -50,6 +51,19 @@ export function publication(): InstagramPublication {
     createdAt: new Date(),
   }
 }
+export function deletionRequest(): InstagramDeletionRequest {
+  return {
+    code: '5f2b8f4e-8c1a-4a57-9d63-3c1f0b7e2a10',
+    oauthUserId: '456',
+    preparedKeys: ['instagram/tenant-a/job-1/run-1/0.jpg'],
+    prefixes: ['instagram/tenant-a/job-1/', 'properties/tenant-a/instagram/job-1/'],
+    status: 'PENDING',
+    sweepAfter: new Date(),
+    leaseToken: 'deletion-lease',
+    createdAt: new Date(),
+    completedAt: null,
+  }
+}
 export function dependencies() {
   const repository = {
     actor: vi.fn<InstagramRepository['actor']>().mockResolvedValue(actor),
@@ -59,10 +73,22 @@ export function dependencies() {
     saveConnection: vi.fn<InstagramRepository['saveConnection']>().mockResolvedValue(undefined),
     refreshConnection: vi.fn<InstagramRepository['refreshConnection']>().mockResolvedValue(true),
     disconnect: vi.fn<InstagramRepository['disconnect']>().mockResolvedValue(undefined),
+    requestDeletion: vi
+      .fn<InstagramRepository['requestDeletion']>()
+      .mockResolvedValue(deletionRequest()),
+    fenceDeletion: vi.fn<InstagramRepository['fenceDeletion']>().mockResolvedValue(undefined),
+    holdsLease: vi.fn<InstagramRepository['holdsLease']>().mockResolvedValue(true),
     deleteByOAuthUser: vi
       .fn<InstagramRepository['deleteByOAuthUser']>()
       .mockResolvedValue(undefined),
-    deletionMediaKeys: vi.fn<InstagramRepository['deletionMediaKeys']>().mockResolvedValue([]),
+    claimDeletion: vi.fn<InstagramRepository['claimDeletion']>().mockResolvedValue(null),
+    completeDeletion: vi.fn<InstagramRepository['completeDeletion']>().mockResolvedValue(undefined),
+    failDeletion: vi.fn<InstagramRepository['failDeletion']>().mockResolvedValue(undefined),
+    releaseDeletion: vi.fn<InstagramRepository['releaseDeletion']>().mockResolvedValue(undefined),
+    deletionRequest: vi.fn<InstagramRepository['deletionRequest']>().mockResolvedValue(null),
+    purgeCompletedDeletions: vi
+      .fn<InstagramRepository['purgeCompletedDeletions']>()
+      .mockResolvedValue(undefined),
     expiringConnections: vi.fn<InstagramRepository['expiringConnections']>().mockResolvedValue([]),
     recordRefreshAttempt: vi
       .fn<InstagramRepository['recordRefreshAttempt']>()
@@ -132,6 +158,7 @@ export function dependencies() {
       .fn<InstagramMedia['url']>()
       .mockReturnValue('https://ketris.example/photo.jpg?signature=signed'),
     remove: vi.fn<InstagramMedia['remove']>().mockResolvedValue(undefined),
+    removePrefix: vi.fn<InstagramMedia['removePrefix']>().mockResolvedValue(undefined),
   } satisfies InstagramMedia
   const failures = { report: vi.fn<FailureReporter['report']>() } satisfies FailureReporter
   return { repository, api, vault, media, failures }

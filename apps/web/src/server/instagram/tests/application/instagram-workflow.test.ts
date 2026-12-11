@@ -3,7 +3,13 @@ import { ConnectInstagramUseCase } from '../../application/use-cases/connect-ins
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
 import { InstagramError } from '../../domain/errors'
-import { actor, connection, dependencies, publication } from '../fixtures/instagram'
+import {
+  actor,
+  connection,
+  deletionRequest,
+  dependencies,
+  publication,
+} from '../fixtures/instagram'
 import { DeleteInstagramDataUseCase } from '../../application/use-cases/delete-instagram-data.use-case'
 
 describe('Instagram repost media cleanup', () => {
@@ -707,21 +713,51 @@ describe('Instagram publication failure reporting', () => {
 })
 
 describe('Instagram data deletion', () => {
-  it('removes generated copies before acknowledging metadata deletion', async () => {
+  it('records the request before erasing the recorded copies, the job folders and the rows', async () => {
     const d = dependencies()
-    d.repository.deletionMediaKeys.mockResolvedValue(['properties/tenant-a/instagram/job/0.jpg'])
-    await new DeleteInstagramDataUseCase(d.repository, d.media).execute('456')
-    expect(d.media.remove).toHaveBeenCalledWith(['properties/tenant-a/instagram/job/0.jpg'])
-    expect(d.media.remove.mock.invocationCallOrder[0]).toBeLessThan(
-      d.repository.deleteByOAuthUser.mock.invocationCallOrder[0],
+    const request = deletionRequest()
+    const deadline = Date.now() + 60_000
+
+    const code = await new DeleteInstagramDataUseCase(d.repository, d.media, d.failures).execute(
+      '456',
+      deadline,
     )
+
+    expect(code).toBe(request.code)
+    expect(d.repository.requestDeletion).toHaveBeenCalledWith('456')
+    expect(d.media.remove).toHaveBeenCalledWith(request.preparedKeys, deadline)
+    expect(d.media.removePrefix.mock.calls).toEqual(
+      request.prefixes.map((prefix) => [prefix, deadline]),
+    )
+    const recordedAt = d.repository.requestDeletion.mock.invocationCallOrder[0]
+    const deletedAt = d.repository.deleteByOAuthUser.mock.invocationCallOrder[0]
+    expect(recordedAt).toBeLessThan(d.media.remove.mock.invocationCallOrder[0])
+    expect(d.media.remove.mock.invocationCallOrder[0]).toBeLessThan(deletedAt)
+    expect(Math.max(...d.media.removePrefix.mock.invocationCallOrder)).toBeLessThan(deletedAt)
+    expect(d.failures.report).not.toHaveBeenCalled()
   })
-  it('does not acknowledge deletion when storage cleanup fails', async () => {
+  it.each(['remove', 'removePrefix'] as const)(
+    'keeps the rows and returns the pending code when %s fails in storage',
+    async (operation) => {
+      const d = dependencies()
+      d.media[operation].mockRejectedValue(new Error('storage denied'))
+
+      expect(
+        await new DeleteInstagramDataUseCase(d.repository, d.media, d.failures).execute('456'),
+      ).toBe(deletionRequest().code)
+      expect(d.repository.deleteByOAuthUser).not.toHaveBeenCalled()
+      expect(d.failures.report).toHaveBeenCalledWith(
+        expect.objectContaining({ module: 'instagram', operation: 'data_deletion' }),
+      )
+    },
+  )
+  it('fails without a code when the request cannot be recorded', async () => {
     const d = dependencies()
-    d.media.remove.mockRejectedValue(new Error('storage denied'))
+    d.repository.requestDeletion.mockRejectedValue(new Error('database unavailable'))
+
     await expect(
-      new DeleteInstagramDataUseCase(d.repository, d.media).execute('456'),
-    ).rejects.toThrow()
-    expect(d.repository.deleteByOAuthUser).not.toHaveBeenCalled()
+      new DeleteInstagramDataUseCase(d.repository, d.media, d.failures).execute('456'),
+    ).rejects.toThrow('database unavailable')
+    expect(d.media.remove).not.toHaveBeenCalled()
   })
 })

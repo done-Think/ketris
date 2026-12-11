@@ -2121,7 +2121,7 @@ export interface paths {
     put?: never
     /**
      * Callback de exclusão de dados da Meta
-     * @description Remove os dados da integração e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta.
+     * @description Registra a exclusão, faz a limpeza imediata e devolve a URL de acompanhamento e o código de confirmação exigidos pela Meta. A exclusão fica pendente até a próxima varredura da cron.
      */
     post: operations['postInstagramDataDeletion']
     delete?: never
@@ -2141,7 +2141,7 @@ export interface paths {
     put?: never
     /**
      * Callback de desautorização da Meta
-     * @description Remove os dados da integração do usuário indicado no `signed_request`.
+     * @description Registra a exclusão dos dados da integração do usuário indicado no `signed_request`, bloqueia trabalho novo e faz a limpeza imediata. A cron conclui a exclusão.
      */
     post: operations['postInstagramDeauthorize']
     delete?: never
@@ -17973,7 +17973,7 @@ export interface operations {
       }
     }
     responses: {
-      /** @description Exclusão concluída. */
+      /** @description Exclusão registrada. */
       200: {
         headers: {
           [name: string]: unknown
@@ -18023,7 +18023,7 @@ export interface operations {
       }
     }
     responses: {
-      /** @description Dados removidos. */
+      /** @description Exclusão registrada. */
       200: {
         headers: {
           [name: string]: unknown
@@ -18057,7 +18057,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Exclusão concluída. */
+      /** @description Estado da exclusão. */
       200: {
         headers: {
           [name: string]: unknown
@@ -18065,11 +18065,13 @@ export interface operations {
         content: {
           'application/json': {
             /** Format: date-time */
-            completed_at: string
+            completed_at: string | null
             confirmation_code: string
+            /** Format: date-time */
+            requested_at: string | null
             scope: string
             /** @enum {string} */
-            status: 'completed'
+            status: 'pending' | 'completed'
           }
         }
       }

@@ -63,6 +63,7 @@ model Tenant {
   notificationPreferences NotificationPreference[]
   instagramConnections    InstagramConnection[]
   instagramPublications   InstagramPublication[]
+  instagramOAuthStates    InstagramOAuthState[]
 
   @@map("tenants")
 }
@@ -280,6 +281,9 @@ model User {
   authoredTransfers          PortfolioTransfer[]           @relation("PortfolioTransferAuthor")
   requestedFaceChecks        FaceCheckSession[]
   candidateFaceChecks        FaceCheckSession[]            @relation("FaceCheckCandidate")
+  instagramConnections       InstagramConnection[]
+  instagramOAuthStates       InstagramOAuthState[]
+  instagramPublications      InstagramPublication[]
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -496,22 +500,23 @@ model Property {
   updatedAt             DateTime          @updatedAt
   updatedById           String?
 
-  tenant             Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  updatedBy          User?                  @relation("PropertyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  responsible        User                   @relation("PropertyResponsible", fields: [responsibleId], references: [id])
-  owner              User?                  @relation("PropertyOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  ownerContact       Contact?               @relation(fields: [ownerContactId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  address            PropertyAddress?
-  media              PropertyMedia[]
-  opportunities      Opportunity[]
-  leads              Lead[]
-  auditEvents        PropertyAuditEvent[]
-  contracts          Contract[]
-  agendaEvents       AgendaEvent[]
-  maintenanceTickets MaintenanceTicket[]
-  brokerAccess       PropertyBrokerAccess[]
-  faceCheckSessions  FaceCheckSession[]
-  favorites          FavoriteProperty[]
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy             User?                  @relation("PropertyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  responsible           User                   @relation("PropertyResponsible", fields: [responsibleId], references: [id])
+  owner                 User?                  @relation("PropertyOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  ownerContact          Contact?               @relation(fields: [ownerContactId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  address               PropertyAddress?
+  media                 PropertyMedia[]
+  opportunities         Opportunity[]
+  leads                 Lead[]
+  auditEvents           PropertyAuditEvent[]
+  contracts             Contract[]
+  agendaEvents          AgendaEvent[]
+  maintenanceTickets    MaintenanceTicket[]
+  brokerAccess          PropertyBrokerAccess[]
+  faceCheckSessions     FaceCheckSession[]
+  favorites             FavoriteProperty[]
+  instagramPublications InstagramPublication[]
 
   @@unique([id, tenantId])
   @@index([tenantId])
@@ -2000,6 +2005,7 @@ model InstagramConnection {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   tenant             Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  connector          User      @relation(fields: [connectedBy, tenantId], references: [id, tenantId], onDelete: NoAction)
 
   @@id([tenantId, connectedBy])
   @@map("instagram_connections")
@@ -2011,6 +2017,8 @@ model InstagramOAuthState {
   actorId      String
   verifierHash String
   expiresAt    DateTime
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor        User     @relation(fields: [actorId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   @@index([expiresAt])
   @@map("instagram_oauth_states")
@@ -2053,11 +2061,38 @@ model InstagramPublication {
   createdAt          DateTime                   @default(now())
   updatedAt          DateTime                   @updatedAt
   tenant             Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  property           Property                   @relation(fields: [propertyId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  requester          User                       @relation(fields: [requestedBy, tenantId], references: [id, tenantId], onDelete: NoAction)
 
   @@index([tenantId, requestedBy, propertyId])
   @@index([oauthUserId])
   @@index([status, nextAttemptAt])
   @@map("instagram_publications")
+}
+
+enum InstagramDeletionStatus {
+  PENDING
+  COMPLETED
+}
+
+model InstagramDeletionRequest {
+  code          String                  @id
+  oauthUserId   String?
+  preparedKeys  String[]                @default([])
+  prefixes      String[]                @default([])
+  status        InstagramDeletionStatus @default(PENDING)
+  sweepAfter    DateTime
+  attempts      Int                     @default(0)
+  lastErrorCode String?
+  leaseToken    String?
+  lockedUntil   DateTime?
+  createdAt     DateTime                @default(now())
+  completedAt   DateTime?
+
+  @@index([oauthUserId, status])
+  @@index([status, sweepAfter])
+  @@index([completedAt])
+  @@map("instagram_deletion_requests")
 }
 
 enum InspectionKind {
