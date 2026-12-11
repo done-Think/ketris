@@ -5,7 +5,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { Component, type ComponentType, type ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import CrmError from '@/app/[locale]/(dashboard)/crm/error'
 import DashboardError from '@/app/[locale]/(dashboard)/dashboard/error'
@@ -15,10 +15,13 @@ import { usePathname } from '@/i18n/navigation'
 import { PlatformShell } from '@modules/platform'
 import { AppShell } from '@shared/components/layout/AppShell'
 import { makeQueryClient } from '@shared/lib/query/query-client'
+import { startSentry } from '@shared/lib/telemetry/browser-sentry'
 import { theme } from '@shared/theme/theme'
 import type { RouteErrorProps } from '@shared/types/route-error'
 
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn(), addBreadcrumb: vi.fn() }))
+
+beforeAll(() => startSentry(() => undefined))
 vi.mock('next-auth/react', () => ({ useSession: vi.fn(), signOut: vi.fn() }))
 vi.mock('@modules/platform/hooks/use-platform-actor', () => ({
   usePlatformActor: () => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }),

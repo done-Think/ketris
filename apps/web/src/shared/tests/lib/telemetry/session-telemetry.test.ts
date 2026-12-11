@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/nextjs'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { reportLogoutRevocationFailure } from '@shared/lib/telemetry/session-telemetry'
+import { startSentry } from '@shared/lib/telemetry/browser-sentry'
 
 vi.mock('@sentry/nextjs', () => ({
   withScope: vi.fn((callback: (scope: unknown) => void) => callback(scope)),
@@ -12,6 +13,8 @@ const processors: Array<(event: Record<string, unknown>) => Record<string, unkno
 const scope = {
   addEventProcessor: (processor: (typeof processors)[number]) => processors.push(processor),
 }
+
+beforeAll(() => startSentry(() => undefined))
 
 describe('reportLogoutRevocationFailure', () => {
   beforeEach(() => {

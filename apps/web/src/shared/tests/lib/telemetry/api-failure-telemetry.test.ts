@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/nextjs'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { reportApiFailure } from '@shared/lib/telemetry/api-failure-telemetry'
+import { startSentry } from '@shared/lib/telemetry/browser-sentry'
 
 const scope = vi.hoisted(() => ({
   processors: [] as Array<(event: Record<string, unknown>) => Record<string, unknown>>,
@@ -36,6 +37,8 @@ function processed() {
     ...sentEvent,
   } as Record<string, unknown>)
 }
+
+beforeAll(() => startSentry(() => undefined))
 
 describe('reportApiFailure', () => {
   beforeEach(() => {

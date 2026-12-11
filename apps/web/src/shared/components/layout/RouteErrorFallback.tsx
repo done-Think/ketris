@@ -3,12 +3,12 @@
 import { styles } from '@shared/styles/route-error-fallback.styles'
 
 import { useEffect, useState } from 'react'
-import * as Sentry from '@sentry/nextjs'
 import { Button, Stack, Typography } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import { wasUnmountedSince } from '@shared/lib/query/unmounted-queries'
+import { withSentry } from '@shared/lib/telemetry/browser-sentry'
 import type { RouteErrorFallbackProps } from '@shared/types/route-error'
 
 function serverDigest(error: unknown) {
@@ -30,15 +30,19 @@ export function RouteErrorFallback({ error, retry, boundary }: RouteErrorFallbac
     // A digest means a Server Component failed. onRequestError (instrumentation.ts) already
     // reported it on the server, so keep only a breadcrumb that links the two.
     if (digest) {
-      Sentry.addBreadcrumb({
-        category: 'route-error',
-        level: 'error',
-        message: `Route error boundary "${boundary}" rendered a server error`,
-        data: { digest },
-      })
+      withSentry((Sentry) =>
+        Sentry.addBreadcrumb({
+          category: 'route-error',
+          level: 'error',
+          message: `Route error boundary "${boundary}" rendered a server error`,
+          data: { digest },
+        }),
+      )
       return
     }
-    Sentry.captureException(error, { tags: { 'route.error_boundary': boundary } })
+    withSentry((Sentry) =>
+      Sentry.captureException(error, { tags: { 'route.error_boundary': boundary } }),
+    )
   }, [error, boundary])
 
   async function handleRetry() {

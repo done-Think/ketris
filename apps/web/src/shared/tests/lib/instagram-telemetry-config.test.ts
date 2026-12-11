@@ -25,7 +25,10 @@ describe('Instagram telemetry integration', () => {
     async (runtime) => {
       if (runtime === 'server') await import('@/sentry.server.config')
       else if (runtime === 'edge') await import('@/sentry.edge.config')
-      else await import('@/instrumentation-client')
+      else {
+        await import('@/instrumentation-client')
+        await vi.waitFor(() => expect(mocks.init).toHaveBeenCalledTimes(1))
+      }
       const options = mocks.init.mock.calls[0][0]
       for (const hook of [
         'beforeSend',
