@@ -43,18 +43,13 @@ const propertyImportFields = z.object({
   areaSqm: z.number().nonnegative().nullable(),
   street: text(address.street),
   number: text(address.number),
-  complement: text(z.string().min(1)).nullable(),
+  complement: z.string().trim().min(1).pipe(spreadsheetTextCellSchema).nullable(),
   neighborhood: text(address.neighborhood),
   city: text(address.city),
   state: address.state,
   zipCode: address.zipCode,
-  ownerEmail: text(
-    z
-      .string()
-      .email()
-      .transform((value) => value.toLowerCase()),
-  ).nullable(),
-  description: text(z.string().min(1).max(10000)).nullable(),
+  ownerEmail: z.string().trim().toLowerCase().email().pipe(spreadsheetTextCellSchema).nullable(),
+  description: z.string().trim().min(1).max(10000).pipe(spreadsheetTextCellSchema).nullable(),
 })
 
 const rentalPriceOnlyForBoth = (value: { purpose: string; rentalPrice: number | null }) =>

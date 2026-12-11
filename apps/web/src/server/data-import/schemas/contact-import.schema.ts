@@ -25,7 +25,7 @@ const contactImportFields = z.object({
     .refine((value) => /^[\d\s()+.-]+$/.test(value), validationRefinement('phoneInvalid'))
     .nullable(),
   type: z.enum(contactImportTypes),
-  notes: spreadsheetTextCellSchema.pipe(crmNotesSchema).nullable(),
+  notes: crmNotesSchema.pipe(spreadsheetTextCellSchema).nullable(),
 })
 
 export const contactImportDataSchema = contactImportFields.strict().openapi('ContactImportData')

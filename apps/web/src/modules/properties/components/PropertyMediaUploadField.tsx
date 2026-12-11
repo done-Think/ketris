@@ -1,4 +1,5 @@
-import { styles, getDropzoneStyles } from '../styles/property-media-upload-field.styles'
+import { getDropzoneStyles } from '@shared/styles/dropzone.styles'
+import { styles } from '../styles/property-media-upload-field.styles'
 import { useCallback } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import { Box, Button, CircularProgress, IconButton, Stack, Typography } from '@mui/material'

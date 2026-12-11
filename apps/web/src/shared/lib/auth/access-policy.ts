@@ -22,6 +22,7 @@ export type DashboardFeature =
   | 'maintenance'
   | 'finance'
   | 'charges'
+  | 'dataImport'
 
 /**
  * Single source of truth for what each profile may open. The sidebar is derived from it and the
@@ -43,6 +44,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'maintenance',
     'finance',
     'charges',
+    'dataImport',
   ],
   SOLO_BROKER: [
     'dashboard',
@@ -57,6 +59,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agenda',
     'maintenance',
     'charges',
+    'dataImport',
   ],
   INDIVIDUAL_OWNER: [
     'properties',
@@ -69,6 +72,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agenda',
     'maintenance',
     'charges',
+    'dataImport',
   ],
   // The overview of a team broker is filled with their own leads and visits, not the agency's.
   AGENT: [
@@ -134,6 +138,7 @@ export const dashboardFeatureHrefs = {
   maintenance: '/dashboard/maintenance',
   finance: '/dashboard/finance',
   charges: '/dashboard/finance/charges',
+  dataImport: '/dashboard/import',
 } as const satisfies Record<DashboardFeature, string>
 
 /** First screen a profile may open; where `/dashboard` sends people who have no overview. */

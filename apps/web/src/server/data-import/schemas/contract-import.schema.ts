@@ -50,7 +50,7 @@ const contractImportFields = z.object({
   endDate: z.string().date(),
   adjustmentIndex: adjustmentIndexSchema,
   guaranteeType: contractGuaranteeTypeSchema,
-  notes: spreadsheetTextCellSchema.pipe(z.string().min(1).max(10000)).nullable(),
+  notes: z.string().trim().min(1).max(10000).pipe(spreadsheetTextCellSchema).nullable(),
   owner: contractImportPartySchema,
   tenant: contractImportPartySchema,
   guarantor: contractImportPartySchema.nullable(),

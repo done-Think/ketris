@@ -665,7 +665,7 @@
           "email": { "type": "string" },
           "phone": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 32 },
           "type": { "type": "string", "enum": ["OWNER", "RENTER"] },
-          "notes": { "type": "string" }
+          "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 }
         },
         "required": ["name", "email", "phone", "type", "notes"],
         "additionalProperties": false
@@ -677,7 +677,7 @@
           "email": { "type": "string" },
           "phone": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 32 },
           "type": { "type": "string", "enum": ["OWNER", "RENTER"] },
-          "notes": { "type": "string" },
+          "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "rowNumber": { "type": "integer", "minimum": 2, "maximum": 2001 }
         },
         "required": ["name", "email", "phone", "type", "notes", "rowNumber"],
@@ -984,7 +984,7 @@
             "type": "string",
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
-          "notes": { "type": "string" },
+          "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "owner": {
             "type": "object",
             "properties": {
@@ -1052,7 +1052,7 @@
             "type": "string",
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
-          "notes": { "type": "string" },
+          "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "owner": {
             "type": "object",
             "properties": {
@@ -3801,7 +3801,7 @@
           "areaSqm": { "type": "number", "nullable": true, "minimum": 0 },
           "street": { "type": "string" },
           "number": { "type": "string" },
-          "complement": { "type": "string" },
+          "complement": { "type": "string", "nullable": true, "minLength": 1 },
           "neighborhood": { "type": "string" },
           "city": { "type": "string" },
           "state": { "type": "string", "minLength": 2, "maxLength": 2 },
@@ -3811,8 +3811,8 @@
             "description": "CEP brasileiro com 8 dígitos, a partir de 01000-000 e sem todos os dígitos repetidos (00000-000, 11111-111…). Pontos, espaços e hífen são aceitos e removidos ao salvar.",
             "example": "37502330"
           },
-          "ownerEmail": { "type": "string" },
-          "description": { "type": "string" }
+          "ownerEmail": { "type": "string", "nullable": true, "format": "email" },
+          "description": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 }
         },
         "required": [
           "code",
@@ -3859,7 +3859,7 @@
           "areaSqm": { "type": "number", "nullable": true, "minimum": 0 },
           "street": { "type": "string" },
           "number": { "type": "string" },
-          "complement": { "type": "string" },
+          "complement": { "type": "string", "nullable": true, "minLength": 1 },
           "neighborhood": { "type": "string" },
           "city": { "type": "string" },
           "state": { "type": "string", "minLength": 2, "maxLength": 2 },
@@ -3869,8 +3869,8 @@
             "description": "CEP brasileiro com 8 dígitos, a partir de 01000-000 e sem todos os dígitos repetidos (00000-000, 11111-111…). Pontos, espaços e hífen são aceitos e removidos ao salvar.",
             "example": "37502330"
           },
-          "ownerEmail": { "type": "string" },
-          "description": { "type": "string" },
+          "ownerEmail": { "type": "string", "nullable": true, "format": "email" },
+          "description": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
           "rowNumber": { "type": "integer", "minimum": 2, "maximum": 2001 }
         },
         "required": [

@@ -90,5 +90,53 @@
       "SURETY_BOND": "Seguro fiança",
       "CAPITALIZATION_BOND": "Título de capitalização"
     }
+  },
+  "metadata": {
+    "metadataTitle": "Ketris | Importar dados"
+  },
+  "page": {
+    "title": "Importar dados",
+    "subtitle": "Traga contatos, imóveis e contratos ativos de uma planilha CSV. Importe nessa ordem: os imóveis usam os contatos e os contratos usam os imóveis.",
+    "steps": {
+      "contacts": {
+        "label": "1. Contatos",
+        "description": "Proprietários e inquilinos. O e-mail identifica o contato: quem já está cadastrado fica como está.",
+        "fileName": "modelo-contatos.csv"
+      },
+      "properties": {
+        "label": "2. Imóveis",
+        "description": "O código da planilha identifica o imóvel. O e-mail do proprietário precisa ser de um contato já importado.",
+        "fileName": "modelo-imoveis.csv"
+      },
+      "contracts": {
+        "label": "3. Contratos ativos",
+        "description": "O contrato entra ativo, sem pedir assinatura, com as cobranças a partir de hoje. O código do imóvel precisa ser de um imóvel já importado.",
+        "fileName": "modelo-contratos.csv"
+      }
+    },
+    "template": "Baixar modelo",
+    "dropzone": "Arraste a planilha CSV ou clique para escolher",
+    "dropzoneHint": "CSV separado por ; ou , com até {maxMb} MB e {maxRows} linhas.",
+    "dropzoneReject": "Envie um único arquivo CSV de até {maxMb} MB.",
+    "reading": "Conferindo a planilha…",
+    "summary": "{fileName}: {ready, plural, =0 {nenhuma linha pronta} one {# linha pronta} other {# linhas prontas}} e {invalid, plural, =0 {nenhuma com erro} one {# com erro} other {# com erro}}.",
+    "grid": {
+      "rowNumber": "Linha",
+      "status": "Situação",
+      "record": "Registro",
+      "issues": "Problemas",
+      "noRows": "Nenhuma linha na planilha.",
+      "ready": "Pronta",
+      "invalid": "Com erro"
+    },
+    "errors": {
+      "SPREADSHEET_EMPTY": "A planilha não tem linhas para importar.",
+      "SPREADSHEET_MALFORMED": "A planilha tem uma célula com aspas sem fechamento.",
+      "SPREADSHEET_FORMAT_UNSUPPORTED": "O arquivo não foi lido: salve a planilha como CSV e envie de novo.",
+      "SPREADSHEET_TOO_MANY_ROWS": "A planilha passa do limite de linhas. Divida em arquivos menores.",
+      "SPREADSHEET_COLUMNS_MISSING": "Faltam colunas obrigatórias do modelo. Baixe o modelo e confira os cabeçalhos.",
+      "UPLOAD_TOO_LARGE": "A planilha passa do tamanho máximo.",
+      "previewFailed": "Não foi possível conferir a planilha. Tente novamente."
+    }
   }
 }

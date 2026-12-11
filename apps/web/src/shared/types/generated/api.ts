@@ -4028,7 +4028,7 @@ export interface components {
     ContactImportData: {
       email: string
       name: string
-      notes: string
+      notes: string | null
       phone: string | null
       /** @enum {string} */
       type: 'OWNER' | 'RENTER'
@@ -4043,7 +4043,7 @@ export interface components {
     ContactImportRow: {
       email: string
       name: string
-      notes: string
+      notes: string | null
       phone: string | null
       rowNumber: number
       /** @enum {string} */
@@ -4198,7 +4198,7 @@ export interface components {
         name: string
         phone: string | null
       } | null
-      notes: string
+      notes: string | null
       owner: {
         cpf: string
         /** Format: email */
@@ -4241,7 +4241,7 @@ export interface components {
         name: string
         phone: string | null
       } | null
-      notes: string
+      notes: string | null
       owner: {
         cpf: string
         /** Format: email */
@@ -6356,12 +6356,13 @@ export interface components {
       bedrooms: number | null
       city: string
       code: string
-      complement: string
+      complement: string | null
       condoFee: number | null
-      description: string
+      description: string | null
       neighborhood: string
       number: string
-      ownerEmail: string
+      /** Format: email */
+      ownerEmail: string | null
       parkingSpots: number | null
       price: number
       propertyTax: number | null
@@ -6392,12 +6393,13 @@ export interface components {
       bedrooms: number | null
       city: string
       code: string
-      complement: string
+      complement: string | null
       condoFee: number | null
-      description: string
+      description: string | null
       neighborhood: string
       number: string
-      ownerEmail: string
+      /** Format: email */
+      ownerEmail: string | null
       parkingSpots: number | null
       price: number
       propertyTax: number | null
