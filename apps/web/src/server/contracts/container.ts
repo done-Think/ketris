@@ -34,6 +34,10 @@ import {
   TerminateContractUseCase,
 } from './application/use-cases/contract-lifecycle.use-cases'
 import { RunContractLifecycleJobsUseCase } from './application/use-cases/run-contract-lifecycle-jobs.use-case'
+import {
+  AttachContractPdfUseCase,
+  GetContractInspectionContextUseCase,
+} from './application/use-cases/contract-inspection-gateway.use-cases'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
 
 const contractRepository = new PrismaContractRepository(new AesContractDataProtector())
@@ -79,6 +83,13 @@ export const contractsContainer = {
     workflowRepository,
     new SesMailer(),
     failureReporter,
+  ),
+  getContractInspectionContextUseCase: new GetContractInspectionContextUseCase(contractRepository),
+  attachContractPdfUseCase: new AttachContractPdfUseCase(
+    contractRepository,
+    documentRepository,
+    documentStorage,
+    { generate: randomUUID },
   ),
   renewContractUseCase: new RenewContractUseCase(workflowRepository),
   amendContractUseCase: new AmendContractUseCase(workflowRepository),

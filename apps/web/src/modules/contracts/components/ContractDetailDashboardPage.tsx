@@ -31,6 +31,7 @@ import { ContractDocumentUpload } from './contract-detail/ContractDocumentUpload
 import { ContractManualSignatureDialog } from './contract-detail/ContractManualSignatureDialog'
 import { ContractTransitionDialog } from './contract-detail/ContractTransitionDialog'
 import { ContractLifecycleDialog } from './contract-detail/ContractLifecycleDialog'
+import { ContractInspectionsPanel } from './contract-detail/ContractInspectionsPanel'
 import { ContractVersionsPanel } from './contract-detail/ContractVersionsPanel'
 import { ContractRentAdjustmentDialog } from './contract-detail/ContractRentAdjustmentDialog'
 import { ContractEditDialog } from './contract-detail/ContractEditDialog'
@@ -282,6 +283,7 @@ export function ContractDetailDashboardPage({
                 <Typography sx={styles.typography4}>{contract.notes || t('emptyNotes')}</Typography>
               </ContractDetailPanel>
               {isRenter ? null : <ContractVersionsPanel contractId={contractId} />}
+              <ContractInspectionsPanel contractId={contractId} contractStatus={data.status} />
               <Box id="history">
                 {isRenter ? null : <ContractHistoryPanel contractId={contractId} />}
               </Box>

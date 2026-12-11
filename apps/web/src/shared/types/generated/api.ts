@@ -713,6 +713,24 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/inspections': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Lista as vistorias do contrato e a comparação entrada x saída */
+    get: operations['getContractsByIdInspections']
+    put?: never
+    /** Abre a vistoria de entrada ou de saída do contrato */
+    post: operations['postContractsByIdInspections']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/{id}/parties/{partyId}/link-user': {
     parameters: {
       query?: never
@@ -1940,6 +1958,129 @@ export interface paths {
     put?: never
     post?: never
     delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/inspections/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Atualiza as observações gerais da vistoria em rascunho */
+    patch: operations['patchInspectionsById']
+    trace?: never
+  }
+  '/inspections/{id}/acknowledgement': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Registra a ciência (de acordo ou discordância) de uma parte do contrato */
+    post: operations['postInspectionsByIdAcknowledgement']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/inspections/{id}/completion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Conclui a vistoria e anexa o laudo em PDF ao contrato */
+    post: operations['postInspectionsByIdCompletion']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/inspections/{id}/items': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Registra um item (cômodo, estado e observações) */
+    post: operations['postInspectionsByIdItems']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/inspections/{id}/items/{itemId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Remove um item e suas fotos da vistoria em rascunho */
+    delete: operations['deleteInspectionsByIdItemsByItemId']
+    options?: never
+    head?: never
+    /** Atualiza um item da vistoria em rascunho */
+    patch: operations['patchInspectionsByIdItemsByItemId']
+    trace?: never
+  }
+  '/inspections/{id}/items/{itemId}/photos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Envia uma foto do item (multipart, campo file)
+     * @description Imagens JPEG, PNG ou WebP de até 8MB, até 6 por item. O app reduz a foto antes de enviar.
+     */
+    post: operations['postInspectionsByIdItemsByItemIdPhotos']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/inspections/{id}/items/{itemId}/photos/{photoId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Remove uma foto da vistoria em rascunho */
+    delete: operations['deleteInspectionsByIdItemsByItemIdPhotosByPhotoId']
     options?: never
     head?: never
     patch?: never
@@ -3561,6 +3702,10 @@ export interface components {
       password: string
       token: string
     }
+    AcknowledgeInspectionRequest: {
+      agreed: boolean
+      comment?: string | null
+    }
     AddMaintenanceTicketNoteRequest: {
       message: string
     }
@@ -3948,6 +4093,9 @@ export interface components {
       /** @enum {string} */
       status: 'CONTACT_MADE' | 'NO_RESPONSE' | 'CANCELLED'
     }
+    CompleteInspectionResponse: {
+      reportDocumentId: string
+    }
     ConfirmContractDocumentRequest: {
       uploadToken: string
     }
@@ -4120,6 +4268,13 @@ export interface components {
       page: number
       pageSize: number
       totalCount: number
+    }
+    ContractInspectionsResponse: {
+      canManage: boolean
+      differences: components['schemas']['InspectionDifference'][] | null
+      inspections: components['schemas']['Inspection'][]
+      viewerCanAcknowledge: string[]
+      viewerParticipates: boolean
     }
     ContractLifecycleResponse: {
       affectedCharges: number
@@ -4352,6 +4507,10 @@ export interface components {
       }
       /** @enum {string} */
       type: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
+    }
+    CreateInspectionRequest: {
+      kind: components['schemas']['InspectionKind']
+      notes?: string | null
     }
     CreateLeadRequest: {
       budget: string
@@ -4932,6 +5091,65 @@ export interface components {
       sha256: string
       size: number
     }
+    Inspection: {
+      acknowledgements: components['schemas']['InspectionAcknowledgement'][]
+      completedAt: string | null
+      contractId: string
+      createdAt: string
+      id: string
+      items: components['schemas']['InspectionItem'][]
+      kind: components['schemas']['InspectionKind']
+      notes: string | null
+      pendingAcknowledgements: components['schemas']['InspectionPartyRole'][]
+      reportDocumentId: string | null
+      status: components['schemas']['InspectionStatus']
+    }
+    InspectionAcknowledgement: {
+      acknowledgedAt: string
+      agreed: boolean
+      comment: string | null
+      role: components['schemas']['InspectionPartyRole']
+      userId: string
+    }
+    InspectionDifference: {
+      entryCondition: components['schemas']['InspectionItemCondition'] & unknown
+      entryNotes: string | null
+      exitCondition: components['schemas']['InspectionItemCondition'] & unknown
+      exitNotes: string | null
+      /** @enum {string} */
+      kind: 'WORSENED' | 'IMPROVED' | 'NEW' | 'MISSING'
+      name: string
+      room: string
+    }
+    InspectionItem: {
+      condition: components['schemas']['InspectionItemCondition']
+      id: string
+      name: string
+      notes: string | null
+      photos: components['schemas']['InspectionPhoto'][]
+      room: string
+    }
+    /** @enum {string} */
+    InspectionItemCondition: 'EXCELLENT' | 'GOOD' | 'FAIR' | 'POOR' | 'DAMAGED'
+    InspectionItemRequest: {
+      condition: components['schemas']['InspectionItemCondition']
+      name: string
+      notes?: string | null
+      room: string
+    }
+    /** @enum {string} */
+    InspectionKind: 'ENTRY' | 'EXIT'
+    /** @enum {string} */
+    InspectionPartyRole: 'LANDLORD' | 'RENTER'
+    InspectionPhoto: {
+      contentType: string
+      id: string
+      sizeBytes: number
+      /** @description Link temporário para exibir a foto. */
+      url: string | null
+    }
+    /** @enum {string} */
+    InspectionStatus: 'DRAFT' | 'COMPLETED'
     InstagramConnection: {
       accountId?: string
       /** @description false quando INSTAGRAM_ENABLED não está ativo. */
@@ -7007,6 +7225,9 @@ export interface components {
       dueDate?: string
       /** @enum {string} */
       type?: 'RECEIVABLE' | 'PAYABLE'
+    }
+    UpdateInspectionRequest: {
+      notes: string | null
     }
     UpdateMaintenanceProviderRequest: {
       active?: boolean
@@ -9964,6 +10185,170 @@ export interface operations {
       }
       /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsByIdInspections: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Vistorias, diferenças e permissões do usuário. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractInspectionsResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdInspections: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateInspectionRequest']
+      }
+    }
+    responses: {
+      /** @description Vistoria criada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            id: string
+          }
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -16792,6 +17177,665 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchInspectionsById: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateInspectionRequest']
+      }
+    }
+    responses: {
+      /** @description Operação concluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInspectionsByIdAcknowledgement: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcknowledgeInspectionRequest']
+      }
+    }
+    responses: {
+      /** @description Operação concluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInspectionsByIdCompletion: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Vistoria concluída e laudo anexado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CompleteInspectionResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInspectionsByIdItems: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InspectionItemRequest']
+      }
+    }
+    responses: {
+      /** @description Item criado. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InspectionItem']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteInspectionsByIdItemsByItemId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        itemId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Operação concluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchInspectionsByIdItemsByItemId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        itemId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InspectionItemRequest']
+      }
+    }
+    responses: {
+      /** @description Operação concluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postInspectionsByIdItemsByItemIdPhotos: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        itemId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file: string
+        }
+      }
+    }
+    responses: {
+      /** @description Foto registrada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InspectionPhoto']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Foto acima do limite. */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  deleteInspectionsByIdItemsByItemIdPhotosByPhotoId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        itemId: string
+        photoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Operação concluída. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode executar esta ação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato ou vistoria não encontrados no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Dados da vistoria inválidos. */
+      422: {
         headers: {
           [name: string]: unknown
         }
