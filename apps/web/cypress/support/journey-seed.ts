@@ -25,6 +25,8 @@ export type ActiveLease = {
 // signed contract with its first rent charge.
 export type LeaseStage = 'accepted' | 'draft' | 'active'
 
+export const leaseMonths = 30
+
 export function pdfBytes(label: string) {
   return new TextEncoder().encode(`%PDF-1.7\n% ${label} ${Date.now()}\n%%EOF\n`)
 }
@@ -243,7 +245,7 @@ export function seedActiveLease(
   start.setUTCDate(1)
   start.setUTCMonth(start.getUTCMonth() + 1)
   const end = new Date(start)
-  end.setUTCMonth(end.getUTCMonth() + 30)
+  end.setUTCMonth(end.getUTCMonth() + leaseMonths)
   cy.then(() =>
     api<{ contract: { id: string; parties: { id: string; role: string }[] } }>(
       'POST',

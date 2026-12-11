@@ -158,7 +158,7 @@ describe('Contracts — fluxos reais com documentos privados', () => {
           expect(result).to.include({
             status: 'CLOSED',
             propertyStatus: 'INACTIVE',
-            chargeCount: 1,
+            chargeCount: 12,
             protectedCpfs: true,
           })
           expect(result.signatures).to.have.length(2)
