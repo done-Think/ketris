@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { ActivityDetailModal } from '../../components/ActivityDetailModal'
 import { upcomingActivity } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('ActivityDetailModal', () => {
   it('não abre sem atividade', () => {

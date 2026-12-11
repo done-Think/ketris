@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { AgencyBrokerDetailDialog } from '../../components/AgencyBrokerDetailDialog'
 import { topBroker } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('AgencyBrokerDetailDialog', () => {
   it('não renderiza sem corretor', () => {

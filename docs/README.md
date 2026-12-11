@@ -13,6 +13,7 @@ Comece pelo [README do repositório](../README.md) para preparar o ambiente loca
 | [Internacionalização](../I18N_NEXT_INTL_DECISION.md)     | Idiomas, traduções, rotas e SEO                         |
 | [Chaves de query](frontend-query-keys.md)                | Fábricas de chaves e mapa de invalidação entre módulos  |
 | [Nomenclatura](naming-glossary.md)                       | Identificadores e contratos em inglês                   |
+| [Testes](testes.md)                                      | Onde fica cada teste, idioma, tamanho e helpers         |
 | [Políticas de segurança](security-policies.md)           | Permissões, proteção de contas e dados                  |
 | [Integridade do banco](database-integrity.md)            | Rascunho da F-69: migrations, CHECKs e seed             |
 | [Resiliência do banco](database-resilience.md)           | Pool, rate limit e ensaio de carga local                |

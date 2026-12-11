@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createPlatformAdminRequestSchema } from './create-platform-admin.schema'
+import { createPlatformAdminRequestSchema } from '../../schemas/create-platform-admin.schema'
 
 describe('createPlatformAdminRequestSchema', () => {
   it('aceita payload válido', () => {

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { UpcomingActivitiesPanel } from '../../components/UpcomingActivitiesPanel'
 import { upcomingActivity } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('UpcomingActivitiesPanel', () => {
   it('mostra a mensagem de vazio', () => {

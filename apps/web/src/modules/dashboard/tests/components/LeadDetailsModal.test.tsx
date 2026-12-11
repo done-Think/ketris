@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { LeadDetailsModal } from '../../components/LeadDetailsModal'
 import { recentLead } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('LeadDetailsModal', () => {
   it('formats the budget and links to the same lead in the CRM', () => {

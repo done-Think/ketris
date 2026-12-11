@@ -6,7 +6,7 @@ import { ContractChargeMonths } from '../../components/ContractChargeMonths'
 import { ContractChargeSummary } from '../../components/ContractChargeSummary'
 import { calendarDayKey } from '../../utils/contract-charges'
 import { apiListItem } from '../fixtures/charge'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 const mocks = vi.hoisted(() => ({
   session: { user: { id: 'renter' }, tenantId: 'renters', role: 'RENTER' },

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { AgencyActivityDetailDialog } from '../../components/AgencyActivityDetailDialog'
 import { agencyActivity } from '../fixtures/dashboard'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 describe('AgencyActivityDetailDialog', () => {
   it('não renderiza sem atividade', () => {

@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ChargeDetailsPage } from '../../components/ChargeDetailsPage'
 import { apiCharge, auditEvent } from '../fixtures/charge'
-import { apiError, renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
+import { apiError } from '../fixtures/api-error'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),

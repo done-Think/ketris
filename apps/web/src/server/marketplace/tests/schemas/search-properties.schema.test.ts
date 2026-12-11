@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   searchPropertiesQuerySchema,
   validatedSearchPropertiesQuerySchema,
-} from './search-properties.schema'
+} from '../../schemas/search-properties.schema'
 
 describe('searchPropertiesQuerySchema', () => {
   it('requires a valid coordinate pair and accepts zero', () => {

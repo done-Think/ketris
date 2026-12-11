@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { FinancialUpcomingDueList } from '../../components/FinancialUpcomingDueList'
 import type { FinancialUpcomingDue } from '../../types/financial-entry'
-import { renderWithProviders } from '../fixtures/render'
+import { renderWithProviders } from '@/test/render'
 
 const due: FinancialUpcomingDue = {
   id: 'due-1',

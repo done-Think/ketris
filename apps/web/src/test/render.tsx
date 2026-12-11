@@ -6,10 +6,12 @@ import type { ReactElement, ReactNode } from 'react'
 import { theme } from '@shared/theme/theme'
 
 export function createTestQueryClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
 }
 
-export function DashboardTestProviders({
+export function TestProviders({
   children,
   client = createTestQueryClient(),
 }: {
@@ -23,6 +25,10 @@ export function DashboardTestProviders({
   )
 }
 
-export function renderWithProviders(ui: ReactElement) {
-  return render(<DashboardTestProviders>{ui}</DashboardTestProviders>)
+export function renderWithProviders(ui: ReactElement, client = createTestQueryClient()) {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <TestProviders client={client}>{children}</TestProviders>
+  )
+
+  return { client, ...render(ui, { wrapper }) }
 }

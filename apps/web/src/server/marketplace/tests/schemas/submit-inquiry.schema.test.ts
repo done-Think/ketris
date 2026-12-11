@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { submitInquiryRequestSchema } from './submit-inquiry.schema'
+import { submitInquiryRequestSchema } from '../../schemas/submit-inquiry.schema'
 
 describe('submitInquiryRequestSchema', () => {
   it('aceita apenas nome e e-mail (campos mínimos)', () => {

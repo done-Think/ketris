@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { updatePlatformAdminRequestSchema } from './update-platform-admin.schema'
+import { updatePlatformAdminRequestSchema } from '../../schemas/update-platform-admin.schema'
 
 describe('updatePlatformAdminRequestSchema', () => {
   it('aceita quando apenas nome é informado', () => {
