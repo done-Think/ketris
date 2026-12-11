@@ -28,6 +28,10 @@ describe('Instagram maintenance run', () => {
 
     expect(result).toEqual({ processed: 2, refreshed: 2, refreshFailures: 0 })
     expect(publications.execute).toHaveBeenCalledTimes(3)
+    expect(d.repository.recordRefreshAttempt).toHaveBeenCalledTimes(2)
+    expect(d.repository.recordRefreshAttempt.mock.invocationCallOrder[0]).toBeLessThan(
+      publications.refresh.mock.invocationCallOrder[0],
+    )
     expect(d.repository.cleanupStates).toHaveBeenCalledOnce()
     expect(d.failures.report).not.toHaveBeenCalled()
   })
@@ -38,7 +42,7 @@ describe('Instagram maintenance run', () => {
     const failing = { ...connection(), accountId: 'failing-account' }
     publications.refresh.mockImplementation(async (current) => {
       if (current.accountId === 'failing-account')
-        throw new InstagramError('INSTAGRAM_RECONNECT_REQUIRED', undefined, 502, {
+        throw new InstagramError('INSTAGRAM_PROVIDER_ERROR', undefined, 502, {
           status: 400,
           type: 'OAuthException',
           code: 190,
@@ -66,6 +70,38 @@ describe('Instagram maintenance run', () => {
     expect(report).not.toContain('private-token')
     expect(report).not.toContain(failing.encryptedToken)
     expect(d.repository.cleanupStates).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [
+      'needs reconnection',
+      new InstagramError('INSTAGRAM_RECONNECT_REQUIRED', undefined, 502, {
+        status: 400,
+        code: 190,
+      }),
+    ],
+    [
+      'the next run retries',
+      new InstagramError('INSTAGRAM_PROVIDER_ERROR', undefined, 502, {
+        status: 500,
+        code: 2,
+        transient: true,
+      }),
+    ],
+  ])('counts a renewal that %s without reporting it', async (_, error) => {
+    const d = dependencies()
+    const publications = processStub()
+    publications.refresh.mockRejectedValueOnce(error)
+    d.repository.expiringConnections.mockResolvedValue([connection(), connection()])
+
+    const result = await new RunInstagramMaintenanceUseCase(
+      d.repository,
+      publications,
+      d.failures,
+    ).execute()
+
+    expect(result).toEqual({ processed: 0, refreshed: 1, refreshFailures: 1 })
+    expect(d.failures.report).not.toHaveBeenCalled()
   })
 
   it('stops renewing when the run exceeds its time budget', async () => {

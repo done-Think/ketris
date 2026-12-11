@@ -24,6 +24,7 @@ export interface InstagramRepository {
   deleteByOAuthUser(userId: string): Promise<void>
   deletionMediaKeys(userId: string): Promise<string[]>
   expiringConnections(): Promise<InstagramConnection[]>
+  recordRefreshAttempt(connection: InstagramConnection): Promise<void>
   property(tenantId: string, propertyId: string): Promise<InstagramProperty | null>
   enqueue(
     input: NewInstagramPublication,

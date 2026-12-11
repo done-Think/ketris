@@ -172,6 +172,29 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   para `GET /api/cron/instagram`. O plano Hobby aceita só cron diário. A chamada processa
   todos os pedidos vencidos em até 60 s, renova tokens que vencem em até 7 dias e limpa
   estados OAuth vencidos. Tokens expirados não são renovados.
+- A renovação tenta até 10 conexões por execução e grava `refreshAttemptedAt` antes de
+  cada tentativa. A fila começa pelas conexões nunca tentadas ou tentadas há mais tempo.
+  Uma conexão que falha sempre não toma a vez das outras.
+- Política de falha do processamento e da renovação
+  (`shouldReportInstagramFailure` em `server/instagram/domain/errors.ts`):
+  - **Ação do usuário**: `InstagramError` com status abaixo de 500 ou reconexão exigida
+    (`INSTAGRAM_RECONNECT_REQUIRED`, `INSTAGRAM_TOKEN_UNAVAILABLE`). O job fica `FAILED`
+    (botão "Tentar de novo") ou `BLOCKED` (reconectar ou conferir no Instagram). Não vai
+    ao Sentry.
+  - **Recuperação automática**: no processamento, o job vai para `VERIFYING` e o cron
+    confere de novo. Na renovação, o erro da Meta é temporário (`is_transient`) e o
+    próximo cron tenta de novo. Não vai ao Sentry.
+  - **Todo o resto vai ao Sentry**: erro que não é `InstagramError` e falha de
+    infraestrutura ou da Meta que deixa o job `FAILED` sem nova tentativa automática.
+    `FAILED` e `BLOCKED` não são retomados pelo cron.
+  - **Conferência esgotada**: quando o cron desiste de conferir um envio incerto, o job
+    passa de `VERIFYING` para `BLOCKED` e vai ao Sentry uma vez
+    (`publication_verification`, código `INSTAGRAM_CHECK_FAILED`). O motivo fica em
+    `details.reason`: `container_status` (Meta respondeu `ERROR`, `EXPIRED` ou sem
+    status), `max_attempts` (6 tentativas) ou `timeout` (24 h).
+- A rota do cron continua respondendo 500 em qualquer falha de renovação. A Vercel não
+  repete a chamada; a fila usa lease e `nextAttemptAt`, então uma entrega duplicada não
+  refaz trabalho já tratado.
 - Defina `CRON_SECRET` nas variáveis de ambiente da Vercel. A Vercel envia
   `Authorization: Bearer <CRON_SECRET>` sozinha. Sem a variável, a rota responde 401.
   Com `INSTAGRAM_ENABLED=false`, a rota responde 200 sem processar nada.

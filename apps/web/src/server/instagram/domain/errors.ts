@@ -17,6 +17,27 @@ export class InstagramError extends AppError {
   }
 }
 
+export const instagramReconnectCodes: ApiErrorCode[] = [
+  'INSTAGRAM_TOKEN_UNAVAILABLE',
+  'INSTAGRAM_RECONNECT_REQUIRED',
+]
+
+export function isUserActionInstagramFailure(error: unknown) {
+  return (
+    error instanceof InstagramError &&
+    (error.status < 500 || instagramReconnectCodes.includes(error.code))
+  )
+}
+
+export function isTransientInstagramFailure(error: unknown) {
+  return error instanceof InstagramError && error.provider?.transient === true
+}
+
+export function shouldReportInstagramFailure(error: unknown, recoversAutomatically: boolean) {
+  if (!(error instanceof InstagramError)) return true
+  return !recoversAutomatically && !isUserActionInstagramFailure(error)
+}
+
 const providerDetailKeys: [keyof InstagramProviderFailure, string][] = [
   ['status', 'providerStatus'],
   ['type', 'providerType'],

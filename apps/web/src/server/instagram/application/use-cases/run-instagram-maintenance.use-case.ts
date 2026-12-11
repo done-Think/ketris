@@ -1,5 +1,9 @@
 import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
-import { instagramFailureDetails } from '../../domain/errors'
+import {
+  instagramFailureDetails,
+  isTransientInstagramFailure,
+  shouldReportInstagramFailure,
+} from '../../domain/errors'
 import type { InstagramMaintenanceResult } from '../../types/instagram'
 import type { InstagramRepository } from '../ports/instagram-repository.port'
 import type { ProcessInstagramPublicationUseCase } from './process-instagram-publication.use-case'
@@ -24,16 +28,18 @@ export class RunInstagramMaintenanceUseCase {
     for (const connection of await this.repository.expiringConnections()) {
       if (this.now() - startedAt > totalBudgetMs) break
       try {
+        await this.repository.recordRefreshAttempt(connection)
         await this.process.refresh(connection)
         refreshed++
       } catch (error) {
         refreshFailures++
-        this.failures.report({
-          module: 'instagram',
-          operation: 'token_refresh',
-          error,
-          details: instagramFailureDetails(error),
-        })
+        if (shouldReportInstagramFailure(error, isTransientInstagramFailure(error)))
+          this.failures.report({
+            module: 'instagram',
+            operation: 'token_refresh',
+            error,
+            details: instagramFailureDetails(error),
+          })
       }
     }
     await this.repository.cleanupStates()
