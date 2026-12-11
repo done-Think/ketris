@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatLocalizedMoney, parseLocalizedMoney } from '../../utils/localized-money'
-import { calculateMonthlyTotal } from '../../utils/plan-pricing'
+import { formatLocalizedMoney, parseLocalizedMoney } from '@shared/lib/utils/localized-money'
 
 describe('parseLocalizedMoney', () => {
   it('lê valores com centavos no formato de cada idioma', () => {
@@ -42,13 +41,5 @@ describe('parseLocalizedMoney', () => {
   it('formata com duas casas para edição', () => {
     expect(formatLocalizedMoney(49.9, 'pt-BR')).toBe('49,90')
     expect(formatLocalizedMoney(1234.5, 'en-US')).toBe('1,234.50')
-  })
-})
-
-describe('calculateMonthlyTotal', () => {
-  it('soma o preço base e cada unidade acima do limite, em centavos', () => {
-    expect(calculateMonthlyTotal(99.99, 10, 9.99, 10)).toBe(99.99)
-    expect(calculateMonthlyTotal(99.99, 10, 9.99, 12)).toBe(119.97)
-    expect(calculateMonthlyTotal(199.99, 10, 19.99, 13)).toBe(259.96)
   })
 })

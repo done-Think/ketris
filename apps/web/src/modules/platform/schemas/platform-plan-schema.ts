@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { SchemaMessageTranslator } from '@shared/types'
 
-import { parseLocalizedMoney } from '../utils/localized-money'
+import { parseLocalizedMoney } from '@shared/lib/utils/localized-money'
 
 const MAX_MONEY = 999_999.99
 const MAX_UNITS = 100_000

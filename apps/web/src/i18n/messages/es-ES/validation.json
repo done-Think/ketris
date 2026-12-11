@@ -92,6 +92,9 @@
     "publicAddressPublishRequired": "Publica el perfil para habilitar el enlace público y editar la dirección personalizada. El enlace solo funciona mientras el perfil esté publicado.",
     "negotiationConditionsInvalid": "El pago exclusivamente al contado no se puede combinar con financiación.",
     "stateInvalid": "Indica una UF válida.",
-    "contractPartiesSamePerson": "El propietario, el inquilino y el fiador deben ser personas distintas."
+    "contractPartiesSamePerson": "El propietario, el inquilino y el fiador deben ser personas distintas.",
+    "spreadsheetFormulaNotAllowed": "La celda no puede empezar con =, +, - o @.",
+    "spreadsheetNumberInvalid": "Introduce un número como 1.234,56.",
+    "spreadsheetDateInvalid": "Introduce una fecha existente como 31/12/2026."
   }
 }

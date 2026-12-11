@@ -1,0 +1,37 @@
+import { AppError } from '@server/shared/errors'
+
+export class SpreadsheetFormatUnsupportedError extends AppError {
+  constructor() {
+    super('O arquivo não foi lido: envie a planilha salva como CSV.', {
+      status: 415,
+      code: 'SPREADSHEET_FORMAT_UNSUPPORTED',
+    })
+  }
+}
+
+export class SpreadsheetMalformedError extends AppError {
+  constructor() {
+    super('A planilha tem uma célula com aspas sem fechamento.', {
+      status: 400,
+      code: 'SPREADSHEET_MALFORMED',
+    })
+  }
+}
+
+export class SpreadsheetEmptyError extends AppError {
+  constructor() {
+    super('A planilha não tem linhas para importar.', {
+      status: 422,
+      code: 'SPREADSHEET_EMPTY',
+    })
+  }
+}
+
+export class SpreadsheetTooManyRowsError extends AppError {
+  constructor(maxRows: number) {
+    super(`A planilha passa do limite de ${maxRows} linhas.`, {
+      status: 422,
+      code: 'SPREADSHEET_TOO_MANY_ROWS',
+    })
+  }
+}

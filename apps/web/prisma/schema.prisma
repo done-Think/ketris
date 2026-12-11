@@ -63,6 +63,7 @@ model Tenant {
   notificationPreferences NotificationPreference[]
   instagramConnections    InstagramConnection[]
   instagramPublications   InstagramPublication[]
+  importRecords           ImportRecord[]
 
   @@map("tenants")
 }
@@ -277,6 +278,7 @@ model User {
   authoredTransfers         PortfolioTransfer[]           @relation("PortfolioTransferAuthor")
   requestedFaceChecks       FaceCheckSession[]
   candidateFaceChecks       FaceCheckSession[]            @relation("FaceCheckCandidate")
+  createdImportRecords      ImportRecord[]                @relation("ImportRecordCreatedBy")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -1996,4 +1998,27 @@ model InstagramPublication {
   @@index([oauthUserId])
   @@index([status, nextAttemptAt])
   @@map("instagram_publications")
+}
+
+enum ImportRecordKind {
+  PROPERTY
+  CONTRACT
+}
+
+model ImportRecord {
+  id          String           @id @default(cuid())
+  tenantId    String
+  kind        ImportRecordKind
+  externalKey String
+  entityId    String
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation("ImportRecordCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, kind, externalKey])
+  @@index([createdById])
+  @@map("import_records")
 }

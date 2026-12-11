@@ -11,6 +11,7 @@ const serverModules = [
   'contracts',
   'crm',
   'dashboard',
+  'data-import',
   'face_check',
   'financial',
   'instagram',
