@@ -573,6 +573,26 @@ describe('BrokerTeamDashboardPage', () => {
     )
   })
 
+  it('explains the plan limit when inviting', async () => {
+    service.invite.mockRejectedValue(apiError('PLAN_LIMIT_REACHED'))
+    renderPage()
+    await card('Marina Costa')
+    fireEvent.click(screen.getByRole('button', { name: 'Convidar corretor' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Nome completo'), { target: { value: 'Eva' } })
+    fireEvent.change(within(dialog).getByLabelText('E-mail'), {
+      target: { value: 'eva@ketris.dev' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enviar convite' }))
+
+    await waitFor(() =>
+      expect(enqueueSnackbar).toHaveBeenCalledWith(
+        'A conta atingiu o limite de corretores do plano.',
+        { variant: 'error' },
+      ),
+    )
+  })
+
   it('resends and cancels pending invitations', async () => {
     service.resendInvitation.mockResolvedValue({ emailDelivered: true })
     service.cancelInvitation.mockRejectedValueOnce(apiError('TEAM_INVITATION_HAS_PORTFOLIO'))

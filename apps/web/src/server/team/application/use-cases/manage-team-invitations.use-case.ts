@@ -27,6 +27,7 @@ import type {
   TeamInvitationPreview,
 } from '../../types/use-case-inputs'
 import type { TeamInvitationRepository } from '../ports/team-invitation-repository.port'
+import type { TeamPlanCapacity } from '../ports/team-plan-capacity.port'
 import type { TeamRepository } from '../ports/team-repository.port'
 import { assertTeamManager, teamActorIdentity } from '../team-access'
 import { buildTeamInvitationEmail } from '../team-invitation-email'
@@ -67,6 +68,7 @@ export class InviteBrokerUseCase {
     private readonly passwordHasher: PasswordHasher,
     private readonly mailer: Mailer,
     private readonly failures: FailureReporter,
+    private readonly planCapacity: TeamPlanCapacity,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -75,6 +77,7 @@ export class InviteBrokerUseCase {
     const email = normalizeEmail(input.email)
     if (await this.invitations.isEmailInUse(input.actorTenantId, email))
       throw new EmailAlreadyInUseError()
+    await this.planCapacity.assertCanAddBroker(input.actorTenantId)
     const actor = await teamActorIdentity(this.team, input)
     const token = generateTeamInvitationToken()
     const invitation = await this.invitations.create({

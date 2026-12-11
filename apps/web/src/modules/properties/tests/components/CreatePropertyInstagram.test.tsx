@@ -107,3 +107,22 @@ describe('Property website publication independent of Instagram', () => {
     })
   })
 })
+
+describe('Property creation blocked by the plan', () => {
+  it('explains the plan limit and stays on the form', async () => {
+    mocks.create.mockRejectedValue({
+      isAxiosError: true,
+      response: { data: { error: { code: 'PLAN_LIMIT_REACHED' } } },
+    })
+    const { container } = render(<CreatePropertyDashboardPage />)
+    fireEvent.submit(container.querySelector('form')!)
+
+    await waitFor(() =>
+      expect(mocks.snackbar).toHaveBeenCalledWith('A conta atingiu o limite de imóveis do plano.', {
+        variant: 'error',
+      }),
+    )
+    expect(mocks.publish).not.toHaveBeenCalled()
+    expect(mocks.push).not.toHaveBeenCalled()
+  })
+})

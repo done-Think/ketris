@@ -1,0 +1,144 @@
+import { randomUUID } from 'node:crypto'
+
+import type { TenantAccountType, UserRole } from '@prisma/client'
+import { NextRequest } from 'next/server'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
+import { prisma } from '@server/db/prisma'
+import { PrismaPlatformPlanRepository } from '@server/platform/infrastructure/prisma-platform-plan.repository'
+
+import { POST } from '../route'
+
+const updatedAt = new Date('2026-12-01T00:00:00.000Z')
+const plan = (accountType: TenantAccountType, includedUnits: number, extraUnitPrice: number) => ({
+  accountType,
+  monthlyPrice: 49.99,
+  includedUnits,
+  extraUnitPrice,
+  createdAt: updatedAt,
+  updatedAt,
+  updatedBy: null,
+})
+
+describe('POST /api/properties com o limite do plano (integração)', () => {
+  const tokenService = new JoseTokenService()
+  const tenantIds: string[] = []
+
+  async function seedAccount(accountType: TenantAccountType, properties: number) {
+    const tenant = await prisma.tenant.create({
+      data: { name: `Conta ${accountType}`, slug: `plan-limit-${randomUUID()}`, accountType },
+    })
+    tenantIds.push(tenant.id)
+    const token = async (role: UserRole) => {
+      const user = await prisma.user.create({
+        data: {
+          tenantId: tenant.id,
+          name: `Pessoa ${role}`,
+          email: `${role.toLowerCase()}-${randomUUID()}@plan-limit.test`,
+          passwordHash: 'hash-fake',
+          role,
+        },
+      })
+      return tokenService.sign({
+        id: user.id,
+        tenantId: user.tenantId,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        active: user.active,
+        membershipApprovedAt: user.membershipApprovedAt,
+      })
+    }
+    const ownerToken = await token('OWNER')
+    const owner = await prisma.user.findFirstOrThrow({
+      where: { tenantId: tenant.id, role: 'OWNER' },
+    })
+    await prisma.property.createMany({
+      data: [
+        ...Array.from({ length: properties }, (_, index) => ({ index, status: 'DRAFT' as const })),
+        { index: properties, status: 'INACTIVE' as const },
+      ].map(({ index, status }) => ({
+        tenantId: tenant.id,
+        responsibleId: owner.id,
+        title: `Imóvel ${index}`,
+        purpose: 'RENT' as const,
+        type: 'HOUSE' as const,
+        price: 2000,
+        status,
+      })),
+    })
+
+    return { tenantId: tenant.id, ownerToken, token }
+  }
+
+  function create(token: string) {
+    return POST(
+      new NextRequest('http://localhost/api/properties', {
+        method: 'POST',
+        body: JSON.stringify({ title: 'Casa nova', purpose: 'RENT', type: 'HOUSE', price: 2500 }),
+        headers: { 'Content-Type': 'application/json', authorization: `Bearer ${token}` },
+      }),
+    )
+  }
+
+  const countProperties = (tenantId: string) =>
+    prisma.property.count({ where: { tenantId, status: { not: 'INACTIVE' } } })
+
+  beforeAll(() => {
+    vi.spyOn(PrismaPlatformPlanRepository.prototype, 'findAll').mockResolvedValue([
+      plan('INDIVIDUAL', 2, 0),
+      plan('BROKER', 2, 9.99),
+      plan('AGENCY', 1, 0),
+    ])
+  })
+
+  afterAll(async () => {
+    vi.restoreAllMocks()
+    await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } })
+    await prisma.$disconnect()
+  })
+
+  it('recusa o imóvel novo quando o plano sem excedente está cheio, sem contar os inativos', async () => {
+    const full = await seedAccount('INDIVIDUAL', 2)
+
+    const response = await create(full.ownerToken)
+
+    expect(response.status).toBe(409)
+    expect((await response.json()).error).toMatchObject({
+      code: 'PLAN_LIMIT_REACHED',
+      message: 'A conta atingiu o limite de imóveis do plano.',
+    })
+    expect(await countProperties(full.tenantId)).toBe(2)
+  })
+
+  it('não deixa o limite de uma conta afetar outra do mesmo tipo', async () => {
+    await seedAccount('INDIVIDUAL', 2)
+    const other = await seedAccount('INDIVIDUAL', 1)
+
+    expect((await create(other.ownerToken)).status).toBe(201)
+    expect((await create(other.ownerToken)).status).toBe(409)
+    expect(await countProperties(other.tenantId)).toBe(2)
+  })
+
+  it('só avisa, sem bloquear, quando o plano cobra o excedente', async () => {
+    const broker = await seedAccount('BROKER', 5)
+
+    expect((await create(broker.ownerToken)).status).toBe(201)
+  })
+
+  it('não limita imóveis da imobiliária, que é cobrada por corretor', async () => {
+    const agency = await seedAccount('AGENCY', 3)
+
+    expect((await create(await agency.token('AGENT'))).status).toBe(201)
+  })
+
+  it('responde 403 ao locatário antes de olhar o plano', async () => {
+    const full = await seedAccount('INDIVIDUAL', 2)
+
+    const response = await create(await full.token('RENTER'))
+
+    expect(response.status).toBe(403)
+    expect((await response.json()).error.code).toBe('FORBIDDEN')
+  })
+})

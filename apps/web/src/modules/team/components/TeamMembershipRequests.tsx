@@ -16,6 +16,7 @@ import type { TeamMembershipRequest } from '../types/team'
 import { RejectMembershipDialog } from './dialogs/RejectMembershipDialog'
 
 export function TeamMembershipRequests({ enabled }: TeamMembershipRequestsProps) {
+  const teamT = useTranslations('dashboard.team')
   const t = useTranslations('dashboard.team.membershipRequests')
   const roleT = useTranslations('marketplace.profile.roles')
   const { enqueueSnackbar } = useSnackbar()
@@ -37,7 +38,12 @@ export function TeamMembershipRequests({ enabled }: TeamMembershipRequestsProps)
       await approveMembership.mutateAsync(userId)
       enqueueSnackbar(t('approveSuccess', { name }), { variant: 'success' })
     } catch (error) {
-      enqueueSnackbar(extractErrorMessage(error, t('approveError')), { variant: 'error' })
+      enqueueSnackbar(
+        extractErrorMessage(error, t('approveError'), {
+          PLAN_LIMIT_REACHED: teamT('planLimitReached'),
+        }),
+        { variant: 'error' },
+      )
     }
   }
 

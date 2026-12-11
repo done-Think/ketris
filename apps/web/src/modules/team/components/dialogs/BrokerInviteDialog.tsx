@@ -40,6 +40,7 @@ export function BrokerInviteDialog({ onClose }: BrokerInviteDialogProps) {
       enqueueSnackbar(
         extractErrorMessage(error, t('dialogs.inviteError'), {
           EMAIL_ALREADY_IN_USE: t('dialogs.inviteEmailInUse'),
+          PLAN_LIMIT_REACHED: t('planLimitReached'),
         }),
         { variant: 'error' },
       )

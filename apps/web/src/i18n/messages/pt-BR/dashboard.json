@@ -584,6 +584,7 @@
     "subtitle": "Acompanhe vendas, retornos e o ritmo da meta mensal de cada corretor.",
     "searchPlaceholder": "Buscar corretor...",
     "inviteBroker": "Convidar corretor",
+    "planLimitReached": "A conta atingiu o limite de corretores do plano.",
     "moreOptions": "Mais opções",
     "viewProfileAriaLabel": "Ver perfil de {name}",
     "goalProgress": "Progresso da meta",

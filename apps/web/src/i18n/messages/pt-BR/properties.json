@@ -261,6 +261,7 @@
     },
     "createSuccess": "Imóvel cadastrado com sucesso.",
     "createError": "Não foi possível cadastrar o imóvel. Tente novamente.",
+    "planLimitReached": "A conta atingiu o limite de imóveis do plano.",
     "errors": {
       "propertyTypeRequired": "Selecione o tipo de imóvel",
       "purposeRequired": "Selecione ao menos uma finalidade",

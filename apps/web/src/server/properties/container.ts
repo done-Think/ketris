@@ -6,6 +6,7 @@ import { PrismaPropertyOwnerDirectory } from './infrastructure/prisma-property-o
 import { PrismaPropertyHistoryRepository } from './infrastructure/prisma-property-history.repository'
 import { ReadPropertyHistoryUseCase } from './application/use-cases/read-property-history.use-case'
 import { CrmPropertyOwnerContactDirectory } from './infrastructure/crm-property-owner-contact-directory'
+import { PlatformPropertyPlanCapacity } from './infrastructure/platform-property-plan-capacity'
 import { ListPropertyOwnersUseCase } from './application/use-cases/list-property-owners.use-case'
 import { CreatePropertyUseCase } from './application/use-cases/create-property.use-case'
 import { DeletePropertyUseCase } from './application/use-cases/delete-property.use-case'
@@ -43,6 +44,7 @@ export const propertiesContainer = {
     addressGeocoder,
     propertyOwnerContacts,
     propertyBrokers,
+    new PlatformPropertyPlanCapacity(),
   ),
   listPropertiesUseCase: new ListPropertiesUseCase(propertyRepository),
   getPropertyUseCase: new GetPropertyUseCase(propertyRepository),

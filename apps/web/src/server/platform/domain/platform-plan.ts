@@ -13,6 +13,10 @@ export function usageUnitFor(accountType: TenantAccountType): PlanUsageUnit {
   return accountType === 'AGENCY' ? 'BROKERS' : 'PROPERTIES'
 }
 
+export function usedUnits(usageUnit: PlanUsageUnit, usage: TenantUsage): number {
+  return usageUnit === 'BROKERS' ? usage.brokers : usage.properties
+}
+
 export function isBillableTenant(slug: string): boolean {
   return slug !== RENTER_TENANT_SLUG
 }
@@ -22,7 +26,7 @@ const fromCents = (cents: number) => cents / 100
 
 export function calculateMonthlyCharge(plan: PlatformPlan, usage: TenantUsage): MonthlyCharge {
   const usageUnit = usageUnitFor(plan.accountType)
-  const used = usageUnit === 'BROKERS' ? usage.brokers : usage.properties
+  const used = usedUnits(usageUnit, usage)
   const extraUnits = Math.max(0, used - plan.includedUnits)
   const extraCents = extraUnits * toCents(plan.extraUnitPrice)
   const baseCents = toCents(plan.monthlyPrice)

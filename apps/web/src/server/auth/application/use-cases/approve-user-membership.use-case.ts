@@ -5,10 +5,14 @@ import { ForbiddenError } from '@server/shared/errors'
 
 import { UserNotFoundError } from '../../domain/errors'
 import { toAuthenticatedUser } from '../authenticated-user'
+import type { MembershipPlanCapacity } from '../ports/membership-plan-capacity.port'
 import type { UserRepository } from '../ports/user-repository.port'
 
 export class ApproveUserMembershipUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly planCapacity: MembershipPlanCapacity,
+  ) {}
 
   async execute(input: ApproveUserMembershipInput): Promise<ApproveUserMembershipOutput> {
     if (!isAgencyManager(input.actorRole)) {
@@ -24,6 +28,8 @@ export class ApproveUserMembershipUseCase {
     if (target.membershipApprovedAt !== null) {
       return toAuthenticatedUser(target)
     }
+
+    await this.planCapacity.assertCanApproveMember(input.actorTenantId)
 
     const approved = await this.userRepository.approveMembership(
       input.userId,

@@ -584,6 +584,7 @@
     "subtitle": "Sigue ventas, seguimientos y el ritmo de la meta mensual de cada agente.",
     "searchPlaceholder": "Buscar agente...",
     "inviteBroker": "Invitar agente",
+    "planLimitReached": "La cuenta alcanzó el límite de agentes del plan.",
     "moreOptions": "Más opciones",
     "viewProfileAriaLabel": "Ver perfil de {name}",
     "goalProgress": "Progreso de la meta",

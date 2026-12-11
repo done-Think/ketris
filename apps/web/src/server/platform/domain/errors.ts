@@ -1,5 +1,7 @@
 import { AppError } from '@server/shared/errors'
 
+import type { PlanUsageUnit } from '../types/platform-plan'
+
 export class InvalidPlatformCredentialsError extends AppError {
   constructor() {
     super('E-mail ou senha inválidos.', { status: 401, code: 'INVALID_PLATFORM_CREDENTIALS' })
@@ -93,5 +95,16 @@ export class SystemTenantProtectedError extends AppError {
       status: 409,
       code: 'SYSTEM_TENANT_PROTECTED',
     })
+  }
+}
+
+const planLimitMessages: Record<PlanUsageUnit, string> = {
+  PROPERTIES: 'A conta atingiu o limite de imóveis do plano.',
+  BROKERS: 'A conta atingiu o limite de corretores do plano.',
+}
+
+export class PlanLimitReachedError extends AppError {
+  constructor(readonly usageUnit: PlanUsageUnit) {
+    super(planLimitMessages[usageUnit], { status: 409, code: 'PLAN_LIMIT_REACHED' })
   }
 }

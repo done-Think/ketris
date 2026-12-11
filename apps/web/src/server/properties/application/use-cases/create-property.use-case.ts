@@ -5,6 +5,7 @@ import { normalizeNegotiationListing } from '../../domain/property-negotiation-p
 import { assertOwnerContactChange } from '../property-owner-contact-policy'
 import type { PropertyOwnerContactDirectory } from '../ports/property-owner-contact-directory.port'
 import type { PropertyOwnerDirectory } from '../ports/property-owner-directory.port'
+import type { PropertyPlanCapacity } from '../ports/property-plan-capacity.port'
 import { PropertyOwnerValidationError } from '../../domain/errors'
 import type { CreatePropertyInput } from '../../types/use-case-inputs'
 import type { SavedProperty } from '../../types/property'
@@ -25,6 +26,7 @@ export class CreatePropertyUseCase {
     private readonly geocoder: AddressGeocoder = unavailableAddressGeocoder,
     private readonly ownerContacts?: PropertyOwnerContactDirectory,
     private readonly brokers?: PropertyBrokerDirectory,
+    private readonly planCapacity?: PropertyPlanCapacity,
   ) {}
 
   execute(input: CreatePropertyInput): Promise<SavedProperty> {
@@ -54,6 +56,7 @@ export class CreatePropertyUseCase {
     if (ownerId && !(await this.ownerDirectory.findActiveOwner(input.actorTenantId, ownerId))) {
       throw new PropertyOwnerValidationError()
     }
+    await this.planCapacity?.assertCanAddProperty(input.actorTenantId)
     const { address, locationPending } = await resolveAddressCoordinates(
       input.address,
       this.geocoder,
