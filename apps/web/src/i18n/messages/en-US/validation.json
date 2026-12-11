@@ -92,6 +92,9 @@
     "publicAddressPublishRequired": "Publish your profile to enable its public link and edit your custom address. The link works only while the profile is published.",
     "negotiationConditionsInvalid": "Payment in full only cannot be combined with financing.",
     "stateInvalid": "Enter a valid Brazilian state (UF).",
-    "contractPartiesSamePerson": "Landlord, tenant and guarantor must be different people."
+    "contractPartiesSamePerson": "Landlord, tenant and guarantor must be different people.",
+    "spreadsheetFormulaNotAllowed": "The cell cannot start with =, +, - or @.",
+    "spreadsheetNumberInvalid": "Enter a number such as 1,234.56.",
+    "spreadsheetDateInvalid": "Enter an existing date such as 12/31/2026."
   }
 }
