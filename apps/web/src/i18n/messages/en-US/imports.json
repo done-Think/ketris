@@ -29,6 +29,30 @@
       "zipCode": "Postal code",
       "ownerEmail": "Owner email",
       "description": "Description"
+    },
+    "contracts": {
+      "code": "Contract code",
+      "propertyCode": "Property code",
+      "type": "Type",
+      "amount": "Rent amount",
+      "dueDay": "Due day",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "adjustmentIndex": "Adjustment index",
+      "guaranteeType": "Guarantee",
+      "ownerName": "Landlord name",
+      "ownerCpf": "Landlord CPF",
+      "ownerEmail": "Landlord email",
+      "ownerPhone": "Landlord phone",
+      "tenantName": "Tenant name",
+      "tenantCpf": "Tenant CPF",
+      "tenantEmail": "Tenant email",
+      "tenantPhone": "Tenant phone",
+      "guarantorName": "Guarantor name",
+      "guarantorCpf": "Guarantor CPF",
+      "guarantorEmail": "Guarantor email",
+      "guarantorPhone": "Guarantor phone",
+      "notes": "Notes"
     }
   },
   "values": {
@@ -49,6 +73,22 @@
       "COMMERCIAL": "Commercial",
       "LOFT": "Loft",
       "OTHER": "Other"
+    },
+    "contractType": {
+      "RESIDENTIAL": "Residential",
+      "COMMERCIAL": "Commercial",
+      "SEASONAL": "Short-term"
+    },
+    "adjustmentIndex": {
+      "IPCA": "IPCA",
+      "IGPM": "IGP-M",
+      "INPC": "INPC"
+    },
+    "guaranteeType": {
+      "GUARANTOR": "Guarantor",
+      "DEPOSIT": "Security deposit",
+      "SURETY_BOND": "Lease insurance",
+      "CAPITALIZATION_BOND": "Savings bond"
     }
   }
 }

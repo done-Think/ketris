@@ -342,7 +342,8 @@
       "MANUAL_SIGNATURE_REGISTERED": "Assinatura registrada manualmente",
       "DOCUMENT_UPLOADED": "Documento enviado",
       "CANCELLED": "Contrato cancelado",
-      "CLOSED": "Contrato encerrado"
+      "CLOSED": "Contrato encerrado",
+      "IMPORTED": "Contrato importado de planilha"
     },
     "page": "Ir para a página {page}",
     "navigation": {

@@ -97,6 +97,8 @@
     "spreadsheetNumberInvalid": "Enter a number such as 1,234.56.",
     "spreadsheetDateInvalid": "Enter an existing date such as 12/31/2026.",
     "spreadsheetDuplicateRow": "Duplicate: the same value is already in row {rowNumber}.",
-    "spreadsheetRentalPriceOnlyForBoth": "Fill in the rent only when the purpose is sale and rent."
+    "spreadsheetRentalPriceOnlyForBoth": "Fill in the rent only when the purpose is sale and rent.",
+    "spreadsheetContractEnded": "The contract has already ended: the end date is before today.",
+    "spreadsheetGuarantorRequired": "Fill in the guarantor when the guarantee is a guarantor."
   }
 }

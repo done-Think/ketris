@@ -1908,6 +1908,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/imports/contracts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Grava as linhas válidas de contratos ativos
+     * @description Requer autenticação (Bearer). Recebe até 50 linhas por vez, conferidas de novo. O código da planilha identifica o contrato: reenviar o mesmo código no tenant fica como existing. O código do imóvel precisa ser de um imóvel importado. O contrato entra ATIVO, sem pedir assinatura, com as cobranças mensais a partir de hoje até o término, e o imóvel passa para alugado. Uma linha com erro não impede as outras.
+     */
+    post: operations['postImportsContracts']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/imports/contracts/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confere a planilha de contratos ativos sem gravar nada
+     * @description Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.
+     */
+    post: operations['postImportsContractsPreview']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/imports/properties': {
     parameters: {
       query?: never
@@ -4103,6 +4143,7 @@ export interface components {
         | 'DOCUMENT_UPLOADED'
         | 'CANCELLED'
         | 'CLOSED'
+        | 'IMPORTED'
       actor: components['schemas']['ContractActor']
       /** @enum {string} */
       actorType: 'USER' | 'SYSTEM'
@@ -4137,6 +4178,89 @@ export interface components {
       page: number
       pageSize: number
       totalCount: number
+    }
+    ContractImportCommitRequest: {
+      rows: components['schemas']['ContractImportRow'][]
+    }
+    ContractImportData: {
+      /** @enum {string} */
+      adjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
+      amount: number
+      code: string
+      dueDay: number
+      endDate: string
+      /** @enum {string} */
+      guaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'CAPITALIZATION_BOND'
+      guarantor: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      } | null
+      notes: string
+      owner: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      propertyCode: string
+      startDate: string
+      tenant: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      /** @enum {string} */
+      type: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
+    }
+    ContractImportPreviewResponse: {
+      rows: {
+        data: components['schemas']['ContractImportData'] & unknown
+        issues: components['schemas']['ImportRowIssue'][]
+        rowNumber: number
+      }[]
+    }
+    ContractImportRow: {
+      /** @enum {string} */
+      adjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
+      amount: number
+      code: string
+      dueDay: number
+      endDate: string
+      /** @enum {string} */
+      guaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'CAPITALIZATION_BOND'
+      guarantor: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      } | null
+      notes: string
+      owner: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      propertyCode: string
+      rowNumber: number
+      startDate: string
+      tenant: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      /** @enum {string} */
+      type: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
     }
     ContractListItem: {
       agencyName: string
@@ -16636,6 +16760,168 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ContactImportPreviewResponse']
+        }
+      }
+      /** @description Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha maior que 2 MiB (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Arquivo que não é CSV, como XLSX (SPREADSHEET_FORMAT_UNSUPPORTED). */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsContracts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractImportCommitRequest']
+      }
+    }
+    responses: {
+      /** @description Resultado de cada linha: created, existing ou failed. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportCommitResponse']
+        }
+      }
+      /** @description Linhas inválidas ou mais que o limite por envio. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsContractsPreview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['SpreadsheetUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Linhas conferidas, na ordem da planilha. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractImportPreviewResponse']
         }
       }
       /** @description Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED). */

@@ -66,6 +66,17 @@ export interface NewContract {
   parties: NewContractParty[]
 }
 
+export interface NewImportedContract extends Omit<
+  NewContract,
+  'opportunityId' | 'amount' | 'parties'
+> {
+  propertyId: string
+  amount: number
+  owner: Omit<NewContractParty, 'role'>
+  tenant: Omit<NewContractParty, 'role'>
+  guarantor: Omit<NewContractParty, 'role'> | null
+}
+
 export interface ContractManageScope {
   responsibleId?: string
 }

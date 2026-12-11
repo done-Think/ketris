@@ -342,7 +342,8 @@
       "MANUAL_SIGNATURE_REGISTERED": "Firma registrada manualmente",
       "DOCUMENT_UPLOADED": "Documento cargado",
       "CANCELLED": "Contrato cancelado",
-      "CLOSED": "Contrato finalizado"
+      "CLOSED": "Contrato finalizado",
+      "IMPORTED": "Contrato importado de una hoja de cálculo"
     },
     "page": "Ir a la página {page}",
     "navigation": {

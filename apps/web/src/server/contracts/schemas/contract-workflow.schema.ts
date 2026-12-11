@@ -66,6 +66,7 @@ export const contractHistoryEntrySchema = z
       'DOCUMENT_UPLOADED',
       'CANCELLED',
       'CLOSED',
+      'IMPORTED',
     ]),
     actor: contractActorSchema.nullable(),
     actorType: z.enum(['USER', 'SYSTEM']),

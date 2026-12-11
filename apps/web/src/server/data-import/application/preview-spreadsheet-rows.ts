@@ -4,7 +4,7 @@ import type { AppLocale } from '@/i18n/types/locale.types'
 import { localizeZodIssues } from '@server/shared/http/validation-issues'
 import { validationMessage } from '@server/shared/http/validation-messages'
 import { readCsv } from '../domain/csv-reader'
-import { resolveSpreadsheetColumns } from '../domain/spreadsheet-header'
+import { resolveSpreadsheetColumns, spreadsheetColumnKey } from '../domain/spreadsheet-header'
 import type { ImportPreviewRow, SpreadsheetUniqueColumn } from '../types/import-result'
 import type { SpreadsheetColumn } from '../types/spreadsheet-column'
 
@@ -28,7 +28,7 @@ export function previewSpreadsheetRows<Key extends string, Data>(
         rowNumber,
         data: null,
         issues: localizeZodIssues(parsed.error.issues, locale).map(({ path, message }) => ({
-          path,
+          path: spreadsheetColumnKey(path),
           message,
         })),
       }

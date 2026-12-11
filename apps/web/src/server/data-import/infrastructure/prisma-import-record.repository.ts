@@ -1,7 +1,7 @@
 import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 import type { ImportRecordRepository } from '../application/ports/import-record-repository.port'
-import type { ImportRecordReservation } from '../types/import-record'
+import type { ImportRecordKind, ImportRecordReservation } from '../types/import-record'
 
 export class PrismaImportRecordRepository implements ImportRecordRepository {
   async reserve(reservation: ImportRecordReservation): Promise<string | null> {
@@ -23,5 +23,17 @@ export class PrismaImportRecordRepository implements ImportRecordRepository {
 
   async release(tenantId: string, id: string): Promise<void> {
     await prisma.importRecord.deleteMany({ where: { id, tenantId } })
+  }
+
+  async findEntityId(
+    tenantId: string,
+    kind: ImportRecordKind,
+    externalKey: string,
+  ): Promise<string | null> {
+    const record = await prisma.importRecord.findFirst({
+      where: { tenantId, kind, externalKey, entityId: { not: '' } },
+      select: { entityId: true },
+    })
+    return record?.entityId ?? null
   }
 }

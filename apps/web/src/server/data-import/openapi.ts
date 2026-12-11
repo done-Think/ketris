@@ -8,6 +8,10 @@ import {
   contactImportPreviewResponseSchema,
 } from './schemas/contact-import.schema'
 import {
+  contractImportCommitRequestSchema,
+  contractImportPreviewResponseSchema,
+} from './schemas/contract-import.schema'
+import {
   propertyImportCommitRequestSchema,
   propertyImportPreviewResponseSchema,
 } from './schemas/property-import.schema'
@@ -117,6 +121,23 @@ export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
       'O código da planilha identifica o imóvel: reenviar o mesmo código no tenant fica como ' +
         'existing. O endereço é gravado sem coordenadas (locationPending) e o e-mail do ' +
         'proprietário precisa ser de um contato já cadastrado.',
+    ),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/contracts/preview',
+    ...previewDocs('contratos ativos', contractImportPreviewResponseSchema),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/contracts',
+    ...commitDocs(
+      'contratos ativos',
+      contractImportCommitRequestSchema,
+      'O código da planilha identifica o contrato: reenviar o mesmo código no tenant fica como ' +
+        'existing. O código do imóvel precisa ser de um imóvel importado. O contrato entra ' +
+        'ATIVO, sem pedir assinatura, com as cobranças mensais a partir de hoje até o término, ' +
+        'e o imóvel passa para alugado.',
     ),
   })
 }

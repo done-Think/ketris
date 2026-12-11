@@ -59,3 +59,12 @@ export class ImportOwnerContactNotFoundError extends AppError {
     })
   }
 }
+
+export class ImportPropertyNotFoundError extends AppError {
+  constructor() {
+    super('Nenhum imóvel importado com esse código. Importe os imóveis antes.', {
+      status: 422,
+      code: 'IMPORT_PROPERTY_NOT_FOUND',
+    })
+  }
+}

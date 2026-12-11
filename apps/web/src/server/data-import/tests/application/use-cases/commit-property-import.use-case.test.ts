@@ -41,7 +41,7 @@ function row(rowNumber: number, code: string): PropertyImportRow {
 function records(reserved: (string | null)[]): ImportRecordRepository {
   const reserve = vi.fn<ImportRecordRepository['reserve']>()
   for (const id of reserved) reserve.mockResolvedValueOnce(id)
-  return { reserve, link: vi.fn(), release: vi.fn() }
+  return { reserve, link: vi.fn(), release: vi.fn(), findEntityId: vi.fn() }
 }
 
 describe('CommitPropertyImportUseCase', () => {

@@ -97,6 +97,8 @@
     "spreadsheetNumberInvalid": "Informe um número como 1.234,56.",
     "spreadsheetDateInvalid": "Informe uma data existente como 31/12/2026.",
     "spreadsheetDuplicateRow": "Repetida: o mesmo valor já está na linha {rowNumber}.",
-    "spreadsheetRentalPriceOnlyForBoth": "Preencha o aluguel só quando a finalidade for venda e aluguel."
+    "spreadsheetRentalPriceOnlyForBoth": "Preencha o aluguel só quando a finalidade for venda e aluguel.",
+    "spreadsheetContractEnded": "O contrato já terminou: a data de término é anterior a hoje.",
+    "spreadsheetGuarantorRequired": "Preencha o fiador quando a garantia for fiador."
   }
 }

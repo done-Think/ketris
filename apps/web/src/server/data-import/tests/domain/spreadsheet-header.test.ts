@@ -4,6 +4,7 @@ import { SpreadsheetColumnsMissingError } from '@server/data-import/domain/error
 import {
   matchesSpreadsheetLabel,
   resolveSpreadsheetColumns,
+  spreadsheetColumnKey,
 } from '@server/data-import/domain/spreadsheet-header'
 import { spreadsheetColumns } from '@server/data-import/config/spreadsheet-labels'
 import { contactImportColumns } from '@shared/contracts/imports/contact-import-columns'
@@ -35,5 +36,11 @@ describe('spreadsheet headers', () => {
     expect(() => resolveSpreadsheetColumns(['Nome', 'Telefone'], columns)).toThrow(
       new SpreadsheetColumnsMissingError(['E-mail', 'Tipo']),
     )
+  })
+
+  it('names the column of a nested issue path the way the template does', () => {
+    expect(spreadsheetColumnKey('tenant.cpf')).toBe('tenantCpf')
+    expect(spreadsheetColumnKey('guarantor.name')).toBe('guarantorName')
+    expect(spreadsheetColumnKey('endDate')).toBe('endDate')
   })
 })

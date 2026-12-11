@@ -21,6 +21,14 @@ export interface CreateContractFromOpportunityInput {
   guarantor: Omit<NewContractParty, 'role'> | null
 }
 
+export interface ImportActiveContractInput extends Omit<
+  CreateContractFromOpportunityInput,
+  'opportunityId' | 'amount'
+> {
+  propertyId: string
+  amount: number
+}
+
 export interface GetContractInput {
   actorTenantId: string
   actorId: string

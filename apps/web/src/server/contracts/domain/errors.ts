@@ -173,3 +173,12 @@ export class ContractTemplateIncompleteError extends AppError {
     })
   }
 }
+
+export class ContractPropertyNotFoundError extends AppError {
+  constructor() {
+    super('Imóvel do contrato não encontrado.', {
+      status: 404,
+      code: 'CONTRACT_PROPERTY_NOT_FOUND',
+    })
+  }
+}

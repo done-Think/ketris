@@ -27,6 +27,10 @@ export function resolveSpreadsheetOption<Option extends string>(
   )
 }
 
+export function spreadsheetColumnKey(issuePath: string): string {
+  return issuePath.replace(/\.(\w)/g, (_match, letter: string) => letter.toUpperCase())
+}
+
 export function resolveSpreadsheetColumns<Key extends string>(
   headers: string[],
   columns: readonly SpreadsheetColumn<Key>[],
