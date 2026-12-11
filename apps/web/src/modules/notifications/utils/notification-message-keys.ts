@@ -5,6 +5,7 @@ export const notificationMessageKeys = {
   PROPOSAL_ANSWERED: 'proposalAnswered',
   CONTRACT_READY_TO_SIGN: 'contractReadyToSign',
   CONTRACT_ACTIVATED: 'contractActivated',
+  CONTRACT_EXPIRING: 'contractExpiring',
   MAINTENANCE_OPENED: 'maintenanceOpened',
   MAINTENANCE_UPDATED: 'maintenanceUpdated',
   MAINTENANCE_COMPLETED: 'maintenanceCompleted',

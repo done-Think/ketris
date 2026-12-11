@@ -502,6 +502,28 @@
         },
         "required": ["items", "total", "page", "pageSize"]
       },
+      "AmendContractRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "effectiveFrom": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "guaranteeType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
+          },
+          "notes": { "type": "string", "nullable": true, "maxLength": 10000 },
+          "documentId": { "type": "string", "nullable": true, "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      },
       "AuthenticatedUserResponse": {
         "type": "object",
         "properties": {
@@ -943,6 +965,17 @@
         },
         "required": ["items", "totalCount", "page", "pageSize"]
       },
+      "ContractLifecycleResponse": {
+        "type": "object",
+        "properties": {
+          "contract": { "nullable": true, "description": "Contrato atualizado." },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "affectedCharges": { "type": "integer", "minimum": 0 },
+          "penaltyAmount": { "type": "number", "nullable": true, "minimum": 0 },
+          "closureScheduled": { "type": "boolean" }
+        },
+        "required": ["version", "affectedCharges", "penaltyAmount", "closureScheduled"]
+      },
       "ContractListItem": {
         "type": "object",
         "properties": {
@@ -1089,6 +1122,86 @@
         ]
       },
       "ContractType": { "type": "string", "enum": ["RESIDENTIAL", "COMMERCIAL", "SEASONAL"] },
+      "ContractVersion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "kind": { "type": "string", "enum": ["RENEWAL", "AMENDMENT", "TERMINATION"] },
+          "effectiveDate": { "type": "string" },
+          "reason": { "type": "string", "nullable": true },
+          "before": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "dueDay": { "type": "integer" },
+              "endDate": { "type": "string" },
+              "guaranteeType": { "type": "string" },
+              "notes": { "type": "string", "nullable": true },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "AWAITING_SIGNATURE",
+                  "SIGNED",
+                  "ACTIVE",
+                  "CLOSED",
+                  "CANCELED"
+                ]
+              }
+            },
+            "required": ["amount", "dueDay", "endDate", "guaranteeType", "notes", "status"]
+          },
+          "penaltyAmount": { "type": "number", "nullable": true },
+          "documentId": { "type": "string", "nullable": true },
+          "actor": { "$ref": "#/components/schemas/ContractActor" },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "effectiveDate",
+          "reason",
+          "before",
+          "after",
+          "penaltyAmount",
+          "documentId",
+          "actor",
+          "createdAt"
+        ]
+      },
+      "ContractVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ContractVersion" } }
+        },
+        "required": ["items"]
+      },
       "ConvertLeadRequest": {
         "type": "object",
         "properties": {
@@ -3767,6 +3880,21 @@
         },
         "required": ["outcome", "email", "tenantId", "emailSent"]
       },
+      "RenewContractRequest": {
+        "type": "object",
+        "properties": {
+          "endDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99
+          },
+          "reason": { "type": "string", "nullable": true, "maxLength": 1000 }
+        },
+        "required": ["endDate"],
+        "additionalProperties": false
+      },
       "RequestEmailChange": {
         "type": "object",
         "properties": {
@@ -4015,6 +4143,17 @@
           }
         },
         "required": ["leadName", "leadEmail"],
+        "additionalProperties": false
+      },
+      "TerminateContractRequest": {
+        "type": "object",
+        "properties": {
+          "exitDate": { "type": "string", "format": "date", "example": "2027-02-05" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 10000 },
+          "penaltyMonths": { "type": "number", "nullable": true, "minimum": 0, "maximum": 12 },
+          "chargePenalty": { "type": "boolean", "default": true }
+        },
+        "required": ["exitDate", "reason"],
         "additionalProperties": false
       },
       "AgendaEventEditableStatus": {
@@ -6320,6 +6459,7 @@
           "PROPOSAL_ANSWERED",
           "CONTRACT_READY_TO_SIGN",
           "CONTRACT_ACTIVATED",
+          "CONTRACT_EXPIRING",
           "MAINTENANCE_OPENED",
           "MAINTENANCE_UPDATED",
           "MAINTENANCE_COMPLETED"
@@ -14608,6 +14748,262 @@
           }
         },
         "operationId": "postContractsByIdRentAdjustment"
+      }
+    },
+    "/contracts/{id}/renewal": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Renova um contrato ativo com novo término e, se quiser, novo valor",
+        "description": "Mantém o mesmo contrato e guarda a versão anterior no histórico de versões. Cria as cobranças mensais a receber dos meses acrescentados, a partir da última já emitida, então a cobrança segue sem interrupção.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RenewContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contrato renovado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdRenewal"
+      }
+    },
+    "/contracts/{id}/amendments": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Registra um aditivo de um contrato ativo",
+        "description": "Altera valor, garantia ou observações. Um novo valor vale para as cobranças pendentes com vencimento a partir da vigência informada. Pode apontar o documento do aditivo já anexado ao contrato.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AmendContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aditivo registrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdAmendments"
+      }
+    },
+    "/contracts/{id}/termination": {
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Registra o distrato de um contrato ativo",
+        "description": "Calcula a multa rescisória proporcional ao tempo que falta (Lei do Inquilinato, art. 4º), cancela as cobranças pendentes após a saída e encerra o contrato na data de saída; se a data ainda não chegou, o contrato é encerrado nela.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TerminateContractRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Distrato registrado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractLifecycleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdTermination"
+      }
+    },
+    "/contracts/{id}/versions": {
+      "get": {
+        "tags": ["Contracts"],
+        "summary": "Lista as versões do contrato (renovações, aditivos e distrato)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versões, da mais recente para a mais antiga.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractVersionsResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Autenticação ausente ou inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode gerenciar contratos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato não encontrado no escopo autorizado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getContractsByIdVersions"
       }
     },
     "/contracts/{id}/history": {

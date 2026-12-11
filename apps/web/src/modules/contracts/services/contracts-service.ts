@@ -10,6 +10,13 @@ import type {
   ContractRentAdjustmentPayload,
   ContractRentAdjustmentResponse,
 } from '../types/workflow'
+import type {
+  AmendContractPayload,
+  ContractLifecycleResponse,
+  ContractVersionsResponse,
+  RenewContractPayload,
+  TerminateContractPayload,
+} from '../types/service'
 import { BaseService } from '@shared/lib/api/base-service'
 import type {
   ApiContract,
@@ -69,6 +76,22 @@ export class ContractsService extends BaseService {
       this.path + '/' + id + '/rent-adjustment',
       payload,
     )
+  }
+
+  renew(id: string, payload: RenewContractPayload): Promise<ContractLifecycleResponse> {
+    return this.http.post(this.path + '/' + id + '/renewal', payload)
+  }
+
+  amend(id: string, payload: AmendContractPayload): Promise<ContractLifecycleResponse> {
+    return this.http.post(this.path + '/' + id + '/amendments', payload)
+  }
+
+  terminate(id: string, payload: TerminateContractPayload): Promise<ContractLifecycleResponse> {
+    return this.http.post(this.path + '/' + id + '/termination', payload)
+  }
+
+  versions(id: string): Promise<ContractVersionsResponse> {
+    return this.http.get(this.path + '/' + id + '/versions')
   }
 
   history(id: string, page: number, pageSize = 10): Promise<ContractHistoryPage> {

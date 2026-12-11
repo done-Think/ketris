@@ -3,6 +3,12 @@ import type {
   editContractRequestSchema,
   contractHistoryResponseSchema,
   signContractPartyRequestSchema,
+  renewContractRequestSchema,
+  amendContractRequestSchema,
+  terminateContractRequestSchema,
+  contractLifecycleResponseSchema,
+  contractVersionSchema,
+  contractVersionsResponseSchema,
 } from '../schemas/contract-workflow.schema'
 import type {
   contractOpportunitiesResponseSchema,
@@ -76,3 +82,10 @@ import type {
 } from '../schemas/contract-document.schema'
 
 export type ContractPartyUserLinkDTO = z.infer<typeof contractPartyUserLinkSchema>
+
+export type RenewContractPayloadDTO = z.input<typeof renewContractRequestSchema>
+export type AmendContractPayloadDTO = z.input<typeof amendContractRequestSchema>
+export type TerminateContractPayloadDTO = z.input<typeof terminateContractRequestSchema>
+export type ContractLifecycleResponseDTO = z.infer<typeof contractLifecycleResponseSchema>
+export type ContractVersionDTO = z.infer<typeof contractVersionSchema>
+export type ContractVersionsResponseDTO = z.infer<typeof contractVersionsResponseSchema>

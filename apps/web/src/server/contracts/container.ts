@@ -27,6 +27,13 @@ import { SesMailer } from '@server/shared/email/ses-mailer'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { TransitionContractUseCase } from './application/use-cases/transition-contract.use-case'
 import { ListContractHistoryUseCase } from './application/use-cases/list-contract-history.use-case'
+import {
+  AmendContractUseCase,
+  ListContractVersionsUseCase,
+  RenewContractUseCase,
+  TerminateContractUseCase,
+} from './application/use-cases/contract-lifecycle.use-cases'
+import { RunContractLifecycleJobsUseCase } from './application/use-cases/run-contract-lifecycle-jobs.use-case'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
 
 const contractRepository = new PrismaContractRepository(new AesContractDataProtector())
@@ -71,6 +78,15 @@ export const contractsContainer = {
   adjustContractRentUseCase: new AdjustContractRentUseCase(
     workflowRepository,
     new SesMailer(),
+    failureReporter,
+  ),
+  renewContractUseCase: new RenewContractUseCase(workflowRepository),
+  amendContractUseCase: new AmendContractUseCase(workflowRepository),
+  terminateContractUseCase: new TerminateContractUseCase(workflowRepository),
+  listContractVersionsUseCase: new ListContractVersionsUseCase(workflowRepository),
+  runContractLifecycleJobsUseCase: new RunContractLifecycleJobsUseCase(
+    workflowRepository,
+    { expiring: (contractId, days) => notificationEvents.contractExpiring(contractId, days) },
     failureReporter,
   ),
   listContractHistoryUseCase: new ListContractHistoryUseCase(workflowRepository),

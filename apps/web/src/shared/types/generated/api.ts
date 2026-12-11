@@ -556,6 +556,26 @@ export interface paths {
     patch: operations['patchContractsById']
     trace?: never
   }
+  '/contracts/{id}/amendments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra um aditivo de um contrato ativo
+     * @description Altera valor, garantia ou observações. Um novo valor vale para as cobranças pendentes com vencimento a partir da vigência informada. Pode apontar o documento do aditivo já anexado ao contrato.
+     */
+    post: operations['postContractsByIdAmendments']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/{id}/cancel': {
     parameters: {
       query?: never
@@ -733,6 +753,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/renewal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Renova um contrato ativo com novo término e, se quiser, novo valor
+     * @description Mantém o mesmo contrato e guarda a versão anterior no histórico de versões. Cria as cobranças mensais a receber dos meses acrescentados, a partir da última já emitida, então a cobrança segue sem interrupção.
+     */
+    post: operations['postContractsByIdRenewal']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/contracts/{id}/rent-adjustment': {
     parameters: {
       query?: never
@@ -747,6 +787,43 @@ export interface paths {
      * @description O valor é decidido por corretor, imobiliária ou proprietário; o sistema não o calcula. Atualiza o valor do contrato e as cobranças a receber ainda pendentes com vencimento a partir da vigência (pagas, canceladas e anteriores não mudam), registra no histórico e avisa por e-mail todas as partes. Uma falha no envio não desfaz o reajuste: `emailsNotSent` informa quantos e-mails falharam.
      */
     post: operations['postContractsByIdRentAdjustment']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/contracts/{id}/termination': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra o distrato de um contrato ativo
+     * @description Calcula a multa rescisória proporcional ao tempo que falta (Lei do Inquilinato, art. 4º), cancela as cobranças pendentes após a saída e encerra o contrato na data de saída; se a data ainda não chegou, o contrato é encerrado nela.
+     */
+    post: operations['postContractsByIdTermination']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/contracts/{id}/versions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Lista as versões do contrato (renovações, aditivos e distrato) */
+    get: operations['getContractsByIdVersions']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -3665,6 +3742,19 @@ export interface components {
      * @enum {string|null}
      */
     AgendaVisitInterest: 'LOW' | 'MEDIUM' | 'HIGH' | null
+    AmendContractRequest: {
+      amount?: number | null
+      documentId?: string | null
+      /**
+       * Format: date
+       * @example 2027-02-05
+       */
+      effectiveFrom?: string
+      /** @enum {string|null} */
+      guaranteeType?: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'CAPITALIZATION_BOND' | null
+      notes?: string | null
+      reason: string
+    }
     AssignOpportunityResponsibleRequest: {
       responsibleId: string
     }
@@ -4031,6 +4121,14 @@ export interface components {
       pageSize: number
       totalCount: number
     }
+    ContractLifecycleResponse: {
+      affectedCharges: number
+      closureScheduled: boolean
+      /** @description Contrato atualizado. */
+      contract?: unknown
+      penaltyAmount: number | null
+      version: number
+    }
     ContractListItem: {
       agencyName: string
       amount: number
@@ -4120,6 +4218,41 @@ export interface components {
       'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
     /** @enum {string} */
     ContractType: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
+    ContractVersion: {
+      actor: components['schemas']['ContractActor']
+      after: {
+        amount: number
+        dueDay: number
+        endDate: string
+        guaranteeType: string
+        notes: string | null
+        /** @enum {string} */
+        status:
+          'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
+      }
+      before: {
+        amount: number
+        dueDay: number
+        endDate: string
+        guaranteeType: string
+        notes: string | null
+        /** @enum {string} */
+        status:
+          'DRAFT' | 'IN_REVIEW' | 'AWAITING_SIGNATURE' | 'SIGNED' | 'ACTIVE' | 'CLOSED' | 'CANCELED'
+      }
+      createdAt: string
+      documentId: string | null
+      effectiveDate: string
+      id: string
+      /** @enum {string} */
+      kind: 'RENEWAL' | 'AMENDMENT' | 'TERMINATION'
+      penaltyAmount: number | null
+      reason: string | null
+      version: number
+    }
+    ContractVersionsResponse: {
+      items: components['schemas']['ContractVersion'][]
+    }
     ConvertLeadRequest: {
       /** Format: email */
       email?: string
@@ -5643,6 +5776,7 @@ export interface components {
       | 'PROPOSAL_ANSWERED'
       | 'CONTRACT_READY_TO_SIGN'
       | 'CONTRACT_ACTIVATED'
+      | 'CONTRACT_EXPIRING'
       | 'MAINTENANCE_OPENED'
       | 'MAINTENANCE_UPDATED'
       | 'MAINTENANCE_COMPLETED'
@@ -6342,6 +6476,15 @@ export interface components {
       outcome: 'PENDING_EMAIL_VERIFICATION'
       tenantId: string
     }
+    RenewContractRequest: {
+      amount?: number | null
+      /**
+       * Format: date
+       * @example 2027-02-05
+       */
+      endDate: string
+      reason?: string | null
+    }
     /** @description Visão reduzida retornada ao RENTER: sem notas, contato do participante, e-mails ou IDs internos de usuários e do tenant. */
     RenterAgendaEvent: {
       /** @description Término do evento (ISO 8601). */
@@ -6799,6 +6942,17 @@ export interface components {
       id: string
       name: string
       slug: string
+    }
+    TerminateContractRequest: {
+      /** @default true */
+      chargePenalty?: boolean
+      /**
+       * Format: date
+       * @example 2027-02-05
+       */
+      exitDate: string
+      penaltyMonths?: number | null
+      reason: string
     }
     TransferBrokerPortfolioRequest: {
       destinationId: string
@@ -9197,6 +9351,80 @@ export interface operations {
       }
     }
   }
+  postContractsByIdAmendments: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['AmendContractRequest']
+      }
+    }
+    responses: {
+      /** @description Aditivo registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractLifecycleResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   postContractsByIdCancel: {
     parameters: {
       query?: never
@@ -9895,6 +10123,80 @@ export interface operations {
       }
     }
   }
+  postContractsByIdRenewal: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RenewContractRequest']
+      }
+    }
+    responses: {
+      /** @description Contrato renovado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractLifecycleResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   postContractsByIdRentAdjustment: {
     parameters: {
       query?: never
@@ -9920,6 +10222,150 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AdjustContractRentResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdTermination: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['TerminateContractRequest']
+      }
+    }
+    responses: {
+      /** @description Distrato registrado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractLifecycleResponse']
+        }
+      }
+      /** @description Entrada inválida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Autenticação ausente ou inválida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O perfil não pode gerenciar contratos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato não encontrado no escopo autorizado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsByIdVersions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Versões, da mais recente para a mais antiga. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractVersionsResponse']
         }
       }
       /** @description Entrada inválida. */

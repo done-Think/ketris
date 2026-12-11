@@ -16,6 +16,11 @@ import {
   signContractPartyRequestSchema,
   contractHistoryQuerySchema,
   contractHistoryResponseSchema,
+  renewContractRequestSchema,
+  amendContractRequestSchema,
+  terminateContractRequestSchema,
+  contractLifecycleResponseSchema,
+  contractVersionsResponseSchema,
 } from './schemas/contract-workflow.schema'
 import {
   contractOpportunitiesResponseSchema,
@@ -212,6 +217,81 @@ export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
       200: {
         description: 'Reajuste registrado.',
         content: { 'application/json': { schema: adjustContractRentResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/contracts/{id}/renewal',
+    tags: ['Contracts'],
+    summary: 'Renova um contrato ativo com novo término e, se quiser, novo valor',
+    description:
+      'Mantém o mesmo contrato e guarda a versão anterior no histórico de versões. Cria as cobranças mensais a receber dos meses acrescentados, a partir da última já emitida, então a cobrança segue sem interrupção.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: contractIdParamsSchema,
+      body: { content: { 'application/json': { schema: renewContractRequestSchema } } },
+    },
+    responses: {
+      ...mutationResponses,
+      200: {
+        description: 'Contrato renovado.',
+        content: { 'application/json': { schema: contractLifecycleResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/contracts/{id}/amendments',
+    tags: ['Contracts'],
+    summary: 'Registra um aditivo de um contrato ativo',
+    description:
+      'Altera valor, garantia ou observações. Um novo valor vale para as cobranças pendentes com vencimento a partir da vigência informada. Pode apontar o documento do aditivo já anexado ao contrato.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: contractIdParamsSchema,
+      body: { content: { 'application/json': { schema: amendContractRequestSchema } } },
+    },
+    responses: {
+      ...mutationResponses,
+      200: {
+        description: 'Aditivo registrado.',
+        content: { 'application/json': { schema: contractLifecycleResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/contracts/{id}/termination',
+    tags: ['Contracts'],
+    summary: 'Registra o distrato de um contrato ativo',
+    description:
+      'Calcula a multa rescisória proporcional ao tempo que falta (Lei do Inquilinato, art. 4º), cancela as cobranças pendentes após a saída e encerra o contrato na data de saída; se a data ainda não chegou, o contrato é encerrado nela.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: contractIdParamsSchema,
+      body: { content: { 'application/json': { schema: terminateContractRequestSchema } } },
+    },
+    responses: {
+      ...mutationResponses,
+      200: {
+        description: 'Distrato registrado.',
+        content: { 'application/json': { schema: contractLifecycleResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/contracts/{id}/versions',
+    tags: ['Contracts'],
+    summary: 'Lista as versões do contrato (renovações, aditivos e distrato)',
+    security: [{ bearerAuth: [] }],
+    request: { params: contractIdParamsSchema },
+    responses: {
+      ...mutationResponses,
+      200: {
+        description: 'Versões, da mais recente para a mais antiga.',
+        content: { 'application/json': { schema: contractVersionsResponseSchema } },
       },
     },
   })
