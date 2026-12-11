@@ -586,10 +586,11 @@ test('pre-push: não recursa quando o próprio hook empurra a nota', () => {
 
 test('o E2E local roda todo spec de cypress/e2e, em qualquer pasta', () => {
   const web = fileURLToPath(new URL('../../apps/web', import.meta.url))
+  const toPosix = (file) => file.replaceAll('\\', '/')
   const all = readdirSync(`${web}/cypress/e2e`, { recursive: true })
     .filter((file) => file.endsWith('.cy.ts'))
-    .map((file) => `cypress/e2e/${file}`)
+    .map((file) => `cypress/e2e/${toPosix(file)}`)
     .sort()
   assert.ok(all.length > 0)
-  assert.deepEqual(globSync(e2eSpecGlob, { cwd: web }).sort(), all)
+  assert.deepEqual(globSync(e2eSpecGlob, { cwd: web }).map(toPosix).sort(), all)
 })
