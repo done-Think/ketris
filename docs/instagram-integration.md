@@ -34,7 +34,8 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
   envio (4xx, como conta para reconectar), a tela também abre o detalhe. Se o envio falhar por
   rede, limite (429) ou erro do servidor (5xx), o formulário fica aberto e travado na última
   etapa, com "Continuar publicação" e "Abrir imóvel". O próximo envio repete só o Instagram,
-  com o mesmo imóvel e o mesmo `requestId`. O `requestId` só é
+  com o mesmo imóvel e o mesmo `requestId`. Se o servidor responder que esse pedido já terminou
+  em `FAILED` ou `CANCELLED`, o próximo envio usa um novo `requestId`. O `requestId` só é
   gerado quando há envio ao Instagram.
 - O detalhe do imóvel permite acompanhar o resultado e revisar um novo envio quando
   ainda não existe publicação ou quando uma tentativa falhou antes da confirmação.

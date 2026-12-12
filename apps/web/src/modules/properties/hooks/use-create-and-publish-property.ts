@@ -19,13 +19,6 @@ const endedInstagramStatuses: readonly PropertyInstagramPublicationStatus[] = [
   'CANCELLED',
 ]
 
-/**
- * Creates the property once and then runs the remaining steps. A website publication failure or a
- * rejected Instagram request (4xx) ends the flow: the property page handles the fix. After a
- * network or server failure on Instagram, the next submit sends only the Instagram request again,
- * with the same property and requestId. When the server answers that this request already ended
- * in failure, the next submit is a new request.
- */
 export function useCreateAndPublishProperty(
   queueInstagramPublication?: QueuePropertyInstagramPublication,
 ) {
