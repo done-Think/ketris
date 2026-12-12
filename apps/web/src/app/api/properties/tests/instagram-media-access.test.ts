@@ -22,6 +22,14 @@ describe('Public property media and Instagram derivatives', () => {
     expect(response.status).toBe(404)
     expect(send).not.toHaveBeenCalled()
   })
+  it('does not serve Instagram copies stored under their own prefix', async () => {
+    const response = await GET(
+      new NextRequest('https://ketris.example/api/properties/media/instagram/tenant-a/job/0.jpg'),
+      { params: Promise.resolve({ key: ['instagram', 'tenant-a', 'job', '0.jpg'] }) },
+    )
+    expect(response.status).toBe(404)
+    expect(send).not.toHaveBeenCalled()
+  })
   it('preserves access to original property photos', async () => {
     send.mockResolvedValue({
       ContentType: 'image/jpeg',

@@ -12,6 +12,7 @@ import {
   previousRequestId,
   requestId,
 } from '../fixtures/instagram'
+import { createInstagramProperty, createInstagramUser } from '../fixtures/instagram-records'
 
 const tenantId = `instagram-repost-${randomUUID()}`
 beforeAll(async () => {
@@ -24,11 +25,12 @@ afterAll(async () => {
 async function previousPublication() {
   const repository = new PrismaInstagramRepository()
   const d = dependencies()
-  const user = { ...actor, tenantId }
-  const propertyId = `property-${randomUUID()}`
+  const user = { ...actor, tenantId, id: await createInstagramUser(tenantId) }
+  const propertyId = await createInstagramProperty(tenantId, user.id)
   const current = {
     ...connection(),
     tenantId,
+    connectedBy: user.id,
     accountId: randomUUID(),
     oauthUserId: randomUUID(),
   }

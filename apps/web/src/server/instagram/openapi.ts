@@ -224,7 +224,9 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     path: '/instagram/deauthorize',
     tags: ['Instagram (Meta)'],
     summary: 'Callback de desautorização da Meta',
-    description: 'Remove os dados da integração do usuário indicado no `signed_request`.',
+    description:
+      'Registra a exclusão dos dados da integração do usuário indicado no `signed_request`, ' +
+      'bloqueia trabalho novo e faz a limpeza imediata. A cron conclui a exclusão.',
     request: {
       body: {
         required: true,
@@ -233,7 +235,7 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     },
     responses: {
       200: {
-        description: 'Dados removidos.',
+        description: 'Exclusão registrada.',
         content: { 'application/json': { schema: z.object({ success: z.literal(true) }) } },
       },
       401: jsonError('INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.'),
@@ -245,8 +247,8 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     tags: ['Instagram (Meta)'],
     summary: 'Callback de exclusão de dados da Meta',
     description:
-      'Remove os dados da integração e devolve a URL de acompanhamento e o código de confirmação ' +
-      'exigidos pela Meta.',
+      'Registra a exclusão, faz a limpeza imediata e devolve a URL de acompanhamento e o código ' +
+      'de confirmação exigidos pela Meta. A exclusão fica pendente até a próxima varredura da cron.',
     request: {
       body: {
         required: true,
@@ -255,7 +257,7 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     },
     responses: {
       200: {
-        description: 'Exclusão concluída.',
+        description: 'Exclusão registrada.',
         content: {
           'application/json': {
             schema: z.object({ url: z.string().url(), confirmation_code: z.string().uuid() }),
@@ -273,20 +275,22 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
     summary: 'Status público de uma exclusão de dados',
     request: {
       query: z.object({
-        receipt: z
-          .string()
-          .openapi({ description: 'Comprovante assinado devolvido em data-deletion.' }),
+        receipt: z.string().openapi({
+          description:
+            'Código de confirmação devolvido em data-deletion, ou o comprovante assinado antigo.',
+        }),
       }),
     },
     responses: {
       200: {
-        description: 'Exclusão concluída.',
+        description: 'Estado da exclusão.',
         content: {
           'application/json': {
             schema: z.object({
               confirmation_code: z.string(),
-              completed_at: z.string().datetime(),
-              status: z.literal('completed'),
+              status: z.enum(['pending', 'completed']),
+              requested_at: z.string().datetime().nullable(),
+              completed_at: z.string().datetime().nullable(),
               scope: z.string(),
             }),
           },
