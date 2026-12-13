@@ -1,4 +1,5 @@
 import type {
+  Delinquency,
   InvoicePayment,
   InvoiceReactivationRule,
   MarkPlatformInvoicePaidResult,
@@ -26,4 +27,6 @@ export interface PlatformSubscriptionRepository {
     payment: InvoicePayment,
     reactivation: InvoiceReactivationRule,
   ): Promise<MarkPlatformInvoicePaidResult | null>
+  summarizeOpenInvoicesDueBefore(cutoff: Date): Promise<Delinquency>
+  findInvoicesByTenant(tenantId: string): Promise<PlatformInvoice[]>
 }

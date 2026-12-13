@@ -79,6 +79,53 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
   })
 })
 
+describe('PrismaPlatformSubscriptionRepository: inadimplência (integração)', () => {
+  const repository = new PrismaPlatformSubscriptionRepository()
+  const cutoff = new Date(Date.UTC(2001, 0, 10))
+  const daysFromCutoff = (days: number) => new Date(cutoff.getTime() + days * DAY_IN_MS)
+  let tenantId: string
+
+  afterAll(async () => {
+    if (tenantId) await prisma.tenant.delete({ where: { id: tenantId } })
+  })
+
+  it('soma só as faturas em aberto já vencidas e conta cada conta uma vez', async () => {
+    const before = await repository.summarizeOpenInvoicesDueBefore(cutoff)
+
+    const tenant = await prisma.tenant.create({
+      data: { name: 'Conta Inadimplente', slug: `repo-inadimplencia-${randomUUID()}` },
+    })
+    tenantId = tenant.id
+    const invoices: [number, number, PlatformInvoiceStatus, number][] = [
+      [0, -40, 'OPEN', 199.99],
+      [1, -10, 'OPEN', 39.9],
+      [2, -20, 'PAID', 500],
+      [3, 0, 'OPEN', 700],
+      [4, 5, 'OPEN', 900],
+    ]
+    await prisma.platformInvoice.createMany({
+      data: invoices.map(([month, dueInDays, status, total]) => ({
+        tenantId: tenant.id,
+        referenceMonth: new Date(Date.UTC(2000, month, 1)),
+        dueDate: daysFromCutoff(dueInDays),
+        accountType: 'AGENCY',
+        usage: 3,
+        includedUnits: 10,
+        extraUnits: 0,
+        basePrice: total,
+        extraAmount: 0,
+        total,
+        status,
+      })),
+    })
+
+    const after = await repository.summarizeOpenInvoicesDueBefore(cutoff)
+
+    expect(after.accounts - before.accounts).toBe(1)
+    expect(Math.round((after.amount - before.amount) * 100)).toBe(23989)
+  })
+})
+
 describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integração)', () => {
   const repository = new PrismaPlatformSubscriptionRepository()
   const tenantIds: string[] = []
