@@ -24,4 +24,5 @@ export interface TrialTenant extends PlatformTenant {
 export interface PlatformBillingRunResult {
   trialsEnded: number
   invoicesCreated: number
+  suspended: number
 }

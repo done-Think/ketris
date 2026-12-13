@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { draftInvoices, invoicePeriod } from '../../domain/platform-invoice'
+import { draftInvoices, invoicePeriod, suspensionCutoff } from '../../domain/platform-invoice'
 import type { ChargedPlatformTenant } from '../../types/platform-tenant'
 
 const createdAt = new Date('2026-10-01T00:00:00.000Z')
@@ -61,5 +61,16 @@ describe('draftInvoices', () => {
         total: 119.97,
       },
     ])
+  })
+})
+
+describe('suspensionCutoff', () => {
+  it('suspende só o que venceu há mais de 10 dias no fuso de São Paulo', () => {
+    expect(suspensionCutoff(new Date('2026-12-21T12:00:00.000Z'))).toEqual(
+      new Date('2026-12-11T00:00:00.000Z'),
+    )
+    expect(suspensionCutoff(new Date('2026-12-21T02:00:00.000Z'))).toEqual(
+      new Date('2026-12-10T00:00:00.000Z'),
+    )
   })
 })

@@ -5,6 +5,7 @@ import { NextRequest } from 'next/server'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
+import { suspensionCutoff } from '@server/platform/domain/platform-invoice'
 import { PrismaPlatformPlanRepository } from '@server/platform/infrastructure/prisma-platform-plan.repository'
 import { PrismaPlatformSubscriptionRepository } from '@server/platform/infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from '@server/platform/infrastructure/prisma-platform-tenant.repository'
@@ -159,5 +160,59 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     const [invoice] = await invoicesOf(agency)
     expect(invoice).toMatchObject({ accountType: 'AGENCY', usage: 2, extraUnits: 0 })
     expect(invoice.total.toNumber()).toBe(199.99)
+  })
+
+  it('suspende por falta de pagamento só com a suspensão automática ligada', async () => {
+    const late = await seedTenant('ACTIVE')
+    const onTime = await seedTenant('ACTIVE')
+    const atCutoff = await seedTenant('ACTIVE')
+    const dayBeforeCutoff = await seedTenant('ACTIVE')
+    const longAgo = new Date(Date.now() - 40 * DAY_IN_MS)
+    const recent = new Date(Date.now() - 3 * DAY_IN_MS)
+    const cutoff = suspensionCutoff(new Date())
+    await prisma.platformInvoice.createMany({
+      data: [
+        { tenantId: late, dueDate: longAgo },
+        { tenantId: onTime, dueDate: recent },
+        { tenantId: atCutoff, dueDate: cutoff },
+        { tenantId: dayBeforeCutoff, dueDate: new Date(cutoff.getTime() - DAY_IN_MS) },
+      ].map(({ tenantId, dueDate }) => ({
+        tenantId,
+        referenceMonth: new Date(Date.UTC(2020, 0, 1)),
+        dueDate,
+        accountType: 'INDIVIDUAL' as const,
+        usage: 1,
+        includedUnits: 5,
+        extraUnits: 0,
+        basePrice: 49.99,
+        extraAmount: 0,
+        total: 49.99,
+      })),
+    })
+    const statusOf = async (id: string) =>
+      (await prisma.tenant.findUniqueOrThrow({ where: { id } })).status
+
+    await run()
+    expect(await statusOf(late)).toBe('ACTIVE')
+
+    vi.stubEnv('PLATFORM_AUTO_SUSPENSION_ENABLED', 'true')
+    try {
+      expect((await run()).status).toBe(200)
+    } finally {
+      vi.stubEnv('PLATFORM_AUTO_SUSPENSION_ENABLED', 'false')
+    }
+
+    expect(await statusOf(late)).toBe('SUSPENDED')
+    expect(await statusOf(dayBeforeCutoff)).toBe('SUSPENDED')
+    expect(await statusOf(atCutoff)).toBe('ACTIVE')
+    expect(await statusOf(onTime)).toBe('ACTIVE')
+    expect(
+      await prisma.tenantStatusChange.findMany({
+        where: { tenantId: late },
+        select: { fromStatus: true, toStatus: true, changedById: true, reason: true },
+      }),
+    ).toEqual([
+      { fromStatus: 'ACTIVE', toStatus: 'SUSPENDED', changedById: null, reason: 'NONPAYMENT' },
+    ])
   })
 })
