@@ -110,7 +110,7 @@
       },
       "contracts": {
         "label": "3. Active contracts",
-        "description": "The contract comes in active, with no signature request, and its charges start today. The property code must belong to a property already imported.",
+        "description": "The contract comes in active, with no signature request, under the same rule as a manual activation: a rental property gets monthly charges from today until the end date; a property for sale or for sale and rent becomes sold, with a single charge. The property code must belong to a property already imported.",
         "fileName": "contracts-template.csv"
       }
     },

@@ -2,8 +2,12 @@ import { contactImportColumns } from '@shared/contracts/imports/contact-import-c
 import { contractImportColumns } from '@shared/contracts/imports/contract-import-columns'
 import { propertyImportColumns } from '@shared/contracts/imports/property-import-columns'
 import { spreadsheetMaxBytes } from '@shared/contracts/imports/spreadsheet-limits'
+import type { ImportKind } from '../types/data-import'
 
 export const importKinds = ['contacts', 'properties', 'contracts'] as const
+
+export const importTabId = (kind: ImportKind) => `import-tab-${kind}`
+export const importPanelId = (kind: ImportKind) => `import-panel-${kind}`
 
 export const importColumnsByKind = {
   contacts: contactImportColumns,

@@ -110,7 +110,7 @@
       },
       "contracts": {
         "label": "3. Contratos ativos",
-        "description": "O contrato entra ativo, sem pedir assinatura, com as cobranças a partir de hoje. O código do imóvel precisa ser de um imóvel já importado.",
+        "description": "O contrato entra ativo, sem pedir assinatura, com a mesma regra da ativação manual: imóvel de aluguel ganha as cobranças mensais a partir de hoje até o término; imóvel de venda ou de venda e aluguel passa para vendido, com uma única cobrança. O código do imóvel precisa ser de um imóvel já importado.",
         "fileName": "modelo-contratos.csv"
       }
     },
