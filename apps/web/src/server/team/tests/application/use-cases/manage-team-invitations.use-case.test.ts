@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EmailAlreadyInUseError } from '@server/auth/domain/errors'
+import { PlanLimitReachedError } from '@server/platform/domain/errors'
 
 import {
   AcceptTeamInvitationUseCase,
@@ -17,7 +18,13 @@ import {
 } from '../../../domain/errors'
 import { hashTeamInvitationToken } from '../../../domain/team-invitation-token'
 import type { StoredTeamInvitation } from '../../../types/team-repository'
-import { invitationRepository, owner, staff, teamRepository } from './team-fixtures'
+import {
+  invitationRepository,
+  owner,
+  staff,
+  teamPlanCapacity,
+  teamRepository,
+} from './team-fixtures'
 
 const now = new Date('2026-10-20T12:00:00.000Z')
 const stored: StoredTeamInvitation = {
@@ -50,6 +57,7 @@ describe('InviteBrokerUseCase', () => {
       hasher,
       mailer,
       reporter,
+      teamPlanCapacity(),
       () => now,
     ).execute({
       ...owner,
@@ -87,6 +95,7 @@ describe('InviteBrokerUseCase', () => {
       hasher,
       mailer,
       reporter,
+      teamPlanCapacity(),
     ).execute({
       ...owner,
       name: 'Bruna',
@@ -112,6 +121,7 @@ describe('InviteBrokerUseCase', () => {
       hasher,
       mailer,
       reporter,
+      teamPlanCapacity(),
     ).execute({ ...owner, name: 'Bruna', email: 'bruna@example.test', locale: 'pt-BR' })
 
     expect(reporter.report).toHaveBeenCalledWith({
@@ -136,6 +146,7 @@ describe('InviteBrokerUseCase', () => {
       hasher,
       mailer,
       reporter,
+      teamPlanCapacity(),
     ).execute({ ...owner, name: 'Bruna', email: 'bruna@example.test', locale: 'pt-BR' })
 
     expect(reporter.report).not.toHaveBeenCalled()
@@ -145,7 +156,14 @@ describe('InviteBrokerUseCase', () => {
     const invitations = invitationRepository({ isEmailInUse: vi.fn().mockResolvedValue(true) })
 
     await expect(
-      new InviteBrokerUseCase(teamRepository(), invitations, hasher, mailer, reporter).execute({
+      new InviteBrokerUseCase(
+        teamRepository(),
+        invitations,
+        hasher,
+        mailer,
+        reporter,
+        teamPlanCapacity(),
+      ).execute({
         ...owner,
         name: 'Bruna',
         email: 'bruna@example.test',
@@ -153,6 +171,49 @@ describe('InviteBrokerUseCase', () => {
       }),
     ).rejects.toBeInstanceOf(EmailAlreadyInUseError)
     expect(invitations.create).not.toHaveBeenCalled()
+  })
+
+  it('não convida corretor quando a conta atingiu o limite de corretores do plano', async () => {
+    const invitations = invitationRepository({ create: vi.fn().mockResolvedValue(stored) })
+    const capacity = teamPlanCapacity({
+      assertCanAddBroker: vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
+    })
+
+    await expect(
+      new InviteBrokerUseCase(
+        teamRepository([staff({ id: 'owner-1', role: 'OWNER' })]),
+        invitations,
+        hasher,
+        mailer,
+        reporter,
+        capacity,
+      ).execute({ ...owner, name: 'Bruna', email: 'bruna@example.test', locale: 'pt-BR' }),
+    ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
+    expect(capacity.assertCanAddBroker).toHaveBeenCalledWith('tenant-1')
+    expect(invitations.create).not.toHaveBeenCalled()
+    expect(mailer.send).not.toHaveBeenCalled()
+  })
+
+  it('não consulta o plano quando quem convida não gere a equipe', async () => {
+    const capacity = teamPlanCapacity()
+
+    await expect(
+      new InviteBrokerUseCase(
+        teamRepository(),
+        invitationRepository(),
+        hasher,
+        mailer,
+        reporter,
+        capacity,
+      ).execute({
+        ...owner,
+        actorRole: 'AGENT',
+        name: 'Bruna',
+        email: 'bruna@example.test',
+        locale: 'pt-BR',
+      }),
+    ).rejects.toMatchObject({ status: 403 })
+    expect(capacity.assertCanAddBroker).not.toHaveBeenCalled()
   })
 
   it.each(['BROKER', 'INDIVIDUAL'] as const)(
@@ -163,7 +224,14 @@ describe('InviteBrokerUseCase', () => {
       const invitations = invitationRepository()
 
       await expect(
-        new InviteBrokerUseCase(team, invitations, hasher, mailer, reporter).execute({
+        new InviteBrokerUseCase(
+          team,
+          invitations,
+          hasher,
+          mailer,
+          reporter,
+          teamPlanCapacity(),
+        ).execute({
           ...owner,
           name: 'Bruna',
           email: 'bruna@example.test',

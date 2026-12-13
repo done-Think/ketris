@@ -157,7 +157,9 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
       responses: {
         201: { description: 'Convite criado.', ...json(inviteBrokerResponseSchema) },
         400: error('Corpo inválido.'),
-        409: error('E-mail já usado nesta imobiliária.'),
+        409: error(
+          'E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED).',
+        ),
       },
     }),
   )

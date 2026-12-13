@@ -385,6 +385,10 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         description: 'Usuário não encontrado neste tenant.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      409: {
+        description: 'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
