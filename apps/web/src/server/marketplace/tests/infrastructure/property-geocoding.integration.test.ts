@@ -98,7 +98,12 @@ describe('property address geocoding persistence', () => {
       { consume: vi.fn().mockResolvedValue({ allowed: true }) },
     )
     const owners = { findActiveOwner: vi.fn(), listActiveOwners: vi.fn() }
-    const created = await new CreatePropertyUseCase(properties, owners, geocoder).execute({
+    const created = await new CreatePropertyUseCase(
+      properties,
+      owners,
+      { assertCanAddProperty: vi.fn().mockResolvedValue(undefined) },
+      geocoder,
+    ).execute({
       actorTenantId: tenantId,
       actorUserId: actorId,
       actorRole: 'AGENT',

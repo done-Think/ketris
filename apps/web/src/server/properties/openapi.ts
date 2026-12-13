@@ -114,6 +114,11 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
         description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      409: {
+        description:
+          'A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
     },
   })
 
@@ -203,7 +208,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): ' +
-          'alugado, vendido ou já publicado não muda de status por aqui.',
+          'alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo ' +
+          'com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

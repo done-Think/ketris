@@ -261,6 +261,7 @@
     },
     "createSuccess": "Property created successfully.",
     "createError": "Could not create the property. Please try again.",
+    "planLimitReached": "The account has reached the property limit of its plan.",
     "errors": {
       "propertyTypeRequired": "Select the property type",
       "purposeRequired": "Select at least one purpose",

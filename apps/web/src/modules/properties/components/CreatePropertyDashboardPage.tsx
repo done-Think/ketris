@@ -108,7 +108,12 @@ export function CreatePropertyDashboardPage() {
     } catch (error) {
       submitPending.current = false
       setSubmitting(false)
-      enqueueSnackbar(extractErrorMessage(error, t('createError')), { variant: 'error' })
+      enqueueSnackbar(
+        extractErrorMessage(error, t('createError'), {
+          PLAN_LIMIT_REACHED: t('planLimitReached'),
+        }),
+        { variant: 'error' },
+      )
     }
   }
 
