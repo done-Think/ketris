@@ -1245,6 +1245,7 @@ enum ContractAuditAction {
   DOCUMENT_UPLOADED
   CANCELLED
   CLOSED
+  IMPORTED
 }
 
 enum ContractAuditActorType {

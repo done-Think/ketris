@@ -942,7 +942,8 @@
               "MANUAL_SIGNATURE_REGISTERED",
               "DOCUMENT_UPLOADED",
               "CANCELLED",
-              "CLOSED"
+              "CLOSED",
+              "IMPORTED"
             ]
           },
           "actor": { "$ref": "#/components/schemas/ContractActor" },

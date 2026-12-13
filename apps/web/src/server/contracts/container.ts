@@ -39,6 +39,8 @@ import {
   GetContractInspectionContextUseCase,
 } from './application/use-cases/contract-inspection-gateway.use-cases'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
+import { ImportActiveContractUseCase } from './application/use-cases/import-active-contract.use-case'
+import { PrismaImportedContractRepository } from './infrastructure/prisma-imported-contract.repository'
 
 const contractRepository = new PrismaContractRepository(new AesContractDataProtector())
 const workflowRepository = new PrismaContractWorkflowRepository(new AesContractDataProtector())
@@ -109,6 +111,9 @@ export const contractsContainer = {
   createContractFromOpportunityUseCase: new CreateContractFromOpportunityUseCase(
     contractRepository,
     contractEvents,
+  ),
+  importActiveContractUseCase: new ImportActiveContractUseCase(
+    new PrismaImportedContractRepository(new AesContractDataProtector()),
   ),
   listContractsUseCase: new ListContractsUseCase(contractRepository),
   getContractUseCase: new GetContractUseCase(contractRepository),
