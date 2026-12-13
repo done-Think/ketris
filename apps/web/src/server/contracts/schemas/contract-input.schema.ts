@@ -13,7 +13,7 @@ import {
   contractTypeSchema,
 } from './contract.schema'
 
-const contractPartyInputSchema = z
+export const contractPartyInputSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     cpf: z.string().trim().min(1).refine(isValidCpf, validationRefinement('cpfInvalid')),
@@ -59,12 +59,14 @@ export const linkContractPartyUserRequestSchema = z
 
 export const contractAmountSchema = z.number().min(0.01).max(9999999999.99).multipleOf(0.01)
 
+export const contractDueDaySchema = z.number().int().min(1).max(31)
+
 export const createContractRequestSchema = z
   .object({
     opportunityId: z.string().trim().min(1),
     amount: contractAmountSchema.optional(),
     type: contractTypeSchema,
-    dueDay: z.number().int().min(1).max(31),
+    dueDay: contractDueDaySchema,
     startDate: contractDateSchema,
     endDate: contractDateSchema,
     adjustmentIndex: adjustmentIndexSchema,

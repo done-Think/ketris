@@ -1005,6 +1005,74 @@
         },
         "required": ["items", "totalCount", "page", "pageSize"]
       },
+      "ContractImportData": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "propertyCode": { "type": "string" },
+          "type": { "type": "string", "enum": ["RESIDENTIAL", "COMMERCIAL", "SEASONAL"] },
+          "amount": { "type": "number", "minimum": 0.01, "maximum": 9999999999.99 },
+          "dueDay": { "type": "integer", "minimum": 1, "maximum": 31 },
+          "startDate": { "type": "string" },
+          "endDate": { "type": "string" },
+          "adjustmentIndex": { "type": "string", "enum": ["IPCA", "IGPM", "INPC"] },
+          "guaranteeType": {
+            "type": "string",
+            "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
+          },
+          "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "cpf": { "type": "string", "minLength": 1 },
+              "email": { "type": "string", "maxLength": 254, "format": "email" },
+              "phone": { "type": "string", "nullable": true, "minLength": 1 }
+            },
+            "required": ["name", "cpf", "email", "phone"],
+            "additionalProperties": false
+          },
+          "tenant": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "cpf": { "type": "string", "minLength": 1 },
+              "email": { "type": "string", "maxLength": 254, "format": "email" },
+              "phone": { "type": "string", "nullable": true, "minLength": 1 }
+            },
+            "required": ["name", "cpf", "email", "phone"],
+            "additionalProperties": false
+          },
+          "guarantor": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "name": { "type": "string" },
+              "cpf": { "type": "string", "minLength": 1 },
+              "email": { "type": "string", "maxLength": 254, "format": "email" },
+              "phone": { "type": "string", "nullable": true, "minLength": 1 }
+            },
+            "required": ["name", "cpf", "email", "phone"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "propertyCode",
+          "type",
+          "amount",
+          "dueDay",
+          "startDate",
+          "endDate",
+          "adjustmentIndex",
+          "guaranteeType",
+          "notes",
+          "owner",
+          "tenant",
+          "guarantor"
+        ],
+        "additionalProperties": false
+      },
       "InspectionKind": { "type": "string", "enum": ["ENTRY", "EXIT"] },
       "InspectionStatus": { "type": "string", "enum": ["DRAFT", "COMPLETED"] },
       "InspectionItemCondition": {
@@ -6964,6 +7032,33 @@
         },
         "required": ["rows"],
         "additionalProperties": false
+      },
+      "ContractImportPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": { "type": "integer", "minimum": 2 },
+                "label": { "type": "string" },
+                "data": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ContractImportData" },
+                    { "nullable": true }
+                  ]
+                },
+                "issues": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ImportRowIssue" }
+                }
+              },
+              "required": ["rowNumber", "label", "data", "issues"]
+            }
+          }
+        },
+        "required": ["rows"]
       }
     },
     "parameters": {}
@@ -23393,6 +23488,90 @@
           }
         },
         "operationId": "postImportsProperties",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/imports/contracts/preview": {
+      "post": {
+        "tags": ["Imports"],
+        "summary": "Confere a planilha de contratos ativos sem gravar nada",
+        "description": "Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/SpreadsheetUploadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Linhas conferidas, na ordem da planilha.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractImportPreviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o gestor da imobiliária (OWNER) importa planilhas.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "411": {
+            "description": "Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "413": {
+            "description": "Planilha maior que 2 MiB (UPLOAD_TOO_LARGE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "415": {
+            "description": "Arquivo que não é CSV, como XLSX (SPREADSHEET_FORMAT_UNSUPPORTED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postImportsContractsPreview",
         "parameters": [
           {
             "in": "header",
