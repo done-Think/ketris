@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { draftInvoices, invoicePeriod, suspensionCutoff } from '../../domain/platform-invoice'
+import {
+  draftInvoices,
+  invoicePeriod,
+  suspensionCutoff,
+  toPlatformInvoiceResponse,
+} from '../../domain/platform-invoice'
 import type { ChargedPlatformTenant } from '../../types/platform-tenant'
 
 const createdAt = new Date('2026-10-01T00:00:00.000Z')
@@ -72,5 +77,26 @@ describe('suspensionCutoff', () => {
     expect(suspensionCutoff(new Date('2026-12-21T02:00:00.000Z'))).toEqual(
       new Date('2026-12-10T00:00:00.000Z'),
     )
+  })
+})
+
+describe('toPlatformInvoiceResponse', () => {
+  const period = invoicePeriod(new Date('2026-12-01T12:00:00.000Z'))
+  const [draft] = draftInvoices([tenant('a', 99.99)], period)
+  const invoice = {
+    ...draft,
+    id: 'inv-1',
+    status: 'OPEN' as const,
+    paidAt: null,
+    paidByName: null,
+    createdAt,
+  }
+
+  it.each([
+    ['2026-12-10T12:00:00.000Z', 'OPEN', false],
+    ['2026-12-11T12:00:00.000Z', 'OPEN', true],
+    ['2026-12-11T12:00:00.000Z', 'PAID', false],
+  ] as const)('em %s, fatura %s fica vencida = %s', (now, status, overdue) => {
+    expect(toPlatformInvoiceResponse({ ...invoice, status }, new Date(now)).overdue).toBe(overdue)
   })
 })

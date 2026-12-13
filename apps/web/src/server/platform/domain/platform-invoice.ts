@@ -1,7 +1,12 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import type { ChargedPlatformTenant, PlatformTenant } from '../types/platform-tenant'
-import type { InvoicePeriod, NewPlatformInvoice } from '../types/platform-invoice'
+import type {
+  InvoicePeriod,
+  NewPlatformInvoice,
+  PlatformInvoice,
+  PlatformInvoiceResponse,
+} from '../types/platform-invoice'
 import type { TenantStatusChange } from '../types/tenant-status-history'
 import { monthBoundsInTimeZone, PLATFORM_TIME_ZONE } from './platform-calendar'
 
@@ -73,4 +78,16 @@ export function draftInvoices(
         ]
       : [],
   )
+}
+
+export function toPlatformInvoiceResponse(
+  invoice: PlatformInvoice,
+  now: Date,
+): PlatformInvoiceResponse {
+  const today = calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
+
+  return {
+    ...invoice,
+    overdue: invoice.status === 'OPEN' && invoice.dueDate.getTime() < today.getTime(),
+  }
 }
