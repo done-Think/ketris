@@ -1,4 +1,6 @@
+import type { PLATFORM_INVOICE_STATUSES } from '../domain/platform-invoice'
 import type { PlatformTenant } from './platform-tenant'
+import type { LatestTenantStatusChange, TenantAccountUpdate } from './platform-tenant-repository'
 import type { TenantAccountType } from './tenant-account'
 
 export interface InvoicePeriod {
@@ -17,6 +19,22 @@ export interface NewPlatformInvoice extends InvoicePeriod {
   total: number
 }
 
+export type PlatformInvoiceStatus = (typeof PLATFORM_INVOICE_STATUSES)[number]
+
+export interface PlatformInvoice extends NewPlatformInvoice {
+  id: string
+  status: PlatformInvoiceStatus
+  paidAt: Date | null
+  paidByName: string | null
+  createdAt: Date
+}
+
+export interface InvoicePayment {
+  paidAt: Date
+  paidById: string
+  paidByName: string
+}
+
 export interface TrialTenant extends PlatformTenant {
   trialEndsAt: Date
 }
@@ -25,4 +43,26 @@ export interface PlatformBillingRunResult {
   trialsEnded: number
   invoicesCreated: number
   suspended: number
+}
+
+export interface MarkPlatformInvoicePaidInput {
+  tenantId: string
+  invoiceId: string
+  actor: { id: string; name: string }
+}
+
+export interface MarkPlatformInvoicePaidResult {
+  invoice: PlatformInvoice
+  tenant: PlatformTenant
+}
+
+export interface PaidInvoiceAccountState {
+  tenant: PlatformTenant
+  latestStatusChange: LatestTenantStatusChange | null
+  hasOverdueInvoice: boolean
+}
+
+export interface InvoiceReactivationRule {
+  overdueCutoff: Date
+  decide(state: PaidInvoiceAccountState): TenantAccountUpdate | null
 }

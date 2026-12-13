@@ -66,6 +66,8 @@ function createUseCase({
     createInvoices: vi.fn().mockImplementation(async (invoices: unknown[]) => invoices.length),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn().mockResolvedValue(new Set(overdue)),
     suspendForNonpayment: vi.fn().mockImplementation(async (id: string) => updateResult(id)),
+    findInvoice: vi.fn(),
+    markInvoicePaid: vi.fn(),
   }
   const useCase = new RunPlatformBillingUseCase(
     tenantRepository,
@@ -221,6 +223,8 @@ describe('RunPlatformBillingUseCase', () => {
       }),
       findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
       suspendForNonpayment: vi.fn(),
+      findInvoice: vi.fn(),
+      markInvoicePaid: vi.fn(),
     }
     const plans: PlatformPlanRepository = {
       findAll: vi.fn().mockResolvedValue([agencyPlan]),
