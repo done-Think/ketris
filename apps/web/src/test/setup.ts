@@ -19,6 +19,7 @@ async function loadRealMessages() {
     'marketplace',
     'platform',
     'properties',
+    'imports',
     'validation',
   ] as const
 
