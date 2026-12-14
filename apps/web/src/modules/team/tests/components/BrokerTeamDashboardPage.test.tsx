@@ -528,6 +528,19 @@ describe('BrokerTeamDashboardPage', () => {
     })
   })
 
+  it('explains the plan limit when reactivating a broker', async () => {
+    service.activate.mockRejectedValue(apiError('PLAN_LIMIT_REACHED'))
+    renderPage()
+    await openAction('Carla Inativa', 'Reativar corretor')
+
+    await waitFor(() =>
+      expect(enqueueSnackbar).toHaveBeenCalledWith(
+        'A conta atingiu o limite de corretores do plano.',
+        { variant: 'error' },
+      ),
+    )
+  })
+
   it('invites a broker by e-mail and warns when the e-mail was not delivered', async () => {
     service.invite.mockResolvedValue({ brokerId: 'agent-9', emailDelivered: false })
     renderPage()

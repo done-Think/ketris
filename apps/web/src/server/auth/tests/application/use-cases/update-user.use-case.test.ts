@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { PlanLimitReachedError } from '@server/platform/domain/errors'
+
 import { EmailConfirmationRequiredError, UserNotFoundError } from '../../../domain/errors'
 import type { User } from '../../../domain/user.entity'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
 import { UpdateUserUseCase } from '../../../application/use-cases/update-user.use-case'
+import { createMembershipPlanCapacity } from '../../fixtures/membership-plan-capacity'
 
 const owner: User = {
   id: 'owner-1',
@@ -39,7 +42,7 @@ function createDeps(overrides?: {
 describe('UpdateUserUseCase', () => {
   it('atualiza nome/email/papel quando o ator é OWNER e o alvo existe no tenant', async () => {
     const deps = createDeps()
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     const result = await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -69,7 +72,7 @@ describe('UpdateUserUseCase', () => {
       findById: vi.fn().mockResolvedValue(admin),
       update: vi.fn().mockResolvedValue({ ...admin, name: 'Admin atualizado' }),
     })
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -95,7 +98,7 @@ describe('UpdateUserUseCase', () => {
 
   it('lança ForbiddenError quando o ator não é OWNER', async () => {
     const deps = createDeps()
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -111,7 +114,7 @@ describe('UpdateUserUseCase', () => {
 
   it('lança UserNotFoundError quando o alvo não existe, é de outro tenant', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -128,7 +131,7 @@ describe('UpdateUserUseCase', () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...owner, id: 'outro-id' }),
     })
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -144,7 +147,7 @@ describe('UpdateUserUseCase', () => {
 
   it('não checa duplicidade de e-mail quando o e-mail não muda', async () => {
     const deps = createDeps()
-    const useCase = new UpdateUserUseCase(deps.userRepository)
+    const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
     await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -159,7 +162,7 @@ describe('UpdateUserUseCase', () => {
   it('permite atualizar telefone/CRECI próprios de um corretor sem mudar papel ou e-mail', async () => {
     const agent: User = { ...owner, id: 'agent-1', role: 'AGENT' }
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(agent) })
-    await new UpdateUserUseCase(deps.userRepository).execute({
+    await new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity()).execute({
       actorId: agent.id,
       actorTenantId: agent.tenantId,
       actorRole: agent.role,
@@ -184,7 +187,7 @@ describe('UpdateUserUseCase', () => {
   it('rejeita alteração direta do próprio e-mail com conflito sem gravar', async () => {
     const deps = createDeps()
     await expect(
-      new UpdateUserUseCase(deps.userRepository).execute({
+      new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity()).execute({
         actorId: owner.id,
         actorTenantId: owner.tenantId,
         actorRole: owner.role,
@@ -198,7 +201,7 @@ describe('UpdateUserUseCase', () => {
   it('lets only the owner of a company account change the CNPJ', async () => {
     const company: User = { ...owner, tenantAccountType: 'AGENCY' }
     const own = createDeps({ findById: vi.fn().mockResolvedValue(company) })
-    await new UpdateUserUseCase(own.userRepository).execute({
+    await new UpdateUserUseCase(own.userRepository, createMembershipPlanCapacity()).execute({
       actorTenantId: 'tenant-1',
       actorId: owner.id,
       actorRole: 'OWNER',
@@ -214,7 +217,7 @@ describe('UpdateUserUseCase', () => {
       findById: vi.fn().mockResolvedValue({ ...owner, tenantAccountType: 'INDIVIDUAL' }),
     })
     await expect(
-      new UpdateUserUseCase(individual.userRepository).execute({
+      new UpdateUserUseCase(individual.userRepository, createMembershipPlanCapacity()).execute({
         actorTenantId: 'tenant-1',
         actorId: owner.id,
         actorRole: 'OWNER',
@@ -225,7 +228,7 @@ describe('UpdateUserUseCase', () => {
 
     const other = createDeps({ findById: vi.fn().mockResolvedValue(company) })
     await expect(
-      new UpdateUserUseCase(other.userRepository).execute({
+      new UpdateUserUseCase(other.userRepository, createMembershipPlanCapacity()).execute({
         actorTenantId: 'tenant-1',
         actorId: 'someone-else',
         actorRole: 'OWNER',
@@ -234,5 +237,44 @@ describe('UpdateUserUseCase', () => {
       }),
     ).rejects.toThrow()
     expect(other.userRepository.update).not.toHaveBeenCalled()
+  })
+
+  it('não promove o proprietário de imóvel a corretor quando o plano está cheio', async () => {
+    const deps = createDeps({
+      findById: vi.fn().mockResolvedValue({ ...owner, id: 'user-2', role: 'PROPERTY_OWNER' }),
+    })
+    const planCapacity = createMembershipPlanCapacity(
+      vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
+    )
+
+    await expect(
+      new UpdateUserUseCase(deps.userRepository, planCapacity).execute({
+        actorTenantId: 'tenant-1',
+        actorId: 'owner-1',
+        actorRole: 'OWNER',
+        userId: 'user-2',
+        role: 'AGENT',
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
+    expect(planCapacity.assertCanAddBroker).toHaveBeenCalledWith('tenant-1')
+    expect(deps.userRepository.update).not.toHaveBeenCalled()
+  })
+
+  it('troca o papel entre corretor e gestão sem consultar o plano, pois o uso não muda', async () => {
+    const deps = createDeps({
+      findById: vi.fn().mockResolvedValue({ ...owner, id: 'user-2', role: 'AGENT' }),
+    })
+    const planCapacity = createMembershipPlanCapacity()
+
+    await new UpdateUserUseCase(deps.userRepository, planCapacity).execute({
+      actorTenantId: 'tenant-1',
+      actorId: 'owner-1',
+      actorRole: 'OWNER',
+      userId: 'user-2',
+      role: 'OWNER',
+    })
+
+    expect(planCapacity.assertCanAddBroker).not.toHaveBeenCalled()
+    expect(deps.userRepository.update).toHaveBeenCalledOnce()
   })
 })

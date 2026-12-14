@@ -7,6 +7,7 @@ import type { User, UserRole } from '../../../domain/user.entity'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
 import { UploadAvatarUseCase } from '../../../application/use-cases/upload-avatar.use-case'
 import { UpdateUserUseCase } from '../../../application/use-cases/update-user.use-case'
+import { createMembershipPlanCapacity } from '../../fixtures/membership-plan-capacity'
 
 const user: User = {
   id: 'user-1',
@@ -115,7 +116,7 @@ describe('own avatar access', () => {
   it('does not let an administrator change another users avatar', async () => {
     const deps = dependencies()
     await expect(
-      new UpdateUserUseCase(deps.users).execute({
+      new UpdateUserUseCase(deps.users, createMembershipPlanCapacity()).execute({
         actorId: 'admin-1',
         actorTenantId: user.tenantId,
         actorRole: 'OWNER',
@@ -127,7 +128,7 @@ describe('own avatar access', () => {
   })
   it('rejects another users media and accepts the users own uploaded avatar', async () => {
     const deps = dependencies()
-    const update = new UpdateUserUseCase(deps.users)
+    const update = new UpdateUserUseCase(deps.users, createMembershipPlanCapacity())
     const base = {
       actorId: user.id,
       actorTenantId: user.tenantId,
