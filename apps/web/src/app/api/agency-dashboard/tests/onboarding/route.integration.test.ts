@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
+import dayjs from 'dayjs'
 import { NextRequest } from 'next/server'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -100,8 +101,8 @@ async function createContract(
       code: `CTR-${randomUUID()}`,
       amount: 2500,
       dueDay: 5,
-      startDate: new Date('2026-10-01'),
-      endDate: new Date('2027-10-01'),
+      startDate: dayjs().startOf('day').toDate(),
+      endDate: dayjs().startOf('day').add(1, 'year').toDate(),
       adjustmentIndex: 'IGPM',
       guaranteeType: 'DEPOSIT',
       status,
