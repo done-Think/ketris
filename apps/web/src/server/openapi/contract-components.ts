@@ -135,42 +135,43 @@ import { propertyHistoryChangeSchema as contractSchema131 } from '../properties/
 import { propertyHistoryEventSchema as contractSchema132 } from '../properties/schemas/property-history.schema'
 import { propertyHistoryPageSchema as contractSchema133 } from '../properties/schemas/property-history.schema'
 import { propertyImportDataSchema as contractSchema134 } from '../data-import/schemas/property-import.schema'
-import { publicConfirmEmailChangeSchema as contractSchema135 } from '../auth/schemas/email-verification.schema'
-import { recordAgendaEventOutcomeRequestSchema as contractSchema136 } from '../agenda/schemas/agenda-event-input.schema'
-import { refreshPlatformTokenRequestSchema as contractSchema137 } from '../platform/schemas/refresh-platform-token.schema'
-import { refreshTokenRequestSchema as contractSchema138 } from '../auth/schemas/refresh-token.schema'
-import { registerRequestSchema as contractSchema139 } from '../registration/schemas/register.schema'
-import { registerResponseSchema as contractSchema140 } from '../registration/schemas/register.schema'
-import { renewContractRequestSchema as contractSchema141 } from '../contracts/schemas/contract-workflow.schema'
-import { renterAgendaEventSchema as contractSchema142 } from '../agenda/schemas/agenda-event.schema'
-import { requestEmailChangeSchema as contractSchema143 } from '../auth/schemas/email-verification.schema'
-import { requestPasswordResetCodeSchema as contractSchema144 } from '../auth/schemas/password-reset-code.schema'
-import { requestSignupVerificationSchema as contractSchema145 } from '../auth/schemas/email-verification.schema'
-import { rescheduleAgendaEventRequestSchema as contractSchema146 } from '../agenda/schemas/agenda-event-input.schema'
-import { resetPasswordRequestSchema as contractSchema147 } from '../auth/schemas/reset-password.schema'
-import { respondOpportunityRequestSchema as contractSchema148 } from '../crm/schemas/respond-opportunity.schema'
-import { respondOpportunityResponseSchema as contractSchema149 } from '../crm/schemas/respond-opportunity.schema'
-import { saveAgencyProfileRequestSchema as contractSchema150 } from '../marketplace/schemas/agency-profile.schema'
-import { saveBrokerProfileRequestSchema as contractSchema151 } from '../marketplace/schemas/broker-profile.schema'
-import { searchPropertiesQuerySchema as contractSchema152 } from '../marketplace/schemas/search-properties.schema'
-import { searchTenantsQuerySchema as contractSchema153 } from '../registration/schemas/search-tenants.schema'
-import { signatureStatusSchema as contractSchema154 } from '../contracts/schemas/contract.schema'
-import { signContractPartyRequestSchema as contractSchema155 } from '../contracts/schemas/contract-workflow.schema'
-import { startInteractionSchema as contractSchema156 } from '../crm/schemas/interaction.schema'
-import { submitInquiryRequestSchema as contractSchema157 } from '../marketplace/schemas/submit-inquiry.schema'
-import { terminateContractRequestSchema as contractSchema158 } from '../contracts/schemas/contract-workflow.schema'
-import { updateAgendaEventRequestSchema as contractSchema159 } from '../agenda/schemas/agenda-event-input.schema'
-import { updateInspectionRequestSchema as contractSchema160 } from '../inspections/schemas/inspection.schema'
-import { updateMaintenanceProviderRequestSchema as contractSchema161 } from '../maintenance/schemas/maintenance-provider.schema'
-import { updateMaintenanceTicketRequestSchema as contractSchema162 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { updatePlatformAdminRequestSchema as contractSchema163 } from '../platform/schemas/update-platform-admin.schema'
-import { updatePlatformPlanRequestSchema as contractSchema164 } from '../platform/schemas/platform-plan.schema'
-import { updateTenantAccountRequestSchema as contractSchema165 } from '../platform/schemas/update-tenant-account.schema'
-import { updatePropertyRequestSchema as contractSchema166 } from '../properties/schemas/property-input.schema'
-import { updateUserRequestSchema as contractSchema167 } from '../auth/schemas/update-user.schema'
-import { updateUserResponseSchema as contractSchema168 } from '../auth/schemas/update-user.schema'
-import { verifyPasswordResetCodeSchema as contractSchema169 } from '../auth/schemas/password-reset-code.schema'
-import { verifyPasswordResetCodeResponseSchema as contractSchema170 } from '../auth/schemas/password-reset-code.schema'
+import { propertyImportRowSchema as contractSchema135 } from '../data-import/schemas/property-import.schema'
+import { publicConfirmEmailChangeSchema as contractSchema136 } from '../auth/schemas/email-verification.schema'
+import { recordAgendaEventOutcomeRequestSchema as contractSchema137 } from '../agenda/schemas/agenda-event-input.schema'
+import { refreshPlatformTokenRequestSchema as contractSchema138 } from '../platform/schemas/refresh-platform-token.schema'
+import { refreshTokenRequestSchema as contractSchema139 } from '../auth/schemas/refresh-token.schema'
+import { registerRequestSchema as contractSchema140 } from '../registration/schemas/register.schema'
+import { registerResponseSchema as contractSchema141 } from '../registration/schemas/register.schema'
+import { renewContractRequestSchema as contractSchema142 } from '../contracts/schemas/contract-workflow.schema'
+import { renterAgendaEventSchema as contractSchema143 } from '../agenda/schemas/agenda-event.schema'
+import { requestEmailChangeSchema as contractSchema144 } from '../auth/schemas/email-verification.schema'
+import { requestPasswordResetCodeSchema as contractSchema145 } from '../auth/schemas/password-reset-code.schema'
+import { requestSignupVerificationSchema as contractSchema146 } from '../auth/schemas/email-verification.schema'
+import { rescheduleAgendaEventRequestSchema as contractSchema147 } from '../agenda/schemas/agenda-event-input.schema'
+import { resetPasswordRequestSchema as contractSchema148 } from '../auth/schemas/reset-password.schema'
+import { respondOpportunityRequestSchema as contractSchema149 } from '../crm/schemas/respond-opportunity.schema'
+import { respondOpportunityResponseSchema as contractSchema150 } from '../crm/schemas/respond-opportunity.schema'
+import { saveAgencyProfileRequestSchema as contractSchema151 } from '../marketplace/schemas/agency-profile.schema'
+import { saveBrokerProfileRequestSchema as contractSchema152 } from '../marketplace/schemas/broker-profile.schema'
+import { searchPropertiesQuerySchema as contractSchema153 } from '../marketplace/schemas/search-properties.schema'
+import { searchTenantsQuerySchema as contractSchema154 } from '../registration/schemas/search-tenants.schema'
+import { signatureStatusSchema as contractSchema155 } from '../contracts/schemas/contract.schema'
+import { signContractPartyRequestSchema as contractSchema156 } from '../contracts/schemas/contract-workflow.schema'
+import { startInteractionSchema as contractSchema157 } from '../crm/schemas/interaction.schema'
+import { submitInquiryRequestSchema as contractSchema158 } from '../marketplace/schemas/submit-inquiry.schema'
+import { terminateContractRequestSchema as contractSchema159 } from '../contracts/schemas/contract-workflow.schema'
+import { updateAgendaEventRequestSchema as contractSchema160 } from '../agenda/schemas/agenda-event-input.schema'
+import { updateInspectionRequestSchema as contractSchema161 } from '../inspections/schemas/inspection.schema'
+import { updateMaintenanceProviderRequestSchema as contractSchema162 } from '../maintenance/schemas/maintenance-provider.schema'
+import { updateMaintenanceTicketRequestSchema as contractSchema163 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { updatePlatformAdminRequestSchema as contractSchema164 } from '../platform/schemas/update-platform-admin.schema'
+import { updatePlatformPlanRequestSchema as contractSchema165 } from '../platform/schemas/platform-plan.schema'
+import { updateTenantAccountRequestSchema as contractSchema166 } from '../platform/schemas/update-tenant-account.schema'
+import { updatePropertyRequestSchema as contractSchema167 } from '../properties/schemas/property-input.schema'
+import { updateUserRequestSchema as contractSchema168 } from '../auth/schemas/update-user.schema'
+import { updateUserResponseSchema as contractSchema169 } from '../auth/schemas/update-user.schema'
+import { verifyPasswordResetCodeSchema as contractSchema170 } from '../auth/schemas/password-reset-code.schema'
+import { verifyPasswordResetCodeResponseSchema as contractSchema171 } from '../auth/schemas/password-reset-code.schema'
 
 export function registerContractComponents(registry: OpenAPIRegistry) {
   registry.register('AcknowledgeInspectionRequest', contractSchema0)
@@ -308,40 +309,41 @@ export function registerContractComponents(registry: OpenAPIRegistry) {
   registry.register('PropertyHistoryEvent', contractSchema132)
   registry.register('PropertyHistoryPage', contractSchema133)
   registry.register('PropertyImportData', contractSchema134)
-  registry.register('PublicConfirmEmailChange', contractSchema135)
-  registry.register('RecordAgendaEventOutcomeRequest', contractSchema136)
-  registry.register('RefreshPlatformTokenRequest', contractSchema137)
-  registry.register('RefreshTokenRequest', contractSchema138)
-  registry.register('RegisterRequest', contractSchema139)
-  registry.register('RegisterResponse', contractSchema140)
-  registry.register('RenewContractRequest', contractSchema141)
-  registry.register('RenterAgendaEvent', contractSchema142)
-  registry.register('RequestEmailChange', contractSchema143)
-  registry.register('RequestPasswordResetCodeRequest', contractSchema144)
-  registry.register('RequestSignupVerification', contractSchema145)
-  registry.register('RescheduleAgendaEventRequest', contractSchema146)
-  registry.register('ResetPasswordRequest', contractSchema147)
-  registry.register('RespondOpportunityRequest', contractSchema148)
-  registry.register('RespondOpportunityResponse', contractSchema149)
-  registry.register('SaveAgencyProfileRequest', contractSchema150)
-  registry.register('SaveBrokerProfileRequest', contractSchema151)
-  registry.register('SearchPropertiesQuery', contractSchema152)
-  registry.register('SearchTenantsQuery', contractSchema153)
-  registry.register('SignatureStatus', contractSchema154)
-  registry.register('SignContractPartyRequest', contractSchema155)
-  registry.register('StartCrmInteractionRequest', contractSchema156)
-  registry.register('SubmitInquiryRequest', contractSchema157)
-  registry.register('TerminateContractRequest', contractSchema158)
-  registry.register('UpdateAgendaEventRequest', contractSchema159)
-  registry.register('UpdateInspectionRequest', contractSchema160)
-  registry.register('UpdateMaintenanceProviderRequest', contractSchema161)
-  registry.register('UpdateMaintenanceTicketRequest', contractSchema162)
-  registry.register('UpdatePlatformAdminRequest', contractSchema163)
-  registry.register('UpdatePlatformPlanRequest', contractSchema164)
-  registry.register('UpdateTenantAccountRequest', contractSchema165)
-  registry.register('UpdateTenantPropertyRequest', contractSchema166)
-  registry.register('UpdateUserRequest', contractSchema167)
-  registry.register('UpdateUserResponse', contractSchema168)
-  registry.register('VerifyPasswordResetCodeRequest', contractSchema169)
-  registry.register('VerifyPasswordResetCodeResponse', contractSchema170)
+  registry.register('PropertyImportRow', contractSchema135)
+  registry.register('PublicConfirmEmailChange', contractSchema136)
+  registry.register('RecordAgendaEventOutcomeRequest', contractSchema137)
+  registry.register('RefreshPlatformTokenRequest', contractSchema138)
+  registry.register('RefreshTokenRequest', contractSchema139)
+  registry.register('RegisterRequest', contractSchema140)
+  registry.register('RegisterResponse', contractSchema141)
+  registry.register('RenewContractRequest', contractSchema142)
+  registry.register('RenterAgendaEvent', contractSchema143)
+  registry.register('RequestEmailChange', contractSchema144)
+  registry.register('RequestPasswordResetCodeRequest', contractSchema145)
+  registry.register('RequestSignupVerification', contractSchema146)
+  registry.register('RescheduleAgendaEventRequest', contractSchema147)
+  registry.register('ResetPasswordRequest', contractSchema148)
+  registry.register('RespondOpportunityRequest', contractSchema149)
+  registry.register('RespondOpportunityResponse', contractSchema150)
+  registry.register('SaveAgencyProfileRequest', contractSchema151)
+  registry.register('SaveBrokerProfileRequest', contractSchema152)
+  registry.register('SearchPropertiesQuery', contractSchema153)
+  registry.register('SearchTenantsQuery', contractSchema154)
+  registry.register('SignatureStatus', contractSchema155)
+  registry.register('SignContractPartyRequest', contractSchema156)
+  registry.register('StartCrmInteractionRequest', contractSchema157)
+  registry.register('SubmitInquiryRequest', contractSchema158)
+  registry.register('TerminateContractRequest', contractSchema159)
+  registry.register('UpdateAgendaEventRequest', contractSchema160)
+  registry.register('UpdateInspectionRequest', contractSchema161)
+  registry.register('UpdateMaintenanceProviderRequest', contractSchema162)
+  registry.register('UpdateMaintenanceTicketRequest', contractSchema163)
+  registry.register('UpdatePlatformAdminRequest', contractSchema164)
+  registry.register('UpdatePlatformPlanRequest', contractSchema165)
+  registry.register('UpdateTenantAccountRequest', contractSchema166)
+  registry.register('UpdateTenantPropertyRequest', contractSchema167)
+  registry.register('UpdateUserRequest', contractSchema168)
+  registry.register('UpdateUserResponse', contractSchema169)
+  registry.register('VerifyPasswordResetCodeRequest', contractSchema170)
+  registry.register('VerifyPasswordResetCodeResponse', contractSchema171)
 }

@@ -57,3 +57,21 @@ export class SpreadsheetImportForbiddenError extends ForbiddenError {
     super('Só o gestor da imobiliária importa planilhas.')
   }
 }
+
+export class ImportRowInProgressError extends AppError {
+  constructor() {
+    super('Esta linha está sendo importada por outro envio. Tente de novo em alguns minutos.', {
+      status: 409,
+      code: 'IMPORT_ROW_IN_PROGRESS',
+    })
+  }
+}
+
+export class ImportOwnerContactNotFoundError extends AppError {
+  constructor() {
+    super('Nenhum contato ativo com o e-mail do proprietário. Importe os contatos antes.', {
+      status: 422,
+      code: 'IMPORT_OWNER_CONTACT_NOT_FOUND',
+    })
+  }
+}

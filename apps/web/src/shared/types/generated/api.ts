@@ -2003,6 +2003,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/imports/properties': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Grava as linhas válidas de imóveis
+     * @description Requer autenticação (Bearer). Recebe até 50 linhas por vez, conferidas de novo. O código da planilha identifica o imóvel: reenviar o mesmo código no tenant fica como existing. O endereço é gravado sem latitude/longitude e o e-mail do proprietário precisa ser de um contato já cadastrado. Enquanto outro envio grava o mesmo código, a linha fica failed (IMPORT_ROW_IN_PROGRESS) e pode ser enviada de novo. Uma linha inválida no corpo recusa o envio inteiro (400); um erro ao gravar uma linha vira failed, com o código do erro, e não impede as outras.
+     */
+    post: operations['postImportsProperties']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/imports/properties/preview': {
     parameters: {
       query?: never
@@ -6557,6 +6577,9 @@ export interface components {
       id: string
     }
     PropertyHistoryValue: components['schemas']['PropertyHistoryNonNullValue'] | null
+    PropertyImportCommitRequest: {
+      rows: components['schemas']['PropertyImportRow'][]
+    }
     PropertyImportData: {
       areaSqm: number | null
       bathrooms: number | null
@@ -6594,6 +6617,37 @@ export interface components {
         label: string
         rowNumber: number
       }[]
+    }
+    PropertyImportRow: {
+      areaSqm: number | null
+      bathrooms: number | null
+      bedrooms: number | null
+      city: string
+      code: string
+      complement: string | null
+      condoFee: number | null
+      description: string | null
+      neighborhood: string
+      number: string
+      /** Format: email */
+      ownerEmail: string
+      parkingSpots: number | null
+      price: number
+      propertyTax: number | null
+      /** @enum {string} */
+      purpose: 'RENT' | 'SALE' | 'BOTH'
+      rentalPrice: number | null
+      rowNumber: number
+      state: string
+      street: string
+      title: string
+      /** @enum {string} */
+      type: 'APARTMENT' | 'HOUSE' | 'STUDIO' | 'PENTHOUSE' | 'COMMERCIAL' | 'LOFT' | 'OTHER'
+      /**
+       * @description CEP brasileiro com 8 dígitos, a partir de 01000-000 e sem todos os dígitos repetidos (00000-000, 11111-111…). Pontos, espaços e hífen são aceitos e removidos ao salvar.
+       * @example 37502330
+       */
+      zipCode: string
     }
     PropertyMedia: {
       id: string
@@ -17485,6 +17539,69 @@ export interface operations {
       }
       /** @description Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS). */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsProperties: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PropertyImportCommitRequest']
+      }
+    }
+    responses: {
+      /** @description Resultado de cada linha: created, existing ou failed. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportCommitResponse']
+        }
+      }
+      /** @description Linhas inválidas ou mais que o limite por envio. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
         headers: {
           [name: string]: unknown
         }
