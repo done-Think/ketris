@@ -5,6 +5,8 @@ import type { components, operations } from '@shared/types/generated/api'
 export type PropertyInstagramPublicationInput = NonNullable<
   operations['postInstagramPropertiesByPropertyIdPublications']['requestBody']
 >['content']['application/json']
+export type PropertyInstagramPost = Omit<PropertyInstagramPublicationInput, 'requestId'>
+export type PropertyInstagramQueueResult = 'skipped' | 'queued' | 'retryable' | 'failed'
 export type PropertyInstagramPublicationRequest = {
   propertyId: string
   input: PropertyInstagramPublicationInput
@@ -35,6 +37,7 @@ export type PropertyInstagramReviewSlotProps = {
   images: string[]
   defaultCaption: string
   websiteSelected: boolean
+  websiteRequirement?: 'selected' | 'published'
   photosError: boolean
 }
 export type RenderPropertyInstagramReview = (props: PropertyInstagramReviewSlotProps) => ReactNode
