@@ -44,8 +44,10 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
   conectada, o aviso pede para conectar a conta no Meu Perfil (`websiteRequirement: 'published'`).
   Ao salvar, `EditPropertyForm` atualiza o imóvel e depois envia o post pela fila
   (`useQueuePropertyInstagram`). Uma recusa 4xx abre o detalhe do imóvel. Uma falha de rede, 429
-  ou 5xx mantém o formulário aberto, e o próximo envio repete o mesmo `requestId`. Se o pedido
-  já terminou em `FAILED` ou `CANCELLED`, o próximo envio usa um novo `requestId`.
+  ou 5xx mantém o formulário aberto, e o próximo envio repete o mesmo `requestId`. Se a legenda,
+  as fotos ou o enquadramento mudarem antes do próximo envio, ele usa um novo `requestId`, porque
+  o servidor devolve o job existente para um `requestId` repetido. Se o pedido já terminou em
+  `FAILED` ou `CANCELLED`, o próximo envio também usa um novo `requestId`.
 - O detalhe do imóvel permite acompanhar o resultado e revisar um novo envio quando
   ainda não existe publicação ou quando uma tentativa falhou antes da confirmação.
 - A publicação no site é independente. Falha de OAuth, banco da integração ou Meta não
