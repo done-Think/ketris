@@ -15,13 +15,13 @@ import {
 } from '@mui/material'
 import { NextIntlClientProvider } from 'next-intl'
 
-import { InstagramPostEditor } from '@shared/components/integrations/InstagramPostEditor'
+import { InstagramPostEditor } from '@modules/instagram/components/InstagramPostEditor'
 import { getLocalizedTheme } from '@shared/theme/localized-theme'
 import pt from '@/i18n/messages/pt-BR/properties.json'
 import en from '@/i18n/messages/en-US/properties.json'
 import es from '@/i18n/messages/es-ES/properties.json'
 import { styles } from './demo.styles'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 
 const catalogs = { 'pt-BR': pt, 'en-US': en, 'es-ES': es }
 const photos = [

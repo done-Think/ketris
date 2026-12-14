@@ -2045,6 +2045,7 @@ model InstagramPublication {
   connectionRevision String
   requestedBy        String
   dedupeKey          String                     @unique
+  requestId          String?
   caption            String
   imageUrls          String[]
   imageCrops         Json                       @default("[]")

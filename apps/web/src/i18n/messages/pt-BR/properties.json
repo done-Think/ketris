@@ -306,7 +306,10 @@
     "brokersLoadError": "Não foi possível carregar os corretores. Tente novamente.",
     "noBrokerAccess": "Nenhum acesso adicional concedido",
     "noAvailableBrokers": "Nenhum corretor ativo e aprovado disponível",
-    "brokerUnavailable": "Corretor indisponível — remova o vínculo"
+    "brokerUnavailable": "Corretor indisponível — remova o vínculo",
+    "resumePublish": "Continuar publicação",
+    "openProperty": "Abrir imóvel",
+    "resumeNotice": "O imóvel já foi salvo e publicado no site. Continuar publicação tenta de novo só o envio ao Instagram, sem criar outro imóvel."
   },
   "edit": {
     "title": "Editar imóvel",
@@ -466,6 +469,8 @@
       "FAILED": "A publicação não foi concluída. Corrija a conexão ou as fotos antes de tentar novamente.",
       "BLOCKED": "Resultado incerto. Confira a conta do Instagram antes de solicitar suporte; o reenvio automático está bloqueado.",
       "CANCELLED": "Publicação cancelada por alteração da conexão, do imóvel ou da sua permissão para anunciá-lo."
-    }
+    },
+    "previousAttemptFailed": "O envio anterior desta revisão terminou com falha e não foi refeito. Confirme de novo para enviar.",
+    "sitePublishedInstagramRetry": "O imóvel foi publicado no site. Não foi possível registrar a publicação no Instagram. Tente de novo."
   }
 }

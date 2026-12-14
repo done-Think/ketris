@@ -306,7 +306,10 @@
     "brokersLoadError": "Could not load brokers. Please try again.",
     "noBrokerAccess": "No additional access granted",
     "noAvailableBrokers": "No active approved brokers available",
-    "brokerUnavailable": "Broker unavailable — remove the grant"
+    "brokerUnavailable": "Broker unavailable — remove the grant",
+    "resumePublish": "Continue publishing",
+    "openProperty": "Open property",
+    "resumeNotice": "The property is already saved and published on the website. Continue publishing only sends the Instagram request again, without creating another property."
   },
   "edit": {
     "title": "Edit property",
@@ -466,6 +469,8 @@
       "FAILED": "Publication was not completed. Check the connection or photos before retrying.",
       "BLOCKED": "Uncertain result. Check the Instagram account before requesting support; automatic resubmission is blocked.",
       "CANCELLED": "Publication cancelled because the connection, property or your permission to advertise it changed."
-    }
+    },
+    "previousAttemptFailed": "The previous request for this review ended in failure and was not sent again. Confirm again to send it.",
+    "sitePublishedInstagramRetry": "The property is published on the website. Instagram publication could not be registered. Try again."
   }
 }
