@@ -2003,6 +2003,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/imports/properties/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confere a planilha de imóveis sem gravar nada
+     * @description Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.
+     */
+    post: operations['postImportsPropertiesPreview']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/inspections/{id}': {
     parameters: {
       query?: never
@@ -6537,6 +6557,44 @@ export interface components {
       id: string
     }
     PropertyHistoryValue: components['schemas']['PropertyHistoryNonNullValue'] | null
+    PropertyImportData: {
+      areaSqm: number | null
+      bathrooms: number | null
+      bedrooms: number | null
+      city: string
+      code: string
+      complement: string | null
+      condoFee: number | null
+      description: string | null
+      neighborhood: string
+      number: string
+      /** Format: email */
+      ownerEmail: string
+      parkingSpots: number | null
+      price: number
+      propertyTax: number | null
+      /** @enum {string} */
+      purpose: 'RENT' | 'SALE' | 'BOTH'
+      rentalPrice: number | null
+      state: string
+      street: string
+      title: string
+      /** @enum {string} */
+      type: 'APARTMENT' | 'HOUSE' | 'STUDIO' | 'PENTHOUSE' | 'COMMERCIAL' | 'LOFT' | 'OTHER'
+      /**
+       * @description CEP brasileiro com 8 dígitos, a partir de 01000-000 e sem todos os dígitos repetidos (00000-000, 11111-111…). Pontos, espaços e hífen são aceitos e removidos ao salvar.
+       * @example 37502330
+       */
+      zipCode: string
+    }
+    PropertyImportPreviewResponse: {
+      rows: {
+        data: components['schemas']['PropertyImportData'] & unknown
+        issues: components['schemas']['ImportRowIssue'][]
+        label: string
+        rowNumber: number
+      }[]
+    }
     PropertyMedia: {
       id: string
       order: number
@@ -17360,6 +17418,105 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ContactImportPreviewResponse']
+        }
+      }
+      /** @description Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha maior que 2 MiB (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Arquivo que não é CSV, como XLSX (SPREADSHEET_FORMAT_UNSUPPORTED). */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsPropertiesPreview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['SpreadsheetUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Linhas conferidas, na ordem da planilha. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PropertyImportPreviewResponse']
         }
       }
       /** @description Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED). */

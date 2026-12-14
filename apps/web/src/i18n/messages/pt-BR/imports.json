@@ -6,12 +6,49 @@
       "phone": "Telefone",
       "type": "Tipo",
       "notes": "Observações"
+    },
+    "properties": {
+      "code": "Código",
+      "title": "Título",
+      "purpose": "Finalidade",
+      "type": "Tipo",
+      "price": "Valor",
+      "rentalPrice": "Aluguel (venda e aluguel)",
+      "condoFee": "Condomínio",
+      "propertyTax": "IPTU",
+      "bedrooms": "Quartos",
+      "bathrooms": "Banheiros",
+      "parkingSpots": "Vagas",
+      "areaSqm": "Área (m²)",
+      "street": "Rua",
+      "number": "Número",
+      "complement": "Complemento",
+      "neighborhood": "Bairro",
+      "city": "Cidade",
+      "state": "UF",
+      "zipCode": "CEP",
+      "ownerEmail": "E-mail do proprietário",
+      "description": "Descrição"
     }
   },
   "values": {
     "contactType": {
       "OWNER": "Proprietário",
       "RENTER": "Inquilino"
+    },
+    "propertyPurpose": {
+      "RENT": "Aluguel",
+      "SALE": "Venda",
+      "BOTH": "Venda e aluguel"
+    },
+    "propertyType": {
+      "APARTMENT": "Apartamento",
+      "HOUSE": "Casa",
+      "STUDIO": "Studio",
+      "PENTHOUSE": "Cobertura",
+      "COMMERCIAL": "Comercial",
+      "LOFT": "Loft",
+      "OTHER": "Outro"
     }
   }
 }

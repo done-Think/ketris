@@ -9,4 +9,4 @@ export interface SpreadsheetColumn<
   headers: SpreadsheetLabels
 }
 
-export type SpreadsheetImportKind = 'contacts'
+export type SpreadsheetImportKind = 'contacts' | 'properties'
