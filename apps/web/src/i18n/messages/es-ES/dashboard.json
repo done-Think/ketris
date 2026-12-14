@@ -601,7 +601,10 @@
       "days": "{days, plural, one {# día} other {# días}}"
     },
     "empty": "No se encontraron agentes.",
-    "emptyTeam": "Tu equipo aún no tiene agentes. Invita al primero.",
+    "emptyState": {
+      "title": "Tu equipo todavía no tiene agentes",
+      "description": "Invita a los agentes por correo. Entran en la inmobiliaria en cuanto aceptan la invitación."
+    },
     "loadError": "No pudimos cargar el equipo.",
     "retry": "Intentar de nuevo",
     "kpis": {
