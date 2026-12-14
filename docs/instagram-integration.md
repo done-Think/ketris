@@ -368,7 +368,11 @@ proteção de deploy da Vercel. Nunca desative proteção de outro ambiente por 
   são bloqueados pelo worker quando a conexão não pode mais ser verificada. Não apaga posts
   que já estão no Instagram. Também é possível revogar o aplicativo pelo próprio Instagram.
 - Desautorização e exclusão assinadas (`deauthorize` e `data-deletion`, as duas com
-  `maxDuration = 120`) seguem esta ordem:
+  `maxDuration = 120`) recusam o pedido antes de gravar qualquer dado: corpo que não é
+  formulário responde 400 (`INSTAGRAM_INVALID_REQUEST`), assinatura inválida ou com
+  `issued_at` a mais de 24 h do relógio do servidor responde 401
+  (`INSTAGRAM_INVALID_SIGNATURE`) e integração desligada responde 503. Um pedido válido
+  segue esta ordem:
   1. Bloqueio e pedido, numa só transação: pega o advisory lock do `oauthUserId`, apaga a
      conexão e os estados OAuth, marca como `CANCELLED` as publicações ainda não
      publicadas, limpa o lease de todas, captura as chaves gravadas e os prefixos
