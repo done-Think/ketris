@@ -7,7 +7,10 @@ import {
   contactImportCommitRequestSchema,
   contactImportPreviewResponseSchema,
 } from './schemas/contact-import.schema'
-import { contractImportPreviewResponseSchema } from './schemas/contract-import.schema'
+import {
+  contractImportCommitRequestSchema,
+  contractImportPreviewResponseSchema,
+} from './schemas/contract-import.schema'
 import {
   propertyImportCommitRequestSchema,
   propertyImportPreviewResponseSchema,
@@ -126,5 +129,20 @@ export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
     method: 'post',
     path: '/imports/contracts/preview',
     ...previewDocs('contratos ativos', contractImportPreviewResponseSchema),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/contracts',
+    ...commitDocs(
+      'contratos ativos',
+      contractImportCommitRequestSchema,
+      'O código da planilha identifica o contrato: reenviar o mesmo código no tenant fica como ' +
+        'existing. O código do imóvel precisa ser de um imóvel importado. O contrato entra ' +
+        'ATIVO, sem pedir assinatura, com a mesma regra da ativação manual: imóvel de aluguel ' +
+        'ganha as cobranças mensais do primeiro vencimento a partir de hoje (ou do início, se ' +
+        'for depois) até o término e passa para alugado; imóvel de venda ou de venda e aluguel ' +
+        'ganha uma única cobrança e passa para vendido. Enquanto outro envio grava o mesmo ' +
+        'código, a linha fica failed (IMPORT_ROW_IN_PROGRESS) e pode ser enviada de novo.',
+    ),
   })
 }
