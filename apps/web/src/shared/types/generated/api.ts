@@ -1963,6 +1963,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/imports/contacts/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confere a planilha de contatos sem gravar nada
+     * @description Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.
+     */
+    post: operations['postImportsContactsPreview']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/inspections/{id}': {
     parameters: {
       query?: never
@@ -4140,6 +4160,22 @@ export interface components {
       type: components['schemas']['ContactType']
       updatedAt: string
     }
+    ContactImportData: {
+      email: string
+      name: string
+      notes: string | null
+      phone: string | null
+      /** @enum {string} */
+      type: 'OWNER' | 'RENTER'
+    }
+    ContactImportPreviewResponse: {
+      rows: {
+        data: components['schemas']['ContactImportData'] & unknown
+        issues: components['schemas']['ImportRowIssue'][]
+        label: string
+        rowNumber: number
+      }[]
+    }
     ContactListItem: components['schemas']['Contact'] & {
       /** @description Quantidade de imóveis distintos nas oportunidades não arquivadas visíveis deste contato. */
       propertyCount: number
@@ -5079,6 +5115,10 @@ export interface components {
     }
     /** @enum {string} */
     GuaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'NONE'
+    ImportRowIssue: {
+      message: string
+      path: string
+    }
     InitChargeReceiptUploadRequest: {
       /** @enum {string} */
       contentType: 'application/pdf' | 'image/jpeg' | 'image/png'
@@ -6884,6 +6924,13 @@ export interface components {
     SignatureStatus: 'PENDING' | 'SIGNED'
     SignContractPartyRequest: {
       documentId: string
+    }
+    SpreadsheetUploadRequest: {
+      /**
+       * Format: binary
+       * @description Planilha CSV (separador ; ou ,, UTF-8 ou Windows-1252) com até 2 MiB e 2000 linhas.
+       */
+      file: string
     }
     StartCrmInteractionRequest: {
       channel: components['schemas']['CrmInteractionChannel']
@@ -17177,6 +17224,105 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsContactsPreview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['SpreadsheetUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Linhas conferidas, na ordem da planilha. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContactImportPreviewResponse']
+        }
+      }
+      /** @description Arquivo ausente ou com aspas sem fechamento (SPREADSHEET_MALFORMED). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Envio sem Content-Length (UPLOAD_LENGTH_REQUIRED). */
+      411: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha maior que 2 MiB (UPLOAD_TOO_LARGE). */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Arquivo que não é CSV, como XLSX (SPREADSHEET_FORMAT_UNSUPPORTED). */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS). */
+      422: {
         headers: {
           [name: string]: unknown
         }

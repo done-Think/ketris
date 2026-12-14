@@ -1,0 +1,17 @@
+{
+  "columns": {
+    "contacts": {
+      "name": "Nome",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "type": "Tipo",
+      "notes": "Observações"
+    }
+  },
+  "values": {
+    "contactType": {
+      "OWNER": "Proprietário",
+      "RENTER": "Inquilino"
+    }
+  }
+}
