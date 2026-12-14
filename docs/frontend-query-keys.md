@@ -36,5 +36,6 @@ Referência para quem mexe em hooks do React Query em `apps/web/src`.
 | Equipe: aprovar/recusar vínculo                        | pedidos de vínculo do tenant, `team`, `auth` do tenant                                                                                          |
 | Manutenção: regularizar vínculos                       | `maintenance-options`, `maintenance`                                                                                                            |
 | Instagram: conectar/desconectar/publicar               | `instagram-connection`, `instagram-publications`                                                                                                |
+| Importação de planilha (`useImportCommit`)             | contatos: `crm`, `contracts`; imóveis: os mesmos da criação manual; contratos: os de `useInvalidateContracts` + `team`, `dashboard`             |
 
 Ao criar uma mutation que afeta outro módulo, acrescente a linha aqui.
