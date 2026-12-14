@@ -4,7 +4,14 @@ import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
 import { QueueInstagramPublicationUseCase } from '../../application/use-cases/queue-instagram-publication.use-case'
 import { ProcessInstagramPublicationUseCase } from '../../application/use-cases/process-instagram-publication.use-case'
-import { actor, connection, dependencies, publication } from '../fixtures/instagram'
+import {
+  actor,
+  connection,
+  dependencies,
+  publication,
+  previousRequestId,
+  requestId,
+} from '../fixtures/instagram'
 import { createInstagramProperty, createInstagramUser } from '../fixtures/instagram-records'
 
 const tenantId = `instagram-repost-${randomUUID()}`
@@ -45,6 +52,7 @@ async function previousPublication() {
     connectionRevision: current.revision,
     requestedBy: user.id,
     dedupeKey: d.vault.digest(JSON.stringify([tenantId, propertyId, current.accountId])),
+    requestId: previousRequestId,
     caption: 'Original publication',
     imageUrls: publication().imageUrls,
   }
@@ -81,7 +89,11 @@ describe('Reviewed reposting with a real PostgreSQL repository', () => {
     const before = Date.now()
     const jobs = await Promise.all(
       ['First review', 'Second review'].map((caption) =>
-        d.queue.execute(d.user, d.input.propertyId, caption, d.input.imageUrls),
+        d.queue.execute(d.user, d.input.propertyId, {
+          caption,
+          imageUrls: d.input.imageUrls,
+          requestId: randomUUID(),
+        }),
       ),
     )
     expect(new Set(jobs.map((job) => job.id)).size).toBe(1)
@@ -107,7 +119,11 @@ describe('Reviewed reposting with a real PostgreSQL repository', () => {
 
   it('verifies a fresh uncertain repost even when the original publication was older than 24 hours', async () => {
     const d = await previousPublication()
-    await d.queue.execute(d.user, d.input.propertyId, 'Reviewed again', d.input.imageUrls)
+    await d.queue.execute(d.user, d.input.propertyId, {
+      caption: 'Reviewed again',
+      imageUrls: d.input.imageUrls,
+      requestId,
+    })
     d.api.publish.mockRejectedValueOnce(new Error('publish response lost'))
     await d.process.execute(d.jobId)
     expect((await d.repository.publication(d.jobId))?.status).toBe('VERIFYING')
@@ -124,7 +140,11 @@ describe('Reviewed reposting with a real PostgreSQL repository', () => {
 
   it('keeps the old keys in the database if deletion fails and retries cleanup before preparing', async () => {
     const d = await previousPublication()
-    await d.queue.execute(d.user, d.input.propertyId, 'Reviewed again', d.input.imageUrls)
+    await d.queue.execute(d.user, d.input.propertyId, {
+      caption: 'Reviewed again',
+      imageUrls: d.input.imageUrls,
+      requestId,
+    })
     d.media.remove.mockRejectedValueOnce(new Error('storage denied'))
     await d.process.execute(d.jobId)
     const failed = await d.repository.publication(d.jobId)
@@ -133,7 +153,7 @@ describe('Reviewed reposting with a real PostgreSQL repository', () => {
     expect(d.media.prepare).not.toHaveBeenCalled()
     expect(d.api.publish).not.toHaveBeenCalled()
 
-    expect(await d.repository.retry(tenantId, d.user.id, d.jobId)).toBe(true)
+    expect(await d.repository.retry(tenantId, d.user.id, d.jobId, requestId)).toBe(true)
     await d.process.execute(d.jobId)
     expect(d.media.remove).toHaveBeenCalledTimes(2)
     expect(d.api.publish).toHaveBeenCalledOnce()

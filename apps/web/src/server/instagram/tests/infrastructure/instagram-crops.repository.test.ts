@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
-import { publication } from '../fixtures/instagram'
+import { publication, requestId } from '../fixtures/instagram'
 import { runTransactionsInline } from '../fixtures/prisma-transaction'
 
 vi.mock('@server/db/prisma', async () => {
@@ -58,9 +58,9 @@ describe('Instagram crop persistence contract', () => {
       imageCrops: [crop],
       status: 'QUEUED',
     })
-    expect((await repository.enqueue({ ...publication(), imageCrops: [crop] })).imageCrops).toEqual(
-      [crop],
-    )
+    expect(
+      (await repository.enqueue({ ...publication(), imageCrops: [crop], requestId })).imageCrops,
+    ).toEqual([crop])
     expect(prisma.instagramPublication.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ imageCrops: [crop], createdAt: expect.any(Date) }),
