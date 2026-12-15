@@ -306,14 +306,19 @@
     "brokersLoadError": "Could not load brokers. Please try again.",
     "noBrokerAccess": "No additional access granted",
     "noAvailableBrokers": "No active approved brokers available",
-    "brokerUnavailable": "Broker unavailable — remove the grant"
+    "brokerUnavailable": "Broker unavailable — remove the grant",
+    "resumePublish": "Continue publishing",
+    "openProperty": "Open property",
+    "resumeNotice": "The property is already saved and published on the website. Continue publishing only sends the Instagram request again, without creating another property."
   },
   "edit": {
     "title": "Edit property",
     "mobileTitle": "Edit Property",
     "save": "Save changes",
     "updateSuccess": "Property updated successfully.",
-    "updateError": "Could not save the changes. Please try again."
+    "updateError": "Could not save the changes. Please try again.",
+    "instagramRetry": "The property was updated. Instagram publication could not be registered. Try again.",
+    "instagramFailed": "The property was updated. Instagram publication could not be registered; try from the property details."
   },
   "history": {
     "details": "Change details",
@@ -436,6 +441,8 @@
     "cropLoadError": "The photo could not be loaded. Close and try again.",
     "alsoPublish": "Also publish on Instagram",
     "connectFirst": "Connect your professional account in My Profile and enable marketplace publication.",
+    "publishWebsiteFirst": "Publish the property on the website from its details page before sending it to Instagram.",
+    "connectAccountFirst": "Connect your professional account in My Profile to publish on Instagram.",
     "target": "Review publication on @{username}",
     "choosePhotos": "Select 1 to 20 property photos.",
     "sitePublishFailed": "The property was saved but could not be published on the website. Review its details and publish from the property page.",
@@ -466,6 +473,8 @@
       "FAILED": "Publication was not completed. Check the connection or photos before retrying.",
       "BLOCKED": "Uncertain result. Check the Instagram account before requesting support; automatic resubmission is blocked.",
       "CANCELLED": "Publication cancelled because the connection, property or your permission to advertise it changed."
-    }
+    },
+    "previousAttemptFailed": "The previous request for this review ended in failure and was not sent again. Confirm again to send it.",
+    "sitePublishedInstagramRetry": "The property is published on the website. Instagram publication could not be registered. Try again."
   }
 }

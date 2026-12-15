@@ -2,6 +2,7 @@
 
 import { BrokerShareDialog } from './dialogs/BrokerShareDialog'
 
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import {
@@ -25,6 +26,7 @@ import {
   DashboardNotificationsButton,
   DashboardPageHeader,
 } from '@shared/components/layout'
+import { EmptyStatePanel } from '@shared/components/ui'
 import { useListState } from '@shared/hooks/use-list-state'
 
 import { useActivateBroker, useResendInvitation, useTeamOverview } from '../hooks/use-team'
@@ -189,9 +191,17 @@ export function BrokerTeamDashboardPage({ renderMeetingDialog }: BrokerTeamDashb
                 </Box>
               ) : (
                 <Paper variant="outlined" sx={styles.emptyPanel}>
-                  <Typography sx={styles.emptyText}>
-                    {members.length ? t('empty') : t('emptyTeam')}
-                  </Typography>
+                  {members.length ? (
+                    <Typography sx={styles.emptyText}>{t('empty')}</Typography>
+                  ) : (
+                    <EmptyStatePanel
+                      icon={<GroupsOutlinedIcon />}
+                      title={t('emptyState.title')}
+                      description={t('emptyState.description')}
+                      actionLabel={isOwner ? t('inviteBroker') : undefined}
+                      onAction={isOwner ? () => setDialog({ type: 'invite' }) : undefined}
+                    />
+                  )}
                 </Paper>
               )}
             </>

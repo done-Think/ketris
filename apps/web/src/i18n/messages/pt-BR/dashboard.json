@@ -215,6 +215,36 @@
           "lead": "Lead"
         }
       }
+    },
+    "onboarding": {
+      "title": "Primeiros passos",
+      "subtitle": "Deixe a imobiliária pronta para trabalhar no Ketris.",
+      "progress": "{completed, number} de {total, number} concluídos",
+      "progressLabel": "Progresso dos primeiros passos",
+      "dismiss": "Dispensar",
+      "completed": "Concluído",
+      "steps": {
+        "publishProfile": {
+          "title": "Publicar o perfil da imobiliária",
+          "description": "Logo, capa e contatos na página pública da imobiliária.",
+          "action": "Editar o perfil"
+        },
+        "inviteTeam": {
+          "title": "Convidar a equipe",
+          "description": "Chame os corretores para trabalhar com você na plataforma.",
+          "action": "Convidar corretores"
+        },
+        "addProperty": {
+          "title": "Cadastrar o primeiro imóvel",
+          "description": "Os imóveis são a base dos leads, das visitas e dos contratos.",
+          "action": "Cadastrar imóvel"
+        },
+        "createContract": {
+          "title": "Criar o primeiro contrato",
+          "description": "O contrato nasce de uma proposta aceita no CRM.",
+          "action": "Novo contrato"
+        }
+      }
     }
   },
   "maintenance": {
@@ -601,7 +631,10 @@
       "days": "{days, plural, one {# dia} other {# dias}}"
     },
     "empty": "Nenhum corretor encontrado.",
-    "emptyTeam": "Sua equipe ainda não tem corretores. Convide o primeiro.",
+    "emptyState": {
+      "title": "Sua equipe ainda não tem corretores",
+      "description": "Convide os corretores por e-mail. Eles entram na imobiliária assim que aceitarem o convite."
+    },
     "loadError": "Não foi possível carregar a equipe.",
     "retry": "Tentar novamente",
     "kpis": {

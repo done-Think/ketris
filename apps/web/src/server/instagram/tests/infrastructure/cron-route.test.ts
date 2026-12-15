@@ -35,6 +35,22 @@ describe('Daily Instagram scheduler', () => {
     expect(mocks.maintenance).not.toHaveBeenCalled()
   })
 
+  it('rejects every call while the scheduler secret is not configured', async () => {
+    vi.stubEnv('CRON_SECRET', '')
+    for (const authorization of ['Bearer ', 'Bearer undefined', ''])
+      expect(
+        (
+          await GET(
+            new NextRequest('https://ketris.example/api/cron/instagram', {
+              headers: { authorization },
+            }),
+          )
+        ).status,
+      ).toBe(401)
+    expect(mocks.sweep).not.toHaveBeenCalled()
+    expect(mocks.maintenance).not.toHaveBeenCalled()
+  })
+
   it('returns the run metrics when every renewal succeeds', async () => {
     mocks.maintenance.mockResolvedValue({ processed: 3, refreshed: 2, refreshFailures: 0 })
     const response = await GET(cronRequest())
