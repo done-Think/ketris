@@ -10,6 +10,7 @@ export interface CrmListLayoutProps {
   cards: ReactNode
   isEmpty: boolean
   emptyMessage: string
+  emptyState?: ReactNode
   isLoading?: boolean
   error?: boolean
   onRetry?: () => void

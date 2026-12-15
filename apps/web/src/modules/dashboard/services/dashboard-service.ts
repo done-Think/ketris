@@ -1,5 +1,6 @@
 import { BaseService } from '@shared/lib/api/base-service'
 
+import type { ApiAgencyOnboarding } from '../types/agency-onboarding'
 import type { ApiAgencyOverview } from '../types/agency-service'
 import type { ApiDashboardOverview } from '../types/service'
 import type { ApiTenantPlanResponse } from '../types/tenant-plan'
@@ -15,6 +16,14 @@ export class DashboardService extends BaseService {
 
   getTenantPlan(): Promise<ApiTenantPlanResponse> {
     return this.http.get<ApiTenantPlanResponse>('/tenants/current/plan')
+  }
+
+  getAgencyOnboarding(): Promise<ApiAgencyOnboarding> {
+    return this.http.get<ApiAgencyOnboarding>('/agency-dashboard/onboarding')
+  }
+
+  dismissAgencyOnboarding(): Promise<ApiAgencyOnboarding> {
+    return this.http.post<ApiAgencyOnboarding>('/agency-dashboard/onboarding/dismiss')
   }
 }
 

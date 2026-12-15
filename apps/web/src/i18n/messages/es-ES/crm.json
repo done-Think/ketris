@@ -148,6 +148,10 @@
       "call": "Llamar",
       "whatsapp": "WhatsApp",
       "email": "Correo electrónico"
+    },
+    "emptyState": {
+      "title": "Todavía no hay contactos",
+      "description": "Registra propietarios, inquilinos y agentes para vincular cada uno a los inmuebles, leads y contratos."
     }
   },
   "leads": {
@@ -258,6 +262,10 @@
     },
     "pagination": {
       "pageAriaLabel": "Ir a la página {page}"
+    },
+    "emptyState": {
+      "title": "Todavía no hay leads",
+      "description": "Los interesados que llegan por el sitio y el marketplace aparecen aquí. También puedes registrar un lead a mano."
     }
   },
   "properties": {

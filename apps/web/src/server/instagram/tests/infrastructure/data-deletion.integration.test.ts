@@ -41,6 +41,7 @@ async function storedPublication(account: string, user: string) {
     connectionRevision: sample.connectionRevision,
     requestedBy: user,
     dedupeKey: randomUUID(),
+    requestId: randomUUID(),
     caption: sample.caption,
     imageUrls: sample.imageUrls,
   })
@@ -360,11 +361,11 @@ describe('Meta data deletion with a real PostgreSQL repository', () => {
         username: 'late-callback',
       }),
     ).rejects.toMatchObject({ code: 'INSTAGRAM_DELETION_PENDING' })
-    await expect(repository.retry(tenantId, account.user, account.legacyJob)).rejects.toMatchObject(
-      {
-        code: 'INSTAGRAM_DELETION_PENDING',
-      },
-    )
+    await expect(
+      repository.retry(tenantId, account.user, account.legacyJob, randomUUID()),
+    ).rejects.toMatchObject({
+      code: 'INSTAGRAM_DELETION_PENDING',
+    })
     const job = await repository.publication(account.currentJob)
     await expect(
       repository.enqueue({
@@ -375,6 +376,7 @@ describe('Meta data deletion with a real PostgreSQL repository', () => {
         connectionRevision: job!.connectionRevision,
         requestedBy: account.user,
         dedupeKey: job!.dedupeKey,
+        requestId: randomUUID(),
         caption: job!.caption,
         imageUrls: job!.imageUrls,
       }),
