@@ -11,21 +11,21 @@ const property = (responsibleId: string, ownerId: string | null = null) => ({
 })
 
 describe('assertPropertyAccess', () => {
-  it('não restringe o OWNER, mesmo sem ser o responsável', () => {
+  it('does not restrict the OWNER, even when not responsible', () => {
     expect(() => assertPropertyAccess(property('outro-usuario'), 'actor-1', 'OWNER')).not.toThrow()
   })
 
-  it('libera o AGENT quando ele é o responsável pelo imóvel', () => {
+  it('allows the AGENT responsible for the property', () => {
     expect(() => assertPropertyAccess(property('actor-1'), 'actor-1', 'AGENT')).not.toThrow()
   })
 
-  it('bloqueia o AGENT quando ele não é o responsável pelo imóvel', () => {
+  it('blocks an AGENT who is not responsible for the property', () => {
     expect(() => assertPropertyAccess(property('outro-agente'), 'actor-1', 'AGENT')).toThrow(
       PropertyNotFoundError,
     )
   })
 
-  it('libera o PROPERTY_OWNER só no imóvel em que é o proprietário', () => {
+  it('allows the PROPERTY_OWNER only on the property they own', () => {
     expect(() =>
       assertPropertyAccess(property('agente', 'actor-1'), 'actor-1', 'PROPERTY_OWNER'),
     ).not.toThrow()
@@ -34,22 +34,22 @@ describe('assertPropertyAccess', () => {
     ).toThrow(PropertyNotFoundError)
   })
 
-  it('bloqueia um RENTER sempre, mesmo se por algum motivo ele fosse o responsável', () => {
+  it('always blocks a RENTER, even if they were somehow responsible', () => {
     expect(() => assertPropertyAccess(property('actor-1', 'actor-1'), 'actor-1', 'RENTER')).toThrow(
       PropertyNotFoundError,
     )
   })
 })
 
-describe('permissões de escrita em imóveis', () => {
+describe('property write permissions', () => {
   it.each(['OWNER', 'AGENT', 'PROPERTY_OWNER'] as const)(
-    '%s cria, edita, publica e exclui',
+    '%s creates, edits, publishes and deletes',
     (role) => {
       expect(() => assertCanEditProperties(role)).not.toThrow()
     },
   )
 
-  it('o RENTER não escreve em imóveis', () => {
+  it('denies property writes to a RENTER', () => {
     expect(() => assertCanEditProperties('RENTER')).toThrow(ForbiddenError)
   })
 })

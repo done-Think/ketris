@@ -40,8 +40,8 @@ const propertyOwner = {
   actorRole: 'PROPERTY_OWNER' as const,
 }
 
-describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
-  it('lista só os imóveis em que é o proprietário', async () => {
+describe('property owner (PROPERTY_OWNER)', () => {
+  it('lists only the properties they own', async () => {
     const repository = createRepository()
 
     await new ListPropertiesUseCase(repository).execute(propertyOwner)
@@ -51,7 +51,7 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     )
   })
 
-  it('lê o imóvel pelo vínculo de proprietário, sem a regra de responsável da equipe', async () => {
+  it('reads the property through the owner link, without the team responsible-broker rule', async () => {
     const repository = createRepository()
 
     await expect(
@@ -66,7 +66,7 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     )
   })
 
-  it('cria o imóvel já como proprietário dele', async () => {
+  it('creates the property with the actor as its owner', async () => {
     const repository = createRepository()
 
     await new CreatePropertyUseCase(repository, createOwnerDirectory()).execute({
@@ -85,7 +85,7 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     )
   })
 
-  it('despublica o imóvel do qual é proprietário', async () => {
+  it('unpublishes a property they own', async () => {
     const repository = createRepository()
     vi.mocked(repository.setStatus).mockResolvedValue(property)
 
@@ -94,7 +94,7 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     expect(repository.setStatus).toHaveBeenCalled()
   })
 
-  it('não publica imóvel de outro proprietário', async () => {
+  it('does not publish the property of another owner', async () => {
     const repository = createRepository()
     vi.mocked(repository.findByTenantAndId).mockResolvedValue({
       ...property,
@@ -107,7 +107,7 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
-  it('o locatário não cria imóveis', () => {
+  it('does not let a renter create properties', () => {
     expect(() =>
       new CreatePropertyUseCase(createRepository(), createOwnerDirectory()).execute({
         actorTenantId: 'tenant-1',

@@ -223,7 +223,7 @@ describe('properties use cases', () => {
     expect(saved.locationPending).toBe(false)
   })
 
-  it('cria imóvel sempre no tenant e responsável do ator autenticado', async () => {
+  it('always creates the property in the tenant and under the responsibility of the authenticated actor', async () => {
     const repository = createRepository()
     const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -247,7 +247,7 @@ describe('properties use cases', () => {
     )
   })
 
-  it('bloqueia RENTER ao tentar criar imóvel', async () => {
+  it('blocks a RENTER from creating a property', async () => {
     const repository = createRepository()
     const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -296,7 +296,7 @@ describe('properties use cases', () => {
         }),
       ).rejects.toThrow(PropertyNotFoundError)
     })
-    it('retorna o imóvel para o AGENT responsável', async () => {
+    it('returns the property to the responsible AGENT', async () => {
       const repository = createRepository()
       const useCase = new GetPropertyUseCase(repository)
 
@@ -310,7 +310,7 @@ describe('properties use cases', () => {
       ).resolves.toEqual(property)
     })
 
-    it('retorna o imóvel para o OWNER do tenant mesmo sem ser o responsável', async () => {
+    it('returns the property to the tenant OWNER even when not responsible', async () => {
       const repository = createRepository()
       const useCase = new GetPropertyUseCase(repository)
 
@@ -324,7 +324,7 @@ describe('properties use cases', () => {
       ).resolves.toEqual(property)
     })
 
-    it('bloqueia com erro opaco um AGENT que não é o responsável', async () => {
+    it('blocks a non-responsible AGENT with an opaque error', async () => {
       const repository = createRepository()
       const useCase = new GetPropertyUseCase(repository)
 
@@ -340,7 +340,7 @@ describe('properties use cases', () => {
   })
 
   describe('ListPropertiesUseCase', () => {
-    it('lista imóveis do tenant sem filtrar por responsável quando o ator é OWNER', async () => {
+    it('lists the tenant properties without filtering by responsible broker when the actor is OWNER', async () => {
       const repository = createRepository()
       const useCase = new ListPropertiesUseCase(repository)
 
@@ -366,7 +366,7 @@ describe('properties use cases', () => {
       })
     })
 
-    it('filtra por responsável quando o ator é AGENT', async () => {
+    it('filters by responsible broker when the actor is AGENT', async () => {
       const repository = createRepository()
       const useCase = new ListPropertiesUseCase(repository)
 
@@ -394,7 +394,7 @@ describe('properties use cases', () => {
     })
   })
 
-  it('atualiza imóvel somente dentro do tenant do ator', async () => {
+  it('updates a property only within the actor tenant', async () => {
     const repository = createRepository()
     const useCase = new UpdatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -414,7 +414,7 @@ describe('properties use cases', () => {
     )
   })
 
-  it('lança erro opaco quando imóvel de outro tenant não é encontrado', async () => {
+  it('throws an opaque error when a property of another tenant is not found', async () => {
     const repository = createRepository({ findByTenantAndId: vi.fn().mockResolvedValue(null) })
     const useCase = new UpdatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -429,7 +429,7 @@ describe('properties use cases', () => {
     ).rejects.toThrow(PropertyNotFoundError)
   })
 
-  it('bloqueia RENTER ao tentar atualizar imóvel', async () => {
+  it('blocks a RENTER from updating a property', async () => {
     const repository = createRepository()
     const useCase = new UpdatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -445,7 +445,7 @@ describe('properties use cases', () => {
     expect(repository.update).not.toHaveBeenCalled()
   })
 
-  it('bloqueia com erro opaco um AGENT que tenta atualizar imóvel de outro corretor', async () => {
+  it('blocks an AGENT updating the property of another broker with an opaque error', async () => {
     const repository = createRepository()
     const useCase = new UpdatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -461,7 +461,7 @@ describe('properties use cases', () => {
     expect(repository.update).not.toHaveBeenCalled()
   })
 
-  it('permite que o admin da imobiliária atualize um imóvel de outro corretor do mesmo tenant', async () => {
+  it('lets the agency admin update the property of another broker of the same tenant', async () => {
     const repository = createRepository()
     const useCase = new UpdatePropertyUseCase(repository, createOwnerDirectory())
 
@@ -476,7 +476,7 @@ describe('properties use cases', () => {
     expect(repository.update).toHaveBeenCalled()
   })
 
-  it('publica imóvel completo', async () => {
+  it('publishes a complete property', async () => {
     const publishedAt = new Date('2026-08-02T00:00:00.000Z')
     const repository = createRepository()
     const useCase = new PublishPropertyUseCase(repository)
@@ -498,7 +498,7 @@ describe('properties use cases', () => {
     )
   })
 
-  it('bloqueia publicação sem endereço e mídia', async () => {
+  it('blocks publication without address and media', async () => {
     const incompleteProperty: Property = { ...property, address: null, media: [] }
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue(incompleteProperty),
@@ -517,7 +517,7 @@ describe('properties use cases', () => {
   })
 
   it.each(['RENTED', 'SOLD', 'PUBLISHED'] as const)(
-    'não publica um imóvel com status %s',
+    'does not publish a property with status %s',
     async (status) => {
       const repository = createRepository({
         findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status }),
@@ -535,7 +535,7 @@ describe('properties use cases', () => {
     },
   )
 
-  it('publica um imóvel inativo de novo', async () => {
+  it('publishes an inactive property again', async () => {
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status: 'INACTIVE' }),
     })
@@ -556,7 +556,7 @@ describe('properties use cases', () => {
     )
   })
 
-  it('bloqueia RENTER ao tentar publicar imóvel', async () => {
+  it('blocks a RENTER from publishing a property', async () => {
     const repository = createRepository()
     const useCase = new PublishPropertyUseCase(repository)
 
@@ -571,7 +571,7 @@ describe('properties use cases', () => {
     expect(repository.findByTenantAndId).not.toHaveBeenCalled()
   })
 
-  it('bloqueia com erro opaco um AGENT que tenta publicar imóvel de outro corretor', async () => {
+  it('blocks an AGENT publishing the property of another broker with an opaque error', async () => {
     const repository = createRepository()
     const useCase = new PublishPropertyUseCase(repository)
 
@@ -586,7 +586,7 @@ describe('properties use cases', () => {
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
-  it('despublica imóvel movendo status para inativo', async () => {
+  it('unpublishes a property by moving its status to inactive', async () => {
     const repository = createRepository()
     const useCase = new UnpublishPropertyUseCase(repository)
 
@@ -607,7 +607,7 @@ describe('properties use cases', () => {
     )
   })
 
-  it('bloqueia RENTER ao tentar despublicar imóvel', async () => {
+  it('blocks a RENTER from unpublishing a property', async () => {
     const repository = createRepository()
     const useCase = new UnpublishPropertyUseCase(repository)
 
@@ -622,7 +622,7 @@ describe('properties use cases', () => {
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
-  it('bloqueia com erro opaco um AGENT que tenta despublicar imóvel de outro corretor', async () => {
+  it('blocks an AGENT unpublishing the property of another broker with an opaque error', async () => {
     const repository = createRepository()
     const useCase = new UnpublishPropertyUseCase(repository)
 
@@ -638,7 +638,7 @@ describe('properties use cases', () => {
   })
 
   describe('DeletePropertyUseCase', () => {
-    it('bloqueia RENTER ao tentar excluir imóvel', async () => {
+    it('blocks a RENTER from deleting a property', async () => {
       const repository = createRepository()
       const useCase = new DeletePropertyUseCase(repository)
 
@@ -653,7 +653,7 @@ describe('properties use cases', () => {
       expect(repository.setStatus).not.toHaveBeenCalled()
     })
 
-    it('bloqueia com erro opaco um AGENT que tenta excluir imóvel de outro corretor', async () => {
+    it('blocks an AGENT deleting the property of another broker with an opaque error', async () => {
       const repository = createRepository()
       const useCase = new DeletePropertyUseCase(repository)
 
@@ -668,7 +668,7 @@ describe('properties use cases', () => {
       expect(repository.setStatus).not.toHaveBeenCalled()
     })
 
-    it('permite que o próprio corretor responsável exclua seu imóvel sem vínculos', async () => {
+    it('lets the responsible broker delete their own property without links', async () => {
       const repository = createRepository()
       const useCase = new DeletePropertyUseCase(repository)
 
@@ -689,7 +689,7 @@ describe('properties use cases', () => {
       )
     })
 
-    it('permite que o admin da imobiliária exclua um imóvel de outro corretor', async () => {
+    it('lets the agency admin delete the property of another broker', async () => {
       const repository = createRepository()
       const useCase = new DeletePropertyUseCase(repository)
 
@@ -710,7 +710,7 @@ describe('properties use cases', () => {
       )
     })
 
-    it('inativa o imóvel mesmo com propostas ou contratos vinculados', async () => {
+    it('inactivates the property even with linked proposals or contracts', async () => {
       const repository = createRepository()
       const useCase = new DeletePropertyUseCase(repository)
 
@@ -730,7 +730,7 @@ describe('properties use cases', () => {
       )
     })
 
-    it('lança erro opaco quando o imóvel não existe no tenant do ator', async () => {
+    it('throws an opaque error when the property does not exist in the actor tenant', async () => {
       const repository = createRepository({ findByTenantAndId: vi.fn().mockResolvedValue(null) })
       const useCase = new DeletePropertyUseCase(repository)
 
