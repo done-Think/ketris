@@ -27,7 +27,7 @@ function setup(send = vi.fn().mockResolvedValue(undefined)) {
 }
 
 describe('AdjustContractRentUseCase', () => {
-  it('registra o reajuste no escopo do ator e avisa cada e-mail distinto uma vez', async () => {
+  it('records the rent adjustment in the actor scope and notifies each distinct e-mail once', async () => {
     const { repository, useCase, input, send, contract } = setup()
     const result = await useCase.execute({ ...input, actorRole: 'AGENT' })
 
@@ -44,7 +44,7 @@ describe('AdjustContractRentUseCase', () => {
     expect(mail.html).toContain('IPCA')
   })
 
-  it('não desfaz o reajuste quando um e-mail falha: reporta e conta', async () => {
+  it('does not undo the rent adjustment when an e-mail fails: reports and counts it', async () => {
     const send = vi.fn().mockRejectedValue(new Error('SES indisponível'))
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const { useCase, input, failures, contract } = setup(send)
@@ -56,12 +56,15 @@ describe('AdjustContractRentUseCase', () => {
     expect(failures.report).toHaveBeenCalledTimes(recipients)
   })
 
-  it.each(['RENTER', 'PROPERTY_OWNER'] as const)('impede o reajuste por %s', async (actorRole) => {
-    const { repository, useCase, input, send } = setup()
-    await expect(useCase.execute({ ...input, actorRole })).rejects.toThrow()
-    expect(repository.adjustRent).not.toHaveBeenCalled()
-    expect(send).not.toHaveBeenCalled()
-  })
+  it.each(['RENTER', 'PROPERTY_OWNER'] as const)(
+    'prevents the rent adjustment by %s',
+    async (actorRole) => {
+      const { repository, useCase, input, send } = setup()
+      await expect(useCase.execute({ ...input, actorRole })).rejects.toThrow()
+      expect(repository.adjustRent).not.toHaveBeenCalled()
+      expect(send).not.toHaveBeenCalled()
+    },
+  )
 })
 
 describe('assertRentAdjustable', () => {
@@ -72,7 +75,7 @@ describe('assertRentAdjustable', () => {
     endDate: new Date('2032-01-01T00:00:00.000Z'),
   }
 
-  it('aceita aumento e redução dentro do período', () => {
+  it('accepts an increase and a decrease within the period', () => {
     expect(() =>
       assertRentAdjustable(contract, { amount: 1100, effectiveFrom, reason: null }),
     ).not.toThrow()
@@ -82,7 +85,7 @@ describe('assertRentAdjustable', () => {
   })
 
   it.each(['DRAFT', 'AWAITING_SIGNATURE', 'CANCELED', 'CLOSED'] as const)(
-    'recusa contrato %s',
+    'refuses a %s contract',
     (status) => {
       expect(() =>
         assertRentAdjustable(
@@ -93,7 +96,7 @@ describe('assertRentAdjustable', () => {
     },
   )
 
-  it('recusa o mesmo valor e vigência fora do período', () => {
+  it('refuses the same amount and an effective date outside the period', () => {
     expect(() =>
       assertRentAdjustable(contract, { amount: 1000, effectiveFrom, reason: null }),
     ).toThrow()
