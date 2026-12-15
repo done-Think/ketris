@@ -47,7 +47,7 @@ describe('DeactivatePlatformAdminUseCase', () => {
     )
   })
 
-  it('lança CannotDeactivateSelfError quando o ator tenta se autodesativar', async () => {
+  it('throws CannotDeactivateSelfError when the actor tries to deactivate themselves', async () => {
     const deps = createDeps()
     const useCase = new DeactivatePlatformAdminUseCase(deps.platformAdminRepository)
 
@@ -57,7 +57,7 @@ describe('DeactivatePlatformAdminUseCase', () => {
     expect(deps.platformAdminRepository.deactivate).not.toHaveBeenCalled()
   })
 
-  it('lança PlatformAdminNotFoundError quando o alvo não existe', async () => {
+  it('throws PlatformAdminNotFoundError when the target does not exist', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new DeactivatePlatformAdminUseCase(deps.platformAdminRepository)
 

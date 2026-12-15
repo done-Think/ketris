@@ -92,7 +92,7 @@ function createRepositories() {
 }
 
 describe('ListTenantsUseCase', () => {
-  it('calcula a mensalidade de cada tenant da página pelo plano do tipo de conta e pelo uso', async () => {
+  it('calculates the monthly fee of each tenant on the page from the account type plan and the usage', async () => {
     const { tenantRepository, planRepository } = createRepositories()
     const query = { q: 'imob', accountType: 'AGENCY' as const, page: 2, pageSize: 3 }
 
@@ -111,7 +111,7 @@ describe('ListTenantsUseCase', () => {
     })
   })
 
-  it('conta o uso só dos tenants da página', async () => {
+  it('counts the usage only of the tenants on the page', async () => {
     const { tenantRepository, planRepository } = createRepositories()
 
     await new ListTenantsUseCase(tenantRepository, planRepository).execute({

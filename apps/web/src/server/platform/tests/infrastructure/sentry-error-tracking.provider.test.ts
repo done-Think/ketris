@@ -18,7 +18,7 @@ describe('SentryErrorTrackingProvider', () => {
     { ...config, token: undefined },
     { ...config, organization: undefined },
     { ...config, project: '' },
-  ])('informa que não está configurado sem org, projeto ou token', async (partialConfig) => {
+  ])('reports that it is not configured without org, project or token', async (partialConfig) => {
     const fetcher = vi.fn()
     const provider = new SentryErrorTrackingProvider(partialConfig, fetcher)
 
@@ -26,7 +26,7 @@ describe('SentryErrorTrackingProvider', () => {
     expect(fetcher).not.toHaveBeenCalled()
   })
 
-  it('busca os erros não resolvidos vistos nas últimas 24h com o token de leitura', async () => {
+  it('fetches the unresolved errors seen in the last 24h with the read token', async () => {
     const fetcher = vi.fn().mockResolvedValue(
       jsonResponse([
         {
@@ -73,7 +73,7 @@ describe('SentryErrorTrackingProvider', () => {
     })
   })
 
-  it('reaproveita a resposta por um minuto e não guarda falhas', async () => {
+  it('reuses the response for one minute and does not cache failures', async () => {
     let now = 0
     const fetcher = vi
       .fn()
@@ -92,7 +92,7 @@ describe('SentryErrorTrackingProvider', () => {
     expect(fetcher).toHaveBeenCalledTimes(3)
   })
 
-  it('informa indisponível quando o Sentry recusa, responde algo inesperado ou falha', async () => {
+  it('reports unavailable when Sentry refuses, responds with something unexpected or fails', async () => {
     for (const fetcher of [
       vi.fn().mockResolvedValue(jsonResponse({ detail: 'Invalid token' }, 401)),
       vi.fn().mockResolvedValue(jsonResponse({ unexpected: true })),
