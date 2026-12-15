@@ -54,7 +54,7 @@ function createDeps(overrides?: {
 }
 
 describe('CreateUserUseCase', () => {
-  it('cria o usuário quando o ator é OWNER e o e-mail não existe no tenant', async () => {
+  it('creates the user when the actor is OWNER and the e-mail does not exist in the tenant', async () => {
     const deps = createDeps()
     const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
 
@@ -90,7 +90,7 @@ describe('CreateUserUseCase', () => {
     })
   })
 
-  it('lança ForbiddenError quando o ator não é OWNER', async () => {
+  it('throws ForbiddenError when the actor is not OWNER', async () => {
     const deps = createDeps()
     const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
 
@@ -109,7 +109,7 @@ describe('CreateUserUseCase', () => {
   })
 
   it.each(['BROKER', 'INDIVIDUAL'] as const)(
-    'lança ForbiddenError quando o OWNER é de conta %s, que não é imobiliária',
+    'throws ForbiddenError when the OWNER belongs to a %s account, which is not an agency',
     async (tenantAccountType) => {
       const deps = createDeps({
         findById: vi.fn().mockResolvedValue({ ...admin, tenantAccountType }),
@@ -132,7 +132,7 @@ describe('CreateUserUseCase', () => {
     },
   )
 
-  it('lança EmailAlreadyInUseError quando já existe usuário com o e-mail no mesmo tenant', async () => {
+  it('throws EmailAlreadyInUseError when a user with the e-mail already exists in the same tenant', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(admin) })
     const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
 
@@ -150,7 +150,7 @@ describe('CreateUserUseCase', () => {
     expect(deps.userRepository.create).not.toHaveBeenCalled()
   })
 
-  it('checa duplicidade somente no tenant do ator', async () => {
+  it('checks for duplicates only in the actor tenant', async () => {
     const deps = createDeps()
     const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
 

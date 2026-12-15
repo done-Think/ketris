@@ -10,7 +10,7 @@ import { JosePasswordResetTokenService } from '@server/auth/infrastructure/jose-
 import { POST as login } from '../../login/route'
 import { POST as resetPassword } from '../../reset-password/route'
 
-describe('POST /api/auth/reset-password (integração)', () => {
+describe('POST /api/auth/reset-password (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `reset-${randomUUID()}@ketris.dev`
   const oldPassword = 'senha-antiga-123'
@@ -49,7 +49,7 @@ describe('POST /api/auth/reset-password (integração)', () => {
     })
   }
 
-  it('altera a senha no banco e revoga os refresh tokens existentes do usuário', async () => {
+  it('changes the password in the database and revokes the existing refresh tokens of the user', async () => {
     const newPassword = 'senha-nova-456'
 
     await prisma.refreshToken.create({
@@ -101,7 +101,7 @@ describe('POST /api/auth/reset-password (integração)', () => {
     expect((await prisma.user.findUniqueOrThrow({ where: { id: userId } })).sessionVersion).toBe(1)
   })
 
-  it('retorna o mesmo erro de token inválido independentemente do e-mail', async () => {
+  it('returns the same invalid token error regardless of the e-mail', async () => {
     const response = await resetPassword(
       buildRequest('http://localhost/api/auth/reset-password', {
         email: 'nao-existe@ketris.dev',
@@ -113,7 +113,7 @@ describe('POST /api/auth/reset-password (integração)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('retorna 400 quando o corpo falha na validação Zod', async () => {
+  it('returns 400 when the body fails Zod validation', async () => {
     const response = await resetPassword(
       buildRequest('http://localhost/api/auth/reset-password', {
         email,
@@ -127,7 +127,7 @@ describe('POST /api/auth/reset-password (integração)', () => {
     expect(json.error.code).toBe('VALIDATION_ERROR')
   })
 
-  it('retorna 401 quando o resetToken é inválido, ausente ou de outro usuário', async () => {
+  it('returns 401 when the resetToken is invalid, missing or from another user', async () => {
     const outroUser = await prisma.user.create({
       data: {
         tenantId,

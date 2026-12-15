@@ -19,7 +19,7 @@ function buildUser(overrides: Partial<User> = {}): User {
 }
 
 describe('ApproveUserMembershipUseCase', () => {
-  it('lança ForbiddenError quando o ator não é o dono da imobiliária', async () => {
+  it('throws ForbiddenError when the actor is not the agency owner', async () => {
     const userRepository = {} as unknown as UserRepository
     const useCase = new ApproveUserMembershipUseCase(userRepository)
 
@@ -33,7 +33,7 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Apenas a gestão da imobiliária pode aprovar vínculos.')
   })
 
-  it('lança UserNotFoundError quando o alvo não existe', async () => {
+  it('throws UserNotFoundError when the target does not exist', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(null),
     } as unknown as UserRepository
@@ -49,7 +49,7 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Usuário não encontrado.')
   })
 
-  it('lança UserNotFoundError (opaco) quando o alvo é de outro tenant', async () => {
+  it('throws UserNotFoundError (opaque) when the target belongs to another tenant', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser({ tenantId: 'tenant-2' })),
     } as unknown as UserRepository
@@ -65,7 +65,7 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Usuário não encontrado.')
   })
 
-  it('aprova o vínculo pendente', async () => {
+  it('approves the pending membership', async () => {
     const approved = buildUser({ membershipApprovedAt: new Date() })
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser()),
@@ -87,7 +87,7 @@ describe('ApproveUserMembershipUseCase', () => {
     expect(result.membershipApprovedAt).not.toBeNull()
   })
 
-  it('é idempotente — aprovar de novo não chama o repositório nem lança erro', async () => {
+  it('is idempotent: approving again neither calls the repository nor throws', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser({ membershipApprovedAt: new Date() })),
       approveMembership: vi.fn(),
