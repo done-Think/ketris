@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { optionFieldSx } from './property-option-field.styles'
+import { optionFieldSx } from '@shared/styles/option-field.styles'
 
 export const styles = {
   formControlLabel: optionFieldSx,
