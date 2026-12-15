@@ -6,13 +6,26 @@ import { safeEqual } from '../infrastructure/token-vault'
 import { parseMetaJson } from '../infrastructure/meta-json'
 import type { InstagramDeletionStatus } from '../types/instagram'
 
+export async function readInstagramSignedRequest(request: Request) {
+  let body: FormData
+  try {
+    body = await request.formData()
+  } catch {
+    throw new InstagramError(
+      'INSTAGRAM_INVALID_REQUEST',
+      'Envie o signed_request como formulário.',
+      400,
+    )
+  }
+  return verifyInstagramSignedRequest(String(body.get('signed_request') ?? ''))
+}
+
 export function verifyInstagramSignedRequest(value: string) {
+  const { appSecret } = getInstagramConfig()
   try {
     const [signature, payload, extra] = value.split('.')
     if (!signature || !payload || extra) throw new Error()
-    const expected = createHmac('sha256', getInstagramConfig().appSecret)
-      .update(payload)
-      .digest('base64url')
+    const expected = createHmac('sha256', appSecret).update(payload).digest('base64url')
     if (!safeEqual(signature, expected)) throw new Error()
     const result = z
       .object({
