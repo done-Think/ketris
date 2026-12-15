@@ -631,7 +631,10 @@
       "days": "{days, plural, one {# day} other {# days}}"
     },
     "empty": "No brokers found.",
-    "emptyTeam": "Your team has no brokers yet. Invite the first one.",
+    "emptyState": {
+      "title": "Your team has no brokers yet",
+      "description": "Invite brokers by e-mail. They join the agency as soon as they accept the invitation."
+    },
     "loadError": "We couldn't load the team.",
     "retry": "Try again",
     "kpis": {

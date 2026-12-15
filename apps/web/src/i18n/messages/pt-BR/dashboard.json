@@ -631,7 +631,10 @@
       "days": "{days, plural, one {# dia} other {# dias}}"
     },
     "empty": "Nenhum corretor encontrado.",
-    "emptyTeam": "Sua equipe ainda não tem corretores. Convide o primeiro.",
+    "emptyState": {
+      "title": "Sua equipe ainda não tem corretores",
+      "description": "Convide os corretores por e-mail. Eles entram na imobiliária assim que aceitarem o convite."
+    },
     "loadError": "Não foi possível carregar a equipe.",
     "retry": "Tentar novamente",
     "kpis": {
