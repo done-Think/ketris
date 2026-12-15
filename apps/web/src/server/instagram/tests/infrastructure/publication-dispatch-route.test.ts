@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST as queuePublication } from '@/app/api/instagram/properties/[propertyId]/publications/route'
 import { POST as retryPublication } from '@/app/api/instagram/publications/[id]/retry/route'
-import { actor, publication } from '../fixtures/instagram'
+import { actor, publication, requestId } from '../fixtures/instagram'
 import { configureInstagramTestEnv } from '../fixtures/environment'
 
 const mocks = vi.hoisted(() => ({
@@ -41,7 +41,11 @@ describe('Instagram publication dispatch after the response', () => {
     const response = await queuePublication(
       new NextRequest('https://ketris.example/api/instagram/properties/property-a/publications', {
         method: 'POST',
-        body: JSON.stringify({ caption: 'Apartment', imageUrls: publication().imageUrls }),
+        body: JSON.stringify({
+          caption: 'Apartment',
+          imageUrls: publication().imageUrls,
+          requestId,
+        }),
         headers: { 'content-type': 'application/json' },
       }),
       { params: Promise.resolve({ propertyId: 'property-a' }) },
@@ -60,10 +64,13 @@ describe('Instagram publication dispatch after the response', () => {
     const response = await retryPublication(
       new NextRequest('https://ketris.example/api/instagram/publications/job-1/retry', {
         method: 'POST',
+        body: JSON.stringify({ requestId }),
+        headers: { 'content-type': 'application/json' },
       }),
       { params: Promise.resolve({ id: 'job-1' }) },
     )
     expect(response.status).toBe(202)
+    expect(mocks.retry).toHaveBeenCalledWith(expect.anything(), 'job-1', requestId)
 
     const failure = new Error('claim failed')
     mocks.process.mockRejectedValue(failure)
@@ -75,11 +82,26 @@ describe('Instagram publication dispatch after the response', () => {
     await retryPublication(
       new NextRequest('https://ketris.example/api/instagram/publications/job-1/retry', {
         method: 'POST',
+        body: JSON.stringify({ requestId }),
+        headers: { 'content-type': 'application/json' },
       }),
       { params: Promise.resolve({ id: 'job-1' }) },
     )
     mocks.process.mockResolvedValue(true)
     await mocks.after.mock.calls[0][0]()
     expect(mocks.report).not.toHaveBeenCalled()
+  })
+
+  it('rejects a retry without a request identifier', async () => {
+    const response = await retryPublication(
+      new NextRequest('https://ketris.example/api/instagram/publications/job-1/retry', {
+        method: 'POST',
+        body: JSON.stringify({}),
+        headers: { 'content-type': 'application/json' },
+      }),
+      { params: Promise.resolve({ id: 'job-1' }) },
+    )
+    expect(response.status).toBe(400)
+    expect(mocks.retry).not.toHaveBeenCalled()
   })
 })

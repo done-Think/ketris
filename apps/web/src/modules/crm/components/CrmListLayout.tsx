@@ -15,6 +15,7 @@ export function CrmListLayout({
   cards,
   isEmpty,
   emptyMessage,
+  emptyState,
   pagination,
   isLoading,
   error,
@@ -44,9 +45,11 @@ export function CrmListLayout({
               <CircularProgress size={28} />
             </Stack>
           ) : isEmpty ? (
-            <Stack alignItems="center" justifyContent="center" sx={crmStyles.stackSx2}>
-              <Typography sx={crmStyles.typographySx}>{emptyMessage}</Typography>
-            </Stack>
+            (emptyState ?? (
+              <Stack alignItems="center" justifyContent="center" sx={crmStyles.stackSx2}>
+                <Typography sx={crmStyles.typographySx}>{emptyMessage}</Typography>
+              </Stack>
+            ))
           ) : (
             <>
               <Box sx={crmStyles.boxSx2}>{table}</Box>

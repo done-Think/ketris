@@ -8,7 +8,7 @@ import {
   faceCheckTracesSampler,
 } from '@shared/lib/face-check-telemetry-privacy'
 
-import { withInstagramTelemetry } from '@shared/lib/telemetry/instagram-telemetry'
+import { withInstagramTelemetry } from '@shared/contracts/instagram/telemetry'
 import { withSensitiveDataScrubbing } from '@shared/lib/telemetry/sensitive-data-scrubber'
 
 Sentry.init({
