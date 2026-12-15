@@ -95,6 +95,7 @@
     "contractPartiesSamePerson": "Landlord, tenant and guarantor must be different people.",
     "spreadsheetFormulaNotAllowed": "The cell cannot start with =, +, - or @.",
     "spreadsheetNumberInvalid": "Enter a number such as 1,234.56.",
-    "spreadsheetDateInvalid": "Enter an existing date such as 12/31/2026."
+    "spreadsheetDateInvalid": "Enter an existing date such as 12/31/2026.",
+    "spreadsheetDuplicateRow": "Duplicate: the same value is already in row {rowNumber}."
   }
 }
