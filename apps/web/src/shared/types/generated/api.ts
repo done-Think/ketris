@@ -17987,6 +17987,15 @@ export interface operations {
           }
         }
       }
+      /** @description INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
       /** @description INSTAGRAM_INVALID_SIGNATURE: assinatura inválida. */
       401: {
         headers: {
@@ -18035,8 +18044,26 @@ export interface operations {
           }
         }
       }
+      /** @description INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
       /** @description INSTAGRAM_INVALID_SIGNATURE: assinatura inválida. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description INSTAGRAM_DISABLED: integração não configurada neste ambiente. */
+      503: {
         headers: {
           [name: string]: unknown
         }

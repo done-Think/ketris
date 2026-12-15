@@ -13684,8 +13684,20 @@
               }
             }
           },
+          "400": {
+            "description": "INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
           "401": {
             "description": "INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "INSTAGRAM_DISABLED: integração não configurada neste ambiente.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -13731,6 +13743,12 @@
                   "required": ["url", "confirmation_code"]
                 }
               }
+            }
+          },
+          "400": {
+            "description": "INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
           "401": {

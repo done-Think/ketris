@@ -104,6 +104,27 @@ describe('Instagram maintenance run', () => {
     expect(d.failures.report).not.toHaveBeenCalled()
   })
 
+  it('stops draining jobs when the job budget is spent and still renews tokens', async () => {
+    const d = dependencies()
+    const publications = processStub()
+    let now = 0
+    publications.execute.mockImplementation(async () => {
+      now += 10_000
+      return true
+    })
+    d.repository.expiringConnections.mockResolvedValue([connection()])
+
+    const result = await new RunInstagramMaintenanceUseCase(
+      d.repository,
+      publications,
+      d.failures,
+      () => now,
+    ).execute()
+
+    expect(result).toEqual({ processed: 5, refreshed: 1, refreshFailures: 0 })
+    expect(publications.execute).toHaveBeenCalledTimes(5)
+  })
+
   it('stops renewing when the run exceeds its time budget', async () => {
     const d = dependencies()
     const publications = processStub()
