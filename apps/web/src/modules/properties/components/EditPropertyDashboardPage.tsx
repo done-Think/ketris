@@ -8,7 +8,11 @@ import { isPropertyNotFound } from '../utils/is-property-not-found'
 import { EditPropertyForm } from './EditPropertyForm'
 import { PropertyQueryFeedback } from './PropertyQueryFeedback'
 
-export function EditPropertyDashboardPage({ propertyId }: EditPropertyDashboardPageProps) {
+export function EditPropertyDashboardPage({
+  propertyId,
+  renderInstagramReview,
+  queueInstagramPublication,
+}: EditPropertyDashboardPageProps) {
   const query = useProperty(propertyId)
   if (!query.data) {
     if (query.isError) {
@@ -32,7 +36,12 @@ export function EditPropertyDashboardPage({ propertyId }: EditPropertyDashboardP
           }}
         />
       ) : null}
-      <EditPropertyForm key={propertyId} property={query.data} />
+      <EditPropertyForm
+        key={propertyId}
+        property={query.data}
+        renderInstagramReview={renderInstagramReview}
+        queueInstagramPublication={queueInstagramPublication}
+      />
     </>
   )
 }
