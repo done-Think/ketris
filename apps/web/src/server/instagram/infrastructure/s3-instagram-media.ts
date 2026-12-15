@@ -16,12 +16,12 @@ import { InstagramError } from '../domain/errors'
 import { instagramPreparedMediaKey, instagramRunMediaPrefix } from '../domain/prepared-media-key'
 import { mediaSignature } from './token-vault'
 import type { InstagramMedia } from '../application/ports/instagram-api.port'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 import {
   getInstagramCropRectangle,
   getInstagramOutputSize,
   isValidInstagramPhotoCrops,
-} from '@shared/utils/instagram-crop'
+} from '@shared/contracts/instagram/photo-crop'
 
 const maxDeleteBatch = 1000
 const instagramMediaPath = /^(?:instagram\/[^/]+\/[^/]+\/|properties\/[^/]+\/instagram\/[^/]+\/)/
