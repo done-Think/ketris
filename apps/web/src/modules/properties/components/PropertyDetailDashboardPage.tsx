@@ -33,9 +33,11 @@ import { PropertyDetailHeader } from './PropertyDetailHeader'
 import { PropertyDetailMainPanel } from './PropertyDetailMainPanel'
 import { PropertyDetailSidebar } from './PropertyDetailSidebar'
 import { PropertyDetailTabs } from './PropertyDetailTabs'
-import { PropertyInstagramPanel } from './PropertyInstagramPanel'
 
-export function PropertyDetailDashboardPage({ propertyId }: PropertyDetailDashboardPageProps) {
+export function PropertyDetailDashboardPage({
+  propertyId,
+  renderInstagramPanel,
+}: PropertyDetailDashboardPageProps) {
   const t = useTranslations('properties.detail')
   const renterT = useTranslations('properties.dashboard.renter')
   const detailT = useTranslations('properties.detail')
@@ -133,7 +135,12 @@ export function PropertyDetailDashboardPage({ propertyId }: PropertyDetailDashbo
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <PropertyInstagramPanel property={property} />
+      {renderInstagramPanel?.({
+        propertyId: property.id,
+        published: property.apiStatus === 'PUBLISHED',
+        images: [...new Set(property.media.map((image) => image.url))],
+        caption: `${property.title}\n${property.location}\n${property.price}`.slice(0, 2200),
+      })}
       {isReadOnlyViewer && (
         <Typography color="text.secondary" sx={styles.typography}>
           {renterT('readOnly')}
