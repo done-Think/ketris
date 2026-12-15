@@ -1,6 +1,7 @@
 export { ActionTextLink } from './ActionTextLink'
 export { AppLogo } from './AppLogo'
 export { DashboardPanel } from './DashboardPanel'
+export { EmptyStatePanel } from './EmptyStatePanel'
 export { OverflowTooltipText } from './OverflowTooltipText'
 export { PagePlaceholder } from './PagePlaceholder'
 export { PanelSkeleton } from './PanelSkeleton'
