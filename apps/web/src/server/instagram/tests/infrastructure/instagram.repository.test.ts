@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { PrismaInstagramRepository } from '../../infrastructure/prisma-instagram.repository'
-import { connection, publication } from '../fixtures/instagram'
+import { connection, publication, requestId } from '../fixtures/instagram'
 import { runTransactionsInline } from '../fixtures/prisma-transaction'
 
 vi.mock('@server/db/prisma', async () => {
@@ -42,6 +42,32 @@ beforeEach(() => {
 })
 
 describe('Instagram publication deduplication recovery', () => {
+  it('returns the current publication without queueing it again for a repeated request', async () => {
+    vi.mocked(prisma.instagramPublication.upsert).mockResolvedValueOnce({
+      ...sample,
+      status: 'FAILED',
+    })
+    expect(await repository.enqueue(sample)).toMatchObject({ id: sample.id, status: 'FAILED' })
+    expect(prisma.instagramPublication.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('stores the request identifier when a new request queues a failed publication again', async () => {
+    vi.mocked(prisma.instagramPublication.upsert).mockResolvedValueOnce({
+      ...sample,
+      status: 'FAILED',
+    })
+    vi.mocked(prisma.instagramPublication.updateMany).mockResolvedValueOnce({ count: 1 })
+    vi.mocked(prisma.instagramPublication.findUniqueOrThrow).mockResolvedValueOnce({
+      ...sample,
+      status: 'QUEUED',
+      requestId,
+    })
+    await repository.enqueue({ ...sample, requestId })
+    expect(prisma.instagramPublication.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ requestId, status: 'QUEUED' }) }),
+    )
+  })
+
   it.each([
     { target: ['dedupeKey'] },
     {
@@ -89,7 +115,9 @@ describe('Instagram publication deduplication recovery', () => {
       })
       vi.mocked(prisma.instagramPublication.updateMany).mockResolvedValueOnce({ count: 1 })
 
-      expect(await repository.enqueue({ ...sample, caption: 'Reviewed caption' })).toMatchObject({
+      expect(
+        await repository.enqueue({ ...sample, caption: 'Reviewed caption', requestId }),
+      ).toMatchObject({
         caption: 'Reviewed caption',
         status: 'QUEUED',
       })

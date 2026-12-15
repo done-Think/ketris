@@ -218,6 +218,36 @@
           "lead": "Lead"
         }
       }
+    },
+    "onboarding": {
+      "title": "First steps",
+      "subtitle": "Get the agency ready to work on Ketris.",
+      "progress": "{completed, number} of {total, number} done",
+      "progressLabel": "First steps progress",
+      "dismiss": "Dismiss",
+      "completed": "Done",
+      "steps": {
+        "publishProfile": {
+          "title": "Publish the agency profile",
+          "description": "Logo, cover and contacts on the agency's public page.",
+          "action": "Edit profile"
+        },
+        "inviteTeam": {
+          "title": "Invite your team",
+          "description": "Bring your brokers to work with you on the platform.",
+          "action": "Invite brokers"
+        },
+        "addProperty": {
+          "title": "Add your first property",
+          "description": "Properties are the base for leads, visits and contracts.",
+          "action": "Add property"
+        },
+        "createContract": {
+          "title": "Create your first contract",
+          "description": "A contract starts from a proposal accepted in the CRM.",
+          "action": "New contract"
+        }
+      }
     }
   },
   "maintenance": {
@@ -626,7 +656,10 @@
       "days": "{days, plural, one {# day} other {# days}}"
     },
     "empty": "No brokers found.",
-    "emptyTeam": "Your team has no brokers yet. Invite the first one.",
+    "emptyState": {
+      "title": "Your team has no brokers yet",
+      "description": "Invite brokers by e-mail. They join the agency as soon as they accept the invitation."
+    },
     "loadError": "We couldn't load the team.",
     "retry": "Try again",
     "kpis": {
