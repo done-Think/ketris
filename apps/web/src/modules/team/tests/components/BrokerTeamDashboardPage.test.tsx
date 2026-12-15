@@ -221,11 +221,15 @@ describe('BrokerTeamDashboardPage', () => {
     expect(screen.getByText('Nenhum corretor encontrado.')).toBeVisible()
   })
 
-  it('shows the empty team state', async () => {
+  it('shows the empty team state with the invite action', async () => {
     renderPage([])
     expect(
-      await screen.findByText('Sua equipe ainda não tem corretores. Convide o primeiro.'),
+      await screen.findByRole('heading', { name: 'Sua equipe ainda não tem corretores' }),
     ).toBeVisible()
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Convidar corretor' }).at(-1)!)
+
+    expect(await screen.findByRole('dialog')).toBeVisible()
   })
 
   it('retries after a load error', async () => {

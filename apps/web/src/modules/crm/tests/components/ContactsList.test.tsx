@@ -63,6 +63,21 @@ describe('ContactsList', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
+  it('explains the first empty list and offers to create a contact', () => {
+    const onNewContact = vi.fn()
+    renderList({ contacts: [], totalCount: 0, counts: {}, onNewContact })
+
+    expect(screen.getByRole('heading', { name: 'Nenhum contato cadastrado ainda' })).toBeVisible()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Novo Contato' }).at(-1)!)
+    expect(onNewContact).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the short message when a search or filter finds nothing', () => {
+    renderList({ contacts: [], totalCount: 0, search: 'Zé', onNewContact: vi.fn() })
+    expect(screen.getByText('Nenhum contato encontrado.')).toBeVisible()
+    expect(screen.queryByText('Nenhum contato cadastrado ainda')).not.toBeInTheDocument()
+  })
+
   it('delegates creation, editing, interaction and archive actions', () => {
     const onNewContact = vi.fn(),
       onEditContact = vi.fn(),

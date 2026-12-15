@@ -1,5 +1,6 @@
 'use client'
 
+import PersonSearchOutlinedIcon from '@mui/icons-material/PersonSearchOutlined'
 import { useCrmFormatter } from '../hooks/use-crm-formatter'
 
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value'
@@ -28,6 +29,8 @@ import { LeadsCards } from './leads-list/LeadsCards'
 import { LeadsHeader } from './leads-list/LeadsHeader'
 import { LeadsStatusFilters } from './leads-list/LeadsStatusFilters'
 import { LeadsTable } from './leads-list/LeadsTable'
+import { isFirstUseEmptyList } from '../utils/empty-list'
+import { EmptyStatePanel } from '@shared/components/ui'
 
 export function LeadsDashboardPage() {
   const format = useCrmFormatter()
@@ -125,6 +128,17 @@ export function LeadsDashboardPage() {
         cards={<LeadsCards leads={leads} onContactLead={openContact} />}
         isEmpty={leads.length === 0}
         emptyMessage={t('empty')}
+        emptyState={
+          isFirstUseEmptyList(leads.length === 0, list.search, list.activeFilter) ? (
+            <EmptyStatePanel
+              icon={<PersonSearchOutlinedIcon />}
+              title={t('emptyState.title')}
+              description={t('emptyState.description')}
+              actionLabel={t('newLead')}
+              onAction={() => setIsCreateLeadDialogOpen(true)}
+            />
+          ) : undefined
+        }
         pagination={{
           count: leadsQuery.data?.pagination.totalCount ?? 0,
           page: leadsQuery.data?.pagination.page ?? list.page,

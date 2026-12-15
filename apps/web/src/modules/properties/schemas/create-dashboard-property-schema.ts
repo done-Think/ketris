@@ -1,6 +1,6 @@
 import { isBrazilianState } from '@shared/config/brazilian-states'
 import { z } from 'zod'
-import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
+import { instagramPhotoCropsSchema } from '@shared/contracts/instagram/photo-crop-schema'
 import {
   propertyNegotiationConditions,
   conditionsForPurpose,
