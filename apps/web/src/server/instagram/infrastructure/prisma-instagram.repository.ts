@@ -4,7 +4,7 @@ import type {
   InstagramDeletionRequest as StoredInstagramDeletionRequest,
   InstagramPublication as StoredInstagramPublication,
 } from '@prisma/client'
-import { instagramPhotoCropsSchema } from '@shared/schemas/instagram-crop-schema'
+import { instagramPhotoCropsSchema } from '@shared/contracts/instagram/photo-crop-schema'
 import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 import {
@@ -395,6 +395,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
         'Este imóvel já tem um envio nesta conta Instagram.',
         409,
       )
+    if (job.requestId === input.requestId) return this.toPublication(job)
     if (
       job.status !== 'FAILED' &&
       job.status !== 'CANCELLED' &&
@@ -424,6 +425,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
         ],
       },
       data: {
+        requestId: input.requestId,
         caption: input.caption,
         imageUrls: input.imageUrls,
         imageCrops: input.imageCrops ?? [],
@@ -558,7 +560,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
       data: { leaseToken: null, lockedUntil: null },
     })
   }
-  async retry(tenantId: string, userId: string, id: string) {
+  async retry(tenantId: string, userId: string, id: string, requestId: string) {
     return prisma.$transaction(async (tx) => {
       const connection = await tx.instagramConnection.findUnique({
         where: { tenantId_connectedBy: { tenantId, connectedBy: userId } },
@@ -576,6 +578,7 @@ export class PrismaInstagramRepository implements InstagramRepository {
               status: 'FAILED',
             },
             data: {
+              requestId,
               status: 'QUEUED',
               attempts: 0,
               connectionRevision: connection.revision,
