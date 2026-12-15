@@ -24,8 +24,9 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
   servidor também usa ficam em `src/shared/contracts/instagram`.
 - Nenhum módulo do frontend importa `modules/instagram`. A camada `src/app` faz a composição:
   `dashboard/profile/page.tsx` passa a conexão em `slots.integrations` de `auth`;
-  `PropertyDetailComposition` passa `renderInstagramPanel` e `CreatePropertyComposition` passa
-  `renderInstagramReview` e `queueInstagramPublication` para `properties`. Sem essas props, o
+  `PropertyDetailComposition` passa `renderInstagramPanel`. `CreatePropertyComposition` e
+  `EditPropertyComposition` passam `renderInstagramReview` e `queueInstagramPublication` para
+  `properties`. Sem essas props, o
   imóvel funciona sem Instagram. A interface usa MUI, tokens, React Hook Form e next-intl.
 - Na última etapa do cadastro, a opção de marketplace agora chama a publicação do imóvel
   após sua criação. A opção de Instagram abre a revisão de seleção, ordem e legenda.
@@ -37,6 +38,16 @@ Instagram API **with Instagram Login**, não Facebook Login nem Instagram Basic 
   com o mesmo imóvel e o mesmo `requestId`. Se o servidor responder que esse pedido já terminou
   em `FAILED` ou `CANCELLED`, o próximo envio usa um novo `requestId`. O `requestId` só é
   gerado quando há envio ao Instagram.
+- Na edição, a revisão do Instagram fica na etapa Publicação. Ela só fica disponível quando o
+  imóvel já está publicado no site, porque a edição não muda o status de publicação. Num
+  rascunho, o aviso pede para publicar o imóvel pelo detalhe. Num imóvel publicado sem conta
+  conectada, o aviso pede para conectar a conta no Meu Perfil (`websiteRequirement: 'published'`).
+  Ao salvar, `EditPropertyForm` atualiza o imóvel e depois envia o post pela fila
+  (`useQueuePropertyInstagram`). Uma recusa 4xx abre o detalhe do imóvel. Uma falha de rede, 429
+  ou 5xx mantém o formulário aberto, e o próximo envio repete o mesmo `requestId`. Se a legenda,
+  as fotos ou o enquadramento mudarem antes do próximo envio, ele usa um novo `requestId`, porque
+  o servidor devolve o job existente para um `requestId` repetido. Se o pedido já terminou em
+  `FAILED` ou `CANCELLED`, o próximo envio também usa um novo `requestId`.
 - O detalhe do imóvel permite acompanhar o resultado e revisar um novo envio quando
   ainda não existe publicação ou quando uma tentativa falhou antes da confirmação.
 - A publicação no site é independente. Falha de OAuth, banco da integração ou Meta não

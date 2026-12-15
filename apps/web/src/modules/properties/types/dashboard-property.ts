@@ -4,7 +4,8 @@ import type { AppLocale } from '@/i18n/types/locale.types'
 import type { TextFieldProps } from '@mui/material'
 import type { Property, PropertyFormValues, PropertyListing, SavedProperty } from './property'
 import type {
-  PropertyInstagramPublicationInput,
+  PropertyInstagramPost,
+  PropertyInstagramQueueResult,
   QueuePropertyInstagramPublication,
   RenderPropertyInstagramPanel,
   RenderPropertyInstagramReview,
@@ -126,7 +127,7 @@ export type CreatePropertyDashboardPageProps = {
   queueInstagramPublication?: QueuePropertyInstagramPublication
 }
 
-export type EditPropertyDashboardPageProps = {
+export type EditPropertyDashboardPageProps = CreatePropertyDashboardPageProps & {
   propertyId: string
 }
 
@@ -401,7 +402,7 @@ export interface PropertyFormWizardState {
   maxVisitedStepIndex: number
 }
 export type PropertyFormErrors = FieldErrors<CreateDashboardPropertyFormValues>
-export interface EditPropertyFormProps {
+export interface EditPropertyFormProps extends CreatePropertyDashboardPageProps {
   property: Property
 }
 export interface PropertyQueryFeedbackProps {
@@ -421,12 +422,12 @@ export type PropertyMoneyFieldProps = Omit<TextFieldProps, 'value' | 'onChange' 
 export type CreateAndPublishPropertyInput = {
   property: PropertyFormValues
   publish: boolean
-  instagram: Omit<PropertyInstagramPublicationInput, 'requestId'> | null
+  instagram: PropertyInstagramPost | null
 }
 export type CreateAndPublishPropertyResult = {
   property: SavedProperty
   website: 'draft' | 'published' | 'failed'
-  instagram: 'skipped' | 'queued' | 'retryable' | 'failed'
+  instagram: PropertyInstagramQueueResult
 }
 export type CreateAndPublishPropertyProgress = {
   property: SavedProperty

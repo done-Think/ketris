@@ -7,6 +7,7 @@ import { useInstagramConnection } from '../hooks/use-instagram'
 import type { InstagramPublicationReviewProps } from '../types/instagram'
 import { canConnectInstagram } from '../utils/instagram-access'
 import { InstagramPostEditor } from './InstagramPostEditor'
+import { styles } from '../styles/instagram-publication-review.styles'
 
 export function InstagramPublicationReview(props: InstagramPublicationReviewProps) {
   const { data: session } = useSession()
@@ -27,18 +28,28 @@ function PersonalInstagramPublicationReview({
   images,
   defaultCaption,
   websiteSelected,
+  websiteRequirement = 'selected',
   photosError,
 }: InstagramPublicationReviewProps) {
   const t = useTranslations('properties.instagram')
   const connection = useInstagramConnection()
-  const canPublish = connection.data?.connected && !connection.data.expired && websiteSelected
+  const connected = Boolean(connection.data?.connected && !connection.data.expired)
+  const canPublish = connected && websiteSelected
+  const requirementHint =
+    websiteRequirement === 'selected'
+      ? 'connectFirst'
+      : websiteSelected
+        ? 'connectAccountFirst'
+        : 'publishWebsiteFirst'
   return (
     <Stack spacing={2}>
       <FormControlLabel
         label={t('alsoPublish')}
+        sx={styles.publishOption}
         control={
           <Checkbox
             checked={enabled}
+            size="small"
             disabled={!canPublish}
             onChange={(_, checked) => {
               onEnabledChange(checked)
@@ -49,7 +60,7 @@ function PersonalInstagramPublicationReview({
           />
         }
       />
-      {!canPublish && <Alert severity="info">{t('connectFirst')}</Alert>}
+      {!canPublish && <Alert severity="info">{t(requirementHint)}</Alert>}
       {enabled && (
         <>
           <Alert severity="info">
