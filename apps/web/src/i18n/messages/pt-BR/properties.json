@@ -306,14 +306,19 @@
     "brokersLoadError": "Não foi possível carregar os corretores. Tente novamente.",
     "noBrokerAccess": "Nenhum acesso adicional concedido",
     "noAvailableBrokers": "Nenhum corretor ativo e aprovado disponível",
-    "brokerUnavailable": "Corretor indisponível — remova o vínculo"
+    "brokerUnavailable": "Corretor indisponível — remova o vínculo",
+    "resumePublish": "Continuar publicação",
+    "openProperty": "Abrir imóvel",
+    "resumeNotice": "O imóvel já foi salvo e publicado no site. Continuar publicação tenta de novo só o envio ao Instagram, sem criar outro imóvel."
   },
   "edit": {
     "title": "Editar imóvel",
     "mobileTitle": "Editar Imóvel",
     "save": "Salvar alterações",
     "updateSuccess": "Imóvel atualizado com sucesso.",
-    "updateError": "Não foi possível salvar as alterações. Tente novamente."
+    "updateError": "Não foi possível salvar as alterações. Tente novamente.",
+    "instagramRetry": "O imóvel foi atualizado. Não foi possível registrar a publicação no Instagram. Tente de novo.",
+    "instagramFailed": "O imóvel foi atualizado. Não foi possível registrar a publicação no Instagram; tente pelo detalhe do imóvel."
   },
   "history": {
     "details": "Detalhes da alteração",
@@ -436,6 +441,8 @@
     "cropLoadError": "Não foi possível carregar a foto. Feche e tente novamente.",
     "alsoPublish": "Publicar também no Instagram",
     "connectFirst": "Conecte sua conta profissional no Meu Perfil e habilite a publicação no marketplace.",
+    "publishWebsiteFirst": "Publique o imóvel no site pelo detalhe do imóvel antes de enviar ao Instagram.",
+    "connectAccountFirst": "Conecte sua conta profissional no Meu Perfil para publicar no Instagram.",
     "target": "Revisar publicação em @{username}",
     "choosePhotos": "Selecione de 1 a 20 fotos do imóvel.",
     "sitePublishFailed": "O imóvel foi salvo, mas não foi publicado no site. Revise os dados e tente publicar pelo detalhe.",
@@ -466,6 +473,8 @@
       "FAILED": "A publicação não foi concluída. Corrija a conexão ou as fotos antes de tentar novamente.",
       "BLOCKED": "Resultado incerto. Confira a conta do Instagram antes de solicitar suporte; o reenvio automático está bloqueado.",
       "CANCELLED": "Publicação cancelada por alteração da conexão, do imóvel ou da sua permissão para anunciá-lo."
-    }
+    },
+    "previousAttemptFailed": "O envio anterior desta revisão terminou com falha e não foi refeito. Confirme de novo para enviar.",
+    "sitePublishedInstagramRetry": "O imóvel foi publicado no site. Não foi possível registrar a publicação no Instagram. Tente de novo."
   }
 }
