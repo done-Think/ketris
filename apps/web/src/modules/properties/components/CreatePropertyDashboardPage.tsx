@@ -25,6 +25,7 @@ import type {
 } from '../types/dashboard-property'
 import { extractErrorMessage } from '@shared/utils/error-message'
 import { toPropertyPayload } from '../utils/to-property-payload'
+import { toPropertyInstagramPost } from '../utils/to-property-instagram-post'
 import { addressLocationNotice } from '../utils/property-adapter'
 import { CreatePropertyActions } from './CreatePropertyActions'
 import { CreatePropertyStepFields } from './CreatePropertyStepFields'
@@ -76,16 +77,7 @@ export function CreatePropertyDashboardPage({
           canManageBrokers: session?.role === 'OWNER',
         }),
         publish,
-        instagram:
-          publish && values.instagramEnabled
-            ? {
-                caption: values.instagramCaption,
-                imageUrls: values.instagramImageUrls,
-                imageCrops: values.instagramImageCrops.filter((crop) =>
-                  values.instagramImageUrls.includes(crop.url),
-                ),
-              }
-            : null,
+        instagram: publish ? toPropertyInstagramPost(values) : null,
       })
       if (!result) return
       if (result.website === 'failed') {

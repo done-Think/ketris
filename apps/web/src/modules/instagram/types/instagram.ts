@@ -22,6 +22,7 @@ export type InstagramPropertyPanelProps = {
   images: string[]
   caption: string
 }
+export type InstagramWebsiteRequirement = 'selected' | 'published'
 export type InstagramPublicationReviewProps = {
   enabled: boolean
   onEnabledChange: (enabled: boolean) => void
@@ -34,6 +35,7 @@ export type InstagramPublicationReviewProps = {
   images: string[]
   defaultCaption: string
   websiteSelected: boolean
+  websiteRequirement?: InstagramWebsiteRequirement
   photosError: boolean
 }
 export type InstagramPostEditorProps = {

@@ -316,7 +316,9 @@
     "mobileTitle": "Editar Imóvel",
     "save": "Salvar alterações",
     "updateSuccess": "Imóvel atualizado com sucesso.",
-    "updateError": "Não foi possível salvar as alterações. Tente novamente."
+    "updateError": "Não foi possível salvar as alterações. Tente novamente.",
+    "instagramRetry": "O imóvel foi atualizado. Não foi possível registrar a publicação no Instagram. Tente de novo.",
+    "instagramFailed": "O imóvel foi atualizado. Não foi possível registrar a publicação no Instagram; tente pelo detalhe do imóvel."
   },
   "history": {
     "details": "Detalhes da alteração",
@@ -439,6 +441,8 @@
     "cropLoadError": "Não foi possível carregar a foto. Feche e tente novamente.",
     "alsoPublish": "Publicar também no Instagram",
     "connectFirst": "Conecte sua conta profissional no Meu Perfil e habilite a publicação no marketplace.",
+    "publishWebsiteFirst": "Publique o imóvel no site pelo detalhe do imóvel antes de enviar ao Instagram.",
+    "connectAccountFirst": "Conecte sua conta profissional no Meu Perfil para publicar no Instagram.",
     "target": "Revisar publicação em @{username}",
     "choosePhotos": "Selecione de 1 a 20 fotos do imóvel.",
     "sitePublishFailed": "O imóvel foi salvo, mas não foi publicado no site. Revise os dados e tente publicar pelo detalhe.",

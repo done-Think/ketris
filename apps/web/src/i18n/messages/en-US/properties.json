@@ -316,7 +316,9 @@
     "mobileTitle": "Edit Property",
     "save": "Save changes",
     "updateSuccess": "Property updated successfully.",
-    "updateError": "Could not save the changes. Please try again."
+    "updateError": "Could not save the changes. Please try again.",
+    "instagramRetry": "The property was updated. Instagram publication could not be registered. Try again.",
+    "instagramFailed": "The property was updated. Instagram publication could not be registered; try from the property details."
   },
   "history": {
     "details": "Change details",
@@ -439,6 +441,8 @@
     "cropLoadError": "The photo could not be loaded. Close and try again.",
     "alsoPublish": "Also publish on Instagram",
     "connectFirst": "Connect your professional account in My Profile and enable marketplace publication.",
+    "publishWebsiteFirst": "Publish the property on the website from its details page before sending it to Instagram.",
+    "connectAccountFirst": "Connect your professional account in My Profile to publish on Instagram.",
     "target": "Review publication on @{username}",
     "choosePhotos": "Select 1 to 20 property photos.",
     "sitePublishFailed": "The property was saved but could not be published on the website. Review its details and publish from the property page.",
