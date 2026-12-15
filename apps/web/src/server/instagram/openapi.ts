@@ -238,7 +238,9 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
         description: 'Exclusão registrada.',
         content: { 'application/json': { schema: z.object({ success: z.literal(true) }) } },
       },
+      400: jsonError('INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido.'),
       401: jsonError('INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.'),
+      503: disabled,
     },
   })
   registry.registerPath({
@@ -264,6 +266,7 @@ export function registerInstagramOpenApi(registry: OpenAPIRegistry) {
           },
         },
       },
+      400: jsonError('INSTAGRAM_INVALID_REQUEST: corpo sem formulário válido.'),
       401: jsonError('INSTAGRAM_INVALID_SIGNATURE: assinatura inválida.'),
       503: disabled,
     },
