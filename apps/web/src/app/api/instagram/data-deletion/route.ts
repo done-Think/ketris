@@ -4,14 +4,13 @@ import { withErrorHandling } from '@server/shared/http'
 import { getInstagramConfig } from '@server/instagram/config'
 import { instagramContainer } from '@server/instagram/container'
 import { instagramImmediateDeletionBudgetMs } from '@server/instagram/domain/deletion-policy'
-import { verifyInstagramSignedRequest } from '@server/instagram/http/signed-request'
+import { readInstagramSignedRequest } from '@server/instagram/http/signed-request'
 
 export const runtime = 'nodejs'
 export const maxDuration = 120
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
-  const body = await request.formData()
-  const userId = verifyInstagramSignedRequest(String(body.get('signed_request') ?? ''))
+  const userId = await readInstagramSignedRequest(request)
   const confirmation = await instagramContainer.deleteData.execute(
     userId,
     Date.now() + instagramImmediateDeletionBudgetMs,
