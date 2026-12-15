@@ -1,6 +1,6 @@
 import { createLocalizedMetadata } from '@/i18n/metadata'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
-import { EditPropertyDashboardPage } from '@modules/properties'
+import { EditPropertyComposition } from './EditPropertyComposition'
 
 export const generateMetadata = async ({ params }: LocaleRoutePageProps) => {
   const { locale } = await params
@@ -13,5 +13,5 @@ export default async function EditDashboardPropertyRoute({
 }: LocaleRoutePageProps<{ id: string }>) {
   const { id } = await params
 
-  return <EditPropertyDashboardPage propertyId={id} />
+  return <EditPropertyComposition propertyId={id} />
 }
