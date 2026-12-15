@@ -1,5 +1,5 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
-import type { InstagramPhotoCrop } from '@shared/types/instagram-crop'
+import type { InstagramPhotoCrop } from '@shared/contracts/instagram/photo-crop.types'
 
 export type InstagramActor = { tenantId: string; id: string; role: UserRole }
 export type InstagramConnection = {
@@ -39,6 +39,7 @@ export type InstagramPublication = {
   connectionRevision: string
   requestedBy: string
   dedupeKey: string
+  requestId: string | null
   caption: string
   imageUrls: string[]
   imageCrops?: InstagramPhotoCrop[]
@@ -64,7 +65,13 @@ export type NewInstagramPublication = Pick<
   | 'caption'
   | 'imageUrls'
   | 'imageCrops'
->
+> & { requestId: string }
+export type QueueInstagramPublicationInput = {
+  caption: string
+  imageUrls: string[]
+  imageCrops?: InstagramPhotoCrop[]
+  requestId: string
+}
 export type InstagramPublicationPatch = Partial<
   Pick<
     InstagramPublication,
