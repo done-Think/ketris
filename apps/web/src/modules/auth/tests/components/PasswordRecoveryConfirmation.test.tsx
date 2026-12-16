@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PasswordRecoveryConfirmation } from '../../components/PasswordRecoveryConfirmation'
 
 describe('PasswordRecoveryConfirmation', () => {
-  it('exibe a confirmação de senha redefinida e o caminho de volta ao login', () => {
+  it('shows the password reset confirmation and the way back to login', () => {
     render(<PasswordRecoveryConfirmation />)
 
     expect(screen.getByRole('heading', { name: 'Senha redefinida!' })).toBeInTheDocument()

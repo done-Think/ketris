@@ -38,6 +38,7 @@ import {
   refreshPlatformTokenResponseSchema,
 } from './schemas/refresh-platform-token.schema'
 import { systemHealthResponseSchema } from './schemas/system-health.schema'
+import { tenantPlanResponseSchema } from './schemas/tenant-plan.schema'
 import {
   monthlyChargeSchema,
   platformTenantSchema,
@@ -64,6 +65,32 @@ const tenantIdParamsSchema = z.object({
 })
 
 export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
+  registry.registerPath({
+    method: 'get',
+    path: '/tenants/current/plan',
+    tags: ['Platform'],
+    summary: 'Plano da própria conta, com o uso, a capacidade e a mensalidade estimada (só OWNER)',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: {
+        description: 'Plano do tipo de conta do tenant autenticado.',
+        content: { 'application/json': { schema: tenantPlanResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Só o dono da conta (OWNER) vê o plano.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description: 'A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
   registry.registerPath({
     method: 'post',
     path: '/platform/logout',

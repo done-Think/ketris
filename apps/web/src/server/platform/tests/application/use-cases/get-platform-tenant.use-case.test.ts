@@ -44,7 +44,7 @@ function createRepositories(found: PlatformTenant | null) {
 }
 
 describe('GetPlatformTenantUseCase', () => {
-  it('devolve o tenant com a mensalidade calculada só pelo uso dele', async () => {
+  it('returns the tenant with the monthly fee calculated only from its own usage', async () => {
     const { tenantRepository, planRepository } = createRepositories(tenant)
 
     const result = await new GetPlatformTenantUseCase(tenantRepository, planRepository).execute(
@@ -56,7 +56,7 @@ describe('GetPlatformTenantUseCase', () => {
     expect(tenantRepository.findMany).not.toHaveBeenCalled()
   })
 
-  it('lança TenantNotFoundError quando o tenant não existe', async () => {
+  it('throws TenantNotFoundError when the tenant does not exist', async () => {
     const { tenantRepository, planRepository } = createRepositories(null)
 
     await expect(

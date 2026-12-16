@@ -24,7 +24,7 @@ function generateDocument() {
 
 const undocumented = new Set(['POST /platform/admins', 'POST /platform/tenants/{id}/admins'])
 
-it('documenta cada método HTTP real da plataforma, exceto a criação de admins', () => {
+it('documents every real HTTP method of the platform, except admin creation', () => {
   const document = generateDocument()
   const directory = join(process.cwd(), 'src/app/api/platform')
   for (const file of routeFiles(directory)) {
@@ -44,7 +44,7 @@ it('documenta cada método HTTP real da plataforma, exceto a criação de admins
   }
 })
 
-it('documenta a paginação das listas e o 403 das ações restritas ao papel ADMIN', () => {
+it('documents the list pagination and the 403 of the actions restricted to the ADMIN role', () => {
   const document = generateDocument()
   const tenantsQuery = document.paths['/platform/tenants'].get?.parameters?.map((parameter) =>
     'name' in parameter ? parameter.name : null,

@@ -6,7 +6,12 @@ import type { UserRole } from '@shared/types/user-role'
 
 import { DashboardOverviewPage } from '../../components/DashboardOverviewPage'
 import { dashboardService } from '../../services/dashboard-service'
-import { apiAgencyOnboarding, apiAgencyOverview, apiDashboardOverview } from '../fixtures/dashboard'
+import {
+  apiAgencyOnboarding,
+  apiAgencyOverview,
+  apiDashboardOverview,
+  apiTenantPlan,
+} from '../fixtures/dashboard'
 import { renderWithProviders } from '@/test/render'
 
 const { session } = vi.hoisted(() => ({
@@ -29,6 +34,7 @@ vi.mock('../../services/dashboard-service', () => ({
   dashboardService: {
     getOverview: vi.fn(),
     getAgencyOverview: vi.fn(),
+    getTenantPlan: vi.fn(),
     getAgencyOnboarding: vi.fn(),
     dismissAgencyOnboarding: vi.fn(),
   },
@@ -48,6 +54,15 @@ describe('DashboardOverviewPage', () => {
   beforeEach(() => {
     vi.mocked(dashboardService.getOverview).mockReset().mockResolvedValue(apiDashboardOverview)
     vi.mocked(dashboardService.getAgencyOverview).mockReset().mockResolvedValue(apiAgencyOverview)
+    vi.mocked(dashboardService.getTenantPlan)
+      .mockReset()
+      .mockResolvedValue({
+        plan: {
+          ...apiTenantPlan,
+          accountType: 'AGENCY',
+          capacity: { ...apiTenantPlan.capacity, usageUnit: 'BROKERS' },
+        },
+      })
     vi.mocked(dashboardService.getAgencyOnboarding)
       .mockReset()
       .mockResolvedValue(apiAgencyOnboarding)
@@ -76,6 +91,23 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('Top Corretores')).toBeInTheDocument()
     expect(screen.getByText('Bruna recebeu o lead Carlos')).toBeInTheDocument()
     expect(dashboardService.getAgencyOverview).toHaveBeenCalledTimes(1)
+  })
+
+  it('avisa o OWNER que a conta chegou no limite do plano', async () => {
+    renderPage('OWNER')
+
+    expect(
+      await screen.findByText(
+        'A conta atingiu o limite de corretores do plano. Novos cadastros ficam bloqueados.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('não busca o plano para o corretor', async () => {
+    renderPage('AGENT')
+
+    expect(await screen.findByText('Visita ao apartamento Batel')).toBeInTheDocument()
+    expect(dashboardService.getTenantPlan).not.toHaveBeenCalled()
   })
 
   it('mostra os cards zerados enquanto o endpoint carrega', () => {

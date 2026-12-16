@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { loginRequestSchema } from '../../schemas/login.schema'
 
 describe('loginRequestSchema', () => {
-  it('aceita e-mail e senha válidos', () => {
+  it('accepts a valid e-mail and password', () => {
     const result = loginRequestSchema.safeParse({ email: 'ana@ketris.dev', password: 'segredo123' })
 
     expect(result.success).toBe(true)
   })
 
-  it('rejeita e-mail com formato inválido', () => {
+  it('rejects an e-mail with an invalid format', () => {
     const result = loginRequestSchema.safeParse({ email: 'nao-e-email', password: 'segredo123' })
 
     expect(result.success).toBe(false)
@@ -18,7 +18,7 @@ describe('loginRequestSchema', () => {
     }
   })
 
-  it('rejeita senha vazia', () => {
+  it('rejects an empty password', () => {
     const result = loginRequestSchema.safeParse({ email: 'ana@ketris.dev', password: '' })
 
     expect(result.success).toBe(false)
@@ -27,13 +27,13 @@ describe('loginRequestSchema', () => {
     }
   })
 
-  it('rejeita payload sem os campos obrigatórios', () => {
+  it('rejects a payload without the required fields', () => {
     const result = loginRequestSchema.safeParse({})
 
     expect(result.success).toBe(false)
   })
 
-  it('rejeita campos extras desconhecidos', () => {
+  it('rejects unknown extra fields', () => {
     const result = loginRequestSchema.safeParse({
       email: 'ana@ketris.dev',
       password: 'segredo123',

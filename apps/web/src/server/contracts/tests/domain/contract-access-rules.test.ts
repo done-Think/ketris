@@ -7,15 +7,15 @@ import {
 import { ContractRenterForbiddenError } from '../../domain/errors'
 
 describe('resolveContractManageScope', () => {
-  it.each(['OWNER'] as const)('libera todos os contratos do tenant para %s', (role) => {
+  it.each(['OWNER'] as const)('allows every contract of the tenant for %s', (role) => {
     expect(resolveContractManageScope('user-1', role)).toEqual({})
   })
 
-  it('limita o AGENT aos contratos dos imóveis pelos quais ele é responsável', () => {
+  it('limits the AGENT to the contracts of the properties they are responsible for', () => {
     expect(resolveContractManageScope('agent-1', 'AGENT')).toEqual({ responsibleId: 'agent-1' })
   })
 
-  it('bloqueia com 403 um papel desconhecido, em vez de liberar o tenant inteiro', () => {
+  it('blocks an unknown role with 403 instead of allowing the whole tenant', () => {
     const unknownRole = 'MANAGER' as unknown as UserRole
 
     expect(() => resolveContractManageScope('user-1', unknownRole)).toThrow(
@@ -26,7 +26,7 @@ describe('resolveContractManageScope', () => {
     )
   })
 
-  it('bloqueia RENTER com 403', () => {
+  it('blocks RENTER with 403', () => {
     expect(() => resolveContractManageScope('renter-1', 'RENTER')).toThrow(
       ContractRenterForbiddenError,
     )
@@ -38,7 +38,7 @@ describe('resolveContractManageScope', () => {
 
 describe('resolveContractReadScope', () => {
   it.each(['OWNER'] as const)(
-    'libera a leitura do tenant inteiro para %s e dos contratos em que é locador vinculado',
+    'allows %s to read the whole tenant and the contracts where they are the linked landlord',
     (role) => {
       expect(resolveContractReadScope('tenant-1', 'user-1', role)).toEqual({
         kind: 'tenant',
@@ -48,7 +48,7 @@ describe('resolveContractReadScope', () => {
     },
   )
 
-  it('limita a leitura do AGENT aos imóveis pelos quais ele é responsável', () => {
+  it('limits AGENT reads to the properties they are responsible for', () => {
     expect(resolveContractReadScope('tenant-1', 'agent-1', 'AGENT')).toEqual({
       kind: 'tenant',
       tenantId: 'tenant-1',
@@ -56,14 +56,14 @@ describe('resolveContractReadScope', () => {
     })
   })
 
-  it('limita o RENTER aos contratos em que ele é a parte vinculada, sem filtrar pelo tenant dele', () => {
+  it('limits the RENTER to the contracts where they are the linked party, without filtering by their tenant', () => {
     expect(resolveContractReadScope('locatarios', 'renter-1', 'RENTER')).toEqual({
       kind: 'party',
       userId: 'renter-1',
     })
   })
 
-  it('limita o PROPERTY_OWNER aos contratos dos imóveis dele, só para leitura', () => {
+  it('limits the PROPERTY_OWNER to the contracts of their properties, read-only', () => {
     expect(resolveContractReadScope('tenant-1', 'owner-1', 'PROPERTY_OWNER')).toEqual({
       kind: 'propertyOwner',
       tenantId: 'tenant-1',
@@ -74,7 +74,7 @@ describe('resolveContractReadScope', () => {
     )
   })
 
-  it('bloqueia com 403 um papel desconhecido', () => {
+  it('blocks an unknown role with 403', () => {
     const unknownRole = 'MANAGER' as unknown as UserRole
 
     expect(() => resolveContractReadScope('tenant-1', 'user-1', unknownRole)).toThrow(

@@ -23,7 +23,7 @@ async function getRequirePlatformSession() {
 }
 
 describe('requirePlatformSession', () => {
-  it('retorna a sessão quando o usuário está autenticado com scope platform', async () => {
+  it('returns the session when the user is authenticated with the platform scope', async () => {
     const session = { scope: 'platform' }
     getServerSessionMock.mockResolvedValueOnce(session)
 
@@ -34,7 +34,7 @@ describe('requirePlatformSession', () => {
     expect(redirectMock).not.toHaveBeenCalled()
   })
 
-  it('redireciona para /platform/login quando não há sessão', async () => {
+  it('redirects to /platform/login when there is no session', async () => {
     getServerSessionMock.mockResolvedValueOnce(null)
 
     const requirePlatformSession = await getRequirePlatformSession()
@@ -43,7 +43,7 @@ describe('requirePlatformSession', () => {
     expect(redirectMock).toHaveBeenCalledWith('/pt/platform/login')
   })
 
-  it('redireciona para /platform/login quando a sessão é de um tenant (não é platform)', async () => {
+  it('redirects to /platform/login when the session belongs to a tenant (not platform)', async () => {
     getServerSessionMock.mockResolvedValueOnce({ scope: 'tenant', tenantId: 't1', role: 'OWNER' })
 
     const requirePlatformSession = await getRequirePlatformSession()

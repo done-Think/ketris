@@ -19,6 +19,7 @@ import {
 } from './import-result.schema'
 import {
   blankToNull,
+  spreadsheetCodeCellSchema,
   spreadsheetDecimalCellSchema,
   spreadsheetTextCellSchema,
 } from './spreadsheet-cell.schema'
@@ -29,7 +30,7 @@ const text = <Output>(schema: z.ZodType<Output, z.ZodTypeDef, string>) =>
   spreadsheetTextCellSchema.pipe(schema)
 
 const propertyImportFields = z.object({
-  code: text(z.string().min(1).max(100)),
+  code: spreadsheetCodeCellSchema,
   title: text(property.title),
   purpose: propertyPurposeSchema,
   type: propertyTypeSchema,

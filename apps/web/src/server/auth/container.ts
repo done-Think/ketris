@@ -38,6 +38,7 @@ import { ConfirmPublicEmailChangeUseCase } from './application/use-cases/confirm
 import { ConfirmEmailChangeUseCase } from './application/use-cases/confirm-email-change.use-case'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
+import { membershipPlanCapacity } from '@server/composition/membership-plan-capacity'
 
 const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const passwordHasher = new BcryptPasswordHasher()
@@ -99,12 +100,15 @@ export const authContainer = {
     refreshTokenRepository,
     codeAttemptLimiter,
   ),
-  createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher),
+  createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher, membershipPlanCapacity),
   listUsersUseCase: new ListUsersUseCase(userRepository),
   getUserUseCase: new GetUserUseCase(userRepository),
-  updateUserUseCase: new UpdateUserUseCase(userRepository),
+  updateUserUseCase: new UpdateUserUseCase(userRepository, membershipPlanCapacity),
   deactivateUserUseCase: new DeactivateUserUseCase(userRepository, new PrismaUserPortfolioReader()),
-  approveUserMembershipUseCase: new ApproveUserMembershipUseCase(userRepository),
+  approveUserMembershipUseCase: new ApproveUserMembershipUseCase(
+    userRepository,
+    membershipPlanCapacity,
+  ),
   refreshAccessTokenUseCase: new RefreshAccessTokenUseCase(
     userRepository,
     tokenService,

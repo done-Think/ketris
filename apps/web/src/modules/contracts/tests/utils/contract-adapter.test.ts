@@ -5,7 +5,7 @@ import { contractEditValues, buildEditContractPayload } from '../../utils/contra
 import { apiContractFixture } from '../fixtures/contract'
 
 it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
-  'apresenta valores em BRL e datas civis conforme %s sem deslocar o dia',
+  'shows BRL amounts and calendar dates for %s without shifting the day',
   (locale) => {
     const formatter = createFormatter({ locale, timeZone: 'America/Sao_Paulo' })
     const contract = apiContractFixture()
@@ -24,7 +24,7 @@ it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
   },
 )
 
-it('preserva centavos, partes e datas ao preparar edição e não envia origem ou imóvel', () => {
+it('keeps cents, parties and dates when preparing an edit and does not send the origin or property', () => {
   const contract = apiContractFixture()
   const values = contractEditValues(contract)
   const create = buildCreateContractPayload(values)
@@ -46,7 +46,7 @@ it('preserva centavos, partes e datas ao preparar edição e não envia origem o
 })
 
 it.each([{ contractType: 'RURAL' }, { guaranteeType: 'UNKNOWN' }, { adjustmentIndex: 'SELIC' }])(
-  'não monta o payload com opção fora dos valores da API: %o',
+  'does not build the payload with an option outside the API values: %o',
   (invalid) => {
     const values = { ...contractEditValues(apiContractFixture()), ...invalid }
     expect(() => buildCreateContractPayload(values)).toThrow()

@@ -37,7 +37,7 @@ function createDeps(overrides?: {
 }
 
 describe('UpdatePlatformAdminUseCase', () => {
-  it('atualiza nome/e-mail quando o platform admin existe', async () => {
+  it('updates name/e-mail when the platform admin exists', async () => {
     const deps = createDeps()
     const useCase = new UpdatePlatformAdminUseCase(deps.platformAdminRepository)
 
@@ -60,7 +60,7 @@ describe('UpdatePlatformAdminUseCase', () => {
     )
   })
 
-  it('reativa um platform admin inativo', async () => {
+  it('reactivates an inactive platform admin', async () => {
     const deps = createDeps()
     const useCase = new UpdatePlatformAdminUseCase(deps.platformAdminRepository)
 
@@ -78,7 +78,7 @@ describe('UpdatePlatformAdminUseCase', () => {
     )
   })
 
-  it('lança PlatformAdminNotFoundError quando o alvo não existe', async () => {
+  it('throws PlatformAdminNotFoundError when the target does not exist', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new UpdatePlatformAdminUseCase(deps.platformAdminRepository)
 
@@ -87,7 +87,7 @@ describe('UpdatePlatformAdminUseCase', () => {
     ).rejects.toThrow(PlatformAdminNotFoundError)
   })
 
-  it('lança PlatformAdminEmailAlreadyInUseError quando o novo e-mail já está em uso', async () => {
+  it('throws PlatformAdminEmailAlreadyInUseError when the new e-mail is already in use', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...admin, id: 'outro-id' }),
     })

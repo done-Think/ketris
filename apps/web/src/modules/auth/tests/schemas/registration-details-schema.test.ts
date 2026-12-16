@@ -19,13 +19,13 @@ const validDetails = {
 }
 
 describe('registrationDetailsSchema', () => {
-  it('aceita os dados de um proprietário e normaliza o e-mail', () => {
+  it('accepts the data of a property owner and normalizes the e-mail', () => {
     const result = registrationDetailsSchema.parse(validDetails)
 
     expect(result.email).toBe('maria@email.com')
   })
 
-  it('exige CRECI para o perfil corretor', () => {
+  it('requires CRECI for the broker profile', () => {
     const result = registrationDetailsSchema.safeParse({ ...validDetails, profile: 'broker' })
 
     expect(result.success).toBe(false)
@@ -34,7 +34,7 @@ describe('registrationDetailsSchema', () => {
     }
   })
 
-  it('aceita companyName e agencyId opcionais só no perfil corretor', () => {
+  it('accepts optional companyName and agencyId only for the broker profile', () => {
     const withAgency = registrationDetailsSchema.safeParse({
       ...validDetails,
       profile: 'broker',
@@ -46,7 +46,7 @@ describe('registrationDetailsSchema', () => {
     expect(withAgency.success).toBe(true)
   })
 
-  it('aceita corretor autônomo, sem agencyId', () => {
+  it('accepts an independent broker without agencyId', () => {
     const autonomous = registrationDetailsSchema.safeParse({
       ...validDetails,
       profile: 'broker',
@@ -59,7 +59,7 @@ describe('registrationDetailsSchema', () => {
     }
   })
 
-  it('rejeita senhas diferentes e termos não aceitos', () => {
+  it('rejects different passwords and unaccepted terms', () => {
     const result = registrationDetailsSchema.safeParse({
       ...validDetails,
       passwordConfirmation: 'outra-senha',
@@ -73,7 +73,7 @@ describe('registrationDetailsSchema', () => {
     }
   })
 
-  it('exige CPF válido para pessoas e CNPJ válido para empresas', () => {
+  it('requires a valid CPF for people and a valid CNPJ for companies', () => {
     const noCpf = registrationDetailsSchema.safeParse({ ...validDetails, cpf: '' })
     expect(noCpf.success ? [] : noCpf.error.flatten().fieldErrors.cpf).toContain('cpfRequired')
     const badCpf = registrationDetailsSchema.safeParse({ ...validDetails, cpf: '111.111.111-11' })

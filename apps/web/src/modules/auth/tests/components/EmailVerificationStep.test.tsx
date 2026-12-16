@@ -37,7 +37,7 @@ describe('EmailVerificationStep', () => {
     vi.clearAllMocks()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue(confirmed)
   })
-  it('exige código completo e valida no servidor antes de concluir; não permite pular', async () => {
+  it('requires the full code and validates it on the server before finishing; skipping is not allowed', async () => {
     const { onConfirmed } = renderStep()
     expect(screen.getByText(/ana@ketris\.dev/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Confirmar$/ })).toBeDisabled()
@@ -51,11 +51,11 @@ describe('EmailVerificationStep', () => {
       code: '123456',
     })
   })
-  it('não mostra o aviso de primeiro acesso no cadastro', () => {
+  it('does not show the first-access notice during signup', () => {
     renderStep()
     expect(screen.queryByText(/Primeiro acesso/)).not.toBeInTheDocument()
   })
-  it('rejeita código inválido sem concluir nem criar sessão', async () => {
+  it('rejects an invalid code without finishing or creating a session', async () => {
     vi.mocked(authService.confirmSignupCode).mockRejectedValue({
       isAxiosError: true,
       response: { data: { error: { code: 'INVALID_EMAIL_VERIFICATION_CODE' } } },
@@ -66,7 +66,7 @@ describe('EmailVerificationStep', () => {
     expect(onConfirmed).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /^Confirmar$/ })).toBeEnabled()
   })
-  it('se a sessão falhar após confirmar, oferece login sem reutilizar o código consumido', async () => {
+  it('offers login without reusing the consumed code if the session fails after confirming', async () => {
     const onConfirmed = vi.fn().mockRejectedValue(new Error('session failed'))
     renderStep(onConfirmed)
     await submitCode()
