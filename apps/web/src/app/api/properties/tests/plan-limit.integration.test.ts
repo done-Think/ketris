@@ -23,7 +23,7 @@ const plan = (accountType: TenantAccountType, includedUnits: number, extraUnitPr
   updatedBy: null,
 })
 
-describe('POST /api/properties com o limite do plano (integração)', () => {
+describe('POST /api/properties with the plan limit (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -111,7 +111,7 @@ describe('POST /api/properties com o limite do plano (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('recusa o imóvel novo quando o plano sem excedente está cheio, sem contar os inativos', async () => {
+  it('rejects a new property when a plan without overage is full, without counting the inactive ones', async () => {
     const full = await seedAccount('INDIVIDUAL', 2)
 
     const response = await create(full.ownerToken)
@@ -124,7 +124,7 @@ describe('POST /api/properties com o limite do plano (integração)', () => {
     expect(await countProperties(full.tenantId)).toBe(2)
   })
 
-  it('recusa republicar o imóvel despublicado quando outro cadastro ocupou a vaga', async () => {
+  it('rejects republishing an unpublished property when another listing took its slot', async () => {
     const account = await seedAccount('INDIVIDUAL', 1)
     const published = await prisma.property.create({
       data: {
@@ -161,7 +161,7 @@ describe('POST /api/properties com o limite do plano (integração)', () => {
     expect(await countProperties(account.tenantId)).toBe(2)
   })
 
-  it('não deixa o limite de uma conta afetar outra do mesmo tipo', async () => {
+  it('does not let the limit of one account affect another account of the same type', async () => {
     await seedAccount('INDIVIDUAL', 2)
     const other = await seedAccount('INDIVIDUAL', 1)
 
@@ -170,19 +170,19 @@ describe('POST /api/properties com o limite do plano (integração)', () => {
     expect(await countProperties(other.tenantId)).toBe(2)
   })
 
-  it('só avisa, sem bloquear, quando o plano cobra o excedente', async () => {
+  it('only warns, without blocking, when the plan charges the overage', async () => {
     const broker = await seedAccount('BROKER', 5)
 
     expect((await create(broker.ownerToken)).status).toBe(201)
   })
 
-  it('não limita imóveis da imobiliária, que é cobrada por corretor', async () => {
+  it('does not limit the properties of an agency, which is charged per broker', async () => {
     const agency = await seedAccount('AGENCY', 3)
 
     expect((await create(await agency.token('AGENT'))).status).toBe(201)
   })
 
-  it('responde 403 ao locatário antes de olhar o plano', async () => {
+  it('responds 403 to a renter before checking the plan', async () => {
     const full = await seedAccount('INDIVIDUAL', 2)
 
     const response = await create(await full.token('RENTER'))
