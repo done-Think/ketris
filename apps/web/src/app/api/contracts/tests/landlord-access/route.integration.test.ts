@@ -16,7 +16,7 @@ import { POST as closeContract } from '../../[id]/close/route'
 
 const tenantIds: string[] = []
 
-describe('O dono do imóvel vinculado como Locador consulta o contrato da imobiliária', () => {
+describe('The property owner linked as Landlord reads the agency contract', () => {
   let s: Awaited<ReturnType<typeof createLandlordScenario>>
 
   beforeEach(async () => {
@@ -41,11 +41,11 @@ describe('O dono do imóvel vinculado como Locador consulta o contrato da imobil
     return { contract: contract.status, history: history.status, listed: list.items.length }
   }
 
-  it('antes do vínculo o dono não vê o contrato', async () => {
+  it('the owner does not see the contract before the link', async () => {
     expect(await reads(s.landlord.token)).toEqual({ contract: 404, history: 404, listed: 0 })
   })
 
-  it('depois do vínculo o dono lista e abre o contrato com o nome da imobiliária, sem poder editar', async () => {
+  it('after the link the owner lists and opens the contract with the agency name, without being able to edit', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     expect(await reads(s.landlord.token)).toEqual({ contract: 200, history: 200, listed: 1 })
     const list = await (await listContracts(landlordRequest('contracts', s.landlord.token))).json()
@@ -69,7 +69,7 @@ describe('O dono do imóvel vinculado como Locador consulta o contrato da imobil
     })
   })
 
-  it('o dono vinculado não encerra o contrato da imobiliária', async () => {
+  it('the linked owner does not close the agency contract', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     expect(
       (
@@ -84,7 +84,7 @@ describe('O dono do imóvel vinculado como Locador consulta o contrato da imobil
     )
   })
 
-  it('outra conta de dono continua sem ver o contrato', async () => {
+  it('another owner account still does not see the contract', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     const other = await createLandlordUser(
       (await createLandlordTenant(tenantIds, 'INDIVIDUAL', 'Outra pessoa')).id,
@@ -93,7 +93,7 @@ describe('O dono do imóvel vinculado como Locador consulta o contrato da imobil
     expect(await reads(other.token)).toEqual({ contract: 404, history: 404, listed: 0 })
   })
 
-  it('a imobiliária continua vendo o contrato como antes', async () => {
+  it('the agency still sees the contract as before', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     const list = await (await listContracts(landlordRequest('contracts', s.admin.token))).json()
     expect(list.items).toMatchObject([

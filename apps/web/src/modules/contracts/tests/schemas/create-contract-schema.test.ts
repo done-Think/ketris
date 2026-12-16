@@ -169,17 +169,17 @@ describe('createContractSchema', () => {
     { contractType: 'UNKNOWN' },
     { guaranteeType: 'UNKNOWN' },
     { adjustmentIndex: 'UNKNOWN' },
-  ])('rejeita dados incompatíveis com as regras da API: %o', (invalid) => {
+  ])('rejects data that does not match the API rules: %o', (invalid) => {
     expect(schema.safeParse({ ...validValues, ...invalid }).success).toBe(false)
   })
 
-  it('oferece exatamente as opções que a API aceita', () => {
+  it('offers exactly the options the API accepts', () => {
     expectTypeOf<(typeof contractTypeOptions)[number]>().toEqualTypeOf<ApiContractType>()
     expectTypeOf<(typeof guaranteeTypeOptions)[number]>().toEqualTypeOf<ApiContractGuaranteeType>()
     expectTypeOf<(typeof adjustmentIndexOptions)[number]>().toEqualTypeOf<ApiAdjustmentIndex>()
   })
 
-  it('preserva o valor máximo com centavos e datas válidas em ano bissexto', () => {
+  it('keeps the maximum amount with cents and valid dates in a leap year', () => {
     const result = schema.safeParse({
       ...validValues,
       amount: 9999999999.99,

@@ -15,7 +15,7 @@ function Review() {
   return <ReviewStep control={control} />
 }
 
-it('formata as datas civis e os centavos na revisão conforme o idioma da interface', () => {
+it('formats the calendar dates and cents in the review according to the interface locale', () => {
   const formatter = intl.createFormatter({ locale: 'en-US', timeZone: 'America/Sao_Paulo' })
   vi.spyOn(intl, 'useFormatter').mockReturnValue(formatter)
   render(<Review />)
