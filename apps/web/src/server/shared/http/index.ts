@@ -9,6 +9,7 @@ export { parseQuery, parseRouteParams } from './parse-query'
 export {
   parseUploadedFile,
   readImageUploadForm,
+  readSpreadsheetUploadForm,
   UploadLengthRequiredError,
   UploadTooLargeError,
 } from './parse-upload'

@@ -18,7 +18,10 @@ import {
 } from '../../hooks/use-properties'
 import type { Property } from '../../types/property'
 
+const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }))
+
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }))
 vi.mock('next/navigation', async () => ({
   ...(await vi.importActual<typeof import('next/navigation')>('next/navigation')),
   notFound: vi.fn(() => {
@@ -267,5 +270,39 @@ describe('Property address missing from the map', () => {
     } as unknown as ReturnType<typeof useProperty>)
     renderDetail()
     expect(screen.queryByText(warning)).not.toBeInTheDocument()
+  })
+})
+
+describe('Republishing an inactive property from its detail page', () => {
+  it('explains the plan limit when another listing took the last slot', async () => {
+    const user = setupUser()
+    vi.mocked(useSession).mockReturnValue({
+      data: { scope: 'tenant', tenantId: 'tenant-1', role: 'OWNER', user: { id: 'owner-1' } },
+      status: 'authenticated',
+      update: vi.fn(),
+    } as unknown as ReturnType<typeof useSession>)
+    vi.mocked(useProperty).mockReturnValue({
+      data: { ...property, status: 'INACTIVE' },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useProperty>)
+    vi.mocked(usePublishProperty).mockReturnValue({
+      mutateAsync: vi.fn().mockRejectedValue({
+        isAxiosError: true,
+        response: { data: { error: { code: 'PLAN_LIMIT_REACHED' } } },
+      }),
+      isPending: false,
+    } as unknown as ReturnType<typeof usePublishProperty>)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PropertyDetailDashboardPage propertyId={property.id} />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
+
+    expect(enqueueSnackbar).toHaveBeenCalledWith('A conta atingiu o limite de imóveis do plano.', {
+      variant: 'error',
+    })
   })
 })

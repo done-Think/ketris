@@ -7,10 +7,14 @@ import {
   PropertyPublishValidationError,
 } from '../../domain/errors'
 import { canPublishFromStatus, getPublishMissingFields } from '../../domain/property-publication'
+import type { PropertyPlanCapacity } from '../ports/property-plan-capacity.port'
 import type { PropertyRepository } from '../ports/property-repository.port'
 
 export class PublishPropertyUseCase {
-  constructor(private readonly propertyRepository: PropertyRepository) {}
+  constructor(
+    private readonly propertyRepository: PropertyRepository,
+    private readonly planCapacity: PropertyPlanCapacity,
+  ) {}
 
   async execute(input: PublishPropertyInput) {
     assertCanEditProperties(input.actorRole)
@@ -31,6 +35,10 @@ export class PublishPropertyUseCase {
 
     if (missingFields.length > 0) {
       throw new PropertyPublishValidationError(missingFields)
+    }
+
+    if (property.status === 'INACTIVE') {
+      await this.planCapacity.assertCanAddProperty(input.actorTenantId)
     }
 
     const publishedProperty = await this.propertyRepository.setStatus(

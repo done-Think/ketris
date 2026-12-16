@@ -188,3 +188,12 @@ export class ContractLifecycleInvalidError extends AppError {
     super(message, { status: 422, code: 'CONTRACT_LIFECYCLE_INVALID' })
   }
 }
+
+export class ContractPropertyNotFoundError extends AppError {
+  constructor() {
+    super('Imóvel do contrato não encontrado.', {
+      status: 404,
+      code: 'CONTRACT_PROPERTY_NOT_FOUND',
+    })
+  }
+}

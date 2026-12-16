@@ -6,6 +6,7 @@ import { PrismaPropertyOwnerDirectory } from './infrastructure/prisma-property-o
 import { PrismaPropertyHistoryRepository } from './infrastructure/prisma-property-history.repository'
 import { ReadPropertyHistoryUseCase } from './application/use-cases/read-property-history.use-case'
 import { CrmPropertyOwnerContactDirectory } from './infrastructure/crm-property-owner-contact-directory'
+import { PlatformPropertyPlanCapacity } from './infrastructure/platform-property-plan-capacity'
 import { ListPropertyOwnersUseCase } from './application/use-cases/list-property-owners.use-case'
 import { CreatePropertyUseCase } from './application/use-cases/create-property.use-case'
 import { DeletePropertyUseCase } from './application/use-cases/delete-property.use-case'
@@ -20,12 +21,14 @@ import { S3PropertyMediaStorage } from './infrastructure/s3-property-media-stora
 import { LocalPropertyMediaStorage } from './infrastructure/local-property-media-storage'
 import { shouldUseLocalUploadsStorage } from '@server/shared/storage/s3-client'
 import { addressGeocoder } from '@server/shared/location/geocoder'
+import { unavailableAddressGeocoder } from '@server/shared/location/address-geocoder.port'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
 
 const propertyRepository = new PrismaPropertyRepository()
 const propertyBrokers = new PrismaPropertyBrokerDirectory()
 const propertyOwnerDirectory = new PrismaPropertyOwnerDirectory()
 const propertyOwnerContacts = new CrmPropertyOwnerContactDirectory()
+const propertyPlanCapacity = new PlatformPropertyPlanCapacity()
 const propertyMediaStorage = shouldUseLocalUploadsStorage()
   ? new LocalPropertyMediaStorage()
   : new S3PropertyMediaStorage()
@@ -40,7 +43,16 @@ export const propertiesContainer = {
   createPropertyUseCase: new CreatePropertyUseCase(
     propertyRepository,
     propertyOwnerDirectory,
+    propertyPlanCapacity,
     addressGeocoder,
+    propertyOwnerContacts,
+    propertyBrokers,
+  ),
+  importPropertyUseCase: new CreatePropertyUseCase(
+    propertyRepository,
+    propertyOwnerDirectory,
+    propertyPlanCapacity,
+    unavailableAddressGeocoder,
     propertyOwnerContacts,
     propertyBrokers,
   ),
@@ -54,7 +66,7 @@ export const propertiesContainer = {
     propertyBrokers,
   ),
   deletePropertyUseCase: new DeletePropertyUseCase(propertyRepository),
-  publishPropertyUseCase: new PublishPropertyUseCase(propertyRepository),
+  publishPropertyUseCase: new PublishPropertyUseCase(propertyRepository, propertyPlanCapacity),
   unpublishPropertyUseCase: new UnpublishPropertyUseCase(propertyRepository),
   uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(
     propertyMediaStorage,

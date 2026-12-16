@@ -14,9 +14,13 @@ import {
 } from '../../hooks/use-properties'
 import type { DashboardProperty } from '../../types/dashboard-property'
 
+const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }))
+
 vi.mock('next-auth/react', () => ({
   useSession: vi.fn(),
 }))
+
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }))
 
 vi.mock('../../hooks/use-properties', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../hooks/use-properties')>()
@@ -226,6 +230,27 @@ describe('PropertyRowActions', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Publicar' }))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith('property-1'))
+  })
+
+  it('explains the plan limit when republishing an inactive property', async () => {
+    const mutateAsync = vi.fn().mockRejectedValue({
+      isAxiosError: true,
+      response: { data: { error: { code: 'PLAN_LIMIT_REACHED' } } },
+    })
+    mockMutations({ publish: { mutateAsync } })
+    renderActions({ apiStatus: 'INACTIVE' })
+
+    await userEvent.click(screen.getByRole('button', { name: /Mais ações/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Publicar' }))
+
+    await waitFor(() =>
+      expect(enqueueSnackbar).toHaveBeenCalledWith(
+        'A conta atingiu o limite de imóveis do plano.',
+        {
+          variant: 'error',
+        },
+      ),
+    )
   })
 
   it('unpublishes a published property from the menu', async () => {
