@@ -6,12 +6,49 @@
       "phone": "Phone",
       "type": "Type",
       "notes": "Notes"
+    },
+    "properties": {
+      "code": "Code",
+      "title": "Title",
+      "purpose": "Purpose",
+      "type": "Type",
+      "price": "Price",
+      "rentalPrice": "Rent (sale and rent)",
+      "condoFee": "Condo fee",
+      "propertyTax": "Property tax",
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms",
+      "parkingSpots": "Parking spots",
+      "areaSqm": "Area (sqm)",
+      "street": "Street",
+      "number": "Number",
+      "complement": "Complement",
+      "neighborhood": "Neighborhood",
+      "city": "City",
+      "state": "State",
+      "zipCode": "Postal code",
+      "ownerEmail": "Owner email",
+      "description": "Description"
     }
   },
   "values": {
     "contactType": {
       "OWNER": "Owner",
       "RENTER": "Tenant"
+    },
+    "propertyPurpose": {
+      "RENT": "Rent",
+      "SALE": "Sale",
+      "BOTH": "Sale and rent"
+    },
+    "propertyType": {
+      "APARTMENT": "Apartment",
+      "HOUSE": "House",
+      "STUDIO": "Studio",
+      "PENTHOUSE": "Penthouse",
+      "COMMERCIAL": "Commercial",
+      "LOFT": "Loft",
+      "OTHER": "Other"
     }
   }
 }
