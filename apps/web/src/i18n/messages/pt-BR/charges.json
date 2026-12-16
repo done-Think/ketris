@@ -264,5 +264,15 @@
       "lateFeeRateTooHigh": "A multa vai até 20%",
       "monthlyInterestRateTooHigh": "Os juros vão até 10% ao mês"
     }
+  },
+  "lateFees": {
+    "lateFee": "Multa ({rate})",
+    "interest": "Juros ({rate} ao mês, {days, plural, one {# dia} other {# dias}})",
+    "openTotal": "Total atualizado hoje",
+    "paidTotal": "Total recebido",
+    "paymentTotal": "A receber nesta data",
+    "original": "Original {amount}",
+    "originalAmount": "Valor original",
+    "paymentSummary": "Valor a receber"
   }
 }

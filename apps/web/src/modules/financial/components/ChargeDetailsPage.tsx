@@ -117,6 +117,7 @@ function ChargeDetailsContent({ charge }: ChargeDetailsContentProps) {
       {isOwner ? (
         <>
           <RegisterPaymentDialog
+            charge={charge}
             open={dialog === 'payment'}
             pending={registerPayment.isPending}
             onClose={() => setDialog(null)}

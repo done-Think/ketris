@@ -35,6 +35,7 @@ describe('charge-adapter', () => {
       dueDate: '2026-10-10',
       status: 'overdue',
       receipt: null,
+      lateFees: null,
     })
   })
 

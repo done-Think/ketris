@@ -264,5 +264,15 @@
       "lateFeeRateTooHigh": "The late fee goes up to 20%",
       "monthlyInterestRateTooHigh": "Interest goes up to 10% per month"
     }
+  },
+  "lateFees": {
+    "lateFee": "Late fee ({rate})",
+    "interest": "Interest ({rate} per month, {days, plural, one {# day} other {# days}})",
+    "openTotal": "Updated total today",
+    "paidTotal": "Total received",
+    "paymentTotal": "Due on this date",
+    "original": "Original {amount}",
+    "originalAmount": "Original amount",
+    "paymentSummary": "Amount due"
   }
 }
