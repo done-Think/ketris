@@ -84,6 +84,17 @@ export function calendarMonthDateRange({ year, month }: CalendarMonth, monthOffs
   }
 }
 
+export function middayInTimeZone(calendarDate: Date, timeZone: string = BUSINESS_TIME_ZONE): Date {
+  const start = startOfZonedDay(
+    calendarDate.getUTCFullYear(),
+    calendarDate.getUTCMonth(),
+    calendarDate.getUTCDate(),
+    timeZone,
+  )
+
+  return new Date(start.getTime() + 12 * 60 * 60 * 1000)
+}
+
 export function calendarDateInTimeZone(
   referenceDate: Date,
   timeZone: string = BUSINESS_TIME_ZONE,

@@ -4393,6 +4393,7 @@ export interface components {
         | 'DOCUMENT_UPLOADED'
         | 'CANCELLED'
         | 'CLOSED'
+        | 'IMPORTED'
       actor: components['schemas']['ContractActor']
       /** @enum {string} */
       actorType: 'USER' | 'SYSTEM'
