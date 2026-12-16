@@ -6,11 +6,21 @@ import type { UserRole } from '@shared/types/user-role'
 
 import { DashboardOverviewPage } from '../../components/DashboardOverviewPage'
 import { dashboardService } from '../../services/dashboard-service'
-import { apiAgencyOverview, apiDashboardOverview, apiTenantPlan } from '../fixtures/dashboard'
+import {
+  apiAgencyOnboarding,
+  apiAgencyOverview,
+  apiDashboardOverview,
+  apiTenantPlan,
+} from '../fixtures/dashboard'
 import { renderWithProviders } from '@/test/render'
 
 const { session } = vi.hoisted(() => ({
-  session: { tenantId: 'tenant-1', role: 'OWNER' as UserRole, user: { id: 'user-1' } },
+  session: {
+    tenantId: 'tenant-1',
+    role: 'OWNER' as UserRole,
+    accountType: undefined as 'AGENCY' | 'BROKER' | undefined,
+    user: { id: 'user-1' },
+  },
 }))
 
 vi.mock('next-auth/react', () => ({
@@ -21,11 +31,18 @@ vi.mock('@shared/components/layout', async (importOriginal) => ({
   DashboardNotificationsButton: () => null,
 }))
 vi.mock('../../services/dashboard-service', () => ({
-  dashboardService: { getOverview: vi.fn(), getAgencyOverview: vi.fn(), getTenantPlan: vi.fn() },
+  dashboardService: {
+    getOverview: vi.fn(),
+    getAgencyOverview: vi.fn(),
+    getTenantPlan: vi.fn(),
+    getAgencyOnboarding: vi.fn(),
+    dismissAgencyOnboarding: vi.fn(),
+  },
 }))
 
-function renderPage(role: UserRole) {
+function renderPage(role: UserRole, accountType?: 'AGENCY' | 'BROKER') {
   session.role = role
+  session.accountType = accountType
   return renderWithProviders(<DashboardOverviewPage />)
 }
 
@@ -46,6 +63,12 @@ describe('DashboardOverviewPage', () => {
           capacity: { ...apiTenantPlan.capacity, usageUnit: 'BROKERS' },
         },
       })
+    vi.mocked(dashboardService.getAgencyOnboarding)
+      .mockReset()
+      .mockResolvedValue(apiAgencyOnboarding)
+    vi.mocked(dashboardService.dismissAgencyOnboarding)
+      .mockReset()
+      .mockResolvedValue({ ...apiAgencyOnboarding, dismissed: true })
   })
 
   it('mostra os números do endpoint agregado para o corretor, sem os da imobiliária', async () => {
@@ -114,5 +137,46 @@ describe('DashboardOverviewPage', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('mostra os primeiros passos no topo para o dono de uma imobiliária', async () => {
+    renderPage('OWNER', 'AGENCY')
+
+    expect(await screen.findByRole('heading', { name: 'Primeiros passos' })).toBeInTheDocument()
+    expect(screen.getByText('1 de 4 concluídos')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['AGENT', 'AGENCY'],
+    ['OWNER', 'BROKER'],
+  ] as const)('não busca os primeiros passos para %s de conta %s', async (role, accountType) => {
+    renderPage(role, accountType)
+
+    expect(await screen.findByText('Visita ao apartamento Batel')).toBeInTheDocument()
+    expect(dashboardService.getAgencyOnboarding).not.toHaveBeenCalled()
+    expect(screen.queryByRole('heading', { name: 'Primeiros passos' })).not.toBeInTheDocument()
+  })
+
+  it('não mostra os primeiros passos já dispensados', async () => {
+    vi.mocked(dashboardService.getAgencyOnboarding).mockResolvedValue({
+      ...apiAgencyOnboarding,
+      dismissed: true,
+    })
+    renderPage('OWNER', 'AGENCY')
+
+    await waitFor(() => expect(dashboardService.getAgencyOnboarding).toHaveBeenCalled())
+    expect(await screen.findByText('Top Corretores')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Primeiros passos' })).not.toBeInTheDocument()
+  })
+
+  it('esconde os primeiros passos ao dispensar', async () => {
+    renderPage('OWNER', 'AGENCY')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Dispensar' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Primeiros passos' })).not.toBeInTheDocument(),
+    )
+    expect(dashboardService.dismissAgencyOnboarding).toHaveBeenCalledTimes(1)
   })
 })
