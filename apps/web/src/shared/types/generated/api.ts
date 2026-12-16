@@ -2000,6 +2000,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/imports/contacts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Grava as linhas válidas de contatos
+     * @description Requer autenticação (Bearer). Recebe até 50 linhas por vez, conferidas de novo. Um contato com e-mail já cadastrado no tenant fica como existing. Uma linha inválida no corpo recusa o envio inteiro (400); um erro ao gravar uma linha vira failed, com o código do erro, e não impede as outras.
+     */
+    post: operations['postImportsContacts']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/imports/contacts/preview': {
     parameters: {
       query?: never
@@ -4211,6 +4231,9 @@ export interface components {
       type: components['schemas']['ContactType']
       updatedAt: string
     }
+    ContactImportCommitRequest: {
+      rows: components['schemas']['ContactImportRow'][]
+    }
     ContactImportData: {
       email: string
       name: string
@@ -4226,6 +4249,15 @@ export interface components {
         label: string
         rowNumber: number
       }[]
+    }
+    ContactImportRow: {
+      email: string
+      name: string
+      notes: string | null
+      phone: string | null
+      rowNumber: number
+      /** @enum {string} */
+      type: 'OWNER' | 'RENTER'
     }
     ContactListItem: components['schemas']['Contact'] & {
       /** @description Quantidade de imóveis distintos nas oportunidades não arquivadas visíveis deste contato. */
@@ -5166,7 +5198,16 @@ export interface components {
     }
     /** @enum {string} */
     GuaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'NONE'
+    ImportCommitResponse: {
+      results: {
+        issues: components['schemas']['ImportRowIssue'][]
+        /** @enum {string} */
+        outcome: 'created' | 'existing' | 'failed'
+        rowNumber: number
+      }[]
+    }
     ImportRowIssue: {
+      code?: string
       message: string
       path: string
     }
@@ -17365,6 +17406,69 @@ export interface operations {
         }
       }
       /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsContacts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContactImportCommitRequest']
+      }
+    }
+    responses: {
+      /** @description Resultado de cada linha: created, existing ou failed. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportCommitResponse']
+        }
+      }
+      /** @description Linhas inválidas ou mais que o limite por envio. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
       403: {
         headers: {
           [name: string]: unknown

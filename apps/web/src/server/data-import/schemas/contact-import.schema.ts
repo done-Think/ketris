@@ -14,7 +14,11 @@ import { spreadsheetLabels } from '../config/spreadsheet-labels'
 import { matchesSpreadsheetLabel } from '../domain/spreadsheet-header'
 import type { SpreadsheetLabels } from '../types/spreadsheet-column'
 import { spreadsheetTextCellSchema } from './spreadsheet-cell.schema'
-import { importPreviewResponseSchema } from './import-result.schema'
+import {
+  importCommitRequestSchema,
+  importPreviewResponseSchema,
+  importRowNumberSchema,
+} from './import-result.schema'
 
 const contactImportFields = z.object({
   name: spreadsheetTextCellSchema.pipe(crmNameSchema),
@@ -27,6 +31,11 @@ const contactImportFields = z.object({
 })
 
 export const contactImportDataSchema = contactImportFields.strict().openapi('ContactImportData')
+
+export const contactImportRowSchema = contactImportFields
+  .extend({ rowNumber: importRowNumberSchema })
+  .strict()
+  .openapi('ContactImportRow')
 
 const contactTypeLabels = Object.fromEntries(
   contactImportTypes.map((type) => [
@@ -61,4 +70,9 @@ export const contactImportSheetSchema = z
 export const contactImportPreviewResponseSchema = importPreviewResponseSchema(
   contactImportDataSchema,
   'ContactImportPreviewResponse',
+)
+
+export const contactImportCommitRequestSchema = importCommitRequestSchema(
+  contactImportRowSchema,
+  'ContactImportCommitRequest',
 )

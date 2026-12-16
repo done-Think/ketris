@@ -2,8 +2,15 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import type { z } from 'zod'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
-import { contactImportPreviewResponseSchema } from './schemas/contact-import.schema'
-import { spreadsheetUploadRequestSchema } from './schemas/import-result.schema'
+import { importCommitMaxRows } from '@shared/contracts/imports/spreadsheet-limits'
+import {
+  contactImportCommitRequestSchema,
+  contactImportPreviewResponseSchema,
+} from './schemas/contact-import.schema'
+import {
+  importCommitResponseSchema,
+  spreadsheetUploadRequestSchema,
+} from './schemas/import-result.schema'
 
 const jsonError = { 'application/json': { schema: errorResponseSchema } }
 
@@ -55,10 +62,42 @@ function previewDocs(label: string, response: z.ZodTypeAny) {
   }
 }
 
+function commitDocs(label: string, request: z.ZodTypeAny, outcomeRule: string) {
+  return {
+    tags: ['Imports'],
+    summary: `Grava as linhas válidas de ${label}`,
+    description:
+      `Requer autenticação (Bearer). Recebe até ${importCommitMaxRows} linhas por vez, ` +
+      `conferidas de novo. ${outcomeRule} Uma linha inválida no corpo recusa o envio inteiro (400); ` +
+      'um erro ao gravar uma linha vira failed, com o código do erro, e não impede as outras.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: { required: true, content: { 'application/json': { schema: request } } },
+    },
+    responses: {
+      200: {
+        description: 'Resultado de cada linha: created, existing ou failed.',
+        content: { 'application/json': { schema: importCommitResponseSchema } },
+      },
+      400: { description: 'Linhas inválidas ou mais que o limite por envio.', content: jsonError },
+      ...accessResponses,
+    },
+  }
+}
+
 export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
   registry.registerPath({
     method: 'post',
     path: '/imports/contacts/preview',
     ...previewDocs('contatos', contactImportPreviewResponseSchema),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/contacts',
+    ...commitDocs(
+      'contatos',
+      contactImportCommitRequestSchema,
+      'Um contato com e-mail já cadastrado no tenant fica como existing.',
+    ),
   })
 }
