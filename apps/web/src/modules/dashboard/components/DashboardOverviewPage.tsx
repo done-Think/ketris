@@ -13,6 +13,7 @@ import { emptyDashboardMetrics } from '../config/dashboard-metrics'
 import { useAgencyOnboarding, useDismissAgencyOnboarding } from '../hooks/use-agency-onboarding'
 import { useAgencyOverview } from '../hooks/use-agency-overview'
 import { useDashboardOverview } from '../hooks/use-dashboard-overview'
+import { useTenantPlan } from '../hooks/use-tenant-plan'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../types/dashboard-overview'
 import { shouldShowAgencyOnboarding } from '../utils/agency-onboarding'
 import { buildDashboardMetrics } from '../utils/build-dashboard-metrics'
@@ -24,6 +25,7 @@ import { AgencyRecentActivityPanel } from './AgencyRecentActivityPanel'
 import { AgencyTopBrokersPanel } from './AgencyTopBrokersPanel'
 import { DashboardMetricGrid } from './DashboardMetricGrid'
 import { LeadDetailsModal } from './LeadDetailsModal'
+import { PlanUsageAlert } from './PlanUsageAlert'
 import { RecentLeadsTable } from './RecentLeadsTable'
 import { UpcomingActivitiesPanel } from './UpcomingActivitiesPanel'
 import { styles } from '../styles/dashboard-overview-page.styles'
@@ -48,6 +50,7 @@ export function DashboardOverviewPage() {
 
   const overview = useDashboardOverview().data
   const agency = useAgencyOverview(isAgencyManager)
+  const tenantPlan = useTenantPlan(isAgencyManager).data
   const isAgencyAccount =
     resolveAccessProfile(session?.role, session?.accountType) === 'AGENCY_MANAGER'
   const onboarding = useAgencyOnboarding(isAgencyAccount).data
@@ -74,6 +77,7 @@ export function DashboardOverviewPage() {
           }
         />
 
+        {tenantPlan ? <PlanUsageAlert capacity={tenantPlan.capacity} /> : null}
         {onboarding && shouldShowAgencyOnboarding(onboarding) ? (
           <AgencyOnboardingChecklist
             onboarding={onboarding}
