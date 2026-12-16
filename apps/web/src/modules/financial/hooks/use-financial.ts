@@ -9,6 +9,7 @@ import type {
   ChargeListRow,
   PaymentFormValues,
   ReasonFormValues,
+  WaiveLateFeesFormValues,
 } from '../types/charge'
 import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
 import {
@@ -165,6 +166,16 @@ export function useReverseChargePayment() {
   return useMutation({
     mutationFn: ({ chargeId, values }: { chargeId: string; values: ReasonFormValues }) =>
       financialService.reversePayment(chargeId, { reason: values.reason.trim() }),
+    onSuccess: (charge) => invalidate(charge),
+  })
+}
+
+export function useWaiveChargeLateFees() {
+  const invalidate = useInvalidateFinancial()
+
+  return useMutation({
+    mutationFn: ({ chargeId, values }: { chargeId: string; values: WaiveLateFeesFormValues }) =>
+      financialService.waiveLateFees(chargeId, { ...values, reason: values.reason.trim() }),
     onSuccess: (charge) => invalidate(charge),
   })
 }

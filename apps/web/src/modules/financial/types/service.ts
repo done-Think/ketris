@@ -27,6 +27,8 @@ export type RegisterChargePaymentPayload = components['schemas']['RegisterCharge
 
 export type ChargeReasonPayload = components['schemas']['ChargeReasonRequest']
 
+export type WaiveChargeLateFeesPayload = components['schemas']['WaiveChargeLateFeesRequest']
+
 export type ListChargesResponse = components['schemas']['ChargesResponse']
 
 export type ChargeResponse = components['schemas']['ChargeResponse']

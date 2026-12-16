@@ -53,7 +53,8 @@
     "deleted": "Cobro eliminado",
     "paymentRegistered": "Pago registrado",
     "paymentReversed": "Pago revertido",
-    "lateFeeSettingsSaved": "Recargos por mora guardados"
+    "lateFeeSettingsSaved": "Recargos por mora guardados",
+    "lateFeesWaived": "Recargos condonados"
   },
   "errors": {
     "createFailed": "No se pudo crear el cobro.",
@@ -77,7 +78,9 @@
     "receiptExpired": "El envío del comprobante caducó. Inténtalo de nuevo.",
     "validation": "Revisa los datos informados.",
     "forbidden": "No tienes permiso para esta acción.",
-    "lateFeeSettingsFailed": "No se pudieron guardar los recargos por mora."
+    "lateFeeSettingsFailed": "No se pudieron guardar los recargos por mora.",
+    "nothingToWaive": "No hay multa ni intereses que condonar en este cobro.",
+    "waiveFailed": "No se pudieron condonar los recargos."
   },
   "formDialog": {
     "createTitle": "Nuevo cobro",
@@ -225,7 +228,8 @@
         "interest": "intereses"
       },
       "LATE_FEES_WAIVED": "Recargos condonados"
-    }
+    },
+    "waiveLateFees": "Condonar recargos"
   },
   "contract": {
     "nextDue": "Próximo vencimiento",
@@ -276,6 +280,23 @@
     "paymentTotal": "A cobrar en esta fecha",
     "original": "Original {amount}",
     "originalAmount": "Importe original",
-    "paymentSummary": "Importe a cobrar"
+    "paymentSummary": "Importe a cobrar",
+    "lateFeeWaived": "Condonada",
+    "interestWaived": "Condonados"
+  },
+  "waiveDialog": {
+    "title": "Condonar recargos",
+    "description": "Lo que condones deja de sumarse al importe a cobrar, también al registrar el pago. Quién lo condonó y el motivo quedan en el historial.",
+    "lateFee": "Multa ({rate}): {amount}",
+    "interest": "Intereses ({rate} al mes): {amount}",
+    "alreadyWaived": "{label} · ya condonado",
+    "reason": "Motivo de la condonación",
+    "cancel": "Volver",
+    "confirm": "Condonar",
+    "errors": {
+      "chooseOne": "Elige la multa, los intereses o ambos",
+      "reasonRequired": "Indica el motivo (mínimo 3 caracteres)",
+      "reasonTooLong": "Usa hasta 500 caracteres"
+    }
   }
 }
