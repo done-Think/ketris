@@ -51,6 +51,7 @@ export const propertiesContainer = {
   importPropertyUseCase: new CreatePropertyUseCase(
     propertyRepository,
     propertyOwnerDirectory,
+    propertyPlanCapacity,
     unavailableAddressGeocoder,
     propertyOwnerContacts,
     propertyBrokers,
