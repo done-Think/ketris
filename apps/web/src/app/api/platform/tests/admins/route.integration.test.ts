@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { GET, POST } from '../../admins/route'
 
-describe('/api/platform/admins (integração)', () => {
+describe('/api/platform/admins (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -48,7 +48,7 @@ describe('/api/platform/admins (integração)', () => {
     })
   }
 
-  it('POST retorna 201 e o platform admin criado quando autenticado', async () => {
+  it('POST returns 201 and the created platform admin when authenticated', async () => {
     const email = `novo-${randomUUID()}@ketris.dev`
 
     const response = await POST(
@@ -67,7 +67,7 @@ describe('/api/platform/admins (integração)', () => {
     await prisma.platformAdmin.delete({ where: { id: json.admin.id } })
   })
 
-  it('POST retorna 401 sem Authorization header', async () => {
+  it('POST returns 401 without an Authorization header', async () => {
     const response = await POST(
       buildRequest('POST', {
         name: 'X',
@@ -79,7 +79,7 @@ describe('/api/platform/admins (integração)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('GET retorna 200 e a lista de platform admins quando autenticado', async () => {
+  it('GET returns 200 and the platform admin list when authenticated', async () => {
     const response = await GET(buildRequest('GET', undefined, actorToken))
     const json = await response.json()
 
@@ -88,13 +88,13 @@ describe('/api/platform/admins (integração)', () => {
     expect(json.admins.some((admin: { id: string }) => admin.id === actorId)).toBe(true)
   })
 
-  it('GET retorna 401 sem Authorization header', async () => {
+  it('GET returns 401 without an Authorization header', async () => {
     const response = await GET(buildRequest('GET'))
 
     expect(response.status).toBe(401)
   })
 
-  it('POST /platform/admins nunca aparece no contrato OpenAPI público (é a criação de admin)', async () => {
+  it('POST /platform/admins never appears in the public OpenAPI contract (it is admin creation)', async () => {
     const { generateOpenApiDocument } = await import('@server/openapi/registry')
     const document = generateOpenApiDocument()
     const path = document.paths?.['/platform/admins'] as { post?: unknown } | undefined

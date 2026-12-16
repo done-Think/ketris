@@ -18,6 +18,8 @@ export const spreadsheetTextCellSchema = z
     validationRefinement('spreadsheetFormulaNotAllowed'),
   )
 
+export const spreadsheetCodeCellSchema = spreadsheetTextCellSchema.pipe(z.string().min(1).max(100))
+
 export function spreadsheetDecimalCellSchema(locale: AppLocale) {
   return z
     .string()

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loginPlatformRequestSchema } from '../../schemas/login-platform.schema'
 
 describe('loginPlatformRequestSchema', () => {
-  it('aceita payload válido', () => {
+  it('accepts a valid payload', () => {
     const result = loginPlatformRequestSchema.safeParse({
       email: 'alysson@ketris.dev',
       password: 'qualquer-coisa',
@@ -12,7 +12,7 @@ describe('loginPlatformRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita e-mail inválido', () => {
+  it('rejects an invalid e-mail', () => {
     const result = loginPlatformRequestSchema.safeParse({
       email: 'nao-e-email',
       password: 'qualquer-coisa',
@@ -21,7 +21,7 @@ describe('loginPlatformRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita senha vazia', () => {
+  it('rejects an empty password', () => {
     const result = loginPlatformRequestSchema.safeParse({
       email: 'alysson@ketris.dev',
       password: '',

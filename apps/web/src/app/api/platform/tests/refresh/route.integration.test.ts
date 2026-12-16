@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { POST as login } from '../../login/route'
 import { POST as refresh } from '../../refresh/route'
 
-describe('POST /api/platform/refresh (integração)', () => {
+describe('POST /api/platform/refresh (integration)', () => {
   const email = `refresh-platform-${randomUUID()}@ketris.dev`
   const password = 'senha-correta-123'
   let adminId: string
@@ -43,7 +43,7 @@ describe('POST /api/platform/refresh (integração)', () => {
     return json.refreshToken
   }
 
-  it('retorna 200 com um novo access token e um novo refresh token', async () => {
+  it('returns 200 with a new access token and a new refresh token', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const response = await refresh(
@@ -56,7 +56,7 @@ describe('POST /api/platform/refresh (integração)', () => {
     expect(json.refreshToken).not.toBe(refreshToken)
   })
 
-  it('rotação: o refresh token usado uma vez não pode ser reutilizado (retorna 401)', async () => {
+  it('rotation: a refresh token used once cannot be reused (returns 401)', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const first = await refresh(
@@ -73,7 +73,7 @@ describe('POST /api/platform/refresh (integração)', () => {
     expect(json.error.code).toBe('INVALID_PLATFORM_REFRESH_TOKEN')
   })
 
-  it('retorna 401 para um refresh token que nunca existiu', async () => {
+  it('returns 401 for a refresh token that never existed', async () => {
     const response = await refresh(
       buildRequest('http://localhost/api/platform/refresh', {
         refreshToken: 'token-que-nao-existe',

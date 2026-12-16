@@ -7,7 +7,7 @@ import { ListPlatformPlansUseCase } from '../../../application/use-cases/list-pl
 const updatedAt = new Date('2026-10-15T00:00:00.000Z')
 
 describe('ListPlatformPlansUseCase', () => {
-  it('conta só as contas ativas e cobráveis de cada plano', async () => {
+  it('counts only the active, billable accounts of each plan', async () => {
     const tenant = (accountType: string, status: string, slug = `t-${Math.random()}`) => ({
       id: slug,
       name: slug,

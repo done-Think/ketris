@@ -68,7 +68,7 @@ function churn(
 }
 
 describe('summarizeBilling', () => {
-  it('soma no MRR só as contas ativas, em centavos, e separa por tipo de conta', () => {
+  it('adds only active accounts to the MRR, in cents, and splits it by account type', () => {
     const summary = summarizeBilling(
       [
         tenant('a', 'ACTIVE', { total: 199.99 }),
@@ -92,8 +92,8 @@ describe('summarizeBilling', () => {
     ])
   })
 
-  describe('base do churn (contas pagantes às 00:00 do dia 1)', () => {
-    it('conta só quem estava ACTIVE; teste e suspensas ficam fora da base', () => {
+  describe('churn base (paying accounts at 00:00 on day 1)', () => {
+    it('counts only accounts that were ACTIVE; trial and suspended accounts stay out of the base', () => {
       expect(
         churn(
           [
@@ -107,7 +107,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 1, churnRate: 0 })
     })
 
-    it('reconstrói a situação do dia 1 pelo histórico, não pela situação atual', () => {
+    it('rebuilds the day 1 status from the history, not from the current status', () => {
       expect(
         churn(
           [
@@ -124,7 +124,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 1, churnRate: 0 })
     })
 
-    it('deixa fora quem foi criado no mês, mesmo se cancelou no mês', () => {
+    it('leaves out accounts created in the month, even if they cancelled in the month', () => {
       expect(
         churn(
           [tenant('new', 'CANCELED', { createdAt: '2026-10-02T12:00:00.000Z' })],
@@ -133,13 +133,13 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 0, churnRate: null })
     })
 
-    it('deixa fora quem foi criado exatamente às 00:00 do dia 1 (já é do mês novo)', () => {
+    it('leaves out accounts created at exactly 00:00 on day 1 (already the new month)', () => {
       expect(
         churn([tenant('midnight', 'ACTIVE', { createdAt: '2026-10-01T03:00:00.000Z' })], []),
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 0, churnRate: null })
     })
 
-    it('nunca conta o tenant de sistema dos locatários, mesmo com histórico', () => {
+    it('never counts the renters system tenant, even with history', () => {
       expect(
         churn(
           [tenant('renters', 'CANCELED', { total: null }), tenant('a', 'ACTIVE')],
@@ -149,8 +149,8 @@ describe('summarizeBilling', () => {
     })
   })
 
-  describe('cancelamentos e reativações', () => {
-    it('conta quem estava na base e cancelou no mês', () => {
+  describe('cancellations and reactivations', () => {
+    it('counts accounts that were in the base and cancelled in the month', () => {
       expect(
         churn(
           [
@@ -164,7 +164,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 1, churnBaseAccounts: 4, churnRate: 1 / 4 })
     })
 
-    it('cancelar e reativar no mesmo mês continua sendo churn do mês', () => {
+    it('cancelling and reactivating in the same month is still churn of the month', () => {
       const tenants = [tenant('a', 'ACTIVE'), tenant('x', 'ACTIVE')]
       const canceled = [change('x', 'ACTIVE', 'CANCELED', '2026-10-05T12:00:00.000Z')]
       const reactivated = [
@@ -186,7 +186,7 @@ describe('summarizeBilling', () => {
       expect(afterReactivation).toEqual(beforeReactivation)
     })
 
-    it('cancelar, reativar e cancelar de novo no mesmo mês conta uma vez só', () => {
+    it('cancelling, reactivating and cancelling again in the same month counts only once', () => {
       expect(
         churn(
           [tenant('a', 'ACTIVE'), tenant('x', 'CANCELED')],
@@ -199,7 +199,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 1, churnBaseAccounts: 2, churnRate: 1 / 2 })
     })
 
-    it('reativar neste mês não apaga o churn do mês passado nem muda a base deste mês', () => {
+    it('reactivating this month neither erases the churn of last month nor changes the base of this month', () => {
       // Canceled in September and reactivated in October: the case raised in the review.
       const tenants = [tenant('a', 'ACTIVE'), tenant('x', 'ACTIVE')]
       const changes = [
@@ -226,7 +226,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('cancelada e reativada no mês passado, e ativa neste mês, não é churn deste mês', () => {
+    it('cancelled and reactivated last month, and active this month, is not churn of this month', () => {
       const changes = [
         change('x', 'ACTIVE', 'CANCELED', '2026-09-05T12:00:00.000Z'),
         change('x', 'CANCELED', 'ACTIVE', '2026-09-25T12:00:00.000Z'),
@@ -239,7 +239,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('reativada no mês passado e cancelada de novo neste mês é churn deste mês', () => {
+    it('reactivated last month and cancelled again this month is churn of this month', () => {
       const changes = [
         change('x', 'ACTIVE', 'CANCELED', '2026-09-05T12:00:00.000Z'),
         change('x', 'CANCELED', 'ACTIVE', '2026-09-25T12:00:00.000Z'),
@@ -259,7 +259,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('cancelada no mês passado, reativada e cancelada de novo neste mês não entra (não pagava no dia 1)', () => {
+    it('cancelled last month, then reactivated and cancelled again this month, is not counted (it was not paying on day 1)', () => {
       expect(
         churn(
           [tenant('a', 'ACTIVE'), tenant('x', 'CANCELED')],
@@ -272,7 +272,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 1, churnRate: 0 })
     })
 
-    it('suspender não é churn; cancelar quem já estava suspenso no dia 1 também não', () => {
+    it('suspending is not churn; cancelling an account already suspended on day 1 is not either', () => {
       expect(
         churn(
           [
@@ -289,7 +289,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 2, churnRate: 0 })
     })
 
-    it('pagante no dia 1, suspensa e cancelada no mês é churn', () => {
+    it('paying on day 1, then suspended and cancelled in the month, is churn', () => {
       expect(
         churn(
           [tenant('x', 'CANCELED')],
@@ -301,7 +301,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 1, churnBaseAccounts: 1, churnRate: 1 })
     })
 
-    it('teste cancelado não é churn, nem se virou pagante no mês antes de cancelar', () => {
+    it('a cancelled trial is not churn, even if it became paying in the month before cancelling', () => {
       expect(
         churn(
           [tenant('a', 'ACTIVE'), tenant('trial', 'CANCELED'), tenant('converted', 'CANCELED')],
@@ -314,7 +314,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 1, churnRate: 0 })
     })
 
-    it('ignora cancelamentos depois do mês de referência', () => {
+    it('ignores cancellations after the reference month', () => {
       expect(
         churn(
           [tenant('x', 'CANCELED')],
@@ -323,7 +323,7 @@ describe('summarizeBilling', () => {
       ).toEqual({ canceledThisMonth: 0, churnBaseAccounts: 1, churnRate: 0 })
     })
 
-    it('não depende da ordem em que o histórico chega', () => {
+    it('does not depend on the order in which the history arrives', () => {
       const changes = [
         change('x', 'CANCELED', 'ACTIVE', '2026-10-08T12:00:00.000Z'),
         change('x', 'ACTIVE', 'CANCELED', '2026-09-20T12:00:00.000Z'),
@@ -341,8 +341,8 @@ describe('summarizeBilling', () => {
     })
   })
 
-  describe('virada do mês no fuso de São Paulo', () => {
-    it('cancelamento às 23:30 do dia 30/09 (02:30 UTC do dia 1º) é de setembro', () => {
+  describe('turn of the month in the São Paulo time zone', () => {
+    it('a cancellation at 23:30 on September 30 (02:30 UTC on October 1) belongs to September', () => {
       const changes = [change('x', 'ACTIVE', 'CANCELED', '2026-10-01T02:30:00.000Z')]
 
       expect(churn([tenant('x', 'CANCELED')], changes)).toEqual({
@@ -357,7 +357,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('cancelamento exatamente às 00:00 do dia 1º é do mês novo, e a conta entra na base dele', () => {
+    it('a cancellation at exactly 00:00 on day 1 belongs to the new month, and the account enters its base', () => {
       const changes = [change('x', 'ACTIVE', 'CANCELED', '2026-10-01T03:00:00.000Z')]
 
       expect(churn([tenant('x', 'CANCELED')], changes)).toEqual({
@@ -372,7 +372,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('às 23:30 do dia 31/10 (já novembro em UTC) a referência ainda é outubro', () => {
+    it('at 23:30 on October 31 (already November in UTC) the reference is still October', () => {
       const lastEveningOfOctober = new Date('2026-11-01T02:30:00.000Z')
       const changes = [change('x', 'ACTIVE', 'CANCELED', '2026-11-01T02:00:00.000Z')]
 
@@ -383,7 +383,7 @@ describe('summarizeBilling', () => {
       })
     })
 
-    it('na virada do ano, 23:00 do dia 31/12 é de dezembro e não de janeiro', () => {
+    it('at the turn of the year, 23:00 on December 31 belongs to December and not January', () => {
       const changes = [change('x', 'ACTIVE', 'CANCELED', '2027-01-01T02:00:00.000Z')]
 
       expect(
@@ -397,7 +397,7 @@ describe('summarizeBilling', () => {
 })
 
 describe('calculateChurnRate', () => {
-  it('divide os cancelamentos pela base e devolve null sem base', () => {
+  it('divides the cancellations by the base and returns null without a base', () => {
     expect(calculateChurnRate(1, 40)).toBe(0.025)
     expect(calculateChurnRate(0, 0)).toBeNull()
   })

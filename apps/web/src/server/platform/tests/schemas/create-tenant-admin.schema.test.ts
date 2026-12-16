@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createTenantAdminRequestSchema } from '../../schemas/create-tenant-admin.schema'
 
 describe('createTenantAdminRequestSchema', () => {
-  it('aceita senha de exatamente 72 bytes', () => {
+  it('accepts a password of exactly 72 bytes', () => {
     const result = createTenantAdminRequestSchema.safeParse({
       name: 'Admin da Imobiliária',
       email: 'admin@imobiliaria.dev',
@@ -13,7 +13,7 @@ describe('createTenantAdminRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita senha acima de 72 bytes mesmo com menos de 72 caracteres', () => {
+  it('rejects a password over 72 bytes even with fewer than 72 characters', () => {
     const result = createTenantAdminRequestSchema.safeParse({
       name: 'Admin da Imobiliária',
       email: 'admin@imobiliaria.dev',

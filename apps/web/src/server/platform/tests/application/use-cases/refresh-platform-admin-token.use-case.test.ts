@@ -51,7 +51,7 @@ function createDeps(overrides?: {
 }
 
 describe('RefreshPlatformAdminTokenUseCase', () => {
-  it('emite um novo access token e rotaciona o refresh token quando o token é válido', async () => {
+  it('issues a new access token and rotates the refresh token when the token is valid', async () => {
     const deps = createDeps()
     const useCase = new RefreshPlatformAdminTokenUseCase(
       deps.platformAdminRepository,
@@ -74,7 +74,7 @@ describe('RefreshPlatformAdminTokenUseCase', () => {
     expect(deps.refreshTokenRepository.create).not.toHaveBeenCalled()
   })
 
-  it('procura pelo hash do token, nunca pelo valor em texto puro', async () => {
+  it('looks up the token hash, never the plain-text value', async () => {
     const deps = createDeps()
     const useCase = new RefreshPlatformAdminTokenUseCase(
       deps.platformAdminRepository,
@@ -89,7 +89,7 @@ describe('RefreshPlatformAdminTokenUseCase', () => {
     )
   })
 
-  it('lança InvalidPlatformRefreshTokenError quando o token não é encontrado/expirado/revogado', async () => {
+  it('throws InvalidPlatformRefreshTokenError when the token is not found/expired/revoked', async () => {
     const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
     const useCase = new RefreshPlatformAdminTokenUseCase(
       deps.platformAdminRepository,
@@ -103,7 +103,7 @@ describe('RefreshPlatformAdminTokenUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidPlatformRefreshTokenError quando o admin do token está desativado', async () => {
+  it('throws InvalidPlatformRefreshTokenError when the token admin is deactivated', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue({ ...admin, active: false }) })
     const useCase = new RefreshPlatformAdminTokenUseCase(
       deps.platformAdminRepository,

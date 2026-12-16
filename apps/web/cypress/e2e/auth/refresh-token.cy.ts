@@ -20,7 +20,7 @@ describe('Refresh token (API)', () => {
     })
   }
 
-  it('troca um refresh token válido por um novo access token e refresh token', () => {
+  it('exchanges a valid refresh token for a new access token and refresh token', () => {
     login().then((refreshToken) => {
       cy.request('POST', '/api/auth/refresh', { refreshToken }).then((response) => {
         expect(response.status).to.eq(200)
@@ -31,7 +31,7 @@ describe('Refresh token (API)', () => {
     })
   })
 
-  it('rotação: reusar o token recém-rotacionado dentro da janela de tolerância emite um novo par', () => {
+  it('rotation: reusing the just-rotated token within the tolerance window issues a new pair', () => {
     login().then((refreshToken) => {
       cy.request('POST', '/api/auth/refresh', { refreshToken }).then((first) => {
         expect(first.status).to.eq(200)
@@ -48,7 +48,7 @@ describe('Refresh token (API)', () => {
     })
   })
 
-  it('retorna 401 para um refresh token inexistente', () => {
+  it('returns 401 for an unknown refresh token', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/refresh',
@@ -60,7 +60,7 @@ describe('Refresh token (API)', () => {
     })
   })
 
-  it('publica o contrato do endpoint em /api/docs/openapi.json', () => {
+  it('publishes the endpoint contract in /api/docs/openapi.json', () => {
     cy.request('/api/docs/openapi.json').then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.paths).to.have.property('/auth/refresh')

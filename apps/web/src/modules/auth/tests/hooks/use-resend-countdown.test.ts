@@ -5,7 +5,7 @@ import { useResendCountdown } from '../../hooks/use-resend-countdown'
 
 afterEach(() => vi.useRealTimers())
 describe('useResendCountdown', () => {
-  it('bloqueia reenvio até o prazo, permite reiniciar e cancela o timer ao desmontar', () => {
+  it('blocks resending until the deadline, allows restarting and cancels the timer on unmount', () => {
     vi.useFakeTimers()
     const { result, unmount } = renderHook(() => useResendCountdown(2))
     expect(result.current.isCountingDown).toBe(true)

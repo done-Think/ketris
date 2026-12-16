@@ -48,7 +48,7 @@ function createDeps(overrides?: { findByEmail?: PlatformAdminRepository['findByE
 }
 
 describe('CreatePlatformAdminUseCase', () => {
-  it('cria um platform admin quando o e-mail ainda não existe', async () => {
+  it('creates a platform admin when the e-mail does not exist yet', async () => {
     const deps = createDeps()
     const useCase = new CreatePlatformAdminUseCase(
       deps.platformAdminRepository,
@@ -75,7 +75,7 @@ describe('CreatePlatformAdminUseCase', () => {
     )
   })
 
-  it('lança PlatformAdminEmailAlreadyInUseError quando já existe um platform admin com o e-mail', async () => {
+  it('throws PlatformAdminEmailAlreadyInUseError when a platform admin with the e-mail already exists', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(existingAdmin) })
     const useCase = new CreatePlatformAdminUseCase(
       deps.platformAdminRepository,

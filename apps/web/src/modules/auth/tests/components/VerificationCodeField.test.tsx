@@ -28,7 +28,7 @@ describe('VerificationCodeField', () => {
     expect(getBoxes()).toHaveLength(6)
   })
 
-  it('avança automaticamente pra próxima caixa ao digitar cada dígito', async () => {
+  it('moves to the next box automatically as each digit is typed', async () => {
     const user = setupUser()
     render(<TestHarness />)
 
@@ -42,7 +42,7 @@ describe('VerificationCodeField', () => {
     })
   })
 
-  it('distribui os dígitos entre as caixas ao colar o código inteiro', async () => {
+  it('spreads the digits across the boxes when the whole code is pasted', async () => {
     const user = setupUser()
     render(<TestHarness />)
 
@@ -56,7 +56,7 @@ describe('VerificationCodeField', () => {
     })
   })
 
-  it('cola corretamente mesmo quando o clipboard tem caracteres não numéricos', async () => {
+  it('pastes correctly even when the clipboard has non-numeric characters', async () => {
     const user = setupUser()
     render(<TestHarness />)
 
@@ -67,7 +67,7 @@ describe('VerificationCodeField', () => {
     expect(screen.getByTestId('code-value')).toHaveTextContent('123456')
   })
 
-  it('Backspace numa caixa vazia apaga a anterior e move o foco pra ela', async () => {
+  it('Backspace on an empty box clears the previous one and moves focus to it', async () => {
     const user = setupUser()
     render(<TestHarness />)
 
@@ -84,7 +84,7 @@ describe('VerificationCodeField', () => {
     expect(boxes[0]).toHaveValue('1')
   })
 
-  it('navega entre as caixas com as setas do teclado', async () => {
+  it('navigates between the boxes with the arrow keys', async () => {
     const user = setupUser()
     render(<TestHarness />)
 

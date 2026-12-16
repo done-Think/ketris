@@ -19,7 +19,7 @@ function dialog() {
   return cy.get('[role="dialog"]').filter(':visible').last()
 }
 
-describe('Plataforma — sessão, contas e administradores (UI)', () => {
+describe('Platform: session, accounts and administrators (UI)', () => {
   before(() => {
     for (const [email, role] of [
       [adminEmail, 'ADMIN'],
@@ -36,13 +36,13 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     for (const id of adminIds) cy.task('cleanupPlatformAdmin', id)
   })
 
-  it('redireciona o visitante deslogado para o login da plataforma', () => {
+  it('redirects a signed-out visitor to the platform login', () => {
     cy.visit('/pt/platform')
     cy.location('pathname').should('eq', '/pt/platform/login')
     cy.get('input[name="email"]').should('have.value', '')
   })
 
-  it('mostra o overview real e navega pelas áreas da plataforma', () => {
+  it('shows the real overview and navigates through the platform areas', () => {
     signIn(adminEmail)
     cy.contains('h1', 'Visão geral da plataforma').should('be.visible')
     cy.contains('Tendências de crescimento').should('be.visible')
@@ -62,7 +62,7 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     cy.contains('tr', adminEmail).should('contain', 'Admin')
   })
 
-  it('cria um platform admin pelo diálogo e registra o último acesso de quem entrou', () => {
+  it('creates a platform admin through the dialog and records the last access of the admin who signed in', () => {
     signIn(adminEmail)
     cy.visit('/pt/platform/admins')
     cy.contains('tr', adminEmail).should('not.contain', 'Nunca acessou')
@@ -77,7 +77,7 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     cy.contains('tr', socioEmail).should('contain', 'Nunca acessou')
   })
 
-  it('cria uma conta, encontra pela busca e cria o dono dela', () => {
+  it('creates an account, finds it through the search and creates its owner', () => {
     signIn(adminEmail)
     cy.visit('/pt/platform/tenants/new')
     cy.get('input[name="name"]').type('Imobiliária E2E')
@@ -103,7 +103,7 @@ describe('Plataforma — sessão, contas e administradores (UI)', () => {
     cy.contains('1 conta').should('be.visible')
   })
 
-  it('deixa o papel AGENT só ler: sem criar conta, sem editar e sem ver nem gerenciar admins', () => {
+  it('lets the AGENT role only read: no account creation, no editing and no viewing or managing admins', () => {
     signIn(agentEmail)
     cy.visit('/pt/platform/tenants')
     cy.contains('h1', 'Tenants').should('be.visible')

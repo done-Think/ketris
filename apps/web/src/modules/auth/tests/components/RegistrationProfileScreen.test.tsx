@@ -29,7 +29,7 @@ describe('RegistrationProfileScreen', () => {
     vi.useRealTimers()
   })
 
-  it('anima o progresso antes de abrir a segunda etapa', async () => {
+  it('animates the progress before opening the second step', async () => {
     render(<RegistrationProfileScreen />)
 
     fireEvent.click(screen.getByRole('radio', { name: 'Corretor' }))

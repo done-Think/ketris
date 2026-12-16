@@ -18,7 +18,7 @@ const active = {
   notes: null,
 }
 
-describe('avisos de vencimento', () => {
+describe('expiration notices', () => {
   it.each([
     ['2032-01-01', '2031-09-01', null],
     ['2032-01-01', '2031-10-03', 90],
@@ -26,13 +26,13 @@ describe('avisos de vencimento', () => {
     ['2032-01-01', '2031-12-02', 30],
     ['2032-01-01', '2032-01-01', 30],
     ['2032-01-01', '2032-01-02', null],
-  ])('contrato que termina em %s, hoje %s: aviso de %s dias', (end, today, expected) => {
+  ])('contract ending on %s, today %s: %s-day notice', (end, today, expected) => {
     expect(currentExpiryNoticeDays(day(end), day(today))).toBe(expected)
   })
 })
 
-describe('renovação', () => {
-  it('exige contrato ativo e término posterior ao atual', () => {
+describe('renewal', () => {
+  it('requires an active contract and an end date after the current one', () => {
     expect(() => assertRenewable(active, { endDate: day('2033-01-01') })).not.toThrow()
     expect(() => assertRenewable(active, { endDate: day('2032-01-01') })).toThrow(
       'O novo término deve ser posterior ao atual.',
@@ -42,7 +42,7 @@ describe('renovação', () => {
     ).toThrow('Só é possível renovar, aditivar ou rescindir um contrato ativo.')
   })
 
-  it('cria um vencimento por mês depois do último já cobrado, até o novo término', () => {
+  it('creates one due date per month after the last charged one, until the new end date', () => {
     const dates = computeRenewalDueDates(5, day('2031-12-05'), day('2032-04-01'))
     expect(dates.map((date) => date.toISOString().slice(0, 10))).toEqual([
       '2032-01-05',
@@ -51,7 +51,7 @@ describe('renovação', () => {
     ])
   })
 
-  it('mantém o último dia do mês quando o dia de vencimento não existe', () => {
+  it('keeps the last day of the month when the due day does not exist', () => {
     const dates = computeRenewalDueDates(31, day('2032-01-31'), day('2032-03-31'))
     expect(dates.map((date) => date.toISOString().slice(0, 10))).toEqual([
       '2032-02-29',
@@ -60,7 +60,7 @@ describe('renovação', () => {
   })
 })
 
-describe('aditivo', () => {
+describe('amendment', () => {
   const amendment = {
     amount: null,
     effectiveFrom: null,
@@ -70,13 +70,13 @@ describe('aditivo', () => {
     reason: 'Troca de garantia',
   }
 
-  it('recusa aditivo que não muda nada', () => {
+  it('refuses an amendment that changes nothing', () => {
     expect(() => assertAmendable(active, { ...amendment, amount: 1000 })).toThrow(
       'O aditivo não altera nenhum dado do contrato.',
     )
   })
 
-  it('exige a vigência do novo valor dentro do período do contrato', () => {
+  it('requires the new amount effective date to be within the contract period', () => {
     expect(() => assertAmendable(active, { ...amendment, amount: 1200 })).toThrow(
       'Informe a partir de quando o novo valor vale.',
     )
@@ -88,14 +88,14 @@ describe('aditivo', () => {
     ).not.toThrow()
   })
 
-  it('aceita trocar só a garantia', () => {
+  it('accepts changing only the guarantee', () => {
     expect(() =>
       assertAmendable(active, { ...amendment, guaranteeType: 'GUARANTOR' }),
     ).not.toThrow()
   })
 })
 
-describe('distrato', () => {
+describe('termination', () => {
   const base = {
     amount: 1750.75,
     penaltyMonths: 3,
@@ -103,20 +103,20 @@ describe('distrato', () => {
     endDate: day('2032-01-01'),
   }
 
-  it('proporcionaliza a multa ao tempo que falta (Lei do Inquilinato, art. 4º)', () => {
+  it('prorates the penalty to the remaining time (Lei do Inquilinato, art. 4º)', () => {
     expect(computeTerminationPenalty({ ...base, exitDate: day('2031-07-01') })).toBe(2647.71)
   })
 
-  it('cobra a multa inteira ao sair no primeiro dia', () => {
+  it('charges the full penalty when moving out on the first day', () => {
     expect(computeTerminationPenalty({ ...base, exitDate: day('2031-01-01') })).toBe(5252.25)
   })
 
-  it('não cobra multa ao sair no término ou depois dele', () => {
+  it('does not charge a penalty when moving out on the end date or later', () => {
     expect(computeTerminationPenalty({ ...base, exitDate: day('2032-01-01') })).toBe(0)
     expect(computeTerminationPenalty({ ...base, exitDate: day('2032-03-01') })).toBe(0)
   })
 
-  it('respeita o número de aluguéis da multa pactuada', () => {
+  it('respects the number of rents of the agreed penalty', () => {
     expect(
       computeTerminationPenalty({
         amount: 1000,
@@ -128,7 +128,7 @@ describe('distrato', () => {
     ).toBe(1000)
   })
 
-  it('não aceita saída antes do início nem em contrato que não está ativo', () => {
+  it('does not accept a move-out before the start or on a contract that is not active', () => {
     expect(() => assertTerminable(active, { exitDate: day('2030-12-31') })).toThrow(
       'A data de saída não pode ser anterior ao início.',
     )

@@ -12,7 +12,7 @@ function setup() {
   return { ...d, useCase: new ConfirmPublicEmailChangeUseCase(d.users, d.codes, d.attempts) }
 }
 describe('ConfirmPublicEmailChangeUseCase', () => {
-  it('usa a identidade da prova, sem sessão nem userId/e-mail fornecidos pelo cliente', async () => {
+  it('uses the proof identity, without a session or a client-provided userId/e-mail', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.users.findById).toHaveBeenCalledWith('u1')
@@ -34,7 +34,7 @@ describe('ConfirmPublicEmailChangeUseCase', () => {
     verificationRecord({ expiresAt: new Date(0) }),
     verificationRecord({ attempts: 5 }),
   ])(
-    'rejeita link inexistente, de outra finalidade, consumido, expirado ou esgotado',
+    'rejects a link that is missing, for another purpose, consumed, expired or exhausted',
     async (proof) => {
       const d = setup()
       vi.mocked(d.codes.findById).mockResolvedValue(proof)
@@ -44,7 +44,7 @@ describe('ConfirmPublicEmailChangeUseCase', () => {
       expect(d.codes.confirm).not.toHaveBeenCalled()
     },
   )
-  it('impede prova de um tenant de alterar conta de outro e não aceita consumo concorrente', async () => {
+  it('prevents a proof from one tenant from changing an account of another and rejects concurrent consumption', async () => {
     const d = setup()
     vi.mocked(d.users.findById).mockResolvedValue(account({ tenantId: 'foreign' }))
     await expect(d.useCase.execute(input)).rejects.toMatchObject({
@@ -57,7 +57,7 @@ describe('ConfirmPublicEmailChangeUseCase', () => {
       code: 'INVALID_EMAIL_VERIFICATION_CODE',
     })
   })
-  it('bloqueia pelo e-mail de destino mesmo com novos pedidos de código', async () => {
+  it('blocks by the destination e-mail even with new code requests', async () => {
     const d = setup()
     vi.mocked(d.attempts.isBlocked).mockResolvedValue(true)
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ status: 429 })
@@ -66,7 +66,7 @@ describe('ConfirmPublicEmailChangeUseCase', () => {
     expect(d.codes.confirm).not.toHaveBeenCalled()
   })
 
-  it('registra falha por código errado e não registra quando a confirmação funciona', async () => {
+  it('records a failure for a wrong code and records nothing when the confirmation succeeds', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.attempts.recordFailure).not.toHaveBeenCalled()

@@ -21,7 +21,7 @@ function show(element: React.ReactNode) {
 }
 const summary = { total: 1, active: 1, expiring30: 0, expiring90: 0, closed: 0 }
 
-it('mostra ao locador o contrato de outra imobiliária só para consulta', async () => {
+it('shows the landlord the contract of another agency as read-only', async () => {
   vi.spyOn(contractsService, 'get').mockResolvedValue(
     apiContractFixture({
       status: 'ACTIVE',
@@ -48,7 +48,7 @@ it('mostra ao locador o contrato de outra imobiliária só para consulta', async
   ).not.toBeInTheDocument()
 })
 
-it('marca na lista os contratos administrados por outra imobiliária', async () => {
+it('marks in the list the contracts managed by another agency', async () => {
   vi.spyOn(contractsService, 'list').mockResolvedValue({
     items: [
       {

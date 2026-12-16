@@ -12,29 +12,29 @@ const contract = {
 const cpfs = (value: typeof contract) => value.parties.map((party) => party.cpf)
 
 describe('maskCpf', () => {
-  it('mostra só os 2 últimos dígitos', () => {
+  it('shows only the last 2 digits', () => {
     expect(maskCpf('52998224725')).toBe('***.***.***-25')
   })
 
-  it('ignora a formatação ao mascarar', () => {
+  it('ignores the formatting when masking', () => {
     expect(maskCpf('529.982.247-25')).toBe('***.***.***-25')
   })
 })
 
 describe('redactPartyCpfsForReader', () => {
-  it('mantém todos os CPFs para a gestão da imobiliária do contrato', () => {
+  it('keeps every CPF for the management of the contract agency', () => {
     expect(
       cpfs(redactPartyCpfsForReader(contract, { kind: 'tenant', tenantId: 'agency-1' })),
     ).toEqual(['52998224725', '98765432100', '11144477735'])
   })
 
-  it('mostra ao locatário só o próprio CPF completo', () => {
+  it('shows the renter only their own full CPF', () => {
     expect(
       cpfs(redactPartyCpfsForReader(contract, { kind: 'party', userId: 'renter-user' })),
     ).toEqual(['***.***.***-25', '98765432100', '***.***.***-35'])
   })
 
-  it('mostra ao proprietário vinculado ao imóvel só o próprio CPF completo', () => {
+  it('shows the owner linked to the property only their own full CPF', () => {
     expect(
       cpfs(
         redactPartyCpfsForReader(contract, {
@@ -46,7 +46,7 @@ describe('redactPartyCpfsForReader', () => {
     ).toEqual(['52998224725', '***.***.***-00', '***.***.***-35'])
   })
 
-  it('trata como parte o locador de outra conta que lê o contrato da imobiliária', () => {
+  it('treats a landlord from another account who reads the agency contract as a party', () => {
     expect(
       cpfs(
         redactPartyCpfsForReader(contract, {
@@ -58,7 +58,7 @@ describe('redactPartyCpfsForReader', () => {
     ).toEqual(['52998224725', '***.***.***-00', '***.***.***-35'])
   })
 
-  it('não altera o contrato recebido', () => {
+  it('does not change the received contract', () => {
     redactPartyCpfsForReader(contract, { kind: 'party', userId: 'renter-user' })
     expect(cpfs(contract)).toEqual(['52998224725', '98765432100', '11144477735'])
   })

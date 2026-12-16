@@ -11,14 +11,14 @@ function buildRequest(headers?: Record<string, string>): NextRequest {
 }
 
 describe('requireBearerAuth', () => {
-  it('lança UnauthorizedError quando não há header Authorization', async () => {
+  it('throws UnauthorizedError when there is no Authorization header', async () => {
     const tokenService: TokenService = { sign: vi.fn(), verify: vi.fn() }
 
     await expect(requireBearerAuth(buildRequest(), tokenService)).rejects.toThrow(UnauthorizedError)
     expect(tokenService.verify).not.toHaveBeenCalled()
   })
 
-  it('lança UnauthorizedError quando o header não é Bearer', async () => {
+  it('throws UnauthorizedError when the header is not Bearer', async () => {
     const tokenService: TokenService = { sign: vi.fn(), verify: vi.fn() }
 
     await expect(
@@ -27,7 +27,7 @@ describe('requireBearerAuth', () => {
     expect(tokenService.verify).not.toHaveBeenCalled()
   })
 
-  it('lança UnauthorizedError quando o token é inválido/expirado', async () => {
+  it('throws UnauthorizedError when the token is invalid/expired', async () => {
     const tokenService: TokenService = {
       sign: vi.fn(),
       verify: vi.fn().mockRejectedValue(new UnauthorizedError()),
@@ -38,7 +38,7 @@ describe('requireBearerAuth', () => {
     ).rejects.toThrow(UnauthorizedError)
   })
 
-  it('retorna o payload quando o token é válido', async () => {
+  it('returns the payload when the token is valid', async () => {
     const payload = { sub: 'user-1', tenantId: 'tenant-1', role: 'OWNER' }
     const tokenService: TokenService = {
       sign: vi.fn(),

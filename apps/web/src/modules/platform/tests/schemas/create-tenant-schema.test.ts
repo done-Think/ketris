@@ -6,7 +6,7 @@ const schema = createTenantSchema((key) => key)
 const defaults = { accountType: 'AGENCY', startAsTrial: false }
 
 describe('createTenantSchema', () => {
-  it('aceita payload válido', () => {
+  it('accepts a valid payload', () => {
     const result = schema.safeParse({
       name: 'Imobiliária Exemplo',
       slug: 'imobiliaria-exemplo',
@@ -16,7 +16,7 @@ describe('createTenantSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('aceita os três tipos de conta e rejeita outros', () => {
+  it('accepts the three account types and rejects others', () => {
     for (const accountType of ['INDIVIDUAL', 'BROKER', 'AGENCY']) {
       expect(
         schema.safeParse({ name: 'Conta', slug: 'conta', accountType, startAsTrial: true }).success,
@@ -28,7 +28,7 @@ describe('createTenantSchema', () => {
     ).toBe(false)
   })
 
-  it('rejeita slug com maiúsculas ou espaços', () => {
+  it('rejects a slug with uppercase letters or spaces', () => {
     const result = schema.safeParse({
       name: 'Imobiliária Exemplo',
       slug: 'Imobiliaria Exemplo',
@@ -39,7 +39,7 @@ describe('createTenantSchema', () => {
     expect(result.success ? undefined : result.error.issues[0]?.message).toBe('slugInvalid')
   })
 
-  it('rejeita nome ou slug vazios', () => {
+  it('rejects an empty name or slug', () => {
     expect(schema.safeParse({ name: '', slug: 'imobiliaria-exemplo', ...defaults }).success).toBe(
       false,
     )

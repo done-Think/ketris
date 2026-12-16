@@ -10,7 +10,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 import { GET } from '../../plans/route'
 import { PATCH } from '../../plans/[accountType]/route'
 
-describe('/api/platform/plans (integração)', () => {
+describe('/api/platform/plans (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -77,7 +77,7 @@ describe('/api/platform/plans (integração)', () => {
     )
   }
 
-  it('lista os três planos com a unidade de limite de cada um', async () => {
+  it('lists the three plans with the limit unit of each one', async () => {
     const response = await GET(request('GET', 'http://localhost/api/platform/plans'))
     const json = await response.json()
 
@@ -102,7 +102,7 @@ describe('/api/platform/plans (integração)', () => {
     )
   })
 
-  it('retorna 401 sem token de platform admin', async () => {
+  it('returns 401 without a platform admin token', async () => {
     expect(
       (await GET(request('GET', 'http://localhost/api/platform/plans', undefined, null))).status,
     ).toBe(401)
@@ -112,7 +112,7 @@ describe('/api/platform/plans (integração)', () => {
     ).toBe(401)
   })
 
-  it('retorna 403 para platform admin sem a função ADMIN e não altera o preço', async () => {
+  it('returns 403 for a platform admin without the ADMIN role and does not change the price', async () => {
     const admin = await prisma.platformAdmin.create({
       data: {
         name: 'Agente Planos',
@@ -146,7 +146,7 @@ describe('/api/platform/plans (integração)', () => {
     }
   })
 
-  it('retorna 404 para um tipo de conta inexistente', async () => {
+  it('returns 404 for an unknown account type', async () => {
     const response = await patch('GOLD', { monthlyPrice: 1, includedUnits: 1, extraUnitPrice: 1 })
 
     expect(response.status).toBe(404)
@@ -158,11 +158,11 @@ describe('/api/platform/plans (integração)', () => {
     [{ monthlyPrice: 10, includedUnits: 1.5, extraUnitPrice: 1 }],
     [{ monthlyPrice: 10, includedUnits: -1, extraUnitPrice: 1 }],
     [{ monthlyPrice: 10, includedUnits: 10 }],
-  ])('retorna 400 para valores inválidos: %j', async (body) => {
+  ])('returns 400 for invalid values: %j', async (body) => {
     expect((await patch('INDIVIDUAL', body)).status).toBe(400)
   })
 
-  it('salva preço, limite e valor do extra', async () => {
+  it('saves the price, limit and extra amount', async () => {
     const response = await patch('INDIVIDUAL', {
       monthlyPrice: 59.9,
       includedUnits: 15,
@@ -196,7 +196,7 @@ describe('/api/platform/plans (integração)', () => {
     expect(change.monthlyPrice.toNumber()).toBe(59.9)
   })
 
-  it('não grava histórico quando a alteração é recusada', async () => {
+  it('does not record history when the change is refused', async () => {
     const before = await prisma.platformPlanChange.count({ where: { accountType: 'BROKER' } })
 
     await patch('BROKER', { monthlyPrice: -1, includedUnits: 1, extraUnitPrice: 1 })

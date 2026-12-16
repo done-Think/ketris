@@ -28,7 +28,7 @@ const admins: PlatformAdmin[] = [
 ]
 
 describe('ListPlatformAdminsUseCase', () => {
-  it('retorna todos os platform admins sem senhaHash', async () => {
+  it('returns every platform admin without senhaHash', async () => {
     const platformAdminRepository: PlatformAdminRepository = {
       findById: vi.fn(),
       findByEmail: vi.fn(),
