@@ -2,6 +2,7 @@ import 'server-only'
 
 import { CommitContactImportUseCase } from './application/use-cases/commit-contact-import.use-case'
 import { CommitPropertyImportUseCase } from './application/use-cases/commit-property-import.use-case'
+import { PreviewContractImportUseCase } from './application/use-cases/preview-contract-import.use-case'
 import { PreviewContactImportUseCase } from './application/use-cases/preview-contact-import.use-case'
 import { PreviewPropertyImportUseCase } from './application/use-cases/preview-property-import.use-case'
 import { CrmContactImportGateway } from './infrastructure/crm-contact-import-gateway'
@@ -18,4 +19,5 @@ export const dataImportContainer = {
     importRecords,
     new ModulesPropertyImportGateway(),
   ),
+  previewContractImportUseCase: new PreviewContractImportUseCase(),
 }

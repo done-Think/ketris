@@ -7,6 +7,7 @@ import {
   contactImportCommitRequestSchema,
   contactImportPreviewResponseSchema,
 } from './schemas/contact-import.schema'
+import { contractImportPreviewResponseSchema } from './schemas/contract-import.schema'
 import {
   propertyImportCommitRequestSchema,
   propertyImportPreviewResponseSchema,
@@ -120,5 +121,10 @@ export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
         'proprietário precisa ser de um contato já cadastrado. Enquanto outro envio grava o ' +
         'mesmo código, a linha fica failed (IMPORT_ROW_IN_PROGRESS) e pode ser enviada de novo.',
     ),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/contracts/preview',
+    ...previewDocs('contratos ativos', contractImportPreviewResponseSchema),
   })
 }

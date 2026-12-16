@@ -97,6 +97,8 @@
     "spreadsheetNumberInvalid": "Introduce un número como 1.234,56.",
     "spreadsheetDateInvalid": "Introduce una fecha existente como 31/12/2026.",
     "spreadsheetDuplicateRow": "Repetida: el mismo valor ya está en la fila {rowNumber}.",
-    "spreadsheetRentalPriceOnlyForBoth": "Rellena el alquiler solo cuando la finalidad sea venta y alquiler."
+    "spreadsheetRentalPriceOnlyForBoth": "Rellena el alquiler solo cuando la finalidad sea venta y alquiler.",
+    "spreadsheetContractEnded": "El contrato ya terminó: la fecha de fin es anterior a hoy.",
+    "spreadsheetGuarantorRequired": "Rellena el fiador cuando la garantía sea fiador."
   }
 }

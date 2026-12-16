@@ -29,6 +29,30 @@
       "zipCode": "CEP",
       "ownerEmail": "E-mail do proprietário",
       "description": "Descrição"
+    },
+    "contracts": {
+      "code": "Código do contrato",
+      "propertyCode": "Código do imóvel",
+      "type": "Tipo",
+      "amount": "Valor do aluguel",
+      "dueDay": "Dia de vencimento",
+      "startDate": "Início",
+      "endDate": "Término",
+      "adjustmentIndex": "Índice de reajuste",
+      "guaranteeType": "Garantia",
+      "ownerName": "Nome do locador",
+      "ownerCpf": "CPF do locador",
+      "ownerEmail": "E-mail do locador",
+      "ownerPhone": "Telefone do locador",
+      "tenantName": "Nome do locatário",
+      "tenantCpf": "CPF do locatário",
+      "tenantEmail": "E-mail do locatário",
+      "tenantPhone": "Telefone do locatário",
+      "guarantorName": "Nome do fiador",
+      "guarantorCpf": "CPF do fiador",
+      "guarantorEmail": "E-mail do fiador",
+      "guarantorPhone": "Telefone do fiador",
+      "notes": "Observações"
     }
   },
   "values": {
@@ -49,6 +73,22 @@
       "COMMERCIAL": "Comercial",
       "LOFT": "Loft",
       "OTHER": "Outro"
+    },
+    "contractType": {
+      "RESIDENTIAL": "Residencial",
+      "COMMERCIAL": "Comercial",
+      "SEASONAL": "Temporada"
+    },
+    "adjustmentIndex": {
+      "IPCA": "IPCA",
+      "IGPM": "IGP-M",
+      "INPC": "INPC"
+    },
+    "guaranteeType": {
+      "GUARANTOR": "Fiador",
+      "DEPOSIT": "Caução",
+      "SURETY_BOND": "Seguro fiança",
+      "CAPITALIZATION_BOND": "Título de capitalização"
     }
   }
 }
