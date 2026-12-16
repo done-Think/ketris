@@ -12,7 +12,11 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import type { AppLocale } from '@/i18n/types/locale.types'
 import { spreadsheetOptionLabels } from '../config/spreadsheet-labels'
 import { resolveSpreadsheetOption } from '../domain/spreadsheet-header'
-import { importPreviewResponseSchema } from './import-result.schema'
+import {
+  importCommitRequestSchema,
+  importPreviewResponseSchema,
+  importRowNumberSchema,
+} from './import-result.schema'
 import {
   blankToNull,
   spreadsheetDecimalCellSchema,
@@ -59,6 +63,12 @@ export const propertyImportDataSchema = propertyImportFields
   .strict()
   .refine(rentalPriceOnlyForBoth, rentalPriceIssue)
   .openapi('PropertyImportData')
+
+export const propertyImportRowSchema = propertyImportFields
+  .extend({ rowNumber: importRowNumberSchema })
+  .strict()
+  .refine(rentalPriceOnlyForBoth, rentalPriceIssue)
+  .openapi('PropertyImportRow')
 
 const purposeLabels = spreadsheetOptionLabels(
   propertyPurposeSchema.options,
@@ -112,4 +122,9 @@ export function propertyImportSheetSchema(locale: AppLocale) {
 export const propertyImportPreviewResponseSchema = importPreviewResponseSchema(
   propertyImportDataSchema,
   'PropertyImportPreviewResponse',
+)
+
+export const propertyImportCommitRequestSchema = importCommitRequestSchema(
+  propertyImportRowSchema,
+  'PropertyImportCommitRequest',
 )
