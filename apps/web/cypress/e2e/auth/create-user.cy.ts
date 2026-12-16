@@ -1,4 +1,4 @@
-describe('Criar usuário (API)', () => {
+describe('Create user (API)', () => {
   const tenantSlug = `e2e-tenant-${Date.now()}`
   const adminEmail = `e2e-admin-${Date.now()}@ketris.dev`
   const adminPassword = 'senha-correta-123'
@@ -38,7 +38,7 @@ describe('Criar usuário (API)', () => {
     cy.task('cleanupAuthUser', tenantId)
   })
 
-  it('cria um usuário (papel AGENT por padrão) quando o ator é OWNER', () => {
+  it('creates a user (AGENT role by default) when the actor is OWNER', () => {
     const email = `e2e-novo-${Date.now()}@ketris.dev`
 
     cy.request({
@@ -55,7 +55,7 @@ describe('Criar usuário (API)', () => {
     })
   })
 
-  it('retorna 401 sem access token', () => {
+  it('returns 401 without an access token', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/users',
@@ -67,7 +67,7 @@ describe('Criar usuário (API)', () => {
     })
   })
 
-  it('retorna 403 quando o ator autenticado não é OWNER', () => {
+  it('returns 403 when the authenticated actor is not OWNER', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/users',
@@ -80,7 +80,7 @@ describe('Criar usuário (API)', () => {
     })
   })
 
-  it('retorna 409 quando o e-mail já existe no tenant', () => {
+  it('returns 409 when the e-mail already exists in the tenant', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/users',
@@ -93,7 +93,7 @@ describe('Criar usuário (API)', () => {
     })
   })
 
-  it('retorna 400 ao tentar criar com papel ADMIN — este endpoint nunca cria administradores', () => {
+  it('returns 400 when trying to create with role ADMIN: this endpoint never creates administrators', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/users',
@@ -111,7 +111,7 @@ describe('Criar usuário (API)', () => {
     })
   })
 
-  it('publica o contrato do endpoint em /api/docs/openapi.json, mas nunca /auth/admins', () => {
+  it('publishes the endpoint contract in /api/docs/openapi.json, but never /auth/admins', () => {
     cy.request('/api/docs/openapi.json').then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.paths).to.have.property('/auth/users')

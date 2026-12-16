@@ -25,7 +25,7 @@ function authDocument() {
 }
 
 describe('Auth OpenAPI', () => {
-  it('documenta cada método dos handlers de domínio Auth existentes', () => {
+  it('documents every method of the existing Auth domain handlers', () => {
     const document = authDocument()
     const files = routeFiles(authRoutesDirectory).filter((file) => !file.includes('[...nextauth]'))
 
@@ -45,7 +45,7 @@ describe('Auth OpenAPI', () => {
     }
   })
 
-  it('mantém a confirmação de cadastro pública e protege a mudança do próprio e-mail', () => {
+  it('keeps signup confirmation public and protects changing your own e-mail', () => {
     const document = authDocument()
     expect(document.paths['/auth/email-verification-codes/verify']?.post?.security).toEqual([])
     expect(document.paths['/auth/me/email-change/verify']?.post?.security).toEqual([

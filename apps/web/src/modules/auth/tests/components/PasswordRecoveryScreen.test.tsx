@@ -50,7 +50,7 @@ describe('PasswordRecoveryScreen', () => {
     vi.mocked(passwordRecoveryService.resetPassword).mockResolvedValue(undefined)
   })
 
-  it('exibe a composição principal da recuperação de senha', () => {
+  it('shows the main password recovery layout', () => {
     render(
       <AuthQueryTestProvider>
         <PasswordRecoveryScreen />
@@ -62,7 +62,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument()
   })
 
-  it('valida o e-mail antes de avançar, sem pedir código nenhum', async () => {
+  it('validates the e-mail before moving on, without requesting any code', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -77,7 +77,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(passwordRecoveryService.requestCode).not.toHaveBeenCalled()
   })
 
-  it('pede o código por e-mail e avança pro passo do código, sem os campos de nova senha juntos', async () => {
+  it('requests the code by e-mail and moves to the code step, without the new password fields alongside', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -94,7 +94,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.queryByLabelText('Confirmar nova senha')).not.toBeInTheDocument()
   })
 
-  it('mostra um erro e não avança quando pedir o código falha', async () => {
+  it('shows an error and does not move on when requesting the code fails', async () => {
     vi.mocked(passwordRecoveryService.requestCode).mockRejectedValue(
       axiosErrorWithCode('RATE_LIMIT_EXCEEDED'),
     )
@@ -117,7 +117,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.queryByRole('heading', { name: 'Verifique seu e-mail' })).not.toBeInTheDocument()
   })
 
-  it('verifica o código automaticamente ao completar os 6 dígitos e avança pra nova senha', async () => {
+  it('verifies the code automatically once the 6 digits are filled and moves to the new password', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -138,7 +138,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.queryByRole('button', { name: /Reenviar/ })).not.toBeInTheDocument()
   })
 
-  it('mostra um erro e limpa o código quando ele está errado ou expirado', async () => {
+  it('shows an error and clears the code when it is wrong or expired', async () => {
     vi.mocked(passwordRecoveryService.verifyCode).mockRejectedValue(
       axiosErrorWithCode('INVALID_RESET_CODE'),
     )
@@ -163,7 +163,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(boxes[0]).toHaveAttribute('aria-invalid', 'true')
   })
 
-  it('exige pelo menos 8 caracteres na nova senha', async () => {
+  it('requires at least 8 characters in the new password', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -180,7 +180,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.queryByRole('heading', { name: 'Senha redefinida!' })).not.toBeInTheDocument()
   })
 
-  it('rejeita quando as senhas não coincidem', async () => {
+  it('rejects when the passwords do not match', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -197,7 +197,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(screen.queryByRole('heading', { name: 'Senha redefinida!' })).not.toBeInTheDocument()
   })
 
-  it('permite mostrar e ocultar a senha digitada, em cada campo de forma independente', async () => {
+  it('lets the user show and hide the typed password in each field independently', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -220,7 +220,7 @@ describe('PasswordRecoveryScreen', () => {
     expect(confirmationInput).toHaveAttribute('type', 'text')
   })
 
-  it('redefine a senha com sucesso, enviando o resetToken obtido na verificação, e mostra a confirmação', async () => {
+  it('resets the password, sending the resetToken from the verification, and shows the confirmation', async () => {
     const user = setupUser()
     render(
       <AuthQueryTestProvider>
@@ -243,7 +243,7 @@ describe('PasswordRecoveryScreen', () => {
     })
   })
 
-  it('mostra uma mensagem de erro quando a redefinição falha no backend', async () => {
+  it('shows an error message when the reset fails on the backend', async () => {
     vi.mocked(passwordRecoveryService.resetPassword).mockRejectedValue(
       axiosErrorWithCode('UNKNOWN'),
     )

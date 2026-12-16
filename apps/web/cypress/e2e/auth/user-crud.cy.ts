@@ -1,4 +1,4 @@
-describe('CRUD de usuários (API)', () => {
+describe('User CRUD (API)', () => {
   const tenantSlug = `e2e-tenant-crud-${Date.now()}`
   const adminEmail = `e2e-admin-crud-${Date.now()}@ketris.dev`
   const adminPassword = 'senha-correta-123'
@@ -34,7 +34,7 @@ describe('CRUD de usuários (API)', () => {
     cy.task('cleanupAuthUser', tenantId)
   })
 
-  it('lista somente os usuários do tenant autenticado', () => {
+  it('lists only the users of the authenticated tenant', () => {
     cy.request({
       method: 'GET',
       url: '/api/auth/users',
@@ -48,7 +48,7 @@ describe('CRUD de usuários (API)', () => {
     })
   })
 
-  it('consulta um usuário específico por id', () => {
+  it('reads a specific user by id', () => {
     cy.request({
       method: 'GET',
       url: `/api/auth/users/${targetId}`,
@@ -59,7 +59,7 @@ describe('CRUD de usuários (API)', () => {
     })
   })
 
-  it('atualiza o papel de OWNER/AGENT, mas nunca aceita ADMIN', () => {
+  it('updates the OWNER/AGENT role, but never accepts ADMIN', () => {
     cy.request({
       method: 'PATCH',
       url: `/api/auth/users/${targetId}`,
@@ -81,7 +81,7 @@ describe('CRUD de usuários (API)', () => {
     })
   })
 
-  it('desativa (soft delete) e o login passa a ser recusado', () => {
+  it('deactivates (soft delete) and login is refused afterwards', () => {
     const email = `desativar-e2e-${Date.now()}@ketris.dev`
 
     cy.request({

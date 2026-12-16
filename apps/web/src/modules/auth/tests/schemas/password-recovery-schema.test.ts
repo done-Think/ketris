@@ -8,13 +8,13 @@ import {
 const schema = createPasswordRecoverySchema((key) => key)
 
 describe('passwordRecoverySchema', () => {
-  it('normaliza um e-mail válido', () => {
+  it('normalizes a valid e-mail', () => {
     const result = schema.parse({ email: '  USUARIO@EMAIL.COM ' })
 
     expect(result).toEqual({ email: 'usuario@email.com' })
   })
 
-  it('rejeita um e-mail inválido', () => {
+  it('rejects an invalid e-mail', () => {
     const result = schema.safeParse({ email: 'invalido' })
 
     expect(result.success).toBe(false)
