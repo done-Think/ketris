@@ -7,6 +7,7 @@ import {
   contactImportCommitRequestSchema,
   contactImportPreviewResponseSchema,
 } from './schemas/contact-import.schema'
+import { propertyImportPreviewResponseSchema } from './schemas/property-import.schema'
 import {
   importCommitResponseSchema,
   spreadsheetUploadRequestSchema,
@@ -99,5 +100,10 @@ export function registerDataImportOpenApi(registry: OpenAPIRegistry): void {
       contactImportCommitRequestSchema,
       'Um contato com e-mail já cadastrado no tenant fica como existing.',
     ),
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/imports/properties/preview',
+    ...previewDocs('imóveis', propertyImportPreviewResponseSchema),
   })
 }

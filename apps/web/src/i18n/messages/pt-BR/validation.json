@@ -96,6 +96,7 @@
     "spreadsheetFormulaNotAllowed": "A célula não pode começar com =, +, - ou @.",
     "spreadsheetNumberInvalid": "Informe um número como 1.234,56.",
     "spreadsheetDateInvalid": "Informe uma data existente como 31/12/2026.",
-    "spreadsheetDuplicateRow": "Repetida: o mesmo valor já está na linha {rowNumber}."
+    "spreadsheetDuplicateRow": "Repetida: o mesmo valor já está na linha {rowNumber}.",
+    "spreadsheetRentalPriceOnlyForBoth": "Preencha o aluguel só quando a finalidade for venda e aluguel."
   }
 }
