@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import type { UserRole } from '@prisma/client'
+import { NextRequest } from 'next/server'
 
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { prisma } from '@server/db/prisma'
@@ -43,4 +44,15 @@ export function spreadsheetRequest(
   const form = new FormData()
   form.set('file', new File([csv], 'planilha.csv', { type: 'text/csv' }))
   return createMultipartRequest(url, form, token ? { authorization: `Bearer ${token}` } : {})
+}
+
+export function jsonRequest(url: string, body: unknown, token?: string) {
+  return new NextRequest(url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  })
 }
