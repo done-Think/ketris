@@ -6054,7 +6054,12 @@
           "daysLate": { "type": "integer", "minimum": 0 },
           "lateFee": { "type": "number" },
           "interest": { "type": "number" },
-          "total": { "type": "number", "description": "Valor original mais multa e juros." }
+          "total": { "type": "number", "description": "Valor original mais multa e juros." },
+          "lateFeeWaived": { "type": "boolean", "description": "Multa dispensada: entra como 0." },
+          "interestWaived": {
+            "type": "boolean",
+            "description": "Juros dispensados: entram como 0."
+          }
         },
         "required": [
           "lateFeeRate",
@@ -6062,7 +6067,9 @@
           "daysLate",
           "lateFee",
           "interest",
-          "total"
+          "total",
+          "lateFeeWaived",
+          "interestWaived"
         ],
         "description": "Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos."
       },
@@ -6285,6 +6292,16 @@
         "required": ["reason"],
         "additionalProperties": false
       },
+      "WaiveChargeLateFeesRequest": {
+        "type": "object",
+        "properties": {
+          "waiveLateFee": { "type": "boolean", "description": "Dispensa a multa por atraso." },
+          "waiveInterest": { "type": "boolean", "description": "Dispensa os juros por atraso." },
+          "reason": { "type": "string", "minLength": 3, "maxLength": 500 }
+        },
+        "required": ["waiveLateFee", "waiveInterest", "reason"],
+        "additionalProperties": false
+      },
       "ChargeAuditEvent": {
         "type": "object",
         "properties": {
@@ -6297,7 +6314,8 @@
               "PAYMENT_REGISTERED",
               "PAYMENT_REVERSED",
               "CANCELLED",
-              "DELETED"
+              "DELETED",
+              "LATE_FEES_WAIVED"
             ]
           },
           "actorType": { "type": "string", "enum": ["USER", "SYSTEM"] },
@@ -16900,6 +16918,75 @@
           }
         },
         "operationId": "postFinancialChargesByIdCancel"
+      }
+    },
+    "/financial/charges/{id}/late-fee-waiver": {
+      "post": {
+        "tags": ["Financial"],
+        "summary": "Dispensa a multa, os juros ou os dois de uma cobrança em aberto",
+        "description": "Só OWNER, em cobrança a receber de contrato ainda em aberto. Dispensa só o que está acima de zero hoje (America/Sao_Paulo): antes do vencimento ou com taxa 0% não há o que dispensar (CHARGE_NOTHING_TO_WAIVE). Motivo obrigatório; quem dispensou e o motivo ficam no histórico (LATE_FEES_WAIVED). A dispensa vale também para a baixa.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WaiveChargeLateFeesRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Encargos dispensados.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChargeResponse" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o dono da imobiliária (OWNER) gerencia o financeiro.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Cobrança não encontrada no escopo do usuário.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postFinancialChargesByIdLateFeeWaiver"
       }
     },
     "/financial/charges/{id}/history": {

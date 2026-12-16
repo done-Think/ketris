@@ -11,6 +11,7 @@ import {
   listChargesQuerySchema,
   registerChargePaymentRequestSchema,
   updateChargeRequestSchema,
+  waiveChargeLateFeesRequestSchema,
 } from './schemas/charge-input.schema'
 import { initChargeReceiptUploadRequestSchema } from './schemas/charge-receipt.schema'
 import {
@@ -208,6 +209,28 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
       403: ownerOnly,
       404: notFound,
       409: error('CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE.'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/financial/charges/{id}/late-fee-waiver',
+    tags: ['Financial'],
+    summary: 'Dispensa a multa, os juros ou os dois de uma cobrança em aberto',
+    description:
+      'Só OWNER, em cobrança a receber de contrato ainda em aberto. Dispensa só o que está acima de zero hoje (America/Sao_Paulo): antes do vencimento ou com taxa 0% não há o que dispensar (CHARGE_NOTHING_TO_WAIVE). Motivo obrigatório; quem dispensou e o motivo ficam no histórico (LATE_FEES_WAIVED). A dispensa vale também para a baixa.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: chargeIdParamsSchema,
+      body: { content: json(waiveChargeLateFeesRequestSchema) },
+    },
+    responses: {
+      200: { description: 'Encargos dispensados.', content: json(chargeResponseSchema) },
+      400: invalidBody,
+      401: unauthorized,
+      403: ownerOnly,
+      404: notFound,
+      409: error('CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE.'),
     },
   })
 

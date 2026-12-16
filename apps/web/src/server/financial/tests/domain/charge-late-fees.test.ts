@@ -59,6 +59,20 @@ describe('chargeLateFees', () => {
       lateFee: 50,
       interest: 12.5,
       total: 2562.5,
+      lateFeeWaived: false,
+      interestWaived: false,
+    })
+  })
+
+  it('tira do total o que foi dispensado', () => {
+    const waived = storedCharge({ ...overdue, waivers: { lateFee: true, interest: false } })
+
+    expect(chargeLateFees(waived, today)).toMatchObject({
+      lateFee: 0,
+      interest: 12.5,
+      total: 2512.5,
+      lateFeeWaived: true,
+      interestWaived: false,
     })
   })
 
@@ -84,6 +98,8 @@ describe('chargeLateFees', () => {
       lateFee: 50,
       interest: 4.17,
       total: 2554.17,
+      lateFeeWaived: false,
+      interestWaived: false,
     })
   })
 
@@ -118,6 +134,17 @@ describe('chargePaidAmounts', () => {
       ...rates,
       paidAmount: 2500,
       lateFeeAmount: 0,
+      interestAmount: 0,
+    })
+  })
+
+  it('a baixa de cobrança com dispensa grava sem o que foi dispensado', () => {
+    const waived = storedCharge({ ...overdue, waivers: { lateFee: false, interest: true } })
+
+    expect(chargePaidAmounts(waived, today)).toEqual({
+      ...rates,
+      paidAmount: 2550,
+      lateFeeAmount: 50,
       interestAmount: 0,
     })
   })

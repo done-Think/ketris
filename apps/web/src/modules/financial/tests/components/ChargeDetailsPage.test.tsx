@@ -281,6 +281,8 @@ describe('ChargeDetailsPage late payment charges', () => {
     lateFee: 56,
     interest: 14,
     total: 2870,
+    lateFeeWaived: false,
+    interestWaived: false,
   }
   const valueOf = (label: string) => screen.getByText(label).nextSibling
 

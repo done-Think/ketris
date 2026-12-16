@@ -220,8 +220,11 @@
         "description": "description",
         "type": "type",
         "amount": "amount",
-        "dueDate": "due date"
-      }
+        "dueDate": "due date",
+        "lateFee": "late fee",
+        "interest": "interest"
+      },
+      "LATE_FEES_WAIVED": "Late charges waived"
     }
   },
   "contract": {

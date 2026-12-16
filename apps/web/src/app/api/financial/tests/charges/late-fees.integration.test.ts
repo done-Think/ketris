@@ -10,11 +10,13 @@ import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-re
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { GET as getCharge } from '../../charges/[id]/route'
+import { GET as getHistory } from '../../charges/[id]/history/route'
+import { POST as waiveLateFees } from '../../charges/[id]/late-fee-waiver/route'
 import { POST as registerPayment } from '../../charges/[id]/payment/route'
 import { POST as reversePayment } from '../../charges/[id]/payment-reversal/route'
 import { GET as listCharges } from '../../charges/route'
 
-type Role = 'OWNER' | 'RENTER'
+type Role = 'OWNER' | 'AGENT' | 'RENTER'
 
 const tokenService = new JoseTokenService()
 const tenantIds: string[] = []
@@ -22,6 +24,7 @@ const tokens = {} as Record<Role, string>
 let tenantId: string
 let contractId: string
 let ownContractId: string
+let otherTenantToken: string
 
 const today = dayjs(calendarDateInTimeZone(new Date()))
 const day = (offset: number) => today.add(offset, 'day').format('YYYY-MM-DD')
@@ -138,6 +141,12 @@ beforeAll(async () => {
   tokens.OWNER = (await createUser(tenantId, 'OWNER')).token
   const renter = await createUser(tenantId, 'RENTER')
   tokens.RENTER = renter.token
+  tokens.AGENT = (await createUser(tenantId, 'AGENT')).token
+  const otherTenant = await prisma.tenant.create({
+    data: { name: 'Outra imobiliária', slug: `late-fees-other-${randomUUID()}` },
+  })
+  tenantIds.push(otherTenant.id)
+  otherTenantToken = (await createUser(otherTenant.id, 'OWNER')).token
   await prisma.agencyLateFeeSettings.create({
     data: { tenantId, lateFeeRate: 2, monthlyInterestRate: 1 },
   })
@@ -271,5 +280,119 @@ describe('multa e juros na cobrança (integração)', () => {
     const row = await prisma.charge.findUniqueOrThrow({ where: { id } })
     expect(row.paidAmount?.toNumber()).toBe(2500)
     expect(row.lateFeeAmount?.toNumber()).toBe(0)
+  })
+})
+
+describe('dispensa de multa e juros (integração)', () => {
+  const waive = (id: string, body: unknown, token = tokens.OWNER) =>
+    waiveLateFees(request(token, `charges/${id}/late-fee-waiver`, 'POST', body), params(id))
+
+  it('dispensa a multa, mantém os juros e registra quem dispensou e o motivo', async () => {
+    const id = await createCharge({ contractId, dueDate: day(-15) })
+
+    const response = await waive(id, {
+      waiveLateFee: true,
+      waiveInterest: false,
+      reason: 'Primeiro atraso do contrato',
+    })
+
+    expect(response.status).toBe(200)
+    expect((await response.json()).charge.lateFees).toMatchObject({
+      lateFee: 0,
+      interest: 12.5,
+      total: 2512.5,
+      lateFeeWaived: true,
+      interestWaived: false,
+    })
+    const history = await getHistory(request(tokens.OWNER, `charges/${id}/history`), params(id))
+    expect((await history.json()).events[0]).toMatchObject({
+      action: 'LATE_FEES_WAIVED',
+      changedFields: ['lateFee'],
+      reason: 'Primeiro atraso do contrato',
+      actorName: 'Usuário OWNER',
+    })
+  })
+
+  it('a baixa depois da dispensa grava o valor sem o que foi dispensado', async () => {
+    const id = await createCharge({ contractId, dueDate: day(-15) })
+    await waive(id, { waiveLateFee: true, waiveInterest: true, reason: 'Acordo com o locatário' })
+
+    await registerPayment(
+      request(tokens.OWNER, `charges/${id}/payment`, 'POST', {
+        paidAt: day(-5),
+        paymentMethod: 'PIX',
+      }),
+      params(id),
+    )
+
+    const row = await prisma.charge.findUniqueOrThrow({ where: { id } })
+    expect(row.paidAmount?.toNumber()).toBe(2500)
+    expect(row.lateFeeAmount?.toNumber()).toBe(0)
+    expect(row.interestAmount?.toNumber()).toBe(0)
+  })
+
+  it('recusa quando não há o que dispensar', async () => {
+    const loose = await createCharge({ contractId: null, dueDate: day(-15) })
+    const waived = await createCharge({ contractId, dueDate: day(-15) })
+    await waive(waived, { waiveLateFee: true, waiveInterest: false, reason: 'Primeira dispensa' })
+
+    for (const id of [loose, waived]) {
+      const response = await waive(id, {
+        waiveLateFee: true,
+        waiveInterest: false,
+        reason: 'Dispensa repetida',
+      })
+      expect(response.status).toBe(409)
+      expect((await response.json()).error.code).toBe('CHARGE_NOTHING_TO_WAIVE')
+    }
+  })
+
+  it('recusa dispensar o que ainda está em zero: antes de vencer ou com juros de 0%', async () => {
+    const notDue = await createCharge({ contractId, dueDate: day(0) })
+    const noInterest = await createCharge({ contractId: ownContractId, dueDate: day(-15) })
+
+    for (const [id, choice] of [
+      [notDue, { waiveLateFee: true, waiveInterest: true }],
+      [noInterest, { waiveLateFee: false, waiveInterest: true }],
+    ] as const) {
+      const response = await waive(id, { ...choice, reason: 'Acordo com o locatário' })
+      expect(response.status).toBe(409)
+      expect((await response.json()).error.code).toBe('CHARGE_NOTHING_TO_WAIVE')
+    }
+    const events = await prisma.chargeAuditEvent.count({
+      where: { chargeId: { in: [notDue, noInterest] }, action: 'LATE_FEES_WAIVED' },
+    })
+    expect(events).toBe(0)
+  })
+
+  it('recusa cobrança paga e pedido sem multa nem juros', async () => {
+    const id = await createCharge({ contractId, dueDate: day(-15) })
+    await registerPayment(
+      request(tokens.OWNER, `charges/${id}/payment`, 'POST', {
+        paidAt: day(-1),
+        paymentMethod: 'PIX',
+      }),
+      params(id),
+    )
+
+    const paid = await waive(id, { waiveLateFee: true, waiveInterest: true, reason: 'Tarde' })
+    const empty = await waive(id, { waiveLateFee: false, waiveInterest: false, reason: 'Nada' })
+
+    expect(paid.status).toBe(409)
+    expect((await paid.json()).error.code).toBe('CHARGE_ALREADY_SETTLED')
+    expect(empty.status).toBe(400)
+  })
+
+  it('só o dono da conta dispensa, e outra conta vê a cobrança como inexistente', async () => {
+    const id = await createCharge({ contractId, dueDate: day(-15) })
+    const body = { waiveLateFee: true, waiveInterest: true, reason: 'Tentativa sem permissão' }
+
+    expect((await waive(id, body, tokens.AGENT)).status).toBe(403)
+    expect((await waive(id, body, tokens.RENTER)).status).toBe(403)
+    expect((await waive(id, body, otherTenantToken)).status).toBe(404)
+    expect((await readCharge(id)).lateFees).toMatchObject({
+      lateFeeWaived: false,
+      interestWaived: false,
+    })
   })
 })

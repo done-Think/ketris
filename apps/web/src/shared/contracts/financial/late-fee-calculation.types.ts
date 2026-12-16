@@ -12,3 +12,8 @@ export interface LateFeeCalculation {
   interest: number
   total: number
 }
+
+export interface LateFeeWaivers {
+  lateFee: boolean
+  interest: boolean
+}

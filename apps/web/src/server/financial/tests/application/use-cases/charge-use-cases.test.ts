@@ -13,6 +13,7 @@ import { ListChargesUseCase } from '../../../application/use-cases/list-charges.
 import { RegisterChargePaymentUseCase } from '../../../application/use-cases/register-charge-payment.use-case'
 import { ReverseChargePaymentUseCase } from '../../../application/use-cases/reverse-charge-payment.use-case'
 import { UpdateChargeUseCase } from '../../../application/use-cases/update-charge.use-case'
+import { WaiveChargeLateFeesUseCase } from '../../../application/use-cases/waive-charge-late-fees.use-case'
 import {
   ChargeAlreadySettledError,
   ChargeContractNotFoundError,
@@ -60,6 +61,13 @@ describe('acesso ao financeiro', () => {
           reason: 'x',
         }),
         new DeleteChargeUseCase(repository).execute({ ...actor, chargeId: 'charge-1' }),
+        new WaiveChargeLateFeesUseCase(repository).execute({
+          ...actor,
+          chargeId: 'charge-1',
+          waiveLateFee: true,
+          waiveInterest: true,
+          reason: 'x',
+        }),
         new ListChargeHistoryUseCase(repository).execute({ ...actor, chargeId: 'charge-1' }),
         new GetFinancialSummaryUseCase(repository).execute(actor),
       ]
@@ -67,6 +75,7 @@ describe('acesso ao financeiro', () => {
       for (const call of calls) await expect(call).rejects.toMatchObject({ status: 403 })
       expect(repository.create).not.toHaveBeenCalled()
       expect(repository.update).not.toHaveBeenCalled()
+      expect(repository.waiveLateFees).not.toHaveBeenCalled()
     },
   )
 })
@@ -675,5 +684,45 @@ describe('ExportChargesUseCase', () => {
     })
 
     expect(repository.getSummary).toHaveBeenCalledWith('tenant-1', { year: 2026, month: 4 }, today)
+  })
+})
+
+describe('WaiveChargeLateFeesUseCase', () => {
+  const input = {
+    ...owner,
+    chargeId: 'charge-1',
+    waiveLateFee: false,
+    waiveInterest: true,
+    reason: 'Acordo com o locatário',
+  }
+
+  it('dispensa o que foi pedido, com o motivo e o autor', async () => {
+    const repository = createRepository({
+      findById: vi.fn().mockResolvedValue(
+        storedCharge({
+          contractId: 'contract-1',
+          lateFeeRates: { lateFeeRate: 2, monthlyInterestRate: 1 },
+        }),
+      ),
+    })
+
+    const lateDay = new Date('2026-11-20T15:00:00.000Z')
+    await new WaiveChargeLateFeesUseCase(repository, () => lateDay).execute(input)
+
+    expect(repository.waiveLateFees).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'charge-1' }),
+      ['interest'],
+      'Acordo com o locatário',
+      { tenantId: 'tenant-1', actorId: 'owner-1' },
+    )
+  })
+
+  it('responde 404 para cobrança de outra conta', async () => {
+    const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
+
+    await expect(new WaiveChargeLateFeesUseCase(repository).execute(input)).rejects.toBeInstanceOf(
+      ChargeNotFoundError,
+    )
+    expect(repository.waiveLateFees).not.toHaveBeenCalled()
   })
 })

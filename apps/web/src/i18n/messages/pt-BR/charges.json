@@ -220,8 +220,11 @@
         "description": "descrição",
         "type": "tipo",
         "amount": "valor",
-        "dueDate": "vencimento"
-      }
+        "dueDate": "vencimento",
+        "lateFee": "multa",
+        "interest": "juros"
+      },
+      "LATE_FEES_WAIVED": "Encargos dispensados"
     }
   },
   "contract": {

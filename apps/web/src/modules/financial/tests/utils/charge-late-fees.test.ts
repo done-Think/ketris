@@ -11,6 +11,8 @@ const lateFees = {
   lateFee: 56,
   interest: 14,
   total: 2870,
+  lateFeeWaived: false,
+  interestWaived: false,
 }
 
 describe('charge late fees', () => {
@@ -30,6 +32,8 @@ describe('charge late fees', () => {
       lateFee: 56,
       interest: 28,
       total: 2884,
+      lateFeeWaived: false,
+      interestWaived: false,
     })
   })
 

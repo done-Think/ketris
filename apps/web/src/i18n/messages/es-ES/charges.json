@@ -220,8 +220,11 @@
         "description": "descripción",
         "type": "tipo",
         "amount": "importe",
-        "dueDate": "vencimiento"
-      }
+        "dueDate": "vencimiento",
+        "lateFee": "multa",
+        "interest": "intereses"
+      },
+      "LATE_FEES_WAIVED": "Recargos condonados"
     }
   },
   "contract": {

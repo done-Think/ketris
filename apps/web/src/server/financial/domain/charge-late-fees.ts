@@ -1,4 +1,9 @@
-import { calculateLateFees, lateDays } from '@shared/contracts/financial/late-fee-calculation'
+import {
+  calculateLateFees,
+  lateDays,
+  withoutWaivedFees,
+} from '@shared/contracts/financial/late-fee-calculation'
+import type { LateFeeCalculation } from '@shared/contracts/financial/late-fee-calculation.types'
 import { effectiveLateFeeRates } from '@shared/contracts/financial/late-fee-rates'
 
 import type {
@@ -12,6 +17,20 @@ import { withEffectiveStatus } from './charge-status'
 
 const calendarDay = (date: Date) => date.toISOString().slice(0, 10)
 
+function openChargeLateFees(
+  charge: Pick<ChargeLateFeeSource, 'amount' | 'dueDate' | 'waivers'>,
+  rates: LateFeeRates,
+  date: Date,
+): LateFeeCalculation {
+  const fees = calculateLateFees({
+    amount: charge.amount,
+    dueDate: calendarDay(charge.dueDate),
+    referenceDate: calendarDay(date),
+    ...rates,
+  })
+  return withoutWaivedFees(fees, charge.amount, charge.waivers)
+}
+
 export function resolveChargeLateFeeRates(source: ChargeLateFeeRatesSource): LateFeeRates | null {
   if (source.type !== 'RECEIVABLE' || !source.contractRates) return null
 
@@ -19,17 +38,12 @@ export function resolveChargeLateFeeRates(source: ChargeLateFeeRatesSource): Lat
 }
 
 export function chargePaidAmounts(
-  charge: Pick<ChargeLateFeeSource, 'amount' | 'dueDate' | 'lateFeeRates'>,
+  charge: Pick<ChargeLateFeeSource, 'amount' | 'dueDate' | 'lateFeeRates' | 'waivers'>,
   paidAt: Date,
 ): ChargePaidAmounts | null {
   if (!charge.lateFeeRates) return null
 
-  const fees = calculateLateFees({
-    amount: charge.amount,
-    dueDate: calendarDay(charge.dueDate),
-    referenceDate: calendarDay(paidAt),
-    ...charge.lateFeeRates,
-  })
+  const fees = openChargeLateFees(charge, charge.lateFeeRates, paidAt)
   return {
     ...charge.lateFeeRates,
     paidAmount: fees.total,
@@ -40,6 +54,7 @@ export function chargePaidAmounts(
 
 export function chargeLateFees(charge: ChargeLateFeeSource, today: Date): ChargeLateFees | null {
   if (!charge.lateFeeRates || charge.storedStatus === 'CANCELED') return null
+  const waived = { lateFeeWaived: charge.waivers.lateFee, interestWaived: charge.waivers.interest }
 
   if (charge.storedStatus === 'PAID') {
     const paid = charge.paidAmounts
@@ -47,6 +62,7 @@ export function chargeLateFees(charge: ChargeLateFeeSource, today: Date): Charge
     return {
       lateFeeRate: paid.lateFeeRate,
       monthlyInterestRate: paid.monthlyInterestRate,
+      ...waived,
       daysLate: charge.paidAt
         ? lateDays(calendarDay(charge.dueDate), calendarDay(charge.paidAt))
         : 0,
@@ -58,12 +74,8 @@ export function chargeLateFees(charge: ChargeLateFeeSource, today: Date): Charge
 
   return {
     ...charge.lateFeeRates,
-    ...calculateLateFees({
-      amount: charge.amount,
-      dueDate: calendarDay(charge.dueDate),
-      referenceDate: calendarDay(today),
-      ...charge.lateFeeRates,
-    }),
+    ...waived,
+    ...openChargeLateFees(charge, charge.lateFeeRates, today),
   }
 }
 

@@ -14,6 +14,7 @@ import type {
 } from '../../types/charge-entity'
 import type { ChargeReadScope } from '../../types/charge-read-scope'
 import type { ChargeEditableField, StoredChargeStatus } from '../../types/charge'
+import type { ChargeLateFeeWaiverField } from '../../types/charge-late-fees'
 import type { StoredChargeReceiptFile } from '../../types/charge-receipt'
 
 export interface ChargeRepository {
@@ -42,6 +43,12 @@ export interface ChargeRepository {
     actor: ChargeMutationActor,
   ): Promise<StoredCharge>
   cancel(current: StoredCharge, reason: string, actor: ChargeMutationActor): Promise<StoredCharge>
+  waiveLateFees(
+    current: StoredCharge,
+    fields: ChargeLateFeeWaiverField[],
+    reason: string,
+    actor: ChargeMutationActor,
+  ): Promise<StoredCharge>
   delete(current: StoredCharge, actor: ChargeMutationActor): Promise<void>
   listHistory(tenantId: string, chargeId: string): Promise<ChargeAuditEvent[]>
   findReceipt(

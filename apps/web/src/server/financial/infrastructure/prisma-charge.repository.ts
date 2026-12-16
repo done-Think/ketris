@@ -23,6 +23,7 @@ import type {
   StoredChargeListItem,
 } from '../types/charge-entity'
 import type { ChargeEditableField, ChargeStatus, StoredChargeStatus } from '../types/charge'
+import type { ChargeLateFeeWaiverField } from '../types/charge-late-fees'
 import type { StoredChargeReceiptFile } from '../types/charge-receipt'
 import type { ChargeReadScope } from '../types/charge-read-scope'
 import type {
@@ -153,6 +154,7 @@ function toStoredCharge(charge: ChargeWithRelations): StoredCharge {
             monthlyInterestRate: charge.paidInterestRate.toNumber(),
           }
         : null,
+    waivers: { lateFee: charge.lateFeeWaived, interest: charge.interestWaived },
   }
 }
 
@@ -342,6 +344,7 @@ export class PrismaChargeRepository implements ChargeRepository {
           paidAt: charge.paidAt,
           lateFeeRates: charge.lateFeeRates,
           paidAmounts: charge.paidAmounts,
+          waivers: charge.waivers,
         }
       }),
       totalCount,
@@ -544,6 +547,31 @@ export class PrismaChargeRepository implements ChargeRepository {
         action: 'CANCELLED',
         fromStatus: current.storedStatus,
         toStatus: 'CANCELED',
+        reason,
+      })
+    })
+
+    return this.require(current.tenantId, current.id)
+  }
+
+  async waiveLateFees(
+    current: StoredCharge,
+    fields: ChargeLateFeeWaiverField[],
+    reason: string,
+    actor: ChargeMutationActor,
+  ): Promise<StoredCharge> {
+    await prisma.$transaction(async (tx) => {
+      await guardedUpdate(tx, current, {
+        ...(fields.includes('lateFee') ? { lateFeeWaived: true } : {}),
+        ...(fields.includes('interest') ? { interestWaived: true } : {}),
+      })
+      await recordChargeAudit(tx, {
+        tenantId: current.tenantId,
+        chargeId: current.id,
+        chargeCode: current.code,
+        actorUserId: actor.actorId,
+        action: 'LATE_FEES_WAIVED',
+        changedFields: fields,
         reason,
       })
     })
