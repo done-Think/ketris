@@ -93,6 +93,7 @@ export type ChargesPageDialog =
   | { kind: 'edit'; charge: ChargeListRow }
   | { kind: 'cancel'; charge: ChargeListRow }
   | { kind: 'delete'; charge: ChargeListRow }
+  | { kind: 'lateFees' }
 
 export type ChargeStatusCounts = Record<ChargeStatusFilter, number>
 
@@ -148,6 +149,7 @@ export interface ChargesHeaderActionsProps {
   canCreate: boolean
   onSearchChange: (search: string) => void
   onCreate: () => void
+  onConfigureLateFees: () => void
 }
 
 export interface ChargesKpisProps {

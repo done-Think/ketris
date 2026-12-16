@@ -328,6 +328,27 @@ describe('ChargesPage', () => {
     expect(screen.getByText('Consulte as cobranças dos seus contratos.')).toBeVisible()
     expect(lastListCall()).toMatchObject({ type: 'RECEIVABLE' })
   })
+
+  it('lets only the owner open the late payment charges', async () => {
+    service.getLateFeeSettings.mockResolvedValue({
+      lateFeeRate: 2,
+      monthlyInterestRate: 1,
+      updatedAt: null,
+    })
+    const { unmount } = renderWithProviders(<ChargesPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Encargos por atraso' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Juros ao mês')
+    unmount()
+
+    for (const role of ['AGENT', 'RENTER']) {
+      mocks.session.role = role
+      const view = renderWithProviders(<ChargesPage />)
+      await screen.findByText('Mariana Souza')
+      expect(screen.queryByRole('button', { name: 'Encargos por atraso' })).toBeNull()
+      view.unmount()
+    }
+  })
 })
 
 it('mostra ao locador as cobranças da imobiliária sem o menu de ações', async () => {

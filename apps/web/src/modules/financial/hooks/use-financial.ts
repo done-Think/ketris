@@ -10,7 +10,7 @@ import type {
   PaymentFormValues,
   ReasonFormValues,
 } from '../types/charge'
-import type { ApiCharge, ChargeListFilters } from '../types/service'
+import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
 import {
   buildCreateChargePayload,
   buildUpdateChargePayload,
@@ -92,6 +92,31 @@ export function useFinancialSummary(month?: string) {
     enabled: enabled && role === 'OWNER',
     meta: { scope },
     placeholderData: keepPreviousInScope(scope),
+  })
+}
+
+export function useLateFeeSettings() {
+  const { tenantId, enabled } = useFinancialScope()
+
+  return useQuery({
+    queryKey: financialQueryKeys.lateFeeSettings(tenantId),
+    queryFn: () => financialService.getLateFeeSettings(),
+    enabled,
+  })
+}
+
+export function useUpdateLateFeeSettings() {
+  const queryClient = useQueryClient()
+  const { tenantId } = useFinancialScope()
+  const invalidate = useInvalidateFinancial()
+
+  return useMutation({
+    mutationFn: (payload: UpdateLateFeeSettingsPayload) =>
+      financialService.updateLateFeeSettings(payload),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(financialQueryKeys.lateFeeSettings(tenantId), settings)
+      invalidate()
+    },
   })
 }
 

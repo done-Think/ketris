@@ -15,4 +15,6 @@ export const financialServiceMock = {
   downloadReceipt: vi.fn(),
   exportCharges: vi.fn(),
   getSummary: vi.fn(),
+  getLateFeeSettings: vi.fn(),
+  updateLateFeeSettings: vi.fn(),
 }

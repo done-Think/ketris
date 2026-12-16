@@ -8,9 +8,9 @@ import type { CreateContractFormValues } from '../../types/contract'
 import { apiContractFixture } from '../fixtures/contract'
 
 afterEach(() => vi.restoreAllMocks())
-function Review() {
+function Review({ values = {} }: { values?: Partial<CreateContractFormValues> }) {
   const { control } = useForm<CreateContractFormValues>({
-    defaultValues: contractEditValues(apiContractFixture()),
+    defaultValues: { ...contractEditValues(apiContractFixture(), 'pt-BR'), ...values },
   })
   return <ReviewStep control={control} />
 }
@@ -32,4 +32,11 @@ it('formats the calendar dates and cents in the review according to the interfac
   expect(
     screen.getByText(formatter.number(2450.75, { style: 'currency', currency: 'BRL' })),
   ).toBeInTheDocument()
+})
+
+it('mostra as taxas de atraso digitadas e o padrão da conta quando ficam vazias', () => {
+  render(<Review values={{ lateFeeRate: '2,5', monthlyInterestRate: '' }} />)
+
+  expect(screen.getByText('Multa por atraso').nextSibling).toHaveTextContent('2,5%')
+  expect(screen.getByText('Juros ao mês').nextSibling).toHaveTextContent('Padrão da conta')
 })

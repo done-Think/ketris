@@ -1,4 +1,5 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
+import PercentRoundedIcon from '@mui/icons-material/PercentRounded'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import { Box, InputAdornment, Stack, TextField } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -16,6 +17,7 @@ export function ChargesHeaderActions({
   canCreate,
   onSearchChange,
   onCreate,
+  onConfigureLateFees,
 }: ChargesHeaderActionsProps) {
   const t = useTranslations('charges')
 
@@ -39,9 +41,18 @@ export function ChargesHeaderActions({
         sx={styles.search}
       />
       {canCreate ? (
-        <DashboardHeaderActionButton startIcon={<AddRoundedIcon />} onClick={onCreate}>
-          {t('newCharge')}
-        </DashboardHeaderActionButton>
+        <>
+          <DashboardHeaderActionButton
+            variant="outlined"
+            startIcon={<PercentRoundedIcon />}
+            onClick={onConfigureLateFees}
+          >
+            {t('lateFeeSettings')}
+          </DashboardHeaderActionButton>
+          <DashboardHeaderActionButton startIcon={<AddRoundedIcon />} onClick={onCreate}>
+            {t('newCharge')}
+          </DashboardHeaderActionButton>
+        </>
       ) : null}
       <Box sx={styles.desktopOnly}>
         <DashboardNotificationsButton />

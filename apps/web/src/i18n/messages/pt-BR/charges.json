@@ -52,7 +52,8 @@
     "cancelled": "Cobrança cancelada",
     "deleted": "Cobrança excluída",
     "paymentRegistered": "Pagamento registrado",
-    "paymentReversed": "Pagamento estornado"
+    "paymentReversed": "Pagamento estornado",
+    "lateFeeSettingsSaved": "Encargos por atraso salvos"
   },
   "errors": {
     "createFailed": "Não foi possível criar a cobrança.",
@@ -75,7 +76,8 @@
     "receiptUnavailable": "Serviço de comprovantes indisponível. Tente mais tarde ou registre sem comprovante.",
     "receiptExpired": "O envio do comprovante expirou. Tente de novo.",
     "validation": "Revise os dados informados.",
-    "forbidden": "Você não tem permissão para esta ação."
+    "forbidden": "Você não tem permissão para esta ação.",
+    "lateFeeSettingsFailed": "Não foi possível salvar os encargos por atraso."
   },
   "formDialog": {
     "createTitle": "Nova cobrança",
@@ -241,6 +243,26 @@
     "alerts": {
       "overdue": "{count, plural, one {# cobrança atrasada} other {# cobranças atrasadas}}, somando {total}. A mais antiga venceu em {date}.",
       "dueSoon": "{count, plural, one {Uma cobrança vence} other {# cobranças vencem}} em até {days} dias, somando {total}. A próxima vence em {date}."
+    }
+  },
+  "lateFeeSettings": "Encargos por atraso",
+  "lateFeeDialog": {
+    "title": "Encargos por atraso",
+    "description": "Valem para as cobranças de aluguel pagas depois do vencimento. A multa é cobrada uma vez; os juros, proporcionais aos dias de atraso.",
+    "lateFeeRate": "Multa",
+    "lateFeeRateHint": "De 0% a 20% do valor da cobrança",
+    "monthlyInterestRate": "Juros ao mês",
+    "monthlyInterestRateHint": "De 0% a 10% ao mês",
+    "contractsNotice": "Contratos sem taxa própria seguem estas taxas. Cada contrato novo guarda as taxas do dia em que foi criado.",
+    "loading": "Carregando as taxas",
+    "loadFailed": "Não foi possível carregar as taxas. Feche e tente de novo.",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "errors": {
+      "rateRequired": "Informe a taxa (use 0 para não cobrar)",
+      "rateInvalid": "Use um número com até 2 casas decimais, como 2 ou 2,5",
+      "lateFeeRateTooHigh": "A multa vai até 20%",
+      "monthlyInterestRateTooHigh": "Os juros vão até 10% ao mês"
     }
   }
 }
