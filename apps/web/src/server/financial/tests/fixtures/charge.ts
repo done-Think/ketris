@@ -35,6 +35,8 @@ export function storedCharge(overrides: Partial<StoredCharge> = {}): StoredCharg
     propertyAddress: null,
     payerName: null,
     payerEmail: null,
+    lateFeeRates: null,
+    paidAmounts: null,
     ...overrides,
   }
 }

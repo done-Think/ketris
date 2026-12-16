@@ -1,5 +1,6 @@
 import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
+import type { ChargeLateFees, ChargePaidAmounts } from './charge-late-fees'
 import type { ChargeReadScope } from './charge-read-scope'
 import type {
   ChargeAuditAction,
@@ -9,6 +10,7 @@ import type {
   NewChargeStatus,
   StoredChargeStatus,
 } from './charge'
+import type { LateFeeRates } from './late-fee-settings'
 
 export interface ChargeReceipt {
   id: string
@@ -42,10 +44,13 @@ export interface StoredCharge {
   propertyAddress: string | null
   payerName: string | null
   payerEmail: string | null
+  lateFeeRates: LateFeeRates | null
+  paidAmounts: ChargePaidAmounts | null
 }
 
 export interface Charge extends StoredCharge {
   status: ChargeStatus
+  lateFees: ChargeLateFees | null
 }
 
 export interface NewCharge {
@@ -69,6 +74,7 @@ export interface ChargePaymentData {
   paidAt: Date
   paymentMethod: string
   receipt: NewChargeReceipt | null
+  amounts: ChargePaidAmounts | null
 }
 
 export interface NewChargeReceipt {
@@ -111,10 +117,14 @@ export interface StoredChargeListItem {
   propertyTitle: string | null
   receipt: ChargeReceipt | null
   updatedAt: Date
+  paidAt: Date | null
+  lateFeeRates: LateFeeRates | null
+  paidAmounts: ChargePaidAmounts | null
 }
 
 export interface ChargeListItem extends StoredChargeListItem {
   status: ChargeStatus
+  lateFees: ChargeLateFees | null
 }
 
 export type ChargeStatusCounts = Record<ChargeStatus | 'ALL', number>

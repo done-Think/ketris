@@ -24,3 +24,8 @@ export type LateFeeSettingsRow = Pick<
   Prisma.AgencyLateFeeSettingsGetPayload<object>,
   'lateFeeRate' | 'monthlyInterestRate' | 'updatedAt'
 >
+
+export interface ContractLateFeeRates {
+  lateFeeRate: number | null
+  monthlyInterestRate: number | null
+}

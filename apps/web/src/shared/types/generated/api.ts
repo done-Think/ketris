@@ -1891,7 +1891,7 @@ export interface paths {
     put?: never
     /**
      * Registra o pagamento de uma cobrança pendente, agendada ou atrasada
-     * @description Grava quem deu baixa. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.
+     * @description Grava quem deu baixa. Em cobrança a receber de contrato, grava também o valor recebido com a multa e os juros calculados para paidAt (lateFees na resposta); o estorno apaga esses valores. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.
      */
     post: operations['postFinancialChargesByIdPayment']
     delete?: never
@@ -4183,6 +4183,7 @@ export interface components {
       description: string | null
       dueDate: string
       id: string
+      lateFees: components['schemas']['ChargeLateFees']
       paidAt: string | null
       payerEmail: string | null
       payerName: string | null
@@ -4221,6 +4222,18 @@ export interface components {
     ChargeHistoryResponse: {
       events: components['schemas']['ChargeAuditEvent'][]
     }
+    /** @description Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos. */
+    ChargeLateFees: {
+      daysLate: number
+      interest: number
+      lateFee: number
+      /** @description Multa aplicada, em percentual. */
+      lateFeeRate: number
+      /** @description Juros ao mês aplicados, em percentual. */
+      monthlyInterestRate: number
+      /** @description Valor original mais multa e juros. */
+      total: number
+    } | null
     ChargeListItem: {
       amount: number
       code: string
@@ -4228,6 +4241,7 @@ export interface components {
       description: string | null
       dueDate: string
       id: string
+      lateFees: components['schemas']['ChargeLateFees']
       payerName: string | null
       propertyTitle: string | null
       receipt: components['schemas']['ChargeReceipt']

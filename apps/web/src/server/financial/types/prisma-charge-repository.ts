@@ -1,4 +1,5 @@
 import type {
+  AgencyLateFeeSettings,
   Charge,
   ChargeReceipt,
   Contract,
@@ -20,6 +21,9 @@ export type ChargeWithRelations = Charge & {
         parties: Pick<ContractParty, 'name' | 'email'>[]
       })
     | null
+  tenant: {
+    lateFeeSettings: Pick<AgencyLateFeeSettings, 'lateFeeRate' | 'monthlyInterestRate'> | null
+  }
 }
 
 export type ReceivableMonthTotalsRow = {

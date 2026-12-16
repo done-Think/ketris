@@ -5,6 +5,7 @@ import { calendarMonthDateRange } from '@shared/contracts/time/time-zone-calenda
 import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
 import type { ChargeRepository } from '../application/ports/charge-repository.port'
+import { resolveChargeLateFeeRates } from '../domain/charge-late-fees'
 import { openChargeStatuses } from '../domain/charge-status'
 import { ChargeConcurrentChangeError } from '../domain/errors'
 import type {
@@ -63,6 +64,9 @@ const chargeInclude = {
       parties: { where: { role: 'RENTER' as const }, select: { name: true, email: true } },
     },
   },
+  tenant: {
+    select: { lateFeeSettings: { select: { lateFeeRate: true, monthlyInterestRate: true } } },
+  },
 } as const
 
 const fieldColumns: Record<ChargeEditableField, string> = {
@@ -120,6 +124,35 @@ function toStoredCharge(charge: ChargeWithRelations): StoredCharge {
       : null,
     payerName: payer?.name ?? null,
     payerEmail: payer?.email ?? null,
+    lateFeeRates: resolveChargeLateFeeRates({
+      type: charge.type,
+      contractRates: charge.contract
+        ? {
+            lateFeeRate: charge.contract.lateFeeRate?.toNumber() ?? null,
+            monthlyInterestRate: charge.contract.monthlyInterestRate?.toNumber() ?? null,
+          }
+        : null,
+      defaults: charge.tenant.lateFeeSettings
+        ? {
+            lateFeeRate: charge.tenant.lateFeeSettings.lateFeeRate.toNumber(),
+            monthlyInterestRate: charge.tenant.lateFeeSettings.monthlyInterestRate.toNumber(),
+          }
+        : null,
+    }),
+    paidAmounts:
+      charge.paidAmount &&
+      charge.lateFeeAmount &&
+      charge.interestAmount &&
+      charge.paidLateFeeRate &&
+      charge.paidInterestRate
+        ? {
+            paidAmount: charge.paidAmount.toNumber(),
+            lateFeeAmount: charge.lateFeeAmount.toNumber(),
+            interestAmount: charge.interestAmount.toNumber(),
+            lateFeeRate: charge.paidLateFeeRate.toNumber(),
+            monthlyInterestRate: charge.paidInterestRate.toNumber(),
+          }
+        : null,
   }
 }
 
@@ -306,6 +339,9 @@ export class PrismaChargeRepository implements ChargeRepository {
           propertyTitle: charge.propertyTitle,
           receipt: charge.receipt,
           updatedAt: charge.updatedAt,
+          paidAt: charge.paidAt,
+          lateFeeRates: charge.lateFeeRates,
+          paidAmounts: charge.paidAmounts,
         }
       }),
       totalCount,
@@ -422,6 +458,11 @@ export class PrismaChargeRepository implements ChargeRepository {
         paidById: actor.actorId,
         paymentMethod: payment.paymentMethod,
         currentReceiptId: receipt?.id ?? null,
+        paidAmount: payment.amounts?.paidAmount ?? null,
+        lateFeeAmount: payment.amounts?.lateFeeAmount ?? null,
+        interestAmount: payment.amounts?.interestAmount ?? null,
+        paidLateFeeRate: payment.amounts?.lateFeeRate ?? null,
+        paidInterestRate: payment.amounts?.monthlyInterestRate ?? null,
       })
       await recordChargeAudit(tx, {
         tenantId: current.tenantId,
@@ -435,6 +476,7 @@ export class PrismaChargeRepository implements ChargeRepository {
         snapshot: {
           paidAt: payment.paidAt.toISOString(),
           paymentMethod: payment.paymentMethod,
+          ...payment.amounts,
         },
       })
     })
@@ -455,6 +497,11 @@ export class PrismaChargeRepository implements ChargeRepository {
         paidById: null,
         paymentMethod: null,
         currentReceiptId: null,
+        paidAmount: null,
+        lateFeeAmount: null,
+        interestAmount: null,
+        paidLateFeeRate: null,
+        paidInterestRate: null,
       })
       await recordChargeAudit(tx, {
         tenantId: current.tenantId,
@@ -469,6 +516,7 @@ export class PrismaChargeRepository implements ChargeRepository {
         snapshot: {
           paidAt: current.paidAt?.toISOString() ?? null,
           paymentMethod: current.paymentMethod,
+          ...current.paidAmounts,
         },
       })
     })

@@ -6042,6 +6042,30 @@
         },
         "required": ["id", "name", "contentType", "size", "uploadedAt"]
       },
+      "ChargeLateFees": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "lateFeeRate": { "type": "number", "description": "Multa aplicada, em percentual." },
+          "monthlyInterestRate": {
+            "type": "number",
+            "description": "Juros ao mês aplicados, em percentual."
+          },
+          "daysLate": { "type": "integer", "minimum": 0 },
+          "lateFee": { "type": "number" },
+          "interest": { "type": "number" },
+          "total": { "type": "number", "description": "Valor original mais multa e juros." }
+        },
+        "required": [
+          "lateFeeRate",
+          "monthlyInterestRate",
+          "daysLate",
+          "lateFee",
+          "interest",
+          "total"
+        ],
+        "description": "Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos."
+      },
       "ChargeListItem": {
         "type": "object",
         "properties": {
@@ -6061,7 +6085,8 @@
           "payerName": { "type": "string", "nullable": true },
           "propertyTitle": { "type": "string", "nullable": true },
           "receipt": { "$ref": "#/components/schemas/ChargeReceipt" },
-          "updatedAt": { "type": "string" }
+          "updatedAt": { "type": "string" },
+          "lateFees": { "$ref": "#/components/schemas/ChargeLateFees" }
         },
         "required": [
           "id",
@@ -6076,7 +6101,8 @@
           "payerName",
           "propertyTitle",
           "receipt",
-          "updatedAt"
+          "updatedAt",
+          "lateFees"
         ]
       },
       "ChargeStatusCounts": {
@@ -6129,7 +6155,8 @@
           "propertyTitle": { "type": "string", "nullable": true },
           "propertyAddress": { "type": "string", "nullable": true },
           "payerName": { "type": "string", "nullable": true },
-          "payerEmail": { "type": "string", "nullable": true }
+          "payerEmail": { "type": "string", "nullable": true },
+          "lateFees": { "$ref": "#/components/schemas/ChargeLateFees" }
         },
         "required": [
           "id",
@@ -6153,7 +6180,8 @@
           "propertyTitle",
           "propertyAddress",
           "payerName",
-          "payerEmail"
+          "payerEmail",
+          "lateFees"
         ]
       },
       "ChargeResponse": {
@@ -16669,7 +16697,7 @@
       "post": {
         "tags": ["Financial"],
         "summary": "Registra o pagamento de uma cobrança pendente, agendada ou atrasada",
-        "description": "Grava quem deu baixa. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.",
+        "description": "Grava quem deu baixa. Em cobrança a receber de contrato, grava também o valor recebido com a multa e os juros calculados para paidAt (lateFees na resposta); o estorno apaga esses valores. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {

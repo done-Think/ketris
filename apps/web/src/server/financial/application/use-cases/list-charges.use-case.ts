@@ -1,6 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { withChargeState } from '../../domain/charge-late-fees'
 import type {
   ChargeListItem,
   ChargeListResult,
@@ -37,7 +37,7 @@ export class ListChargesUseCase {
     const result = await this.chargeRepository.findMany({ ...filters, scope, today })
 
     return {
-      items: result.items.map((item) => withEffectiveStatus(item, today)),
+      items: result.items.map((item) => withChargeState(item, today)),
       totalCount: result.totalCount,
       statusCounts: result.statusCounts,
     }
