@@ -60,12 +60,12 @@ it.each([
   { owner: { ...valid.owner, phone: '123' } },
   { owner: { ...valid.owner, cpf: '11111111111' } },
   { notes: 'a'.repeat(10001) },
-])('recusa criação e edição com entrada inválida: %o', (invalid) => {
+])('refuses create and edit with invalid input: %o', (invalid) => {
   expect(createContractRequestSchema.safeParse({ ...valid, ...invalid }).success).toBe(false)
   expect(editContractRequestSchema.safeParse({ ...validEdit, ...invalid }).success).toBe(false)
 })
 
-it('preserva centavos, limite máximo e datas válidas inclusive em ano bissexto', () => {
+it('keeps cents, the maximum limit and valid dates, including in a leap year', () => {
   const result = createContractRequestSchema.parse({
     ...valid,
     amount: 9999999999.99,
@@ -85,11 +85,11 @@ it.each([
   [listContractsQuerySchema, { page: 1 }],
   [initContractDocumentRequestSchema, { name: 'final.pdf', size: 512, sha256: 'd'.repeat(64) }],
   [confirmContractDocumentRequestSchema, { uploadToken: 'token' }],
-] as const)('recusa campos desconhecidos sem descartá-los silenciosamente', (schema, input) => {
+] as const)('refuses unknown fields instead of dropping them silently', (schema, input) => {
   expect(schema.safeParse({ ...input, unsupported: 'Não descartar' }).success).toBe(false)
 })
 
-it('recusa campos desconhecidos dentro das partes e não permite trocar origem ou imóvel na edição', () => {
+it('refuses unknown fields inside the parties and does not allow changing the origin or property on edit', () => {
   expect(
     createContractRequestSchema.safeParse({
       ...valid,
@@ -104,7 +104,7 @@ it('recusa campos desconhecidos dentro das partes e não permite trocar origem o
   )
 })
 
-it('recusa a mesma pessoa como locador, locatário ou fiador, na criação e na edição', () => {
+it('refuses the same person as landlord, renter or guarantor, on create and on edit', () => {
   const sameTenant = createContractRequestSchema.safeParse({
     ...valid,
     tenant: { ...valid.tenant, cpf: '529.982.247-25' },

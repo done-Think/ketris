@@ -5,6 +5,7 @@ export const dashboardQueryKeys = {
     [...dashboardQueryKeys.all, tenantId, userId, 'overview'] as const,
   agencyOverview: (tenantId: string) =>
     [...dashboardQueryKeys.all, tenantId, 'agency-overview'] as const,
+  tenantPlan: (tenantId: string) => [...dashboardQueryKeys.all, tenantId, 'tenant-plan'] as const,
   agencyOnboarding: (tenantId: string) =>
     [...dashboardQueryKeys.all, tenantId, 'agency-onboarding'] as const,
 }

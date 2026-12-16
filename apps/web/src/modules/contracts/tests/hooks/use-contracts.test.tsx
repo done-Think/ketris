@@ -27,7 +27,7 @@ function setup() {
   return { client, wrapper: Wrapper }
 }
 
-it('não reaproveita lista ou detalhe de outro usuário ou papel da mesma imobiliária', async () => {
+it('does not reuse the list or detail of another user or role of the same agency', async () => {
   vi.spyOn(contractsService, 'get').mockImplementation(async () =>
     apiContractFixture({ code: identity.id + ':' + identity.role }),
   )
@@ -60,7 +60,7 @@ it('não reaproveita lista ou detalhe de outro usuário ou papel da mesma imobil
   await waitFor(() => expect(hook.result.current.detail.data?.code).toBe('agent:RENTER'))
 })
 
-it('envia a evidência selecionada e invalida os dados relacionados após o registro manual', async () => {
+it('submits the selected evidence and invalidates the related data after manual recording', async () => {
   const sign = vi.spyOn(contractsService, 'signParty').mockResolvedValue(apiContractFixture())
   const { client, wrapper } = setup()
   const invalidate = vi.spyOn(client, 'invalidateQueries')

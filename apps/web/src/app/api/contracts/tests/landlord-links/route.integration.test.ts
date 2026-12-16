@@ -11,7 +11,7 @@ import { POST as confirmLink } from '../../[id]/parties/[partyId]/link-user/rout
 
 const tenantIds: string[] = []
 
-describe('A imobiliária vincula a parte Locador à conta do dono do imóvel', () => {
+describe('The agency links the Landlord party to the property owner account', () => {
   let s: Awaited<ReturnType<typeof createLandlordScenario>>
 
   beforeEach(async () => {
@@ -35,13 +35,13 @@ describe('A imobiliária vincula a parte Locador à conta do dono do imóvel', (
   const linkedUser = async () =>
     (await prisma.contractParty.findUniqueOrThrow({ where: { id: s.party.id } })).userId
 
-  it('vincula a parte Locador à conta de dono de imóvel com o mesmo e-mail', async () => {
+  it('links the Landlord party to the property owner account with the same e-mail', async () => {
     expect((await link()).status).toBe(200)
     expect(await linkedUser()).toBe(s.landlord.id)
     expect((await link()).status).toBe(200)
   })
 
-  it('recusa conta de outro e-mail, de locatário, inativa ou de imobiliária', async () => {
+  it('refuses an account with another e-mail, a renter account, an inactive account or an agency account', async () => {
     const other = await createLandlordUser(
       (await createLandlordTenant(tenantIds, 'INDIVIDUAL', 'Outra pessoa')).id,
       'OWNER',
@@ -63,7 +63,7 @@ describe('A imobiliária vincula a parte Locador à conta do dono do imóvel', (
     expect(await linkedUser()).toBeNull()
   })
 
-  it('só a gestão da imobiliária do contrato pode vincular', async () => {
+  it('only the management of the contract agency can link', async () => {
     expect((await link(s.agent.token)).status).toBe(403)
     expect((await link(s.landlord.token)).status).toBe(404)
     expect(await linkedUser()).toBeNull()

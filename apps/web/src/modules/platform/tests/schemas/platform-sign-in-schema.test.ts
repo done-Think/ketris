@@ -5,7 +5,7 @@ import { createPlatformSignInSchema } from '../../schemas/platform-sign-in-schem
 const schema = createPlatformSignInSchema((key) => key)
 
 describe('platformSignInSchema', () => {
-  it('aceita e-mail e senha válidos', () => {
+  it('accepts a valid e-mail and password', () => {
     const result = schema.safeParse({
       email: 'alysson@ketris.dev',
       password: 'segredo123',
@@ -14,13 +14,13 @@ describe('platformSignInSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita e-mail inválido', () => {
+  it('rejects an invalid e-mail', () => {
     const result = schema.safeParse({ email: 'nao-e-email', password: 'segredo123' })
 
     expect(result.success).toBe(false)
   })
 
-  it('rejeita e-mail ou senha vazios', () => {
+  it('rejects an empty e-mail or password', () => {
     expect(schema.safeParse({ email: '', password: 'x' }).success).toBe(false)
     expect(schema.safeParse({ email: 'alysson@ketris.dev', password: '' }).success).toBe(false)
   })

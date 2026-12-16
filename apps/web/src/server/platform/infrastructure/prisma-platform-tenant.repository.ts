@@ -145,7 +145,12 @@ export class PrismaPlatformTenantRepository implements PlatformTenantRepository 
       }),
       prisma.user.groupBy({
         by: ['tenantId'],
-        where: { ...scope, role: { in: ['AGENT', 'OWNER'] }, active: true },
+        where: {
+          ...scope,
+          role: { in: ['AGENT', 'OWNER'] },
+          active: true,
+          membershipApprovedAt: { not: null },
+        },
         _count: { _all: true },
       }),
     ])

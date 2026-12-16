@@ -11,7 +11,7 @@ import { GET as listOwners } from '../owners/route'
 import { GET as getProperty, PATCH } from '../[id]/route'
 import { GET as getPublicProperty } from '../../marketplace/properties/[id]/route'
 
-describe('/api/properties (integração)', () => {
+describe('/api/properties (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -168,7 +168,7 @@ describe('/api/properties (integração)', () => {
     })
   }
 
-  it('cria imóvel em rascunho com endereço e mídias', async () => {
+  it('creates a draft property with address and media', async () => {
     const response = await POST(
       buildRequest(
         'POST',
@@ -217,7 +217,7 @@ describe('/api/properties (integração)', () => {
     createdPropertyId = json.property.id
   })
 
-  it('persiste o anúncio e permite limpar suas opções sem publicar automaticamente', async () => {
+  it('persists the listing and allows clearing its options without publishing automatically', async () => {
     const listing = {
       amenities: ['FURNISHED', 'PET_FRIENDLY'],
       negotiationTerms: 'Caução de dois aluguéis',
@@ -251,7 +251,7 @@ describe('/api/properties (integração)', () => {
     expect((await clear.json()).property.listing).toEqual({ ...cleared, negotiationConditions: [] })
   })
 
-  it('lista apenas imóveis do tenant do ator', async () => {
+  it('lists only the properties of the actor tenant', async () => {
     const response = await GET(buildRequest('GET', undefined, actorToken))
     const json = await response.json()
 
@@ -261,7 +261,7 @@ describe('/api/properties (integração)', () => {
     expect(ids).not.toContain(otherTenantPropertyId)
   })
 
-  it('um corretor não vê imóveis de outro corretor da mesma imobiliária na listagem', async () => {
+  it('hides the properties of another broker of the same agency from a broker in the list', async () => {
     const response = await GET(buildRequest('GET', undefined, actorToken))
     const json = await response.json()
 
@@ -270,7 +270,7 @@ describe('/api/properties (integração)', () => {
     expect(ids).not.toContain(otherAgentPropertyId)
   })
 
-  it('o admin da imobiliária vê imóveis de todos os corretores do tenant', async () => {
+  it('shows the agency admin the properties of every broker of the tenant', async () => {
     const response = await GET(buildRequest('GET', undefined, adminToken))
     const json = await response.json()
 
@@ -279,7 +279,7 @@ describe('/api/properties (integração)', () => {
     expect(ids).toContain(otherAgentPropertyId)
   })
 
-  it('cada corretor vê apenas o próprio imóvel na listagem', async () => {
+  it('shows each broker only their own property in the list', async () => {
     const response = await GET(buildRequest('GET', undefined, otherAgentToken))
     const json = await response.json()
 
@@ -288,13 +288,13 @@ describe('/api/properties (integração)', () => {
     expect(ids).not.toContain(createdPropertyId)
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const response = await GET(buildRequest('GET'))
 
     expect(response.status).toBe(401)
   })
 
-  it('retorna 403 quando um RENTER tenta criar imóvel', async () => {
+  it('returns 403 when a RENTER tries to create a property', async () => {
     const response = await POST(
       buildRequest(
         'POST',
@@ -312,7 +312,7 @@ describe('/api/properties (integração)', () => {
     expect(response.status).toBe(403)
     expect(json.error.code).toBe('FORBIDDEN')
   })
-  it('pagina os resultados e mantém contagens no escopo autorizado', async () => {
+  it('paginates the results and keeps the counts within the authorized scope', async () => {
     await prisma.property.createMany({
       data: Array.from({ length: 12 }, (_, index) => ({
         tenantId,
@@ -358,7 +358,7 @@ describe('/api/properties (integração)', () => {
     expect(filtered.counts).toEqual(first.counts)
   })
 
-  it.each(['page=0', 'pageSize=101'])('rejeita paginação inválida: %s', async (query) => {
+  it.each(['page=0', 'pageSize=101'])('rejects invalid pagination: %s', async (query) => {
     const response = await GET(
       new NextRequest(`http://localhost/api/properties?${query}`, {
         headers: { authorization: `Bearer ${actorToken}` },
@@ -367,7 +367,7 @@ describe('/api/properties (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('permite apenas proprietários ativos do mesmo tenant e mantém o vínculo automático do proprietário', async () => {
+  it('allows only active owners of the same tenant and keeps the automatic owner link', async () => {
     const owner = await prisma.user.create({
       data: {
         tenantId,
@@ -447,7 +447,7 @@ describe('/api/properties (integração)', () => {
     expect(newLink.status).toBe(400)
   })
 
-  it('ordena valores de venda e aluguel sobre todo o resultado, antes da paginação', async () => {
+  it('sorts sale and rent values over the whole result, before pagination', async () => {
     const variants = [
       { purpose: 'RENT' as const, price: 1000, rentalPrice: null },
       { purpose: 'SALE' as const, price: 300000, rentalPrice: null },
@@ -511,7 +511,7 @@ describe('/api/properties (integração)', () => {
       ['RENTED', 'PUBLISHED', 'DRAFT', 'INACTIVE', 'SOLD'],
     ],
   ] as const)(
-    'ordena rótulos em %s antes de paginar e mantém o isolamento por tenant',
+    'sorts labels in %s before paginating and keeps tenant isolation',
     async (locale, typeOrder, statusOrder) => {
       const prefix = `Labels-${locale}-${randomUUID()}`
       const types = [
@@ -678,7 +678,7 @@ describe('/api/properties (integração)', () => {
     expect(publicBody.property).not.toHaveProperty('tenantId')
   })
 
-  it('rejeita um idioma desconhecido na ordenação', async () => {
+  it('rejects an unknown locale in sorting', async () => {
     const response = await GET(
       new NextRequest('http://localhost/api/properties?locale=invalid&sortBy=type', {
         headers: { authorization: `Bearer ${actorToken}` },

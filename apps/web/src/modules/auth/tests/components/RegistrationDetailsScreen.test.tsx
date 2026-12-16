@@ -67,7 +67,7 @@ describe('RegistrationDetailsScreen', () => {
     })
   })
 
-  it('mostra passo 2 de 3 nos dados e passo 3 de 3 na confirmação do e-mail e no cadastro enviado', async () => {
+  it('shows step 2 of 3 on the details and step 3 of 3 on the e-mail confirmation and the submitted signup', async () => {
     const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'PENDING_APPROVAL',
@@ -96,7 +96,7 @@ describe('RegistrationDetailsScreen', () => {
     expect(screen.getByText('Passo 3 de 3')).toBeInTheDocument()
   }, 20000)
 
-  it('troca pra tela de confirmação quando o cadastro fica pendente de aprovação', async () => {
+  it('switches to the confirmation screen when the signup is pending approval', async () => {
     const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'PENDING_APPROVAL',
@@ -113,7 +113,7 @@ describe('RegistrationDetailsScreen', () => {
     expect(screen.queryByRole('button', { name: 'Criar conta' })).not.toBeInTheDocument()
   }, 20000)
 
-  it('pede confirmação de e-mail antes de redirecionar quando o cadastro é concluído', async () => {
+  it('asks for e-mail confirmation before redirecting when the signup is complete', async () => {
     const user = setupUser()
     vi.mocked(authService.confirmSignupCode).mockResolvedValue({
       outcome: 'REGISTERED',
@@ -151,7 +151,7 @@ describe('RegistrationDetailsScreen', () => {
     await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith('/dashboard'))
   }, 20000)
 
-  it('mostra a mensagem de erro sem trocar de tela quando o cadastro falha', async () => {
+  it('shows the error message without switching screens when the signup fails', async () => {
     const user = setupUser()
     vi.mocked(registrationService.register).mockRejectedValue({
       isAxiosError: true,

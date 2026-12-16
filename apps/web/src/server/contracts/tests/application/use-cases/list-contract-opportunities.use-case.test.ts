@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ListContractOpportunitiesUseCase } from '../../../application/use-cases/list-contract-opportunities.use-case'
 
-describe('catálogo de oportunidades de Contracts', () => {
-  it('aplica o tenant do gestor e encaminha a busca e paginação', async () => {
+describe('Contracts opportunity catalog', () => {
+  it('applies the manager tenant and forwards the search and pagination', async () => {
     const page = { items: [], totalCount: 0, page: 2, pageSize: 25 }
     const list = vi.fn().mockResolvedValue(page)
     expect(
@@ -23,7 +23,7 @@ describe('catálogo de oportunidades de Contracts', () => {
     })
   })
 
-  it('restringe as oportunidades do corretor aos imóveis sob sua responsabilidade', async () => {
+  it('restricts the broker opportunities to the properties they are responsible for', async () => {
     const list = vi.fn()
     await new ListContractOpportunitiesUseCase({ list }).execute({
       actorTenantId: 'agency',
@@ -41,7 +41,7 @@ describe('catálogo de oportunidades de Contracts', () => {
   })
 
   it.each(['PROPERTY_OWNER', 'RENTER'] as const)(
-    'recusa o perfil %s antes de consultar dados',
+    'refuses the %s profile before querying data',
     (role) => {
       const list = vi.fn()
       expect(() =>

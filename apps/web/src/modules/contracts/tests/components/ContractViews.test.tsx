@@ -27,7 +27,7 @@ function show(element: React.ReactNode) {
 }
 const summary = { total: 26, active: 10, expiring30: 3, expiring90: 7, closed: 2 }
 
-it('usa paginação no servidor e mantém os indicadores completos ao selecionar o filtro', async () => {
+it('uses server pagination and keeps the full indicators when the filter is selected', async () => {
   const list = vi
     .spyOn(contractsService, 'list')
     .mockResolvedValue({ items: [], totalCount: 26, summary })
@@ -46,14 +46,14 @@ it('usa paginação no servidor e mantém os indicadores completos ao selecionar
   expect(screen.getByText(/Vencendo em 30d/)).toBeInTheDocument()
 })
 
-it('mostra erro recuperável no detalhe para falha de rede sem apresentar 404', async () => {
+it('shows a recoverable error in the detail for a network failure without showing 404', async () => {
   vi.spyOn(contractsService, 'get').mockRejectedValue(new AxiosError('Network error'))
   show(<ContractDetailDashboardPage contractId="contract" />)
   expect(await screen.findByText('Não foi possível carregar o contrato.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
 })
 
-it('renderiza dados e ações reais, removendo edição após a primeira assinatura', async () => {
+it('renders real data and actions, removing edit after the first signature', async () => {
   const contract = apiContractFixture()
   contract.parties[0].signatureStatus = 'SIGNED'
   contract.parties[0].signatureMethod = 'MANUAL'
@@ -75,7 +75,7 @@ it('renderiza dados e ações reais, removendo edição após a primeira assinat
   ).not.toBeInTheDocument()
 })
 
-it('não permite avançar o cadastro sem uma proposta aceita selecionada', async () => {
+it('does not allow moving the contract wizard forward without a selected accepted proposal', async () => {
   vi.spyOn(contractsService, 'opportunities').mockResolvedValue({
     items: [],
     totalCount: 0,
@@ -88,7 +88,7 @@ it('não permite avançar o cadastro sem uma proposta aceita selecionada', async
   expect(screen.queryByLabelText('Nome do locador')).not.toBeInTheDocument()
 })
 
-it('apresenta a ação real de criação no estado vazio somente quando autorizada', () => {
+it('shows the real create action in the empty state only when authorized', () => {
   const create = vi.fn()
   const { rerender } = render(<ContractsEmptyState onCreateContract={create} />)
   fireEvent.click(screen.getByRole('button', { name: 'Gerar contrato' }))
@@ -97,7 +97,7 @@ it('apresenta a ação real de criação no estado vazio somente quando autoriza
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
 
-it('mostra para a imobiliária o botão de vínculo do locador e confirma pelo e-mail da parte', async () => {
+it('shows the agency the landlord link button and confirms by the party e-mail', async () => {
   vi.spyOn(contractsService, 'get').mockResolvedValue(apiContractFixture({ status: 'ACTIVE' }))
   vi.spyOn(contractsService, 'history').mockResolvedValue({
     items: [],

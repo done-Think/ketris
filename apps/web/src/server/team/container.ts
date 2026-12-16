@@ -26,8 +26,10 @@ import { RejectMembershipRequestUseCase } from './application/use-cases/reject-m
 import { PrismaTeamInvitationRepository } from './infrastructure/prisma-team-invitation.repository'
 import { PrismaTeamMembershipRequestRepository } from './infrastructure/prisma-team-membership-request.repository'
 import { PrismaTeamRepository } from './infrastructure/prisma-team.repository'
+import { PlatformTeamPlanCapacity } from './infrastructure/platform-team-plan-capacity'
 
 const teamRepository = new PrismaTeamRepository()
+const teamPlanCapacity = new PlatformTeamPlanCapacity()
 const invitationRepository = new PrismaTeamInvitationRepository()
 const membershipRequestRepository = new PrismaTeamMembershipRequestRepository()
 const passwordHasher = new BcryptPasswordHasher()
@@ -40,13 +42,14 @@ export const teamContainer = {
   transferBrokerPortfolioUseCase: new TransferBrokerPortfolioUseCase(teamRepository),
   shareBrokerPortfolioUseCase: new ShareBrokerPortfolioUseCase(teamRepository),
   deactivateBrokerUseCase: new DeactivateBrokerUseCase(teamRepository),
-  activateBrokerUseCase: new ActivateBrokerUseCase(teamRepository),
+  activateBrokerUseCase: new ActivateBrokerUseCase(teamRepository, teamPlanCapacity),
   inviteBrokerUseCase: new InviteBrokerUseCase(
     teamRepository,
     invitationRepository,
     passwordHasher,
     mailer,
     failureReporter,
+    teamPlanCapacity,
   ),
   resendTeamInvitationUseCase: new ResendTeamInvitationUseCase(
     teamRepository,

@@ -3809,6 +3809,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/tenants/current/plan': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Plano da própria conta, com o uso, a capacidade e a mensalidade estimada (só OWNER) */
+    get: operations['getTenantsCurrentPlan']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/tenants/search': {
     parameters: {
       query?: never
@@ -6349,6 +6366,20 @@ export interface components {
       outcome: 'PENDING_EMAIL_VERIFICATION'
       tenantId: string
     }
+    PlanCapacity: {
+      /** @description true quando o plano não cobra unidade extra: passar do incluído fica bloqueado. */
+      blocksOverage: boolean
+      includedUnits: number
+      remainingUnits: number
+      /**
+       * @description NEAR_LIMIT a partir de 80% do incluído ou quando falta 1 unidade.
+       * @enum {string}
+       */
+      state: 'AVAILABLE' | 'NEAR_LIMIT' | 'LIMIT_REACHED'
+      /** @enum {string} */
+      usageUnit: 'PROPERTIES' | 'BROKERS'
+      used: number
+    }
     PlatformFinanceResponse: {
       accounts: components['schemas']['PlatformTenant'][]
       byAccountType: {
@@ -7337,6 +7368,28 @@ export interface components {
       leads: number
       opportunities: number
       properties: number
+    }
+    TenantPlanResponse: {
+      plan: {
+        /**
+         * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
+         * @example AGENCY
+         * @enum {string}
+         */
+        accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+        capacity: components['schemas']['PlanCapacity']
+        /** @example 9.99 */
+        extraUnitPrice: number
+        monthlyCharge: components['schemas']['MonthlyCharge']
+        /** @example 99.99 */
+        monthlyPrice: number
+        /**
+         * @description Situação da conta na plataforma. Só ACTIVE é cobrada.
+         * @example ACTIVE
+         * @enum {string}
+         */
+        status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+      }
     }
     TenantPropertiesResponse: {
       counts: {
@@ -9352,7 +9405,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9566,7 +9619,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9636,7 +9689,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23968,7 +24021,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail já usado nesta imobiliária. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24299,7 +24352,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24771,6 +24824,65 @@ export interface operations {
         }
       }
       /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentPlan: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Plano do tipo de conta do tenant autenticado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPlanResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) vê o plano. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

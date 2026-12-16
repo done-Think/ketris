@@ -73,7 +73,7 @@ describe('CreateTenantForm', () => {
     vi.mocked(usePlatformPlans).mockReturnValue({ data: plans, isPending: false, isError: false })
   })
 
-  it('mostra os tipos de conta com o preço de cada plano, com imobiliária escolhida', () => {
+  it('shows the account types with the price of each plan, with agency selected', () => {
     renderForm()
 
     const types = screen.getByRole('radiogroup', { name: 'Tipo de conta' })
@@ -87,7 +87,7 @@ describe('CreateTenantForm', () => {
     )
   })
 
-  it('atualiza o resumo ao vivo com nome, identificador, tipo, situação e mensalidade', async () => {
+  it('updates the live summary with name, identifier, type, status and monthly fee', async () => {
     const user = setupUser()
     renderForm()
     const summary = screen.getByRole('complementary', { name: 'Resumo' })
@@ -108,7 +108,7 @@ describe('CreateTenantForm', () => {
     expect(within(summary).getByText('Não é cobrada enquanto estiver em teste.')).toBeVisible()
   })
 
-  it('preenche o identificador a partir do nome até ele ser editado à mão', async () => {
+  it('fills the identifier from the name until it is edited by hand', async () => {
     const user = setupUser()
     renderForm()
     const name = screen.getByLabelText('Nome')
@@ -127,7 +127,7 @@ describe('CreateTenantForm', () => {
     expect(slug).toHaveValue('imobiliaria-sao-joao-ltda')
   }, 20000)
 
-  it('mostra os erros sem enviar quando os campos estão vazios', async () => {
+  it('shows the errors without submitting when the fields are empty', async () => {
     const user = setupUser()
     renderForm()
 
@@ -138,7 +138,7 @@ describe('CreateTenantForm', () => {
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
-  it('envia o tipo de conta e a situação inicial escolhidos', async () => {
+  it('submits the chosen account type and initial status', async () => {
     const user = setupUser()
     mutateAsync.mockResolvedValue({ id: 'tenant-1', name: 'Fernanda Cavalcanti' })
     renderForm()
@@ -159,7 +159,7 @@ describe('CreateTenantForm', () => {
     })
   })
 
-  it('cria como imobiliária ativa quando nada é alterado', async () => {
+  it('creates an active agency when nothing is changed', async () => {
     const user = setupUser()
     mutateAsync.mockResolvedValue({ id: 'tenant-2', name: 'Aurora Imóveis' })
     renderForm()
@@ -175,7 +175,7 @@ describe('CreateTenantForm', () => {
     })
   })
 
-  it('funciona sem os preços enquanto os planos carregam', () => {
+  it('works without the prices while the plans load', () => {
     vi.mocked(usePlatformPlans).mockReturnValue({
       data: undefined,
       isPending: true,
@@ -187,7 +187,7 @@ describe('CreateTenantForm', () => {
     expect(screen.queryByText(/\/mês/)).not.toBeInTheDocument()
   })
 
-  it('não mostra o formulário para quem não tem o papel ADMIN', () => {
+  it('does not show the form to users without the ADMIN role', () => {
     actor.canManage = false
     renderForm()
 

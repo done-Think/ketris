@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { PlanLimitReachedError } from '@server/platform/domain/errors'
+
 import type { User } from '../../../domain/user.entity'
+import type { MembershipPlanCapacity } from '../../../application/ports/membership-plan-capacity.port'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
 import { ApproveUserMembershipUseCase } from '../../../application/use-cases/approve-user-membership.use-case'
 
@@ -18,10 +21,18 @@ function buildUser(overrides: Partial<User> = {}): User {
   }
 }
 
+function planCapacity(
+  assertCanAddBroker: MembershipPlanCapacity['assertCanAddBroker'] = vi
+    .fn()
+    .mockResolvedValue(undefined),
+): MembershipPlanCapacity {
+  return { assertCanAddBroker }
+}
+
 describe('ApproveUserMembershipUseCase', () => {
-  it('lança ForbiddenError quando o ator não é o dono da imobiliária', async () => {
+  it('throws ForbiddenError when the actor is not the agency owner', async () => {
     const userRepository = {} as unknown as UserRepository
-    const useCase = new ApproveUserMembershipUseCase(userRepository)
+    const useCase = new ApproveUserMembershipUseCase(userRepository, planCapacity())
 
     await expect(
       useCase.execute({
@@ -33,11 +44,11 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Apenas a gestão da imobiliária pode aprovar vínculos.')
   })
 
-  it('lança UserNotFoundError quando o alvo não existe', async () => {
+  it('throws UserNotFoundError when the target does not exist', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(null),
     } as unknown as UserRepository
-    const useCase = new ApproveUserMembershipUseCase(userRepository)
+    const useCase = new ApproveUserMembershipUseCase(userRepository, planCapacity())
 
     await expect(
       useCase.execute({
@@ -49,11 +60,11 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Usuário não encontrado.')
   })
 
-  it('lança UserNotFoundError (opaco) quando o alvo é de outro tenant', async () => {
+  it('throws UserNotFoundError (opaque) when the target belongs to another tenant', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser({ tenantId: 'tenant-2' })),
     } as unknown as UserRepository
-    const useCase = new ApproveUserMembershipUseCase(userRepository)
+    const useCase = new ApproveUserMembershipUseCase(userRepository, planCapacity())
 
     await expect(
       useCase.execute({
@@ -65,13 +76,13 @@ describe('ApproveUserMembershipUseCase', () => {
     ).rejects.toThrow('Usuário não encontrado.')
   })
 
-  it('aprova o vínculo pendente', async () => {
+  it('approves the pending membership', async () => {
     const approved = buildUser({ membershipApprovedAt: new Date() })
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser()),
       approveMembership: vi.fn().mockResolvedValue(approved),
     } as unknown as UserRepository
-    const useCase = new ApproveUserMembershipUseCase(userRepository)
+    const useCase = new ApproveUserMembershipUseCase(userRepository, planCapacity())
 
     const result = await useCase.execute({
       actorId: 'admin-1',
@@ -87,12 +98,12 @@ describe('ApproveUserMembershipUseCase', () => {
     expect(result.membershipApprovedAt).not.toBeNull()
   })
 
-  it('é idempotente — aprovar de novo não chama o repositório nem lança erro', async () => {
+  it('is idempotent: approving again neither calls the repository nor throws', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser({ membershipApprovedAt: new Date() })),
       approveMembership: vi.fn(),
     } as unknown as UserRepository
-    const useCase = new ApproveUserMembershipUseCase(userRepository)
+    const useCase = new ApproveUserMembershipUseCase(userRepository, planCapacity())
 
     const result = await useCase.execute({
       actorId: 'admin-1',
@@ -103,5 +114,48 @@ describe('ApproveUserMembershipUseCase', () => {
 
     expect(userRepository.approveMembership).not.toHaveBeenCalled()
     expect(result.membershipApprovedAt).not.toBeNull()
+  })
+
+  it('does not approve when the agency reached the plan broker limit', async () => {
+    const userRepository = {
+      findById: vi.fn().mockResolvedValue(buildUser()),
+      approveMembership: vi.fn(),
+    } as unknown as UserRepository
+    const capacity = planCapacity(vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')))
+
+    await expect(
+      new ApproveUserMembershipUseCase(userRepository, capacity).execute({
+        actorId: 'admin-1',
+        actorTenantId: 'tenant-1',
+        actorRole: 'OWNER',
+        userId: 'agent-1',
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
+    expect(capacity.assertCanAddBroker).toHaveBeenCalledWith('tenant-1')
+    expect(userRepository.approveMembership).not.toHaveBeenCalled()
+  })
+
+  it('does not check the plan for someone who does not manage the agency or for an already approved membership', async () => {
+    const capacity = planCapacity()
+    const approvedTarget = {
+      findById: vi.fn().mockResolvedValue(buildUser({ membershipApprovedAt: new Date() })),
+    } as unknown as UserRepository
+    const input = {
+      actorId: 'admin-1',
+      actorTenantId: 'tenant-1',
+      userId: 'agent-1',
+    }
+
+    await expect(
+      new ApproveUserMembershipUseCase({} as unknown as UserRepository, capacity).execute({
+        ...input,
+        actorRole: 'AGENT',
+      }),
+    ).rejects.toMatchObject({ status: 403 })
+    await new ApproveUserMembershipUseCase(approvedTarget, capacity).execute({
+      ...input,
+      actorRole: 'OWNER',
+    })
+    expect(capacity.assertCanAddBroker).not.toHaveBeenCalled()
   })
 })

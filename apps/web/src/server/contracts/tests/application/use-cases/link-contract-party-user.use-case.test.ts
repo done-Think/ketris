@@ -210,7 +210,7 @@ describe('LinkContractPartyUserUseCase', () => {
   })
 })
 
-it('prioriza o locatário do tenant e ignora contas de outros papéis com o mesmo e-mail', async () => {
+it('prefers the tenant renter and ignores accounts of other roles with the same e-mail', async () => {
   const { users, contracts, useCase } = setup()
   users.findManyByEmail.mockResolvedValue([
     renter,
@@ -225,7 +225,7 @@ it('prioriza o locatário do tenant e ignora contas de outros papéis com o mesm
     expect.objectContaining({ userId: 'local-renter' }),
   )
 })
-it('recusa dois locatários elegíveis fora do tenant sem realizar a escrita', async () => {
+it('refuses two eligible renters outside the tenant without writing', async () => {
   const { users, contracts, useCase } = setup()
   users.findManyByEmail.mockResolvedValue([
     renter,
@@ -234,7 +234,7 @@ it('recusa dois locatários elegíveis fora do tenant sem realizar a escrita', a
   await expect(useCase.execute(input)).rejects.toMatchObject({ status: 409, code: 'CONFLICT' })
   expect(contracts.linkPartyUser).not.toHaveBeenCalled()
 })
-it('preserva a conta já vinculada mesmo que exista uma nova conta local com o mesmo e-mail', async () => {
+it('keeps the already linked account even if a new local account with the same e-mail exists', async () => {
   const { users, useCase } = setup({ ...contract, parties: [{ ...party, userId: renter.id }] })
   users.findManyByEmail.mockResolvedValue([
     renter,
