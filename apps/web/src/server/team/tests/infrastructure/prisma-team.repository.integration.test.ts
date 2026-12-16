@@ -221,6 +221,57 @@ describe('PrismaTeamRepository (integração)', () => {
     expect(metrics.properties.get(destinationId)).toBeUndefined()
   })
 
+  it('não conta como venda do mês o contrato importado por planilha', async () => {
+    const importedProperty = await prisma.property.create({
+      data: {
+        tenantId,
+        responsibleId: ownerId,
+        title: 'Imóvel importado',
+        purpose: 'RENT',
+        type: 'APARTMENT',
+        price: 2500,
+        status: 'RENTED',
+      },
+    })
+    const opportunity = await prisma.opportunity.create({
+      data: {
+        tenantId,
+        propertyId: importedProperty.id,
+        responsibleId: ownerId,
+        interestedName: 'Locatário importado',
+        interestedEmail: `${randomUUID()}@team.example.test`,
+        proposedValue: 2500,
+        status: 'ACCEPTED',
+        archivedAt: now,
+        archivedById: ownerId,
+      },
+    })
+    const contract = await prisma.contract.create({
+      data: {
+        tenantId,
+        propertyId: importedProperty.id,
+        sourceOpportunityId: opportunity.id,
+        code: `TEAM-${randomUUID()}`,
+        amount: 2500,
+        dueDay: 10,
+        startDate: now,
+        endDate: new Date(now.getTime() + 365 * 24 * 3600_000),
+        adjustmentIndex: 'IGPM',
+        guaranteeType: 'DEPOSIT',
+        status: 'ACTIVE',
+        activatedAt: now,
+      },
+    })
+    await prisma.contractAuditEvent.create({
+      data: { tenantId, contractId: contract.id, actorUserId: ownerId, action: 'IMPORTED' },
+    })
+
+    const metrics = await repository.loadMetrics(tenantId, [ownerId, sourceId], period)
+
+    expect(metrics.monthlySales.get(ownerId)).toBeUndefined()
+    expect(metrics.monthlySales.get(sourceId)).toBe(1)
+  })
+
   it('a transferência manual leva só as oportunidades em aberto', async () => {
     const opportunity = (status: 'SENT' | 'REJECTED', archivedAt: Date | null = null) =>
       prisma.opportunity.create({
