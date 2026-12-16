@@ -63,6 +63,8 @@ export interface NewContract {
   adjustmentIndex: AdjustmentIndex
   guaranteeType: ContractGuaranteeType
   notes: string | null
+  lateFeeRate?: number | null
+  monthlyInterestRate?: number | null
   parties: NewContractParty[]
 }
 

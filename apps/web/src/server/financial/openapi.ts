@@ -23,6 +23,10 @@ import {
   chargesResponseSchema,
   financialSummarySchema,
 } from './schemas/charge.schema'
+import {
+  lateFeeSettingsResponseSchema,
+  updateLateFeeSettingsRequestSchema,
+} from './schemas/late-fee-settings.schema'
 
 const json = (schema: ZodTypeAny) => ({ 'application/json': { schema } })
 const error = (description: string) => ({ description, content: json(errorResponseSchema) })
@@ -277,6 +281,38 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
         description: 'Arquivo CSV.',
         content: { 'text/csv': { schema: { type: 'string' } } },
       },
+      400: invalidBody,
+      401: unauthorized,
+      403: ownerOnly,
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/financial/late-fee-settings',
+    tags: ['Financial'],
+    summary: 'Multa e juros padrão da conta',
+    description:
+      'OWNER e AGENT consultam. Valem para os contratos sem multa e juros próprios. Enquanto a conta não define o padrão, a resposta traz 0 e 0 com updatedAt nulo.',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: { description: 'Padrão da conta.', content: json(lateFeeSettingsResponseSchema) },
+      401: unauthorized,
+      403: error('Só OWNER e AGENT consultam.'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'put',
+    path: '/financial/late-fee-settings',
+    tags: ['Financial'],
+    summary: 'Define a multa e os juros padrão da conta (só OWNER)',
+    description:
+      'Multa de 0 a 20% e juros de 0 a 10% ao mês, com até 2 casas decimais. Os contratos sem multa e juros próprios passam a usar os novos valores; os contratos criados depois copiam o padrão do momento.',
+    security: [{ bearerAuth: [] }],
+    request: { body: { content: json(updateLateFeeSettingsRequestSchema) } },
+    responses: {
+      200: { description: 'Padrão salvo.', content: json(lateFeeSettingsResponseSchema) },
       400: invalidBody,
       401: unauthorized,
       403: ownerOnly,
