@@ -11,7 +11,7 @@ import { POST as publish } from '../../[id]/publish/route'
 import { POST as unpublish } from '../../[id]/unpublish/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('/api/properties/{id} (integração)', () => {
+describe('/api/properties/{id} (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -217,7 +217,7 @@ describe('/api/properties/{id} (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('consulta imóvel dentro do tenant do ator', async () => {
+  it('reads a property within the actor tenant', async () => {
     const response = await GET(buildRequest('GET', completePropertyId), context(completePropertyId))
     const json = await response.json()
 
@@ -226,7 +226,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.property.tenantId).toBe(tenantId)
   })
 
-  it('retorna 404 para imóvel de outro tenant', async () => {
+  it('returns 404 for a property of another tenant', async () => {
     const response = await GET(
       buildRequest('GET', otherTenantPropertyId),
       context(otherTenantPropertyId),
@@ -237,7 +237,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.error.code).toBe('NOT_FOUND')
   })
 
-  it('atualiza imóvel do tenant do ator', async () => {
+  it('updates a property of the actor tenant', async () => {
     const response = await PATCH(
       buildRequest('PATCH', completePropertyId, { title: 'Casa atualizada' }),
       context(completePropertyId),
@@ -248,7 +248,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.property.title).toBe('Casa atualizada')
   })
 
-  it('preserva IDs e datas de mídia ao reordenar, atualizar e remover itens', async () => {
+  it('preserves media IDs and dates when reordering, updating and removing items', async () => {
     const original = await prisma.propertyMedia.findFirstOrThrow({
       where: { propertyId: completePropertyId },
     })
@@ -297,7 +297,7 @@ describe('/api/properties/{id} (integração)', () => {
     ).toEqual(remaining.updatedAt)
   })
 
-  it('publica imóvel completo', async () => {
+  it('publishes a complete property', async () => {
     const response = await publish(
       buildRequest('POST', completePropertyId),
       context(completePropertyId),
@@ -309,7 +309,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.property.publishedAt).toBeTruthy()
   })
 
-  it('bloqueia publicação de imóvel incompleto', async () => {
+  it('blocks the publication of an incomplete property', async () => {
     const response = await publish(
       buildRequest('POST', incompletePropertyId),
       context(incompletePropertyId),
@@ -321,7 +321,7 @@ describe('/api/properties/{id} (integração)', () => {
   })
 
   it.each(['RENTED', 'SOLD'] as const)(
-    'não publica um imóvel %s e mantém o status (409)',
+    'does not publish a %s property and keeps its status (409)',
     async (status) => {
       const property = await prisma.property.create({
         data: {
@@ -357,7 +357,7 @@ describe('/api/properties/{id} (integração)', () => {
     },
   )
 
-  it('permite que a gestão despublique o imóvel e bloqueia o corretor responsável', async () => {
+  it('lets management unpublish the property and blocks the responsible broker', async () => {
     const beforeUnpublish = await prisma.property.findUniqueOrThrow({
       where: { id: completePropertyId },
     })
@@ -378,7 +378,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(json.property.publishedAt).toBe(beforeUnpublish.publishedAt?.toISOString())
   })
 
-  it('inativa o imóvel pelo DELETE e preserva seus dados', async () => {
+  it('inactivates the property through DELETE and preserves its data', async () => {
     const response = await DELETE(
       buildRequest('DELETE', incompletePropertyId),
       context(incompletePropertyId),
@@ -390,7 +390,7 @@ describe('/api/properties/{id} (integração)', () => {
     expect(afterDelete?.status).toBe('INACTIVE')
   })
 
-  it('inativa o imóvel mesmo com uma proposta vinculada', async () => {
+  it('inactivates the property even with a linked proposal', async () => {
     const propertyWithOpportunity = await prisma.property.create({
       data: {
         tenantId,
@@ -428,8 +428,8 @@ describe('/api/properties/{id} (integração)', () => {
     ).toBe(1)
   })
 
-  describe('permissões: dono, admin da imobiliária e outro corretor', () => {
-    it('retorna 404 quando outro corretor da mesma imobiliária tenta ver o imóvel', async () => {
+  describe('permissions: owner, agency admin and another broker', () => {
+    it('returns 404 when another broker of the same agency tries to view the property', async () => {
       const response = await GET(
         buildRequest('GET', ownedByActorPropertyId, undefined, otherAgentToken),
         context(ownedByActorPropertyId),
@@ -438,7 +438,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(response.status).toBe(404)
     })
 
-    it('permite que o admin da imobiliária veja o imóvel de outro corretor', async () => {
+    it('lets the agency admin view the property of another broker', async () => {
       const response = await GET(
         buildRequest('GET', ownedByActorPropertyId, undefined, adminToken),
         context(ownedByActorPropertyId),
@@ -449,7 +449,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(json.property.id).toBe(ownedByActorPropertyId)
     })
 
-    it('retorna 404 quando outro corretor da mesma imobiliária tenta editar o imóvel', async () => {
+    it('returns 404 when another broker of the same agency tries to edit the property', async () => {
       const response = await PATCH(
         buildRequest(
           'PATCH',
@@ -463,7 +463,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(response.status).toBe(404)
     })
 
-    it('permite que o admin da imobiliária edite o imóvel de outro corretor', async () => {
+    it('lets the agency admin edit the property of another broker', async () => {
       const response = await PATCH(
         buildRequest('PATCH', ownedByActorPropertyId, { title: 'Editado pelo admin' }, adminToken),
         context(ownedByActorPropertyId),
@@ -474,7 +474,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(json.property.title).toBe('Editado pelo admin')
     })
 
-    it('retorna 404 quando outro corretor da mesma imobiliária tenta publicar o imóvel', async () => {
+    it('returns 404 when another broker of the same agency tries to publish the property', async () => {
       const response = await publish(
         buildRequest('POST', ownedByActorPropertyId, undefined, otherAgentToken),
         context(ownedByActorPropertyId),
@@ -483,7 +483,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(response.status).toBe(404)
     })
 
-    it('permite que o admin da imobiliária publique o imóvel de outro corretor', async () => {
+    it('lets the agency admin publish the property of another broker', async () => {
       const response = await publish(
         buildRequest('POST', ownedByActorPropertyId, undefined, adminToken),
         context(ownedByActorPropertyId),
@@ -494,7 +494,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(json.property.status).toBe('PUBLISHED')
     })
 
-    it('retorna 404 quando outro corretor da mesma imobiliária tenta despublicar o imóvel', async () => {
+    it('returns 404 when another broker of the same agency tries to unpublish the property', async () => {
       const response = await unpublish(
         buildRequest('POST', ownedByActorPropertyId, undefined, otherAgentToken),
         context(ownedByActorPropertyId),
@@ -503,7 +503,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(response.status).toBe(404)
     })
 
-    it('retorna 404 quando outro corretor da mesma imobiliária tenta excluir o imóvel', async () => {
+    it('returns 404 when another broker of the same agency tries to delete the property', async () => {
       const response = await DELETE(
         buildRequest('DELETE', ownedByActorPropertyId, undefined, otherAgentToken),
         context(ownedByActorPropertyId),
@@ -512,7 +512,7 @@ describe('/api/properties/{id} (integração)', () => {
       expect(response.status).toBe(404)
     })
 
-    it('impede que o corretor responsável inative o imóvel publicado da imobiliária', async () => {
+    it('prevents the responsible broker from inactivating the published agency property', async () => {
       const beforeInactivation = await prisma.property.findUniqueOrThrow({
         where: { id: ownedByActorPropertyId },
       })
