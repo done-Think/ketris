@@ -41,6 +41,7 @@ export function PropertyDetailDashboardPage({
   const t = useTranslations('properties.detail')
   const renterT = useTranslations('properties.dashboard.renter')
   const detailT = useTranslations('properties.detail')
+  const createT = useTranslations('properties.create')
   const { enqueueSnackbar } = useSnackbar()
   const router = useRouter()
   const mappingOptions = useDashboardPropertyMappingOptions()
@@ -85,7 +86,12 @@ export function PropertyDetailDashboardPage({
       await publishProperty.mutateAsync(propertyId)
       enqueueSnackbar(t('publishSuccess'), { variant: 'success' })
     } catch (error) {
-      enqueueSnackbar(extractErrorMessage(error, t('publishError')), { variant: 'error' })
+      enqueueSnackbar(
+        extractErrorMessage(error, t('publishError'), {
+          PLAN_LIMIT_REACHED: createT('planLimitReached'),
+        }),
+        { variant: 'error' },
+      )
     }
   }
 

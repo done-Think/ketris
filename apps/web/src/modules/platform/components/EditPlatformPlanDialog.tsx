@@ -27,7 +27,7 @@ import { extractErrorMessage } from '@shared/utils/error-message'
 import { useUpdatePlatformPlan } from '../hooks/use-platform-billing'
 import { createPlatformPlanSchema } from '../schemas/platform-plan-schema'
 import type { EditPlatformPlanDialogProps, PlatformPlanFormValues } from '../types/platform-plan'
-import { formatLocalizedMoney, parseLocalizedMoney } from '../utils/localized-money'
+import { formatLocalizedMoney, parseLocalizedMoney } from '@shared/lib/utils/localized-money'
 import { calculateMonthlyTotal } from '../utils/plan-pricing'
 import { styles } from '../styles/edit-platform-plan-dialog.styles'
 

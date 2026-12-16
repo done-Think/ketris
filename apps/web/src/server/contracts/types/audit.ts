@@ -5,6 +5,7 @@ export type ContractAuditAction =
   | 'DOCUMENT_UPLOADED'
   | 'CANCELLED'
   | 'CLOSED'
+  | 'IMPORTED'
 
 export interface ContractAuditInput {
   tenantId: string

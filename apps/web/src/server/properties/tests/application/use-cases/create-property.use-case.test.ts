@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
+import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
 import { createRepository, property } from '../../fixtures/property-repository'
 import { CreatePropertyUseCase } from '../../../application/use-cases/create-property.use-case'
 
@@ -13,7 +14,12 @@ describe('CreatePropertyUseCase', () => {
         coordinates: { latitude: -25.42, longitude: -49.27 },
       }),
     }
-    await new CreatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
+    await new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+      geocoder,
+    ).execute({
       actorTenantId: 'tenant-1',
       actorUserId: 'user-1',
       actorRole: 'AGENT',
@@ -43,6 +49,7 @@ describe('CreatePropertyUseCase', () => {
       const saved = await new CreatePropertyUseCase(
         repository,
         createOwnerDirectory(),
+        createPlanCapacity(),
         geocoder,
       ).execute({
         actorTenantId: 'tenant-1',
@@ -66,7 +73,11 @@ describe('CreatePropertyUseCase', () => {
 
   it('always creates the property in the tenant and under the responsibility of the authenticated actor', async () => {
     const repository = createRepository()
-    const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
+    const useCase = new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+    )
 
     await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -90,7 +101,11 @@ describe('CreatePropertyUseCase', () => {
 
   it('blocks a RENTER from creating a property', async () => {
     const repository = createRepository()
-    const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
+    const useCase = new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+    )
 
     expect(() =>
       useCase.execute({

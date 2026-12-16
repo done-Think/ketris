@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   assertPropertyFreeForActivation,
   decideManualSignature,
+  importedContractActivatedAt,
   planContractActivation,
   propertyStatusOnClosure,
   shouldActivateContract,
@@ -272,5 +273,23 @@ describe('assertPropertyFreeForActivation', () => {
     expect(() => assertPropertyFreeForActivation({ otherActiveContracts: 1 })).toThrow(
       ContractPropertyHasActiveContractError,
     )
+  })
+})
+
+describe('importedContractActivatedAt', () => {
+  const now = new Date('2026-12-13T13:00:00.000Z')
+
+  it('keeps a start in the past on the same day in São Paulo', () => {
+    const activatedAt = importedContractActivatedAt(new Date('2025-03-01T00:00:00.000Z'), now)
+
+    expect(activatedAt).toEqual(new Date('2025-03-01T15:00:00.000Z'))
+    expect(
+      new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(activatedAt),
+    ).toBe('01/03/2025')
+  })
+
+  it('uses now for a start in the future or later today in São Paulo', () => {
+    expect(importedContractActivatedAt(new Date('2027-02-01T00:00:00.000Z'), now)).toEqual(now)
+    expect(importedContractActivatedAt(new Date('2026-12-13T00:00:00.000Z'), now)).toEqual(now)
   })
 })

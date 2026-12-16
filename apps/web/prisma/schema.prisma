@@ -65,6 +65,7 @@ model Tenant {
   instagramConnections    InstagramConnection[]
   instagramPublications   InstagramPublication[]
   instagramOAuthStates    InstagramOAuthState[]
+  importRecords           ImportRecord[]
 
   @@map("tenants")
 }
@@ -286,6 +287,7 @@ model User {
   instagramConnections       InstagramConnection[]
   instagramOAuthStates       InstagramOAuthState[]
   instagramPublications      InstagramPublication[]
+  createdImportRecords       ImportRecord[]                @relation("ImportRecordCreatedBy")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -1259,6 +1261,7 @@ enum ContractAuditAction {
   DOCUMENT_UPLOADED
   CANCELLED
   CLOSED
+  IMPORTED
 }
 
 enum ContractAuditActorType {
@@ -2204,4 +2207,27 @@ model InspectionAcknowledgement {
   @@unique([inspectionId, userId])
   @@index([userId])
   @@map("inspection_acknowledgements")
+}
+
+enum ImportRecordKind {
+  PROPERTY
+  CONTRACT
+}
+
+model ImportRecord {
+  id          String           @id @default(cuid())
+  tenantId    String
+  kind        ImportRecordKind
+  externalKey String
+  entityId    String
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation("ImportRecordCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, kind, externalKey])
+  @@index([createdById])
+  @@map("import_records")
 }

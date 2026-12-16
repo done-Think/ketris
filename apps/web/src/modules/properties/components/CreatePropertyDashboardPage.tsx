@@ -97,7 +97,12 @@ export function CreatePropertyDashboardPage({
       if (locationNotice) enqueueSnackbar(t(locationNotice), { variant: 'warning' })
       openProperty(result.property.id)
     } catch (error) {
-      enqueueSnackbar(extractErrorMessage(error, t('createError')), { variant: 'error' })
+      enqueueSnackbar(
+        extractErrorMessage(error, t('createError'), {
+          PLAN_LIMIT_REACHED: t('planLimitReached'),
+        }),
+        { variant: 'error' },
+      )
     }
   }
 
