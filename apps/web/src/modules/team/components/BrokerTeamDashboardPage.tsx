@@ -28,6 +28,7 @@ import {
 } from '@shared/components/layout'
 import { EmptyStatePanel } from '@shared/components/ui'
 import { useListState } from '@shared/hooks/use-list-state'
+import { extractErrorMessage } from '@shared/utils/error-message'
 
 import { useActivateBroker, useResendInvitation, useTeamOverview } from '../hooks/use-team'
 import { styles } from '../styles/team-dashboard-page.styles'
@@ -87,8 +88,13 @@ export function BrokerTeamDashboardPage({ renderMeetingDialog }: BrokerTeamDashb
       try {
         await activate.mutateAsync(member.id)
         enqueueSnackbar(t('dialogs.activated', { name: member.name }), { variant: 'success' })
-      } catch {
-        enqueueSnackbar(t('dialogs.activateError'), { variant: 'error' })
+      } catch (error) {
+        enqueueSnackbar(
+          extractErrorMessage(error, t('dialogs.activateError'), {
+            PLAN_LIMIT_REACHED: t('planLimitReached'),
+          }),
+          { variant: 'error' },
+        )
       }
       return
     }

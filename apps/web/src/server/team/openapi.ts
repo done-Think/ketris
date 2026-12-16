@@ -145,7 +145,11 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
       path: '/team/members/{id}/activate',
       summary: 'Reativa um corretor',
       request: { params: teamMemberIdParamsSchema },
-      responses: { 204: { description: 'Reativado.' }, 404: error('Corretor não encontrado.') },
+      responses: {
+        204: { description: 'Reativado.' },
+        404: error('Corretor não encontrado.'),
+        409: error('A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).'),
+      },
     }),
   )
   registry.registerPath(

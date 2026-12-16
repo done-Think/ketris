@@ -100,10 +100,10 @@ export const authContainer = {
     refreshTokenRepository,
     codeAttemptLimiter,
   ),
-  createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher),
+  createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher, membershipPlanCapacity),
   listUsersUseCase: new ListUsersUseCase(userRepository),
   getUserUseCase: new GetUserUseCase(userRepository),
-  updateUserUseCase: new UpdateUserUseCase(userRepository),
+  updateUserUseCase: new UpdateUserUseCase(userRepository, membershipPlanCapacity),
   deactivateUserUseCase: new DeactivateUserUseCase(userRepository, new PrismaUserPortfolioReader()),
   approveUserMembershipUseCase: new ApproveUserMembershipUseCase(
     userRepository,

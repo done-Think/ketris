@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { PlanLimitReachedError } from '@server/platform/domain/errors'
+
 import { EmailAlreadyInUseError } from '../../../domain/errors'
 import type { User } from '../../../domain/user.entity'
 import type { PasswordHasher } from '../../../application/ports/password-hasher.port'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
 import { CreateUserUseCase } from '../../../application/use-cases/create-user.use-case'
+import { createMembershipPlanCapacity } from '../../fixtures/membership-plan-capacity'
 
 const admin: User = {
   id: 'admin-1',
@@ -50,13 +53,17 @@ function createDeps(overrides?: {
     hash: vi.fn().mockResolvedValue('hash-novo'),
   }
 
-  return { userRepository, passwordHasher }
+  return { userRepository, passwordHasher, planCapacity: createMembershipPlanCapacity() }
 }
 
 describe('CreateUserUseCase', () => {
   it('cria o usuário quando o ator é OWNER e o e-mail não existe no tenant', async () => {
     const deps = createDeps()
-    const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
+    const useCase = new CreateUserUseCase(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.planCapacity,
+    )
 
     const result = await useCase.execute({
       actorId: 'admin-1',
@@ -92,7 +99,11 @@ describe('CreateUserUseCase', () => {
 
   it('lança ForbiddenError quando o ator não é OWNER', async () => {
     const deps = createDeps()
-    const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
+    const useCase = new CreateUserUseCase(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.planCapacity,
+    )
 
     await expect(
       useCase.execute({
@@ -114,7 +125,11 @@ describe('CreateUserUseCase', () => {
       const deps = createDeps({
         findById: vi.fn().mockResolvedValue({ ...admin, tenantAccountType }),
       })
-      const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
+      const useCase = new CreateUserUseCase(
+        deps.userRepository,
+        deps.passwordHasher,
+        deps.planCapacity,
+      )
 
       await expect(
         useCase.execute({
@@ -134,7 +149,11 @@ describe('CreateUserUseCase', () => {
 
   it('lança EmailAlreadyInUseError quando já existe usuário com o e-mail no mesmo tenant', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(admin) })
-    const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
+    const useCase = new CreateUserUseCase(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.planCapacity,
+    )
 
     await expect(
       useCase.execute({
@@ -152,7 +171,11 @@ describe('CreateUserUseCase', () => {
 
   it('checa duplicidade somente no tenant do ator', async () => {
     const deps = createDeps()
-    const useCase = new CreateUserUseCase(deps.userRepository, deps.passwordHasher)
+    const useCase = new CreateUserUseCase(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.planCapacity,
+    )
 
     await useCase.execute({
       actorId: 'admin-1',
@@ -165,5 +188,50 @@ describe('CreateUserUseCase', () => {
     })
 
     expect(deps.userRepository.findByEmail).toHaveBeenCalledWith('ana@ketris.dev', 'tenant-1')
+  })
+
+  it.each(['AGENT', 'OWNER'] as const)(
+    'não cria %s quando a imobiliária atingiu o limite de corretores do plano',
+    async (role) => {
+      const deps = createDeps()
+      const planCapacity = createMembershipPlanCapacity(
+        vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
+      )
+
+      await expect(
+        new CreateUserUseCase(deps.userRepository, deps.passwordHasher, planCapacity).execute({
+          actorId: 'admin-1',
+          actorTenantId: admin.tenantId,
+          actorRole: admin.role,
+          name: 'Ana Agente',
+          email: 'ana@ketris.dev',
+          password: 'senha-longa-123',
+          role,
+        }),
+      ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
+      expect(planCapacity.assertCanAddBroker).toHaveBeenCalledWith(admin.tenantId)
+      expect(deps.userRepository.create).not.toHaveBeenCalled()
+    },
+  )
+
+  it('cria o proprietário de imóvel sem consultar o limite de corretores', async () => {
+    const deps = createDeps()
+
+    await new CreateUserUseCase(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.planCapacity,
+    ).execute({
+      actorId: 'admin-1',
+      actorTenantId: admin.tenantId,
+      actorRole: admin.role,
+      name: 'Paulo Proprietário',
+      email: 'paulo@ketris.dev',
+      password: 'senha-longa-123',
+      role: 'PROPERTY_OWNER',
+    })
+
+    expect(deps.planCapacity.assertCanAddBroker).not.toHaveBeenCalled()
+    expect(deps.userRepository.create).toHaveBeenCalledOnce()
   })
 })

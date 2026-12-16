@@ -42,7 +42,7 @@ export const teamContainer = {
   transferBrokerPortfolioUseCase: new TransferBrokerPortfolioUseCase(teamRepository),
   shareBrokerPortfolioUseCase: new ShareBrokerPortfolioUseCase(teamRepository),
   deactivateBrokerUseCase: new DeactivateBrokerUseCase(teamRepository),
-  activateBrokerUseCase: new ActivateBrokerUseCase(teamRepository),
+  activateBrokerUseCase: new ActivateBrokerUseCase(teamRepository, teamPlanCapacity),
   inviteBrokerUseCase: new InviteBrokerUseCase(
     teamRepository,
     invitationRepository,

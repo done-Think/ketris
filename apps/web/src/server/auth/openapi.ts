@@ -211,7 +211,9 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'Já existe um usuário com este e-mail neste tenant.',
+        description:
+          'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -312,7 +314,9 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'Já existe um usuário com este e-mail neste tenant.',
+        description:
+          'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
