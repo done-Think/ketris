@@ -1,3 +1,4 @@
+import type { ApiAgencyOnboarding } from '../../types/agency-onboarding'
 import type { ApiAgencyOverview } from '../../types/agency-service'
 import type { AgencyActivity, AgencyTopBroker } from '../../types/agency-overview'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../../types/dashboard-overview'
@@ -125,4 +126,14 @@ export const topBroker: AgencyTopBroker = {
       closedAt: '20/09/2026',
     },
   ],
+}
+
+export const apiAgencyOnboarding: ApiAgencyOnboarding = {
+  steps: [
+    { key: 'PUBLISH_PROFILE', completed: true },
+    { key: 'INVITE_TEAM', completed: false },
+    { key: 'ADD_PROPERTY', completed: false },
+    { key: 'CREATE_CONTRACT', completed: false },
+  ],
+  dismissed: false,
 }

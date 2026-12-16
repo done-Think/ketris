@@ -43,6 +43,11 @@ import {
 } from './cypress/support/team-fixtures'
 import type { TeamFixtureInput } from './cypress/types/team-fixtures'
 import {
+  cleanupOnboardingFixtures,
+  seedOnboardingFixtures,
+} from './cypress/support/onboarding-fixtures'
+import type { OnboardingFixtureInput } from './cypress/types/onboarding-fixtures'
+import {
   cleanupJourney,
   moveJourneyEventToPast,
   ensureRenterSystemTenant,
@@ -153,6 +158,10 @@ export default defineConfig({
         cleanupAgendaFixtures: (tenantIds: string[]) => cleanupAgendaFixtures(prisma, tenantIds),
         readAgendaAudit: (eventId: string) => readAgendaAudit(prisma, eventId),
         seedTeamFixtures: (input: TeamFixtureInput) => seedTeamFixtures(prisma, input),
+        seedOnboardingFixtures: (input: OnboardingFixtureInput) =>
+          seedOnboardingFixtures(prisma, input),
+        cleanupOnboardingFixtures: (tenantId: string) =>
+          cleanupOnboardingFixtures(prisma, tenantId),
         cleanupTeamFixtures: (tenantIds: string[]) => cleanupTeamFixtures(prisma, tenantIds),
         readTeamEvidence: (input: Parameters<typeof readTeamEvidence>[1]) =>
           readTeamEvidence(prisma, input),
