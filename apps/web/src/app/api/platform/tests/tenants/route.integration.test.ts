@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { GET, POST } from '../../tenants/route'
 
-describe('/api/platform/tenants (integração)', () => {
+describe('/api/platform/tenants (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -89,7 +89,7 @@ describe('/api/platform/tenants (integração)', () => {
     })
   }
 
-  it('GET retorna 200 e encontra o tenant pela busca quando autenticado', async () => {
+  it('GET returns 200 and finds the tenant through the search when authenticated', async () => {
     const response = await GET(
       buildRequest('GET', undefined, actorToken, `?q=${existingTenantSlug}`),
     )
@@ -101,7 +101,7 @@ describe('/api/platform/tenants (integração)', () => {
     ])
   })
 
-  it('GET pagina do mais novo para o mais antigo e devolve os totais por situação', async () => {
+  it('GET paginates from newest to oldest and returns the totals by status', async () => {
     const first = await (
       await GET(buildRequest('GET', undefined, agentToken, `?q=${marker}&pageSize=2`))
     ).json()
@@ -122,7 +122,7 @@ describe('/api/platform/tenants (integração)', () => {
     })
   })
 
-  it('GET filtra por situação e tipo sem mudar os totais por situação do tipo', async () => {
+  it('GET filters by status and type without changing the status totals of the type', async () => {
     const json = await (
       await GET(
         buildRequest('GET', undefined, actorToken, `?q=${marker}&status=ACTIVE&accountType=AGENCY`),
@@ -133,14 +133,14 @@ describe('/api/platform/tenants (integração)', () => {
     expect(json.statusCounts).toMatchObject({ ACTIVE: 1, SUSPENDED: 1 })
   })
 
-  it('GET rejeita parâmetros desconhecidos ou página grande demais', async () => {
+  it('GET rejects unknown parameters or a page that is too large', async () => {
     expect((await GET(buildRequest('GET', undefined, actorToken, '?pageSize=500'))).status).toBe(
       400,
     )
     expect((await GET(buildRequest('GET', undefined, actorToken, '?foo=1'))).status).toBe(400)
   })
 
-  it('POST retorna 403 para quem não tem o papel ADMIN', async () => {
+  it('POST returns 403 for users without the ADMIN role', async () => {
     const slug = `proibido-${randomUUID()}`
     const response = await POST(buildRequest('POST', { name: 'Proibido', slug }, agentToken))
 
@@ -148,13 +148,13 @@ describe('/api/platform/tenants (integração)', () => {
     expect(await prisma.tenant.count({ where: { slug } })).toBe(0)
   })
 
-  it('GET retorna 401 sem Authorization header', async () => {
+  it('GET returns 401 without an Authorization header', async () => {
     const response = await GET(buildRequest('GET'))
 
     expect(response.status).toBe(401)
   })
 
-  it('POST cria um novo tenant quando autenticado', async () => {
+  it('POST creates a new tenant when authenticated', async () => {
     const slug = `novo-${randomUUID()}`
 
     const response = await POST(buildRequest('POST', { name: 'Novo Tenant', slug }, actorToken))
@@ -165,7 +165,7 @@ describe('/api/platform/tenants (integração)', () => {
     createdTenantId = json.tenant.id
   })
 
-  it('POST cria como imobiliária ativa por padrão e aceita tipo e situação inicial', async () => {
+  it('POST creates an active agency by default and accepts type and initial status', async () => {
     const defaultSlug = `padrao-${randomUUID()}`
     const brokerSlug = `corretor-${randomUUID()}`
     createdSlugs.push(defaultSlug, brokerSlug)
@@ -198,7 +198,7 @@ describe('/api/platform/tenants (integração)', () => {
   })
 
   it.each([[{ accountType: 'GOLD' }], [{ status: 'CANCELED' }]])(
-    'POST retorna 400 para tipo ou situação inicial inválidos: %j',
+    'POST returns 400 for an invalid type or initial status: %j',
     async (extra) => {
       const response = await POST(
         buildRequest(
@@ -212,7 +212,7 @@ describe('/api/platform/tenants (integração)', () => {
     },
   )
 
-  it('POST retorna 409 quando o slug já existe', async () => {
+  it('POST returns 409 when the slug already exists', async () => {
     const response = await POST(
       buildRequest('POST', { name: 'Duplicado', slug: existingTenantSlug }, actorToken),
     )
@@ -222,7 +222,7 @@ describe('/api/platform/tenants (integração)', () => {
     expect(json.error.code).toBe('TENANT_SLUG_ALREADY_IN_USE')
   })
 
-  it('POST retorna 401 sem Authorization header', async () => {
+  it('POST returns 401 without an Authorization header', async () => {
     const response = await POST(buildRequest('POST', { name: 'X', slug: `x-${randomUUID()}` }))
 
     expect(response.status).toBe(401)

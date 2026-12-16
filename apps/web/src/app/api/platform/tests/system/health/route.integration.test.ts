@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { GET } from '../../../system/health/route'
 
-describe('GET /api/platform/system/health (integração)', () => {
+describe('GET /api/platform/system/health (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -42,13 +42,13 @@ describe('GET /api/platform/system/health (integração)', () => {
     })
   }
 
-  it('retorna 401 sem token de platform admin', async () => {
+  it('returns 401 without a platform admin token', async () => {
     const response = await GET(buildRequest())
 
     expect(response.status).toBe(401)
   })
 
-  it('mede o banco de verdade e informa o tempo no ar do servidor', async () => {
+  it('measures the real database and reports the server uptime', async () => {
     const response = await GET(buildRequest(actorToken))
     const json = await response.json()
 

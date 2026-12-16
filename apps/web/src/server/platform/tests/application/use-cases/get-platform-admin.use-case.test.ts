@@ -29,7 +29,7 @@ function createRepository(findById?: PlatformAdminRepository['findById']): Platf
 }
 
 describe('GetPlatformAdminUseCase', () => {
-  it('retorna o platform admin sem senhaHash', async () => {
+  it('returns the platform admin without senhaHash', async () => {
     const useCase = new GetPlatformAdminUseCase(createRepository())
 
     const result = await useCase.execute({ platformAdminId: admin.id })
@@ -38,7 +38,7 @@ describe('GetPlatformAdminUseCase', () => {
     expect(result.id).toBe(admin.id)
   })
 
-  it('lança PlatformAdminNotFoundError quando não existe', async () => {
+  it('throws PlatformAdminNotFoundError when it does not exist', async () => {
     const useCase = new GetPlatformAdminUseCase(createRepository(vi.fn().mockResolvedValue(null)))
 
     await expect(useCase.execute({ platformAdminId: 'inexistente' })).rejects.toThrow(
