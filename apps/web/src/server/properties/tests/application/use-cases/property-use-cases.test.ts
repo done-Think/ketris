@@ -1,4 +1,5 @@
 import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
+import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -138,7 +139,12 @@ describe('properties use cases', () => {
         coordinates: { latitude: -25.42, longitude: -49.27 },
       }),
     }
-    await new CreatePropertyUseCase(repository, createOwnerDirectory(), geocoder).execute({
+    await new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+      geocoder,
+    ).execute({
       actorTenantId: 'tenant-1',
       actorUserId: 'user-1',
       actorRole: 'AGENT',
@@ -168,6 +174,7 @@ describe('properties use cases', () => {
       const saved = await new CreatePropertyUseCase(
         repository,
         createOwnerDirectory(),
+        createPlanCapacity(),
         geocoder,
       ).execute({
         actorTenantId: 'tenant-1',
@@ -225,7 +232,11 @@ describe('properties use cases', () => {
 
   it('cria imóvel sempre no tenant e responsável do ator autenticado', async () => {
     const repository = createRepository()
-    const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
+    const useCase = new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+    )
 
     await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -249,7 +260,11 @@ describe('properties use cases', () => {
 
   it('bloqueia RENTER ao tentar criar imóvel', async () => {
     const repository = createRepository()
-    const useCase = new CreatePropertyUseCase(repository, createOwnerDirectory())
+    const useCase = new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+    )
 
     expect(() =>
       useCase.execute({
@@ -479,7 +494,7 @@ describe('properties use cases', () => {
   it('publica imóvel completo', async () => {
     const publishedAt = new Date('2026-08-02T00:00:00.000Z')
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository)
+    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
 
     await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -503,7 +518,7 @@ describe('properties use cases', () => {
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue(incompleteProperty),
     })
-    const useCase = new PublishPropertyUseCase(repository)
+    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -524,7 +539,7 @@ describe('properties use cases', () => {
       })
 
       await expect(
-        new PublishPropertyUseCase(repository).execute({
+        new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
           actorTenantId: 'tenant-1',
           actorId: 'user-1',
           id: 'property-1',
@@ -540,7 +555,7 @@ describe('properties use cases', () => {
       findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status: 'INACTIVE' }),
     })
 
-    await new PublishPropertyUseCase(repository).execute({
+    await new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
       actorTenantId: 'tenant-1',
       actorId: 'user-1',
       id: 'property-1',
@@ -558,7 +573,7 @@ describe('properties use cases', () => {
 
   it('bloqueia RENTER ao tentar publicar imóvel', async () => {
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository)
+    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
 
     await expect(
       useCase.execute({
@@ -573,7 +588,7 @@ describe('properties use cases', () => {
 
   it('bloqueia com erro opaco um AGENT que tenta publicar imóvel de outro corretor', async () => {
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository)
+    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
 
     await expect(
       useCase.execute({

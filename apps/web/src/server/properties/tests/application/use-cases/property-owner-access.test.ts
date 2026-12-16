@@ -1,4 +1,5 @@
 import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
+import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ForbiddenError } from '@server/shared/errors'
@@ -69,7 +70,11 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
   it('cria o imóvel já como proprietário dele', async () => {
     const repository = createRepository()
 
-    await new CreatePropertyUseCase(repository, createOwnerDirectory()).execute({
+    await new CreatePropertyUseCase(
+      repository,
+      createOwnerDirectory(),
+      createPlanCapacity(),
+    ).execute({
       actorTenantId: 'tenant-1',
       actorUserId: 'owner-1',
       actorRole: 'PROPERTY_OWNER',
@@ -102,14 +107,21 @@ describe('proprietário do imóvel (PROPERTY_OWNER)', () => {
     })
 
     await expect(
-      new PublishPropertyUseCase(repository).execute({ ...propertyOwner, id: 'property-1' }),
+      new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
+        ...propertyOwner,
+        id: 'property-1',
+      }),
     ).rejects.toThrow(PropertyNotFoundError)
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
   it('o locatário não cria imóveis', () => {
     expect(() =>
-      new CreatePropertyUseCase(createRepository(), createOwnerDirectory()).execute({
+      new CreatePropertyUseCase(
+        createRepository(),
+        createOwnerDirectory(),
+        createPlanCapacity(),
+      ).execute({
         actorTenantId: 'tenant-1',
         actorUserId: 'renter-1',
         actorRole: 'RENTER',
