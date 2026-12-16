@@ -7,15 +7,19 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { DashboardNotificationsButton, DashboardPageHeader } from '@shared/components/layout'
+import { resolveAccessProfile } from '@shared/lib/auth/access-policy'
 
 import { emptyDashboardMetrics } from '../config/dashboard-metrics'
+import { useAgencyOnboarding, useDismissAgencyOnboarding } from '../hooks/use-agency-onboarding'
 import { useAgencyOverview } from '../hooks/use-agency-overview'
 import { useDashboardOverview } from '../hooks/use-dashboard-overview'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../types/dashboard-overview'
+import { shouldShowAgencyOnboarding } from '../utils/agency-onboarding'
 import { buildDashboardMetrics } from '../utils/build-dashboard-metrics'
 import { formatDashboardDate } from '../utils/format-dashboard-date'
 import { ActivityDetailModal } from './ActivityDetailModal'
+import { AgencyOnboardingChecklist } from './AgencyOnboardingChecklist'
 import { AgencyOverviewKpiGrid } from './AgencyOverviewKpiGrid'
 import { AgencyRecentActivityPanel } from './AgencyRecentActivityPanel'
 import { AgencyTopBrokersPanel } from './AgencyTopBrokersPanel'
@@ -47,6 +51,10 @@ export function DashboardOverviewPage() {
   const overview = useDashboardOverview().data
   const agency = useAgencyOverview(isAgencyManager)
   const tenantPlan = useTenantPlan(isAgencyManager).data
+  const isAgencyAccount =
+    resolveAccessProfile(session?.role, session?.accountType) === 'AGENCY_MANAGER'
+  const onboarding = useAgencyOnboarding(isAgencyAccount).data
+  const dismissOnboarding = useDismissAgencyOnboarding()
   const metrics = buildDashboardMetrics({ metrics: overview?.metrics ?? emptyDashboardMetrics, t })
 
   const upcomingActivitiesPanel = (
@@ -70,6 +78,13 @@ export function DashboardOverviewPage() {
         />
 
         {tenantPlan ? <PlanUsageAlert capacity={tenantPlan.capacity} /> : null}
+        {onboarding && shouldShowAgencyOnboarding(onboarding) ? (
+          <AgencyOnboardingChecklist
+            onboarding={onboarding}
+            dismissing={dismissOnboarding.isPending}
+            onDismiss={() => dismissOnboarding.mutate()}
+          />
+        ) : null}
 
         {isAgencyManager ? (
           <>

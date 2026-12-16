@@ -148,6 +148,10 @@
       "call": "Call",
       "whatsapp": "WhatsApp",
       "email": "Email"
+    },
+    "emptyState": {
+      "title": "No contacts yet",
+      "description": "Add owners, tenants and brokers to link each of them to properties, leads and contracts."
     }
   },
   "leads": {
@@ -258,6 +262,10 @@
     },
     "pagination": {
       "pageAriaLabel": "Go to page {page}"
+    },
+    "emptyState": {
+      "title": "No leads yet",
+      "description": "People interested through the website and the marketplace show up here. You can also add a lead by hand."
     }
   },
   "properties": {

@@ -49,6 +49,7 @@ model Tenant {
   maintenanceProviders          MaintenanceProvider[]
   maintenanceProviderActivities MaintenanceProviderActivity[]
   publicProfile                 AgencyPublicProfile?
+  agencyOnboarding              AgencyOnboarding?
   publicAddress                 PublicProfileAddress?         @relation("AgencyPublicAddress")
   faceCheckSessions             FaceCheckSession[]
   faceCheckSettings             FaceCheckSettings?
@@ -311,6 +312,7 @@ model User {
   updatedLeads               Lead[]                        @relation("LeadUpdatedBy")
   updatedBrokerProfiles      BrokerPublicProfile[]         @relation("BrokerProfileUpdatedBy")
   updatedAgencyProfiles      AgencyPublicProfile[]         @relation("AgencyProfileUpdatedBy")
+  dismissedAgencyOnboardings AgencyOnboarding[]            @relation("AgencyOnboardingDismissedBy")
   updatedContracts           Contract[]                    @relation("ContractUpdatedBy")
   updatedAgendaEvents        AgendaEvent[]                 @relation("AgendaEventUpdatedBy")
   updatedCharges             Charge[]                      @relation("ChargeUpdatedBy")
@@ -762,6 +764,20 @@ model AgencyProfileHighlight {
   @@unique([profileId, userId])
   @@index([userId])
   @@map("agency_profile_highlights")
+}
+
+model AgencyOnboarding {
+  tenantId      String    @id
+  dismissedAt   DateTime?
+  dismissedById String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dismissedBy User?  @relation("AgencyOnboardingDismissedBy", fields: [dismissedById], references: [id], onDelete: SetNull)
+
+  @@index([dismissedById])
+  @@map("agency_onboardings")
 }
 
 model FavoriteProperty {
@@ -2088,6 +2104,7 @@ model InstagramPublication {
   connectionRevision String
   requestedBy        String
   dedupeKey          String                     @unique
+  requestId          String?
   caption            String
   imageUrls          String[]
   imageCrops         Json                       @default("[]")

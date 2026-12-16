@@ -307,14 +307,19 @@
     "brokersLoadError": "No se pudieron cargar los corredores. Inténtelo de nuevo.",
     "noBrokerAccess": "Sin acceso adicional concedido",
     "noAvailableBrokers": "No hay corredores activos y aprobados disponibles",
-    "brokerUnavailable": "Corredor no disponible — elimine el vínculo"
+    "brokerUnavailable": "Corredor no disponible — elimine el vínculo",
+    "resumePublish": "Continuar publicación",
+    "openProperty": "Abrir inmueble",
+    "resumeNotice": "El inmueble ya se guardó y se publicó en el sitio. Continuar publicación solo repite el envío a Instagram, sin crear otro inmueble."
   },
   "edit": {
     "title": "Editar inmueble",
     "mobileTitle": "Editar Inmueble",
     "save": "Guardar cambios",
     "updateSuccess": "Inmueble actualizado correctamente.",
-    "updateError": "No fue posible guardar los cambios. Inténtalo de nuevo."
+    "updateError": "No fue posible guardar los cambios. Inténtalo de nuevo.",
+    "instagramRetry": "El inmueble se actualizó. No se pudo registrar la publicación en Instagram. Inténtalo de nuevo.",
+    "instagramFailed": "El inmueble se actualizó. No se pudo registrar la publicación en Instagram; inténtalo desde el detalle del inmueble."
   },
   "history": {
     "details": "Detalles del cambio",
@@ -437,6 +442,8 @@
     "cropLoadError": "No se pudo cargar la foto. Cierra e inténtalo de nuevo.",
     "alsoPublish": "Publicar también en Instagram",
     "connectFirst": "Conecta tu cuenta profesional en Mi Perfil y habilita la publicación en el marketplace.",
+    "publishWebsiteFirst": "Publica el inmueble en el sitio desde su detalle antes de enviarlo a Instagram.",
+    "connectAccountFirst": "Conecta tu cuenta profesional en Mi Perfil para publicar en Instagram.",
     "target": "Revisar publicación en @{username}",
     "choosePhotos": "Selecciona de 1 a 20 fotos del inmueble.",
     "sitePublishFailed": "El inmueble se guardó, pero no se publicó en el sitio. Revisa los datos y publica desde el detalle.",
@@ -467,6 +474,8 @@
       "FAILED": "La publicación no se completó. Revisa la conexión o las fotos antes de volver a intentarlo.",
       "BLOCKED": "Resultado incierto. Comprueba la cuenta de Instagram antes de solicitar asistencia; el reenvío automático está bloqueado.",
       "CANCELLED": "Publicación cancelada por cambios en la conexión, el inmueble o tu permiso para anunciarlo."
-    }
+    },
+    "previousAttemptFailed": "El envío anterior de esta revisión terminó con error y no se repitió. Confirma de nuevo para enviarlo.",
+    "sitePublishedInstagramRetry": "El inmueble está publicado en el sitio. No se pudo registrar la publicación en Instagram. Inténtalo de nuevo."
   }
 }

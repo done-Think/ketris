@@ -218,6 +218,36 @@
           "lead": "Lead"
         }
       }
+    },
+    "onboarding": {
+      "title": "Primeros pasos",
+      "subtitle": "Deja la inmobiliaria lista para trabajar en Ketris.",
+      "progress": "{completed, number} de {total, number} completados",
+      "progressLabel": "Progreso de los primeros pasos",
+      "dismiss": "Descartar",
+      "completed": "Completado",
+      "steps": {
+        "publishProfile": {
+          "title": "Publicar el perfil de la inmobiliaria",
+          "description": "Logo, portada y contactos en la página pública de la inmobiliaria.",
+          "action": "Editar el perfil"
+        },
+        "inviteTeam": {
+          "title": "Invitar al equipo",
+          "description": "Invita a los agentes a trabajar contigo en la plataforma.",
+          "action": "Invitar agentes"
+        },
+        "addProperty": {
+          "title": "Registrar el primer inmueble",
+          "description": "Los inmuebles son la base de los leads, las visitas y los contratos.",
+          "action": "Registrar inmueble"
+        },
+        "createContract": {
+          "title": "Crear el primer contrato",
+          "description": "El contrato nace de una propuesta aceptada en el CRM.",
+          "action": "Nuevo contrato"
+        }
+      }
     }
   },
   "maintenance": {
@@ -626,7 +656,10 @@
       "days": "{days, plural, one {# día} other {# días}}"
     },
     "empty": "No se encontraron agentes.",
-    "emptyTeam": "Tu equipo aún no tiene agentes. Invita al primero.",
+    "emptyState": {
+      "title": "Tu equipo todavía no tiene agentes",
+      "description": "Invita a los agentes por correo. Entran en la inmobiliaria en cuanto aceptan la invitación."
+    },
     "loadError": "No pudimos cargar el equipo.",
     "retry": "Intentar de nuevo",
     "kpis": {
