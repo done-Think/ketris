@@ -168,6 +168,23 @@ describe('LeadsDashboardPage', () => {
     } as unknown as ReturnType<typeof useConvertLeadToOpportunity>)
   })
 
+  it('explains the first empty list and opens the create dialog from it', async () => {
+    const user = setupUser()
+    mockLeadsQuery({
+      data: {
+        leads: [],
+        pagination: { page: 1, pageSize: 5, pageCount: 0, totalCount: 0 },
+        groups: [],
+      },
+    })
+    renderPage()
+
+    expect(screen.getByRole('heading', { name: 'Nenhum lead registrado ainda' })).toBeVisible()
+    await user.click(screen.getAllByRole('button', { name: 'Novo Lead' }).at(-1)!)
+
+    expect(screen.getByRole('dialog', { name: /Registrar lead/ })).toBeVisible()
+  })
+
   it('opens the create lead dialog from the header button', async () => {
     const user = setupUser()
     renderPage()

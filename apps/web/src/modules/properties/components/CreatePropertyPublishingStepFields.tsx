@@ -9,6 +9,7 @@ import { PropertyInstagramReview } from './PropertyInstagramReview'
 
 export function CreatePropertyPublishingStepFields({
   control,
+  renderInstagramReview,
 }: CreatePropertyPublishingStepFieldsProps) {
   const t = useTranslations('properties.create')
 
@@ -45,7 +46,9 @@ export function CreatePropertyPublishingStepFields({
           }}
         />
       ))}
-      <PropertyInstagramReview control={control} />
+      {renderInstagramReview ? (
+        <PropertyInstagramReview control={control} renderInstagramReview={renderInstagramReview} />
+      ) : null}
     </Stack>
   )
 }
