@@ -46,7 +46,7 @@ describe('useRegister', () => {
     vi.mocked(registrationService.register).mockResolvedValue(verification)
     vi.mocked(signIn).mockResolvedValue({ error: null, ok: true, status: 200, url: null })
   })
-  it('preserva telefone e aceite, omite confirmação de senha e aguarda prova do e-mail sem criar sessão', async () => {
+  it('keeps phone and consent, omits the password confirmation and waits for the e-mail proof without creating a session', async () => {
     const { result } = renderRegister()
     await act(async () => {
       expect(await result.current.register(values)).toBe(true)
@@ -65,7 +65,7 @@ describe('useRegister', () => {
     expect(signIn).not.toHaveBeenCalled()
     expect(router.replace).not.toHaveBeenCalled()
   })
-  it('preserva CRECI e imobiliária selecionada para o corretor', async () => {
+  it('keeps the CRECI and the selected agency for the broker', async () => {
     const { result } = renderRegister()
     await act(async () => {
       await result.current.register({
@@ -113,7 +113,7 @@ describe('useRegister', () => {
     },
   )
 
-  it('mostra aprovação pendente somente após a confirmação real, sem conceder sessão', async () => {
+  it('shows pending approval only after the real confirmation, without granting a session', async () => {
     const { result } = renderRegister()
     await act(async () => {
       await result.current.register(values)
@@ -128,7 +128,7 @@ describe('useRegister', () => {
     expect(result.current.pendingEmailVerification).toBeNull()
     expect(signIn).not.toHaveBeenCalled()
   })
-  it('preserva a conta criada se o provedor de e-mail falhar e permite reenviar na etapa de confirmação', async () => {
+  it('keeps the created account if the e-mail provider fails and allows resending at the confirmation step', async () => {
     vi.mocked(registrationService.register).mockResolvedValue({ ...verification, emailSent: false })
     const { result } = renderRegister()
     await act(async () => {
@@ -141,7 +141,7 @@ describe('useRegister', () => {
     ['AGENCY_NOT_FOUND', 'Imobiliária não encontrada. Tente buscar novamente.'],
     ['EMAIL_ALREADY_IN_USE', 'Já existe uma conta com este e-mail.'],
     ['UNKNOWN', 'Não foi possível concluir o cadastro. Tente novamente.'],
-  ])('traduz erro %s pelo código', async (code, message) => {
+  ])('translates the %s error by its code', async (code, message) => {
     vi.mocked(registrationService.register).mockRejectedValue({
       isAxiosError: true,
       response: { data: { error: { code } } },

@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { GET } from '../../../tenants/[id]/route'
 
-describe('GET /api/platform/tenants/[id] (integração)', () => {
+describe('GET /api/platform/tenants/[id] (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let adminId: string
   let token: string
@@ -54,7 +54,7 @@ describe('GET /api/platform/tenants/[id] (integração)', () => {
     )
   }
 
-  it('devolve um tenant com a mensalidade para qualquer platform admin', async () => {
+  it('returns a tenant with the monthly fee to any platform admin', async () => {
     const response = await get(tenantId)
     const json = await response.json()
 
@@ -63,7 +63,7 @@ describe('GET /api/platform/tenants/[id] (integração)', () => {
     expect(json.tenant).toHaveProperty('monthlyCharge')
   })
 
-  it('responde 404 para tenant inexistente e 401 sem token', async () => {
+  it('responds 404 for an unknown tenant and 401 without a token', async () => {
     expect((await get('inexistente')).status).toBe(404)
     expect((await get(tenantId, false)).status).toBe(401)
   })

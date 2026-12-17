@@ -1,0 +1,26 @@
+import type { SpreadsheetColumnDefinition } from '@shared/types/spreadsheet-import'
+
+export const contractImportColumns = [
+  { key: 'code', required: true },
+  { key: 'propertyCode', required: true },
+  { key: 'type', required: true },
+  { key: 'amount', required: true },
+  { key: 'dueDay', required: true },
+  { key: 'startDate', required: true },
+  { key: 'endDate', required: true },
+  { key: 'adjustmentIndex', required: true },
+  { key: 'guaranteeType', required: true },
+  { key: 'ownerName', required: true },
+  { key: 'ownerCpf', required: true },
+  { key: 'ownerEmail', required: true },
+  { key: 'ownerPhone', required: false },
+  { key: 'tenantName', required: true },
+  { key: 'tenantCpf', required: true },
+  { key: 'tenantEmail', required: true },
+  { key: 'tenantPhone', required: false },
+  { key: 'guarantorName', required: false },
+  { key: 'guarantorCpf', required: false },
+  { key: 'guarantorEmail', required: false },
+  { key: 'guarantorPhone', required: false },
+  { key: 'notes', required: false },
+] as const satisfies readonly SpreadsheetColumnDefinition[]

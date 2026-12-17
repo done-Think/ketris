@@ -72,7 +72,7 @@ afterAll(async () => {
   if (tenantId) await prisma.tenant.delete({ where: { id: tenantId } })
 })
 
-it('recusa chave inválida antes de alterar qualquer CPF ou histórico', async () => {
+it('refuses an invalid key before changing any CPF or history', async () => {
   vi.stubEnv('CONTRACTS_DATA_ENCRYPTION_KEY', 'invalid')
   try {
     await expect(protectLegacyContractCpfs(prisma, { tenantId })).rejects.toMatchObject({
@@ -86,7 +86,7 @@ it('recusa chave inválida antes de alterar qualquer CPF ou histórico', async (
   }
 })
 
-it('protege os legados de forma idempotente, preserva leitura e registra somente manutenção do sistema', async () => {
+it('protects legacy values idempotently, keeps them readable and records only system maintenance', async () => {
   expect(await protectLegacyContractCpfs(prisma, { tenantId })).toBe(2)
   expect(await protectLegacyContractCpfs(prisma, { tenantId })).toBe(0)
   const parties = await prisma.contractParty.findMany({ where: { contractId: contractId } })

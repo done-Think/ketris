@@ -11,7 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('envia metadados à API e bytes ao storage sem encaminhar token ou tenant', async () => {
+it('sends metadata to the API and bytes to the storage without forwarding the token or tenant', async () => {
   const calls: {
     url?: string
     headers: Record<string, unknown>
@@ -62,7 +62,7 @@ it('envia metadados à API e bytes ao storage sem encaminhar token ou tenant', a
   expect(calls[2].headers.Authorization).toBe('Bearer secret-session-token')
 })
 
-it('não confirma o documento quando o envio dos bytes falha', async () => {
+it('does not confirm the document when the byte upload fails', async () => {
   const api = new HttpClient()
   const storage = new HttpClient('')
   const post = vi.spyOn(api, 'post').mockResolvedValue({

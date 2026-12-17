@@ -11,7 +11,7 @@ import {
   DialogTitle,
   Stack,
 } from '@mui/material'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { useEditContract } from '../../hooks/use-contracts'
 import { createContractSchema } from '../../schemas/create-contract-schema'
@@ -26,10 +26,11 @@ export function ContractEditDialog({ contract, onClose }: ContractEditDialogProp
   const t = useTranslations('contracts.edit')
   const validation = useTranslations('contracts.wizard.errors')
   const errors = useTranslations('contracts.errors')
+  const locale = useLocale()
   const schema = useMemo(() => createContractSchema(validation), [validation])
   const { control, setValue, handleSubmit } = useForm<CreateContractFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: contractEditValues(contract),
+    defaultValues: contractEditValues(contract, locale),
     mode: 'onBlur',
   })
   const mutation = useEditContract(contract.id)

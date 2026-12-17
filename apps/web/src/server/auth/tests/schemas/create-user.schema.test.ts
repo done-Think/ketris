@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createUserRequestSchema } from '../../schemas/create-user.schema'
 
 describe('createUserRequestSchema', () => {
-  it('aceita payload completo válido com role OWNER', () => {
+  it('accepts a complete valid payload with role OWNER', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Proprietária',
       email: 'ana@ketris.dev',
@@ -14,7 +14,7 @@ describe('createUserRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('aceita payload completo válido com role AGENT', () => {
+  it('accepts a complete valid payload with role AGENT', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'ana@ketris.dev',
@@ -25,7 +25,7 @@ describe('createUserRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('aplica role padrão AGENT quando omitido', () => {
+  it('defaults role to AGENT when omitted', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'ana@ketris.dev',
@@ -38,7 +38,7 @@ describe('createUserRequestSchema', () => {
     }
   })
 
-  it('rejeita role ADMIN, que não existe para usuários de imobiliária', () => {
+  it('rejects role ADMIN, which does not exist for agency users', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'ana@ketris.dev',
@@ -49,7 +49,7 @@ describe('createUserRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita senha com menos de 8 caracteres', () => {
+  it('rejects a password shorter than 8 characters', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'ana@ketris.dev',
@@ -62,7 +62,7 @@ describe('createUserRequestSchema', () => {
     }
   })
 
-  it('rejeita nome vazio', () => {
+  it('rejects an empty name', () => {
     const result = createUserRequestSchema.safeParse({
       name: '',
       email: 'ana@ketris.dev',
@@ -72,7 +72,7 @@ describe('createUserRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita e-mail inválido', () => {
+  it('rejects an invalid e-mail', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'nao-e-email',
@@ -82,7 +82,7 @@ describe('createUserRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita role fora do enum', () => {
+  it('rejects a role outside the enum', () => {
     const result = createUserRequestSchema.safeParse({
       name: 'Ana Agente',
       email: 'ana@ketris.dev',

@@ -14,7 +14,7 @@ describe('Login (API)', () => {
     cy.task('cleanupAuthUser', tenantId)
   })
 
-  it('autentica com credenciais válidas e retorna usuário + access token + refresh token', () => {
+  it('authenticates with valid credentials and returns user + access token + refresh token', () => {
     cy.request('POST', '/api/auth/login', { email, password }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.user.email).to.eq(email)
@@ -24,7 +24,7 @@ describe('Login (API)', () => {
     })
   })
 
-  it('retorna 401 com senha incorreta (mensagem genérica, anti-enumeração)', () => {
+  it('returns 401 for a wrong password (generic message, anti-enumeration)', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/login',
@@ -36,7 +36,7 @@ describe('Login (API)', () => {
     })
   })
 
-  it('retorna 401 com e-mail inexistente (mesma mensagem genérica)', () => {
+  it('returns 401 for an unknown e-mail (same generic message)', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/login',
@@ -48,7 +48,7 @@ describe('Login (API)', () => {
     })
   })
 
-  it('retorna 400 quando o corpo falha na validação Zod', () => {
+  it('returns 400 when the body fails Zod validation', () => {
     cy.request({
       method: 'POST',
       url: '/api/auth/login',
@@ -60,7 +60,7 @@ describe('Login (API)', () => {
     })
   })
 
-  it('publica o contrato do endpoint em /api/docs/openapi.json', () => {
+  it('publishes the endpoint contract in /api/docs/openapi.json', () => {
     cy.request('/api/docs/openapi.json').then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.paths).to.have.property('/auth/login')

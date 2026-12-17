@@ -40,7 +40,7 @@ function createDeps(overrides?: {
 }
 
 describe('UpdateUserUseCase', () => {
-  it('atualiza nome/email/papel quando o ator é OWNER e o alvo existe no tenant', async () => {
+  it('updates name/email/role when the actor is OWNER and the target exists in the tenant', async () => {
     const deps = createDeps()
     const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
@@ -66,7 +66,7 @@ describe('UpdateUserUseCase', () => {
     })
   })
 
-  it('permite que um OWNER atualize o próprio perfil sem alterar o papel', async () => {
+  it('lets an OWNER update their own profile without changing the role', async () => {
     const admin: User = { ...owner, id: 'admin-1', role: 'OWNER' }
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue(admin),
@@ -96,7 +96,7 @@ describe('UpdateUserUseCase', () => {
     })
   })
 
-  it('lança ForbiddenError quando o ator não é OWNER', async () => {
+  it('throws ForbiddenError when the actor is not OWNER', async () => {
     const deps = createDeps()
     const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
@@ -112,7 +112,7 @@ describe('UpdateUserUseCase', () => {
     expect(deps.userRepository.update).not.toHaveBeenCalled()
   })
 
-  it('lança UserNotFoundError quando o alvo não existe, é de outro tenant', async () => {
+  it('throws UserNotFoundError when the target does not exist or belongs to another tenant', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
@@ -127,7 +127,7 @@ describe('UpdateUserUseCase', () => {
     ).rejects.toThrow(UserNotFoundError)
   })
 
-  it('exige confirmação antes de alterar e-mail mesmo para gestão', async () => {
+  it('requires confirmation before changing the e-mail, even for management', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...owner, id: 'outro-id' }),
     })
@@ -145,7 +145,7 @@ describe('UpdateUserUseCase', () => {
     expect(deps.userRepository.update).not.toHaveBeenCalled()
   })
 
-  it('não checa duplicidade de e-mail quando o e-mail não muda', async () => {
+  it('does not check for a duplicate e-mail when the e-mail does not change', async () => {
     const deps = createDeps()
     const useCase = new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity())
 
@@ -159,7 +159,7 @@ describe('UpdateUserUseCase', () => {
 
     expect(deps.userRepository.findByEmail).not.toHaveBeenCalled()
   })
-  it('permite atualizar telefone/CRECI próprios de um corretor sem mudar papel ou e-mail', async () => {
+  it('lets a broker update their own phone/CRECI without changing role or e-mail', async () => {
     const agent: User = { ...owner, id: 'agent-1', role: 'AGENT' }
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(agent) })
     await new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity()).execute({
@@ -184,7 +184,7 @@ describe('UpdateUserUseCase', () => {
     )
   })
 
-  it('rejeita alteração direta do próprio e-mail com conflito sem gravar', async () => {
+  it('rejects a direct change of their own e-mail with a conflict, without saving', async () => {
     const deps = createDeps()
     await expect(
       new UpdateUserUseCase(deps.userRepository, createMembershipPlanCapacity()).execute({

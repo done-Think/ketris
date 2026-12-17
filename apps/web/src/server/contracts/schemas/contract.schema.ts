@@ -88,6 +88,12 @@ export const contractSchema = z
     adjustmentIndex: adjustmentIndexSchema,
     guaranteeType: contractGuaranteeTypeSchema,
     notes: z.string().nullable(),
+    lateFeeRate: z.number().nullable().openapi({
+      description: 'Multa por atraso em percentual. Nulo: o contrato segue o padrão da conta.',
+    }),
+    monthlyInterestRate: z.number().nullable().openapi({
+      description: 'Juros ao mês em percentual. Nulo: o contrato segue o padrão da conta.',
+    }),
     status: contractStatusSchema,
     activatedAt: z.string().nullable(),
     activatedBy: contractActorSchema

@@ -61,7 +61,7 @@ function createDeps(overrides?: {
 }
 
 describe('RefreshAccessTokenUseCase', () => {
-  it('emite um novo access token e rotaciona o refresh token quando o token é válido', async () => {
+  it('issues a new access token and rotates the refresh token when the token is valid', async () => {
     const deps = createDeps()
     const useCase = new RefreshAccessTokenUseCase(
       deps.userRepository,
@@ -87,7 +87,7 @@ describe('RefreshAccessTokenUseCase', () => {
     expect(deps.refreshTokenRepository.create).not.toHaveBeenCalled()
   })
 
-  it('procura pelo hash do token, nunca pelo valor em texto puro', async () => {
+  it('looks up the token hash, never the plain-text value', async () => {
     const deps = createDeps()
     const useCase = new RefreshAccessTokenUseCase(
       deps.userRepository,
@@ -102,7 +102,7 @@ describe('RefreshAccessTokenUseCase', () => {
     )
   })
 
-  it('lança InvalidRefreshTokenError quando o token não é encontrado/está expirado/revogado', async () => {
+  it('throws InvalidRefreshTokenError when the token is not found/expired/revoked', async () => {
     const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
     const useCase = new RefreshAccessTokenUseCase(
       deps.userRepository,
@@ -117,7 +117,7 @@ describe('RefreshAccessTokenUseCase', () => {
     expect(deps.refreshTokenRepository.revokeById).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidRefreshTokenError quando o usuário do token não existe mais', async () => {
+  it('throws InvalidRefreshTokenError when the token user no longer exists', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new RefreshAccessTokenUseCase(
       deps.userRepository,
@@ -131,7 +131,7 @@ describe('RefreshAccessTokenUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidRefreshTokenError quando o usuário do token está desativado', async () => {
+  it('throws InvalidRefreshTokenError when the token user is deactivated', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue({ ...user, active: false }) })
     const useCase = new RefreshAccessTokenUseCase(
       deps.userRepository,

@@ -21,25 +21,25 @@ const changes: TenantStatusChange[] = [
 ]
 
 describe('statusAt', () => {
-  it('devolve null antes da criação e no exato instante da criação', () => {
+  it('returns null before the creation and at the exact creation instant', () => {
     expect(statusAt(tenant, [], new Date('2026-01-01T00:00:00.000Z'))).toBeNull()
     expect(statusAt(tenant, [], tenant.createdAt)).toBeNull()
   })
 
-  it('sem histórico, a situação atual vale desde a criação', () => {
+  it('without history, the current status applies since the creation', () => {
     expect(statusAt(tenant, [], new Date('2026-03-01T00:00:00.000Z'))).toBe('ACTIVE')
   })
 
-  it('antes da primeira troca, vale a situação de origem dela', () => {
+  it('before the first change, its origin status applies', () => {
     expect(statusAt(tenant, changes, new Date('2026-09-01T00:00:00.000Z'))).toBe('TRIAL')
   })
 
-  it('aplica as trocas anteriores ao instante, mesmo fora de ordem', () => {
+  it('applies the changes before the instant, even out of order', () => {
     expect(statusAt(tenant, changes, new Date('2026-10-01T00:00:00.000Z'))).toBe('CANCELED')
     expect(statusAt(tenant, changes, new Date('2026-11-01T00:00:00.000Z'))).toBe('ACTIVE')
   })
 
-  it('uma troca exatamente no instante ainda não vale', () => {
+  it('a change at exactly the instant does not apply yet', () => {
     expect(statusAt(tenant, changes, new Date('2026-10-08T12:00:00.000Z'))).toBe('CANCELED')
     expect(statusAt(tenant, changes, new Date('2026-10-08T12:00:00.001Z'))).toBe('ACTIVE')
   })

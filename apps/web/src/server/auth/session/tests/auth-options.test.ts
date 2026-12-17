@@ -66,7 +66,7 @@ async function getJwtCallback() {
 }
 
 describe('authOptions — CredentialsProvider.authorize', () => {
-  it('retorna null quando faltam email ou senha', async () => {
+  it('returns null when the e-mail or password is missing', async () => {
     const authorize = await getAuthorize()
 
     expect(await authorize(undefined)).toBeNull()
@@ -74,7 +74,7 @@ describe('authOptions — CredentialsProvider.authorize', () => {
     expect(executeMock).not.toHaveBeenCalled()
   })
 
-  it('chama o LoginUseCase e mapeia o resultado para o formato de usuário do NextAuth', async () => {
+  it('calls LoginUseCase and maps the result to the NextAuth user shape', async () => {
     executeMock.mockResolvedValueOnce({
       user: { id: 'u1', tenantId: 't1', name: 'Ana', email: 'ana@ketris.dev', role: 'AGENT' },
       accessToken: 'jwt-fake',
@@ -98,7 +98,7 @@ describe('authOptions — CredentialsProvider.authorize', () => {
     })
   })
 
-  it('retorna null (não lança) quando as credenciais são inválidas', async () => {
+  it('returns null (does not throw) when the credentials are invalid', async () => {
     executeMock.mockRejectedValueOnce(new InvalidCredentialsError())
 
     const authorize = await getAuthorize()
@@ -107,7 +107,7 @@ describe('authOptions — CredentialsProvider.authorize', () => {
     expect(result).toBeNull()
   })
 
-  it('retorna null (não lança) quando a conta está desativada', async () => {
+  it('returns null (does not throw) when the account is deactivated', async () => {
     executeMock.mockRejectedValueOnce(new AccountDeactivatedError())
 
     const authorize = await getAuthorize()
@@ -116,7 +116,7 @@ describe('authOptions — CredentialsProvider.authorize', () => {
     expect(result).toBeNull()
   })
 
-  it('propaga erros inesperados (não mascara falhas de infraestrutura como credencial inválida)', async () => {
+  it('propagates unexpected errors (does not mask infrastructure failures as invalid credentials)', async () => {
     executeMock.mockRejectedValueOnce(new Error('banco fora do ar'))
 
     const authorize = await getAuthorize()
@@ -128,7 +128,7 @@ describe('authOptions — CredentialsProvider.authorize', () => {
 })
 
 describe('authOptions — token-session.authorize', () => {
-  it('retorna null quando faltam accessToken ou refreshToken', async () => {
+  it('returns null when accessToken or refreshToken is missing', async () => {
     const authorize = await getTokenSessionAuthorize()
 
     expect(await authorize(undefined)).toBeNull()
@@ -136,7 +136,7 @@ describe('authOptions — token-session.authorize', () => {
     expect(verifyTokenMock).not.toHaveBeenCalled()
   })
 
-  it('verifica o access token e monta a sessão sem checar senha', async () => {
+  it('verifies the access token and builds the session without checking the password', async () => {
     verifyTokenMock.mockResolvedValueOnce({ sub: 'u1', tenantId: 't1', role: 'AGENT' })
     findByIdMock.mockResolvedValueOnce({
       id: 'u1',
@@ -164,7 +164,7 @@ describe('authOptions — token-session.authorize', () => {
     })
   })
 
-  it('retorna null quando o access token é inválido ou expirado', async () => {
+  it('returns null when the access token is invalid or expired', async () => {
     verifyTokenMock.mockRejectedValueOnce(new UnauthorizedError())
 
     const authorize = await getTokenSessionAuthorize()
@@ -173,7 +173,7 @@ describe('authOptions — token-session.authorize', () => {
     expect(result).toBeNull()
   })
 
-  it('retorna null quando o usuário do token não existe mais', async () => {
+  it('returns null when the token user no longer exists', async () => {
     verifyTokenMock.mockResolvedValueOnce({ sub: 'u1', tenantId: 't1', role: 'AGENT' })
     findByIdMock.mockResolvedValueOnce(null)
 
@@ -183,7 +183,7 @@ describe('authOptions — token-session.authorize', () => {
     expect(result).toBeNull()
   })
 
-  it('retorna null quando o usuário do token foi desativado', async () => {
+  it('returns null when the token user was deactivated', async () => {
     verifyTokenMock.mockResolvedValueOnce({ sub: 'u1', tenantId: 't1', role: 'AGENT' })
     findByIdMock.mockResolvedValueOnce({
       id: 'u1',
@@ -202,7 +202,7 @@ describe('authOptions — token-session.authorize', () => {
 })
 
 describe('authOptions — platform-credentials.authorize', () => {
-  it('retorna null quando faltam email ou senha', async () => {
+  it('returns null when the e-mail or password is missing', async () => {
     const authorize = await getPlatformAuthorize()
 
     expect(await authorize(undefined)).toBeNull()
@@ -210,7 +210,7 @@ describe('authOptions — platform-credentials.authorize', () => {
     expect(platformExecuteMock).not.toHaveBeenCalled()
   })
 
-  it('chama o LoginPlatformAdminUseCase e mapeia o resultado, sem tenantId/role', async () => {
+  it('calls LoginPlatformAdminUseCase and maps the result, without tenantId/role', async () => {
     platformExecuteMock.mockResolvedValueOnce({
       admin: { id: 'p1', name: 'Dono', email: 'dono@ketris.dev', active: true },
       accessToken: 'jwt-platform-fake',
@@ -236,7 +236,7 @@ describe('authOptions — platform-credentials.authorize', () => {
     expect(result).not.toHaveProperty('role')
   })
 
-  it('retorna null (não lança) quando as credenciais são inválidas', async () => {
+  it('returns null (does not throw) when the credentials are invalid', async () => {
     platformExecuteMock.mockRejectedValueOnce(new InvalidPlatformCredentialsError())
 
     const authorize = await getPlatformAuthorize()
@@ -245,7 +245,7 @@ describe('authOptions — platform-credentials.authorize', () => {
     expect(result).toBeNull()
   })
 
-  it('devolve só o código RATE_LIMIT_EXCEEDED quando a conta está bloqueada', async () => {
+  it('returns only the RATE_LIMIT_EXCEEDED code when the account is blocked', async () => {
     platformExecuteMock.mockRejectedValueOnce(new TooManyPlatformLoginAttemptsError(60))
 
     const authorize = await getPlatformAuthorize()

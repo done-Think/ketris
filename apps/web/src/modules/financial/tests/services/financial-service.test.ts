@@ -131,4 +131,19 @@ describe('FinancialService', () => {
     await service.deleteCharge('charge-1')
     expect(api.delete).toHaveBeenCalledWith('/financial/charges/charge-1')
   })
+
+  it('reads and saves the late payment rates of the account', async () => {
+    const settings = { lateFeeRate: 2, monthlyInterestRate: 1, updatedAt: null }
+    api.get.mockResolvedValue(settings)
+    api.put.mockResolvedValue(settings)
+
+    await expect(service.getLateFeeSettings()).resolves.toEqual(settings)
+    await service.updateLateFeeSettings({ lateFeeRate: 2, monthlyInterestRate: 1 })
+
+    expect(api.get).toHaveBeenCalledWith('/financial/late-fee-settings')
+    expect(api.put).toHaveBeenCalledWith('/financial/late-fee-settings', {
+      lateFeeRate: 2,
+      monthlyInterestRate: 1,
+    })
+  })
 })

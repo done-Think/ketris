@@ -1,6 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { withChargeState } from '../../domain/charge-late-fees'
 import { ChargeContractNotFoundError } from '../../domain/errors'
 import type { Charge } from '../../types/charge-entity'
 import type { CreateChargeInput } from '../../types/use-case-inputs'
@@ -37,6 +37,6 @@ export class CreateChargeUseCase {
       { tenantId: input.actorTenantId, actorId: input.actorId },
     )
 
-    return withEffectiveStatus(charge, calendarDateInTimeZone(this.now()))
+    return withChargeState(charge, calendarDateInTimeZone(this.now()))
   }
 }

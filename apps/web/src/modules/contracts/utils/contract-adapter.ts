@@ -1,3 +1,5 @@
+import { parseRateText } from '@shared/schemas/late-fee-rate-schema'
+
 import type { ContractPresentation } from '../types/presentation'
 import type { ApiContract, ApiContractListItem, CreateContractPayload } from '../types/service'
 import type { ContractListItem, CreateContractFormValues } from '../types/contract'
@@ -31,6 +33,8 @@ export function mapContractListItemFromApi(
     adjustment: '',
     paymentDay: '',
     guarantee: '',
+    lateFeeRate: '',
+    monthlyInterestRate: '',
     notes: '',
     updatedAt: presentation.date(item.updatedAt),
   }
@@ -64,6 +68,8 @@ export function mapContractFromApi(
     adjustment: presentation.adjustment(contract.adjustmentIndex),
     paymentDay: presentation.paymentDay(contract.dueDay),
     guarantee: presentation.guarantee(contract.guaranteeType),
+    lateFeeRate: presentation.lateFeeRate(contract.lateFeeRate),
+    monthlyInterestRate: presentation.monthlyInterestRate(contract.monthlyInterestRate),
     notes: contract.notes ?? '',
     updatedAt: presentation.date(contract.updatedAt),
   }
@@ -89,6 +95,8 @@ export function buildCreateContractPayload(
     adjustmentIndex: adjustmentIndexSchema.parse(values.adjustmentIndex),
     guaranteeType: guaranteeTypeSchema.parse(values.guaranteeType),
     notes: values.notes.trim() || null,
+    lateFeeRate: parseRateText(values.lateFeeRate) ?? undefined,
+    monthlyInterestRate: parseRateText(values.monthlyInterestRate) ?? undefined,
     owner: {
       name: values.ownerName,
       cpf: values.ownerCpf,

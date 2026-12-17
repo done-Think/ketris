@@ -11,6 +11,8 @@ function setup(canEdit: boolean) {
     guarantee: (value) => value,
     adjustment: (value) => value,
     paymentDay: (value) => String(value),
+    lateFeeRate: (value) => String(value),
+    monthlyInterestRate: (value) => String(value),
   })
   row.canEdit = canEdit
   const action = vi.fn(),
@@ -33,7 +35,7 @@ function setup(canEdit: boolean) {
   return { row, action, pagination, sort, select }
 }
 
-it('oferece ações reais e impede editar o contrato bloqueado sem exibir ações simuladas', async () => {
+it('offers real actions and prevents editing the locked contract without showing fake actions', async () => {
   const { row, action } = setup(false)
   fireEvent.click(screen.getByRole('button', { name: 'Ações do contrato ' + row.code }))
   expect(screen.getByRole('menuitem', { name: 'Editar dados' })).toHaveAttribute(
@@ -47,7 +49,7 @@ it('oferece ações reais e impede editar o contrato bloqueado sem exibir açõe
   expect(action).toHaveBeenCalledWith(row, 'view-documents')
 })
 
-it('encaminha paginação e ordenação para o servidor e abre o contrato pela linha', async () => {
+it('forwards pagination and sorting to the server and opens the contract from the row', async () => {
   const { row, pagination, sort, select } = setup(true)
   fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
   await waitFor(() =>

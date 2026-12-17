@@ -41,6 +41,8 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     adjustmentIndex: body.adjustmentIndex,
     guaranteeType: body.guaranteeType,
     notes: body.notes ?? null,
+    lateFeeRate: body.lateFeeRate,
+    monthlyInterestRate: body.monthlyInterestRate,
     owner: { ...body.owner, phone: body.owner.phone ?? null },
     tenant: { ...body.tenant, phone: body.tenant.phone ?? null },
     guarantor: body.guarantor ? { ...body.guarantor, phone: body.guarantor.phone ?? null } : null,

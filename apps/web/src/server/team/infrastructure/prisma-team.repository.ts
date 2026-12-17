@@ -4,6 +4,7 @@ import {
   recordPropertyAccessHistory,
 } from '@server/properties/public/property-access'
 import { revokePropertyBrokerAccess } from '@server/properties/public/property-access'
+import { notImportedContractSql } from '@server/contracts/public/imported-contract-filter'
 
 import { prisma } from '@server/db/prisma'
 import { lockCrmTenant } from '@server/crm/public/broker-access'
@@ -306,6 +307,7 @@ export class PrismaTeamRepository implements TeamRepository {
           WHERE c."tenantId" = ${tenantId} AND o."responsibleId" IN (${ids})
             AND c."activatedAt" >= ${period.monthStart} AND c."activatedAt" < ${period.monthEnd}
             AND c.status::text <> 'CANCELED'
+            AND ${notImportedContractSql}
           GROUP BY o."responsibleId"`,
       prisma.opportunityActivity.groupBy({
         by: ['authorId'],

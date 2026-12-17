@@ -53,7 +53,7 @@ function createDeps(overrides?: { findById?: TenantRepository['findById'] }) {
 }
 
 describe('ListTenantUsersUseCase', () => {
-  it('retorna a página de usuários do tenant, incluindo contas OWNER, sem o hash da senha', async () => {
+  it('returns the tenant user page, including OWNER accounts, without the password hash', async () => {
     const deps = createDeps()
     const useCase = new ListTenantUsersUseCase(deps.tenantRepository, deps.userRepository)
 
@@ -69,7 +69,7 @@ describe('ListTenantUsersUseCase', () => {
     expect(result.items.every((user) => !('passwordHash' in user))).toBe(true)
   })
 
-  it('lança TenantNotFoundError quando o tenant não existe', async () => {
+  it('throws TenantNotFoundError when the tenant does not exist', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new ListTenantUsersUseCase(deps.tenantRepository, deps.userRepository)
 
