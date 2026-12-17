@@ -23,7 +23,7 @@ const lead: Lead = {
 }
 
 describe('UpdateLeadUseCase', () => {
-  it('atualiza o estágio quando o ator é o responsável', async () => {
+  it('updates the stage when the actor is responsible', async () => {
     const findById = vi.fn().mockResolvedValue(lead)
     const update = vi.fn().mockResolvedValue({ ...lead, stage: 'IN_CONTACT' })
     const repository = { findById, update } as unknown as LeadRepository
@@ -41,7 +41,7 @@ describe('UpdateLeadUseCase', () => {
     expect(result.stage).toBe('IN_CONTACT')
   })
 
-  it('bloqueia AGENT que não é o responsável (404 opaco) e não atualiza', async () => {
+  it('blocks an AGENT who is not responsible (opaque 404) and does not update', async () => {
     const findById = vi.fn().mockResolvedValue(lead)
     const update = vi.fn()
     const repository = { findById, update } as unknown as LeadRepository
@@ -59,7 +59,7 @@ describe('UpdateLeadUseCase', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('lança LeadNotFoundError para lead inexistente', async () => {
+  it('throws LeadNotFoundError for a lead that does not exist', async () => {
     const findById = vi.fn().mockResolvedValue(null)
     const update = vi.fn()
     const repository = { findById, update } as unknown as LeadRepository

@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { POST } from '../../../../opportunities/[id]/respond/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
+describe('POST /api/crm/opportunities/[id]/respond (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -107,7 +107,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('ACCEPT move a oportunidade para ACEITA e persiste a atividade PROPOSTA_RESPONDIDA', async () => {
+  it('ACCEPT moves the opportunity to ACCEPTED and saves the PROPOSAL_ANSWERED activity', async () => {
     const opportunity = await createOpportunity('SENT')
 
     const response = await POST(
@@ -129,7 +129,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     expect(persisted?.systemAction).toBe('ACCEPT')
   })
 
-  it('REJECT com mensagem customizada usa a mensagem como descrição da atividade', async () => {
+  it('REJECT with a custom message uses the message as the activity description', async () => {
     const opportunity = await createOpportunity('SENT')
 
     const response = await POST(
@@ -147,7 +147,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     expect(json.activity.description).toBe('Valor abaixo do mínimo aceito.')
   })
 
-  it('REQUEST_INFORMATION move a oportunidade para EM_NEGOCIACAO', async () => {
+  it('REQUEST_INFORMATION moves the opportunity to IN_NEGOTIATION', async () => {
     const opportunity = await createOpportunity('SENT')
 
     const response = await POST(
@@ -206,7 +206,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     },
   )
 
-  it('retorna 409 ao tentar responder um rascunho — ainda não foi enviado', async () => {
+  it('returns 409 when answering a draft — it was not sent yet', async () => {
     const opportunity = await createOpportunity('DRAFT')
 
     const response = await POST(
@@ -219,7 +219,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     expect(json.error.code).toBe('OPPORTUNITY_NOT_ANSWERABLE')
   })
 
-  it('retorna 409 ao tentar responder uma oportunidade já aceita', async () => {
+  it('returns 409 when answering an opportunity that was already accepted', async () => {
     const opportunity = await createOpportunity('ACCEPTED')
 
     const response = await POST(
@@ -231,7 +231,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
   })
 
   it.each(['ACCEPT', 'REJECT'])(
-    'retorna 409 ao responder %s numa proposta recusada, sem mudar o status nem registrar atividade',
+    'returns 409 when answering %s on a rejected proposal, without changing the status or recording an activity',
     async (action) => {
       const opportunity = await createOpportunity('REJECTED')
 
@@ -251,7 +251,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     },
   )
 
-  it('pedir informações numa proposta recusada reabre a negociação', async () => {
+  it('requesting information on a rejected proposal reopens the negotiation', async () => {
     const opportunity = await createOpportunity('REJECTED')
 
     const response = await POST(
@@ -269,7 +269,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     })
   })
 
-  it('retorna 400 para uma action inválida', async () => {
+  it('returns 400 for an invalid action', async () => {
     const opportunity = await createOpportunity('SENT')
 
     const response = await POST(
@@ -280,7 +280,7 @@ describe('POST /api/crm/opportunities/[id]/respond (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const opportunity = await createOpportunity('SENT')
 
     const response = await POST(

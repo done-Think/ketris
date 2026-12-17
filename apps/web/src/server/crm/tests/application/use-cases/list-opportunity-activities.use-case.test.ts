@@ -29,7 +29,7 @@ const opportunity: Opportunity = {
 }
 
 describe('ListOpportunityActivitiesUseCase', () => {
-  it('retorna a timeline da oportunidade do tenant do ator', async () => {
+  it('returns the opportunity timeline of the actor tenant', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const findManyByOpportunity = vi.fn().mockResolvedValue([])
     const opportunityRepository = { findById } as unknown as OpportunityRepository
@@ -46,7 +46,7 @@ describe('ListOpportunityActivitiesUseCase', () => {
     expect(findManyByOpportunity).toHaveBeenCalledWith('op-1')
   })
 
-  it('lança OpportunityNotFoundError sem consultar a timeline quando é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError without reading the timeline when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' })
     const findManyByOpportunity = vi.fn()
     const opportunityRepository = { findById } as unknown as OpportunityRepository
@@ -64,7 +64,7 @@ describe('ListOpportunityActivitiesUseCase', () => {
     expect(findManyByOpportunity).not.toHaveBeenCalled()
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco sem consultar a timeline', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 without reading the timeline', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const findManyByOpportunity = vi.fn()
     const opportunityRepository = { findById } as unknown as OpportunityRepository

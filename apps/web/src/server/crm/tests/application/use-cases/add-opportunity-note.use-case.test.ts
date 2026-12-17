@@ -29,7 +29,7 @@ const opportunity: Opportunity = {
 }
 
 describe('AddOpportunityNoteUseCase', () => {
-  it('cria uma nota do tipo NOTA por padrão, com o texto sem espaços nas bordas', async () => {
+  it('creates a NOTE activity by default, with the text trimmed', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const create = vi.fn().mockResolvedValue({})
     const opportunityRepository = { findById } as unknown as OpportunityRepository
@@ -56,7 +56,7 @@ describe('AddOpportunityNoteUseCase', () => {
     })
   })
 
-  it('aceita o tipo CONTATO_REALIZADO explicitamente', async () => {
+  it('accepts the CONTACT_MADE type explicitly', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const create = vi.fn().mockResolvedValue({})
     const opportunityRepository = { findById } as unknown as OpportunityRepository
@@ -74,7 +74,7 @@ describe('AddOpportunityNoteUseCase', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ type: 'CONTACT_MADE' }))
   })
 
-  it('lança OpportunityNotFoundError e não cria nota quando é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError and does not create a note when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' })
     const create = vi.fn()
     const opportunityRepository = { findById } as unknown as OpportunityRepository
@@ -92,7 +92,7 @@ describe('AddOpportunityNoteUseCase', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não cria nota', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 and does not create a note', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const create = vi.fn()
     const opportunityRepository = { findById } as unknown as OpportunityRepository

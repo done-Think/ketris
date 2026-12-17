@@ -28,7 +28,7 @@ const contactB: Contact = {
 }
 
 describe('ListContactsUseCase', () => {
-  it('retorna lista vazia sem consultar oportunidades quando não há contatos', async () => {
+  it('returns an empty list without looking up opportunities when there are no contacts', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue({
       items: [],
       pagination: { page: 1, pageSize: 5, pageCount: 1, totalCount: 0 },
@@ -49,7 +49,7 @@ describe('ListContactsUseCase', () => {
     expect(countByContact).not.toHaveBeenCalled()
   })
 
-  it('enriquece cada contato com o total de oportunidades ativas (sem recorte pra OWNER)', async () => {
+  it('adds the count of active opportunities to each contact (no scope for the OWNER)', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue({
       items: [contactA, contactB],
       pagination: { page: 1, pageSize: 5, pageCount: 1, totalCount: 2 },
@@ -74,7 +74,7 @@ describe('ListContactsUseCase', () => {
     ])
   })
 
-  it('AGENT tem a listagem escopada pelo próprio id, via responsavelId', async () => {
+  it('an AGENT gets the list scoped by their own id, through responsibleId', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue({
       items: [contactA],
       pagination: { page: 1, pageSize: 5, pageCount: 1, totalCount: 1 },

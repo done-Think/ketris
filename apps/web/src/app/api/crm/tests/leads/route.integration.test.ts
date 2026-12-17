@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { GET, POST } from '../../leads/route'
 
-describe('/api/crm/leads (integração)', () => {
+describe('/api/crm/leads (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -132,7 +132,7 @@ describe('/api/crm/leads (integração)', () => {
   }
 
   describe('GET', () => {
-    it('OWNER vê os leads de todos os corretores do tenant', async () => {
+    it('the OWNER sees the leads of all brokers of the tenant', async () => {
       const response = await GET(buildGetRequest(adminToken))
       const json = await response.json()
       const ids = json.leads.map((lead: { id: string }) => lead.id)
@@ -143,7 +143,7 @@ describe('/api/crm/leads (integração)', () => {
       expect(ids).not.toContain(otherTenantLeadId)
     })
 
-    it('AGENT só vê os próprios leads', async () => {
+    it('an AGENT only sees their own leads', async () => {
       const response = await GET(buildGetRequest(agentAToken))
       const json = await response.json()
       const ids = json.leads.map((lead: { id: string }) => lead.id)
@@ -152,7 +152,7 @@ describe('/api/crm/leads (integração)', () => {
       expect(ids).not.toContain(leadOfAgentBId)
     })
 
-    it('outro AGENT também só vê os próprios leads', async () => {
+    it('another AGENT also only sees their own leads', async () => {
       const response = await GET(buildGetRequest(agentBToken))
       const json = await response.json()
       const ids = json.leads.map((lead: { id: string }) => lead.id)
@@ -161,7 +161,7 @@ describe('/api/crm/leads (integração)', () => {
       expect(ids).not.toContain(leadOfAgentAId)
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await GET(buildGetRequest())
 
       expect(response.status).toBe(401)
@@ -169,7 +169,7 @@ describe('/api/crm/leads (integração)', () => {
   })
 
   describe('POST', () => {
-    it('cria o lead com o ator autenticado como responsável, em estágio NOVO', async () => {
+    it('creates the lead with the authenticated actor as responsible, in the NEW stage', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -191,7 +191,7 @@ describe('/api/crm/leads (integração)', () => {
       await prisma.lead.delete({ where: { id: json.lead.id } })
     })
 
-    it('retorna 403 quando um RENTER tenta criar um lead', async () => {
+    it('returns 403 when a RENTER tries to create a lead', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -210,7 +210,7 @@ describe('/api/crm/leads (integração)', () => {
       expect(json.error.code).toBe('FORBIDDEN')
     })
 
-    it('retorna 400 quando falta um campo obrigatório', async () => {
+    it('returns 400 when a required field is missing', async () => {
       const response = await POST(buildPostRequest({ name: 'Sem telefone' }, agentAToken))
 
       expect(response.status).toBe(400)

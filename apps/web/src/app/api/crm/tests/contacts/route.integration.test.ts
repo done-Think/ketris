@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { GET, POST } from '../../contacts/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('/api/crm/contacts (integração)', () => {
+describe('/api/crm/contacts (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -127,7 +127,7 @@ describe('/api/crm/contacts (integração)', () => {
   }
 
   describe('GET', () => {
-    it('retorna os contatos do tenant do ator com propertyCount agregado corretamente', async () => {
+    it('returns the contacts of the actor tenant with the correct aggregated propertyCount', async () => {
       const response = await GET(buildGetRequest('', actorToken))
       const json = await response.json()
 
@@ -147,7 +147,7 @@ describe('/api/crm/contacts (integração)', () => {
       expect(names).not.toContain('Beatriz')
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await GET(buildGetRequest())
 
       expect(response.status).toBe(401)
@@ -155,7 +155,7 @@ describe('/api/crm/contacts (integração)', () => {
   })
 
   describe('POST', () => {
-    it('cria o contato com e-mail normalizado para minúsculas', async () => {
+    it('creates the contact with the email normalized to lowercase', async () => {
       const email = `Novo.Contact.${randomUUID()}@Exemplo.com`
 
       const response = await POST(buildPostRequest({ name: 'Novo Contato', email }, actorToken))
@@ -167,7 +167,7 @@ describe('/api/crm/contacts (integração)', () => {
       await prisma.contact.delete({ where: { id: json.contact.id } })
     })
 
-    it('retorna 409 (constraint real do banco) para e-mail duplicado no mesmo tenant', async () => {
+    it('returns 409 (real database constraint) for a duplicate email in the same tenant', async () => {
       const email = `duplicado-${randomUUID()}@exemplo.com`
       const first = await POST(buildPostRequest({ name: 'Primeiro', email }, actorToken))
       expect(first.status).toBe(201)
@@ -182,7 +182,7 @@ describe('/api/crm/contacts (integração)', () => {
       await prisma.contact.delete({ where: { id: firstJson.contact.id } })
     })
 
-    it('permite o mesmo e-mail em tenants diferentes (unique é composto com tenantId)', async () => {
+    it('allows the same email in different tenants (the unique key includes tenantId)', async () => {
       const email = `mesmo-email-${randomUUID()}@exemplo.com`
       await prisma.contact.create({ data: { tenantId: otherTenantId, name: 'Já existe', email } })
 
@@ -194,14 +194,14 @@ describe('/api/crm/contacts (integração)', () => {
       await prisma.contact.delete({ where: { id: json.contact.id } })
     })
 
-    it('retorna 400 quando falta um campo obrigatório', async () => {
+    it('returns 400 when a required field is missing', async () => {
       const response = await POST(buildPostRequest({ name: 'Sem E-mail' }, actorToken))
 
       expect(response.status).toBe(400)
     })
   })
 
-  describe('escopo por AGENT', () => {
+  describe('AGENT scope', () => {
     let agentAToken: string
     let agentBToken: string
     let contactOfAgentAId: string
@@ -277,7 +277,7 @@ describe('/api/crm/contacts (integração)', () => {
       })
     })
 
-    it('AGENT só vê contatos com oportunidade em imóvel do qual é responsável', async () => {
+    it('an AGENT only sees contacts with an opportunity on a property they are responsible for', async () => {
       const response = await GET(buildGetRequest('', agentAToken))
       const json = await response.json()
       const ids = json.contacts.map((c: { id: string }) => c.id)
@@ -287,7 +287,7 @@ describe('/api/crm/contacts (integração)', () => {
       expect(ids).not.toContain(contactWithoutOpportunityId)
     })
 
-    it('outro AGENT não vê o contato que não é seu', async () => {
+    it('another AGENT does not see a contact that is not theirs', async () => {
       const response = await GET(buildGetRequest('', agentBToken))
       const json = await response.json()
       const ids = json.contacts.map((c: { id: string }) => c.id)

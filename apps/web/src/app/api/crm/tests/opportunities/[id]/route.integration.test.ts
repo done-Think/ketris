@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { DELETE, GET, PATCH } from '../../../opportunities/[id]/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('/api/crm/opportunities/[id] (integração)', () => {
+describe('/api/crm/opportunities/[id] (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -113,7 +113,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
   }
 
   describe('GET', () => {
-    it('retorna 200 para uma oportunidade do tenant do ator', async () => {
+    it('returns 200 for an opportunity of the actor tenant', async () => {
       const opportunity = await createOpportunity()
 
       const response = await GET(
@@ -126,7 +126,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
       expect(json.opportunity.id).toBe(opportunity.id)
     })
 
-    it('retorna 404 (opaco) para uma oportunidade de outro tenant', async () => {
+    it('returns 404 (opaque) for an opportunity of another tenant', async () => {
       const responsible = await prisma.user.create({
         data: {
           tenantId: otherTenantId,
@@ -170,7 +170,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
       expect(json.error.code).toBe('OPPORTUNITY_NOT_FOUND')
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const opportunity = await createOpportunity()
 
       const response = await GET(buildRequest(opportunity.id), context(opportunity.id))
@@ -180,7 +180,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
   })
 
   describe('PATCH', () => {
-    it('atualiza campos e permite uma transição de status válida', async () => {
+    it('updates fields and allows a valid status transition', async () => {
       const opportunity = await createOpportunity({ status: 'SENT' })
 
       const response = await PATCH(
@@ -203,7 +203,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
       expect(activities[0]?.type).toBe('STATUS_CHANGE')
     })
 
-    it('retorna 409 para uma transição de status inválida (ACEITA é terminal)', async () => {
+    it('returns 409 for an invalid status transition (ACCEPTED is terminal)', async () => {
       const opportunity = await createOpportunity({ status: 'ACCEPTED' })
 
       const response = await PATCH(
@@ -225,7 +225,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
       expect(reloaded.status).toBe('ACCEPTED')
     })
 
-    it('retorna 400 com corpo vazio', async () => {
+    it('returns 400 with an empty body', async () => {
       const opportunity = await createOpportunity()
 
       const response = await PATCH(
@@ -242,7 +242,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
   })
 
   describe('DELETE', () => {
-    it('sem permanent: arquiva (soft delete) e retorna 200 com archivedAt preenchido', async () => {
+    it('without permanent: archives (soft delete) and returns 200 with archivedAt filled in', async () => {
       const opportunity = await createOpportunity()
 
       const response = await DELETE(
@@ -260,7 +260,7 @@ describe('/api/crm/opportunities/[id] (integração)', () => {
       expect(reloaded.archivedAt).not.toBeNull()
     })
 
-    it('com permanent=true: remove o registro do banco e retorna 204', async () => {
+    it('with permanent=true: removes the record from the database and returns 204', async () => {
       const opportunity = await createOpportunity()
 
       const response = await DELETE(

@@ -28,7 +28,7 @@ const opportunity: Opportunity = {
 }
 
 describe('ArchiveOpportunityUseCase', () => {
-  it('arquiva a oportunidade do tenant do ator', async () => {
+  it('archives the opportunity of the actor tenant', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const archive = vi.fn().mockResolvedValue({ ...opportunity, archivedAt: new Date() })
     const repository = { findById, archive } as unknown as OpportunityRepository
@@ -45,7 +45,7 @@ describe('ArchiveOpportunityUseCase', () => {
     expect(result.archivedAt).not.toBeNull()
   })
 
-  it('lança OpportunityNotFoundError e não arquiva quando é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError and does not archive when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' })
     const archive = vi.fn()
     const repository = { findById, archive } as unknown as OpportunityRepository
@@ -62,7 +62,7 @@ describe('ArchiveOpportunityUseCase', () => {
     expect(archive).not.toHaveBeenCalled()
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não arquiva', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 and does not archive', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const archive = vi.fn()
     const repository = { findById, archive } as unknown as OpportunityRepository

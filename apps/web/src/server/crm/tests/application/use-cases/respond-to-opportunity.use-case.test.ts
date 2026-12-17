@@ -56,7 +56,7 @@ function createDeps(overrides?: {
 }
 
 describe('RespondToOpportunityUseCase', () => {
-  it('aceita a proposta: move para ACEITA e registra a atividade', async () => {
+  it('accepts the proposal: moves to ACCEPTED and records the activity', async () => {
     const deps = createDeps()
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -88,7 +88,7 @@ describe('RespondToOpportunityUseCase', () => {
     expect(result.activity.newStatus).toBe('ACCEPTED')
   })
 
-  it('recusa a proposta com mensagem customizada como descrição da atividade', async () => {
+  it('rejects the proposal with a custom message as the activity description', async () => {
     const deps = createDeps()
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -112,7 +112,7 @@ describe('RespondToOpportunityUseCase', () => {
     )
   })
 
-  it('ignora mensagem só com espaços e usa a descrição padrão', async () => {
+  it('ignores a blank message and uses the default description', async () => {
     const deps = createDeps()
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -132,7 +132,7 @@ describe('RespondToOpportunityUseCase', () => {
     )
   })
 
-  it('solicitar informações move para EM_NEGOCIACAO', async () => {
+  it('requesting information moves to IN_NEGOTIATION', async () => {
     const deps = createDeps()
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -149,7 +149,7 @@ describe('RespondToOpportunityUseCase', () => {
     expect(result.opportunity.status).toBe('IN_NEGOTIATION')
   })
 
-  it('lança OpportunityNotFoundError quando a oportunidade é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError when the opportunity belongs to another tenant', async () => {
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' }),
     })
@@ -169,7 +169,7 @@ describe('RespondToOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança OpportunityNotAnswerableError para um rascunho — ainda não foi enviado', async () => {
+  it('throws OpportunityNotAnswerableError for a draft — it was not sent yet', async () => {
     const deps = createDeps({ status: 'DRAFT' })
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -187,7 +187,7 @@ describe('RespondToOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança OpportunityNotAnswerableError para uma oportunidade já aceita', async () => {
+  it('throws OpportunityNotAnswerableError for an opportunity that was already accepted', async () => {
     const deps = createDeps({ status: 'ACCEPTED' })
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -204,7 +204,7 @@ describe('RespondToOpportunityUseCase', () => {
     ).rejects.toThrow(OpportunityNotAnswerableError)
   })
 
-  it('permite responder novamente uma oportunidade recusada (retomar negociação)', async () => {
+  it('allows answering a rejected opportunity again (resume the negotiation)', async () => {
     const deps = createDeps({ status: 'REJECTED' })
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -222,7 +222,7 @@ describe('RespondToOpportunityUseCase', () => {
   })
 
   it.each(['ACCEPT', 'REJECT'] as const)(
-    'lança InvalidStatusTransitionError ao responder %s numa oportunidade recusada, sem gravar nada',
+    'throws InvalidStatusTransitionError when answering %s on a rejected opportunity, without saving anything',
     async (action) => {
       const deps = createDeps({ status: 'REJECTED' })
       const useCase = new RespondToOpportunityUseCase(
@@ -243,7 +243,7 @@ describe('RespondToOpportunityUseCase', () => {
     },
   )
 
-  it('pedir informações numa negociação mantém EM_NEGOCIACAO e registra a resposta', async () => {
+  it('requesting information during a negotiation keeps IN_NEGOTIATION and records the answer', async () => {
     const deps = createDeps({ status: 'IN_NEGOTIATION' })
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,
@@ -263,7 +263,7 @@ describe('RespondToOpportunityUseCase', () => {
     )
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não responde', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 and does not answer', async () => {
     const deps = createDeps({})
     const useCase = new RespondToOpportunityUseCase(
       deps.opportunityRepository,

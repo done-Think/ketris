@@ -28,7 +28,7 @@ function createOpportunityRepository(existsForAgent?: OpportunityRepository['exi
 }
 
 describe('GetContactUseCase', () => {
-  it('retorna o contato quando pertence ao tenant do ator (OWNER)', async () => {
+  it('returns the contact when it belongs to the actor tenant (OWNER)', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const repository = {
       hasLeadForAgent: vi.fn().mockResolvedValue(false),
@@ -46,7 +46,7 @@ describe('GetContactUseCase', () => {
     expect(result).toEqual(contact)
   })
 
-  it('lança ContactNotFoundError (opaco) quando é de outro tenant', async () => {
+  it('throws ContactNotFoundError (opaque) when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...contact, tenantId: 'tenant-2' })
     const repository = {
       hasLeadForAgent: vi.fn().mockResolvedValue(false),
@@ -64,7 +64,7 @@ describe('GetContactUseCase', () => {
     ).rejects.toThrow(ContactNotFoundError)
   })
 
-  it('AGENT com uma oportunidade acessível no contato consegue vê-lo', async () => {
+  it('an AGENT with an accessible opportunity on the contact can see it', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const repository = {
       hasLeadForAgent: vi.fn().mockResolvedValue(false),
@@ -84,7 +84,7 @@ describe('GetContactUseCase', () => {
     expect(result).toEqual(contact)
   })
 
-  it('AGENT sem nenhuma oportunidade acessível no contato recebe 404 opaco', async () => {
+  it('an AGENT without any accessible opportunity on the contact gets an opaque 404', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const repository = {
       hasLeadForAgent: vi.fn().mockResolvedValue(false),

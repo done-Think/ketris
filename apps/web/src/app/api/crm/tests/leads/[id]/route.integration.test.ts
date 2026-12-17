@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { GET, PATCH } from '../../../leads/[id]/route'
 
-describe('/api/crm/leads/[id] (integração)', () => {
+describe('/api/crm/leads/[id] (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let agentAToken: string
@@ -88,7 +88,7 @@ describe('/api/crm/leads/[id] (integração)', () => {
   }
 
   describe('GET', () => {
-    it('o corretor responsável consegue ler o próprio lead', async () => {
+    it('the responsible broker can read their own lead', async () => {
       const response = await GET(buildGetRequest(leadId, agentAToken), {
         params: Promise.resolve({ id: leadId }),
       })
@@ -98,7 +98,7 @@ describe('/api/crm/leads/[id] (integração)', () => {
       expect(json.lead.id).toBe(leadId)
     })
 
-    it('outro corretor recebe 404 opaco para um lead que não é seu', async () => {
+    it('another broker gets an opaque 404 for a lead that is not theirs', async () => {
       const response = await GET(buildGetRequest(leadId, agentBToken), {
         params: Promise.resolve({ id: leadId }),
       })
@@ -110,7 +110,7 @@ describe('/api/crm/leads/[id] (integração)', () => {
   })
 
   describe('PATCH', () => {
-    it('atualiza o estágio do lead', async () => {
+    it('updates the lead stage', async () => {
       const response = await PATCH(
         buildPatchRequest(leadId, { stage: 'IN_CONTACT' }, agentAToken),
         {
@@ -123,7 +123,7 @@ describe('/api/crm/leads/[id] (integração)', () => {
       expect(json.lead.stage).toBe('IN_CONTACT')
     })
 
-    it('retorna 400 quando nenhum campo é informado', async () => {
+    it('returns 400 when no field is given', async () => {
       const response = await PATCH(buildPatchRequest(leadId, {}, agentAToken), {
         params: Promise.resolve({ id: leadId }),
       })
@@ -131,7 +131,7 @@ describe('/api/crm/leads/[id] (integração)', () => {
       expect(response.status).toBe(400)
     })
 
-    it('outro corretor não consegue atualizar um lead que não é seu', async () => {
+    it('another broker cannot update a lead that is not theirs', async () => {
       const response = await PATCH(buildPatchRequest(leadId, { stage: 'PROPOSAL' }, agentBToken), {
         params: Promise.resolve({ id: leadId }),
       })

@@ -92,7 +92,7 @@ function createDeps(overrides?: {
 }
 
 describe('CreateOpportunityUseCase', () => {
-  it('cria a oportunidade no tenant do ator, com RASCUNHO como status padrão', async () => {
+  it('creates the opportunity in the actor tenant, with DRAFT as the default status', async () => {
     const create = vi.fn().mockResolvedValue(created)
     const deps = createDeps({ create })
     const useCase = new CreateOpportunityUseCase(
@@ -124,7 +124,7 @@ describe('CreateOpportunityUseCase', () => {
     )
   })
 
-  it('registra uma atividade NOTA marcando a criação manual', async () => {
+  it('records a NOTE activity for the manual creation', async () => {
     const deps = createDeps()
     const useCase = new CreateOpportunityUseCase(
       deps.opportunityRepository,
@@ -153,7 +153,7 @@ describe('CreateOpportunityUseCase', () => {
     )
   })
 
-  it('respeita um status inicial explícito (ENVIADA)', async () => {
+  it('respects an explicit initial status (SENT)', async () => {
     const create = vi.fn().mockResolvedValue({ ...created, status: 'SENT' })
     const deps = createDeps({ create })
     const useCase = new CreateOpportunityUseCase(
@@ -178,7 +178,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ status: 'SENT' }))
   })
 
-  it('lança OpportunityPropertyNotFoundError quando o imóvel não pertence ao tenant do ator', async () => {
+  it('throws OpportunityPropertyNotFoundError when the property does not belong to the actor tenant', async () => {
     const create = vi.fn()
     const deps = createDeps({ existsForTenant: vi.fn().mockResolvedValue(false), create })
     const useCase = new CreateOpportunityUseCase(
@@ -204,7 +204,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança ContactNotFoundError quando o contactId informado é de outro tenant', async () => {
+  it('throws ContactNotFoundError when the given contactId belongs to another tenant', async () => {
     const create = vi.fn()
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue({ ...contact, tenantId: 'tenant-2' }),
@@ -233,7 +233,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
-  it('não consulta contato quando contactId não é informado', async () => {
+  it('does not look up the contact when contactId is not given', async () => {
     const findById = vi.fn()
     const deps = createDeps({ findById })
     const useCase = new CreateOpportunityUseCase(
@@ -257,7 +257,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(findById).not.toHaveBeenCalled()
   })
 
-  it('AGENT cria oportunidade no próprio imóvel normalmente', async () => {
+  it('an AGENT creates an opportunity on their own property as usual', async () => {
     const create = vi.fn().mockResolvedValue(created)
     const deps = createDeps({ create, canAccess: vi.fn().mockResolvedValue(true) })
     const useCase = new CreateOpportunityUseCase(
@@ -281,7 +281,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).toHaveBeenCalled()
   })
 
-  it('AGENT não pode criar oportunidade em imóvel do qual não é responsável', async () => {
+  it('an AGENT cannot create an opportunity on a property they are not responsible for', async () => {
     const create = vi.fn()
     const deps = createDeps({
       create,
@@ -326,7 +326,7 @@ describe('CreateOpportunityUseCase', () => {
     proposedValue: 2500,
   }
 
-  it('usa quem criou como responsável quando nenhum é informado', async () => {
+  it('uses the creator as responsible when none is given', async () => {
     const create = vi.fn().mockResolvedValue(created)
     await build(createDeps({ create })).execute({
       ...base,
@@ -337,7 +337,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ responsibleId: 'user-1' }))
   })
 
-  it('deixa o OWNER escolher outro responsável ativo da equipe', async () => {
+  it('lets the OWNER choose another active team member as responsible', async () => {
     const create = vi.fn().mockResolvedValue(created)
     const findActiveStaffName = vi.fn().mockResolvedValue('Bruno')
     await build(createDeps({ create, findActiveStaffName })).execute({
@@ -351,7 +351,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ responsibleId: 'agent-2' }))
   })
 
-  it('recusa um responsável que não é da equipe ativa', async () => {
+  it('rejects a responsible user who is not in the active team', async () => {
     const create = vi.fn()
     await expect(
       build(createDeps({ create, findActiveStaffName: vi.fn().mockResolvedValue(null) })).execute({
@@ -364,7 +364,7 @@ describe('CreateOpportunityUseCase', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
-  it('não deixa o AGENT escolher outro responsável', async () => {
+  it('does not let the AGENT choose another responsible user', async () => {
     await expect(
       build(createDeps()).execute({
         ...base,

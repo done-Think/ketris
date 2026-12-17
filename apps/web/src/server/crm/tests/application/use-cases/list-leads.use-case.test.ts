@@ -4,7 +4,7 @@ import type { LeadRepository } from '../../../application/ports/lead-repository.
 import { ListLeadsUseCase } from '../../../application/use-cases/list-leads.use-case'
 
 describe('ListLeadsUseCase', () => {
-  it('não restringe por responsavelId quando o ator é OWNER', async () => {
+  it('does not filter by responsibleId when the actor is the OWNER', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue([])
     const repository = { findManyByTenant } as unknown as LeadRepository
     const useCase = new ListLeadsUseCase(repository)
@@ -14,7 +14,7 @@ describe('ListLeadsUseCase', () => {
     expect(findManyByTenant).toHaveBeenCalledWith('tenant-1', { responsibleId: undefined })
   })
 
-  it('restringe por responsavelId quando o ator é AGENT', async () => {
+  it('filters by responsibleId when the actor is an AGENT', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue([])
     const repository = { findManyByTenant } as unknown as LeadRepository
     const useCase = new ListLeadsUseCase(repository)

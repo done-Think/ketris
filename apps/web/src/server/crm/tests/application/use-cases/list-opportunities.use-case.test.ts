@@ -4,7 +4,7 @@ import type { OpportunityRepository } from '../../../application/ports/opportuni
 import { ListOpportunitiesUseCase } from '../../../application/use-cases/list-opportunities.use-case'
 
 describe('ListOpportunitiesUseCase', () => {
-  it('delega ao repositório escopado pelo tenant do ator, repassando os filtros (OWNER sem restrição)', async () => {
+  it('delegates to the repository scoped by the actor tenant, passing the filters (OWNER without restriction)', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue([])
     const repository = { findManyByTenant } as unknown as OpportunityRepository
     const useCase = new ListOpportunitiesUseCase(repository)
@@ -22,7 +22,7 @@ describe('ListOpportunitiesUseCase', () => {
     })
   })
 
-  it('OWNER também não sofre restrição', async () => {
+  it('the OWNER also has no restriction', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue([])
     const repository = { findManyByTenant } as unknown as OpportunityRepository
     const useCase = new ListOpportunitiesUseCase(repository)
@@ -32,7 +32,7 @@ describe('ListOpportunitiesUseCase', () => {
     expect(findManyByTenant).toHaveBeenCalledWith('tenant-1', {})
   })
 
-  it('AGENT tem a listagem escopada pelo próprio id, via responsavelId', async () => {
+  it('an AGENT gets the list scoped by their own id, through responsibleId', async () => {
     const findManyByTenant = vi.fn().mockResolvedValue([])
     const repository = { findManyByTenant } as unknown as OpportunityRepository
     const useCase = new ListOpportunitiesUseCase(repository)

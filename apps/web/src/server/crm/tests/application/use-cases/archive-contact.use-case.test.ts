@@ -28,7 +28,7 @@ function createOpportunityRepository(existsForAgent?: OpportunityRepository['exi
 }
 
 describe('ArchiveContactUseCase', () => {
-  it('arquiva o contato do tenant do ator', async () => {
+  it('archives the contact of the actor tenant', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const archive = vi.fn().mockResolvedValue({ ...contact, archivedAt: new Date() })
     const repository = {
@@ -49,7 +49,7 @@ describe('ArchiveContactUseCase', () => {
     expect(result.archivedAt).not.toBeNull()
   })
 
-  it('lança ContactNotFoundError e não arquiva quando é de outro tenant', async () => {
+  it('throws ContactNotFoundError and does not archive when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...contact, tenantId: 'tenant-2' })
     const archive = vi.fn()
     const repository = {
@@ -70,7 +70,7 @@ describe('ArchiveContactUseCase', () => {
     expect(archive).not.toHaveBeenCalled()
   })
 
-  it('AGENT sem nenhuma oportunidade acessível no contato recebe 404 opaco e não arquiva', async () => {
+  it('an AGENT without any accessible opportunity on the contact gets an opaque 404 and does not archive', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const archive = vi.fn()
     const repository = {

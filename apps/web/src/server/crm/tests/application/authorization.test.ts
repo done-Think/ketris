@@ -5,25 +5,25 @@ import type { OpportunityRepository } from '../../application/ports/opportunity-
 import { ContactNotFoundError, OpportunityNotFoundError } from '../../domain/errors'
 
 describe('assertOpportunityAccess', () => {
-  it('não restringe o OWNER', () => {
+  it('does not restrict the OWNER', () => {
     expect(() =>
       assertOpportunityAccess({ responsibleId: 'outro' }, 'actor-1', 'OWNER'),
     ).not.toThrow()
   })
 
-  it('libera o AGENT responsável pela oportunidade', () => {
+  it('allows the AGENT responsible for the opportunity', () => {
     expect(() =>
       assertOpportunityAccess({ responsibleId: 'actor-1' }, 'actor-1', 'AGENT'),
     ).not.toThrow()
   })
 
-  it('bloqueia o AGENT que não é o responsável, mesmo dono do imóvel', () => {
+  it('blocks the AGENT who is not responsible, even when they own the property', () => {
     expect(() =>
       assertOpportunityAccess({ responsibleId: 'outro-agente' }, 'actor-1', 'AGENT'),
     ).toThrow(OpportunityNotFoundError)
   })
 
-  it('bloqueia um RENTER sempre', () => {
+  it('always blocks a RENTER', () => {
     expect(() =>
       assertOpportunityAccess({ responsibleId: 'actor-1' }, 'actor-1', 'RENTER'),
     ).toThrow(OpportunityNotFoundError)
@@ -31,7 +31,7 @@ describe('assertOpportunityAccess', () => {
 })
 
 describe('assertAgentOwnsContact', () => {
-  it('não restringe o OWNER', async () => {
+  it('does not restrict the OWNER', async () => {
     const opportunityRepository = { existsForAgent: vi.fn() } as unknown as OpportunityRepository
 
     await expect(
@@ -43,7 +43,7 @@ describe('assertAgentOwnsContact', () => {
     expect(opportunityRepository.existsForAgent).not.toHaveBeenCalled()
   })
 
-  it('libera o AGENT quando ele tem uma oportunidade ligada ao contato', async () => {
+  it('allows the AGENT when they have an opportunity linked to the contact', async () => {
     const opportunityRepository = {
       existsForAgent: vi.fn().mockResolvedValue(true),
     } as unknown as OpportunityRepository
@@ -53,7 +53,7 @@ describe('assertAgentOwnsContact', () => {
     ).resolves.toBeUndefined()
   })
 
-  it('bloqueia o AGENT quando ele não tem nenhuma oportunidade ligada ao contato', async () => {
+  it('blocks the AGENT when they have no opportunity linked to the contact', async () => {
     const opportunityRepository = {
       existsForAgent: vi.fn().mockResolvedValue(false),
     } as unknown as OpportunityRepository
@@ -63,7 +63,7 @@ describe('assertAgentOwnsContact', () => {
     ).rejects.toThrow(ContactNotFoundError)
   })
 
-  it('bloqueia um RENTER sempre, sem nem consultar a oportunidade', async () => {
+  it('always blocks a RENTER, without even looking up the opportunity', async () => {
     const opportunityRepository = { existsForAgent: vi.fn() } as unknown as OpportunityRepository
 
     await expect(

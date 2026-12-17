@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { DELETE, GET, PATCH } from '../../../contacts/[id]/route'
 
-describe('/api/crm/contacts/[id] (integração)', () => {
+describe('/api/crm/contacts/[id] (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -76,7 +76,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
   }
 
   describe('GET', () => {
-    it('retorna 200 para um contato do tenant do ator', async () => {
+    it('returns 200 for a contact of the actor tenant', async () => {
       const contact = await createContact()
 
       const response = await GET(
@@ -89,7 +89,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
       expect(json.contact.id).toBe(contact.id)
     })
 
-    it('retorna 404 (opaco) para um contato de outro tenant', async () => {
+    it('returns 404 (opaque) for a contact of another tenant', async () => {
       const contact = await createContact(otherTenantId)
 
       const response = await GET(
@@ -102,7 +102,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
       expect(json.error.code).toBe('CONTACT_NOT_FOUND')
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const contact = await createContact()
 
       const response = await GET(buildRequest(contact.id), context(contact.id))
@@ -112,7 +112,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
   })
 
   describe('PATCH', () => {
-    it('atualiza campos informados', async () => {
+    it('updates the given fields', async () => {
       const contact = await createContact()
 
       const response = await PATCH(
@@ -129,7 +129,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
       expect(json.contact.name).toBe('Carlos Atualizado')
     })
 
-    it('retorna 409 (constraint real) ao trocar para um e-mail já usado por outro contato do tenant', async () => {
+    it('returns 409 (real constraint) when changing to an email already used by another contact of the tenant', async () => {
       const contact = await createContact()
       const other = await createContact()
 
@@ -147,7 +147,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
       expect(json.error.code).toBe('CONTACT_EMAIL_ALREADY_EXISTS')
     })
 
-    it('retorna 400 com corpo vazio', async () => {
+    it('returns 400 with an empty body', async () => {
       const contact = await createContact()
 
       const response = await PATCH(
@@ -160,7 +160,7 @@ describe('/api/crm/contacts/[id] (integração)', () => {
   })
 
   describe('DELETE', () => {
-    it('arquiva (soft delete) e retorna 200 com archivedAt preenchido', async () => {
+    it('archives (soft delete) and returns 200 with archivedAt filled in', async () => {
       const contact = await createContact()
 
       const response = await DELETE(

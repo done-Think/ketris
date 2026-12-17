@@ -109,7 +109,7 @@ describe('CreateLeadUseCase', () => {
     expect(findAvailable).toHaveBeenCalledWith('tenant-1', 'property-2', 'agent-1')
     expect(create).not.toHaveBeenCalled()
   })
-  it('cria o lead com o ator autenticado como responsável', async () => {
+  it('creates the lead with the authenticated actor as responsible', async () => {
     const create = vi.fn().mockResolvedValue(created)
     const repository = { create } as unknown as LeadRepository
     const useCase = createUseCase(repository, { findAvailable: vi.fn() })
@@ -131,7 +131,7 @@ describe('CreateLeadUseCase', () => {
     expect(result).toEqual(created)
   })
 
-  it('bloqueia RENTER ao tentar criar um lead', async () => {
+  it('blocks a RENTER who tries to create a lead', async () => {
     const create = vi.fn()
     const repository = { create } as unknown as LeadRepository
     const useCase = createUseCase(repository, { findAvailable: vi.fn() })

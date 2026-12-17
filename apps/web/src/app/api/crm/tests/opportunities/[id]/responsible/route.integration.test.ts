@@ -11,7 +11,7 @@ import { GET } from '../../../../opportunities/[id]/route'
 import { GET as ACTIVITIES } from '../../../../opportunities/[id]/activities/route'
 import { PUT } from '../../../../opportunities/[id]/responsible/route'
 
-describe('/api/crm/opportunities/[id]/responsible (integração)', () => {
+describe('/api/crm/opportunities/[id]/responsible (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let ownerToken: string
@@ -107,7 +107,7 @@ describe('/api/crm/opportunities/[id]/responsible (integração)', () => {
 
   const context = (id: string) => ({ params: Promise.resolve({ id }) })
 
-  it('o OWNER troca o responsável e o acesso do AGENT passa a seguir a oportunidade', async () => {
+  it('the OWNER changes the responsible user and the AGENT access follows the opportunity', async () => {
     const { id } = await opportunity()
 
     const response = await PUT(
@@ -144,7 +144,7 @@ describe('/api/crm/opportunities/[id]/responsible (integração)', () => {
     )
   })
 
-  it('só o OWNER troca o responsável', async () => {
+  it('only the OWNER changes the responsible user', async () => {
     const { id } = await opportunity()
 
     const response = await PUT(
@@ -160,7 +160,7 @@ describe('/api/crm/opportunities/[id]/responsible (integração)', () => {
     )
   })
 
-  it('recusa responsável inativo ou de fora da equipe', async () => {
+  it('rejects a responsible user who is inactive or outside the team', async () => {
     const { id } = await opportunity()
 
     for (const responsibleId of [inactiveId, 'nao-existe']) {

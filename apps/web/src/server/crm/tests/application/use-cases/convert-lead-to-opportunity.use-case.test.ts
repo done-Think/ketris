@@ -59,7 +59,7 @@ function buildRepos(overrides?: {
 }
 
 describe('ConvertLeadToOpportunityUseCase', () => {
-  it('cria a oportunidade a partir dos dados do lead e marca o lead como convertido', async () => {
+  it('creates the opportunity from the lead data and marks the lead as converted', async () => {
     const { leadRepository, opportunityRepository, propertyLookup } = buildRepos()
     const useCase = new ConvertLeadToOpportunityUseCase(
       leadRepository,
@@ -97,7 +97,7 @@ describe('ConvertLeadToOpportunityUseCase', () => {
     expect(result.opportunity).toEqual(opportunity)
   })
 
-  it('rejeita converter um lead já convertido', async () => {
+  it('rejects converting a lead that was already converted', async () => {
     const { leadRepository, opportunityRepository, propertyLookup } = buildRepos({
       lead: { findById: vi.fn().mockResolvedValue({ ...lead, opportunityId: 'opportunity-0' }) },
     })
@@ -120,7 +120,7 @@ describe('ConvertLeadToOpportunityUseCase', () => {
     expect(opportunityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('rejeita um imóvel que não pertence ao tenant', async () => {
+  it('rejects a property that does not belong to the tenant', async () => {
     const { leadRepository, opportunityRepository, propertyLookup } = buildRepos({
       propertyLookup: { existsForTenant: vi.fn().mockResolvedValue(false) },
     })
@@ -143,7 +143,7 @@ describe('ConvertLeadToOpportunityUseCase', () => {
     expect(opportunityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('bloqueia AGENT convertendo com um imóvel do qual não é responsável', async () => {
+  it('blocks an AGENT converting with a property they are not responsible for', async () => {
     const { leadRepository, opportunityRepository, propertyLookup } = buildRepos({
       propertyLookup: { canAccess: vi.fn().mockResolvedValue(false) },
     })
@@ -168,7 +168,7 @@ describe('ConvertLeadToOpportunityUseCase', () => {
     expect(opportunityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança LeadNotFoundError (404 opaco) para AGENT que não é o responsável pelo lead', async () => {
+  it('throws LeadNotFoundError (opaque 404) for an AGENT who is not responsible for the lead', async () => {
     const { leadRepository, opportunityRepository, propertyLookup } = buildRepos()
     const useCase = new ConvertLeadToOpportunityUseCase(
       leadRepository,

@@ -47,7 +47,7 @@ function createDeps(overrides?: {
 }
 
 describe('UpdateOpportunityUseCase', () => {
-  it('atualiza a oportunidade do tenant do ator repassando as mudanças', async () => {
+  it('updates the opportunity of the actor tenant, passing the changes', async () => {
     const update = vi.fn().mockResolvedValue({ ...opportunity, leadName: 'Maria Silva' })
     const deps = createDeps({ update })
     const useCase = new UpdateOpportunityUseCase(
@@ -67,7 +67,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(result.leadName).toBe('Maria Silva')
   })
 
-  it('lança OpportunityNotFoundError e não atualiza quando é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError and does not update when it belongs to another tenant', async () => {
     const update = vi.fn()
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' }),
@@ -90,7 +90,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('permite uma transição de status válida e registra a mudança na timeline', async () => {
+  it('allows a valid status transition and records the change in the timeline', async () => {
     const update = vi.fn().mockResolvedValue({ ...opportunity, status: 'IN_NEGOTIATION' })
     const deps = createDeps({ update })
     const useCase = new UpdateOpportunityUseCase(
@@ -121,7 +121,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(update).toHaveBeenCalledWith('op-1', { status: 'IN_NEGOTIATION' }, 'SENT')
   })
 
-  it('não exige status esperado quando o PATCH repete o status atual', async () => {
+  it('does not require the expected status when the PATCH repeats the current status', async () => {
     const update = vi.fn().mockResolvedValue(opportunity)
     const deps = createDeps({ update })
     const useCase = new UpdateOpportunityUseCase(
@@ -141,7 +141,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('rejeita uma transição de status inválida e não toca no repositório', async () => {
+  it('rejects an invalid status transition and does not touch the repository', async () => {
     const update = vi.fn()
     const deps = createDeps({ update })
     const useCase = new UpdateOpportunityUseCase(
@@ -162,7 +162,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('não registra atividade quando a atualização não muda o status', async () => {
+  it('does not record an activity when the update does not change the status', async () => {
     const deps = createDeps()
     const useCase = new UpdateOpportunityUseCase(
       deps.opportunityRepository,
@@ -180,7 +180,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(deps.activityRepository.create).not.toHaveBeenCalled()
   })
 
-  it('AGENT responsável pela oportunidade pode atualizar a oportunidade', async () => {
+  it('the AGENT responsible for the opportunity can update it', async () => {
     const update = vi.fn().mockResolvedValue({ ...opportunity, leadName: 'Maria Silva' })
     const deps = createDeps({ update })
     const useCase = new UpdateOpportunityUseCase(
@@ -200,7 +200,7 @@ describe('UpdateOpportunityUseCase', () => {
     expect(update).toHaveBeenCalled()
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não atualiza', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 and does not update', async () => {
     const update = vi.fn()
     const deps = createDeps({
       update,

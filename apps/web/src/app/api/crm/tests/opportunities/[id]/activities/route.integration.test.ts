@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { GET, POST } from '../../../../opportunities/[id]/activities/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('/api/crm/opportunities/[id]/activities (integração)', () => {
+describe('/api/crm/opportunities/[id]/activities (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let actorToken: string
@@ -106,7 +106,7 @@ describe('/api/crm/opportunities/[id]/activities (integração)', () => {
     return { params: Promise.resolve({ id: opportunityId }) }
   }
 
-  it('GET retorna a timeline da oportunidade', async () => {
+  it('GET returns the opportunity timeline', async () => {
     const response = await GET(buildGetRequest(actorToken), context())
     const json = await response.json()
 
@@ -115,13 +115,13 @@ describe('/api/crm/opportunities/[id]/activities (integração)', () => {
     expect(json.activities[0].description).toBe('Nota inicial de fixture.')
   })
 
-  it('GET retorna 401 sem Authorization header', async () => {
+  it('GET returns 401 without an Authorization header', async () => {
     const response = await GET(buildGetRequest(), context())
 
     expect(response.status).toBe(401)
   })
 
-  it('POST cria uma nota e ela aparece na listagem em seguida', async () => {
+  it('POST creates a note and it shows up in the list right after', async () => {
     const response = await POST(
       buildPostRequest({ description: 'Ligou para confirmar a visita.' }, actorToken),
       context(),
@@ -138,7 +138,7 @@ describe('/api/crm/opportunities/[id]/activities (integração)', () => {
     expect(ids).toContain(json.activity.id)
   })
 
-  it('POST retorna 400 com descrição vazia', async () => {
+  it('POST returns 400 with an empty description', async () => {
     const response = await POST(buildPostRequest({ description: '' }, actorToken), context())
 
     expect(response.status).toBe(400)

@@ -9,7 +9,7 @@ import { prisma } from '@server/db/prisma'
 import { GET, POST } from '../../opportunities/route'
 import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
-describe('/api/crm/opportunities (integração)', () => {
+describe('/api/crm/opportunities (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -173,7 +173,7 @@ describe('/api/crm/opportunities (integração)', () => {
   }
 
   describe('GET', () => {
-    it('retorna 200 e apenas as oportunidades ativas do tenant do ator', async () => {
+    it('returns 200 and only the active opportunities of the actor tenant', async () => {
       const response = await GET(buildGetRequest('', actorToken))
       const json = await response.json()
 
@@ -184,7 +184,7 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(ids).not.toContain(otherTenantOpportunityId)
     })
 
-    it('inclui as arquivadas quando includeArchived=true', async () => {
+    it('includes the archived ones when includeArchived=true', async () => {
       const response = await GET(buildGetRequest('?includeArchived=true', actorToken))
       const json = await response.json()
 
@@ -192,7 +192,7 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(ids).toContain(archivedId)
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await GET(buildGetRequest())
 
       expect(response.status).toBe(401)
@@ -200,7 +200,7 @@ describe('/api/crm/opportunities (integração)', () => {
   })
 
   describe('POST', () => {
-    it('cria a oportunidade em RASCUNHO por padrão, vinculada ao imóvel do tenant do ator', async () => {
+    it('creates the opportunity as DRAFT by default, linked to the property of the actor tenant', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -222,7 +222,7 @@ describe('/api/crm/opportunities (integração)', () => {
       await prisma.opportunity.delete({ where: { id: json.opportunity.id } })
     })
 
-    it('aceita contactId do próprio tenant e vincula a oportunidade a ele', async () => {
+    it('accepts a contactId of the same tenant and links the opportunity to it', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -243,7 +243,7 @@ describe('/api/crm/opportunities (integração)', () => {
       await prisma.opportunity.delete({ where: { id: json.opportunity.id } })
     })
 
-    it('retorna 404 quando o propertyId pertence a outro tenant (isolamento multi-tenant)', async () => {
+    it('returns 404 when the propertyId belongs to another tenant (multi-tenant isolation)', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -261,7 +261,7 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(json.error.code).toBe('OPPORTUNITY_PROPERTY_NOT_FOUND')
     })
 
-    it('retorna 404 quando o contactId pertence a outro tenant (isolamento multi-tenant)', async () => {
+    it('returns 404 when the contactId belongs to another tenant (multi-tenant isolation)', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -280,13 +280,13 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(json.error.code).toBe('CONTACT_NOT_FOUND')
     })
 
-    it('retorna 400 quando falta um campo obrigatório', async () => {
+    it('returns 400 when a required field is missing', async () => {
       const response = await POST(buildPostRequest({ propertyId: propertyId }, actorToken))
 
       expect(response.status).toBe(400)
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await POST(
         buildPostRequest({
           propertyId: propertyId,
@@ -300,7 +300,7 @@ describe('/api/crm/opportunities (integração)', () => {
     })
   })
 
-  describe('escopo por AGENT', () => {
+  describe('AGENT scope', () => {
     let agentAToken: string
     let agentBToken: string
     let agentAPropertyId: string
@@ -388,7 +388,7 @@ describe('/api/crm/opportunities (integração)', () => {
       oppAgentAId = oppAgentA.id
     })
 
-    it('AGENT só vê oportunidades de imóveis dos quais é responsável', async () => {
+    it('an AGENT only sees opportunities of properties they are responsible for', async () => {
       const response = await GET(buildGetRequest('', agentAToken))
       const json = await response.json()
       const ids = json.opportunities.map((o: { id: string }) => o.id)
@@ -397,7 +397,7 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(ids).not.toContain(activeId)
     })
 
-    it('outro AGENT não vê a oportunidade que não é sua', async () => {
+    it('another AGENT does not see an opportunity that is not theirs', async () => {
       const response = await GET(buildGetRequest('', agentBToken))
       const json = await response.json()
       const ids = json.opportunities.map((o: { id: string }) => o.id)
@@ -405,7 +405,7 @@ describe('/api/crm/opportunities (integração)', () => {
       expect(ids).not.toContain(oppAgentAId)
     })
 
-    it('AGENT cria oportunidade no próprio imóvel normalmente', async () => {
+    it('an AGENT creates an opportunity on their own property as usual', async () => {
       const response = await POST(
         buildPostRequest(
           {
@@ -424,7 +424,7 @@ describe('/api/crm/opportunities (integração)', () => {
       await prisma.opportunity.delete({ where: { id: json.opportunity.id } })
     })
 
-    it('AGENT recebe 403 ao tentar criar oportunidade em imóvel do qual não é responsável', async () => {
+    it('an AGENT gets 403 when creating an opportunity on a property they are not responsible for', async () => {
       const response = await POST(
         buildPostRequest(
           {

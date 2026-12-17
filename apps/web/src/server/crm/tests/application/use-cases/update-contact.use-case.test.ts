@@ -34,7 +34,7 @@ function createLeadRepository() {
 }
 
 describe('UpdateContactUseCase', () => {
-  it('atualiza campos sem tocar em findByEmail quando o e-mail não muda', async () => {
+  it('updates fields without calling findByEmail when the email does not change', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const findByEmail = vi.fn()
     const update = vi.fn().mockResolvedValue({ ...contact, name: 'Carlos Silva' })
@@ -84,7 +84,7 @@ describe('UpdateContactUseCase', () => {
     })
   })
 
-  it('lança ContactNotFoundError quando o contato é de outro tenant', async () => {
+  it('throws ContactNotFoundError when the contact belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...contact, tenantId: 'tenant-2' })
     const update = vi.fn()
     const repository = {
@@ -110,7 +110,7 @@ describe('UpdateContactUseCase', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('normaliza e checa duplicidade quando o e-mail muda, permitindo se for único', async () => {
+  it('normalizes and checks for duplicates when the email changes, and allows it when it is unique', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const findByEmail = vi.fn().mockResolvedValue(null)
     const update = vi.fn().mockResolvedValue({ ...contact, email: 'novo@exemplo.com' })
@@ -138,7 +138,7 @@ describe('UpdateContactUseCase', () => {
     expect(update).toHaveBeenCalledWith('contato-1', { email: 'novo@exemplo.com' })
   })
 
-  it('lança ContactEmailAlreadyExistsError quando o novo e-mail já pertence a outro contato', async () => {
+  it('throws ContactEmailAlreadyExistsError when the new email already belongs to another contact', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const findByEmail = vi.fn().mockResolvedValue({ ...contact, id: 'contato-2' })
     const update = vi.fn()
@@ -166,7 +166,7 @@ describe('UpdateContactUseCase', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('AGENT sem nenhuma oportunidade acessível no contato recebe 404 opaco e não atualiza', async () => {
+  it('an AGENT without any accessible opportunity on the contact gets an opaque 404 and does not update', async () => {
     const findById = vi.fn().mockResolvedValue(contact)
     const update = vi.fn()
     const repository = {

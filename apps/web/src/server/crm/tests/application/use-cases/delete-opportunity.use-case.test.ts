@@ -28,7 +28,7 @@ const opportunity: Opportunity = {
 }
 
 describe('DeleteOpportunityUseCase', () => {
-  it('exclui permanentemente a oportunidade do tenant do ator', async () => {
+  it('permanently deletes the opportunity of the actor tenant', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const del = vi.fn().mockResolvedValue(undefined)
     const repository = { findById, delete: del } as unknown as OpportunityRepository
@@ -44,7 +44,7 @@ describe('DeleteOpportunityUseCase', () => {
     expect(del).toHaveBeenCalledWith('op-1')
   })
 
-  it('lança OpportunityNotFoundError e não exclui quando é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError and does not delete when it belongs to another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' })
     const del = vi.fn()
     const repository = { findById, delete: del } as unknown as OpportunityRepository
@@ -61,7 +61,7 @@ describe('DeleteOpportunityUseCase', () => {
     expect(del).not.toHaveBeenCalled()
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco e não exclui', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404 and does not delete', async () => {
     const findById = vi.fn().mockResolvedValue(opportunity)
     const del = vi.fn()
     const repository = { findById, delete: del } as unknown as OpportunityRepository

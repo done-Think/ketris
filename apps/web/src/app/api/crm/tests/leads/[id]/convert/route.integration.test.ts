@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST } from '../../../../leads/[id]/convert/route'
 
-describe('/api/crm/leads/[id]/convert (integração)', () => {
+describe('/api/crm/leads/[id]/convert (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -153,7 +153,7 @@ describe('/api/crm/leads/[id]/convert (integração)', () => {
     })
   }
 
-  it('converte o lead numa oportunidade em RASCUNHO, copiando os dados do lead', async () => {
+  it('converts the lead into a DRAFT opportunity, copying the lead data', async () => {
     const lead = await createLead()
 
     const response = await POST(
@@ -176,7 +176,7 @@ describe('/api/crm/leads/[id]/convert (integração)', () => {
     expect(opportunity.notes).toBe('Gostou muito da varanda.')
   })
 
-  it('retorna 409 ao tentar converter um lead já convertido', async () => {
+  it('returns 409 when converting a lead that was already converted', async () => {
     const lead = await createLead()
 
     const first = await POST(
@@ -197,7 +197,7 @@ describe('/api/crm/leads/[id]/convert (integração)', () => {
     expect(json.error.code).toBe('LEAD_ALREADY_CONVERTED')
   })
 
-  it('retorna 404 quando o imóvel não pertence ao tenant do ator', async () => {
+  it('returns 404 when the property does not belong to the actor tenant', async () => {
     const lead = await createLead()
 
     const response = await POST(
@@ -210,7 +210,7 @@ describe('/api/crm/leads/[id]/convert (integração)', () => {
     expect(json.error.code).toBe('OPPORTUNITY_PROPERTY_NOT_FOUND')
   })
 
-  it('bloqueia um AGENT convertendo o próprio lead com um imóvel do qual não é responsável', async () => {
+  it('blocks an AGENT converting their own lead with a property they are not responsible for', async () => {
     const lead = await createLead()
 
     const response = await POST(
@@ -227,7 +227,7 @@ describe('/api/crm/leads/[id]/convert (integração)', () => {
     expect(json.error.code).toBe('FORBIDDEN')
   })
 
-  it('outro corretor recebe 404 opaco ao tentar converter um lead que não é seu', async () => {
+  it('another broker gets an opaque 404 when converting a lead that is not theirs', async () => {
     const lead = await createLead()
 
     const response = await POST(

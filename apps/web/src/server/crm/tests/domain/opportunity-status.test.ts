@@ -30,34 +30,34 @@ const responseTable: Record<OpportunityStatus, OpportunityResponseAction[]> = {
 }
 
 describe('canTransition', () => {
-  it('permite transições do funil normal', () => {
+  it('allows the normal pipeline transitions', () => {
     expect(canTransition('DRAFT', 'SENT')).toBe(true)
     expect(canTransition('SENT', 'IN_NEGOTIATION')).toBe(true)
     expect(canTransition('IN_NEGOTIATION', 'ACCEPTED')).toBe(true)
     expect(canTransition('SENT', 'REJECTED')).toBe(true)
   })
 
-  it('permite reabrir uma oportunidade recusada para negociação', () => {
+  it('allows reopening a rejected opportunity for negotiation', () => {
     expect(canTransition('REJECTED', 'IN_NEGOTIATION')).toBe(true)
   })
 
-  it('permite manter o mesmo status (no-op)', () => {
+  it('allows keeping the same status (no-op)', () => {
     expect(canTransition('SENT', 'SENT')).toBe(true)
     expect(canTransition('ACCEPTED', 'ACCEPTED')).toBe(true)
   })
 
-  it('nunca permite sair de ACEITA — é terminal, pré-requisito do Contrato (FR-014)', () => {
+  it('never allows leaving ACCEPTED — it is terminal, a prerequisite of the contract (FR-014)', () => {
     expect(canTransition('ACCEPTED', 'SENT')).toBe(false)
     expect(canTransition('ACCEPTED', 'IN_NEGOTIATION')).toBe(false)
     expect(canTransition('ACCEPTED', 'REJECTED')).toBe(false)
     expect(canTransition('ACCEPTED', 'DRAFT')).toBe(false)
   })
 
-  it('não permite pular direto de RASCUNHO para ACEITA', () => {
+  it('does not allow jumping straight from DRAFT to ACCEPTED', () => {
     expect(canTransition('DRAFT', 'ACCEPTED')).toBe(false)
   })
 
-  it('não permite voltar de um status avançado para RASCUNHO', () => {
+  it('does not allow going back from an advanced status to DRAFT', () => {
     expect(canTransition('SENT', 'DRAFT')).toBe(false)
     expect(canTransition('IN_NEGOTIATION', 'DRAFT')).toBe(false)
     expect(canTransition('REJECTED', 'DRAFT')).toBe(false)
@@ -65,14 +65,14 @@ describe('canTransition', () => {
 })
 
 describe('allowedNextStatuses', () => {
-  it('reflete exatamente as regras de canTransition', () => {
+  it('matches the canTransition rules exactly', () => {
     expect(allowedNextStatuses('ACCEPTED')).toEqual([])
     expect(allowedNextStatuses('DRAFT')).toEqual(['SENT', 'REJECTED'])
   })
 })
 
 describe('statusForResponse', () => {
-  it('mapeia cada ação de resposta para o status correspondente', () => {
+  it('maps each answer action to its status', () => {
     expect(statusForResponse('ACCEPT')).toBe('ACCEPTED')
     expect(statusForResponse('REJECT')).toBe('REJECTED')
     expect(statusForResponse('REQUEST_INFORMATION')).toBe('IN_NEGOTIATION')
@@ -80,22 +80,22 @@ describe('statusForResponse', () => {
 })
 
 describe('canRespond', () => {
-  it('permite responder propostas enviadas, em negociação ou recusadas', () => {
+  it('allows answering sent, in-negotiation or rejected proposals', () => {
     expect(canRespond('SENT')).toBe(true)
     expect(canRespond('IN_NEGOTIATION')).toBe(true)
     expect(canRespond('REJECTED')).toBe(true)
   })
 
-  it('não permite responder um rascunho — ainda não foi enviado ao corretor', () => {
+  it('does not allow answering a draft — it was not sent to the broker yet', () => {
     expect(canRespond('DRAFT')).toBe(false)
   })
 
-  it('não permite responder de novo uma oportunidade já aceita', () => {
+  it('does not allow answering an opportunity that was already accepted', () => {
     expect(canRespond('ACCEPTED')).toBe(false)
   })
 })
 
-describe('tabela exaustiva de transições', () => {
+describe('exhaustive transition table', () => {
   it.each(statuses.flatMap((from) => statuses.map((to) => [from, to] as const)))(
     'canTransition(%s, %s) segue a tabela',
     (from, to) => {
@@ -106,14 +106,14 @@ describe('tabela exaustiva de transições', () => {
 
 describe('canRespondWith', () => {
   it.each(statuses.flatMap((status) => actions.map((action) => [status, action] as const)))(
-    'responder %s com %s segue a tabela de respostas',
+    'answering %s with %s follows the answer table',
     (status, action) => {
       expect(canRespondWith(status, action)).toBe(responseTable[status].includes(action))
     },
   )
 
   it.each(statuses.flatMap((status) => actions.map((action) => [status, action] as const)))(
-    'responder %s com %s nunca permite uma transição que o PATCH recusaria',
+    'answering %s with %s never allows a transition that the PATCH would reject',
     (status, action) => {
       if (canRespondWith(status, action)) {
         expect(canRespond(status)).toBe(true)
@@ -122,7 +122,7 @@ describe('canRespondWith', () => {
     },
   )
 
-  it('não deixa aceitar uma proposta recusada', () => {
+  it('does not allow accepting a rejected proposal', () => {
     expect(canRespondWith('REJECTED', 'ACCEPT')).toBe(false)
   })
 })

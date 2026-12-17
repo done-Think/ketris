@@ -25,7 +25,7 @@ const lead: Lead = {
 }
 
 describe('GetLeadUseCase', () => {
-  it('retorna o lead quando o ator é o responsável', async () => {
+  it('returns the lead when the actor is responsible', async () => {
     const findById = vi.fn().mockResolvedValue(lead)
     const repository = { findById } as unknown as LeadRepository
     const useCase = new GetLeadUseCase(repository)
@@ -40,7 +40,7 @@ describe('GetLeadUseCase', () => {
     expect(result).toEqual(lead)
   })
 
-  it('lança LeadNotFoundError para lead de outro tenant', async () => {
+  it('throws LeadNotFoundError for a lead of another tenant', async () => {
     const findById = vi.fn().mockResolvedValue({ ...lead, tenantId: 'tenant-2' })
     const repository = { findById } as unknown as LeadRepository
     const useCase = new GetLeadUseCase(repository)
@@ -55,7 +55,7 @@ describe('GetLeadUseCase', () => {
     ).rejects.toThrow(LeadNotFoundError)
   })
 
-  it('lança LeadNotFoundError (404 opaco) para AGENT que não é o responsável', async () => {
+  it('throws LeadNotFoundError (opaque 404) for an AGENT who is not responsible', async () => {
     const findById = vi.fn().mockResolvedValue(lead)
     const repository = { findById } as unknown as LeadRepository
     const useCase = new GetLeadUseCase(repository)
@@ -70,7 +70,7 @@ describe('GetLeadUseCase', () => {
     ).rejects.toThrow(LeadNotFoundError)
   })
 
-  it('OWNER vê o lead de qualquer corretor do tenant', async () => {
+  it('the OWNER sees the lead of any broker of the tenant', async () => {
     const findById = vi.fn().mockResolvedValue(lead)
     const repository = { findById } as unknown as LeadRepository
     const useCase = new GetLeadUseCase(repository)
@@ -85,7 +85,7 @@ describe('GetLeadUseCase', () => {
     expect(result).toEqual(lead)
   })
 
-  it.each(['RENTER', 'PROPERTY_OWNER'] as const)('%s não acessa o CRM', async (actorRole) => {
+  it.each(['RENTER', 'PROPERTY_OWNER'] as const)('%s cannot access the CRM', async (actorRole) => {
     const findById = vi.fn().mockResolvedValue(lead)
     const repository = { findById } as unknown as LeadRepository
     const useCase = new GetLeadUseCase(repository)

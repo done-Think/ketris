@@ -21,7 +21,7 @@ const existing: Contact = {
 }
 
 describe('CreateContactUseCase', () => {
-  it('normaliza o e-mail para minúsculas antes de checar duplicidade e criar', async () => {
+  it('normalizes the email to lowercase before checking for duplicates and creating', async () => {
     const findByEmail = vi.fn().mockResolvedValue(null)
     const create = vi.fn().mockResolvedValue({ ...existing, email: 'novo@exemplo.com' })
     const repository = { findByEmail, create } as unknown as ContactRepository
@@ -44,7 +44,7 @@ describe('CreateContactUseCase', () => {
     )
   })
 
-  it('lança ContactEmailAlreadyExistsError e não cria quando o e-mail já existe no tenant', async () => {
+  it('throws ContactEmailAlreadyExistsError and does not create when the email already exists in the tenant', async () => {
     const findByEmail = vi.fn().mockResolvedValue(existing)
     const create = vi.fn()
     const repository = { findByEmail, create } as unknown as ContactRepository

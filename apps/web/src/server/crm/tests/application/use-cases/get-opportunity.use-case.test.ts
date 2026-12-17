@@ -36,7 +36,7 @@ function createUseCase(responsibleId = 'agent-1') {
 }
 
 describe('GetOpportunityUseCase', () => {
-  it('retorna a oportunidade quando pertence ao tenant do ator (OWNER)', async () => {
+  it('returns the opportunity when it belongs to the actor tenant (OWNER)', async () => {
     const { useCase } = createUseCase()
 
     const result = await useCase.execute({
@@ -49,7 +49,7 @@ describe('GetOpportunityUseCase', () => {
     expect(result).toEqual(opportunity)
   })
 
-  it('OWNER não sofre nenhuma restrição', async () => {
+  it('the OWNER has no restriction', async () => {
     const { useCase } = createUseCase('outro-agente')
 
     const result = await useCase.execute({
@@ -62,7 +62,7 @@ describe('GetOpportunityUseCase', () => {
     expect(result).toMatchObject({ id: 'op-1', responsibleId: 'outro-agente' })
   })
 
-  it('lança OpportunityNotFoundError quando a oportunidade não existe', async () => {
+  it('throws OpportunityNotFoundError when the opportunity does not exist', async () => {
     const repository = {
       findById: vi.fn().mockResolvedValue(null),
     } as unknown as OpportunityRepository
@@ -78,7 +78,7 @@ describe('GetOpportunityUseCase', () => {
     ).rejects.toThrow(OpportunityNotFoundError)
   })
 
-  it('lança OpportunityNotFoundError (opaco) quando a oportunidade é de outro tenant', async () => {
+  it('throws OpportunityNotFoundError (opaque) when the opportunity belongs to another tenant', async () => {
     const repository = {
       findById: vi.fn().mockResolvedValue({ ...opportunity, tenantId: 'tenant-2' }),
     } as unknown as OpportunityRepository
@@ -94,7 +94,7 @@ describe('GetOpportunityUseCase', () => {
     ).rejects.toThrow(OpportunityNotFoundError)
   })
 
-  it('AGENT responsável pela oportunidade consegue ver a oportunidade', async () => {
+  it('the AGENT responsible for the opportunity can see it', async () => {
     const { useCase } = createUseCase()
 
     const result = await useCase.execute({
@@ -107,7 +107,7 @@ describe('GetOpportunityUseCase', () => {
     expect(result).toEqual(opportunity)
   })
 
-  it('AGENT que não é responsável pela oportunidade recebe 404 opaco', async () => {
+  it('an AGENT not responsible for the opportunity gets an opaque 404', async () => {
     const { useCase } = createUseCase('outro-agente')
 
     await expect(
