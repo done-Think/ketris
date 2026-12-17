@@ -90,5 +90,53 @@
       "SURETY_BOND": "Lease insurance",
       "CAPITALIZATION_BOND": "Savings bond"
     }
+  },
+  "metadata": {
+    "metadataTitle": "Ketris | Import data"
+  },
+  "page": {
+    "title": "Import data",
+    "subtitle": "Bring contacts, properties and active contracts from a CSV spreadsheet. Import in this order: properties use the contacts and contracts use the properties.",
+    "steps": {
+      "contacts": {
+        "label": "1. Contacts",
+        "description": "Owners and tenants. The email identifies the contact: anyone already registered is kept as is.",
+        "fileName": "contacts-template.csv"
+      },
+      "properties": {
+        "label": "2. Properties",
+        "description": "The spreadsheet code identifies the property. The owner email must belong to a contact already imported.",
+        "fileName": "properties-template.csv"
+      },
+      "contracts": {
+        "label": "3. Active contracts",
+        "description": "The contract comes in active, with no signature request, and its charges start today. The property code must belong to a property already imported.",
+        "fileName": "contracts-template.csv"
+      }
+    },
+    "template": "Download template",
+    "dropzone": "Drag the CSV spreadsheet here or click to choose it",
+    "dropzoneHint": "CSV separated by ; or , up to {maxMb} MB and {maxRows} rows.",
+    "dropzoneReject": "Send a single CSV file up to {maxMb} MB.",
+    "reading": "Checking the spreadsheet…",
+    "summary": "{fileName}: {ready, plural, one {# row ready} other {# rows ready}} and {invalid, plural, one {# with errors} other {# with errors}}.",
+    "grid": {
+      "rowNumber": "Row",
+      "status": "Status",
+      "record": "Record",
+      "issues": "Problems",
+      "noRows": "No rows in the spreadsheet.",
+      "ready": "Ready",
+      "invalid": "With errors"
+    },
+    "errors": {
+      "SPREADSHEET_EMPTY": "The spreadsheet has no rows to import.",
+      "SPREADSHEET_MALFORMED": "The spreadsheet has a cell with an unclosed quote.",
+      "SPREADSHEET_FORMAT_UNSUPPORTED": "The file could not be read: save the spreadsheet as CSV and send it again.",
+      "SPREADSHEET_TOO_MANY_ROWS": "The spreadsheet exceeds the row limit. Split it into smaller files.",
+      "SPREADSHEET_COLUMNS_MISSING": "Required template columns are missing. Download the template and check the headers.",
+      "UPLOAD_TOO_LARGE": "The spreadsheet exceeds the maximum size.",
+      "previewFailed": "The spreadsheet could not be checked. Try again."
+    }
   }
 }
