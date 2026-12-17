@@ -1,200 +1,34 @@
-import { randomUUID } from 'node:crypto'
-
 import { NextRequest } from 'next/server'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
-import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { prisma } from '@server/db/prisma'
+import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
 
 import { DELETE, GET, PATCH } from '../../[id]/route'
 import { POST as publish } from '../../[id]/publish/route'
 import { POST as unpublish } from '../../[id]/unpublish/route'
-import { propertyResponsibleId } from '@server/shared/tests/fixtures/property-responsible'
+import { setupPropertyDetailIntegration } from '../fixtures/property-detail-route'
 
 describe('/api/properties/{id} (integration)', () => {
-  const tokenService = new JoseTokenService()
+  const integration = setupPropertyDetailIntegration()
   let tenantId: string
-  let otherTenantId: string
   let actorId: string
   let actorToken: string
-  let otherAgentToken: string
   let adminToken: string
   let completePropertyId: string
   let incompletePropertyId: string
   let otherTenantPropertyId: string
-  let ownedByActorPropertyId: string
 
-  beforeAll(async () => {
-    const tenant = await prisma.tenant.create({
-      data: { name: 'Tenant Property Detail', slug: `property-detail-${randomUUID()}` },
-    })
-    tenantId = tenant.id
-
-    const otherTenant = await prisma.tenant.create({
-      data: { name: 'Other Property Detail', slug: `other-property-detail-${randomUUID()}` },
-    })
-    otherTenantId = otherTenant.id
-
-    const actor = await prisma.user.create({
-      data: {
-        tenantId,
-        name: 'Corretor',
-        email: `corretor-${randomUUID()}@ketris.dev`,
-        passwordHash: 'hash-fake',
-        role: 'AGENT',
-      },
-    })
-    actorId = actor.id
-    actorToken = await tokenService.sign({
-      id: actor.id,
-      tenantId: actor.tenantId,
-      name: actor.name,
-      email: actor.email,
-      role: actor.role,
-      active: actor.active,
-      membershipApprovedAt: actor.membershipApprovedAt,
-    })
-
-    const completeProperty = await prisma.property.create({
-      data: {
-        tenantId,
-        responsibleId: actor.id,
-        title: 'Casa completa',
-        purpose: 'SALE',
-        type: 'HOUSE',
-        bedrooms: 3,
-        bathrooms: 2,
-        parkingSpots: 2,
-        areaSqm: 120,
-        price: 650000,
-        status: 'DRAFT',
-        address: {
-          create: {
-            street: 'Rua das Flores',
-            number: '42',
-            neighborhood: 'Mercês',
-            city: 'Curitiba',
-            state: 'PR',
-            zipCode: '80510000',
-          },
-        },
-        media: {
-          create: [
-            { url: 'https://cdn.ketris.dev/complete/photo.jpg', type: 'PHOTO', position: 0 },
-          ],
-        },
-      },
-    })
-    completePropertyId = completeProperty.id
-
-    const incompleteProperty = await prisma.property.create({
-      data: {
-        tenantId,
-        responsibleId: actor.id,
-        title: 'Sem mídia',
-        purpose: 'RENT',
-        type: 'STUDIO',
-        price: 1800,
-        status: 'DRAFT',
-      },
-    })
-    incompletePropertyId = incompleteProperty.id
-
-    const otherActor = await prisma.user.create({
-      data: {
-        tenantId: otherTenantId,
-        name: 'Outro Corretor',
-        email: `outro-${randomUUID()}@ketris.dev`,
-        passwordHash: 'hash-fake',
-        role: 'AGENT',
-      },
-    })
-    const otherProperty = await prisma.property.create({
-      data: {
-        tenantId: otherTenantId,
-        responsibleId: otherActor.id,
-        title: 'Imóvel de outro tenant',
-        purpose: 'RENT',
-        type: 'APARTMENT',
-        price: 2000,
-        status: 'DRAFT',
-      },
-    })
-    otherTenantPropertyId = otherProperty.id
-
-    const otherAgentSameTenant = await prisma.user.create({
-      data: {
-        tenantId,
-        name: 'Outro Corretor da Mesma Imobiliária',
-        email: `outro-corretor-${randomUUID()}@ketris.dev`,
-        passwordHash: 'hash-fake',
-        role: 'AGENT',
-      },
-    })
-    otherAgentToken = await tokenService.sign({
-      id: otherAgentSameTenant.id,
-      tenantId: otherAgentSameTenant.tenantId,
-      name: otherAgentSameTenant.name,
-      email: otherAgentSameTenant.email,
-      role: otherAgentSameTenant.role,
-      active: otherAgentSameTenant.active,
-      membershipApprovedAt: otherAgentSameTenant.membershipApprovedAt,
-    })
-
-    const admin = await prisma.user.create({
-      data: {
-        tenantId,
-        name: 'Admin da Imobiliária',
-        email: `admin-imobiliaria-${randomUUID()}@ketris.dev`,
-        passwordHash: 'hash-fake',
-        role: 'OWNER',
-      },
-    })
-    adminToken = await tokenService.sign({
-      id: admin.id,
-      tenantId: admin.tenantId,
-      name: admin.name,
-      email: admin.email,
-      role: admin.role,
-      active: admin.active,
-      membershipApprovedAt: admin.membershipApprovedAt,
-    })
-
-    const ownedByActorProperty = await prisma.property.create({
-      data: {
-        tenantId,
-        responsibleId: actor.id,
-        title: 'Casa do corretor dono',
-        purpose: 'SALE',
-        type: 'HOUSE',
-        price: 500000,
-        status: 'DRAFT',
-        address: {
-          create: {
-            street: 'Rua do Dono',
-            number: '10',
-            neighborhood: 'Centro',
-            city: 'Curitiba',
-            state: 'PR',
-            zipCode: '80010000',
-          },
-        },
-        media: {
-          create: [{ url: 'https://cdn.ketris.dev/owned/photo.jpg', type: 'PHOTO', position: 0 }],
-        },
-      },
-    })
-    ownedByActorPropertyId = ownedByActorProperty.id
-  })
-
-  afterAll(async () => {
-    if (tenantId) {
-      await prisma.tenant.delete({ where: { id: tenantId } })
-    }
-    if (otherTenantId) {
-      await prisma.tenant.delete({ where: { id: otherTenantId } })
-    }
-    await prisma.$disconnect()
+  beforeAll(() => {
+    ;({
+      tenantId,
+      actorId,
+      actorToken,
+      adminToken,
+      completePropertyId,
+      incompletePropertyId,
+      otherTenantPropertyId,
+    } = integration.fixture)
   })
 
   function buildRequest(
@@ -426,111 +260,5 @@ describe('/api/properties/{id} (integration)', () => {
     expect(
       await prisma.opportunity.count({ where: { propertyId: propertyWithOpportunity.id } }),
     ).toBe(1)
-  })
-
-  describe('permissions: owner, agency admin and another broker', () => {
-    it('returns 404 when another broker of the same agency tries to view the property', async () => {
-      const response = await GET(
-        buildRequest('GET', ownedByActorPropertyId, undefined, otherAgentToken),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(404)
-    })
-
-    it('lets the agency admin view the property of another broker', async () => {
-      const response = await GET(
-        buildRequest('GET', ownedByActorPropertyId, undefined, adminToken),
-        context(ownedByActorPropertyId),
-      )
-      const json = await response.json()
-
-      expect(response.status).toBe(200)
-      expect(json.property.id).toBe(ownedByActorPropertyId)
-    })
-
-    it('returns 404 when another broker of the same agency tries to edit the property', async () => {
-      const response = await PATCH(
-        buildRequest(
-          'PATCH',
-          ownedByActorPropertyId,
-          { title: 'Tentativa indevida' },
-          otherAgentToken,
-        ),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(404)
-    })
-
-    it('lets the agency admin edit the property of another broker', async () => {
-      const response = await PATCH(
-        buildRequest('PATCH', ownedByActorPropertyId, { title: 'Editado pelo admin' }, adminToken),
-        context(ownedByActorPropertyId),
-      )
-      const json = await response.json()
-
-      expect(response.status).toBe(200)
-      expect(json.property.title).toBe('Editado pelo admin')
-    })
-
-    it('returns 404 when another broker of the same agency tries to publish the property', async () => {
-      const response = await publish(
-        buildRequest('POST', ownedByActorPropertyId, undefined, otherAgentToken),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(404)
-    })
-
-    it('lets the agency admin publish the property of another broker', async () => {
-      const response = await publish(
-        buildRequest('POST', ownedByActorPropertyId, undefined, adminToken),
-        context(ownedByActorPropertyId),
-      )
-      const json = await response.json()
-
-      expect(response.status).toBe(200)
-      expect(json.property.status).toBe('PUBLISHED')
-    })
-
-    it('returns 404 when another broker of the same agency tries to unpublish the property', async () => {
-      const response = await unpublish(
-        buildRequest('POST', ownedByActorPropertyId, undefined, otherAgentToken),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(404)
-    })
-
-    it('returns 404 when another broker of the same agency tries to delete the property', async () => {
-      const response = await DELETE(
-        buildRequest('DELETE', ownedByActorPropertyId, undefined, otherAgentToken),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(404)
-    })
-
-    it('prevents the responsible broker from inactivating the published agency property', async () => {
-      const beforeInactivation = await prisma.property.findUniqueOrThrow({
-        where: { id: ownedByActorPropertyId },
-      })
-      const response = await DELETE(
-        buildRequest('DELETE', ownedByActorPropertyId, undefined, actorToken),
-        context(ownedByActorPropertyId),
-      )
-
-      expect(response.status).toBe(403)
-      expect((await response.json()).error.code).toBe('PROPERTY_PUBLICATION_FORBIDDEN')
-
-      const afterDelete = await prisma.property.findUnique({
-        where: { id: ownedByActorPropertyId },
-      })
-      expect(afterDelete?.status).toBe(beforeInactivation.status)
-      expect(afterDelete?.updatedAt).toEqual(beforeInactivation.updatedAt)
-      expect(afterDelete?.publishedAt).toEqual(beforeInactivation.publishedAt)
-      expect(afterDelete?.createdAt).toEqual(beforeInactivation.createdAt)
-    })
   })
 })
