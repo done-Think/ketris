@@ -6,6 +6,7 @@ import type {
   ChargeReceipt,
   FinancialSummary,
 } from '../types/charge-entity'
+import type { LateFeeSettings } from '../types/late-fee-settings'
 
 function receiptResponse(receipt: ChargeReceipt | null) {
   return receipt
@@ -96,5 +97,13 @@ export function toFinancialSummaryResponse(summary: FinancialSummary) {
       amount: due.amount,
       status: due.status,
     })),
+  }
+}
+
+export function toLateFeeSettingsResponse(settings: LateFeeSettings) {
+  return {
+    lateFeeRate: settings.lateFeeRate,
+    monthlyInterestRate: settings.monthlyInterestRate,
+    updatedAt: settings.updatedAt?.toISOString() ?? null,
   }
 }

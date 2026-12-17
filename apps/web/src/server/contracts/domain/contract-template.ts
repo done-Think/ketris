@@ -1,5 +1,7 @@
 import { formatCurrency } from '@shared/lib/utils/format'
 import { digitsOnly } from '@shared/lib/utils/digits'
+import { effectiveLateFeeRates } from '@shared/contracts/financial/late-fee-rates'
+import type { LateFeeRateValues } from '@shared/contracts/financial/late-fee-rates.types'
 import type { Contract } from './contract.entity'
 import type { ContractType } from '../types/contract'
 import { ContractTemplateIncompleteError } from './errors'
@@ -48,6 +50,22 @@ const date = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+
+const percentage = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
+function latePaymentParagraphs(
+  contract: Pick<Contract, 'lateFeeRate' | 'monthlyInterestRate'>,
+  accountRates: LateFeeRateValues | null,
+) {
+  const { lateFeeRate: fee, monthlyInterestRate: interest } = effectiveLateFeeRates(
+    contract,
+    accountRates,
+  )
+  if (fee === 0 && interest === 0) return []
+  return [
+    `Em caso de atraso, incidem multa de ${percentage.format(fee)}% sobre o valor devido e juros de ${percentage.format(interest)}% ao mês, proporcionais aos dias de atraso.`,
+  ]
+}
 
 function formatCpf(value: string) {
   const digits = digitsOnly(value)
@@ -98,7 +116,10 @@ function missingFields(contract: Contract): string[] {
  * Standard lease text filled only with the registered contract data. It refuses to render when any
  * field would be blank, so a generated contract never carries an empty placeholder.
  */
-export function buildContractTemplate(contract: Contract): ContractTemplateDocument {
+export function buildContractTemplate(
+  contract: Contract,
+  accountRates: LateFeeRateValues | null = null,
+): ContractTemplateDocument {
   const missing = missingFields(contract)
   if (missing.length > 0) throw new ContractTemplateIncompleteError(missing)
 
@@ -127,6 +148,7 @@ export function buildContractTemplate(contract: Contract): ContractTemplateDocum
       paragraphs: [
         `O aluguel mensal é de ${formatCurrency(contract.amount, 'pt-BR')}, devido até o dia ${contract.dueDay} de cada mês.`,
         `O valor será reajustado a cada doze meses pelo índice ${indexNames[contract.adjustmentIndex]}, ou outro que venha a substituí-lo, com o valor do reajuste acordado entre as partes.`,
+        ...latePaymentParagraphs(contract, accountRates),
       ],
     },
     {

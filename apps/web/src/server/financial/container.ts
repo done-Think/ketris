@@ -8,19 +8,23 @@ import { DownloadChargeReceiptUseCase } from './application/use-cases/download-c
 import { ExportChargesUseCase } from './application/use-cases/export-charges.use-case'
 import { GetChargeUseCase } from './application/use-cases/get-charge.use-case'
 import { GetFinancialSummaryUseCase } from './application/use-cases/get-financial-summary.use-case'
+import { GetLateFeeSettingsUseCase } from './application/use-cases/get-late-fee-settings.use-case'
 import { InitChargeReceiptUploadUseCase } from './application/use-cases/init-charge-receipt-upload.use-case'
 import { ListChargeHistoryUseCase } from './application/use-cases/list-charge-history.use-case'
 import { ListChargesUseCase } from './application/use-cases/list-charges.use-case'
 import { RegisterChargePaymentUseCase } from './application/use-cases/register-charge-payment.use-case'
 import { ReverseChargePaymentUseCase } from './application/use-cases/reverse-charge-payment.use-case'
 import { UpdateChargeUseCase } from './application/use-cases/update-charge.use-case'
+import { UpdateLateFeeSettingsUseCase } from './application/use-cases/update-late-fee-settings.use-case'
 import { JoseChargeReceiptUploadTickets } from './infrastructure/jose-charge-receipt-upload-tickets'
 import { PrismaChargeRepository } from './infrastructure/prisma-charge.repository'
+import { PrismaLateFeeSettingsRepository } from './infrastructure/prisma-late-fee-settings.repository'
 import { S3ChargeReceiptStorage } from './infrastructure/s3-charge-receipt-storage'
 
 const chargeRepository = new PrismaChargeRepository()
 const receiptStorage = new S3ChargeReceiptStorage()
 const receiptTickets = new JoseChargeReceiptUploadTickets()
+const lateFeeSettingsRepository = new PrismaLateFeeSettingsRepository()
 
 export const financialContainer = {
   createChargeUseCase: new CreateChargeUseCase(chargeRepository),
@@ -45,4 +49,6 @@ export const financialContainer = {
   downloadChargeReceiptUseCase: new DownloadChargeReceiptUseCase(chargeRepository, receiptStorage),
   getFinancialSummaryUseCase: new GetFinancialSummaryUseCase(chargeRepository),
   exportChargesUseCase: new ExportChargesUseCase(chargeRepository),
+  getLateFeeSettingsUseCase: new GetLateFeeSettingsUseCase(lateFeeSettingsRepository),
+  updateLateFeeSettingsUseCase: new UpdateLateFeeSettingsUseCase(lateFeeSettingsRepository),
 }

@@ -840,6 +840,16 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Multa por atraso em percentual. Nulo: o contrato segue o padrão da conta."
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Juros ao mês em percentual. Nulo: o contrato segue o padrão da conta."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -886,6 +896,8 @@
           "adjustmentIndex",
           "guaranteeType",
           "notes",
+          "lateFeeRate",
+          "monthlyInterestRate",
           "status",
           "activatedAt",
           "activatedBy",
@@ -1647,6 +1659,22 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 1
+          },
           "owner": {
             "type": "object",
             "properties": {
@@ -2418,6 +2446,22 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 1
+          },
           "owner": {
             "type": "object",
             "properties": {
@@ -6405,6 +6449,40 @@
           "monthlySeries",
           "upcomingDues"
         ]
+      },
+      "LateFeeSettings": {
+        "type": "object",
+        "properties": {
+          "lateFeeRate": { "type": "number" },
+          "monthlyInterestRate": { "type": "number" },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo enquanto a conta não definiu o padrão; os valores então são 0."
+          }
+        },
+        "required": ["lateFeeRate", "monthlyInterestRate", "updatedAt"]
+      },
+      "UpdateLateFeeSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "lateFeeRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual (2 = 2%).",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual (1 = 1%), proporcionais aos dias de atraso.",
+            "example": 1
+          }
+        },
+        "required": ["lateFeeRate", "monthlyInterestRate"],
+        "additionalProperties": false
       },
       "MaintenanceProviderResponse": {
         "type": "object",
@@ -17128,6 +17206,105 @@
           }
         },
         "operationId": "getFinancialChargesExport"
+      }
+    },
+    "/financial/late-fee-settings": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Multa e juros padrão da conta",
+        "description": "OWNER e AGENT consultam. Valem para os contratos sem multa e juros próprios. Enquanto a conta não define o padrão, a resposta traz 0 e 0 com updatedAt nulo.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Padrão da conta.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LateFeeSettings" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só OWNER e AGENT consultam.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialLateFeeSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      },
+      "put": {
+        "tags": ["Financial"],
+        "summary": "Define a multa e os juros padrão da conta (só OWNER)",
+        "description": "Multa de 0 a 20% e juros de 0 a 10% ao mês, com até 2 casas decimais. Os contratos sem multa e juros próprios passam a usar os novos valores; os contratos criados depois copiam o padrão do momento.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateLateFeeSettingsRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Padrão salvo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LateFeeSettings" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o dono da imobiliária (OWNER) gerencia o financeiro.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "putFinancialLateFeeSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
       }
     },
     "/contracts/{id}/inspections": {
