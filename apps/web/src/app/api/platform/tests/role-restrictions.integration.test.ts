@@ -10,7 +10,7 @@ import { POST as createAdmin } from '../admins/route'
 import { DELETE as deactivateAdmin, PATCH as updateAdmin } from '../admins/[id]/route'
 import { POST as createTenantAdmin } from '../tenants/[id]/admins/route'
 
-describe('ações restritas ao papel ADMIN da plataforma (integração)', () => {
+describe('actions restricted to the platform ADMIN role (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   const tokens: Record<'ADMIN_AGENT' | 'AGENT', string> = { ADMIN_AGENT: '', AGENT: '' }
   const adminIds: string[] = []
@@ -61,7 +61,7 @@ describe('ações restritas ao papel ADMIN da plataforma (integração)', () => 
   }
 
   for (const role of ['ADMIN_AGENT', 'AGENT'] as const)
-    it(`${role} recebe 403 ao gerenciar admins e ao criar o admin de um tenant`, async () => {
+    it(`${role} gets 403 when managing admins and when creating a tenant admin`, async () => {
       const token = tokens[role]
       const email = `bloqueado-${randomUUID()}@ketris.dev`
       const params = { params: Promise.resolve({ id: targetId }) }

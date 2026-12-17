@@ -15,6 +15,7 @@ import {
   useCancelCharge,
   useCharge,
   useRegisterChargePayment,
+  useWaiveChargeLateFees,
   useReverseChargePayment,
 } from '../hooks/use-financial'
 import { useFinancialError } from '../hooks/use-financial-error'
@@ -34,6 +35,7 @@ import { ChargeLinksCard } from './ChargeLinksCard'
 import { ChargeReasonDialog } from './ChargeReasonDialog'
 import { ChargeReceiptCard } from './ChargeReceiptCard'
 import { RegisterPaymentDialog } from './RegisterPaymentDialog'
+import { WaiveLateFeesDialog } from './WaiveLateFeesDialog'
 
 export function ChargeDetailsPage({ chargeId }: ChargeDetailsPageProps) {
   const t = useTranslations('charges.details')
@@ -80,6 +82,7 @@ function ChargeDetailsContent({ charge }: ChargeDetailsContentProps) {
   const registerPayment = useRegisterChargePayment()
   const reversePayment = useReverseChargePayment()
   const cancelCharge = useCancelCharge()
+  const waiveLateFees = useWaiveChargeLateFees()
   const feedback = (
     successKey: TranslationKey<'charges.feedback'>,
     fallbackKey: TranslationKey<'charges.errors'>,
@@ -102,6 +105,7 @@ function ChargeDetailsContent({ charge }: ChargeDetailsContentProps) {
           onRegisterPayment={() => setDialog('payment')}
           onReversePayment={() => setDialog('reverse')}
           onCancel={() => setDialog('cancel')}
+          onWaiveLateFees={() => setDialog('waive')}
         />
         <Box sx={styles.grid}>
           <Stack spacing={2.2}>
@@ -117,6 +121,7 @@ function ChargeDetailsContent({ charge }: ChargeDetailsContentProps) {
       {isOwner ? (
         <>
           <RegisterPaymentDialog
+            charge={charge}
             open={dialog === 'payment'}
             pending={registerPayment.isPending}
             onClose={() => setDialog(null)}
@@ -142,6 +147,18 @@ function ChargeDetailsContent({ charge }: ChargeDetailsContentProps) {
                     { chargeId: charge.id, values },
                     feedback('cancelled', 'cancelFailed'),
                   )
+            }
+          />
+          <WaiveLateFeesDialog
+            charge={charge}
+            open={dialog === 'waive'}
+            pending={waiveLateFees.isPending}
+            onClose={() => setDialog(null)}
+            onSubmit={(values) =>
+              waiveLateFees.mutate(
+                { chargeId: charge.id, values },
+                feedback('lateFeesWaived', 'waiveFailed'),
+              )
             }
           />
         </>

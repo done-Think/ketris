@@ -15,7 +15,7 @@ describe('RegistrationProfileStep', () => {
     continueMock.mockClear()
   })
 
-  it('exibe os perfis e inicia com proprietário selecionado', () => {
+  it('shows the profiles and starts with property owner selected', () => {
     renderProfileStep()
 
     expect(screen.getByRole('heading', { name: 'Qual é o seu perfil?' })).toBeInTheDocument()
@@ -25,7 +25,7 @@ describe('RegistrationProfileStep', () => {
   })
 
   it.each(['Corretor', 'Imobiliária', 'Construtora', 'Administradora de condomínios', 'Locatário'])(
-    'permite selecionar o perfil %s pela caixa inteira',
+    'allows selecting the %s profile through the whole box',
     async (profileName) => {
       const user = setupUser()
       renderProfileStep()
@@ -37,7 +37,7 @@ describe('RegistrationProfileStep', () => {
     },
   )
 
-  it('permite alterar a seleção usando o teclado', async () => {
+  it('allows changing the selection with the keyboard', async () => {
     const user = setupUser()
     renderProfileStep()
 
@@ -48,7 +48,7 @@ describe('RegistrationProfileStep', () => {
     expect(screen.getByRole('radio', { name: 'Corretor' })).toBeChecked()
   })
 
-  it('entrega o perfil selecionado ao avançar', async () => {
+  it('passes the selected profile on when moving on', async () => {
     const user = setupUser()
     renderProfileStep()
 
@@ -58,7 +58,7 @@ describe('RegistrationProfileStep', () => {
     expect(continueMock).toHaveBeenCalledWith('agency')
   })
 
-  it('bloqueia cliques repetidos durante a transição', () => {
+  it('blocks repeated clicks during the transition', () => {
     renderProfileStep(true)
 
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()

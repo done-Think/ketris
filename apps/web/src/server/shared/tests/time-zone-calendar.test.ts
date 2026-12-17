@@ -5,6 +5,7 @@ import {
   calendarMonthDateRange,
   calendarMonthInTimeZone,
   dayBoundsInTimeZone,
+  middayInTimeZone,
   monthBoundsInTimeZone,
 } from '@shared/contracts/time/time-zone-calendar'
 
@@ -86,6 +87,17 @@ describe('calendarDateInTimeZone', () => {
     )
     expect(calendarDateInTimeZone(new Date('2026-10-27T03:30:00.000Z')).toISOString()).toBe(
       '2026-10-27T00:00:00.000Z',
+    )
+  })
+})
+
+describe('middayInTimeZone', () => {
+  it('devolve o meio-dia de São Paulo da data só-dia, inclusive no antigo horário de verão', () => {
+    expect(middayInTimeZone(new Date('2025-03-01T00:00:00.000Z')).toISOString()).toBe(
+      '2025-03-01T15:00:00.000Z',
+    )
+    expect(middayInTimeZone(new Date('2018-12-01T00:00:00.000Z')).toISOString()).toBe(
+      '2018-12-01T14:00:00.000Z',
     )
   })
 })

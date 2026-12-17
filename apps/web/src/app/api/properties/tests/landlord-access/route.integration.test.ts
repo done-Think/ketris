@@ -15,7 +15,7 @@ import { GET as readProperty, PATCH as editProperty } from '../../[id]/route'
 const tenantIds: string[] = []
 const ids = (items: { id: string }[]) => items.map((item) => item.id).sort()
 
-describe('O dono do imóvel vinculado como Locador vê o imóvel alugado pela imobiliária', () => {
+describe('property owner linked as landlord of a property rented by the agency', () => {
   let s: Awaited<ReturnType<typeof createLandlordScenario>>
 
   beforeEach(async () => {
@@ -37,12 +37,12 @@ describe('O dono do imóvel vinculado como Locador vê o imóvel alugado pela im
       )
     ).status
 
-  it('antes do vínculo o dono vê só os imóveis da própria conta', async () => {
+  it('shows the owner only the properties of their own account before the link', async () => {
     expect(ids(await list(s.landlord.token))).toEqual([s.ownProperty.id])
     expect(await read(s.landlord.token)).toBe(404)
   })
 
-  it('depois do vínculo o dono vê o imóvel alugado com o nome da imobiliária', async () => {
+  it('shows the owner the rented property with the agency name after the link', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     const properties = await list(s.landlord.token)
     expect(ids(properties)).toEqual([s.ownProperty.id, s.property.id].sort())
@@ -53,7 +53,7 @@ describe('O dono do imóvel vinculado como Locador vê o imóvel alugado pela im
     expect(await read(s.landlord.token)).toBe(200)
   })
 
-  it('o dono vinculado não edita o imóvel da imobiliária', async () => {
+  it('does not let the linked owner edit the agency property', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     expect(
       (
@@ -73,7 +73,7 @@ describe('O dono do imóvel vinculado como Locador vê o imóvel alugado pela im
     )
   })
 
-  it('outra conta de dono não vê o imóvel', async () => {
+  it('hides the property from another owner account', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     const other = await createLandlordUser(
       (await createLandlordTenant(tenantIds, 'INDIVIDUAL', 'Outra pessoa')).id,
@@ -83,7 +83,7 @@ describe('O dono do imóvel vinculado como Locador vê o imóvel alugado pela im
     expect(await read(other.token)).toBe(404)
   })
 
-  it('com o contrato encerrado o imóvel sai da lista do dono', async () => {
+  it('removes the property from the owner list once the contract ends', async () => {
     await linkLandlordAccount(s.party.id, s.landlord.id)
     await prisma.contract.update({ where: { id: s.contract.id }, data: { status: 'CLOSED' } })
     expect(ids(await list(s.landlord.token))).toEqual([s.ownProperty.id])

@@ -6,6 +6,7 @@ import {
   guaranteeTypeOptions,
 } from '../config/contract-fields'
 import { createCpfSchema, isValidCpf } from '@shared/schemas/cpf-schema'
+import { createOptionalRateTextSchemas } from '@shared/schemas/late-fee-rate-schema'
 import { createPhoneSchema } from '@shared/schemas/phone-schema'
 import type { SchemaMessageTranslator } from '@shared/types'
 import type { TranslationKey } from '@/i18n/types/messages.types'
@@ -63,6 +64,7 @@ export function createContractSchema(
 ) {
   const requiredText = (key: TranslationKey<'contracts.wizard.errors'>) =>
     z.string().trim().min(1, t(key))
+  const rates = createOptionalRateTextSchemas(t)
 
   return z
     .object({
@@ -110,6 +112,8 @@ export function createContractSchema(
         t('adjustmentIndexRequired'),
       ),
       notes: z.string().max(10000, t('notesTooLong')).default(''),
+      lateFeeRate: rates.lateFeeRate.default(''),
+      monthlyInterestRate: rates.monthlyInterestRate.default(''),
     })
     .superRefine((values, context) => {
       const start = parseContractFormDate(values.startDate)
@@ -189,4 +193,6 @@ export const createContractDefaultValues = {
   guaranteeType: '',
   adjustmentIndex: '',
   notes: '',
+  lateFeeRate: '',
+  monthlyInterestRate: '',
 } satisfies z.infer<ReturnType<typeof createContractSchema>>

@@ -40,7 +40,7 @@ const authenticated = {
   refreshToken: 'refresh-fake',
 }
 
-describe('seleção de imobiliária vinculada às credenciais do formulário', () => {
+describe('agency selection tied to the form credentials', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(signIn).mockResolvedValue({ error: null, status: 200, ok: true, url: null })
@@ -49,7 +49,7 @@ describe('seleção de imobiliária vinculada às credenciais do formulário', (
       .mockResolvedValue(authenticated)
   })
   it.each(['email', 'password'] as const)(
-    'limpa a seleção ao alterar %s e revalida as novas credenciais',
+    'clears the selection when %s changes and revalidates the new credentials',
     async (field) => {
       const user = setupUser()
       render(
@@ -76,7 +76,7 @@ describe('seleção de imobiliária vinculada às credenciais do formulário', (
       expect(router.replace).toHaveBeenCalledWith('/dashboard')
     },
   )
-  it('pede nova seleção quando as credenciais atualizadas também pertencem a várias contas', async () => {
+  it('asks for a new selection when the updated credentials also belong to several accounts', async () => {
     vi.mocked(authService.login)
       .mockReset()
       .mockResolvedValueOnce({ outcome: 'SELECT_TENANT', tenants })

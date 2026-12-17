@@ -10,7 +10,7 @@ import { JosePasswordResetTokenService } from '@server/auth/infrastructure/jose-
 import { POST as verifyCode } from '../../../password-reset-codes/verify/route'
 import { POST as resetPassword } from '../../../reset-password/route'
 
-describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
+describe('POST /api/auth/password-reset-codes/verify (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `verify-code-${randomUUID()}@ketris.dev`
   const validCode = '654321'
@@ -65,7 +65,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     })
   }
 
-  it('devolve um resetToken válido quando o código bate, e esse token funciona no reset-password', async () => {
+  it('returns a valid resetToken when the code matches, and that token works on reset-password', async () => {
     await seedActiveCode()
 
     const response = await verifyCode(buildRequest({ email, code: validCode }))
@@ -92,7 +92,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     expect(resetResponse.status).toBe(204)
   })
 
-  it('retorna 401 e incrementa as tentativas quando o código está errado', async () => {
+  it('returns 401 and increments the attempts when the code is wrong', async () => {
     const code = await seedActiveCode()
 
     const response = await verifyCode(buildRequest({ email, code: '000000' }))
@@ -105,7 +105,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     expect(updated.attempts).toBe(1)
   })
 
-  it('retorna 401 quando o código já expirou', async () => {
+  it('returns 401 when the code has already expired', async () => {
     await seedActiveCode({ expiresAt: new Date(Date.now() - 60_000) })
 
     const response = await verifyCode(buildRequest({ email, code: validCode }))
@@ -115,7 +115,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     expect(json.error.code).toBe('INVALID_RESET_CODE')
   })
 
-  it('retorna 401 quando as tentativas já se esgotaram, mesmo com o código certo', async () => {
+  it('returns 401 when the attempts are already exhausted, even with the right code', async () => {
     await seedActiveCode({ attempts: 5 })
 
     const response = await verifyCode(buildRequest({ email, code: validCode }))
@@ -125,7 +125,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     expect(json.error.code).toBe('INVALID_RESET_CODE')
   })
 
-  it('retorna 401 para um e-mail que não existe (anti-enumeração)', async () => {
+  it('returns 401 for an e-mail that does not exist (anti-enumeration)', async () => {
     const response = await verifyCode(
       buildRequest({ email: 'nao-existe@ketris.dev', code: validCode }),
     )
@@ -135,7 +135,7 @@ describe('POST /api/auth/password-reset-codes/verify (integração)', () => {
     expect(json.error.code).toBe('INVALID_RESET_CODE')
   })
 
-  it('retorna 400 quando o código não tem 6 dígitos', async () => {
+  it('returns 400 when the code does not have 6 digits', async () => {
     const response = await verifyCode(buildRequest({ email, code: '123' }))
     const json = await response.json()
 

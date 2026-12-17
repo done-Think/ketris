@@ -32,12 +32,12 @@ const setAmount = (value: string) =>
   fireEvent.change(screen.getByLabelText('Novo valor do aluguel'), { target: { value } })
 
 describe('ContractRentAdjustmentDialog', () => {
-  it('explica que o valor é decidido pelas partes e que elas serão avisadas por e-mail', () => {
+  it('explains that the parties decide the amount and that they will be notified by e-mail', () => {
     show()
     expect(screen.getByText(/todas as partes são avisadas por e-mail/)).toBeInTheDocument()
   })
 
-  it('exige uma vigência e um valor diferente do atual antes de enviar', async () => {
+  it('requires an effective date and an amount different from the current one before submitting', async () => {
     const { onConfirm } = show()
     submit()
     expect(await screen.findByText('Informe a vigência.')).toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('ContractRentAdjustmentDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
-  it('recusa uma vigência fora do período do contrato', async () => {
+  it('refuses an effective date outside the contract period', async () => {
     const { onConfirm } = show()
     setAmount('290000')
     setDate('2032-02-01')
@@ -56,7 +56,7 @@ describe('ContractRentAdjustmentDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
-  it('envia o valor, a vigência e a observação informados', async () => {
+  it('submits the given amount, effective date and note', async () => {
     const { onConfirm } = show()
     setAmount('290000')
     setDate('2031-06-01')
@@ -73,14 +73,14 @@ describe('ContractRentAdjustmentDialog', () => {
     )
   })
 
-  it('mostra o erro da API e trava os botões enquanto grava', () => {
+  it('shows the API error and locks the buttons while saving', () => {
     show({ pending: true })
     expect(screen.getByRole('button', { name: 'Registrar reajuste' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeDisabled()
   })
 })
 
-describe('ContractDetailHeader — reajuste', () => {
+describe('ContractDetailHeader rent adjustment', () => {
   const props = {
     contract: {} as never,
     readOnly: false,
@@ -100,7 +100,7 @@ describe('ContractDetailHeader — reajuste', () => {
     onTerminate: vi.fn(),
   }
 
-  it('oferece "Reajustar aluguel" só quando o contrato permite', () => {
+  it('offers "Reajustar aluguel" only when the contract allows it', () => {
     const { rerender } = render(
       <ContractDetailHeader {...props} contract={apiContractFixture() as never} canAdjustRent />,
     )

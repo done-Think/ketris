@@ -72,7 +72,7 @@ describe('PlatformAdminsPage', () => {
     usePlatformAdmins.mockReturnValue({ data: admins, isLoading: false, isError: false })
   })
 
-  it('mostra datas reais de criação e de último acesso', () => {
+  it('shows real creation and last access dates', () => {
     renderPage()
 
     const ana = within(desktopTable()).getByRole('row', { name: /Ana Admin/ })
@@ -83,7 +83,7 @@ describe('PlatformAdminsPage', () => {
     expect(screen.queryByText('Não disponível')).not.toBeInTheDocument()
   })
 
-  it('filtra por busca, situação e função e limpa os filtros', async () => {
+  it('filters by search, status and role and clears the filters', async () => {
     const user = setupUser()
     renderPage()
 
@@ -102,7 +102,7 @@ describe('PlatformAdminsPage', () => {
     expect(within(desktopTable()).getAllByRole('row')).toHaveLength(3)
   })
 
-  it('desativa um admin ativo só depois da confirmação', async () => {
+  it('deactivates an active admin only after confirmation', async () => {
     const user = setupUser()
     deactivate.mockResolvedValue(admins[0])
     renderPage()
@@ -119,7 +119,7 @@ describe('PlatformAdminsPage', () => {
     })
   })
 
-  it('reativa um admin inativo direto pelo menu', async () => {
+  it('reactivates an inactive admin straight from the menu', async () => {
     const user = setupUser()
     activate.mockResolvedValue(admins[1])
     renderPage()
@@ -130,7 +130,7 @@ describe('PlatformAdminsPage', () => {
     expect(activate).toHaveBeenCalledWith('a2')
   })
 
-  it('abre a edição já preenchida com os dados do admin', async () => {
+  it('opens the edit form already filled with the admin data', async () => {
     const user = setupUser()
     update.mockResolvedValue(admins[1])
     renderPage()
@@ -153,7 +153,7 @@ describe('PlatformAdminsPage', () => {
     })
   })
 
-  it('só deixa o papel ADMIN criar e gerenciar admins', () => {
+  it('lets only the ADMIN role create and manage admins', () => {
     actor.canManage = false
     renderPage()
 
@@ -162,7 +162,7 @@ describe('PlatformAdminsPage', () => {
     expect(within(desktopTable()).getAllByRole('row')).toHaveLength(3)
   })
 
-  it('mostra erro de carregamento sem dados de exemplo', () => {
+  it('shows a loading error without sample data', () => {
     usePlatformAdmins.mockReturnValue({ data: undefined, isLoading: false, isError: true })
     renderPage()
 

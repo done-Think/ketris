@@ -7,13 +7,13 @@ import {
 } from '../../domain/refresh-token'
 
 describe('generateRefreshToken', () => {
-  it('gera um token de alta entropia (128 caracteres hex)', () => {
+  it('generates a high-entropy token (128 hex characters)', () => {
     const token = generateRefreshToken()
 
     expect(token).toMatch(/^[0-9a-f]{128}$/)
   })
 
-  it('gera tokens diferentes a cada chamada', () => {
+  it('generates a different token on each call', () => {
     const a = generateRefreshToken()
     const b = generateRefreshToken()
 
@@ -22,21 +22,21 @@ describe('generateRefreshToken', () => {
 })
 
 describe('hashRefreshToken', () => {
-  it('é determinístico (mesmo input, mesmo hash)', () => {
+  it('is deterministic (same input, same hash)', () => {
     expect(hashRefreshToken('abc')).toBe(hashRefreshToken('abc'))
   })
 
-  it('não retorna o valor original', () => {
+  it('does not return the original value', () => {
     expect(hashRefreshToken('abc')).not.toBe('abc')
   })
 
-  it('produz hashes diferentes para inputs diferentes', () => {
+  it('produces different hashes for different inputs', () => {
     expect(hashRefreshToken('abc')).not.toBe(hashRefreshToken('xyz'))
   })
 })
 
 describe('refreshTokenExpiryDate', () => {
-  it('retorna uma data 30 dias no futuro a partir da referência informada', () => {
+  it('returns a date 30 days after the given reference', () => {
     const now = new Date('2026-01-01T00:00:00.000Z')
 
     const expiry = refreshTokenExpiryDate(now)

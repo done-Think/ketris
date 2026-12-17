@@ -9,7 +9,7 @@ import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service
 import { POST as login } from '../../../../login/route'
 import { PATCH } from '../../../../users/[id]/approve/route'
 
-describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
+describe('PATCH /api/auth/users/{id}/approve (integration)', () => {
   const tenantSlug = `test-tenant-approve-${randomUUID()}`
   const tokenService = new JoseTokenService()
   const pendingPassword = 'senha-longa-123'
@@ -87,7 +87,7 @@ describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('retorna 403 quando o ator não é OWNER', async () => {
+  it('returns 403 when the actor is not OWNER', async () => {
     const bcrypt = await import('bcryptjs')
     const pending = await prisma.user.create({
       data: {
@@ -107,7 +107,7 @@ describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
     expect(json.error.code).toBe('FORBIDDEN')
   })
 
-  it('retorna 200 sem alterar quando o vínculo do alvo já está aprovado', async () => {
+  it('returns 200 without changes when the target membership is already approved', async () => {
     const response = await PATCH(
       buildRequest(adminOnlyTargetId, adminToken),
       context(adminOnlyTargetId),
@@ -116,7 +116,7 @@ describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
     expect(response.status).toBe(200)
   })
 
-  it('retorna 404 quando o id não existe', async () => {
+  it('returns 404 when the id does not exist', async () => {
     const response = await PATCH(
       buildRequest('id-inexistente', adminToken),
       context('id-inexistente'),
@@ -127,7 +127,7 @@ describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
     expect(json.error.code).toBe('USER_NOT_FOUND')
   })
 
-  it('aprova o vínculo pendente e o corretor passa a conseguir logar', async () => {
+  it('approves the pending membership and the broker can then log in', async () => {
     const bcrypt = await import('bcryptjs')
     pendingAgentEmail = `pendente-${randomUUID()}@ketris.dev`
     const pending = await prisma.user.create({
@@ -169,7 +169,7 @@ describe('PATCH /api/auth/users/{id}/approve (integração)', () => {
     expect(loginAfter.status).toBe(200)
   })
 
-  it('é idempotente — aprovar de novo retorna 200 sem erro', async () => {
+  it('is idempotent: approving again returns 200 without an error', async () => {
     const response = await PATCH(buildRequest(pendingAgentId, adminToken), context(pendingAgentId))
     const json = await response.json()
 

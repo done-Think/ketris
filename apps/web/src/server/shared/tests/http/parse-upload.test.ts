@@ -6,12 +6,15 @@ import {
   uploadedImageMultipartAllowanceBytes,
   uploadedImageTooLargeMessage,
 } from '@server/shared/config/uploaded-images'
+import { spreadsheetTooLargeMessage } from '@server/shared/config/uploaded-spreadsheets'
 import {
   InvalidMultipartBodyError,
   readImageUploadForm,
+  readSpreadsheetUploadForm,
   UploadLengthRequiredError,
   UploadTooLargeError,
 } from '@server/shared/http/parse-upload'
+import { spreadsheetMaxBytes } from '@shared/contracts/imports/spreadsheet-limits'
 
 import { createMultipartRequest } from '../fixtures/multipart-request'
 
@@ -86,4 +89,51 @@ describe('readImageUploadForm', () => {
       expect(formData).not.toHaveBeenCalled()
     },
   )
+})
+
+describe('readSpreadsheetUploadForm', () => {
+  const maxSpreadsheetLength = spreadsheetMaxBytes + uploadedImageMultipartAllowanceBytes
+
+  it('reads a CSV form within the spreadsheet limit', async () => {
+    const form = new FormData()
+    form.set('file', new File(['Nome\nAna'], 'contatos.csv', { type: 'text/csv' }))
+
+    const read = await readSpreadsheetUploadForm(
+      await createMultipartRequest('http://localhost/upload', form),
+    )
+
+    expect(read.get('file')).toMatchObject({ name: 'contatos.csv', size: 8 })
+  })
+
+  it('accepts a declared size exactly at the spreadsheet limit', async () => {
+    const { request, formData } = requestDeclaring(String(maxSpreadsheetLength))
+    formData.mockResolvedValue(new FormData())
+
+    await expect(readSpreadsheetUploadForm(request)).resolves.toBeInstanceOf(FormData)
+  })
+
+  it('refuses a declared size above the spreadsheet limit with the spreadsheet message', async () => {
+    const { request, formData } = requestDeclaring(String(maxSpreadsheetLength + 1))
+
+    await expect(readSpreadsheetUploadForm(request)).rejects.toMatchObject({
+      status: 413,
+      code: 'UPLOAD_TOO_LARGE',
+      message: spreadsheetTooLargeMessage,
+    })
+    expect(formData).not.toHaveBeenCalled()
+  })
+
+  it('keeps the larger image limit for image uploads', async () => {
+    const { request, formData } = requestDeclaring(String(maxSpreadsheetLength + 1))
+    formData.mockResolvedValue(new FormData())
+
+    await expect(readImageUploadForm(request)).resolves.toBeInstanceOf(FormData)
+  })
+
+  it('refuses a missing declared size before reading the body', async () => {
+    const { request, formData } = requestDeclaring()
+
+    await expect(readSpreadsheetUploadForm(request)).rejects.toThrow(UploadLengthRequiredError)
+    expect(formData).not.toHaveBeenCalled()
+  })
 })

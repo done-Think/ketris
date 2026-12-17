@@ -22,6 +22,8 @@ export function ContractInfoPanel({ contract }: ContractInfoPanelProps) {
     { label: t('end'), value: contract.endDate },
     { label: t('payment'), value: contract.paymentDay },
     { label: t('guarantee'), value: contract.guarantee },
+    { label: t('lateFeeRate'), value: contract.lateFeeRate },
+    { label: t('monthlyInterestRate'), value: contract.monthlyInterestRate },
   ]
 
   return (

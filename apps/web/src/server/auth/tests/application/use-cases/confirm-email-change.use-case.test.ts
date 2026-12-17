@@ -12,7 +12,7 @@ function setup() {
   return { ...d, useCase: new ConfirmEmailChangeUseCase(d.users, d.codes, d.attempts) }
 }
 describe('ConfirmEmailChangeUseCase', () => {
-  it('solicita confirmação atômica da conta, tenant, e-mail atual e novo endereço', async () => {
+  it('requests an atomic confirmation of the account, tenant, current e-mail and new address', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.codes.confirm).toHaveBeenCalledWith(
@@ -27,7 +27,7 @@ describe('ConfirmEmailChangeUseCase', () => {
     expect(d.users.update).not.toHaveBeenCalled()
   })
   it.each([null, account({ tenantId: 'foreign' })])(
-    'não confirma por conta inexistente ou tenant estrangeiro',
+    'does not confirm for a missing account or a foreign tenant',
     async (user) => {
       const d = setup()
       vi.mocked(d.users.findById).mockResolvedValue(user)
@@ -35,7 +35,7 @@ describe('ConfirmEmailChangeUseCase', () => {
       expect(d.codes.confirm).not.toHaveBeenCalled()
     },
   )
-  it('rejeita conta inativa e código destinado a outro endereço', async () => {
+  it('rejects an inactive account and a code meant for another address', async () => {
     const d = setup()
     vi.mocked(d.users.findById).mockResolvedValue(account({ active: false }))
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'ACCOUNT_DEACTIVATED' })
@@ -45,7 +45,7 @@ describe('ConfirmEmailChangeUseCase', () => {
     ).rejects.toMatchObject({ code: 'INVALID_EMAIL_VERIFICATION_CODE' })
     expect(d.codes.confirm).not.toHaveBeenCalled()
   })
-  it('rejeita código errado e consumo concorrente sem executar update independente', async () => {
+  it('rejects a wrong code and concurrent consumption without running an independent update', async () => {
     const d = setup()
     await expect(d.useCase.execute({ ...input, code: '999999' })).rejects.toMatchObject({
       code: 'INVALID_EMAIL_VERIFICATION_CODE',
@@ -57,7 +57,7 @@ describe('ConfirmEmailChangeUseCase', () => {
     })
     expect(d.users.update).not.toHaveBeenCalled()
   })
-  it('bloqueia pelo e-mail de destino do código, não pelo e-mail informado, antes de comparar o código', async () => {
+  it('blocks by the code destination e-mail, not the given e-mail, before comparing the code', async () => {
     const d = setup()
     vi.mocked(d.attempts.isBlocked).mockResolvedValue(true)
     await expect(
@@ -68,7 +68,7 @@ describe('ConfirmEmailChangeUseCase', () => {
     expect(d.codes.confirm).not.toHaveBeenCalled()
   })
 
-  it('registra falha por código errado e não registra quando a confirmação funciona', async () => {
+  it('records a failure for a wrong code and records nothing when the confirmation succeeds', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.attempts.recordFailure).not.toHaveBeenCalled()

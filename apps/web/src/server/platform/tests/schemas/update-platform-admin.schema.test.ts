@@ -3,33 +3,33 @@ import { describe, expect, it } from 'vitest'
 import { updatePlatformAdminRequestSchema } from '../../schemas/update-platform-admin.schema'
 
 describe('updatePlatformAdminRequestSchema', () => {
-  it('aceita quando apenas nome é informado', () => {
+  it('accepts when only the name is given', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ name: 'Novo Nome' }).success).toBe(true)
   })
 
-  it('aceita quando apenas email é informado', () => {
+  it('accepts when only the e-mail is given', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ email: 'novo@ketris.dev' }).success).toBe(
       true,
     )
   })
 
-  it('aceita quando apenas função é informada', () => {
+  it('accepts when only the role is given', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ role: 'ADMIN_AGENT' }).success).toBe(true)
   })
 
-  it('aceita quando apenas status é informado', () => {
+  it('accepts when only the status is given', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ active: true }).success).toBe(true)
   })
 
-  it('rejeita desativação pelo PATCH', () => {
+  it('rejects deactivation through PATCH', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ active: false }).success).toBe(false)
   })
 
-  it('rejeita corpo vazio (nenhum campo informado)', () => {
+  it('rejects an empty body (no field given)', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({}).success).toBe(false)
   })
 
-  it('rejeita e-mail inválido', () => {
+  it('rejects an invalid e-mail', () => {
     expect(updatePlatformAdminRequestSchema.safeParse({ email: 'nao-e-email' }).success).toBe(false)
   })
 })

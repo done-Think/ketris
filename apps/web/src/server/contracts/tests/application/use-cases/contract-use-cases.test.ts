@@ -40,6 +40,8 @@ const contract: Contract = {
   adjustmentIndex: 'IGPM',
   guaranteeType: 'DEPOSIT',
   notes: null,
+  lateFeeRate: null,
+  monthlyInterestRate: null,
   status: 'AWAITING_SIGNATURE',
   activatedAt: null,
   activatedBy: null,
@@ -118,7 +120,7 @@ const baseCreateInput = {
 }
 
 describe('CreateContractFromOpportunityUseCase', () => {
-  it('lança ForbiddenError quando o ator é RENTER', async () => {
+  it('throws ForbiddenError when the actor is RENTER', async () => {
     const useCase = new CreateContractFromOpportunityUseCase(createRepository())
 
     await expect(
@@ -126,7 +128,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
-  it('busca a oportunidade do AGENT só entre os imóveis pelos quais ele é responsável', async () => {
+  it('looks up the AGENT opportunity only among the properties they are responsible for', async () => {
     const repository = createRepository()
     const useCase = new CreateContractFromOpportunityUseCase(repository)
 
@@ -137,7 +139,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     })
   })
 
-  it('responde 404 e não cria quando o AGENT não é o responsável pelo imóvel', async () => {
+  it('responds 404 and does not create when the AGENT is not responsible for the property', async () => {
     const repository = createRepository({
       findEligibleOpportunity: vi.fn().mockResolvedValue(null),
     })
@@ -150,7 +152,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
   })
 
   it.each(['OWNER'] as const)(
-    'deixa %s criar a partir de qualquer oportunidade aceita do tenant',
+    'lets %s create from any accepted opportunity of the tenant',
     async (actorRole) => {
       const repository = createRepository()
       const useCase = new CreateContractFromOpportunityUseCase(repository)
@@ -165,7 +167,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     },
   )
 
-  it('lança GuarantorPartyRequiredError quando a garantia é fiador sem dados do fiador', async () => {
+  it('throws GuarantorPartyRequiredError when the guarantee is a guarantor without guarantor data', async () => {
     const useCase = new CreateContractFromOpportunityUseCase(createRepository())
 
     await expect(
@@ -173,7 +175,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     ).rejects.toThrow(GuarantorPartyRequiredError)
   })
 
-  it('lança OpportunityNotFoundError quando a oportunidade não existe no tenant', async () => {
+  it('throws OpportunityNotFoundError when the opportunity does not exist in the tenant', async () => {
     const repository = createRepository({
       findEligibleOpportunity: vi.fn().mockResolvedValue(null),
     })
@@ -182,7 +184,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     await expect(useCase.execute(baseCreateInput)).rejects.toThrow(OpportunityNotFoundError)
   })
 
-  it('lança OpportunityAlreadyHasContractError quando a oportunidade já tem contrato', async () => {
+  it('throws OpportunityAlreadyHasContractError when the opportunity already has a contract', async () => {
     const repository = createRepository({
       findEligibleOpportunity: vi.fn().mockResolvedValue({
         id: 'opportunity-1',
@@ -198,7 +200,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     )
   })
 
-  it('lança OpportunityNotAcceptedError quando a oportunidade não está aceita', async () => {
+  it('throws OpportunityNotAcceptedError when the opportunity is not accepted', async () => {
     const repository = createRepository({
       findEligibleOpportunity: vi.fn().mockResolvedValue({
         id: 'opportunity-1',
@@ -212,7 +214,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     await expect(useCase.execute(baseCreateInput)).rejects.toThrow(OpportunityNotAcceptedError)
   })
 
-  it('cria o contrato com locador e locatário quando elegível', async () => {
+  it('creates the contract with landlord and renter when eligible', async () => {
     const repository = createRepository()
     const useCase = new CreateContractFromOpportunityUseCase(repository)
 
@@ -232,7 +234,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
     )
   })
 
-  it('inclui a parte fiador quando a garantia é fiador e os dados foram informados', async () => {
+  it('includes the guarantor party when the guarantee is a guarantor and the data was given', async () => {
     const repository = createRepository()
     const useCase = new CreateContractFromOpportunityUseCase(repository)
     const guarantor = {
@@ -259,7 +261,7 @@ describe('CreateContractFromOpportunityUseCase', () => {
 
 describe('ListContractsUseCase', () => {
   it.each(['OWNER'] as const)(
-    'lista todos os contratos do tenant para %s, sem filtro de responsável, mais os que ele é locador vinculado',
+    'lists every contract of the tenant for %s, without filtering by responsible agent, plus the ones where they are the linked landlord',
     async (actorRole) => {
       const repository = createRepository()
       const useCase = new ListContractsUseCase(repository)
@@ -278,7 +280,7 @@ describe('ListContractsUseCase', () => {
     },
   )
 
-  it('restringe a lista do AGENT aos imóveis pelos quais ele é responsável', async () => {
+  it('restricts the AGENT list to the properties they are responsible for', async () => {
     const repository = createRepository()
     const useCase = new ListContractsUseCase(repository)
 
@@ -290,7 +292,7 @@ describe('ListContractsUseCase', () => {
     )
   })
 
-  it('lista para o RENTER só os contratos em que ele é a parte vinculada, em qualquer tenant', async () => {
+  it('lists for the RENTER only the contracts where they are the linked party, in any tenant', async () => {
     const repository = createRepository()
     const useCase = new ListContractsUseCase(repository)
 
@@ -317,7 +319,7 @@ describe('GetContractUseCase', () => {
     contractId: 'contract-1',
   }
 
-  it('lança ContractNotFoundError quando o contrato não existe no tenant', async () => {
+  it('throws ContractNotFoundError when the contract does not exist in the tenant', async () => {
     const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new GetContractUseCase(repository)
 
@@ -326,7 +328,7 @@ describe('GetContractUseCase', () => {
     )
   })
 
-  it('retorna o contrato quando encontrado, sem filtro de responsável para OWNER', async () => {
+  it('returns the contract when found, without filtering by responsible agent for OWNER', async () => {
     const repository = createRepository()
     const useCase = new GetContractUseCase(repository)
 
@@ -340,7 +342,7 @@ describe('GetContractUseCase', () => {
     })
   })
 
-  it('busca o contrato do AGENT só entre os imóveis pelos quais ele é responsável', async () => {
+  it('looks up the AGENT contract only among the properties they are responsible for', async () => {
     const repository = createRepository()
     const useCase = new GetContractUseCase(repository)
 
@@ -353,7 +355,7 @@ describe('GetContractUseCase', () => {
     })
   })
 
-  it('responde 404 para o AGENT quando o contrato é de imóvel de outro responsável', async () => {
+  it('responds 404 to the AGENT when the contract belongs to a property assigned to another agent', async () => {
     const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new GetContractUseCase(repository)
 
@@ -362,7 +364,7 @@ describe('GetContractUseCase', () => {
     ).rejects.toThrow(ContractNotFoundError)
   })
 
-  it('busca o contrato do RENTER só entre os contratos em que ele é a parte vinculada', async () => {
+  it('looks up the RENTER contract only among the contracts where they are the linked party', async () => {
     const repository = createRepository()
     const useCase = new GetContractUseCase(repository)
 
@@ -379,7 +381,7 @@ describe('GetContractUseCase', () => {
     })
   })
 
-  it('responde 404 para o RENTER quando ele não é parte vinculada do contrato', async () => {
+  it('responds 404 to the RENTER when they are not a linked party of the contract', async () => {
     const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new GetContractUseCase(repository)
 
@@ -401,7 +403,7 @@ describe('SignContractPartyUseCase', () => {
     userAgent: 'Contracts unit test',
   }
 
-  it('lança 403 quando o ator é RENTER, sem consultar o repositório', async () => {
+  it('throws 403 when the actor is RENTER, without querying the repository', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -411,7 +413,7 @@ describe('SignContractPartyUseCase', () => {
     expect(repository.findById).not.toHaveBeenCalled()
   })
 
-  it('lança ContractNotFoundError quando o contrato não existe no tenant', async () => {
+  it('throws ContractNotFoundError when the contract does not exist in the tenant', async () => {
     const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -420,7 +422,7 @@ describe('SignContractPartyUseCase', () => {
     )
   })
 
-  it('busca o contrato do AGENT só entre os imóveis pelos quais ele é responsável', async () => {
+  it('looks up the AGENT contract only among the properties they are responsible for', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -433,7 +435,7 @@ describe('SignContractPartyUseCase', () => {
     })
   })
 
-  it('não assina e responde 404 quando o AGENT não é o responsável pelo imóvel', async () => {
+  it('does not sign and responds 404 when the AGENT is not responsible for the property', async () => {
     const repository = createRepository({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -443,7 +445,7 @@ describe('SignContractPartyUseCase', () => {
     expect(repository.signParty).not.toHaveBeenCalled()
   })
 
-  it('deixa o OWNER assinar qualquer contrato do tenant', async () => {
+  it('lets the OWNER sign any contract of the tenant', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -456,7 +458,7 @@ describe('SignContractPartyUseCase', () => {
     expect(repository.signParty).toHaveBeenCalledTimes(2)
   })
 
-  it('lança ContractPartyNotFoundError quando a parte não pertence ao contrato', async () => {
+  it('throws ContractPartyNotFoundError when the party does not belong to the contract', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -465,7 +467,7 @@ describe('SignContractPartyUseCase', () => {
     )
   })
 
-  it('lança ContractPartyAlreadySignedError quando a parte já assinou', async () => {
+  it('throws ContractPartyAlreadySignedError when the party has already signed', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 
@@ -474,7 +476,7 @@ describe('SignContractPartyUseCase', () => {
     )
   })
 
-  it('assina a parte pendente e retorna o contrato atualizado', async () => {
+  it('signs the pending party and returns the updated contract', async () => {
     const repository = createRepository()
     const useCase = new SignContractPartyUseCase(repository)
 

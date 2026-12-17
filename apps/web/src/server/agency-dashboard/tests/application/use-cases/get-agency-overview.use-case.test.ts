@@ -88,6 +88,7 @@ describe('GetAgencyOverviewUseCase', () => {
         registerPayment: vi.fn(),
         reversePayment: vi.fn(),
         cancel: vi.fn(),
+        waiveLateFees: vi.fn(),
         delete: vi.fn(),
         listHistory: vi.fn(),
         findReceipt: vi.fn(),

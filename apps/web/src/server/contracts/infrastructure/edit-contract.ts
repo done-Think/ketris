@@ -80,6 +80,8 @@ export function editContract(
         adjustmentIndex: data.adjustmentIndex,
         guaranteeType: data.guaranteeType,
         notes: data.notes,
+        lateFeeRate: data.lateFeeRate,
+        monthlyInterestRate: data.monthlyInterestRate,
         dataRevision: { increment: 1 },
       },
     })

@@ -23,7 +23,7 @@ describe('LoginForm', () => {
     loginMock.mockResolvedValue(false)
   })
 
-  it('exibe mensagens de validação quando o formulário está vazio', async () => {
+  it('shows validation messages when the form is empty', async () => {
     const user = setupUser()
     render(<LoginForm callbackUrl="/dashboard" />)
 
@@ -34,13 +34,13 @@ describe('LoginForm', () => {
     expect(loginMock).not.toHaveBeenCalled()
   })
 
-  it('oculta a opção do Google enquanto a integração com o backend não existe', () => {
+  it('hides the Google option while the backend integration does not exist', () => {
     render(<LoginForm callbackUrl="/dashboard" />)
 
     expect(screen.queryByRole('button', { name: /Google/ })).not.toBeInTheDocument()
   })
 
-  it('envia credenciais normalizadas pelo schema', async () => {
+  it('submits credentials normalized by the schema', async () => {
     const user = setupUser()
     render(<LoginForm callbackUrl="/dashboard" />)
 
@@ -54,7 +54,7 @@ describe('LoginForm', () => {
     })
   })
 
-  it('avisa no primeiro acesso que a conta confirma o e-mail com o código', () => {
+  it('warns on first access that the account confirms the e-mail with the code', () => {
     loginState.value = {
       pendingEmailVerification: {
         outcome: 'PENDING_EMAIL_VERIFICATION',

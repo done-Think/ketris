@@ -8,7 +8,7 @@ import { CnpjAlreadyInUseError } from '../../domain/errors'
 import { PrismaUserRepository } from '../../infrastructure/prisma-user.repository'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 
-describe('PrismaUserRepository (integração)', () => {
+describe('PrismaUserRepository (integration)', () => {
   const repository = new PrismaUserRepository(userDeactivationHooks)
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `usuario-${randomUUID()}@ketris.dev`
@@ -36,20 +36,20 @@ describe('PrismaUserRepository (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('findById encontra um usuário existente por id', async () => {
+  it('findById finds an existing user by id', async () => {
     const user = await repository.findByEmail(email)
     const found = await repository.findById(user!.id)
 
     expect(found?.email).toBe(email)
   })
 
-  it('findById retorna null quando o id não existe', async () => {
+  it('findById returns null when the id does not exist', async () => {
     const found = await repository.findById('id-inexistente')
 
     expect(found).toBeNull()
   })
 
-  it('encontra um usuário existente por e-mail e mapeia para a entidade de domínio', async () => {
+  it('finds an existing user by e-mail and maps it to the domain entity', async () => {
     const user = await repository.findByEmail(email)
 
     expect(user).not.toBeNull()
@@ -60,13 +60,13 @@ describe('PrismaUserRepository (integração)', () => {
     expect(user).toHaveProperty('passwordHash')
   })
 
-  it('retorna null quando o e-mail não existe em nenhum tenant', async () => {
+  it('returns null when the e-mail does not exist in any tenant', async () => {
     const user = await repository.findByEmail('nao-existe-em-lugar-nenhum@ketris.dev')
 
     expect(user).toBeNull()
   })
 
-  it('permite o mesmo e-mail em tenants distintos e exige desambiguação', async () => {
+  it('allows the same e-mail in different tenants and requires disambiguation', async () => {
     const outroTenant = await prisma.tenant.create({
       data: { name: 'Outro Tenant', slug: `outro-${randomUUID()}` },
     })
@@ -97,7 +97,7 @@ describe('PrismaUserRepository (integração)', () => {
     }
   })
 
-  it('conflitos concorrentes do mesmo e-mail resultam em erro de negócio 409', async () => {
+  it('turns concurrent conflicts on the same e-mail into a 409 business error', async () => {
     const input = {
       tenantId,
       name: 'Concorrente',
@@ -115,7 +115,7 @@ describe('PrismaUserRepository (integração)', () => {
     expect(await prisma.user.count({ where: { tenantId, email: input.email } })).toBe(1)
   })
 
-  it('create insere um usuário novo e retorna a entidade de domínio mapeada', async () => {
+  it('create inserts a new user and returns the mapped domain entity', async () => {
     const newEmail = `criado-${randomUUID()}@ketris.dev`
 
     const created = await repository.create({
@@ -136,7 +136,7 @@ describe('PrismaUserRepository (integração)', () => {
     expect(persisted?.id).toBe(created.id)
   })
 
-  it('findManyByTenant retorna só os usuários do tenant informado', async () => {
+  it('findManyByTenant returns only the users of the given tenant', async () => {
     const outroTenant = await prisma.tenant.create({
       data: { name: 'Outro Tenant Listagem', slug: `outro-list-${randomUUID()}` },
     })
@@ -154,7 +154,7 @@ describe('PrismaUserRepository (integração)', () => {
     }
   })
 
-  it('pagina no tenant e filtra pendentes antes de contar e limitar', async () => {
+  it('paginates within the tenant and filters pending users before counting and limiting', async () => {
     const another = await prisma.tenant.create({
       data: { name: 'Fora da lista', slug: `outside-${randomUUID()}` },
     })
@@ -204,7 +204,7 @@ describe('PrismaUserRepository (integração)', () => {
     }
   })
 
-  it('update altera name, e-mail e role e retorna a entidade atualizada', async () => {
+  it('update changes name, e-mail and role and returns the updated entity', async () => {
     const created = await repository.create({
       tenantId,
       name: 'Antes',
@@ -225,7 +225,7 @@ describe('PrismaUserRepository (integração)', () => {
     expect(updated.role).toBe('OWNER')
   })
 
-  it('troca de credencial incrementa versão e revoga tokens, respeitando o tenant na escrita', async () => {
+  it('a credential change bumps the version and revokes tokens, respecting the tenant on write', async () => {
     const created = await repository.create({
       tenantId,
       name: 'Credenciais',
@@ -258,7 +258,7 @@ describe('PrismaUserRepository (integração)', () => {
     ).not.toBeNull()
   })
 
-  it('deactivate marca ativo como false sem remover o registro', async () => {
+  it('deactivate sets ativo to false without removing the record', async () => {
     const created = await repository.create({
       tenantId,
       name: 'Para Desativar',
@@ -276,7 +276,7 @@ describe('PrismaUserRepository (integração)', () => {
     expect(stillThere?.active).toBe(false)
   })
 
-  it('guarda o CNPJ pessoal ao lado do CPF e recusa o mesmo documento duas vezes no tenant', async () => {
+  it('stores the personal CNPJ next to the CPF and refuses the same document twice in the tenant', async () => {
     const [first, second] = await Promise.all(
       ['a', 'b'].map((tag) =>
         prisma.user.create({
