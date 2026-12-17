@@ -11,6 +11,8 @@ export function contractEditData(body: EditContractRequestDTO): ContractEditData
     adjustmentIndex: body.adjustmentIndex,
     guaranteeType: body.guaranteeType,
     notes: body.notes ?? null,
+    lateFeeRate: body.lateFeeRate,
+    monthlyInterestRate: body.monthlyInterestRate,
     parties: [
       { ...body.owner, role: 'LANDLORD', phone: body.owner.phone ?? null },
       { ...body.tenant, role: 'RENTER', phone: body.tenant.phone ?? null },

@@ -1,11 +1,11 @@
-describe('Autenticação', () => {
+describe('Authentication', () => {
   let tenantId: string | null = null
 
   after(() => {
     if (tenantId) cy.task('cleanupAuthUser', tenantId)
   })
 
-  it('exibe a tela e valida os campos obrigatórios', () => {
+  it('shows the screen and validates the required fields', () => {
     cy.visit('/login')
     cy.contains('Entrar na sua conta')
     cy.contains('button', 'Entrar').click()

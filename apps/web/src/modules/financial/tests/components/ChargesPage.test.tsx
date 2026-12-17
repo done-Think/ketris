@@ -328,6 +328,27 @@ describe('ChargesPage', () => {
     expect(screen.getByText('Consulte as cobranças dos seus contratos.')).toBeVisible()
     expect(lastListCall()).toMatchObject({ type: 'RECEIVABLE' })
   })
+
+  it('lets only the owner open the late payment charges', async () => {
+    service.getLateFeeSettings.mockResolvedValue({
+      lateFeeRate: 2,
+      monthlyInterestRate: 1,
+      updatedAt: null,
+    })
+    const { unmount } = renderWithProviders(<ChargesPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Encargos por atraso' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Juros ao mês')
+    unmount()
+
+    for (const role of ['AGENT', 'RENTER']) {
+      mocks.session.role = role
+      const view = renderWithProviders(<ChargesPage />)
+      await screen.findByText('Mariana Souza')
+      expect(screen.queryByRole('button', { name: 'Encargos por atraso' })).toBeNull()
+      view.unmount()
+    }
+  })
 })
 
 it('mostra ao locador as cobranças da imobiliária sem o menu de ações', async () => {
@@ -345,4 +366,33 @@ it('mostra ao locador as cobranças da imobiliária sem o menu de ações', asyn
   expect(await screen.findByText('COB-2026-0009')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Ações COB-2026-0001' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Ações COB-2026-0009' })).not.toBeInTheDocument()
+})
+
+it('mostra na lista o valor atualizado com encargos e o valor original embaixo', async () => {
+  service.listCharges.mockResolvedValue({
+    ...listResponse(
+      [
+        apiListItem({
+          status: 'OVERDUE',
+          lateFees: {
+            lateFeeRate: 2,
+            monthlyInterestRate: 1,
+            daysLate: 15,
+            lateFee: 56,
+            interest: 14,
+            total: 2870,
+            lateFeeWaived: false,
+            interestWaived: false,
+          },
+        }),
+      ],
+      1,
+    ),
+    statusCounts: { ALL: 1, PENDING: 0, OVERDUE: 1, PAID: 0, SCHEDULED: 0, CANCELED: 0 },
+  })
+  renderWithProviders(<ChargesPage />)
+
+  const row = (await screen.findByText('Mariana Souza')).closest('tr') as HTMLElement
+  expect(row).toHaveTextContent('R$ 2.870,00')
+  expect(row).toHaveTextContent('Original R$ 2.800,00')
 })

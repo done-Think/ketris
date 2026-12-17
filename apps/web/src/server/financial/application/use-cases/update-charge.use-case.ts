@@ -1,6 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { withChargeState } from '../../domain/charge-late-fees'
 import { assertCanEditCharge, changedChargeFields } from '../../domain/charge-workflow'
 import { ChargeNotFoundError } from '../../domain/errors'
 import type { Charge } from '../../types/charge-entity'
@@ -30,13 +30,13 @@ export class UpdateChargeUseCase {
     assertCanEditCharge(current, changed)
 
     const today = calendarDateInTimeZone(this.now())
-    if (changed.length === 0) return withEffectiveStatus(current, today)
+    if (changed.length === 0) return withChargeState(current, today)
 
     const updated = await this.chargeRepository.update(current, changes, changed, {
       tenantId: input.actorTenantId,
       actorId: input.actorId,
     })
 
-    return withEffectiveStatus(updated, today)
+    return withChargeState(updated, today)
   }
 }

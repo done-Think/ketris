@@ -51,6 +51,8 @@ export const conditionsStepFieldsMeta: ContractFieldMeta<
   },
 ]
 
+export const lateFeeRateFieldNames = ['lateFeeRate', 'monthlyInterestRate'] as const
+
 export const opportunityStepFieldNames = ['opportunityId' as const]
 
 export const partiesStepFieldNames = [
@@ -64,6 +66,7 @@ export const conditionsStepFieldNames = [
   'amount' as const,
   ...conditionsStepFieldsMeta.map((field) => field.name),
   'notes' as const,
+  ...lateFeeRateFieldNames,
 ]
 
 export const stepValidationFields: Record<number, CreateContractFieldName[]> = {

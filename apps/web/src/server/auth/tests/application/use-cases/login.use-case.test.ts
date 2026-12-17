@@ -212,7 +212,7 @@ describe('LoginUseCase', () => {
     },
   )
 
-  it('retorna usuário autenticado (sem senhaHash), access token e refresh token em credenciais válidas', async () => {
+  it('returns the authenticated user (without senhaHash), access token and refresh token for valid credentials', async () => {
     const deps = createDeps()
     const useCase = buildUseCase(deps)
 
@@ -235,7 +235,7 @@ describe('LoginUseCase', () => {
     expect(deps.tokenService.sign).toHaveBeenCalledWith(result.user)
   })
 
-  it('persiste o hash do refresh token (não o valor em texto puro) com userId/tenantId/expiresAt', async () => {
+  it('persists the refresh token hash (not the plain-text value) with userId/tenantId/expiresAt', async () => {
     const deps = createDeps()
     const useCase = buildUseCase(deps)
 
@@ -249,7 +249,7 @@ describe('LoginUseCase', () => {
     expect(call.expiresAt.getTime()).toBeGreaterThan(Date.now())
   })
 
-  it('lança InvalidCredentialsError quando o usuário não existe', async () => {
+  it('throws InvalidCredentialsError when the user does not exist', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(null) })
     const useCase = buildUseCase(deps)
 
@@ -260,7 +260,7 @@ describe('LoginUseCase', () => {
     expect(deps.refreshTokenRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidCredentialsError (mensagem genérica) quando a senha não confere', async () => {
+  it('throws InvalidCredentialsError (generic message) when the password does not match', async () => {
     const deps = createDeps({ compare: vi.fn().mockResolvedValue(false) })
     const useCase = buildUseCase(deps)
 
@@ -271,7 +271,7 @@ describe('LoginUseCase', () => {
     expect(deps.refreshTokenRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança AccountDeactivatedError quando o usuário está desativado (ativo: false), mas só após confirmar a senha', async () => {
+  it('throws AccountDeactivatedError when the user is deactivated (ativo: false), but only after confirming the password', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...user, active: false }),
     })
@@ -284,7 +284,7 @@ describe('LoginUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidCredentialsError (não AccountDeactivatedError) quando a senha está errada numa conta desativada', async () => {
+  it('throws InvalidCredentialsError (not AccountDeactivatedError) when the password is wrong on a deactivated account', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...user, active: false }),
       compare: vi.fn().mockResolvedValue(false),
@@ -296,7 +296,7 @@ describe('LoginUseCase', () => {
     )
   })
 
-  it('lança MembershipPendingApprovalError quando um AGENT ainda não foi aprovado pelo tenant', async () => {
+  it('throws MembershipPendingApprovalError when an AGENT has not been approved by the tenant yet', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...user, membershipApprovedAt: null }),
     })
@@ -308,7 +308,7 @@ describe('LoginUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidCredentialsError (não MembershipPendingApprovalError) quando a senha está errada num AGENT pendente', async () => {
+  it('throws InvalidCredentialsError (not MembershipPendingApprovalError) when the password is wrong for a pending AGENT', async () => {
     const deps = createDeps({
       findByEmail: vi.fn().mockResolvedValue({ ...user, membershipApprovedAt: null }),
       compare: vi.fn().mockResolvedValue(false),
@@ -320,7 +320,7 @@ describe('LoginUseCase', () => {
     )
   })
 
-  it('não bloqueia OWNER sem vinculoAprovadoEm (a checagem só se aplica a AGENT)', async () => {
+  it('does not block an OWNER without vinculoAprovadoEm (the check applies only to AGENT)', async () => {
     const deps = createDeps({
       findByEmail: vi
         .fn()
@@ -333,7 +333,7 @@ describe('LoginUseCase', () => {
     expect(result.accessToken).toBe('jwt-fake')
   })
 
-  it('não vaza qual campo (e-mail ou senha) estava errado — mesma mensagem em ambos os casos', async () => {
+  it('does not leak which field (e-mail or password) was wrong: same message in both cases', async () => {
     const semUser = buildUseCase(createDeps({ findByEmail: vi.fn().mockResolvedValue(null) }))
     const wrongPassword = buildUseCase(createDeps({ compare: vi.fn().mockResolvedValue(false) }))
 

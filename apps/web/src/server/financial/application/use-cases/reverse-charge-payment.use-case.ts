@@ -1,6 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { withChargeState } from '../../domain/charge-late-fees'
 import { assertCanReversePayment, statusAfterPaymentReversal } from '../../domain/charge-workflow'
 import { ChargeNotFoundError } from '../../domain/errors'
 import type { Charge } from '../../types/charge-entity'
@@ -32,6 +32,6 @@ export class ReverseChargePaymentUseCase {
       { tenantId: input.actorTenantId, actorId: input.actorId },
     )
 
-    return withEffectiveStatus(reversed, calendarDateInTimeZone(this.now()))
+    return withChargeState(reversed, calendarDateInTimeZone(this.now()))
   }
 }

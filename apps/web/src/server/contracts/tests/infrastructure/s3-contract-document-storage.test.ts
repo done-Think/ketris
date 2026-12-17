@@ -14,8 +14,8 @@ const client = new S3Client({
 })
 afterEach(() => vi.restoreAllMocks())
 
-describe('storage privado de PDFs de Contracts', () => {
-  it('assina envio com tamanho, tipo e checksum obrigatórios, sem ACL pública', async () => {
+describe('private storage of Contracts PDFs', () => {
+  it('signs uploads with required size, type and checksum, without a public ACL', async () => {
     const send = vi.spyOn(client, 'send')
     const storage = new S3ContractDocumentStorage(client, 'private-test')
     const result = await storage.uploadLocation(
@@ -37,7 +37,7 @@ describe('storage privado de PDFs de Contracts', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
-  it('confere hash e metadados com HEAD e lê somente o cabeçalho do PDF', async () => {
+  it('checks hash and metadata with HEAD and reads only the PDF header', async () => {
     const send = vi
       .fn<(command: { input: unknown }) => Promise<unknown>>()
       .mockResolvedValueOnce({
@@ -62,7 +62,7 @@ describe('storage privado de PDFs de Contracts', () => {
     expect(send.mock.calls[1][0].input).toMatchObject({ Key: 'key', Range: 'bytes=0-4' })
   })
 
-  it('identifica extensão PDF com conteúdo incompatível e erro sem revelar credenciais', async () => {
+  it('detects a PDF extension with mismatched content and reports errors without revealing credentials', async () => {
     const send = vi
       .fn<(command: { input: unknown }) => Promise<unknown>>()
       .mockResolvedValueOnce({ $metadata: {}, ContentLength: 512, ContentType: 'application/pdf' })
@@ -86,7 +86,7 @@ describe('storage privado de PDFs de Contracts', () => {
     await expect(storage.inspect('key')).rejects.toMatchObject({ status: 404 })
   })
 
-  it('limita o download autorizado a um minuto e força nome seguro e resposta privada', async () => {
+  it('limits the authorized download to one minute and forces a safe name and a private response', async () => {
     const url = new URL(
       await new S3ContractDocumentStorage(client, 'private-test').downloadUrl(
         'key',

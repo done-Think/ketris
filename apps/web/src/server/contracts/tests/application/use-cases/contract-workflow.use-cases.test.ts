@@ -49,8 +49,8 @@ function setup() {
   }
 }
 
-describe('casos de uso do ciclo de vida de Contracts', () => {
-  it('edita somente no tenant e responsabilidade do corretor, sem transferir a origem', async () => {
+describe('Contracts lifecycle use cases', () => {
+  it('edits only within the tenant and the broker responsibility, without moving the origin', async () => {
     const { repository, contract, data, edit } = setup()
     expect(await edit.execute({ ...documentActor, actorRole: 'AGENT', data })).toBe(contract)
     expect(repository.edit).toHaveBeenCalledWith(
@@ -62,7 +62,7 @@ describe('casos de uso do ciclo de vida de Contracts', () => {
     expect(data).not.toHaveProperty('opportunityId')
   })
 
-  it('exige a parte fiadora quando a garantia é FIADOR', () => {
+  it('requires the guarantor party when the guarantee is FIADOR', () => {
     const { repository, data, edit } = setup()
     expect(() =>
       edit.execute({ ...documentActor, data: { ...data, guaranteeType: 'GUARANTOR' } }),
@@ -71,7 +71,7 @@ describe('casos de uso do ciclo de vida de Contracts', () => {
   })
 
   it.each(['RENTER', 'PROPERTY_OWNER'] as const)(
-    'impede gerenciamento por %s sem gravar',
+    'prevents management by %s without saving',
     (actorRole) => {
       const { repository, data, edit, transition } = setup()
       expect(() => edit.execute({ ...documentActor, actorRole, data })).toThrow()
@@ -84,7 +84,7 @@ describe('casos de uso do ciclo de vida de Contracts', () => {
   )
 
   it.each(['CANCEL', 'CLOSE'] as const)(
-    'encaminha %s com autoria e motivo normalizado',
+    'forwards %s with authorship and a normalized reason',
     async (action) => {
       const { repository, transition } = setup()
       await transition.execute({ ...documentActor, action, reason: '  Motivo informado  ' })
@@ -96,7 +96,7 @@ describe('casos de uso do ciclo de vida de Contracts', () => {
     },
   )
 
-  it.each([' ', 'a'.repeat(10001)])('recusa motivo vazio ou acima do limite', (reason) => {
+  it.each([' ', 'a'.repeat(10001)])('refuses an empty reason or one over the limit', (reason) => {
     const { repository, transition } = setup()
     expect(() => transition.execute({ ...documentActor, action: 'CANCEL', reason })).toThrow()
     expect(repository.transition).not.toHaveBeenCalled()
@@ -115,13 +115,16 @@ describe('casos de uso do ciclo de vida de Contracts', () => {
       actorRole: 'PROPERTY_OWNER' as const,
       scope: { kind: 'propertyOwner', tenantId: 'agency', ownerId: 'manager' },
     },
-  ])('consulta histórico com o escopo de $actorPapel e paginação', async ({ actorRole, scope }) => {
-    const { repository, history } = setup()
-    await history.execute({ ...documentActor, actorRole, page: 3, pageSize: 10 })
-    expect(repository.history).toHaveBeenCalledWith('contract', scope, 3, 10)
-  })
+  ])(
+    'reads the history with the $actorPapel scope and pagination',
+    async ({ actorRole, scope }) => {
+      const { repository, history } = setup()
+      await history.execute({ ...documentActor, actorRole, page: 3, pageSize: 10 })
+      expect(repository.history).toHaveBeenCalledWith('contract', scope, 3, 10)
+    },
+  )
 
-  it('não entrega o histórico do contrato à locatária, nem do contrato em que ela é parte', async () => {
+  it('does not give the contract history to the renter, not even for a contract where they are a party', async () => {
     const { repository, history } = setup()
 
     expect(() =>

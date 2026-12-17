@@ -1,3 +1,4 @@
+import { startsLikeSpreadsheetFormula } from '@server/shared/spreadsheet/spreadsheet-formula'
 import type { ChargeExportRow } from '../types/charge-entity'
 import type { ChargeExportLocale, ChargeStatus, ChargeType } from '../types/charge'
 
@@ -72,7 +73,7 @@ const statuses: Record<ChargeExportLocale, Record<ChargeStatus, string>> = {
 
 function cell(value: string | null): string {
   const text = value ?? ''
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+  const safe = startsLikeSpreadsheetFormula(text) ? `'${text}` : text
   return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 

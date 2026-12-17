@@ -25,7 +25,7 @@ function setup() {
   }
 }
 describe('ConfirmSignupVerificationUseCase', () => {
-  it('emite sessão somente depois de confirmar a prova e reler a conta verificada', async () => {
+  it('issues a session only after confirming the proof and reloading the verified account', async () => {
     const d = setup()
     const result = await d.useCase.execute(input)
     expect(result.outcome).toBe('REGISTERED')
@@ -35,7 +35,7 @@ describe('ConfirmSignupVerificationUseCase', () => {
     expect(d.tokens.sign).toHaveBeenCalled()
     expect(d.refresh.create).toHaveBeenCalledTimes(1)
   })
-  it('não concede acesso a corretor sem aprovação mesmo após comprovar o e-mail', async () => {
+  it('does not grant access to an unapproved broker even after proving the e-mail', async () => {
     const d = setup()
     vi.mocked(d.users.findById).mockResolvedValue(
       account({ role: 'AGENT', membershipApprovedAt: null }),
@@ -52,16 +52,19 @@ describe('ConfirmSignupVerificationUseCase', () => {
     verificationRecord({ purpose: 'SIGNUP', targetEmail: input.email, consumedAt: new Date() }),
     verificationRecord({ purpose: 'SIGNUP', targetEmail: input.email, attempts: 5 }),
     verificationRecord({ purpose: 'SIGNUP', targetEmail: input.email, expiresAt: new Date(0) }),
-  ])('rejeita prova ausente, consumida, esgotada ou expirada sem emitir tokens', async (proof) => {
-    const d = setup()
-    vi.mocked(d.codes.findLatest).mockResolvedValue(proof)
-    await expect(d.useCase.execute(input)).rejects.toMatchObject({
-      code: 'INVALID_EMAIL_VERIFICATION_CODE',
-    })
-    expect(d.codes.confirm).not.toHaveBeenCalled()
-    expect(d.tokens.sign).not.toHaveBeenCalled()
-  })
-  it('contabiliza tentativa incorreta e não confirma outra conta', async () => {
+  ])(
+    'rejects a missing, consumed, exhausted or expired proof without issuing tokens',
+    async (proof) => {
+      const d = setup()
+      vi.mocked(d.codes.findLatest).mockResolvedValue(proof)
+      await expect(d.useCase.execute(input)).rejects.toMatchObject({
+        code: 'INVALID_EMAIL_VERIFICATION_CODE',
+      })
+      expect(d.codes.confirm).not.toHaveBeenCalled()
+      expect(d.tokens.sign).not.toHaveBeenCalled()
+    },
+  )
+  it('counts a wrong attempt and does not confirm another account', async () => {
     const d = setup()
     await expect(d.useCase.execute({ ...input, code: '999999' })).rejects.toMatchObject({
       code: 'INVALID_EMAIL_VERIFICATION_CODE',
@@ -69,7 +72,7 @@ describe('ConfirmSignupVerificationUseCase', () => {
     expect(d.codes.incrementAttempts).toHaveBeenCalledWith('proof-1', 'u1', 't1')
     expect(d.codes.confirm).not.toHaveBeenCalled()
   })
-  it('não emite sessão se outra requisição já consumiu a prova ou a conta foi bloqueada', async () => {
+  it('does not issue a session if another request already consumed the proof or the account was blocked', async () => {
     const d = setup()
     vi.mocked(d.codes.confirm).mockResolvedValue(false)
     await expect(d.useCase.execute(input)).rejects.toMatchObject({
@@ -81,7 +84,7 @@ describe('ConfirmSignupVerificationUseCase', () => {
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'ACCOUNT_DEACTIVATED' })
     expect(d.refresh.create).not.toHaveBeenCalled()
   })
-  it('bloqueia com 429 quando o orçamento de falhas do e-mail está esgotado, antes de consultar conta ou código', async () => {
+  it('blocks with 429 when the e-mail failure budget is spent, before looking up the account or code', async () => {
     const d = setup()
     vi.mocked(d.attempts.isBlocked).mockResolvedValue(true)
     await expect(d.useCase.execute({ ...input, email: 'ANA@example.test' })).rejects.toMatchObject({
@@ -93,7 +96,7 @@ describe('ConfirmSignupVerificationUseCase', () => {
     expect(d.codes.confirm).not.toHaveBeenCalled()
   })
 
-  it('registra falha só quando o código está errado e nunca em confirmação bem-sucedida', async () => {
+  it('records a failure only when the code is wrong and never on a successful confirmation', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.attempts.recordFailure).not.toHaveBeenCalled()

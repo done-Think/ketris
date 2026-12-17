@@ -5,6 +5,7 @@ import { InitContractDocumentUploadUseCase } from './application/use-cases/init-
 import { ConfirmContractDocumentUploadUseCase } from './application/use-cases/confirm-contract-document-upload.use-case'
 import { GenerateContractDocumentUseCase } from './application/use-cases/generate-contract-document.use-case'
 import { PdfLibContractRenderer } from './infrastructure/pdf-lib-contract-renderer'
+import { PrismaContractLateFeeDefaults } from './infrastructure/prisma-contract-late-fee-defaults'
 import { DownloadContractDocumentUseCase } from './application/use-cases/download-contract-document.use-case'
 import { PrismaContractDocumentRepository } from './infrastructure/prisma-contract-document.repository'
 import { S3ContractDocumentStorage } from './infrastructure/s3-contract-document-storage'
@@ -39,6 +40,8 @@ import {
   GetContractInspectionContextUseCase,
 } from './application/use-cases/contract-inspection-gateway.use-cases'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
+import { ImportActiveContractUseCase } from './application/use-cases/import-active-contract.use-case'
+import { PrismaImportedContractRepository } from './infrastructure/prisma-imported-contract.repository'
 
 const contractRepository = new PrismaContractRepository(new AesContractDataProtector())
 const workflowRepository = new PrismaContractWorkflowRepository(new AesContractDataProtector())
@@ -72,6 +75,7 @@ export const contractsContainer = {
     documentStorage,
     new PdfLibContractRenderer(),
     { generate: randomUUID },
+    new PrismaContractLateFeeDefaults(),
   ),
   downloadContractDocumentUseCase: new DownloadContractDocumentUseCase(
     documentRepository,
@@ -109,6 +113,9 @@ export const contractsContainer = {
   createContractFromOpportunityUseCase: new CreateContractFromOpportunityUseCase(
     contractRepository,
     contractEvents,
+  ),
+  importActiveContractUseCase: new ImportActiveContractUseCase(
+    new PrismaImportedContractRepository(new AesContractDataProtector()),
   ),
   listContractsUseCase: new ListContractsUseCase(contractRepository),
   getContractUseCase: new GetContractUseCase(contractRepository),

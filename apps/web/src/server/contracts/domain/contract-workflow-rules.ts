@@ -69,6 +69,8 @@ export function contractChangedFields(contract: Contract, data: ContractEditData
     'notes',
   ] as const)
     if (contract[field] !== data[field]) fields.push(field)
+  for (const field of ['lateFeeRate', 'monthlyInterestRate'] as const)
+    if (data[field] !== undefined && contract[field] !== data[field]) fields.push(field)
   for (const field of ['startDate', 'endDate'] as const)
     if (contract[field].getTime() !== data[field].getTime()) fields.push(field)
   const existingParties = new Map(contract.parties.map((party) => [party.role, party]))

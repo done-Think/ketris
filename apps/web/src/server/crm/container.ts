@@ -17,6 +17,7 @@ import { CreateContactUseCase } from './application/use-cases/create-contact.use
 import { CreateLeadUseCase } from './application/use-cases/create-lead.use-case'
 import { CreateOpportunityUseCase } from './application/use-cases/create-opportunity.use-case'
 import { DeleteOpportunityUseCase } from './application/use-cases/delete-opportunity.use-case'
+import { FindContactByEmailUseCase } from './application/use-cases/find-contact-by-email.use-case'
 import { GetContactUseCase } from './application/use-cases/get-contact.use-case'
 import { GetCrmPropertyUseCase } from './application/use-cases/get-crm-property.use-case'
 import { GetLeadUseCase } from './application/use-cases/get-lead.use-case'
@@ -115,6 +116,10 @@ function buildUseCases(db: CrmDatabase, scope: CrmScope) {
 
     listContactsUseCase: new ListContactsUseCase(contactRepository, opportunityRepository),
     getContactUseCase: new GetContactUseCase(contactRepository, opportunityRepository),
+    findContactByEmailUseCase: new FindContactByEmailUseCase(
+      contactRepository,
+      opportunityRepository,
+    ),
     createContactUseCase: new CreateContactUseCase(contactRepository),
     updateContactUseCase: new UpdateContactUseCase(
       contactRepository,
@@ -180,6 +185,7 @@ export const crmContainer = {
   addOpportunityNoteUseCase: scopedUseCase((cases) => cases.addOpportunityNoteUseCase, true),
   listContactsUseCase: scopedUseCase((cases) => cases.listContactsUseCase),
   getContactUseCase: scopedUseCase((cases) => cases.getContactUseCase),
+  findContactByEmailUseCase: scopedUseCase((cases) => cases.findContactByEmailUseCase),
   createContactUseCase: scopedUseCase((cases) => cases.createContactUseCase, true),
   updateContactUseCase: scopedUseCase((cases) => cases.updateContactUseCase, true),
   archiveContactUseCase: scopedUseCase((cases) => cases.archiveContactUseCase, true),

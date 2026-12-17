@@ -58,6 +58,8 @@ export type ContractListItem = {
   adjustment: string
   paymentDay: string
   guarantee: string
+  lateFeeRate: string
+  monthlyInterestRate: string
   notes: string
   updatedAt: string
 }

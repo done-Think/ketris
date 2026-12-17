@@ -137,7 +137,10 @@
       "endAfterStart": "The end date must be after the start date.",
       "amountTooLarge": "The maximum amount is 9,999,999,999.99.",
       "amountPrecision": "Use at most two decimal places.",
-      "partiesSamePerson": "Landlord, tenant and guarantor must be different people"
+      "partiesSamePerson": "Landlord, tenant and guarantor must be different people",
+      "rateInvalid": "Use a number with up to 2 decimal places, such as 2 or 2.5",
+      "lateFeeRateTooHigh": "The late fee goes up to 20%",
+      "monthlyInterestRateTooHigh": "Interest goes up to 10% per month"
     },
     "actions": {
       "back": "Back",
@@ -205,6 +208,18 @@
         "ipca": "IPCA",
         "igpm": "IGP-M",
         "inpc": "INPC"
+      },
+      "lateFees": {
+        "description": "Late payment charges. Leave empty to follow the account default.",
+        "defaultPlaceholder": "Account default",
+        "lateFeeRate": {
+          "label": "Late fee",
+          "hint": "From 0% to 20%"
+        },
+        "monthlyInterestRate": {
+          "label": "Late interest",
+          "hint": "From 0% to 10% per month"
+        }
       }
     },
     "review": {
@@ -226,7 +241,10 @@
         "end": "End",
         "adjustment": "Adjustment",
         "notes": "Notes",
-        "amount": "Amount"
+        "amount": "Amount",
+        "lateFeeRate": "Late fee",
+        "monthlyInterestRate": "Monthly interest",
+        "accountDefault": "Account default"
       }
     },
     "discardDialog": {
@@ -295,7 +313,11 @@
       "termination": "Termination recorded and contract closed. Early termination penalty: {penalty}.",
       "terminationScheduled": "Termination recorded. The contract closes on the exit date. Early termination penalty: {penalty}.",
       "noPenalty": "none"
-    }
+    },
+    "lateFeeRate": "Late fee",
+    "monthlyInterestRate": "Late interest",
+    "monthlyRate": "{rate} per month",
+    "accountDefault": "Account default"
   },
   "documents": {
     "chooseFile": "Choose file",
@@ -352,7 +374,8 @@
       "MANUAL_SIGNATURE_REGISTERED": "Signature recorded manually",
       "DOCUMENT_UPLOADED": "Document uploaded",
       "CANCELLED": "Contract cancelled",
-      "CLOSED": "Contract closed"
+      "CLOSED": "Contract closed",
+      "IMPORTED": "Contract imported from a spreadsheet"
     },
     "page": "Go to page {page}",
     "navigation": {
@@ -373,7 +396,9 @@
       "parties": "Parties and account links",
       "status": "Status",
       "documents": "Documents",
-      "other": "Other data"
+      "other": "Other data",
+      "lateFeeRate": "Late fee",
+      "monthlyInterestRate": "Late interest"
     },
     "changes": "Changed data: {fields}"
   },

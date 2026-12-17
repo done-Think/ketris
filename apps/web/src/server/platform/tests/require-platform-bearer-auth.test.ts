@@ -11,7 +11,7 @@ function buildRequest(headers?: Record<string, string>): NextRequest {
 }
 
 describe('requirePlatformBearerAuth', () => {
-  it('lança UnauthorizedError quando não há header Authorization', async () => {
+  it('throws UnauthorizedError when there is no Authorization header', async () => {
     const tokenService: PlatformTokenService = { sign: vi.fn(), verify: vi.fn() }
 
     await expect(requirePlatformBearerAuth(buildRequest(), tokenService)).rejects.toThrow(
@@ -20,7 +20,7 @@ describe('requirePlatformBearerAuth', () => {
     expect(tokenService.verify).not.toHaveBeenCalled()
   })
 
-  it('lança UnauthorizedError quando o header não é Bearer', async () => {
+  it('throws UnauthorizedError when the header is not Bearer', async () => {
     const tokenService: PlatformTokenService = { sign: vi.fn(), verify: vi.fn() }
 
     await expect(
@@ -29,7 +29,7 @@ describe('requirePlatformBearerAuth', () => {
     expect(tokenService.verify).not.toHaveBeenCalled()
   })
 
-  it('lança UnauthorizedError quando o token é inválido/expirado/de outro escopo', async () => {
+  it('throws UnauthorizedError when the token is invalid/expired/from another scope', async () => {
     const tokenService: PlatformTokenService = {
       sign: vi.fn(),
       verify: vi.fn().mockRejectedValue(new UnauthorizedError()),
@@ -43,7 +43,7 @@ describe('requirePlatformBearerAuth', () => {
     ).rejects.toThrow(UnauthorizedError)
   })
 
-  it('retorna o payload quando o token é válido', async () => {
+  it('returns the payload when the token is valid', async () => {
     const payload = { sub: 'platform-admin-1', scope: 'platform' as const }
     const tokenService: PlatformTokenService = {
       sign: vi.fn(),

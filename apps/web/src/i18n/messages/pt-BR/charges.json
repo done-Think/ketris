@@ -52,7 +52,9 @@
     "cancelled": "Cobrança cancelada",
     "deleted": "Cobrança excluída",
     "paymentRegistered": "Pagamento registrado",
-    "paymentReversed": "Pagamento estornado"
+    "paymentReversed": "Pagamento estornado",
+    "lateFeeSettingsSaved": "Encargos por atraso salvos",
+    "lateFeesWaived": "Encargos dispensados"
   },
   "errors": {
     "createFailed": "Não foi possível criar a cobrança.",
@@ -75,7 +77,10 @@
     "receiptUnavailable": "Serviço de comprovantes indisponível. Tente mais tarde ou registre sem comprovante.",
     "receiptExpired": "O envio do comprovante expirou. Tente de novo.",
     "validation": "Revise os dados informados.",
-    "forbidden": "Você não tem permissão para esta ação."
+    "forbidden": "Você não tem permissão para esta ação.",
+    "lateFeeSettingsFailed": "Não foi possível salvar os encargos por atraso.",
+    "nothingToWaive": "Não há multa ou juros a dispensar nesta cobrança.",
+    "waiveFailed": "Não foi possível dispensar os encargos."
   },
   "formDialog": {
     "createTitle": "Nova cobrança",
@@ -218,9 +223,13 @@
         "description": "descrição",
         "type": "tipo",
         "amount": "valor",
-        "dueDate": "vencimento"
-      }
-    }
+        "dueDate": "vencimento",
+        "lateFee": "multa",
+        "interest": "juros"
+      },
+      "LATE_FEES_WAIVED": "Encargos dispensados"
+    },
+    "waiveLateFees": "Dispensar encargos"
   },
   "contract": {
     "nextDue": "Próximo vencimento",
@@ -241,6 +250,53 @@
     "alerts": {
       "overdue": "{count, plural, one {# cobrança atrasada} other {# cobranças atrasadas}}, somando {total}. A mais antiga venceu em {date}.",
       "dueSoon": "{count, plural, one {Uma cobrança vence} other {# cobranças vencem}} em até {days} dias, somando {total}. A próxima vence em {date}."
+    }
+  },
+  "lateFeeSettings": "Encargos por atraso",
+  "lateFeeDialog": {
+    "title": "Encargos por atraso",
+    "description": "Valem para as cobranças de aluguel pagas depois do vencimento. A multa é cobrada uma vez; os juros, proporcionais aos dias de atraso.",
+    "lateFeeRate": "Multa",
+    "lateFeeRateHint": "De 0% a 20% do valor da cobrança",
+    "monthlyInterestRate": "Juros ao mês",
+    "monthlyInterestRateHint": "De 0% a 10% ao mês",
+    "contractsNotice": "Contratos sem taxa própria seguem estas taxas. Cada contrato novo guarda as taxas do dia em que foi criado.",
+    "loading": "Carregando as taxas",
+    "loadFailed": "Não foi possível carregar as taxas. Feche e tente de novo.",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "errors": {
+      "rateRequired": "Informe a taxa (use 0 para não cobrar)",
+      "rateInvalid": "Use um número com até 2 casas decimais, como 2 ou 2,5",
+      "lateFeeRateTooHigh": "A multa vai até 20%",
+      "monthlyInterestRateTooHigh": "Os juros vão até 10% ao mês"
+    }
+  },
+  "lateFees": {
+    "lateFee": "Multa ({rate})",
+    "interest": "Juros ({rate} ao mês, {days, plural, one {# dia} other {# dias}})",
+    "openTotal": "Total atualizado hoje",
+    "paidTotal": "Total recebido",
+    "paymentTotal": "A receber nesta data",
+    "original": "Original {amount}",
+    "originalAmount": "Valor original",
+    "paymentSummary": "Valor a receber",
+    "lateFeeWaived": "Dispensada",
+    "interestWaived": "Dispensados"
+  },
+  "waiveDialog": {
+    "title": "Dispensar encargos",
+    "description": "O que for dispensado deixa de entrar no valor a receber, também na baixa. Quem dispensou e o motivo ficam no histórico.",
+    "lateFee": "Multa ({rate}): {amount}",
+    "interest": "Juros ({rate} ao mês): {amount}",
+    "alreadyWaived": "{label} · já dispensado",
+    "reason": "Motivo da dispensa",
+    "cancel": "Voltar",
+    "confirm": "Dispensar",
+    "errors": {
+      "chooseOne": "Escolha a multa, os juros ou os dois",
+      "reasonRequired": "Informe o motivo (mínimo de 3 caracteres)",
+      "reasonTooLong": "Use até 500 caracteres"
     }
   }
 }

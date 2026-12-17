@@ -35,6 +35,9 @@ export function storedCharge(overrides: Partial<StoredCharge> = {}): StoredCharg
     propertyAddress: null,
     payerName: null,
     payerEmail: null,
+    lateFeeRates: null,
+    paidAmounts: null,
+    waivers: { lateFee: false, interest: false },
     ...overrides,
   }
 }
@@ -58,6 +61,7 @@ export function createRepository(overrides: Partial<ChargeRepository> = {}): Cha
     registerPayment: vi.fn().mockResolvedValue(storedCharge({ storedStatus: 'PAID' })),
     reversePayment: vi.fn().mockResolvedValue(charge),
     cancel: vi.fn().mockResolvedValue(storedCharge({ storedStatus: 'CANCELED' })),
+    waiveLateFees: vi.fn().mockResolvedValue(charge),
     delete: vi.fn().mockResolvedValue(undefined),
     listHistory: vi.fn().mockResolvedValue([]),
     findReceipt: vi.fn().mockResolvedValue(null),
