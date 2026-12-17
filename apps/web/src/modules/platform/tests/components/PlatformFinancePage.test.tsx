@@ -63,6 +63,19 @@ const finance: ApiPlatformFinance = {
       },
     },
   ],
+  delinquency: { accounts: 2, amount: 349.98 },
+  trialsEndingSoon: [
+    {
+      id: 'aurora',
+      name: 'Aurora Imóveis',
+      slug: 'aurora',
+      accountType: 'AGENCY',
+      status: 'TRIAL',
+      canceledAt: null,
+      createdAt,
+      trialEndsAt: '2026-10-18T15:00:00.000Z',
+    },
+  ],
 }
 
 function renderPage() {

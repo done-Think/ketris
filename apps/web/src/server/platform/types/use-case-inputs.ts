@@ -4,6 +4,7 @@ import type { NewTenant } from './tenant-repository'
 import type { TenantSummary } from './tenant-summary'
 import type { BillingSummary } from './platform-billing'
 import type { ChargedPlatformTenant } from './platform-tenant'
+import type { Delinquency, TrialTenant } from './platform-invoice'
 import type { PlatformPlan } from './platform-plan'
 import type { PlatformPlanActor, PlatformPlanPrices } from './platform-plan-repository'
 import type { TenantAccountType } from './tenant-account'
@@ -49,6 +50,8 @@ export type GetPlatformAdminOutput = AuthenticatedPlatformAdmin
 export interface PlatformFinance extends BillingSummary {
   referenceDate: Date
   accounts: ChargedPlatformTenant[]
+  delinquency: Delinquency
+  trialsEndingSoon: TrialTenant[]
 }
 
 export type ListPlatformAdminsOutput = AuthenticatedPlatformAdmin[]

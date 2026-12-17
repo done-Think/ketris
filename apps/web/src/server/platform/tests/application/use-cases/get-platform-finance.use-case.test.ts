@@ -1,11 +1,29 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { PlatformPlanRepository } from '../../../application/ports/platform-plan-repository.port'
+import type { PlatformSubscriptionRepository } from '../../../application/ports/platform-subscription-repository.port'
 import type { PlatformTenantRepository } from '../../../application/ports/platform-tenant-repository.port'
 import { GetPlatformFinanceUseCase } from '../../../application/use-cases/get-platform-finance.use-case'
 
 const createdAt = new Date(2026, 0, 10)
 const now = new Date(2026, 9, 15, 12, 0)
+
+function subscriptions(
+  delinquency = { accounts: 0, amount: 0 },
+  trials: Awaited<ReturnType<PlatformSubscriptionRepository['findTrialsEndingBy']>> = [],
+): PlatformSubscriptionRepository {
+  return {
+    findTrialsEndingBy: vi.fn().mockResolvedValue(trials),
+    findBilledTenantIds: vi.fn(),
+    createInvoices: vi.fn(),
+    findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
+    suspendForNonpayment: vi.fn(),
+    findInvoice: vi.fn(),
+    markInvoicePaid: vi.fn(),
+    summarizeOpenInvoicesDueBefore: vi.fn().mockResolvedValue(delinquency),
+    findInvoicesByTenant: vi.fn(),
+  }
+}
 
 describe('GetPlatformFinanceUseCase', () => {
   it('summarizes the revenue and lists the billable accounts from the highest monthly fee to the lowest', async () => {
@@ -69,6 +87,7 @@ describe('GetPlatformFinanceUseCase', () => {
     const finance = await new GetPlatformFinanceUseCase(
       tenantRepository,
       planRepository,
+      subscriptions(),
       () => now,
     ).execute()
 
@@ -139,6 +158,7 @@ describe('GetPlatformFinanceUseCase', () => {
     const finance = await new GetPlatformFinanceUseCase(
       tenantRepository,
       planRepository,
+      subscriptions(),
       () => new Date('2026-10-15T15:00:00.000Z'),
     ).execute()
 
@@ -153,5 +173,49 @@ describe('GetPlatformFinanceUseCase', () => {
     expect(tenantRepository.findStatusChanges).toHaveBeenCalledWith(
       new Date('2026-10-01T03:00:00.000Z'),
     )
+  })
+
+  it('soma a inadimplência pelo vencimento de hoje e lista só os testes que ainda vão acabar nos próximos 7 dias', async () => {
+    const referenceDate = new Date('2026-12-15T15:00:00.000Z')
+    const trial = {
+      id: 't',
+      name: 'Em teste',
+      slug: 'em-teste',
+      accountType: 'BROKER' as const,
+      status: 'TRIAL' as const,
+      canceledAt: null,
+      createdAt,
+      trialEndsAt: new Date('2026-12-18T12:00:00.000Z'),
+    }
+    const renters = { ...trial, id: 'r', slug: 'locatarios' }
+    const ended = { ...trial, id: 'e', trialEndsAt: new Date('2026-12-15T14:59:00.000Z') }
+    const repository = subscriptions({ accounts: 2, amount: 349.98 }, [ended, trial, renters])
+    const tenantRepository: PlatformTenantRepository = {
+      findMany: vi.fn().mockResolvedValue([]),
+      findById: vi.fn(),
+      updateAccount: vi.fn(),
+      findPage: vi.fn(),
+      countByStatus: vi.fn(),
+      findStatusChanges: vi.fn().mockResolvedValue([]),
+      countUsage: vi.fn().mockResolvedValue(new Map()),
+    }
+    const planRepository: PlatformPlanRepository = {
+      findAll: vi.fn().mockResolvedValue([]),
+      update: vi.fn(),
+    }
+
+    const finance = await new GetPlatformFinanceUseCase(
+      tenantRepository,
+      planRepository,
+      repository,
+      () => referenceDate,
+    ).execute()
+
+    expect(finance.delinquency).toEqual({ accounts: 2, amount: 349.98 })
+    expect(finance.trialsEndingSoon.map((tenant) => tenant.id)).toEqual(['t'])
+    expect(repository.summarizeOpenInvoicesDueBefore).toHaveBeenCalledWith(
+      new Date('2026-12-15T00:00:00.000Z'),
+    )
+    expect(repository.findTrialsEndingBy).toHaveBeenCalledWith(new Date('2026-12-22T15:00:00.000Z'))
   })
 })

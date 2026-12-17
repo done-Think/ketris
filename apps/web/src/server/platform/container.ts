@@ -28,6 +28,7 @@ import { PlanCapacityGuard } from './application/plan-capacity-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
 import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
 import { MarkPlatformInvoicePaidUseCase } from './application/use-cases/mark-platform-invoice-paid.use-case'
+import { ListTenantInvoicesUseCase } from './application/use-cases/list-tenant-invoices.use-case'
 import { platformAutoSuspensionEnabled } from './config'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
@@ -94,6 +95,7 @@ export const platformContainer = {
   getPlatformFinanceUseCase: new GetPlatformFinanceUseCase(
     platformTenantRepository,
     platformPlanRepository,
+    platformSubscriptionRepository,
   ),
   updateTenantAccountUseCase: new UpdateTenantAccountUseCase(platformTenantRepository),
   planCapacityGuard: new PlanCapacityGuard(platformTenantRepository, platformPlanRepository),
@@ -105,6 +107,10 @@ export const platformContainer = {
     platformAutoSuspensionEnabled,
   ),
   markPlatformInvoicePaidUseCase: new MarkPlatformInvoicePaidUseCase(
+    platformTenantRepository,
+    platformSubscriptionRepository,
+  ),
+  listTenantInvoicesUseCase: new ListTenantInvoicesUseCase(
     platformTenantRepository,
     platformSubscriptionRepository,
   ),

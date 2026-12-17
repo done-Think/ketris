@@ -35,6 +35,12 @@ export const platformInvoiceSchema = z
   })
   .openapi('PlatformInvoice')
 
+export const listTenantInvoicesResponseSchema = z
+  .object({
+    invoices: z.array(platformInvoiceSchema),
+  })
+  .openapi('ListTenantInvoicesResponse')
+
 export const markPlatformInvoicePaidResponseSchema = z
   .object({
     invoice: platformInvoiceSchema,

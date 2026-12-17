@@ -15,6 +15,7 @@ import { GET as getPlans } from '../plans/route'
 import { GET as getHealth } from '../system/health/route'
 import { GET as getTenants } from '../tenants/route'
 import { GET as getTenant } from '../tenants/[id]/route'
+import { GET as getTenantInvoices } from '../tenants/[id]/invoices/route'
 import { GET as getTenantUsers } from '../tenants/[id]/users/route'
 
 type Handler = (
@@ -74,6 +75,7 @@ describe('platform GET routes revalidate the admin in the database (DTK-290)', (
   const sensitiveReads: [string, Handler][] = [
     ['/finance', (request) => getFinance(request)],
     ['/tenants/{id}/users', (request, context) => getTenantUsers(request, context)],
+    ['/tenants/{id}/invoices', (request, context) => getTenantInvoices(request, context)],
     ['/admins', (request) => getAdmins(request)],
     ['/admins/{id}', (request, context) => getAdmin(request, context)],
   ]
