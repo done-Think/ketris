@@ -27,6 +27,7 @@ import { UpdateTenantAccountUseCase } from './application/use-cases/update-tenan
 import { PlanCapacityGuard } from './application/plan-capacity-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
 import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
+import { platformAutoSuspensionEnabled } from './config'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
 import { PrismaPlatformAdminRepository } from './infrastructure/prisma-platform-admin.repository'
@@ -100,6 +101,7 @@ export const platformContainer = {
     platformTenantRepository,
     platformPlanRepository,
     platformSubscriptionRepository,
+    platformAutoSuspensionEnabled,
   ),
   createTenantUseCase: new CreateTenantUseCase(tenantRepository),
   listTenantUsersUseCase: new ListTenantUsersUseCase(tenantRepository, userRepository),
