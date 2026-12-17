@@ -5,7 +5,7 @@ import { createLoginSchema } from '../../schemas/login-schema'
 const schema = createLoginSchema((key) => key)
 
 describe('loginSchema', () => {
-  it('normaliza o e-mail e aceita credenciais preenchidas', () => {
+  it('normalizes the e-mail and accepts filled credentials', () => {
     const result = schema.parse({
       email: '  ADMIN@KETRIS.DEV ',
       password: 'senha-existente',
@@ -17,7 +17,7 @@ describe('loginSchema', () => {
     })
   })
 
-  it('rejeita e-mail inválido e senha vazia', () => {
+  it('rejects an invalid e-mail and an empty password', () => {
     const result = schema.safeParse({ email: 'invalido', password: '' })
 
     expect(result.success).toBe(false)

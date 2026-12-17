@@ -32,13 +32,13 @@ function Code() {
   return <VerificationCodeField control={control} name="code" label="OTP" />
 }
 
-describe('acessibilidade de Auth nos três idiomas', () => {
+describe('Auth accessibility in the three locales', () => {
   it.each([
     ['pt-BR', 'OTP — dígito 1 de 6', 'Abrir opções', 'Fechar opções'],
     ['en-US', 'OTP — digit 1 of 6', 'Open options', 'Close options'],
     ['es-ES', 'OTP — dígito 1 de 6', 'Abrir opciones', 'Cerrar opciones'],
   ] as const)(
-    '%s traduz cada dígito e os controles do autocomplete',
+    '%s translates each digit and the autocomplete controls',
     async (locale, digit, open, close) => {
       settings.locale = locale
       const user = setupUser()

@@ -27,8 +27,8 @@ function setup() {
   return { repository, notifier, failures, useCase }
 }
 
-describe('rotina diária de contratos', () => {
-  it('fecha as saídas combinadas e avisa cada contrato uma vez', async () => {
+describe('daily contract job', () => {
+  it('closes the agreed move-outs and notifies each contract once', async () => {
     const { notifier, useCase } = setup()
     expect(await useCase.execute(new Date('2031-12-02T12:00:00.000Z'))).toEqual({
       closedContracts: 2,
@@ -38,14 +38,14 @@ describe('rotina diária de contratos', () => {
     expect(notifier.expiring).toHaveBeenCalledWith('b', 30)
   })
 
-  it('não avisa de novo quando outra execução já registrou o aviso', async () => {
+  it('does not notify again when another run already recorded the notice', async () => {
     const { repository, notifier, useCase } = setup()
     repository.markExpiryNoticeSent.mockResolvedValueOnce(false)
     expect((await useCase.execute(new Date('2031-12-02T12:00:00.000Z'))).notices).toBe(1)
     expect(notifier.expiring).toHaveBeenCalledTimes(1)
   })
 
-  it('segue para os demais contratos quando um aviso falha e reporta a falha', async () => {
+  it('moves on to the other contracts when a notice fails and reports the failure', async () => {
     const { notifier, failures, useCase } = setup()
     notifier.expiring.mockRejectedValueOnce(new Error('falhou'))
     expect((await useCase.execute(new Date('2031-12-02T12:00:00.000Z'))).notices).toBe(1)

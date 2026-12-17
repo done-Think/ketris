@@ -30,6 +30,7 @@ import { ChargesKpis } from './ChargesKpis'
 import { ChargeStatusFilters } from './ChargeStatusFilters'
 import { ChargesTable } from './ChargesTable'
 import { DeleteChargeDialog } from './DeleteChargeDialog'
+import { LateFeeSettingsDialog } from './LateFeeSettingsDialog'
 
 export function ChargesPage() {
   const t = useTranslations('charges')
@@ -103,6 +104,7 @@ export function ChargesPage() {
               canCreate={isOwner}
               onSearchChange={state.setSearch}
               onCreate={() => state.openDialog({ kind: 'create' })}
+              onConfigureLateFees={() => state.openDialog({ kind: 'lateFees' })}
             />
           }
         />
@@ -168,6 +170,7 @@ export function ChargesPage() {
             onClose={state.closeDialog}
             onConfirm={confirmDelete}
           />
+          <LateFeeSettingsDialog open={dialog?.kind === 'lateFees'} onClose={state.closeDialog} />
         </>
       ) : null}
     </Box>

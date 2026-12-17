@@ -27,7 +27,7 @@ function createDeps(overrides?: {
 }
 
 describe('LogoutUseCase', () => {
-  it('revoga o refresh token quando ele existe e está válido', async () => {
+  it('revokes the refresh token when it exists and is valid', async () => {
     const deps = createDeps()
     const useCase = new LogoutUseCase(deps.refreshTokenRepository)
 
@@ -36,7 +36,7 @@ describe('LogoutUseCase', () => {
     expect(deps.refreshTokenRepository.revokeById).toHaveBeenCalledWith(stored.id)
   })
 
-  it('invalida os access tokens da conta ao sair', async () => {
+  it('invalidates the account access tokens on logout', async () => {
     const deps = createDeps()
 
     await new LogoutUseCase(deps.refreshTokenRepository).execute({ refreshToken: 'token-original' })
@@ -47,7 +47,7 @@ describe('LogoutUseCase', () => {
     )
   })
 
-  it('procura pelo hash do token, nunca pelo valor em texto puro', async () => {
+  it('looks up the token hash, never the plain-text value', async () => {
     const deps = createDeps()
     const useCase = new LogoutUseCase(deps.refreshTokenRepository)
 
@@ -58,7 +58,7 @@ describe('LogoutUseCase', () => {
     )
   })
 
-  it('não lança e não revoga nada quando o token já está inválido/expirado/revogado', async () => {
+  it('neither throws nor revokes anything when the token is already invalid/expired/revoked', async () => {
     const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
     const useCase = new LogoutUseCase(deps.refreshTokenRepository)
 
@@ -67,7 +67,7 @@ describe('LogoutUseCase', () => {
     expect(deps.refreshTokenRepository.invalidateAccessTokens).not.toHaveBeenCalled()
   })
 
-  it('revoga o token que substituiu um refresh token recém-rotacionado (cookie desatualizado)', async () => {
+  it('revokes the token that replaced a just-rotated refresh token (stale cookie)', async () => {
     const deps = createDeps({ findValidByTokenHash: vi.fn().mockResolvedValue(null) })
     vi.mocked(deps.refreshTokenRepository.findRecentlyRotatedByTokenHash).mockResolvedValue({
       ...stored,

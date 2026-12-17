@@ -31,7 +31,7 @@ function createRepository(tenant: PlatformTenant | null): PlatformTenantReposito
 }
 
 describe('UpdateTenantAccountUseCase', () => {
-  it('lança TenantNotFoundError quando o tenant não existe', async () => {
+  it('throws TenantNotFoundError when the tenant does not exist', async () => {
     const repository = createRepository(null)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
 
@@ -46,7 +46,7 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).not.toHaveBeenCalled()
   })
 
-  it('muda só o tipo de conta sem registrar troca de situação', async () => {
+  it('changes only the account type without recording a status change', async () => {
     const repository = createRepository(activeTenant)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
 
@@ -65,7 +65,7 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
-  it('ao cancelar, registra a data e a troca de situação com quem fez', async () => {
+  it('on cancel, records the date and the status change with who made it', async () => {
     const repository = createRepository(activeTenant)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
 
@@ -85,7 +85,7 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
-  it('mantém a data original e não registra troca ao editar um tenant já cancelado', async () => {
+  it('keeps the original date and records no change when editing an already cancelled tenant', async () => {
     const canceledAt = new Date('2026-09-03T10:00:00.000Z')
     const repository = createRepository({ ...activeTenant, status: 'CANCELED', canceledAt })
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
@@ -106,7 +106,7 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
-  it('ao reativar, limpa a data exibida mas registra a reativação no histórico', async () => {
+  it('on reactivation, clears the shown date but records the reactivation in the history', async () => {
     const repository = createRepository({
       ...activeTenant,
       status: 'CANCELED',
@@ -130,7 +130,7 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
-  it('registra trocas que não são cancelamento, como suspender', async () => {
+  it('records changes that are not cancellations, such as suspending', async () => {
     const repository = createRepository(activeTenant)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
 
@@ -149,7 +149,7 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
-  it('lança conflito quando outra alteração mudou a situação antes de salvar', async () => {
+  it('throws a conflict when another change altered the status before saving', async () => {
     const repository = createRepository(activeTenant)
     vi.mocked(repository.updateAccount).mockResolvedValue(null)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
@@ -164,7 +164,7 @@ describe('UpdateTenantAccountUseCase', () => {
     ).rejects.toMatchObject({ code: 'TENANT_ACCOUNT_CHANGED_CONCURRENTLY', status: 409 })
   })
 
-  it('lança TenantNotFoundError quando o tenant foi apagado antes de salvar', async () => {
+  it('throws TenantNotFoundError when the tenant was deleted before saving', async () => {
     const repository = createRepository(activeTenant)
     vi.mocked(repository.findById).mockResolvedValueOnce(activeTenant).mockResolvedValueOnce(null)
     vi.mocked(repository.updateAccount).mockResolvedValue(null)

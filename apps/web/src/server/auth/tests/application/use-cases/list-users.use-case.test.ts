@@ -48,7 +48,7 @@ function createDeps() {
 }
 
 describe('ListUsersUseCase', () => {
-  it('lista todos os usuários do tenant', async () => {
+  it('lists every user of the tenant', async () => {
     const deps = createDeps()
     const useCase = new ListUsersUseCase(deps.userRepository)
 
@@ -63,7 +63,7 @@ describe('ListUsersUseCase', () => {
     })
   })
 
-  it('lança ForbiddenError quando o ator não é o dono da imobiliária', async () => {
+  it('throws ForbiddenError when the actor is not the agency owner', async () => {
     const deps = createDeps()
     const useCase = new ListUsersUseCase(deps.userRepository)
 

@@ -9,7 +9,7 @@ import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service
 
 import { GET, POST } from '../../users/route'
 
-describe('/api/auth/users (integração)', () => {
+describe('/api/auth/users (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -109,7 +109,7 @@ describe('/api/auth/users (integração)', () => {
   )
 
   describe('POST', () => {
-    it('retorna 201 e o usuário criado (campos em inglês, sem senhaHash) quando o ator é OWNER', async () => {
+    it('returns 201 and the created user (English fields, without senhaHash) when the actor is OWNER', async () => {
       const email = `nova-${randomUUID()}@ketris.dev`
 
       const response = await POST(
@@ -132,7 +132,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.user).not.toHaveProperty('ativo')
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await POST(
         buildRequest('POST', {
           name: 'X',
@@ -146,7 +146,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.error.code).toBe('UNAUTHORIZED')
     })
 
-    it('retorna 403 quando o ator autenticado não é OWNER', async () => {
+    it('returns 403 when the authenticated actor is not OWNER', async () => {
       const response = await POST(
         buildRequest(
           'POST',
@@ -160,7 +160,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.error.code).toBe('FORBIDDEN')
     })
 
-    it('retorna 409 quando já existe usuário com o e-mail neste tenant', async () => {
+    it('returns 409 when a user with the e-mail already exists in this tenant', async () => {
       const email = `duplicado-${randomUUID()}@ketris.dev`
 
       const first = await POST(
@@ -177,7 +177,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.error.code).toBe('EMAIL_ALREADY_IN_USE')
     })
 
-    it('retorna 400 quando o corpo falha na validação Zod', async () => {
+    it('returns 400 when the body fails Zod validation', async () => {
       const response = await POST(
         buildRequest('POST', { name: '', email: 'nao-e-email', password: '123' }, adminToken),
       )
@@ -188,7 +188,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.error.issues.length).toBeGreaterThan(0)
     })
 
-    it('rejeita role ADMIN no corpo (schema não aceita)', async () => {
+    it('rejects role ADMIN in the body (the schema does not accept it)', async () => {
       const response = await POST(
         buildRequest(
           'POST',
@@ -209,7 +209,7 @@ describe('/api/auth/users (integração)', () => {
   })
 
   describe('GET', () => {
-    it('retorna 200 com todos os usuários do tenant, inclusive o dono', async () => {
+    it('returns 200 with every user of the tenant, including the owner', async () => {
       const response = await GET(buildRequest('GET', undefined, adminToken))
       const json = await response.json()
 
@@ -219,7 +219,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.users.some((user: { tenantId: string }) => user.tenantId === tenantId)).toBe(true)
     })
 
-    it('retorna 403 quando o ator autenticado não é OWNER', async () => {
+    it('returns 403 when the authenticated actor is not OWNER', async () => {
       const response = await GET(buildRequest('GET', undefined, agentToken))
       const json = await response.json()
 
@@ -227,7 +227,7 @@ describe('/api/auth/users (integração)', () => {
       expect(json.error.code).toBe('FORBIDDEN')
     })
 
-    it('retorna 401 sem Authorization header', async () => {
+    it('returns 401 without an Authorization header', async () => {
       const response = await GET(buildRequest('GET', undefined))
       const json = await response.json()
 

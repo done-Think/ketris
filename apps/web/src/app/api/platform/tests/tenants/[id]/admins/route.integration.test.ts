@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { POST } from '../../../../tenants/[id]/admins/route'
 
-describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
+describe('POST /api/platform/tenants/[id]/admins (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -55,7 +55,7 @@ describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
     })
   }
 
-  it('cria o admin do tenant quando autenticado', async () => {
+  it('creates the tenant admin when authenticated', async () => {
     const email = `admin-${randomUUID()}@ketris.dev`
 
     const response = await POST(
@@ -69,7 +69,7 @@ describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
     expect(json.user.tenantId).toBe(tenantId)
   })
 
-  it('permite criar um segundo admin para o mesmo tenant (sem restrição de janela única)', async () => {
+  it('allows creating a second admin for the same tenant (no single-window restriction)', async () => {
     const email = `segundo-admin-${randomUUID()}@ketris.dev`
 
     const response = await POST(
@@ -80,7 +80,7 @@ describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
     expect(response.status).toBe(201)
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const response = await POST(
       buildRequest({
         name: 'X',
@@ -93,7 +93,7 @@ describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('retorna 404 para um tenant inexistente', async () => {
+  it('returns 404 for an unknown tenant', async () => {
     const response = await POST(
       buildRequest(
         { name: 'X', email: `x-${randomUUID()}@ketris.dev`, password: 'senha-longa-123' },
@@ -105,7 +105,7 @@ describe('POST /api/platform/tenants/[id]/admins (integração)', () => {
     expect(response.status).toBe(404)
   })
 
-  it('nunca aparece no contrato OpenAPI público (é a criação de admin de um tenant)', async () => {
+  it('never appears in the public OpenAPI contract (it is tenant admin creation)', async () => {
     const { generateOpenApiDocument } = await import('@server/openapi/registry')
     const document = generateOpenApiDocument()
 

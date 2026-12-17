@@ -52,8 +52,8 @@ const adjustWith = (body: unknown, token = fixture.ownerToken) =>
 
 const dueDay = (date: Date) => date.toISOString().slice(0, 10)
 
-describe('POST /api/contracts/{id}/rent-adjustment (integração)', () => {
-  it('reajusta o contrato e só as cobranças pendentes a partir da vigência, avisa as partes e registra o histórico', async () => {
+describe('POST /api/contracts/{id}/rent-adjustment (integration)', () => {
+  it('adjusts the contract and only the pending charges from the effective date, notifies the parties and records the history', async () => {
     await activate()
     const charges = await prisma.charge.findMany({
       where: { contractId: fixture.contractId },
@@ -109,7 +109,7 @@ describe('POST /api/contracts/{id}/rent-adjustment (integração)', () => {
     )
   })
 
-  it('mantém o reajuste quando o envio do e-mail falha e informa quantos não saíram', async () => {
+  it('keeps the rent adjustment when the e-mail delivery fails and reports how many were not sent', async () => {
     await activate()
     send.mockRejectedValue(new Error('SES indisponível'))
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -126,7 +126,7 @@ describe('POST /api/contracts/{id}/rent-adjustment (integração)', () => {
     ).toBe(1900)
   })
 
-  it('recusa contrato que ainda não está ativo, sem alterar nada nem enviar e-mail', async () => {
+  it('refuses a contract that is not active yet, without changing anything or sending e-mail', async () => {
     const response = await adjustWith({ amount: 1900, effectiveFrom: '2031-02-01' })
     expect(response.status).toBe(409)
     expect((await response.json()).error.code).toBe('CONTRACT_RENT_ADJUSTMENT_NOT_ALLOWED')
@@ -134,10 +134,10 @@ describe('POST /api/contracts/{id}/rent-adjustment (integração)', () => {
   })
 
   it.each([
-    ['o valor é igual ao atual', { amount: 1750.75, effectiveFrom: '2031-02-01' }],
-    ['a vigência é antes do início', { amount: 1900, effectiveFrom: '2030-12-31' }],
-    ['a vigência é depois do término', { amount: 1900, effectiveFrom: '2032-01-02' }],
-  ])('recusa quando %s', async (_name, body) => {
+    ['the amount equals the current one', { amount: 1750.75, effectiveFrom: '2031-02-01' }],
+    ['the effective date is before the start', { amount: 1900, effectiveFrom: '2030-12-31' }],
+    ['the effective date is after the end', { amount: 1900, effectiveFrom: '2032-01-02' }],
+  ])('refuses when %s', async (_name, body) => {
     await activate()
     const response = await adjustWith(body)
     expect(response.status).toBe(422)
@@ -145,13 +145,13 @@ describe('POST /api/contracts/{id}/rent-adjustment (integração)', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
-  it('recusa valor inválido', async () => {
+  it('refuses an invalid amount', async () => {
     await activate()
     expect((await adjustWith({ amount: 0, effectiveFrom: '2031-02-01' })).status).toBe(400)
     expect((await adjustWith({ amount: 1900.123, effectiveFrom: '2031-02-01' })).status).toBe(400)
   })
 
-  it('não deixa o locatário nem um corretor que não é o responsável reajustar', async () => {
+  it('lets neither the renter nor a broker who is not responsible adjust the rent', async () => {
     await activate()
     expect(
       (await adjustWith({ amount: 1900, effectiveFrom: '2031-02-01' }, fixture.renterToken)).status,

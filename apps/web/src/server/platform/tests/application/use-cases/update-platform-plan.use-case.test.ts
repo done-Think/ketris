@@ -20,7 +20,7 @@ function repository(result: PlatformPlan | null): PlatformPlanRepository {
 }
 
 describe('UpdatePlatformPlanUseCase', () => {
-  it('grava os novos valores com o autor da mudança', async () => {
+  it('saves the new values with the author of the change', async () => {
     const plans = repository(updated)
 
     await expect(
@@ -29,7 +29,7 @@ describe('UpdatePlatformPlanUseCase', () => {
     expect(plans.update).toHaveBeenCalledWith('BROKER', prices, actor)
   })
 
-  it('responde plano não encontrado quando o tipo de conta não tem plano', async () => {
+  it('responds plan not found when the account type has no plan', async () => {
     await expect(
       new UpdatePlatformPlanUseCase(repository(null)).execute({
         accountType: 'INDIVIDUAL',

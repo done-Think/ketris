@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST } from '../../login/route'
 
-describe('POST /api/auth/login (integração)', () => {
+describe('POST /api/auth/login (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `login-${randomUUID()}@ketris.dev`
   const password = 'senha-correta-123'
@@ -54,7 +54,7 @@ describe('POST /api/auth/login (integração)', () => {
     })
   }
 
-  it('retorna 200, o usuário em inglês (sem senhaHash), access token e refresh token com credenciais corretas', async () => {
+  it('returns 200, the user in English (without senhaHash), access token and refresh token for correct credentials', async () => {
     const response = await POST(buildRequest({ email, password }))
     const json = await response.json()
 
@@ -82,7 +82,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(typeof json.refreshToken).toBe('string')
   })
 
-  it('retorna 401 com senha errada, com mensagem genérica', async () => {
+  it('returns 401 with a generic message for a wrong password', async () => {
     const response = await POST(buildRequest({ email, password: 'senha-errada' }))
     const json = await response.json()
 
@@ -90,7 +90,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(json.error.code).toBe('INVALID_CREDENTIALS')
   })
 
-  it('retorna 401 com e-mail inexistente, mesma mensagem genérica (anti-enumeração)', async () => {
+  it('returns 401 with the same generic message for an unknown e-mail (anti-enumeration)', async () => {
     const response = await POST(buildRequest({ email: 'inexistente@ketris.dev', password }))
     const json = await response.json()
 
@@ -98,7 +98,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(json.error.code).toBe('INVALID_CREDENTIALS')
   })
 
-  it('retorna 403 ACCOUNT_DEACTIVATED com credenciais corretas de conta desativada', async () => {
+  it('returns 403 ACCOUNT_DEACTIVATED for correct credentials of a deactivated account', async () => {
     const response = await POST(buildRequest({ email: deactivatedEmail, password }))
     const json = await response.json()
 
@@ -106,7 +106,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(json.error.code).toBe('ACCOUNT_DEACTIVATED')
   })
 
-  it('retorna 401 INVALID_CREDENTIALS (não ACCOUNT_DEACTIVATED) com senha errada numa conta desativada', async () => {
+  it('returns 401 INVALID_CREDENTIALS (not ACCOUNT_DEACTIVATED) for a wrong password on a deactivated account', async () => {
     const response = await POST(buildRequest({ email: deactivatedEmail, password: 'senha-errada' }))
     const json = await response.json()
 
@@ -114,7 +114,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(json.error.code).toBe('INVALID_CREDENTIALS')
   })
 
-  it('retorna 400 VALIDATION_ERROR quando o corpo falha na validação Zod', async () => {
+  it('returns 400 VALIDATION_ERROR when the body fails Zod validation', async () => {
     const response = await POST(buildRequest({ email: 'nao-e-email', password: '' }))
     const json = await response.json()
 
@@ -123,7 +123,7 @@ describe('POST /api/auth/login (integração)', () => {
     expect(json.error.issues.length).toBeGreaterThan(0)
   })
 
-  it('retorna 400 MALFORMED_JSON_BODY quando o corpo não é um JSON válido', async () => {
+  it('returns 400 MALFORMED_JSON_BODY when the body is not valid JSON', async () => {
     const request = new NextRequest('http://localhost/api/auth/login', {
       method: 'POST',
       body: '{not-json',

@@ -38,7 +38,7 @@ async function submit(email = 'socia@ketris.dev', password = 'senha-forte-123') 
 describe('PlatformSignInForm', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('começa vazio, sem credenciais preenchidas', () => {
+  it('starts empty, without filled credentials', () => {
     renderForm()
 
     expect(screen.getByLabelText('E-mail')).toHaveValue('')
@@ -46,7 +46,7 @@ describe('PlatformSignInForm', () => {
     expect(signIn).not.toHaveBeenCalled()
   })
 
-  it('entra na plataforma com uma sessão de platform admin', async () => {
+  it('signs in to the platform with a platform admin session', async () => {
     signIn.mockResolvedValue({ ok: true, error: null })
     getSession.mockResolvedValue({ scope: 'platform' })
     renderForm()
@@ -61,7 +61,7 @@ describe('PlatformSignInForm', () => {
     expect(push).toHaveBeenCalledWith('/platform')
   })
 
-  it('avisa credenciais inválidas sem navegar', async () => {
+  it('warns about invalid credentials without navigating', async () => {
     signIn.mockResolvedValue({ ok: false, error: 'CredentialsSignin' })
     renderForm()
 
@@ -73,7 +73,7 @@ describe('PlatformSignInForm', () => {
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('avisa muitas tentativas quando a conta está bloqueada, sem navegar', async () => {
+  it('warns about too many attempts when the account is blocked, without navigating', async () => {
     signIn.mockResolvedValue({ ok: false, error: 'RATE_LIMIT_EXCEEDED' })
     renderForm()
 
@@ -85,7 +85,7 @@ describe('PlatformSignInForm', () => {
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('encerra e bloqueia uma sessão que não é de plataforma', async () => {
+  it('ends and blocks a session that is not a platform session', async () => {
     signIn.mockResolvedValue({ ok: true, error: null })
     getSession.mockResolvedValue({ scope: 'tenant' })
     renderForm()

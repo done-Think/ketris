@@ -5,16 +5,16 @@ import type { UserRole } from '../../domain/user.entity'
 
 const roles: UserRole[] = ['OWNER', 'AGENT', 'RENTER', 'PROPERTY_OWNER']
 
-describe('papéis de usuário', () => {
-  it.each(roles)('classifica %s como gestor da imobiliária só quando é OWNER', (role) => {
+describe('user roles', () => {
+  it.each(roles)('classifies %s as agency management only when it is OWNER', (role) => {
     expect(isAgencyManager(role)).toBe(role === 'OWNER')
   })
 
-  it.each(roles)('classifica %s como equipe da imobiliária só quando é OWNER ou AGENT', (role) => {
+  it.each(roles)('classifies %s as agency team only when it is OWNER or AGENT', (role) => {
     expect(isAgencyStaff(role)).toBe(['OWNER', 'AGENT'].includes(role))
   })
 
-  it('não confunde o dono da imobiliária com o proprietário do imóvel', () => {
+  it('does not mistake the agency owner for the property owner', () => {
     expect(isPropertyOwner('OWNER')).toBe(false)
     expect(isPropertyOwner('PROPERTY_OWNER')).toBe(true)
     expect(isAgencyStaff('PROPERTY_OWNER')).toBe(false)

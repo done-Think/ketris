@@ -5,6 +5,10 @@ import { contractDateSchema } from './contract-date.schema'
 import { isValidPhone } from '@shared/schemas/phone-schema'
 import { isValidCpf } from '@shared/schemas/cpf-schema'
 import { digitsOnly } from '@shared/lib/utils/digits'
+import {
+  lateFeeRateSchema,
+  monthlyInterestRateSchema,
+} from '@server/financial/public/late-fee-rate-schemas'
 import type { ContractPartiesIdentity } from '../types/contract-parties-identity'
 import {
   adjustmentIndexSchema,
@@ -13,7 +17,7 @@ import {
   contractTypeSchema,
 } from './contract.schema'
 
-const contractPartyInputSchema = z
+export const contractPartyInputSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     cpf: z.string().trim().min(1).refine(isValidCpf, validationRefinement('cpfInvalid')),
@@ -59,17 +63,27 @@ export const linkContractPartyUserRequestSchema = z
 
 export const contractAmountSchema = z.number().min(0.01).max(9999999999.99).multipleOf(0.01)
 
+export const contractDueDaySchema = z.number().int().min(1).max(31)
+
 export const createContractRequestSchema = z
   .object({
     opportunityId: z.string().trim().min(1),
     amount: contractAmountSchema.optional(),
     type: contractTypeSchema,
-    dueDay: z.number().int().min(1).max(31),
+    dueDay: contractDueDaySchema,
     startDate: contractDateSchema,
     endDate: contractDateSchema,
     adjustmentIndex: adjustmentIndexSchema,
     guaranteeType: contractGuaranteeTypeSchema,
     notes: z.string().trim().min(1).max(10000).nullable().optional(),
+    lateFeeRate: lateFeeRateSchema.nullable().optional().openapi({
+      description:
+        'Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.',
+    }),
+    monthlyInterestRate: monthlyInterestRateSchema.nullable().optional().openapi({
+      description:
+        'Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.',
+    }),
     owner: contractPartyInputSchema,
     tenant: contractPartyInputSchema,
     guarantor: contractPartyInputSchema.nullable().optional(),

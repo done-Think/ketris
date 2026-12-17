@@ -12,7 +12,7 @@ import {
 
 const cases = [
   [
-    'criação',
+    'create',
     createUserRequestSchema,
     { name: 'Ana', email: 'ana@example.test', password: 'senha-somente-teste', role: 'AGENT' },
   ],
@@ -34,31 +34,28 @@ const cases = [
   ],
   ['logout', logoutRequestSchema, { refreshToken: 'test-only' }],
   [
-    'senha própria',
+    'own password',
     changeOwnPasswordRequestSchema,
     { currentPassword: 'senha-atual', password: 'senha-somente-teste' },
   ],
   [
-    'solicitar recuperação',
+    'request recovery',
     requestPasswordResetCodeSchema,
     { email: 'ana@example.test', locale: 'pt-BR' },
   ],
   [
-    'verificar recuperação',
+    'verify recovery',
     verifyPasswordResetCodeSchema,
     { email: 'ana@example.test', tenantId: 't1', code: '123456' },
   ],
 ] as const
 
-describe('contratos de entrada Auth', () => {
-  it.each(cases)(
-    '%s preserva campos legítimos e rejeita campos desconhecidos',
-    (_name, schema, input) => {
-      expect(schema.safeParse(input).success).toBe(true)
-      const result = schema.safeParse({ ...input, unknownField: 'probe' })
-      expect(result.success).toBe(false)
-      if (!result.success)
-        expect(result.error.issues.some((issue) => issue.code === 'unrecognized_keys')).toBe(true)
-    },
-  )
+describe('Auth request contracts', () => {
+  it.each(cases)('%s keeps valid fields and rejects unknown fields', (_name, schema, input) => {
+    expect(schema.safeParse(input).success).toBe(true)
+    const result = schema.safeParse({ ...input, unknownField: 'probe' })
+    expect(result.success).toBe(false)
+    if (!result.success)
+      expect(result.error.issues.some((issue) => issue.code === 'unrecognized_keys')).toBe(true)
+  })
 })

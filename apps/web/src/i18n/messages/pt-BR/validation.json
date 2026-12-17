@@ -92,6 +92,14 @@
     "publicAddressPublishRequired": "Publique o perfil para liberar seu link público e a edição do endereço personalizado. O link funciona apenas enquanto o perfil estiver publicado.",
     "negotiationConditionsInvalid": "Pagamento exclusivamente à vista não pode ser combinado com financiamento.",
     "stateInvalid": "Informe uma UF válida.",
-    "contractPartiesSamePerson": "Locador, locatário e fiador precisam ser pessoas diferentes."
+    "contractPartiesSamePerson": "Locador, locatário e fiador precisam ser pessoas diferentes.",
+    "spreadsheetFormulaNotAllowed": "A célula não pode começar com =, +, - ou @.",
+    "spreadsheetNumberInvalid": "Informe um número como 1.234,56.",
+    "spreadsheetDateInvalid": "Informe uma data existente como 31/12/2026.",
+    "spreadsheetDuplicateRow": "Repetida: o mesmo valor já está na linha {rowNumber}.",
+    "spreadsheetRentalPriceOnlyForBoth": "Preencha o aluguel só quando a finalidade for venda e aluguel.",
+    "spreadsheetContractEnded": "O contrato já terminou: a data de término é anterior a hoje.",
+    "spreadsheetGuarantorRequired": "Preencha o fiador quando a garantia for fiador.",
+    "lateFeeWaiverChoiceRequired": "Escolha a multa, os juros ou os dois."
   }
 }

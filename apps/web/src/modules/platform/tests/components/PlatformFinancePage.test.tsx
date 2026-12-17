@@ -82,7 +82,7 @@ describe('PlatformFinancePage', () => {
     })
   })
 
-  it('mostra MRR, contas pagantes, em teste e churn do mês', () => {
+  it('shows MRR, paying accounts, trial accounts and the churn of the month', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Financeiro' })).toBeVisible()
@@ -94,7 +94,7 @@ describe('PlatformFinancePage', () => {
     expect(screen.getByText('1 cancelamento')).toBeVisible()
   })
 
-  it('mostra a receita e a participação de cada tipo de conta', () => {
+  it('shows the revenue and the share of each account type', () => {
     renderPage()
 
     const byType = screen.getByRole('region', { name: 'Receita por tipo de conta' })
@@ -103,7 +103,7 @@ describe('PlatformFinancePage', () => {
     expect(within(byType).getByText('90%')).toBeVisible()
   })
 
-  it('lista a mensalidade e o uso de cada conta e marca as que ficam fora do MRR', () => {
+  it('lists the monthly fee and usage of each account and marks the ones left out of the MRR', () => {
     renderPage()
 
     const accounts = screen.getByRole('region', { name: 'Mensalidades por conta' })
@@ -123,7 +123,7 @@ describe('PlatformFinancePage', () => {
     expect(within(roberto).getByText('fora do MRR')).toBeVisible()
   })
 
-  it('mostra "—" no churn quando não havia base no início do mês', () => {
+  it('shows "—" in churn when there was no base at the start of the month', () => {
     vi.mocked(usePlatformFinance).mockReturnValue({
       data: { ...finance, churnRate: null, canceledThisMonth: 0 },
       isPending: false,
@@ -135,7 +135,7 @@ describe('PlatformFinancePage', () => {
     expect(screen.getByText('Sem base no início do mês')).toBeVisible()
   })
 
-  it('mostra carregando e erro sem inventar valores', () => {
+  it('shows loading and error without making up values', () => {
     vi.mocked(usePlatformFinance).mockReturnValue({
       data: undefined,
       isPending: true,

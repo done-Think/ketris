@@ -3,6 +3,8 @@ import {
   uploadedImageMultipartAllowanceBytes,
   uploadedImageTooLargeMessage,
 } from '../config/uploaded-images'
+import { spreadsheetTooLargeMessage } from '../config/uploaded-spreadsheets'
+import { spreadsheetMaxBytes } from '@shared/contracts/imports/spreadsheet-limits'
 import { AppError } from '@server/shared/errors'
 import { uploadedFileSchema } from '../schemas/uploaded-file.schema'
 import { RequestValidationError } from './parse-body'
@@ -17,8 +19,8 @@ export class UploadLengthRequiredError extends AppError {
 }
 
 export class UploadTooLargeError extends AppError {
-  constructor() {
-    super(uploadedImageTooLargeMessage, { status: 413, code: 'UPLOAD_TOO_LARGE' })
+  constructor(message = uploadedImageTooLargeMessage) {
+    super(message, { status: 413, code: 'UPLOAD_TOO_LARGE' })
   }
 }
 
@@ -31,11 +33,23 @@ export class InvalidMultipartBodyError extends AppError {
   }
 }
 
-export async function readImageUploadForm(request: Request): Promise<FormData> {
+export function readImageUploadForm(request: Request): Promise<FormData> {
+  return readUploadForm(request, uploadedImageMaxBytes, uploadedImageTooLargeMessage)
+}
+
+export function readSpreadsheetUploadForm(request: Request): Promise<FormData> {
+  return readUploadForm(request, spreadsheetMaxBytes, spreadsheetTooLargeMessage)
+}
+
+async function readUploadForm(
+  request: Request,
+  maxFileBytes: number,
+  tooLargeMessage: string,
+): Promise<FormData> {
   const declaredLength = request.headers.get('content-length')
   if (!declaredLength || !/^\d+$/.test(declaredLength)) throw new UploadLengthRequiredError()
-  if (Number(declaredLength) > uploadedImageMaxBytes + uploadedImageMultipartAllowanceBytes)
-    throw new UploadTooLargeError()
+  if (Number(declaredLength) > maxFileBytes + uploadedImageMultipartAllowanceBytes)
+    throw new UploadTooLargeError(tooLargeMessage)
   try {
     return await request.formData()
   } catch {
