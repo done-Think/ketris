@@ -59,8 +59,8 @@ function setup() {
   }
 }
 
-describe('envio privado de documentos de Contracts', () => {
-  it('autoriza o envio vinculado ao ator, tenant, contrato e revisão reais', async () => {
+describe('private upload of Contracts documents', () => {
+  it('authorizes an upload bound to the real actor, tenant, contract and revision', async () => {
     const { init, repository, storage, tickets, descriptor } = setup()
     expect(
       await init.execute({
@@ -85,7 +85,7 @@ describe('envio privado de documentos de Contracts', () => {
   })
 
   it.each(['RENTER', 'PROPERTY_OWNER'] as const)(
-    'recusa envio pelo perfil %s antes de acessar dados ou storage',
+    'refuses an upload by the %s profile before accessing data or storage',
     async (actorRole) => {
       const { init, confirm, repository, storage, descriptor } = setup()
       await expect(
@@ -99,7 +99,7 @@ describe('envio privado de documentos de Contracts', () => {
     },
   )
 
-  it('restringe o envio pelo corretor ao imóvel sob sua responsabilidade', async () => {
+  it('restricts uploads by a broker to the property they are responsible for', async () => {
     const { init, repository, descriptor } = setup()
     repository.context.mockResolvedValue(null)
     await expect(
@@ -119,7 +119,7 @@ describe('envio privado de documentos de Contracts', () => {
   })
 
   it.each(['actorId', 'tenantId', 'contractId'] as const)(
-    'recusa reutilizar a autorização em outro %s',
+    'refuses to reuse the authorization for another %s',
     async (field) => {
       const { confirm, tickets, descriptor, storage, repository } = setup()
       tickets.verify.mockResolvedValue({ ...descriptor, [field]: 'other' })
@@ -131,7 +131,7 @@ describe('envio privado de documentos de Contracts', () => {
     },
   )
 
-  it('recusa confirmação após edição sem registrar o documento antigo na revisão nova', async () => {
+  it('refuses confirmation after an edit without recording the old document in the new revision', async () => {
     const { confirm, repository, storage } = setup()
     repository.context.mockResolvedValue({ id: 'contract', tenantId: 'agency', dataRevision: 3 })
     await expect(confirm.execute({ ...documentActor, uploadToken: 'token' })).rejects.toMatchObject(
@@ -146,7 +146,7 @@ describe('envio privado de documentos de Contracts', () => {
     { contentType: 'text/plain' },
     { size: 513 },
     { sha256: 'a'.repeat(64) },
-  ])('recusa conteúdo diferente dos metadados autorizados: %o', async (invalid) => {
+  ])('refuses content that differs from the authorized metadata: %o', async (invalid) => {
     const { confirm, storage, repository, descriptor } = setup()
     storage.inspect.mockResolvedValue({
       pdf: true,
@@ -161,7 +161,7 @@ describe('envio privado de documentos de Contracts', () => {
     expect(repository.create).not.toHaveBeenCalled()
   })
 
-  it('registra somente o arquivo conferido e encaminha o ator à transação', async () => {
+  it('records only the checked file and passes the actor to the transaction', async () => {
     const { confirm, repository, descriptor } = setup()
     await confirm.execute({ ...documentActor, uploadToken: 'token' })
     expect(repository.create).toHaveBeenCalledWith(descriptor, {
@@ -171,8 +171,8 @@ describe('envio privado de documentos de Contracts', () => {
   })
 })
 
-describe('download privado de documentos de Contracts', () => {
-  it('autoriza o locatário pelo vínculo, inclusive fora do tenant do contrato', async () => {
+describe('private download of Contracts documents', () => {
+  it('authorizes the renter through the link, even outside the contract tenant', async () => {
     const { download, repository, storage } = setup()
     const result = await download.execute({
       ...documentActor,
@@ -192,17 +192,20 @@ describe('download privado de documentos de Contracts', () => {
     null,
     { ...documentDescriptor, objectKey: 'contracts/other/contract/document.pdf' },
     { ...documentDescriptor, objectKey: null },
-  ])('recusa documento ausente, legado ou de caminho incompatível', async (invalid) => {
-    const { download, repository, storage } = setup()
-    repository.find.mockResolvedValue(invalid)
-    await expect(
-      download.execute({ ...documentActor, documentId: 'document' }),
-    ).rejects.toMatchObject({ status: 404 })
-    expect(storage.inspect).not.toHaveBeenCalled()
-    expect(storage.downloadUrl).not.toHaveBeenCalled()
-  })
+  ])(
+    'refuses a missing document, a legacy document or one with a mismatched path',
+    async (invalid) => {
+      const { download, repository, storage } = setup()
+      repository.find.mockResolvedValue(invalid)
+      await expect(
+        download.execute({ ...documentActor, documentId: 'document' }),
+      ).rejects.toMatchObject({ status: 404 })
+      expect(storage.inspect).not.toHaveBeenCalled()
+      expect(storage.downloadUrl).not.toHaveBeenCalled()
+    },
+  )
 
-  it('não emite URL se o conteúdo armazenado foi alterado', async () => {
+  it('does not issue a URL if the stored content was changed', async () => {
     const { download, storage, descriptor } = setup()
     storage.inspect.mockResolvedValue({
       pdf: true,

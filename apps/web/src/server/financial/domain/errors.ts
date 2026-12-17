@@ -51,6 +51,15 @@ export class ChargeHasMovementError extends AppError {
   }
 }
 
+export class ChargeNothingToWaiveError extends AppError {
+  constructor() {
+    super('Não há multa ou juros a dispensar nesta cobrança.', {
+      status: 409,
+      code: 'CHARGE_NOTHING_TO_WAIVE',
+    })
+  }
+}
+
 export class ChargeConcurrentChangeError extends AppError {
   constructor() {
     super('A cobrança foi alterada por outra pessoa. Recarregue e tente de novo.', {

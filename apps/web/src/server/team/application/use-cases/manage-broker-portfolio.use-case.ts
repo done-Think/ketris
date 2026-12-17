@@ -11,6 +11,7 @@ import type {
   DeactivateBrokerInput,
   TransferBrokerPortfolioInput,
 } from '../../types/use-case-inputs'
+import type { TeamPlanCapacity } from '../ports/team-plan-capacity.port'
 import type { TeamRepository } from '../ports/team-repository.port'
 import { assertTeamManager, teamActorIdentity } from '../team-access'
 
@@ -124,12 +125,16 @@ export class DeactivateBrokerUseCase {
 }
 
 export class ActivateBrokerUseCase {
-  constructor(private readonly repository: TeamRepository) {}
+  constructor(
+    private readonly repository: TeamRepository,
+    private readonly planCapacity: TeamPlanCapacity,
+  ) {}
 
   async execute(input: BrokerInput): Promise<void> {
     await assertTeamManager(this.repository, input)
     const broker = await this.repository.findStaffUser(input.actorTenantId, input.brokerId)
     if (!broker || broker.role !== 'AGENT') throw new TeamMemberNotFoundError()
+    if (!broker.active) await this.planCapacity.assertCanAddBroker(input.actorTenantId)
     await this.repository.activate(input.actorTenantId, input.brokerId, input.actorId)
   }
 }

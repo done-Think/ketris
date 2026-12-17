@@ -52,7 +52,9 @@
     "cancelled": "Charge cancelled",
     "deleted": "Charge deleted",
     "paymentRegistered": "Payment registered",
-    "paymentReversed": "Payment reversed"
+    "paymentReversed": "Payment reversed",
+    "lateFeeSettingsSaved": "Late payment charges saved",
+    "lateFeesWaived": "Late charges waived"
   },
   "errors": {
     "createFailed": "Could not create the charge.",
@@ -75,7 +77,10 @@
     "receiptUnavailable": "Receipt service unavailable. Try later or register without a receipt.",
     "receiptExpired": "The receipt upload expired. Try again.",
     "validation": "Check the information provided.",
-    "forbidden": "You are not allowed to do this."
+    "forbidden": "You are not allowed to do this.",
+    "lateFeeSettingsFailed": "Could not save the late payment charges.",
+    "nothingToWaive": "There is no late fee or interest to waive on this charge.",
+    "waiveFailed": "Could not waive the late charges."
   },
   "formDialog": {
     "createTitle": "New charge",
@@ -218,9 +223,13 @@
         "description": "description",
         "type": "type",
         "amount": "amount",
-        "dueDate": "due date"
-      }
-    }
+        "dueDate": "due date",
+        "lateFee": "late fee",
+        "interest": "interest"
+      },
+      "LATE_FEES_WAIVED": "Late charges waived"
+    },
+    "waiveLateFees": "Waive late charges"
   },
   "contract": {
     "nextDue": "Next due date",
@@ -241,6 +250,53 @@
     "alerts": {
       "overdue": "{count, plural, one {# overdue charge} other {# overdue charges}}, totaling {total}. The oldest was due on {date}.",
       "dueSoon": "{count, plural, one {One charge is} other {# charges are}} due within {days} days, totaling {total}. The next one is due on {date}."
+    }
+  },
+  "lateFeeSettings": "Late payment charges",
+  "lateFeeDialog": {
+    "title": "Late payment charges",
+    "description": "They apply to rent charges paid after the due date. The late fee is charged once; interest is proportional to the days late.",
+    "lateFeeRate": "Late fee",
+    "lateFeeRateHint": "From 0% to 20% of the charge amount",
+    "monthlyInterestRate": "Monthly interest",
+    "monthlyInterestRateHint": "From 0% to 10% per month",
+    "contractsNotice": "Contracts without their own rates follow these. Each new contract keeps the rates of the day it was created.",
+    "loading": "Loading the rates",
+    "loadFailed": "Could not load the rates. Close and try again.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "errors": {
+      "rateRequired": "Enter the rate (use 0 to charge nothing)",
+      "rateInvalid": "Use a number with up to 2 decimal places, such as 2 or 2.5",
+      "lateFeeRateTooHigh": "The late fee goes up to 20%",
+      "monthlyInterestRateTooHigh": "Interest goes up to 10% per month"
+    }
+  },
+  "lateFees": {
+    "lateFee": "Late fee ({rate})",
+    "interest": "Interest ({rate} per month, {days, plural, one {# day} other {# days}})",
+    "openTotal": "Updated total today",
+    "paidTotal": "Total received",
+    "paymentTotal": "Due on this date",
+    "original": "Original {amount}",
+    "originalAmount": "Original amount",
+    "paymentSummary": "Amount due",
+    "lateFeeWaived": "Waived",
+    "interestWaived": "Waived"
+  },
+  "waiveDialog": {
+    "title": "Waive late charges",
+    "description": "What you waive is no longer part of the amount due, including at payment. Who waived it and the reason stay in the history.",
+    "lateFee": "Late fee ({rate}): {amount}",
+    "interest": "Interest ({rate} per month): {amount}",
+    "alreadyWaived": "{label} · already waived",
+    "reason": "Reason for the waiver",
+    "cancel": "Back",
+    "confirm": "Waive",
+    "errors": {
+      "chooseOne": "Choose the late fee, the interest or both",
+      "reasonRequired": "Enter the reason (at least 3 characters)",
+      "reasonTooLong": "Use up to 500 characters"
     }
   }
 }

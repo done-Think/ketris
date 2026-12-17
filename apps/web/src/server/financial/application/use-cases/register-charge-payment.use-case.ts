@@ -2,7 +2,7 @@ import { ForbiddenError } from '@server/shared/errors'
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
 import { chargeReceiptObjectKey, matchesReceiptSignature } from '../../domain/charge-receipt'
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { chargePaidAmounts, withChargeState } from '../../domain/charge-late-fees'
 import { assertCanSettleCharge } from '../../domain/charge-workflow'
 import { ChargeNotFoundError, ChargeReceiptInvalidError } from '../../domain/errors'
 import type { Charge, NewChargeReceipt } from '../../types/charge-entity'
@@ -35,11 +35,16 @@ export class RegisterChargePaymentUseCase {
 
     const paid = await this.chargeRepository.registerPayment(
       current,
-      { paidAt: input.paidAt, paymentMethod: input.paymentMethod, receipt },
+      {
+        paidAt: input.paidAt,
+        paymentMethod: input.paymentMethod,
+        receipt,
+        amounts: chargePaidAmounts(current, input.paidAt),
+      },
       { tenantId: input.actorTenantId, actorId: input.actorId },
     )
 
-    return withEffectiveStatus(paid, calendarDateInTimeZone(this.now()))
+    return withChargeState(paid, calendarDateInTimeZone(this.now()))
   }
 
   private async verifiedReceipt(

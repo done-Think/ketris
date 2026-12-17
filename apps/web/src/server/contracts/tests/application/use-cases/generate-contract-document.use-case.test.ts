@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import { GenerateContractDocumentUseCase } from '../../../application/use-cases/generate-contract-document.use-case'
+import type { ContractTemplateDocument } from '../../../domain/contract-template'
 import { ContractEditingLockedError, ContractNotFoundError } from '../../../domain/errors'
 import { contractFixture } from '../../fixtures/contract'
 
@@ -11,20 +12,25 @@ const actor = {
   contractId: 'contract',
 }
 
-function setup(contract: ReturnType<typeof contractFixture> | null = contractFixture()) {
+function setup(
+  contract: ReturnType<typeof contractFixture> | null = contractFixture(),
+  accountRates: { lateFeeRate: number; monthlyInterestRate: number } | null = null,
+) {
   const bytes = new TextEncoder().encode('%PDF-1.7 fake')
   const contracts = { findById: vi.fn().mockResolvedValue(contract) }
   const documents = { create: vi.fn(async (descriptor) => ({ id: descriptor.id })) }
   const storage = { put: vi.fn().mockResolvedValue(undefined) }
   const renderer = { render: vi.fn().mockResolvedValue(bytes) }
+  const lateFeeDefaults = { find: vi.fn().mockResolvedValue(accountRates) }
   const useCase = new GenerateContractDocumentUseCase(
     contracts as never,
     documents as never,
     storage as never,
     renderer,
     { generate: () => 'doc-1' },
+    lateFeeDefaults,
   )
-  return { useCase, contracts, documents, storage, renderer, bytes }
+  return { useCase, contracts, documents, storage, renderer, bytes, lateFeeDefaults }
 }
 
 describe('GenerateContractDocumentUseCase', () => {
@@ -60,5 +66,18 @@ describe('GenerateContractDocumentUseCase', () => {
     const locked = setup(contractFixture({ status: 'ACTIVE' }))
     await expect(locked.useCase.execute(actor)).rejects.toBeInstanceOf(ContractEditingLockedError)
     expect(locked.storage.put).not.toHaveBeenCalled()
+  })
+
+  it('writes the account late fee rates in a contract that follows the account', async () => {
+    const { useCase, renderer, lateFeeDefaults } = setup(
+      contractFixture({ lateFeeRate: null, monthlyInterestRate: null }),
+      { lateFeeRate: 2, monthlyInterestRate: 1 },
+    )
+    await useCase.execute(actor)
+    expect(lateFeeDefaults.find).toHaveBeenCalledWith('agency')
+    const document: ContractTemplateDocument = renderer.render.mock.calls[0][0]
+    expect(document.sections.flatMap((section) => section.paragraphs).join('\n')).toContain(
+      'multa de 2% sobre o valor devido e juros de 1% ao mês',
+    )
   })
 })

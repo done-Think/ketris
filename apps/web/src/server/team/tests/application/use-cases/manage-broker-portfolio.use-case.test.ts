@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+import { PlanLimitReachedError } from '@server/platform/domain/errors'
 
 import {
+  ActivateBrokerUseCase,
   DeactivateBrokerUseCase,
   TransferBrokerPortfolioUseCase,
 } from '../../../application/use-cases/manage-broker-portfolio.use-case'
@@ -10,7 +13,7 @@ import {
   InvalidTransferDestinationError,
   TeamMemberNotFoundError,
 } from '../../../domain/errors'
-import { owner, staff, teamRepository } from './team-fixtures'
+import { owner, staff, teamPlanCapacity, teamRepository } from './team-fixtures'
 
 const now = new Date('2026-10-20T12:00:00.000Z')
 const people = [
@@ -162,5 +165,36 @@ describe('DeactivateBrokerUseCase', () => {
       useCase.execute({ ...owner, brokerId: 'owner-1', destinationId: 'agent-2' }),
     ).rejects.toBeInstanceOf(CannotDeactivateSelfFromTeamError)
     expect(repository.deactivateWithTransfer).not.toHaveBeenCalled()
+  })
+})
+
+describe('ActivateBrokerUseCase', () => {
+  it('não reativa o corretor quando a imobiliária atingiu o limite de corretores do plano', async () => {
+    const repository = teamRepository(people)
+    const planCapacity = teamPlanCapacity({
+      assertCanAddBroker: vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
+    })
+
+    await expect(
+      new ActivateBrokerUseCase(repository, planCapacity).execute({
+        ...owner,
+        brokerId: 'agent-3',
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
+    expect(planCapacity.assertCanAddBroker).toHaveBeenCalledWith('tenant-1')
+    expect(repository.activate).not.toHaveBeenCalled()
+  })
+
+  it('reativa o corretor inativo quando o plano comporta e não consulta o plano para quem já está ativo', async () => {
+    const repository = teamRepository(people)
+    const planCapacity = teamPlanCapacity()
+    const useCase = new ActivateBrokerUseCase(repository, planCapacity)
+
+    await useCase.execute({ ...owner, brokerId: 'agent-3' })
+    expect(planCapacity.assertCanAddBroker).toHaveBeenCalledTimes(1)
+    await useCase.execute({ ...owner, brokerId: 'agent-1' })
+
+    expect(planCapacity.assertCanAddBroker).toHaveBeenCalledTimes(1)
+    expect(repository.activate).toHaveBeenCalledTimes(2)
   })
 })

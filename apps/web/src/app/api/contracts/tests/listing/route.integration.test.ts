@@ -92,7 +92,7 @@ async function list(query: string, token = fixture.ownerToken): Promise<Contract
   return response.json()
 }
 
-it('pagina além dos primeiros 100, ordena no servidor e mantém as contagens completas', async () => {
+it('paginates past the first 100, sorts on the server and keeps the full counts', async () => {
   const first = await list('?page=1&pageSize=100&sortBy=amount&sortOrder=asc')
   const second = await list('?page=2&pageSize=100&sortBy=amount&sortOrder=asc')
   expect(first.items).toHaveLength(100)
@@ -110,7 +110,7 @@ it('pagina além dos primeiros 100, ordena no servidor e mantém as contagens co
   expect(found.summary.total).toBe(104)
 })
 
-it('separa o indicador de 30 dias da aba de 90 dias', async () => {
+it('separates the 30-day indicator from the 90-day tab', async () => {
   const result = await list('?period=NEXT_90_DAYS')
   expect(result.summary.expiring30).toBe(1)
   expect(result.summary.expiring90).toBe(2)
@@ -122,7 +122,7 @@ it.each([
   ['pt-BR', pt],
   ['en-US', en],
   ['es-ES', es],
-] as const)('ordena status pelo texto de %s sobre todas as páginas', async (locale, dictionary) => {
+] as const)('sorts status by the %s text across all pages', async (locale, dictionary) => {
   const labels = {
     DRAFT: 'draft',
     IN_REVIEW: 'review',
@@ -142,7 +142,7 @@ it.each([
   expect(result).toEqual([...result].sort(new Intl.Collator(locale).compare))
 })
 
-it('restringe também as contagens do corretor e do locatário ao escopo autorizado', async () => {
+it('also restricts the broker and renter counts to the authorized scope', async () => {
   const agent = await list('?search=LST', fixture.agentToken)
   expect(agent.items).toEqual([])
   expect(agent.totalCount).toBe(0)

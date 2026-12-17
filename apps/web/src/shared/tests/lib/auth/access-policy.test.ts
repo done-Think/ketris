@@ -70,6 +70,13 @@ describe('dashboard access matrix', () => {
     ).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
   })
 
+  it('shows the plan only to the account owner of a billable account', () => {
+    const withPlan = Object.entries(dashboardFeaturesByProfile)
+      .filter(([, features]) => features.includes('plan'))
+      .map(([profile]) => profile)
+    expect(withPlan).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
+  })
+
   it('never grants a feature to a missing profile', () => {
     expect(canAccessFeature(null, 'agenda')).toBe(false)
   })

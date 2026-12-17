@@ -1,4 +1,4 @@
-describe('Plataforma — sessões de platform admin e do dono da imobiliária nunca se misturam (UI)', () => {
+describe('Platform: platform admin and agency owner sessions never mix (UI)', () => {
   const tenantSlug = `e2e-session-isolation-${Date.now()}`
   const tenantAdminEmail = `e2e-session-isolation-tenant-admin-${Date.now()}@ketris.dev`
   const tenantAdminPassword = 'senha-correta-123'
@@ -28,7 +28,7 @@ describe('Plataforma — sessões de platform admin e do dono da imobiliária nu
     cy.task('cleanupPlatformAdmin', platformAdminId)
   })
 
-  it('uma sessão do dono da imobiliária não acessa /platform', () => {
+  it('an agency owner session cannot access /platform', () => {
     cy.visit('/pt/login')
     cy.get('input[name="email"]').type(tenantAdminEmail)
     cy.get('input[name="password"]').type(tenantAdminPassword)

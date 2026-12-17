@@ -67,7 +67,7 @@ async function finalize(uploadToken: string, token = fixture.ownerToken) {
   return confirm(request(token, '/documents', 'POST', { uploadToken }), context())
 }
 
-it('envia diretamente ao storage privado, confirma uma vez e baixa após autorizar o contrato', async () => {
+it('uploads straight to the private storage, confirms once and downloads after authorizing the contract', async () => {
   const authorization = await upload()
   const responses = await Promise.all([
     finalize(authorization.uploadToken),
@@ -109,7 +109,7 @@ it('envia diretamente ao storage privado, confirma uma vez e baixa após autoriz
   )
 })
 
-it('recusa falta de envio, metadados falsos, arquivo não PDF e campos arbitrários', async () => {
+it('refuses a missing upload, fake metadata, a non-PDF file and arbitrary fields', async () => {
   expect(
     (
       await init(
@@ -158,7 +158,7 @@ it('recusa falta de envio, metadados falsos, arquivo não PDF e campos arbitrár
   expect(await prisma.contractDocument.count({ where: { contractId: fixture.contractId } })).toBe(0)
 })
 
-it('revalida revisão após upload sem atribuir arquivo antigo aos dados editados', async () => {
+it('revalidates the revision after upload without assigning an old file to the edited data', async () => {
   const authorization = await upload()
   const edited = await PATCH(
     request(fixture.ownerToken, '', 'PATCH', { ...fixture.editBody, amount: 1800.25 }),
@@ -169,7 +169,7 @@ it('revalida revisão após upload sem atribuir arquivo antigo aos dados editado
   expect(await prisma.contractDocument.count({ where: { contractId: fixture.contractId } })).toBe(0)
 })
 
-it('recusa outro responsável e permite download ao locatário somente após vínculo explícito', async () => {
+it('refuses an agent who is not responsible and allows the renter to download only after an explicit link', async () => {
   expect(
     (await init(request(fixture.agentToken, '/documents/uploads', 'POST', metadata), context()))
       .status,

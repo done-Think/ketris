@@ -9,8 +9,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('autorização temporária de envio de Contracts', () => {
-  it('preserva os metadados e recusa qualquer adulteração do token', async () => {
+describe('temporary Contracts upload authorization', () => {
+  it('keeps the metadata and refuses any tampering with the token', async () => {
     vi.stubEnv('AUTH_TOKEN_SECRET', 'contracts-upload-tests-only')
     const tickets = new JoseContractUploadTickets()
     const token = await tickets.issue(documentDescriptor)
@@ -24,7 +24,7 @@ describe('autorização temporária de envio de Contracts', () => {
     })
   })
 
-  it('expira em dez minutos sem aceitar tokens de outra finalidade', async () => {
+  it('expires in ten minutes without accepting tokens for another purpose', async () => {
     vi.stubEnv('AUTH_TOKEN_SECRET', 'contracts-upload-tests-only')
     vi.useFakeTimers()
     const tickets = new JoseContractUploadTickets()
@@ -41,7 +41,7 @@ describe('autorização temporária de envio de Contracts', () => {
     })
   })
 
-  it('falha com indisponibilidade quando não há segredo configurado', async () => {
+  it('fails as unavailable when no secret is configured', async () => {
     vi.stubEnv('AUTH_TOKEN_SECRET', '')
     const tickets = new JoseContractUploadTickets()
     await expect(tickets.issue(documentDescriptor)).rejects.toMatchObject({ status: 503 })

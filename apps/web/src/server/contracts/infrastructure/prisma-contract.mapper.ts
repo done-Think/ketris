@@ -41,6 +41,8 @@ export function toDomainContract(
     adjustmentIndex: contract.adjustmentIndex,
     guaranteeType: contract.guaranteeType,
     notes: contract.notes,
+    lateFeeRate: contract.lateFeeRate?.toNumber() ?? null,
+    monthlyInterestRate: contract.monthlyInterestRate?.toNumber() ?? null,
     status: contract.status,
     activatedAt: contract.activatedAt,
     activatedBy: toContractActor(contract.activatedBy),

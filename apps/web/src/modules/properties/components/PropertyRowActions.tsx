@@ -29,6 +29,7 @@ import { DeletePropertyDialog } from './DeletePropertyDialog'
 export function PropertyRowActions({ property, onView }: PropertyRowActionsProps) {
   const t = useTranslations('properties.dashboard.table')
   const detailT = useTranslations('properties.detail')
+  const createT = useTranslations('properties.create')
   const { enqueueSnackbar } = useSnackbar()
   const router = useRouter()
   const { data: session } = useSession()
@@ -80,6 +81,7 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
         extractErrorMessage(
           error,
           isPublished ? detailT('unpublishError') : detailT('publishError'),
+          { PLAN_LIMIT_REACHED: createT('planLimitReached') },
         ),
         { variant: 'error' },
       )

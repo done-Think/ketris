@@ -2,7 +2,7 @@ import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-open
 import { expect, it } from 'vitest'
 import { registerContractsOpenApi } from '../openapi'
 
-it('gera a documentação das operações reais de Contracts com datas, telefone e evidência obrigatórios', () => {
+it('generates the documentation of the real Contracts operations with required dates, phone and evidence', () => {
   const registry = new OpenAPIRegistry()
   registerContractsOpenApi(registry)
   const document = new OpenApiGeneratorV3(registry.definitions).generateDocument({

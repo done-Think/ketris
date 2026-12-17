@@ -44,8 +44,8 @@ function input() {
   }
 }
 
-describe('histórico transacional dos usuários de Auth', () => {
-  it('registra criação, edição, aprovação e inativação com o ator e tenant corretos', async () => {
+describe('transactional history of Auth users', () => {
+  it('records creation, edit, approval and inactivation with the right actor and tenant', async () => {
     const actor = { kind: 'USER' as const, id: actorId }
     const user = await repository.create({ ...input(), auditActor: actor })
     await repository.update(user.id, {
@@ -77,7 +77,7 @@ describe('histórico transacional dos usuários de Auth', () => {
     expect(history[1].changedFields).toEqual(['name', 'phone'])
     expect((await repository.findById(user.id))?.active).toBe(false)
   })
-  it('distingue plataforma, autocadastro e sistema e não inventa autoria para contas antigas', async () => {
+  it('tells platform, self-signup and system apart and does not invent authorship for old accounts', async () => {
     const created = await repository.create({
       ...input(),
       auditActor: { kind: 'PLATFORM_ADMIN', id: platformId },
@@ -99,7 +99,7 @@ describe('histórico transacional dos usuários de Auth', () => {
     })
     expect(await prisma.userAuditEvent.count({ where: { userId: actorId } })).toBe(0)
   })
-  it('reverte senha, versão e revogação quando não é possível registrar o autor', async () => {
+  it('rolls back password, version and revocation when the author cannot be recorded', async () => {
     const user = await repository.create(input())
     const token = await prisma.refreshToken.create({
       data: {
@@ -124,7 +124,7 @@ describe('histórico transacional dos usuários de Auth', () => {
     ).toBeNull()
     expect(await prisma.userAuditEvent.count({ where: { userId: user.id } })).toBe(1)
   })
-  it('não deixa conta órfã se a autoria falhar e nunca persiste senha/token no evento', async () => {
+  it('leaves no orphan account if authorship fails and never persists a password/token in the event', async () => {
     const data = input()
     await expect(
       repository.create({ ...data, auditActor: { kind: 'PLATFORM_ADMIN', id: 'missing-admin' } }),

@@ -1,10 +1,15 @@
+import { parseRateText, rateToText } from '@shared/schemas/late-fee-rate-schema'
+
 import type { ApiContract, EditContractPayload } from '../types/service'
 import type { CreateContractFormValues } from '../types/contract'
 import { createContractDefaultValues } from '../schemas/create-contract-schema'
 import { contractIsoDateToForm } from './contract-date'
 import { buildCreateContractPayload } from './contract-adapter'
 
-export function contractEditValues(contract: ApiContract): CreateContractFormValues {
+export function contractEditValues(
+  contract: ApiContract,
+  locale: string,
+): CreateContractFormValues {
   const owner = contract.parties.find((party) => party.role === 'LANDLORD')
   const tenant = contract.parties.find((party) => party.role === 'RENTER')
   const guarantor = contract.parties.find((party) => party.role === 'GUARANTOR')
@@ -19,6 +24,8 @@ export function contractEditValues(contract: ApiContract): CreateContractFormVal
     guaranteeType: contract.guaranteeType,
     adjustmentIndex: contract.adjustmentIndex,
     notes: contract.notes ?? '',
+    lateFeeRate: rateToText(contract.lateFeeRate, locale),
+    monthlyInterestRate: rateToText(contract.monthlyInterestRate, locale),
     ownerName: owner?.name ?? '',
     ownerCpf: owner?.cpf ?? '',
     ownerEmail: owner?.email ?? '',
@@ -46,6 +53,8 @@ export function buildEditContractPayload(values: CreateContractFormValues): Edit
     adjustmentIndex: payload.adjustmentIndex,
     guaranteeType: payload.guaranteeType,
     notes: payload.notes,
+    lateFeeRate: parseRateText(values.lateFeeRate),
+    monthlyInterestRate: parseRateText(values.monthlyInterestRate),
     owner: payload.owner,
     tenant: payload.tenant,
     guarantor: payload.guarantor,

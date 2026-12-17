@@ -19,6 +19,7 @@ const previewUrl = 'http://localhost/api/imports/contracts/preview'
 const commitUrl = 'http://localhost/api/imports/contracts'
 const ownerCpf = '52998224725'
 const tenantCpf = '11144477735'
+const leaseEndYear = new Date().getUTCFullYear() + 3
 
 function contractRow(rowNumber: number, code: string, propertyCode: string) {
   return { rowNumber, ...contractData(code, propertyCode) }
@@ -32,7 +33,7 @@ function contractData(code: string, propertyCode: string) {
     amount: 2500,
     dueDay: 10,
     startDate: '2025-03-01',
-    endDate: '2030-02-28',
+    endDate: `${leaseEndYear}-02-28`,
     adjustmentIndex: 'IGPM',
     guaranteeType: 'DEPOSIT',
     notes: null,
@@ -92,7 +93,7 @@ describe('/api/imports/contracts (integração)', () => {
       'Código do contrato;Código do imóvel;Tipo;Valor do aluguel;Dia de vencimento;Início;' +
         'Término;Índice de reajuste;Garantia;Nome do locador;CPF do locador;E-mail do locador;' +
         'Nome do locatário;CPF do locatário;E-mail do locatário',
-      `${code};${propertyCode};Residencial;2.500,00;10;01/03/2025;28/02/2030;IGP-M;Caução;` +
+      `${code};${propertyCode};Residencial;2.500,00;10;01/03/2025;28/02/${leaseEndYear};IGP-M;Caução;` +
         `Ana Locadora;${ownerCpf};ana@example.test;Rui Locatário;${tenantCpf};rui@example.test`,
     ].join('\n')
 
@@ -159,10 +160,9 @@ describe('/api/imports/contracts (integração)', () => {
     const monthIndex = (date: Date) => date.getUTCFullYear() * 12 + date.getUTCMonth()
     expect(firstCharge.dueDate >= today).toBe(true)
     expect(monthIndex(firstCharge.dueDate) - monthIndex(today)).toBeLessThanOrEqual(1)
-    expect(charges.at(-1)?.dueDate).toEqual(new Date('2030-02-10T00:00:00.000Z'))
-    expect(charges).toHaveLength(
-      monthIndex(new Date('2030-02-10T00:00:00.000Z')) - monthIndex(firstCharge.dueDate) + 1,
-    )
+    const lastDueDate = new Date(Date.UTC(leaseEndYear, 1, 10))
+    expect(charges.at(-1)?.dueDate).toEqual(lastDueDate)
+    expect(charges).toHaveLength(monthIndex(lastDueDate) - monthIndex(firstCharge.dueDate) + 1)
     expect(
       charges.every(
         (charge) =>

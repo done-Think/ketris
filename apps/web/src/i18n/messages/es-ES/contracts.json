@@ -137,7 +137,10 @@
       "endAfterStart": "El fin debe ser posterior al inicio.",
       "amountTooLarge": "El importe máximo es 9.999.999.999,99.",
       "amountPrecision": "Use como máximo dos decimales.",
-      "partiesSamePerson": "El propietario, el inquilino y el fiador deben ser personas distintas"
+      "partiesSamePerson": "El propietario, el inquilino y el fiador deben ser personas distintas",
+      "rateInvalid": "Usa un número con hasta 2 decimales, como 2 o 2,5",
+      "lateFeeRateTooHigh": "La multa llega hasta el 20%",
+      "monthlyInterestRateTooHigh": "Los intereses llegan hasta el 10% al mes"
     },
     "actions": {
       "back": "Volver",
@@ -205,6 +208,18 @@
         "ipca": "IPCA",
         "igpm": "IGP-M",
         "inpc": "INPC"
+      },
+      "lateFees": {
+        "description": "Recargos por mora. Déjalo vacío para seguir el valor predeterminado de la cuenta.",
+        "defaultPlaceholder": "Predeterminado de la cuenta",
+        "lateFeeRate": {
+          "label": "Multa por mora",
+          "hint": "De 0% a 20%"
+        },
+        "monthlyInterestRate": {
+          "label": "Interés por mora",
+          "hint": "De 0% a 10% al mes"
+        }
       }
     },
     "review": {
@@ -226,7 +241,10 @@
         "end": "Término",
         "adjustment": "Reajuste",
         "notes": "Observaciones",
-        "amount": "Importe"
+        "amount": "Importe",
+        "lateFeeRate": "Multa por mora",
+        "monthlyInterestRate": "Interés mensual",
+        "accountDefault": "Predeterminado de la cuenta"
       }
     },
     "discardDialog": {
@@ -295,7 +313,11 @@
       "termination": "Rescisión registrada y contrato cerrado. Multa por rescisión: {penalty}.",
       "terminationScheduled": "Rescisión registrada. El contrato se cerrará en la fecha de salida. Multa por rescisión: {penalty}.",
       "noPenalty": "sin multa"
-    }
+    },
+    "lateFeeRate": "Multa por mora",
+    "monthlyInterestRate": "Interés por mora",
+    "monthlyRate": "{rate} al mes",
+    "accountDefault": "Predeterminado de la cuenta"
   },
   "documents": {
     "chooseFile": "Elegir archivo",
@@ -374,7 +396,9 @@
       "parties": "Partes y vínculos",
       "status": "Estado",
       "documents": "Documentos",
-      "other": "Otros datos"
+      "other": "Otros datos",
+      "lateFeeRate": "Multa por mora",
+      "monthlyInterestRate": "Interés por mora"
     },
     "changes": "Datos modificados: {fields}"
   },

@@ -79,7 +79,7 @@ function registerSignature() {
   return cy.wait('@signContract')
 }
 
-describe('Contracts — fluxos reais com documentos privados', () => {
+describe('Contracts: real flows with private documents', () => {
   let fixtures: ContractFixtureSeedResult | undefined
   beforeEach(() => {
     cy.task<ContractFixtureSeedResult>(
@@ -98,7 +98,7 @@ describe('Contracts — fluxos reais com documentos privados', () => {
     fixtures = undefined
   })
 
-  it('cria, edita, exige PDF atualizado, registra assinaturas manuais e encerra preservando o financeiro', () => {
+  it('creates, edits, requires an updated PDF, records manual signatures and closes while keeping the financial records', () => {
     const data = fixtures!
     expect(Cypress.expose('CONTRACTS_STORAGE_ENABLED')).to.eq(true)
     cy.viewport(1440, 1000)
@@ -179,7 +179,7 @@ describe('Contracts — fluxos reais com documentos privados', () => {
     })
   })
 
-  it('pagina no servidor e cancela um contrato ainda não ativo com motivo obrigatório', () => {
+  it('paginates on the server and cancels a contract that is not active yet with a required reason', () => {
     const data = fixtures!
     cy.intercept('GET', '**/api/contracts?*', (request) => {
       if (Number(request.query.page) === 2) request.alias = 'contractsPage2'

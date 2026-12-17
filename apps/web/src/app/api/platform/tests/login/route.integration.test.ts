@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST } from '../../login/route'
 
-describe('POST /api/platform/login (integração)', () => {
+describe('POST /api/platform/login (integration)', () => {
   const email = `login-platform-${randomUUID()}@ketris.dev`
   const password = 'senha-correta-123'
   let adminId: string
@@ -34,7 +34,7 @@ describe('POST /api/platform/login (integração)', () => {
     })
   }
 
-  it('retorna 200, o admin (sem senhaHash), access token e refresh token com credenciais corretas', async () => {
+  it('returns 200, the admin (without senhaHash), access token and refresh token for correct credentials', async () => {
     const response = await POST(buildRequest({ email, password }))
     const json = await response.json()
 
@@ -45,7 +45,7 @@ describe('POST /api/platform/login (integração)', () => {
     expect(typeof json.refreshToken).toBe('string')
   })
 
-  it('retorna 401 com senha errada, com mensagem genérica', async () => {
+  it('returns 401 with a generic message for a wrong password', async () => {
     const response = await POST(buildRequest({ email, password: 'senha-errada' }))
     const json = await response.json()
 
@@ -53,7 +53,7 @@ describe('POST /api/platform/login (integração)', () => {
     expect(json.error.code).toBe('INVALID_PLATFORM_CREDENTIALS')
   })
 
-  it('retorna 401 com e-mail inexistente, mesma mensagem genérica (anti-enumeração)', async () => {
+  it('returns 401 with the same generic message for an unknown e-mail (anti-enumeration)', async () => {
     const response = await POST(buildRequest({ email: 'inexistente@ketris.dev', password }))
     const json = await response.json()
 
@@ -61,7 +61,7 @@ describe('POST /api/platform/login (integração)', () => {
     expect(json.error.code).toBe('INVALID_PLATFORM_CREDENTIALS')
   })
 
-  it('o access token emitido carrega scope: platform e nenhum tenantId', async () => {
+  it('the issued access token carries scope: platform and no tenantId', async () => {
     const response = await POST(buildRequest({ email, password }))
     const json = await response.json()
 

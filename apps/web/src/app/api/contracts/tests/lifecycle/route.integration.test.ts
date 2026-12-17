@@ -58,8 +58,8 @@ const rentCharges = () =>
     orderBy: { dueDate: 'asc' },
   })
 
-describe('ciclo de vida do contrato (integração)', () => {
-  it('renova mantendo o contrato, gera as cobranças do período novo e guarda a versão anterior', async () => {
+describe('contract lifecycle (integration)', () => {
+  it('renews the same contract, generates the charges of the new period and keeps the previous version', async () => {
     await activate()
     expect(await rentCharges()).toHaveLength(12)
 
@@ -95,14 +95,14 @@ describe('ciclo de vida do contrato (integração)', () => {
     })
   })
 
-  it('recusa renovar para uma data que não é posterior ao término', async () => {
+  it('refuses to renew to a date that is not after the end date', async () => {
     await activate()
     const response = await post(renew, 'renewal', { endDate: '2032-01-01' })
     expect(response.status).toBe(422)
     expect((await response.json()).error.code).toBe('CONTRACT_LIFECYCLE_INVALID')
   })
 
-  it('o aditivo de valor reflete só nas cobranças pendentes seguintes e fica no histórico de versões', async () => {
+  it('the amount amendment affects only the next pending charges and stays in the version history', async () => {
     await activate()
     const response = await post(amend, 'amendments', {
       amount: 2000,
@@ -127,7 +127,7 @@ describe('ciclo de vida do contrato (integração)', () => {
     ).toBe(1)
   })
 
-  it('recusa aditivo com documento de outro contrato', async () => {
+  it('refuses an amendment with a document from another contract', async () => {
     await activate()
     const response = await post(amend, 'amendments', {
       guaranteeType: 'GUARANTOR',
@@ -137,7 +137,7 @@ describe('ciclo de vida do contrato (integração)', () => {
     expect(response.status).toBe(422)
   })
 
-  it('o distrato calcula a multa proporcional, cancela o que vence depois e fecha o contrato na data de saída', async () => {
+  it('the termination calculates the prorated penalty, cancels what is due later and closes the contract on the move-out date', async () => {
     await activate()
     const response = await post(terminate, 'termination', {
       exitDate: '2031-07-01',
@@ -169,7 +169,7 @@ describe('ciclo de vida do contrato (integração)', () => {
     expect(closed.scheduledExitDate).toBeNull()
   })
 
-  it('avisa o vencimento uma única vez por marco e por data de término', async () => {
+  it('sends the expiration notice only once per milestone and per end date', async () => {
     await activate()
     const now = new Date('2031-12-02T12:00:00.000Z')
     const first = await contractsContainer.runContractLifecycleJobsUseCase.execute(now)
@@ -181,7 +181,7 @@ describe('ciclo de vida do contrato (integração)', () => {
     ).toMatchObject([{ daysBefore: 30 }])
   })
 
-  it('não permite ao locatário renovar, aditivar ou rescindir', async () => {
+  it('does not allow the renter to renew, amend or terminate', async () => {
     await activate()
     const response = await post(renew, 'renewal', { endDate: '2033-01-01' }, fixture.renterToken)
     expect(response.status).toBe(403)

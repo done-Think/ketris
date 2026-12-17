@@ -2,16 +2,20 @@ import type { UpdateUserOutput } from '../../types/use-case-outputs'
 import type { UpdateUserInput } from '../../types/use-case-inputs'
 import { assertAvatarScope } from '../../domain/avatar-policy'
 import { AccountDeactivatedError } from '../../domain/errors'
-import { isAgencyManager } from '../../domain/roles'
+import { isAgencyManager, isAgencyStaff } from '../../domain/roles'
 import { ForbiddenError } from '@server/shared/errors'
 import { splitDocument } from '@shared/schemas/document-schema'
 
 import { EmailConfirmationRequiredError, UserNotFoundError } from '../../domain/errors'
 import { toAuthenticatedUser } from '../authenticated-user'
+import type { MembershipPlanCapacity } from '../ports/membership-plan-capacity.port'
 import type { UserRepository } from '../ports/user-repository.port'
 
 export class UpdateUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly planCapacity: MembershipPlanCapacity,
+  ) {}
 
   async execute(input: UpdateUserInput): Promise<UpdateUserOutput> {
     const isSelfUpdate = input.actorId === input.userId
@@ -51,6 +55,10 @@ export class UpdateUserUseCase {
 
     if (input.email && input.email.trim().toLowerCase() !== target.email.toLowerCase()) {
       throw new EmailConfirmationRequiredError()
+    }
+
+    if (input.role && isAgencyStaff(input.role) && !isAgencyStaff(target.role)) {
+      await this.planCapacity.assertCanAddBroker(input.actorTenantId)
     }
 
     const personal = input.document ? splitDocument(input.document) : null
