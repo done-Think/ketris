@@ -89,7 +89,7 @@ jobs:
       - run: npm ci
 
       - name: Testa as garantias operacionais de staging sem tráfego externo
-        run: node --test scripts/tests/ci-validation.test.mjs scripts/tests/ci-local-attestation.test.mjs scripts/tests/local-validation.test.mjs scripts/tests/commitlint-config.test.mjs scripts/tests/staging-release.test.mjs scripts/tests/explore-staging-rate-limit.test.mjs scripts/tests/face-check-retention.test.mjs scripts/tests/face-check-invitation-emails.test.mjs scripts/tests/face-check-analysis.test.mjs
+        run: node --test scripts/tests/ci-validation.test.mjs scripts/tests/ci-local-attestation.test.mjs scripts/tests/local-validation.test.mjs scripts/tests/commitlint-config.test.mjs scripts/tests/staging-release.test.mjs scripts/tests/explore-staging-rate-limit.test.mjs scripts/tests/face-check-retention.test.mjs scripts/tests/face-check-invitation-emails.test.mjs scripts/tests/face-check-analysis.test.mjs scripts/tests/platform-billing.test.mjs
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
