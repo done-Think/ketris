@@ -22,6 +22,22 @@ export const chargeReceiptSchema = z
   })
   .openapi('ChargeReceipt')
 
+export const chargeLateFeesSchema = z
+  .object({
+    lateFeeRate: z.number().openapi({ description: 'Multa aplicada, em percentual.' }),
+    monthlyInterestRate: z
+      .number()
+      .openapi({ description: 'Juros ao mês aplicados, em percentual.' }),
+    daysLate: z.number().int().nonnegative(),
+    lateFee: z.number(),
+    interest: z.number(),
+    total: z.number().openapi({ description: 'Valor original mais multa e juros.' }),
+  })
+  .openapi('ChargeLateFees', {
+    description:
+      'Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos.',
+  })
+
 export const newChargeStatusSchema = z.enum(['PENDING', 'SCHEDULED'])
 
 export const chargeSchema = z
@@ -48,6 +64,7 @@ export const chargeSchema = z
     propertyAddress: z.string().nullable(),
     payerName: z.string().nullable(),
     payerEmail: z.string().nullable(),
+    lateFees: chargeLateFeesSchema.nullable(),
   })
   .openapi('Charge')
 
@@ -66,6 +83,7 @@ export const chargeListItemSchema = z
     propertyTitle: z.string().nullable(),
     receipt: chargeReceiptSchema.nullable(),
     updatedAt: z.string(),
+    lateFees: chargeLateFeesSchema.nullable(),
   })
   .openapi('ChargeListItem')
 

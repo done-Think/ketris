@@ -225,7 +225,38 @@ describe('RegisterChargePaymentUseCase', () => {
 
     expect(repository.registerPayment).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'charge-1' }),
-      { paidAt: now, paymentMethod: 'PIX', receipt: null },
+      { paidAt: now, paymentMethod: 'PIX', receipt: null, amounts: null },
+      { tenantId: 'tenant-1', actorId: 'owner-1' },
+    )
+  })
+
+  it('grava o valor recebido com a multa e os juros da data do pagamento', async () => {
+    const repository = createRepository({
+      findById: vi.fn().mockResolvedValue(
+        storedCharge({
+          contractId: 'contract-1',
+          dueDate: new Date('2026-10-16T00:00:00.000Z'),
+          lateFeeRates: { lateFeeRate: 2, monthlyInterestRate: 1 },
+        }),
+      ),
+    })
+
+    await new RegisterChargePaymentUseCase(repository, createStorage(), createTickets()).execute({
+      ...input,
+      paidAt: new Date('2026-10-26T00:00:00.000Z'),
+    })
+
+    expect(repository.registerPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'charge-1' }),
+      expect.objectContaining({
+        amounts: {
+          paidAmount: 2558.33,
+          lateFeeAmount: 50,
+          interestAmount: 8.33,
+          lateFeeRate: 2,
+          monthlyInterestRate: 1,
+        },
+      }),
       { tenantId: 'tenant-1', actorId: 'owner-1' },
     )
   })

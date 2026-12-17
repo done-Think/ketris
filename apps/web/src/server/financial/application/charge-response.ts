@@ -44,6 +44,7 @@ export function toChargeResponse(charge: Charge) {
     propertyAddress: charge.propertyAddress,
     payerName: charge.payerName,
     payerEmail: charge.payerEmail,
+    lateFees: charge.lateFees,
   }
 }
 
@@ -63,6 +64,7 @@ export function toChargeListResponse(result: ChargeListResult<ChargeListItem>) {
       propertyTitle: item.propertyTitle,
       receipt: receiptResponse(item.receipt),
       updatedAt: item.updatedAt.toISOString(),
+      lateFees: item.lateFees,
     })),
     totalCount: result.totalCount,
     statusCounts: result.statusCounts,
