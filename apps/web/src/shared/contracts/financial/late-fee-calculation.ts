@@ -1,4 +1,8 @@
-import type { LateFeeCalculation, LateFeeCalculationInput } from './late-fee-calculation.types'
+import type {
+  LateFeeCalculation,
+  LateFeeCalculationInput,
+  LateFeeWaivers,
+} from './late-fee-calculation.types'
 
 const DAY_MS = 86_400_000
 const INTEREST_MONTH_DAYS = 30n
@@ -46,5 +50,20 @@ export function calculateLateFees(input: LateFeeCalculationInput): LateFeeCalcul
     lateFee: reais(lateFee),
     interest: reais(interest),
     total: reais(amount + lateFee + interest),
+  }
+}
+
+export function withoutWaivedFees(
+  fees: LateFeeCalculation,
+  amount: number,
+  waivers: LateFeeWaivers,
+): LateFeeCalculation {
+  const lateFee = waivers.lateFee ? 0n : cents(fees.lateFee)
+  const interest = waivers.interest ? 0n : cents(fees.interest)
+  return {
+    ...fees,
+    lateFee: reais(lateFee),
+    interest: reais(interest),
+    total: reais(cents(amount) + lateFee + interest),
   }
 }

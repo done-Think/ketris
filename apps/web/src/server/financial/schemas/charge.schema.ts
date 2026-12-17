@@ -32,6 +32,8 @@ export const chargeLateFeesSchema = z
     lateFee: z.number(),
     interest: z.number(),
     total: z.number().openapi({ description: 'Valor original mais multa e juros.' }),
+    lateFeeWaived: z.boolean().openapi({ description: 'Multa dispensada: entra como 0.' }),
+    interestWaived: z.boolean().openapi({ description: 'Juros dispensados: entram como 0.' }),
   })
   .openapi('ChargeLateFees', {
     description:
@@ -107,6 +109,7 @@ export const chargeAuditEventSchema = z
       'PAYMENT_REVERSED',
       'CANCELLED',
       'DELETED',
+      'LATE_FEES_WAIVED',
     ]),
     actorType: z.enum(['USER', 'SYSTEM']),
     actorName: z.string().nullable(),

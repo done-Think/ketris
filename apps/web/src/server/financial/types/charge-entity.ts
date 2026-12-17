@@ -1,6 +1,6 @@
 import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
-import type { ChargeLateFees, ChargePaidAmounts } from './charge-late-fees'
+import type { ChargeLateFees, ChargeLateFeeWaivers, ChargePaidAmounts } from './charge-late-fees'
 import type { ChargeReadScope } from './charge-read-scope'
 import type {
   ChargeAuditAction,
@@ -46,6 +46,7 @@ export interface StoredCharge {
   payerEmail: string | null
   lateFeeRates: LateFeeRates | null
   paidAmounts: ChargePaidAmounts | null
+  waivers: ChargeLateFeeWaivers
 }
 
 export interface Charge extends StoredCharge {
@@ -120,6 +121,7 @@ export interface StoredChargeListItem {
   paidAt: Date | null
   lateFeeRates: LateFeeRates | null
   paidAmounts: ChargePaidAmounts | null
+  waivers: ChargeLateFeeWaivers
 }
 
 export interface ChargeListItem extends StoredChargeListItem {

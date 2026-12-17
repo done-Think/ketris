@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateLateFees, lateDays } from '@shared/contracts/financial/late-fee-calculation'
+import {
+  calculateLateFees,
+  lateDays,
+  withoutWaivedFees,
+} from '@shared/contracts/financial/late-fee-calculation'
 
 const rent = { amount: 2500, dueDate: '2026-12-05', lateFeeRate: 2, monthlyInterestRate: 1 }
 
@@ -85,5 +89,23 @@ describe('calculateLateFees', () => {
         monthlyInterestRate: 0,
       }),
     ).toMatchObject({ lateFee: 0, interest: 0, total: 2500 })
+  })
+})
+
+describe('withoutWaivedFees', () => {
+  const fees = calculateLateFees({ ...rent, referenceDate: '2026-12-20' })
+
+  it('zera a parte dispensada e refaz o total em centavos', () => {
+    expect(withoutWaivedFees(fees, 2500, { lateFee: true, interest: false })).toEqual({
+      daysLate: 15,
+      lateFee: 0,
+      interest: 12.5,
+      total: 2512.5,
+    })
+    expect(withoutWaivedFees(fees, 2500, { lateFee: true, interest: true }).total).toBe(2500)
+  })
+
+  it('sem dispensa mantém o cálculo', () => {
+    expect(withoutWaivedFees(fees, 2500, { lateFee: false, interest: false })).toEqual(fees)
   })
 })

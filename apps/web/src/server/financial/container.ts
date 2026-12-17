@@ -2,6 +2,7 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 
 import { CancelChargeUseCase } from './application/use-cases/cancel-charge.use-case'
+import { WaiveChargeLateFeesUseCase } from './application/use-cases/waive-charge-late-fees.use-case'
 import { CreateChargeUseCase } from './application/use-cases/create-charge.use-case'
 import { DeleteChargeUseCase } from './application/use-cases/delete-charge.use-case'
 import { DownloadChargeReceiptUseCase } from './application/use-cases/download-charge-receipt.use-case'
@@ -33,6 +34,7 @@ export const financialContainer = {
   updateChargeUseCase: new UpdateChargeUseCase(chargeRepository),
   deleteChargeUseCase: new DeleteChargeUseCase(chargeRepository),
   cancelChargeUseCase: new CancelChargeUseCase(chargeRepository),
+  waiveChargeLateFeesUseCase: new WaiveChargeLateFeesUseCase(chargeRepository),
   reverseChargePaymentUseCase: new ReverseChargePaymentUseCase(chargeRepository),
   listChargeHistoryUseCase: new ListChargeHistoryUseCase(chargeRepository),
   registerChargePaymentUseCase: new RegisterChargePaymentUseCase(

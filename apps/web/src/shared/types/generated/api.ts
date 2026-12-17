@@ -1880,6 +1880,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/charges/{id}/late-fee-waiver': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dispensa a multa, os juros ou os dois de uma cobrança em aberto
+     * @description Só OWNER, em cobrança a receber de contrato ainda em aberto. Dispensa só o que está acima de zero hoje (America/Sao_Paulo): antes do vencimento ou com taxa 0% não há o que dispensar (CHARGE_NOTHING_TO_WAIVE). Motivo obrigatório; quem dispensou e o motivo ficam no histórico (LATE_FEES_WAIVED). A dispensa vale também para a baixa.
+     */
+    post: operations['postFinancialChargesByIdLateFeeWaiver']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/charges/{id}/payment': {
     parameters: {
       query?: never
@@ -4225,7 +4245,13 @@ export interface components {
     ChargeAuditEvent: {
       /** @enum {string} */
       action:
-        'CREATED' | 'UPDATED' | 'PAYMENT_REGISTERED' | 'PAYMENT_REVERSED' | 'CANCELLED' | 'DELETED'
+        | 'CREATED'
+        | 'UPDATED'
+        | 'PAYMENT_REGISTERED'
+        | 'PAYMENT_REVERSED'
+        | 'CANCELLED'
+        | 'DELETED'
+        | 'LATE_FEES_WAIVED'
       actorName: string | null
       /** @enum {string} */
       actorType: 'USER' | 'SYSTEM'
@@ -4246,9 +4272,13 @@ export interface components {
     ChargeLateFees: {
       daysLate: number
       interest: number
+      /** @description Juros dispensados: entram como 0. */
+      interestWaived: boolean
       lateFee: number
       /** @description Multa aplicada, em percentual. */
       lateFeeRate: number
+      /** @description Multa dispensada: entra como 0. */
+      lateFeeWaived: boolean
       /** @description Juros ao mês aplicados, em percentual. */
       monthlyInterestRate: number
       /** @description Valor original mais multa e juros. */
@@ -7908,6 +7938,13 @@ export interface components {
             slug: string
           }[]
         }
+    WaiveChargeLateFeesRequest: {
+      reason: string
+      /** @description Dispensa os juros por atraso. */
+      waiveInterest: boolean
+      /** @description Dispensa a multa por atraso. */
+      waiveLateFee: boolean
+    }
   }
   responses: never
   parameters: never
@@ -17351,6 +17388,80 @@ export interface operations {
         }
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postFinancialChargesByIdLateFeeWaiver: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['WaiveChargeLateFeesRequest']
+      }
+    }
+    responses: {
+      /** @description Encargos dispensados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
