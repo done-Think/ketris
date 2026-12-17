@@ -94,7 +94,7 @@ function createRepositories() {
 }
 
 describe('GetPlatformOverviewUseCase', () => {
-  it('junta as contagens do repositório com o MRR e o churn calculados pelo histórico', async () => {
+  it('combines the repository counts with the MRR and churn calculated from the history', async () => {
     const { overviewRepository, tenantRepository, planRepository } = createRepositories()
     const useCase = new GetPlatformOverviewUseCase(
       overviewRepository,

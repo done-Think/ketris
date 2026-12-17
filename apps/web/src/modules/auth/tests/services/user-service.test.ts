@@ -6,7 +6,7 @@ import { UserService } from '../../services/user-service'
 const user = { id: 'self', phone: '35999998888', creci: '12345' }
 
 describe('UserService', () => {
-  it('carrega sequencialmente todas as páginas dos pendentes sem perder solicitações', async () => {
+  it('loads every page of pending users in sequence without losing requests', async () => {
     const client = new HttpClient('/api')
     const first = Array.from({ length: 100 }, (_, index) => ({ ...user, id: `user-${index}` }))
     const get = vi

@@ -73,7 +73,7 @@ describe('PlatformPlansPage', () => {
     vi.mocked(usePlatformPlans).mockReturnValue({ data: plans, isPending: false, isError: false })
   })
 
-  it('mostra o preço, o limite e o extra de cada tipo de conta', () => {
+  it('shows the price, limit and extra of each account type', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Planos' })).toBeVisible()
@@ -94,7 +94,7 @@ describe('PlatformPlansPage', () => {
     expect(within(agency).getByText('4 contas ativas')).toBeVisible()
   })
 
-  it('edita um plano mostrando o exemplo calculado e envia os valores em número', async () => {
+  it('edits a plan showing the calculated example and submits the values as numbers', async () => {
     const user = setupUser()
     mutateAsync.mockResolvedValue({})
     renderPage()
@@ -124,7 +124,7 @@ describe('PlatformPlansPage', () => {
     expect(enqueueSnackbar).toHaveBeenCalledWith('Plano atualizado.', { variant: 'success' })
   })
 
-  it('não salva valores inválidos', async () => {
+  it('does not save invalid values', async () => {
     const user = setupUser()
     renderPage()
 
@@ -144,7 +144,7 @@ describe('PlatformPlansPage', () => {
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
-  it('mostra carregando e erro sem inventar preços', () => {
+  it('shows loading and error without making up prices', () => {
     vi.mocked(usePlatformPlans).mockReturnValue({
       data: undefined,
       isPending: true,
@@ -163,7 +163,7 @@ describe('PlatformPlansPage', () => {
     expect(screen.getByText('Não foi possível carregar os planos.')).toBeVisible()
   })
 
-  it('mostra quem alterou o plano por último e esconde a edição para quem não é ADMIN', () => {
+  it('shows who last changed the plan and hides editing from users who are not ADMIN', () => {
     actor.canManage = false
     vi.mocked(usePlatformPlans).mockReturnValue({
       data: plans.map((plan) =>

@@ -7,7 +7,7 @@ import { prisma } from '@server/db/prisma'
 import { PrismaRefreshTokenRepository } from '../../infrastructure/prisma-refresh-token.repository'
 import { PrismaPasswordResetAccountRepository } from '../../infrastructure/prisma-password-reset-account.repository'
 
-describe('PrismaRefreshTokenRepository (integração)', () => {
+describe('PrismaRefreshTokenRepository (integration)', () => {
   const repository = new PrismaRefreshTokenRepository()
   const tenantSlug = `test-tenant-${randomUUID()}`
   let tenantId: string
@@ -36,7 +36,7 @@ describe('PrismaRefreshTokenRepository (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('cria e encontra um refresh token válido pelo hash', async () => {
+  it('creates and finds a valid refresh token by its hash', async () => {
     const tokenHash = `hash-${randomUUID()}`
 
     await repository.create({
@@ -52,13 +52,13 @@ describe('PrismaRefreshTokenRepository (integração)', () => {
     expect(found?.tenantId).toBe(tenantId)
   })
 
-  it('retorna null para um hash que não existe', async () => {
+  it('returns null for a hash that does not exist', async () => {
     const found = await repository.findValidByTokenHash('hash-inexistente')
 
     expect(found).toBeNull()
   })
 
-  it('retorna null para um token expirado', async () => {
+  it('returns null for an expired token', async () => {
     const tokenHash = `hash-expirado-${randomUUID()}`
 
     await repository.create({
@@ -73,7 +73,7 @@ describe('PrismaRefreshTokenRepository (integração)', () => {
     expect(found).toBeNull()
   })
 
-  it('retorna null para um token revogado', async () => {
+  it('returns null for a revoked token', async () => {
     const tokenHash = `hash-revogado-${randomUUID()}`
 
     await repository.create({

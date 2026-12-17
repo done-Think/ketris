@@ -58,7 +58,7 @@ function createDeps(overrides?: {
 }
 
 describe('CreateTenantAdminUseCase', () => {
-  it('cria o admin do tenant informado, sempre com papel ADMIN', async () => {
+  it('creates the admin of the given tenant, always with role ADMIN', async () => {
     const deps = createDeps()
     const useCase = new CreateTenantAdminUseCase(
       deps.tenantRepository,
@@ -84,7 +84,7 @@ describe('CreateTenantAdminUseCase', () => {
     })
   })
 
-  it('lança TenantNotFoundError quando o tenant não existe', async () => {
+  it('throws TenantNotFoundError when the tenant does not exist', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new CreateTenantAdminUseCase(
       deps.tenantRepository,
@@ -103,7 +103,7 @@ describe('CreateTenantAdminUseCase', () => {
     expect(deps.userRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança EmailAlreadyInUseError quando o e-mail já existe no tenant escolhido', async () => {
+  it('throws EmailAlreadyInUseError when the e-mail already exists in the chosen tenant', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(createdAdmin) })
     const useCase = new CreateTenantAdminUseCase(
       deps.tenantRepository,
@@ -122,7 +122,7 @@ describe('CreateTenantAdminUseCase', () => {
     expect(deps.userRepository.create).not.toHaveBeenCalled()
   })
 
-  it('permite criar mesmo quando o tenant já tem um admin (sem restrição de janela única)', async () => {
+  it('allows creating even when the tenant already has an admin (no single-window restriction)', async () => {
     const deps = createDeps()
     const useCase = new CreateTenantAdminUseCase(
       deps.tenantRepository,

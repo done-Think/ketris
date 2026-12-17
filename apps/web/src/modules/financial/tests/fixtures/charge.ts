@@ -30,6 +30,7 @@ export function apiCharge(overrides: Partial<ApiCharge> = {}): ApiCharge {
     propertyAddress: 'Rua dos Pinheiros, 100',
     payerName: 'Mariana Souza',
     payerEmail: 'mariana@example.com',
+    lateFees: null,
     ...overrides,
   }
 }
@@ -49,6 +50,7 @@ export function apiListItem(overrides: Partial<ApiChargeListItem> = {}): ApiChar
     propertyTitle: 'Studio Pinheiros',
     receipt: null,
     updatedAt: '2026-10-01T12:00:00.000Z',
+    lateFees: null,
     ...overrides,
   }
 }

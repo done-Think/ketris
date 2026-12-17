@@ -18,6 +18,7 @@ import { useFinancialFormat } from '../hooks/use-financial-format'
 import { getChargeRowStyles, styles } from '../styles/charge-row.styles'
 import type { ChargeRowProps } from '../types/charge'
 import { isLockedCharge } from '../utils/charge-adapter'
+import { hasLateCharges } from '../utils/charge-late-fees'
 import { ChargeStatusChip } from './ChargeStatusChip'
 
 export function ChargeRow({
@@ -57,7 +58,16 @@ export function ChargeRow({
         </Typography>
       </TableCell>
       <TableCell>
-        <Typography sx={styles.amount}>{format.currency(charge.amount)}</Typography>
+        {hasLateCharges(charge.lateFees) ? (
+          <>
+            <Typography sx={styles.amount}>{format.currency(charge.lateFees.total)}</Typography>
+            <Typography sx={styles.originalAmount}>
+              {t('lateFees.original', { amount: format.currency(charge.amount) })}
+            </Typography>
+          </>
+        ) : (
+          <Typography sx={styles.amount}>{format.currency(charge.amount)}</Typography>
+        )}
       </TableCell>
       <TableCell>
         <Typography sx={styles.dueDate}>{format.date(charge.dueDate)}</Typography>

@@ -1,6 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import { withEffectiveStatus } from '../../domain/charge-status'
+import { withChargeState } from '../../domain/charge-late-fees'
 import { assertCanSettleCharge } from '../../domain/charge-workflow'
 import { ChargeNotFoundError } from '../../domain/errors'
 import type { Charge } from '../../types/charge-entity'
@@ -26,6 +26,6 @@ export class CancelChargeUseCase {
       actorId: input.actorId,
     })
 
-    return withEffectiveStatus(cancelled, calendarDateInTimeZone(this.now()))
+    return withChargeState(cancelled, calendarDateInTimeZone(this.now()))
   }
 }

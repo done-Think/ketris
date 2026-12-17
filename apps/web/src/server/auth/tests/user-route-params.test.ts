@@ -26,7 +26,7 @@ import { DELETE, GET, PATCH } from '@/app/api/auth/users/[id]/route'
 import { PATCH as APPROVE } from '@/app/api/auth/users/[id]/approve/route'
 import { POST as REQUEST_EMAIL_CHANGE } from '@/app/api/auth/users/[id]/email-change/route'
 
-describe('Validação de parâmetros HTTP dos usuários Auth', () => {
+describe('HTTP parameter validation of Auth users', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     verifyToken.mockResolvedValue({ sub: 'owner', tenantId: 'tenant', role: 'OWNER' })
@@ -38,7 +38,7 @@ describe('Validação de parâmetros HTTP dos usuários Auth', () => {
     ['DELETE', DELETE],
     ['PATCH approve', APPROVE],
     ['POST email-change', REQUEST_EMAIL_CHANGE],
-  ] as const)('rejeita id vazio em %s antes de executar a operação', async (_name, handler) => {
+  ] as const)('rejects an empty id in %s before running the operation', async (_name, handler) => {
     const response = await handler(
       new NextRequest('http://localhost/api/auth/users/invalid', {
         headers: { authorization: 'Bearer access-token' },
@@ -57,7 +57,7 @@ describe('Validação de parâmetros HTTP dos usuários Auth', () => {
     expect(requestEmailChange).not.toHaveBeenCalled()
   })
 
-  it('exige autenticação antes da validação de parâmetros', async () => {
+  it('requires authentication before parameter validation', async () => {
     const response = await GET(new NextRequest('http://localhost/api/auth/users/invalid'), {
       params: Promise.resolve({ id: '' }),
     })

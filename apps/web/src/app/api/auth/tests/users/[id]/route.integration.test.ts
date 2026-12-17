@@ -8,7 +8,7 @@ import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service
 
 import { DELETE, GET, PATCH } from '../../../users/[id]/route'
 
-describe('/api/auth/users/[id] (integração)', () => {
+describe('/api/auth/users/[id] (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const tokenService = new JoseTokenService()
   let tenantId: string
@@ -97,7 +97,7 @@ describe('/api/auth/users/[id] (integração)', () => {
   }
 
   describe('GET', () => {
-    it('retorna 200 com o usuário quando o ator é OWNER', async () => {
+    it('returns 200 with the user when the actor is OWNER', async () => {
       const response = await GET(
         buildRequest('GET', targetId, undefined, adminToken),
         context(targetId),
@@ -108,7 +108,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(json.user.id).toBe(targetId)
     })
 
-    it('retorna 404 quando o id não existe', async () => {
+    it('returns 404 when the id does not exist', async () => {
       const response = await GET(
         buildRequest('GET', 'id-inexistente', undefined, adminToken),
         context('id-inexistente'),
@@ -119,7 +119,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(json.error.code).toBe('USER_NOT_FOUND')
     })
 
-    it('retorna o outro OWNER do mesmo tenant para o dono autenticado', async () => {
+    it('returns the other OWNER of the same tenant to the authenticated owner', async () => {
       const response = await GET(
         buildRequest('GET', adminId, undefined, adminToken),
         context(adminId),
@@ -128,7 +128,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(response.status).toBe(200)
     })
 
-    it('retorna 403 quando o ator não é OWNER', async () => {
+    it('returns 403 when the actor is not OWNER', async () => {
       const response = await GET(
         buildRequest('GET', targetId, undefined, agentToken),
         context(targetId),
@@ -141,7 +141,7 @@ describe('/api/auth/users/[id] (integração)', () => {
   })
 
   describe('PATCH', () => {
-    it('atualiza nome e role quando o ator é OWNER', async () => {
+    it('updates name and role when the actor is OWNER', async () => {
       const response = await PATCH(
         buildRequest('PATCH', targetId, { name: 'Alvo Renomeado', role: 'OWNER' }, adminToken),
         context(targetId),
@@ -153,7 +153,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(json.user.role).toBe('OWNER')
     })
 
-    it('rejeita role ADMIN no corpo (schema não aceita)', async () => {
+    it('rejects role ADMIN in the body (the schema does not accept it)', async () => {
       const response = await PATCH(
         buildRequest('PATCH', targetId, { role: 'ADMIN' }, adminToken),
         context(targetId),
@@ -164,7 +164,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(json.error.code).toBe('VALIDATION_ERROR')
     })
 
-    it('retorna 403 quando o ator não é OWNER', async () => {
+    it('returns 403 when the actor is not OWNER', async () => {
       const response = await PATCH(
         buildRequest('PATCH', targetId, { name: 'X' }, agentToken),
         context(targetId),
@@ -177,7 +177,7 @@ describe('/api/auth/users/[id] (integração)', () => {
   })
 
   describe('DELETE', () => {
-    it('desativa o usuário (soft delete) e retorna active: false', async () => {
+    it('deactivates the user (soft delete) and returns active: false', async () => {
       const toDeactivate = await prisma.user.create({
         data: {
           tenantId,
@@ -201,7 +201,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(stillExists).not.toBeNull()
     })
 
-    it('retorna 400 quando o OWNER tenta desativar a própria conta', async () => {
+    it('returns 400 when the OWNER tries to deactivate their own account', async () => {
       const response = await DELETE(
         buildRequest('DELETE', adminId, undefined, adminToken),
         context(adminId),
@@ -212,7 +212,7 @@ describe('/api/auth/users/[id] (integração)', () => {
       expect(json.error.code).toBe('CANNOT_DEACTIVATE_SELF')
     })
 
-    it('retorna 403 quando o ator não é OWNER', async () => {
+    it('returns 403 when the actor is not OWNER', async () => {
       const response = await DELETE(
         buildRequest('DELETE', targetId, undefined, agentToken),
         context(targetId),

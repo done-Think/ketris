@@ -1,7 +1,7 @@
 import { waitForHydration } from '../../support/hydration'
 
 describe(
-  'Dashboard: sessão inicial do servidor',
+  'Dashboard: initial server session',
   { defaultCommandTimeout: 20000, pageLoadTimeout: 120000, responseTimeout: 120000 },
   () => {
     const unique = Date.now()

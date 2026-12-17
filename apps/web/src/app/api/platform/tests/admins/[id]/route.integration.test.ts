@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { DELETE, GET, PATCH } from '../../../admins/[id]/route'
 
-describe('/api/platform/admins/[id] (integração)', () => {
+describe('/api/platform/admins/[id] (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -60,7 +60,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     })
   }
 
-  it('GET retorna 200 e o platform admin quando autenticado', async () => {
+  it('GET returns 200 and the platform admin when authenticated', async () => {
     const response = await GET(buildRequest('GET', undefined, actorToken), {
       params: Promise.resolve({ id: targetId }),
     })
@@ -70,7 +70,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(json.admin.id).toBe(targetId)
   })
 
-  it('GET retorna 404 para um id inexistente', async () => {
+  it('GET returns 404 for an unknown id', async () => {
     const response = await GET(buildRequest('GET', undefined, actorToken), {
       params: Promise.resolve({ id: 'inexistente' }),
     })
@@ -78,7 +78,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(response.status).toBe(404)
   })
 
-  it('PATCH atualiza o nome quando autenticado', async () => {
+  it('PATCH updates the name when authenticated', async () => {
     const response = await PATCH(buildRequest('PATCH', { name: 'Nome Atualizado' }, actorToken), {
       params: Promise.resolve({ id: targetId }),
     })
@@ -88,7 +88,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(json.admin.name).toBe('Nome Atualizado')
   })
 
-  it('DELETE desativa o alvo quando autenticado e o ator não é o próprio alvo', async () => {
+  it('DELETE deactivates the target when authenticated and the actor is not the target', async () => {
     const response = await DELETE(buildRequest('DELETE', undefined, actorToken), {
       params: Promise.resolve({ id: targetId }),
     })
@@ -98,7 +98,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(json.admin.active).toBe(false)
   })
 
-  it('PATCH reativa o alvo quando autenticado', async () => {
+  it('PATCH reactivates the target when authenticated', async () => {
     const response = await PATCH(buildRequest('PATCH', { active: true }, actorToken), {
       params: Promise.resolve({ id: targetId }),
     })
@@ -108,7 +108,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(json.admin.active).toBe(true)
   })
 
-  it('PATCH não permite desativar o alvo', async () => {
+  it('PATCH does not allow deactivating the target', async () => {
     const response = await PATCH(buildRequest('PATCH', { active: false }, actorToken), {
       params: Promise.resolve({ id: targetId }),
     })
@@ -116,7 +116,7 @@ describe('/api/platform/admins/[id] (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('DELETE retorna 400 quando o ator tenta se autodesativar', async () => {
+  it('DELETE returns 400 when the actor tries to deactivate themselves', async () => {
     const response = await DELETE(buildRequest('DELETE', undefined, actorToken), {
       params: Promise.resolve({ id: actorId }),
     })

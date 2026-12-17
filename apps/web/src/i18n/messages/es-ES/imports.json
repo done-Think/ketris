@@ -1,0 +1,142 @@
+{
+  "columns": {
+    "contacts": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "type": "Tipo",
+      "notes": "Notas"
+    },
+    "properties": {
+      "code": "Código",
+      "title": "Título",
+      "purpose": "Finalidad",
+      "type": "Tipo",
+      "price": "Valor",
+      "rentalPrice": "Alquiler (venta y alquiler)",
+      "condoFee": "Comunidad",
+      "propertyTax": "IBI",
+      "bedrooms": "Dormitorios",
+      "bathrooms": "Baños",
+      "parkingSpots": "Plazas de garaje",
+      "areaSqm": "Superficie (m²)",
+      "street": "Calle",
+      "number": "Número",
+      "complement": "Complemento",
+      "neighborhood": "Barrio",
+      "city": "Ciudad",
+      "state": "Estado",
+      "zipCode": "Código postal",
+      "ownerEmail": "Correo del propietario",
+      "description": "Descripción"
+    },
+    "contracts": {
+      "code": "Código del contrato",
+      "propertyCode": "Código del inmueble",
+      "type": "Tipo",
+      "amount": "Importe del alquiler",
+      "dueDay": "Día de vencimiento",
+      "startDate": "Inicio",
+      "endDate": "Fin",
+      "adjustmentIndex": "Índice de ajuste",
+      "guaranteeType": "Garantía",
+      "ownerName": "Nombre del arrendador",
+      "ownerCpf": "CPF del arrendador",
+      "ownerEmail": "Email del arrendador",
+      "ownerPhone": "Teléfono del arrendador",
+      "tenantName": "Nombre del arrendatario",
+      "tenantCpf": "CPF del arrendatario",
+      "tenantEmail": "Email del arrendatario",
+      "tenantPhone": "Teléfono del arrendatario",
+      "guarantorName": "Nombre del fiador",
+      "guarantorCpf": "CPF del fiador",
+      "guarantorEmail": "Email del fiador",
+      "guarantorPhone": "Teléfono del fiador",
+      "notes": "Observaciones"
+    }
+  },
+  "values": {
+    "contactType": {
+      "OWNER": "Propietario",
+      "RENTER": "Inquilino"
+    },
+    "propertyPurpose": {
+      "RENT": "Alquiler",
+      "SALE": "Venta",
+      "BOTH": "Venta y alquiler"
+    },
+    "propertyType": {
+      "APARTMENT": "Apartamento",
+      "HOUSE": "Casa",
+      "STUDIO": "Estudio",
+      "PENTHOUSE": "Ático",
+      "COMMERCIAL": "Comercial",
+      "LOFT": "Loft",
+      "OTHER": "Otro"
+    },
+    "contractType": {
+      "RESIDENTIAL": "Residencial",
+      "COMMERCIAL": "Comercial",
+      "SEASONAL": "Temporada"
+    },
+    "adjustmentIndex": {
+      "IPCA": "IPCA",
+      "IGPM": "IGP-M",
+      "INPC": "INPC"
+    },
+    "guaranteeType": {
+      "GUARANTOR": "Fiador",
+      "DEPOSIT": "Depósito de garantía",
+      "SURETY_BOND": "Seguro de alquiler",
+      "CAPITALIZATION_BOND": "Título de capitalización"
+    }
+  },
+  "metadata": {
+    "metadataTitle": "Ketris | Importar datos"
+  },
+  "page": {
+    "title": "Importar datos",
+    "subtitle": "Trae contactos, inmuebles y contratos activos desde una hoja CSV. Importa en este orden: los inmuebles usan los contactos y los contratos usan los inmuebles.",
+    "steps": {
+      "contacts": {
+        "label": "1. Contactos",
+        "description": "Propietarios e inquilinos. El email identifica al contacto: quien ya está registrado se mantiene igual.",
+        "fileName": "plantilla-contactos.csv"
+      },
+      "properties": {
+        "label": "2. Inmuebles",
+        "description": "El código de la hoja identifica el inmueble. El email del propietario debe ser de un contacto ya importado.",
+        "fileName": "plantilla-inmuebles.csv"
+      },
+      "contracts": {
+        "label": "3. Contratos activos",
+        "description": "El contrato entra activo, sin pedir firma, con los cobros a partir de hoy. El código del inmueble debe ser de un inmueble ya importado.",
+        "fileName": "plantilla-contratos.csv"
+      }
+    },
+    "template": "Descargar plantilla",
+    "dropzone": "Arrastra la hoja CSV o haz clic para elegirla",
+    "dropzoneHint": "CSV separado por ; o , de hasta {maxMb} MB y {maxRows} filas.",
+    "dropzoneReject": "Envía un único archivo CSV de hasta {maxMb} MB.",
+    "reading": "Revisando la hoja…",
+    "summary": "{fileName}: {ready, plural, one {# fila lista} other {# filas listas}} y {invalid, plural, one {# con error} other {# con error}}.",
+    "grid": {
+      "rowNumber": "Fila",
+      "status": "Estado",
+      "record": "Registro",
+      "issues": "Problemas",
+      "noRows": "No hay filas en la hoja.",
+      "ready": "Lista",
+      "invalid": "Con error"
+    },
+    "errors": {
+      "SPREADSHEET_EMPTY": "La hoja no tiene filas para importar.",
+      "SPREADSHEET_MALFORMED": "La hoja tiene una celda con comillas sin cerrar.",
+      "SPREADSHEET_FORMAT_UNSUPPORTED": "No se pudo leer el archivo: guarda la hoja como CSV y envíala de nuevo.",
+      "SPREADSHEET_TOO_MANY_ROWS": "La hoja supera el límite de filas. Divídela en archivos más pequeños.",
+      "SPREADSHEET_COLUMNS_MISSING": "Faltan columnas obligatorias de la plantilla. Descarga la plantilla y revisa los encabezados.",
+      "UPLOAD_TOO_LARGE": "La hoja supera el tamaño máximo.",
+      "previewFailed": "No se pudo revisar la hoja. Inténtalo de nuevo."
+    }
+  }
+}

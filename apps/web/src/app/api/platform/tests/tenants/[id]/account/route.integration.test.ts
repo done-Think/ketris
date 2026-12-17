@@ -10,7 +10,7 @@ import { PrismaPlatformTenantRepository } from '@server/platform/infrastructure/
 import { GET as listTenants } from '../../../../tenants/route'
 import { PATCH } from '../../../../tenants/[id]/account/route'
 
-describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
+describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -81,7 +81,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     )
   }
 
-  it('cria tenants como imobiliária ativa por padrão', async () => {
+  it('creates tenants as an active agency by default', async () => {
     const response = await listTenants(
       new NextRequest('http://localhost/api/platform/tenants', {
         headers: { authorization: `Bearer ${actorToken}` },
@@ -96,7 +96,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     })
   })
 
-  it('retorna 401 sem token de platform admin', async () => {
+  it('returns 401 without a platform admin token', async () => {
     const response = await patch({ accountType: 'BROKER', status: 'ACTIVE' }, { token: null })
 
     expect(response.status).toBe(401)
@@ -107,7 +107,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     { role: 'ADMIN_AGENT' as const, active: true, status: 403 },
     { role: 'ADMIN' as const, active: false, status: 401 },
   ])(
-    'retorna $status para platform admin $role (ativo: $ativo) sem gravar nada',
+    'returns $status for platform admin $role (active: $ativo) without saving anything',
     async ({ role, active, status }) => {
       const tenant = await createTenant()
       const admin = await prisma.platformAdmin.create({
@@ -140,7 +140,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     },
   )
 
-  it('retorna 404 para um tenant inexistente', async () => {
+  it('returns 404 for an unknown tenant', async () => {
     const response = await patch(
       { accountType: 'BROKER', status: 'ACTIVE' },
       { id: 'tenant-inexistente' },
@@ -154,13 +154,13 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     [{ accountType: 'BROKER', status: 'PAUSED' }],
     [{ accountType: 'BROKER' }],
     [{ status: 'ACTIVE' }],
-  ])('retorna 400 para dados inválidos: %j', async (body) => {
+  ])('returns 400 for invalid data: %j', async (body) => {
     const response = await patch(body)
 
     expect(response.status).toBe(400)
   })
 
-  it('salva o tipo de conta e a situação e registra a troca com quem fez', async () => {
+  it('saves the account type and status and records the change with who made it', async () => {
     const response = await patch({ accountType: 'INDIVIDUAL', status: 'TRIAL' })
     const json = await response.json()
 
@@ -176,7 +176,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     ])
   })
 
-  it('mudar só o tipo de conta não grava troca de situação', async () => {
+  it('changing only the account type does not record a status change', async () => {
     const before = await history(tenantId)
     const response = await patch({ accountType: 'AGENCY', status: 'TRIAL' })
 
@@ -184,7 +184,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     expect(await history(tenantId)).toEqual(before)
   })
 
-  it('cancelar, reativar e cancelar de novo guarda as três trocas', async () => {
+  it('cancelling, reactivating and cancelling again stores the three changes', async () => {
     const tenant = await createTenant()
     const canceled = await (
       await patch({ accountType: 'BROKER', status: 'CANCELED' }, { id: tenant.id })
@@ -213,7 +213,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     ])
   })
 
-  it('alterações simultâneas da situação não deixam o histórico inconsistente', async () => {
+  it('simultaneous status changes do not leave the history inconsistent', async () => {
     const tenant = await createTenant()
     const statuses = ['CANCELED', 'SUSPENDED', 'TRIAL', 'CANCELED', 'SUSPENDED', 'TRIAL']
 
@@ -240,7 +240,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     expect(changes[changes.length - 1].toStatus).toBe(current.status)
   })
 
-  it('não grava nada quando a situação lida já mudou (conflito)', async () => {
+  it('saves nothing when the read status has already changed (conflict)', async () => {
     const tenant = await createTenant()
     const repository = new PrismaPlatformTenantRepository()
 
@@ -260,7 +260,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     expect(await history(tenant.id)).toEqual([])
   })
 
-  it('não grava nada quando o tipo de conta lido já mudou (conflito)', async () => {
+  it('saves nothing when the read account type has already changed (conflict)', async () => {
     const tenant = await createTenant()
     const repository = new PrismaPlatformTenantRepository()
 
@@ -277,7 +277,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     })
   })
 
-  it('lê só o histórico que o churn do mês precisa', async () => {
+  it('reads only the history that the monthly churn needs', async () => {
     const tenant = await createTenant()
     const repository = new PrismaPlatformTenantRepository()
     const change = (fromStatus: string, toStatus: string, changedAt: string) => ({
@@ -305,7 +305,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
     ])
   })
 
-  it('mantém o histórico quando o platform admin é removido e apaga junto com o tenant', async () => {
+  it('keeps the history when the platform admin is removed and deletes it together with the tenant', async () => {
     const tenant = await createTenant()
     const otherAdmin = await prisma.platformAdmin.create({
       data: { name: 'Ator Removido', email: `ator-${randomUUID()}@ketris.dev`, passwordHash: 'x' },
@@ -333,7 +333,7 @@ describe('PATCH /api/platform/tenants/[id]/account (integração)', () => {
   })
 })
 
-describe('GET /api/platform/tenants – mensalidade (integração)', () => {
+describe('GET /api/platform/tenants monthly fee (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -394,7 +394,7 @@ describe('GET /api/platform/tenants – mensalidade (integração)', () => {
     await prisma.platformAdmin.delete({ where: { id: actorId } })
   })
 
-  it('calcula a mensalidade pelo plano do tipo de conta e pelos imóveis acima do limite', async () => {
+  it('calculates the monthly fee from the account type plan and the properties over the limit', async () => {
     const plan = await prisma.platformPlan.findUniqueOrThrow({ where: { accountType: 'BROKER' } })
     const response = await listTenants(
       new NextRequest('http://localhost/api/platform/tenants', {
@@ -420,7 +420,7 @@ describe('GET /api/platform/tenants – mensalidade (integração)', () => {
     })
   })
 
-  it('não calcula mensalidade para o tenant de sistema dos locatários', async () => {
+  it('does not calculate a monthly fee for the renters system tenant', async () => {
     const response = await listTenants(
       new NextRequest('http://localhost/api/platform/tenants', {
         headers: { authorization: `Bearer ${actorToken}` },

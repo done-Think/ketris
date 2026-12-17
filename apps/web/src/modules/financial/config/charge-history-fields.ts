@@ -7,4 +7,6 @@ export const chargeHistoryFields = new Map([
   ['amount', 'amount'],
   ['vencimento', 'dueDate'],
   ['dueDate', 'dueDate'],
+  ['lateFee', 'lateFee'],
+  ['interest', 'interest'],
 ])

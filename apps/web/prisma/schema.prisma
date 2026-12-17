@@ -50,6 +50,7 @@ model Tenant {
   maintenanceProviderActivities MaintenanceProviderActivity[]
   publicProfile                 AgencyPublicProfile?
   agencyOnboarding              AgencyOnboarding?
+  lateFeeSettings               AgencyLateFeeSettings?
   publicAddress                 PublicProfileAddress?         @relation("AgencyPublicAddress")
   faceCheckSessions             FaceCheckSession[]
   faceCheckSettings             FaceCheckSettings?
@@ -67,6 +68,7 @@ model Tenant {
   instagramConnections    InstagramConnection[]
   instagramPublications   InstagramPublication[]
   instagramOAuthStates    InstagramOAuthState[]
+  importRecords           ImportRecord[]
 
   @@map("tenants")
 }
@@ -306,6 +308,7 @@ model User {
   updatedBrokerProfiles      BrokerPublicProfile[]         @relation("BrokerProfileUpdatedBy")
   updatedAgencyProfiles      AgencyPublicProfile[]         @relation("AgencyProfileUpdatedBy")
   dismissedAgencyOnboardings AgencyOnboarding[]            @relation("AgencyOnboardingDismissedBy")
+  updatedLateFeeSettings     AgencyLateFeeSettings[]       @relation("LateFeeSettingsUpdatedBy")
   updatedContracts           Contract[]                    @relation("ContractUpdatedBy")
   updatedAgendaEvents        AgendaEvent[]                 @relation("AgendaEventUpdatedBy")
   updatedCharges             Charge[]                      @relation("ChargeUpdatedBy")
@@ -321,6 +324,7 @@ model User {
   instagramConnections       InstagramConnection[]
   instagramOAuthStates       InstagramOAuthState[]
   instagramPublications      InstagramPublication[]
+  createdImportRecords       ImportRecord[]                @relation("ImportRecordCreatedBy")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -773,6 +777,22 @@ model AgencyOnboarding {
   @@map("agency_onboardings")
 }
 
+// Percentuais (2.00 = 2%). Contratos sem taxas próprias seguem este padrão da imobiliária.
+model AgencyLateFeeSettings {
+  tenantId            String   @id
+  lateFeeRate         Decimal  @db.Decimal(5, 2)
+  monthlyInterestRate Decimal  @db.Decimal(5, 2)
+  updatedById         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy User?  @relation("LateFeeSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
+  @@map("agency_late_fee_settings")
+}
+
 model FavoriteProperty {
   id         String   @id @default(cuid())
   tenantId   String
@@ -1117,6 +1137,9 @@ model Contract {
   closureReason       String?
   // Data de saída combinada num distrato ainda por vir: o contrato é encerrado nessa data.
   scheduledExitDate   DateTime?
+  // Multa e juros ao mês em percentual; nulo segue o padrão da imobiliária (AgencyLateFeeSettings).
+  lateFeeRate         Decimal?        @db.Decimal(5, 2)
+  monthlyInterestRate Decimal?        @db.Decimal(5, 2)
   dataRevision        Int             @default(0)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
@@ -1295,6 +1318,7 @@ enum ContractAuditAction {
   DOCUMENT_UPLOADED
   CANCELLED
   CLOSED
+  IMPORTED
 }
 
 enum ContractAuditActorType {
@@ -1483,6 +1507,7 @@ enum ChargeAuditAction {
   PAYMENT_REVERSED
   CANCELLED
   DELETED
+  LATE_FEES_WAIVED
 }
 
 enum ChargeAuditActorType {
@@ -1509,6 +1534,15 @@ model Charge {
   status             ChargeStatus @default(PENDING)
   paidAt             DateTime?
   paidById           String?
+  // Valor recebido na baixa, com a multa e os juros da data do pagamento e as taxas usadas; nulos nas baixas antigas.
+  paidAmount         Decimal?     @db.Decimal(12, 2)
+  lateFeeAmount      Decimal?     @db.Decimal(12, 2)
+  interestAmount     Decimal?     @db.Decimal(12, 2)
+  paidLateFeeRate    Decimal?     @db.Decimal(5, 2)
+  paidInterestRate   Decimal?     @db.Decimal(5, 2)
+  // Multa e juros dispensados pelo dono da conta; o motivo e o autor ficam no histórico.
+  lateFeeWaived      Boolean      @default(false)
+  interestWaived     Boolean      @default(false)
   currentReceiptId   String?      @unique
   canceledAt         DateTime?
   canceledById       String?
@@ -2240,4 +2274,27 @@ model InspectionAcknowledgement {
   @@unique([inspectionId, userId])
   @@index([userId])
   @@map("inspection_acknowledgements")
+}
+
+enum ImportRecordKind {
+  PROPERTY
+  CONTRACT
+}
+
+model ImportRecord {
+  id          String           @id @default(cuid())
+  tenantId    String
+  kind        ImportRecordKind
+  externalKey String
+  entityId    String
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation("ImportRecordCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, kind, externalKey])
+  @@index([createdById])
+  @@map("import_records")
 }

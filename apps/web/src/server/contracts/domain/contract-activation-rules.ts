@@ -1,3 +1,4 @@
+import { middayInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 import { CONTRACT_DOCUMENT_MAX_BYTES } from '../config/document-limits'
 import type {
   ActivationPropertyPurpose,
@@ -70,6 +71,11 @@ export function planContractActivation<Amount>(
     propertyStatus: isRental ? 'RENTED' : 'SOLD',
     charges: dueDates.map((dueDate) => ({ amount: contract.amount, dueDate })),
   }
+}
+
+export function importedContractActivatedAt(startDate: Date, now: Date): Date {
+  const startedAt = middayInTimeZone(startDate)
+  return startedAt < now ? startedAt : now
 }
 
 export function propertyStatusOnClosure(
