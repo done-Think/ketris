@@ -5,6 +5,8 @@ import type { InvoicePeriod, NewPlatformInvoice } from '../types/platform-invoic
 import type { TenantStatusChange } from '../types/tenant-status-history'
 import { monthBoundsInTimeZone, PLATFORM_TIME_ZONE } from './platform-calendar'
 
+export const PLATFORM_INVOICE_STATUSES = ['OPEN', 'PAID'] as const
+
 export const INVOICE_DUE_DAY = 10
 
 export const OVERDUE_TOLERANCE_DAYS = 10

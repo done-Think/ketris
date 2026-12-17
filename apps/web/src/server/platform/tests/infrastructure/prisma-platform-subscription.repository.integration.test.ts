@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto'
 
-import type { PlatformInvoiceStatus } from '@prisma/client'
-import { afterAll, describe, expect, it } from 'vitest'
+import type { PlatformInvoiceStatus, TenantStatus } from '@prisma/client'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
 
+import { MarkPlatformInvoicePaidUseCase } from '../../application/use-cases/mark-platform-invoice-paid.use-case'
 import { PrismaPlatformSubscriptionRepository } from '../../infrastructure/prisma-platform-subscription.repository'
+import { PrismaPlatformTenantRepository } from '../../infrastructure/prisma-platform-tenant.repository'
+import type { TenantAccountUpdate } from '../../types/platform-tenant-repository'
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
@@ -23,7 +26,6 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
 
   afterAll(async () => {
     await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } })
-    await prisma.$disconnect()
   })
 
   async function seedOverdueAccount(invoiceStatus: PlatformInvoiceStatus) {
@@ -74,5 +76,202 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
     expect(await repository.suspendForNonpayment(tenantId, cutoff, statusChange)).toBeNull()
     expect(await statusOf(tenantId)).toBe('ACTIVE')
     expect(await prisma.tenantStatusChange.count({ where: { tenantId } })).toBe(0)
+  })
+})
+
+describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integração)', () => {
+  const repository = new PrismaPlatformSubscriptionRepository()
+  const tenantIds: string[] = []
+  let admin: { id: string; name: string }
+
+  beforeAll(async () => {
+    admin = await prisma.platformAdmin.create({
+      data: {
+        name: 'Admin Pagamento',
+        email: `repo-pagamento-${randomUUID()}@ketris.dev`,
+        passwordHash: 'hash-fake',
+      },
+      select: { id: true, name: true },
+    })
+  })
+
+  afterAll(async () => {
+    await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } })
+    await prisma.platformAdmin.delete({ where: { id: admin.id } })
+    await prisma.$disconnect()
+  })
+
+  async function seedAccount(status: TenantStatus = 'ACTIVE', dueInDays = -30) {
+    const tenant = await prisma.tenant.create({
+      data: { name: 'Conta Repo', slug: `repo-fatura-${randomUUID()}`, status },
+    })
+    tenantIds.push(tenant.id)
+    const invoice = await prisma.platformInvoice.create({
+      data: {
+        tenantId: tenant.id,
+        referenceMonth: new Date(Date.UTC(2026, 10, 1)),
+        dueDate: new Date(Date.now() + dueInDays * DAY_IN_MS),
+        accountType: 'AGENCY',
+        usage: 3,
+        includedUnits: 10,
+        extraUnits: 0,
+        basePrice: 199.99,
+        extraAmount: 0,
+        total: 199.99,
+      },
+    })
+
+    return { tenantId: tenant.id, invoiceId: invoice.id }
+  }
+
+  async function seedInvoice(tenantId: string, dueInDays: number, referenceMonth: number) {
+    const invoice = await prisma.platformInvoice.create({
+      data: {
+        tenantId,
+        referenceMonth: new Date(Date.UTC(2026, referenceMonth, 1)),
+        dueDate: new Date(Date.now() + dueInDays * DAY_IN_MS),
+        accountType: 'AGENCY',
+        usage: 3,
+        includedUnits: 10,
+        extraUnits: 0,
+        basePrice: 199.99,
+        extraAmount: 0,
+        total: 199.99,
+      },
+    })
+
+    return invoice.id
+  }
+
+  const payment = () => ({ paidAt: new Date(), paidById: admin.id, paidByName: admin.name })
+
+  const statusChange = {
+    fromStatus: 'SUSPENDED',
+    toStatus: 'ACTIVE',
+    changedAt: new Date(),
+    changedById: null,
+    reason: 'PAYMENT_RECEIVED',
+  } as const
+  const reactivation: TenantAccountUpdate = {
+    expected: { accountType: 'AGENCY', status: 'SUSPENDED' },
+    account: { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
+    statusChange,
+  }
+  const overdueCutoff = new Date(Date.now() - 10 * DAY_IN_MS)
+  const reactivate = (update: TenantAccountUpdate | null = reactivation) => ({
+    overdueCutoff,
+    decide: vi.fn().mockReturnValue(update),
+  })
+
+  it('não paga a fatura de B pelo caminho de A nem mexe nas contas', async () => {
+    const accountA = await seedAccount('SUSPENDED')
+    const accountB = await seedAccount('SUSPENDED')
+
+    const result = await repository.markInvoicePaid(
+      accountA.tenantId,
+      accountB.invoiceId,
+      payment(),
+      reactivate(),
+    )
+
+    expect(result).toBeNull()
+    expect(
+      await prisma.platformInvoice.findUniqueOrThrow({ where: { id: accountB.invoiceId } }),
+    ).toMatchObject({ status: 'OPEN', paidAt: null, paidById: null })
+    for (const tenantId of [accountA.tenantId, accountB.tenantId]) {
+      expect((await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).status).toBe(
+        'SUSPENDED',
+      )
+      expect(await prisma.tenantStatusChange.count({ where: { tenantId } })).toBe(0)
+    }
+  })
+
+  it('paga e reativa na mesma transação', async () => {
+    const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
+
+    const result = await repository.markInvoicePaid(tenantId, invoiceId, payment(), reactivate())
+
+    expect(result?.invoice).toMatchObject({ id: invoiceId, status: 'PAID' })
+    expect(result?.tenant).toMatchObject({ id: tenantId, status: 'ACTIVE' })
+    expect(
+      await prisma.tenantStatusChange.findMany({
+        where: { tenantId },
+        select: { toStatus: true, reason: true },
+      }),
+    ).toEqual([{ toStatus: 'ACTIVE', reason: 'PAYMENT_RECEIVED' }])
+  })
+
+  it('desfaz o pagamento se a reativação falhar no meio', async () => {
+    const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
+
+    await expect(
+      repository.markInvoicePaid(
+        tenantId,
+        invoiceId,
+        payment(),
+        reactivate({
+          ...reactivation,
+          statusChange: { ...statusChange, changedById: `inexistente-${randomUUID()}` },
+        }),
+      ),
+    ).rejects.toThrow()
+
+    expect(
+      (await prisma.platformInvoice.findUniqueOrThrow({ where: { id: invoiceId } })).status,
+    ).toBe('OPEN')
+    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).status).toBe(
+      'SUSPENDED',
+    )
+  })
+
+  it('decide a reativação vendo só as faturas vencidas da própria conta, já sem a que foi paga', async () => {
+    const own = await seedAccount('SUSPENDED')
+    await seedAccount('SUSPENDED')
+    const first = reactivate(null)
+
+    await repository.markInvoicePaid(own.tenantId, own.invoiceId, payment(), first)
+
+    expect(first.decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenant: expect.objectContaining({ id: own.tenantId, status: 'SUSPENDED' }),
+        latestStatusChange: null,
+        hasOverdueInvoice: false,
+      }),
+    )
+    await seedInvoice(own.tenantId, -60, 9)
+    const second = await seedInvoice(own.tenantId, -45, 8)
+    const next = reactivate(null)
+    await repository.markInvoicePaid(own.tenantId, second, payment(), next)
+
+    expect(next.decide).toHaveBeenCalledWith(expect.objectContaining({ hasOverdueInvoice: true }))
+  })
+
+  it('reativa a conta quando duas faturas vencidas são pagas ao mesmo tempo', async () => {
+    const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
+    const other = await seedInvoice(tenantId, -45, 9)
+    await prisma.tenantStatusChange.create({
+      data: {
+        tenantId,
+        fromStatus: 'ACTIVE',
+        toStatus: 'SUSPENDED',
+        changedAt: new Date(Date.now() - DAY_IN_MS),
+        reason: 'NONPAYMENT',
+      },
+    })
+    const useCase = new MarkPlatformInvoicePaidUseCase(
+      new PrismaPlatformTenantRepository(),
+      repository,
+    )
+
+    await Promise.all(
+      [invoiceId, other].map((id) => useCase.execute({ tenantId, invoiceId: id, actor: admin })),
+    )
+
+    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).status).toBe(
+      'ACTIVE',
+    )
+    expect(
+      await prisma.tenantStatusChange.count({ where: { tenantId, reason: 'PAYMENT_RECEIVED' } }),
+    ).toBe(1)
   })
 })

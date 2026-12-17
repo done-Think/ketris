@@ -1,4 +1,11 @@
-import type { NewPlatformInvoice, TrialTenant } from '../../types/platform-invoice'
+import type {
+  InvoicePayment,
+  InvoiceReactivationRule,
+  MarkPlatformInvoicePaidResult,
+  NewPlatformInvoice,
+  PlatformInvoice,
+  TrialTenant,
+} from '../../types/platform-invoice'
 import type { PlatformTenant } from '../../types/platform-tenant'
 import type { NewTenantStatusChange } from '../../types/platform-tenant-repository'
 
@@ -12,4 +19,11 @@ export interface PlatformSubscriptionRepository {
     cutoff: Date,
     statusChange: NewTenantStatusChange,
   ): Promise<PlatformTenant | null>
+  findInvoice(tenantId: string, invoiceId: string): Promise<PlatformInvoice | null>
+  markInvoicePaid(
+    tenantId: string,
+    invoiceId: string,
+    payment: InvoicePayment,
+    reactivation: InvoiceReactivationRule,
+  ): Promise<MarkPlatformInvoicePaidResult | null>
 }
