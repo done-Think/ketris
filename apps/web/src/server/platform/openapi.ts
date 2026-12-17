@@ -28,6 +28,7 @@ import {
   updatePlatformPlanResponseSchema,
 } from './schemas/platform-plan.schema'
 import { platformFinanceResponseSchema } from './schemas/platform-finance.schema'
+import { markPlatformInvoicePaidResponseSchema } from './schemas/platform-invoice.schema'
 import { platformOverviewResponseSchema } from './schemas/platform-overview.schema'
 import {
   loginPlatformRequestSchema,
@@ -500,6 +501,50 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         description:
           'O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a ' +
           'leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/platform/tenants/{id}/invoices/{invoiceId}/payment',
+    tags: ['Platform'],
+    summary: 'Marca uma fatura da plataforma como paga',
+    description:
+      'Registra o pagamento com data e autor. Se a conta estava suspensa por falta de pagamento ' +
+      'e não restar outra fatura vencida além da tolerância, ela volta a ACTIVE e a mudança entra ' +
+      'no histórico com o motivo PAYMENT_RECEIVED. Suspensões manuais não são desfeitas.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: tenantIdParamsSchema.extend({
+        invoiceId: z
+          .string()
+          .openapi({ description: 'ID da fatura.', example: 'clx1y2z3a0000abcd1234efgh' }),
+      }),
+    },
+    responses: {
+      200: {
+        description: 'Fatura paga e situação atual da conta.',
+        content: { 'application/json': { schema: markPlatformInvoicePaidResponseSchema } },
+      },
+      401: {
+        description:
+          'Access token de platform admin ausente, inválido ou expirado, ou admin desativado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Só platform admins com a função ADMIN registram pagamentos (FORBIDDEN).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description:
+          'Tenant ou fatura não encontrados, ou a fatura é de outro tenant ' +
+          '(TENANT_NOT_FOUND, PLATFORM_INVOICE_NOT_FOUND).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      409: {
+        description: 'A fatura já estava paga (PLATFORM_INVOICE_ALREADY_PAID).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
