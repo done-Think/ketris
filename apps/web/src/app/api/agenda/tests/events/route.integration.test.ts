@@ -332,7 +332,7 @@ describe('/api/agenda/events (integration)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('returns 401 without the Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const response = await GET(
       buildRequest(
         'GET',
