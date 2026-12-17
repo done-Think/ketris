@@ -52,3 +52,19 @@ it('does not invalidate the PDF when only the CPF, phone or e-mail formatting ch
     }),
   ).toEqual(['parties'])
 })
+it('registra a troca de multa e juros e ignora quando o pedido não traz os campos', () => {
+  const contract = contractFixture({ lateFeeRate: 2, monthlyInterestRate: 1 })
+  const data: ContractEditData = { ...contract }
+  expect(contractChangedFields(contract, data)).toEqual([])
+  expect(
+    contractChangedFields(contract, {
+      ...data,
+      lateFeeRate: undefined,
+      monthlyInterestRate: undefined,
+    }),
+  ).toEqual([])
+  expect(contractChangedFields(contract, { ...data, lateFeeRate: 10 })).toEqual(['lateFeeRate'])
+  expect(contractChangedFields(contract, { ...data, monthlyInterestRate: null })).toEqual([
+    'monthlyInterestRate',
+  ])
+})

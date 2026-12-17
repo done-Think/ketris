@@ -123,7 +123,7 @@ describe('GET /api/tenants/current/plan (integration)', () => {
     expect(body.plan.capacity).toMatchObject({ usageUnit: 'BROKERS', used: 2, state: 'AVAILABLE' })
   })
 
-  it.each(['AGENT', 'PROPERTY_OWNER', 'RENTER'] as const)('answers 403 for %s', async (role) => {
+  it.each(['AGENT', 'PROPERTY_OWNER', 'RENTER'] as const)('returns 403 for %s', async (role) => {
     const agency = await seedAccount('AGENCY', 0)
 
     const response = await read(await agency.token(role))
@@ -132,7 +132,7 @@ describe('GET /api/tenants/current/plan (integration)', () => {
     expect((await response.json()).error.code).toBe('FORBIDDEN')
   })
 
-  it('answers 401 without a token', async () => {
+  it('returns 401 without a token', async () => {
     const response = await GET(new NextRequest('http://localhost/api/tenants/current/plan'))
 
     expect(response.status).toBe(401)

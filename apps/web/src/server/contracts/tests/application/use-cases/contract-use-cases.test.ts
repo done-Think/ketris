@@ -40,6 +40,8 @@ const contract: Contract = {
   adjustmentIndex: 'IGPM',
   guaranteeType: 'DEPOSIT',
   notes: null,
+  lateFeeRate: null,
+  monthlyInterestRate: null,
   status: 'AWAITING_SIGNATURE',
   activatedAt: null,
   activatedBy: null,

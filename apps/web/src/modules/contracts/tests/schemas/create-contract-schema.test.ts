@@ -189,4 +189,24 @@ describe('createContractSchema', () => {
     expect(result.success).toBe(true)
     if (result.success) expect(result.data.amount).toBe(9999999999.99)
   })
+
+  it('aceita taxas de atraso vazias, que seguem o padrão da conta', () => {
+    const result = schema.safeParse(validValues)
+    expect(result.success && result.data).toMatchObject({
+      lateFeeRate: '',
+      monthlyInterestRate: '',
+    })
+  })
+
+  it('recusa taxa de atraso acima do limite ou fora do formato', () => {
+    const result = schema.safeParse({
+      ...validValues,
+      lateFeeRate: '25',
+      monthlyInterestRate: '1,234',
+    })
+    expect(result.error?.issues.map(({ path, message }) => [path[0], message])).toEqual([
+      ['lateFeeRate', 'lateFeeRateTooHigh'],
+      ['monthlyInterestRate', 'rateInvalid'],
+    ])
+  })
 })

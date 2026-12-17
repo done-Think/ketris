@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import type { Control } from 'react-hook-form'
 
-import type { ApiChargeAuditAction } from './service'
+import type { ApiChargeAuditAction, ApiChargeLateFees } from './service'
 
 export type ChargeDirection = 'receivable' | 'payable'
 
@@ -31,6 +32,7 @@ export interface ChargeListRow {
   dueDate: string
   status: ChargeStatus
   receipt: ChargeReceipt | null
+  lateFees: ApiChargeLateFees | null
 }
 
 export interface Charge extends ChargeListRow {
@@ -70,6 +72,12 @@ export interface ChargeFormValues {
   status: NewChargeStatus
 }
 
+export interface WaiveLateFeesFormValues {
+  waiveLateFee: boolean
+  waiveInterest: boolean
+  reason: string
+}
+
 export interface PaymentFormValues {
   paymentDate: string
   paymentMethod: string
@@ -93,6 +101,7 @@ export type ChargesPageDialog =
   | { kind: 'edit'; charge: ChargeListRow }
   | { kind: 'cancel'; charge: ChargeListRow }
   | { kind: 'delete'; charge: ChargeListRow }
+  | { kind: 'lateFees' }
 
 export type ChargeStatusCounts = Record<ChargeStatusFilter, number>
 
@@ -148,6 +157,7 @@ export interface ChargesHeaderActionsProps {
   canCreate: boolean
   onSearchChange: (search: string) => void
   onCreate: () => void
+  onConfigureLateFees: () => void
 }
 
 export interface ChargesKpisProps {
@@ -183,7 +193,36 @@ export interface DeleteChargeDialogProps {
   onConfirm: () => void
 }
 
+export interface ChargeLateFeeLine {
+  label: string
+  value: string
+}
+
+export type ChargeLateFeeTotalKey = 'openTotal' | 'paidTotal' | 'paymentTotal'
+
+export interface ChargePaymentAmountProps {
+  charge: Charge
+  paymentDate: string
+}
+
+export interface WaiveLateFeesDialogProps {
+  charge: Charge
+  open: boolean
+  pending: boolean
+  onClose: () => void
+  onSubmit: (values: WaiveLateFeesFormValues) => void
+}
+
+export interface WaiveLateFeeOptionProps {
+  control: Control<WaiveLateFeesFormValues>
+  name: 'waiveLateFee' | 'waiveInterest'
+  label: string
+  waived: boolean
+  amount: number
+}
+
 export interface RegisterPaymentDialogProps {
+  charge: Charge
   open: boolean
   pending: boolean
   onClose: () => void
@@ -237,6 +276,7 @@ export interface ChargeDetailHeaderProps {
   onRegisterPayment: () => void
   onReversePayment: () => void
   onCancel: () => void
+  onWaiveLateFees: () => void
 }
 
 export interface ChargeReceiptLinkProps {
@@ -250,7 +290,7 @@ export interface ReceiptFileFieldProps {
   onChange: (file: File | null) => void
 }
 
-export type ChargeDetailDialog = 'payment' | 'reverse' | 'cancel'
+export type ChargeDetailDialog = 'payment' | 'reverse' | 'cancel' | 'waive'
 
 export type ContractChargeMonthStatus = 'paid' | 'overdue' | 'upcoming' | 'cancelled'
 

@@ -16,7 +16,11 @@ import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calenda
 import { spreadsheetOptionLabels } from '../config/spreadsheet-labels'
 import type { SpreadsheetLabels } from '../types/spreadsheet-column'
 import { resolveSpreadsheetOption } from '../domain/spreadsheet-header'
-import { importPreviewResponseSchema } from './import-result.schema'
+import {
+  importCommitRequestSchema,
+  importPreviewResponseSchema,
+  importRowNumberSchema,
+} from './import-result.schema'
 import {
   blankToNull,
   spreadsheetCodeCellSchema,
@@ -81,6 +85,12 @@ export const contractImportDataSchema = contractImportFields
   .strict()
   .superRefine(refineContractImport)
   .openapi('ContractImportData')
+
+export const contractImportRowSchema = contractImportFields
+  .extend({ rowNumber: importRowNumberSchema })
+  .strict()
+  .superRefine(refineContractImport)
+  .openapi('ContractImportRow')
 
 const typeLabels = spreadsheetOptionLabels(
   contractTypeSchema.options,
@@ -189,4 +199,9 @@ export function contractImportSheetSchema(locale: AppLocale) {
 export const contractImportPreviewResponseSchema = importPreviewResponseSchema(
   contractImportDataSchema,
   'ContractImportPreviewResponse',
+)
+
+export const contractImportCommitRequestSchema = importCommitRequestSchema(
+  contractImportRowSchema,
+  'ContractImportCommitRequest',
 )

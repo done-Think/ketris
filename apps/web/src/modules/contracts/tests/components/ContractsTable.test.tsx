@@ -11,6 +11,8 @@ function setup(canEdit: boolean) {
     guarantee: (value) => value,
     adjustment: (value) => value,
     paymentDay: (value) => String(value),
+    lateFeeRate: (value) => String(value),
+    monthlyInterestRate: (value) => String(value),
   })
   row.canEdit = canEdit
   const action = vi.fn(),

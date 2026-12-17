@@ -1880,6 +1880,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/charges/{id}/late-fee-waiver': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dispensa a multa, os juros ou os dois de uma cobrança em aberto
+     * @description Só OWNER, em cobrança a receber de contrato ainda em aberto. Dispensa só o que está acima de zero hoje (America/Sao_Paulo): antes do vencimento ou com taxa 0% não há o que dispensar (CHARGE_NOTHING_TO_WAIVE). Motivo obrigatório; quem dispensou e o motivo ficam no histórico (LATE_FEES_WAIVED). A dispensa vale também para a baixa.
+     */
+    post: operations['postFinancialChargesByIdLateFeeWaiver']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/charges/{id}/payment': {
     parameters: {
       query?: never
@@ -1891,7 +1911,7 @@ export interface paths {
     put?: never
     /**
      * Registra o pagamento de uma cobrança pendente, agendada ou atrasada
-     * @description Grava quem deu baixa. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.
+     * @description Grava quem deu baixa. Em cobrança a receber de contrato, grava também o valor recebido com a multa e os juros calculados para paidAt (lateFees na resposta); o estorno apaga esses valores. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.
      */
     post: operations['postFinancialChargesByIdPayment']
     delete?: never
@@ -1980,6 +2000,30 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/late-fee-settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Multa e juros padrão da conta
+     * @description OWNER e AGENT consultam. Valem para os contratos sem multa e juros próprios. Enquanto a conta não define o padrão, a resposta traz 0 e 0 com updatedAt nulo.
+     */
+    get: operations['getFinancialLateFeeSettings']
+    /**
+     * Define a multa e os juros padrão da conta (só OWNER)
+     * @description Multa de 0 a 20% e juros de 0 a 10% ao mês, com até 2 casas decimais. Os contratos sem multa e juros próprios passam a usar os novos valores; os contratos criados depois copiam o padrão do momento.
+     */
+    put: operations['putFinancialLateFeeSettings']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/summary': {
     parameters: {
       query?: never
@@ -2034,6 +2078,26 @@ export interface paths {
      * @description Requer autenticação (Bearer). Lê o CSV, aceita os cabeçalhos do modelo em português, inglês ou espanhol e devolve cada linha com os dados normalizados ou os motivos do erro.
      */
     post: operations['postImportsContactsPreview']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/imports/contracts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Grava as linhas válidas de contratos ativos
+     * @description Requer autenticação (Bearer). Recebe até 50 linhas por vez, conferidas de novo. O código da planilha identifica o contrato: reenviar o mesmo código no tenant fica como existing. O código do imóvel precisa ser de um imóvel importado. O contrato entra ATIVO, sem pedir assinatura, com a mesma regra da ativação manual: imóvel de aluguel ganha as cobranças mensais do primeiro vencimento a partir de hoje (ou do início, se for depois) até o término e passa para alugado; imóvel de venda ou de venda e aluguel ganha uma única cobrança e passa para vendido. Enquanto outro envio grava o mesmo código, a linha fica failed (IMPORT_ROW_IN_PROGRESS) e pode ser enviada de novo. Uma linha inválida no corpo recusa o envio inteiro (400); um erro ao gravar uma linha vira failed, com o código do erro, e não impede as outras.
+     */
+    post: operations['postImportsContracts']
     delete?: never
     options?: never
     head?: never
@@ -4159,6 +4223,7 @@ export interface components {
       description: string | null
       dueDate: string
       id: string
+      lateFees: components['schemas']['ChargeLateFees']
       paidAt: string | null
       payerEmail: string | null
       payerName: string | null
@@ -4180,7 +4245,13 @@ export interface components {
     ChargeAuditEvent: {
       /** @enum {string} */
       action:
-        'CREATED' | 'UPDATED' | 'PAYMENT_REGISTERED' | 'PAYMENT_REVERSED' | 'CANCELLED' | 'DELETED'
+        | 'CREATED'
+        | 'UPDATED'
+        | 'PAYMENT_REGISTERED'
+        | 'PAYMENT_REVERSED'
+        | 'CANCELLED'
+        | 'DELETED'
+        | 'LATE_FEES_WAIVED'
       actorName: string | null
       /** @enum {string} */
       actorType: 'USER' | 'SYSTEM'
@@ -4197,6 +4268,22 @@ export interface components {
     ChargeHistoryResponse: {
       events: components['schemas']['ChargeAuditEvent'][]
     }
+    /** @description Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos. */
+    ChargeLateFees: {
+      daysLate: number
+      interest: number
+      /** @description Juros dispensados: entram como 0. */
+      interestWaived: boolean
+      lateFee: number
+      /** @description Multa aplicada, em percentual. */
+      lateFeeRate: number
+      /** @description Multa dispensada: entra como 0. */
+      lateFeeWaived: boolean
+      /** @description Juros ao mês aplicados, em percentual. */
+      monthlyInterestRate: number
+      /** @description Valor original mais multa e juros. */
+      total: number
+    } | null
     ChargeListItem: {
       amount: number
       code: string
@@ -4204,6 +4291,7 @@ export interface components {
       description: string | null
       dueDate: string
       id: string
+      lateFees: components['schemas']['ChargeLateFees']
       payerName: string | null
       propertyTitle: string | null
       receipt: components['schemas']['ChargeReceipt']
@@ -4368,6 +4456,10 @@ export interface components {
       /** @enum {string} */
       guaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'CAPITALIZATION_BOND'
       id: string
+      /** @description Multa por atraso em percentual. Nulo: o contrato segue o padrão da conta. */
+      lateFeeRate: number | null
+      /** @description Juros ao mês em percentual. Nulo: o contrato segue o padrão da conta. */
+      monthlyInterestRate: number | null
       notes: string | null
       opportunityId: string
       parties: components['schemas']['ContractParty'][]
@@ -4466,6 +4558,9 @@ export interface components {
       pageSize: number
       totalCount: number
     }
+    ContractImportCommitRequest: {
+      rows: components['schemas']['ContractImportRow'][]
+    }
     ContractImportData: {
       /** @enum {string} */
       adjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
@@ -4509,6 +4604,43 @@ export interface components {
         label: string
         rowNumber: number
       }[]
+    }
+    ContractImportRow: {
+      /** @enum {string} */
+      adjustmentIndex: 'IPCA' | 'IGPM' | 'INPC'
+      amount: number
+      code: string
+      dueDay: number
+      endDate: string
+      /** @enum {string} */
+      guaranteeType: 'GUARANTOR' | 'DEPOSIT' | 'SURETY_BOND' | 'CAPITALIZATION_BOND'
+      guarantor: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      } | null
+      notes: string | null
+      owner: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      propertyCode: string
+      rowNumber: number
+      startDate: string
+      tenant: {
+        cpf: string
+        /** Format: email */
+        email: string
+        name: string
+        phone: string | null
+      }
+      /** @enum {string} */
+      type: 'RESIDENTIAL' | 'COMMERCIAL' | 'SEASONAL'
     }
     ContractInspectionsResponse: {
       canManage: boolean
@@ -4729,6 +4861,16 @@ export interface components {
         name: string
         phone: string
       } | null
+      /**
+       * @description Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.
+       * @example 2
+       */
+      lateFeeRate?: number | null
+      /**
+       * @description Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.
+       * @example 1
+       */
+      monthlyInterestRate?: number | null
       notes?: string | null
       opportunityId: string
       owner: {
@@ -5099,6 +5241,16 @@ export interface components {
         name: string
         phone: string
       } | null
+      /**
+       * @description Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.
+       * @example 2
+       */
+      lateFeeRate?: number | null
+      /**
+       * @description Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.
+       * @example 1
+       */
+      monthlyInterestRate?: number | null
       notes?: string | null
       owner: {
         cpf: string
@@ -5451,6 +5603,12 @@ export interface components {
     InviteBrokerResponse: {
       brokerId: string
       emailDelivered: boolean
+    }
+    LateFeeSettings: {
+      lateFeeRate: number
+      monthlyInterestRate: number
+      /** @description Nulo enquanto a conta não definiu o padrão; os valores então são 0. */
+      updatedAt: string | null
     }
     Lead: {
       accessUserIds?: string[]
@@ -7598,6 +7756,18 @@ export interface components {
     UpdateInspectionRequest: {
       notes: string | null
     }
+    UpdateLateFeeSettingsRequest: {
+      /**
+       * @description Multa por atraso em percentual (2 = 2%).
+       * @example 2
+       */
+      lateFeeRate: number
+      /**
+       * @description Juros ao mês em percentual (1 = 1%), proporcionais aos dias de atraso.
+       * @example 1
+       */
+      monthlyInterestRate: number
+    }
     UpdateMaintenanceProviderRequest: {
       active?: boolean
       /** Format: email */
@@ -7768,6 +7938,13 @@ export interface components {
             slug: string
           }[]
         }
+    WaiveChargeLateFeesRequest: {
+      reason: string
+      /** @description Dispensa os juros por atraso. */
+      waiveInterest: boolean
+      /** @description Dispensa a multa por atraso. */
+      waiveLateFee: boolean
+    }
   }
   responses: never
   parameters: never
@@ -17221,6 +17398,80 @@ export interface operations {
       }
     }
   }
+  postFinancialChargesByIdLateFeeWaiver: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['WaiveChargeLateFeesRequest']
+      }
+    }
+    responses: {
+      /** @description Encargos dispensados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChargeResponse']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Cobrança não encontrada no escopo do usuário. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   postFinancialChargesByIdPayment: {
     parameters: {
       query?: never
@@ -17603,6 +17854,119 @@ export interface operations {
       }
     }
   }
+  getFinancialLateFeeSettings: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Padrão da conta. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LateFeeSettings']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só OWNER e AGENT consultam. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putFinancialLateFeeSettings: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['UpdateLateFeeSettingsRequest']
+      }
+    }
+    responses: {
+      /** @description Padrão salvo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LateFeeSettings']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da imobiliária (OWNER) gerencia o financeiro. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getFinancialSummary: {
     parameters: {
       query?: {
@@ -17808,6 +18172,69 @@ export interface operations {
       }
       /** @description Planilha vazia (SPREADSHEET_EMPTY), sem colunas obrigatórias (SPREADSHEET_COLUMNS_MISSING) ou acima do limite de linhas (SPREADSHEET_TOO_MANY_ROWS). */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postImportsContracts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractImportCommitRequest']
+      }
+    }
+    responses: {
+      /** @description Resultado de cada linha: created, existing ou failed. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportCommitResponse']
+        }
+      }
+      /** @description Linhas inválidas ou mais que o limite por envio. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o gestor da imobiliária (OWNER) importa planilhas. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
         headers: {
           [name: string]: unknown
         }

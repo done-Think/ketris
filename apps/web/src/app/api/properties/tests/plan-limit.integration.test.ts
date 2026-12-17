@@ -182,7 +182,7 @@ describe('POST /api/properties with the plan limit (integration)', () => {
     expect((await create(await agency.token('AGENT'))).status).toBe(201)
   })
 
-  it('responds 403 to a renter before checking the plan', async () => {
+  it('returns 403 to a renter before checking the plan', async () => {
     const full = await seedAccount('INDIVIDUAL', 2)
 
     const response = await create(await full.token('RENTER'))

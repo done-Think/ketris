@@ -7,6 +7,8 @@ import { prisma } from '@server/db/prisma'
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 import { importActiveContract } from '../../public/contract-import'
 
+const leaseEnd = new Date(Date.UTC(new Date().getUTCFullYear() + 3, 1, 28))
+
 const party = (name: string, cpf: string) => ({
   name,
   cpf,
@@ -82,11 +84,7 @@ describe('PrismaImportedContractRepository (integration)', () => {
   }
 
   it('activates a contract that started in the past on its start day in São Paulo', async () => {
-    const contract = await importOn(
-      'RENT',
-      new Date('2025-03-01T00:00:00.000Z'),
-      new Date('2030-02-28T00:00:00.000Z'),
-    )
+    const contract = await importOn('RENT', new Date('2025-03-01T00:00:00.000Z'), leaseEnd)
 
     expect(contract.activatedAt).toEqual(new Date('2025-03-01T15:00:00.000Z'))
     expect(contract.property.status).toBe('RENTED')
@@ -109,11 +107,7 @@ describe('PrismaImportedContractRepository (integration)', () => {
   })
 
   it('follows the manual activation for a property for sale and rent: sold, one charge', async () => {
-    const contract = await importOn(
-      'BOTH',
-      new Date('2025-03-01T00:00:00.000Z'),
-      new Date('2030-02-28T00:00:00.000Z'),
-    )
+    const contract = await importOn('BOTH', new Date('2025-03-01T00:00:00.000Z'), leaseEnd)
 
     expect(contract.property.status).toBe('SOLD')
     expect(contract.charges).toHaveLength(1)

@@ -46,6 +46,8 @@ const contract: Contract = {
   adjustmentIndex: 'IPCA',
   guaranteeType: 'DEPOSIT',
   notes: null,
+  lateFeeRate: null,
+  monthlyInterestRate: null,
   status: 'ACTIVE',
   activatedAt: null,
   activatedBy: null,

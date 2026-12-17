@@ -37,6 +37,7 @@ export function mapChargeListItemFromApi(item: ApiChargeListItem): ChargeListRow
     dueDate: dateOnly(item.dueDate),
     status: apiStatusToUi[item.status],
     receipt: item.receipt ?? null,
+    lateFees: item.lateFees,
   }
 }
 
@@ -68,6 +69,7 @@ export function mapChargeFromApi(charge: ApiCharge): Charge {
         ? { date: charge.cancelledAt, reason: charge.cancellationReason }
         : null,
     receipt: charge.receipt,
+    lateFees: charge.lateFees,
   }
 }
 
