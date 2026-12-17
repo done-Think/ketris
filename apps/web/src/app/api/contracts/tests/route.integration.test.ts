@@ -25,7 +25,7 @@ function expectOneChargePerMonthUntilEnd(charges: { dueDate: Date }[], endDate: 
   expect(dueDates.every((date) => date <= endDate)).toBe(true)
 }
 
-describe('/api/contracts (integração)', () => {
+describe('/api/contracts (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let actorId: string
@@ -253,7 +253,7 @@ describe('/api/contracts (integração)', () => {
     return body.contract as { id: string; code: string }
   }
 
-  it('retorna 403 quando um RENTER tenta criar contrato', async () => {
+  it('returns 403 when a RENTER tries to create a contract', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -271,13 +271,13 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('FORBIDDEN')
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const response = await GET(buildRequest('http://localhost/api/contracts', 'GET'))
 
     expect(response.status).toBe(401)
   })
 
-  it('retorna 409 ao tentar criar contrato a partir de uma oportunidade não aceita', async () => {
+  it('returns 409 when trying to create a contract from an unaccepted opportunity', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -295,7 +295,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('CONTRACT_OPPORTUNITY_NOT_ACCEPTED')
   })
 
-  it('retorna 404 quando um AGENT cria contrato a partir de oportunidade de imóvel de outro responsável', async () => {
+  it('returns 404 when an AGENT creates a contract from an opportunity for a property assigned to another agent', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -317,7 +317,7 @@ describe('/api/contracts (integração)', () => {
   let ownerPartyId: string
   let tenantPartyId: string
 
-  it('recusa com 400 locador e locatário com o mesmo CPF, mesmo escrito com pontuação', async () => {
+  it('refuses with 400 a landlord and renter with the same CPF, even when written with punctuation', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -339,7 +339,7 @@ describe('/api/contracts (integração)', () => {
     )
   })
 
-  it('recusa com 400 fiador com o mesmo CPF do locatário', async () => {
+  it('refuses with 400 a guarantor with the same CPF as the renter', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -366,7 +366,7 @@ describe('/api/contracts (integração)', () => {
     )
   })
 
-  it('cria contrato a partir da oportunidade aceita, com locador e locatário aguardando assinatura', async () => {
+  it('creates a contract from the accepted opportunity, with landlord and renter waiting for signature', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -400,7 +400,7 @@ describe('/api/contracts (integração)', () => {
     ).id
   })
 
-  it('retorna 409 ao tentar criar um segundo contrato para a mesma oportunidade', async () => {
+  it('returns 409 when trying to create a second contract for the same opportunity', async () => {
     const response = await POST(
       buildRequest(
         'http://localhost/api/contracts',
@@ -418,7 +418,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('CONTRACT_OPPORTUNITY_ALREADY_HAS_CONTRACT')
   })
 
-  it('lista o contrato criado para o tenant do ator', async () => {
+  it('lists the created contract for the actor tenant', async () => {
     const response = await GET(
       buildRequest('http://localhost/api/contracts', 'GET', undefined, actorToken),
     )
@@ -429,7 +429,7 @@ describe('/api/contracts (integração)', () => {
     expect(ids).toContain(contractId)
   })
 
-  it('lista o contrato para o OWNER, mesmo sem ser o responsável pelo imóvel', async () => {
+  it('lists the contract for the OWNER, even when not responsible for the property', async () => {
     const response = await GET(
       buildRequest('http://localhost/api/contracts', 'GET', undefined, adminToken),
     )
@@ -439,7 +439,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.items.map((item: { id: string }) => item.id)).toContain(contractId)
   })
 
-  it('esconde da lista do AGENT os contratos de imóveis de outro responsável', async () => {
+  it('hides from the AGENT list the contracts of properties assigned to another agent', async () => {
     const response = await GET(
       buildRequest('http://localhost/api/contracts', 'GET', undefined, otherAgentToken),
     )
@@ -450,7 +450,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.totalCount).toBe(0)
   })
 
-  it('retorna 404 quando um AGENT consulta contrato de imóvel de outro responsável', async () => {
+  it('returns 404 when an AGENT reads a contract of a property assigned to another agent', async () => {
     const response = await getContract(
       buildRequest(
         `http://localhost/api/contracts/${contractId}`,
@@ -477,7 +477,7 @@ describe('/api/contracts (integração)', () => {
     )
   }
 
-  it('esconde o contrato do RENTER sem vínculo, mesmo no tenant da imobiliária (lista vazia e 404)', async () => {
+  it('hides the contract from an unlinked RENTER, even in the agency tenant (empty list and 404)', async () => {
     const listResponse = await listAs(renterToken)
     const detailResponse = await getAs(renterToken)
     const list = await listResponse.json()
@@ -489,7 +489,7 @@ describe('/api/contracts (integração)', () => {
     expect((await detailResponse.json()).error.code).toBe('CONTRACT_NOT_FOUND')
   })
 
-  it('lista e consulta para o RENTER vinculado o contrato de outra imobiliária, com busca e contagem no mesmo escopo', async () => {
+  it('lists and reads for the linked RENTER the contract of another agency, with search and count in the same scope', async () => {
     expect((await listAs(linkedRenterToken)).status).toBe(200)
     expect((await getAs(linkedRenterToken)).status).toBe(404)
 
@@ -519,7 +519,7 @@ describe('/api/contracts (integração)', () => {
     expect((await detailResponse.json()).contract.id).toBe(contractId)
   })
 
-  it('retorna 403 quando o RENTER vinculado tenta assinar o contrato que consegue consultar', async () => {
+  it('returns 403 when the linked RENTER tries to sign the contract they can read', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${tenantPartyId}/sign`,
@@ -542,7 +542,7 @@ describe('/api/contracts (integração)', () => {
     return { params: Promise.resolve({ id, partyId }) }
   }
 
-  it('retorna 404 e não assina quando o AGENT não é o responsável pelo imóvel', async () => {
+  it('returns 404 and does not sign when the AGENT is not responsible for the property', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${ownerPartyId}/sign`,
@@ -563,7 +563,7 @@ describe('/api/contracts (integração)', () => {
     expect(signature.status).toBe('PENDING')
   })
 
-  it('retorna 403 quando um RENTER tenta assinar', async () => {
+  it('returns 403 when a RENTER tries to sign', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${ownerPartyId}/sign`,
@@ -578,7 +578,7 @@ describe('/api/contracts (integração)', () => {
     expect((await response.json()).error.code).toBe('FORBIDDEN')
   })
 
-  it('mantém o contrato e o imóvel fora do estado ativo enquanto faltam assinaturas', async () => {
+  it('keeps the contract and the property out of the active status while signatures are missing', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${ownerPartyId}/sign`,
@@ -603,7 +603,7 @@ describe('/api/contracts (integração)', () => {
     expect(property.status).toBe('PUBLISHED')
   })
 
-  it('retorna 409 ao tentar assinar novamente a mesma parte', async () => {
+  it('returns 409 when trying to sign the same party again', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${ownerPartyId}/sign`,
@@ -619,7 +619,7 @@ describe('/api/contracts (integração)', () => {
     expect(json.error.code).toBe('CONTRACT_PARTY_ALREADY_SIGNED')
   })
 
-  it('ativa o contrato, aluga o imóvel e gera as cobranças de todo o período quando a última parte assina (pelo OWNER)', async () => {
+  it('activates the contract, rents the property and generates the charges for the whole period when the last party signs (by the OWNER)', async () => {
     const response = await signParty(
       buildRequest(
         `http://localhost/api/contracts/${contractId}/parties/${tenantPartyId}/sign`,
@@ -651,7 +651,7 @@ describe('/api/contracts (integração)', () => {
     expect(charges.every((charge) => charge.amount.toNumber() === 2500)).toBe(true)
   })
 
-  it('consulta o contrato ativado pelo id', async () => {
+  it('reads the activated contract by id', async () => {
     const response = await getContract(
       buildRequest(`http://localhost/api/contracts/${contractId}`, 'GET', undefined, actorToken),
       { params: Promise.resolve({ id: contractId }) },
@@ -671,7 +671,7 @@ describe('/api/contracts (integração)', () => {
     ).toEqual(expect.arrayContaining(['Corretor', 'Usuário OWNER']))
   })
 
-  it('quando duas pessoas assinam a mesma parte ao mesmo tempo, só uma assina e o contrato ativa uma vez', async () => {
+  it('when two people sign the same party at the same time, only one signs and the contract activates once', async () => {
     const concurrentPropertyId = await createAvailableProperty('Apartamento Paula Reis')
     const opportunity = await prisma.opportunity.create({
       data: {
@@ -727,7 +727,7 @@ describe('/api/contracts (integração)', () => {
     expectOneChargePerMonthUntilEnd(charges, new Date('2027-10-01T00:00:00.000Z'))
   })
 
-  it('quando as duas últimas partes assinam ao mesmo tempo, o contrato ativa uma única vez', async () => {
+  it('when the last two parties sign at the same time, the contract activates only once', async () => {
     const concurrentPropertyId = await createAvailableProperty('Apartamento Lucas Prado')
     const opportunity = await prisma.opportunity.create({
       data: {
@@ -830,7 +830,7 @@ describe('/api/contracts (integração)', () => {
     expect(await prisma.charge.count({ where: { contractId: inactive.id } })).toBe(0)
   })
 
-  it('recusa a segunda criação simultânea para a mesma proposta com conflito', async () => {
+  it('refuses the second simultaneous creation for the same proposal with a conflict', async () => {
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
@@ -859,7 +859,7 @@ describe('/api/contracts (integração)', () => {
     expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(1)
   })
 
-  it('permite novo contrato para a proposta cujo contrato foi cancelado e volta a bloquear um terceiro', async () => {
+  it('allows a new contract for the proposal whose contract was cancelled and blocks a third one again', async () => {
     const opportunity = await prisma.opportunity.create({
       data: {
         tenantId,
@@ -900,7 +900,7 @@ describe('/api/contracts (integração)', () => {
     expect(await prisma.contract.count({ where: { sourceOpportunityId: opportunity.id } })).toBe(2)
   })
 
-  it('gera um código livre após excluir um contrato anterior da sequência', async () => {
+  it('generates a free code after deleting an earlier contract of the sequence', async () => {
     const first = await createContractForNewOpportunity()
     const second = await createContractForNewOpportunity()
     await prisma.contract.delete({ where: { id: first.id } })
@@ -911,7 +911,7 @@ describe('/api/contracts (integração)', () => {
     expect(third.code).toMatch(/^CTR-\d{4}-\d{4,}$/)
   })
 
-  it('gera códigos distintos para contratos criados simultaneamente', async () => {
+  it('generates distinct codes for contracts created at the same time', async () => {
     const contracts = await Promise.all(
       Array.from({ length: 6 }, () => createContractForNewOpportunity()),
     )

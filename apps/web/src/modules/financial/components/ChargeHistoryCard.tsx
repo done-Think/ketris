@@ -11,7 +11,7 @@ import { ChargeSectionCard } from './ChargeSectionCard'
 export function ChargeHistoryCard({ chargeId }: ChargeHistoryCardProps) {
   const t = useTranslations('charges.details')
   const fieldLabels = new Map<string, string>(
-    (['description', 'type', 'amount', 'dueDate'] as const).map((field) => [
+    (['description', 'type', 'amount', 'dueDate', 'lateFee', 'interest'] as const).map((field) => [
       field,
       t(`history.fields.${field}`),
     ]),

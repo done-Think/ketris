@@ -47,7 +47,7 @@ async function signAll() {
   return proof
 }
 
-it('preserva centavos, protege os CPFs e registra a autoria da criação', async () => {
+it('keeps cents, protects the CPFs and records who created it', async () => {
   const row = await prisma.contract.findUniqueOrThrow({
     where: { id: fixture.contractId },
     include: { parties: true },
@@ -71,7 +71,7 @@ it('preserva centavos, protege os CPFs e registra a autoria da criação', async
   expect(records[0]).toMatchObject({ action: 'CREATED', actorUserId: fixture.actorId })
 })
 
-it('recusa com 400 a edição que deixa locador e locatário com o mesmo CPF', async () => {
+it('refuses with 400 an edit that leaves landlord and renter with the same CPF', async () => {
   const response = await PATCH(
     contractRequest(fixture.ownerToken, '/' + fixture.contractId, 'PATCH', {
       ...fixture.editBody,
@@ -87,7 +87,7 @@ it('recusa com 400 a edição que deixa locador e locatário com o mesmo CPF', a
   )
 })
 
-it('edita antes da primeira assinatura, preserva partes mantidas e exige PDF da nova revisão', async () => {
+it('edits before the first signature, keeps the unchanged parties and requires a PDF of the new revision', async () => {
   const oldProof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
   const before = await prisma.contractParty.findMany({
     where: { contractId: fixture.contractId },
@@ -141,7 +141,7 @@ it('edita antes da primeira assinatura, preserva partes mantidas e exige PDF da 
   ).toBe(409)
 })
 
-it('não invalida o documento ao salvar sem mudanças e revoga o vínculo quando troca o e-mail', async () => {
+it('does not invalidate the document when saving without changes and revokes the link when the e-mail changes', async () => {
   expect(
     (
       await link(
@@ -175,7 +175,7 @@ it('não invalida o documento ao salvar sem mudanças e revoga o vínculo quando
   ).toBe(404)
 })
 
-it('exige motivo, cancela sem apagar cobranças e impede reativação por registro manual', async () => {
+it('requires a reason, cancels without deleting charges and prevents reactivation through manual recording', async () => {
   expect(
     (await cancel(contractRequest(fixture.ownerToken, '/cancel', 'POST', {}), context())).status,
   ).toBe(400)
@@ -214,7 +214,7 @@ it('exige motivo, cancela sem apagar cobranças e impede reativação por regist
   ).toBe(409)
 })
 
-it('registra a assinatura como manual com evidência, ativa ao final e encerra sem apagar o financeiro', async () => {
+it('records the signature as manual with evidence, activates at the end and closes without deleting the financial records', async () => {
   const proof = await signAll()
   const signatures = await prisma.contractSignature.findMany({
     where: { contractParty: { contractId: fixture.contractId } },
@@ -255,7 +255,7 @@ it('registra a assinatura como manual com evidência, ativa ao final e encerra s
   )
 })
 
-it('preserva Vendido ao encerrar contratos de venda', async () => {
+it('keeps Vendido when closing sale contracts', async () => {
   await prisma.property.update({ where: { id: fixture.propertyId }, data: { purpose: 'SALE' } })
   await signAll()
   expect(
@@ -271,7 +271,7 @@ it('preserva Vendido ao encerrar contratos de venda', async () => {
   ).toBe('SOLD')
 })
 
-it('aplica as permissões atuais em edição e histórico sem expor evidências técnicas', async () => {
+it('applies the current permissions to edit and history without exposing technical evidence', async () => {
   expect(
     (
       await PATCH(
@@ -308,7 +308,7 @@ it('aplica as permissões atuais em edição e histórico sem expor evidências 
   )
 })
 
-it('recusa registro manual sem PDF ou por locatário e guarda somente o IP confiável', async () => {
+it('refuses manual recording without a PDF or by a renter and stores only the trusted IP', async () => {
   expect(
     (
       await sign(
@@ -347,7 +347,7 @@ it('recusa registro manual sem PDF ou por locatário e guarda somente o IP confi
   ).toBe('203.0.113.27')
 })
 
-it('serializa edição e primeira assinatura para impedir uso de PDF desatualizado', async () => {
+it('serializes edit and first signature to prevent the use of an outdated PDF', async () => {
   const proof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
   const responses = await Promise.all([
     PATCH(
@@ -370,7 +370,7 @@ it('serializa edição e primeira assinatura para impedir uso de PDF desatualiza
   expect(signed).toBe(contract.dataRevision === 0 ? 1 : 0)
 })
 
-it('ativa e gera as cobranças uma única vez quando as duas últimas assinaturas chegam juntas', async () => {
+it('activates and generates the charges only once when the last two signatures arrive together', async () => {
   const proof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
   const responses = await Promise.all(
     [fixture.ownerPartyId, fixture.tenantPartyId].map((partyId) =>
@@ -401,7 +401,7 @@ async function signParty(contractId: string, partyId: string, documentId: string
   )
 }
 
-it('recusa com 409 ativar um segundo contrato no imóvel que já tem contrato ativo', async () => {
+it('refuses with 409 to activate a second contract on a property that already has an active contract', async () => {
   await signAll()
   const second = await createSecondContractForProperty(fixture)
   const proof = await createVerifiedContractProof(second.contractId, fixture.actorId)
@@ -424,7 +424,7 @@ it('recusa com 409 ativar um segundo contrato no imóvel que já tem contrato at
   ).toBe(0)
 })
 
-it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem juntos', async () => {
+it('activates exactly one contract when two contracts of the same property complete together', async () => {
   const second = await createSecondContractForProperty(fixture)
   const firstProof = await createVerifiedContractProof(fixture.contractId, fixture.actorId)
   const secondProof = await createVerifiedContractProof(second.contractId, fixture.actorId)
@@ -445,7 +445,7 @@ it('ativa exatamente um contrato quando dois contratos do mesmo imóvel concluem
   ).toBe(12)
 })
 
-it('mostra ao locatário só o próprio CPF e mantém todos os CPFs para a imobiliária', async () => {
+it('shows the renter only their own CPF and keeps every CPF for the agency', async () => {
   await prisma.contractParty.update({
     where: { id: fixture.tenantPartyId },
     data: { userId: fixture.renterId },

@@ -16,7 +16,7 @@ function request(query: string) {
   })
 }
 
-describe('paginação dos usuários autenticados', () => {
+describe('authenticated user pagination', () => {
   beforeAll(async () => {
     const tenant = await prisma.tenant.create({
       data: { name: 'Paginação Auth', slug: `list-${randomUUID()}` },
@@ -60,7 +60,7 @@ describe('paginação dos usuários autenticados', () => {
     await prisma.tenant.deleteMany({ where: { id: { in: [tenantId, foreignId].filter(Boolean) } } })
   })
 
-  it('filtra pendentes antes de paginar e contar sem expor usuários de outro tenant', async () => {
+  it('filters pending users before paginating and counting without exposing users of another tenant', async () => {
     const first = await GET(request('page=1&pageSize=2&pendingApproval=true'))
     expect(first.status).toBe(200)
     const body = await first.json()
@@ -81,7 +81,7 @@ describe('paginação dos usuários autenticados', () => {
       new Set([...body.users, ...page.users].map((user: { id: string }) => user.id)).size,
     ).toBe(3)
   })
-  it('separa quem ainda não aceitou o convite para a equipe', async () => {
+  it('separates users who have not accepted the team invitation yet', async () => {
     const invite = async (name: string, acceptedAt: Date | null) => {
       const user = await prisma.user.create({
         data: {
@@ -127,7 +127,7 @@ describe('paginação dos usuários autenticados', () => {
     'pendingApproval=unknown',
     'pendingInvitation=unknown',
     'tenantId=foreign',
-  ])('rejeita query inválida %s', async (query) => {
+  ])('rejects the invalid query %s', async (query) => {
     expect((await GET(request(query))).status).toBe(400)
   })
 })

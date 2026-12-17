@@ -112,7 +112,7 @@ describe('LoginPlatformAdminUseCase failure budget per account', () => {
 })
 
 describe('LoginPlatformAdminUseCase', () => {
-  it('retorna admin autenticado (sem senhaHash), access token e refresh token em credenciais válidas', async () => {
+  it('returns the authenticated admin (without senhaHash), access token and refresh token for valid credentials', async () => {
     const deps = createDeps()
     const useCase = buildUseCase(deps)
 
@@ -137,7 +137,7 @@ describe('LoginPlatformAdminUseCase', () => {
     expect(result.admin.lastAccessAt).toBeInstanceOf(Date)
   })
 
-  it('persiste o hash do refresh token com platformAdminId/expiresAt', async () => {
+  it('persists the refresh token hash with platformAdminId/expiresAt', async () => {
     const deps = createDeps()
     const useCase = buildUseCase(deps)
 
@@ -149,7 +149,7 @@ describe('LoginPlatformAdminUseCase', () => {
     expect(call.expiresAt.getTime()).toBeGreaterThan(Date.now())
   })
 
-  it('lança InvalidPlatformCredentialsError quando o admin não existe', async () => {
+  it('throws InvalidPlatformCredentialsError when the admin does not exist', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue(null) })
     const useCase = buildUseCase(deps)
 
@@ -159,7 +159,7 @@ describe('LoginPlatformAdminUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidPlatformCredentialsError quando a senha não confere', async () => {
+  it('throws InvalidPlatformCredentialsError when the password does not match', async () => {
     const deps = createDeps({ compare: vi.fn().mockResolvedValue(false) })
     const useCase = buildUseCase(deps)
 
@@ -169,7 +169,7 @@ describe('LoginPlatformAdminUseCase', () => {
     expect(deps.platformAdminRepository.recordAccess).not.toHaveBeenCalled()
   })
 
-  it('lança InvalidPlatformCredentialsError quando o admin está desativado', async () => {
+  it('throws InvalidPlatformCredentialsError when the admin is deactivated', async () => {
     const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue({ ...admin, active: false }) })
     const useCase = buildUseCase(deps)
 

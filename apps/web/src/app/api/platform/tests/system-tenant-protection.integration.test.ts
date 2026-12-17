@@ -10,7 +10,7 @@ import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 import { POST as createTenantAdmin } from '../tenants/[id]/admins/route'
 import { PATCH as updateAccount } from '../tenants/[id]/account/route'
 
-describe('tenant de sistema dos locatários é protegido (DTK-364)', () => {
+describe('the renters system tenant is protected (DTK-364)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -86,10 +86,10 @@ describe('tenant de sistema dos locatários é protegido (DTK-364)', () => {
   }
 
   it.each([
-    ['suspender', { accountType: 'AGENCY', status: 'SUSPENDED' }],
-    ['cancelar', { accountType: 'AGENCY', status: 'CANCELED' }],
-    ['trocar o tipo de conta', { accountType: 'INDIVIDUAL', status: 'ACTIVE' }],
-  ])('recusa %s com 409 e o tenant continua igual', async (_label, body) => {
+    ['suspending', { accountType: 'AGENCY', status: 'SUSPENDED' }],
+    ['cancelling', { accountType: 'AGENCY', status: 'CANCELED' }],
+    ['changing the account type', { accountType: 'INDIVIDUAL', status: 'ACTIVE' }],
+  ])('refuses %s with 409 and the tenant stays the same', async (_label, body) => {
     const response = await patchAccount(systemTenantId, body)
 
     expect(response.status).toBe(409)
@@ -102,7 +102,7 @@ describe('tenant de sistema dos locatários é protegido (DTK-364)', () => {
     expect(await prisma.tenantStatusChange.count({ where: { tenantId: systemTenantId } })).toBe(0)
   })
 
-  it('recusa criar admin no tenant de sistema com 409 e não cria OWNER', async () => {
+  it('refuses to create an admin in the system tenant with 409 and does not create an OWNER', async () => {
     const email = `dono-${randomUUID()}@ketris.dev`
 
     const response = await postAdmin(systemTenantId, email)
@@ -113,7 +113,7 @@ describe('tenant de sistema dos locatários é protegido (DTK-364)', () => {
     expect(await prisma.user.count({ where: { email } })).toBe(0)
   })
 
-  it('continua permitindo as mesmas ações em uma imobiliária comum', async () => {
+  it('still allows the same actions in a regular agency', async () => {
     const suspended = await patchAccount(agencyId, { accountType: 'AGENCY', status: 'SUSPENDED' })
     expect(suspended.status).toBe(200)
 

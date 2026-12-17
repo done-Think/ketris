@@ -14,10 +14,13 @@ import type {
   ChargeReceiptUploadAuthorization,
   ChargeResponse,
   CreateChargePayload,
+  ApiLateFeeSettings,
   FinancialSummary,
   ListChargesResponse,
   RegisterChargePaymentPayload,
   UpdateChargePayload,
+  UpdateLateFeeSettingsPayload,
+  WaiveChargeLateFeesPayload,
 } from '../types/service'
 
 export class FinancialService extends BaseService {
@@ -81,6 +84,12 @@ export class FinancialService extends BaseService {
       .then((data) => data.charge)
   }
 
+  waiveLateFees(id: string, payload: WaiveChargeLateFeesPayload): Promise<ApiCharge> {
+    return this.http
+      .post<ChargeResponse>(`${this.path}/charges/${id}/late-fee-waiver`, payload)
+      .then((data) => data.charge)
+  }
+
   async uploadReceipt(id: string, file: File): Promise<string> {
     const authorization = await this.http.post<ChargeReceiptUploadAuthorization>(
       `${this.path}/charges/${id}/receipt-uploads`,
@@ -122,6 +131,14 @@ export class FinancialService extends BaseService {
     return this.http.get<FinancialSummary>(`${this.path}/summary`, {
       params: month ? { month } : undefined,
     })
+  }
+
+  getLateFeeSettings(): Promise<ApiLateFeeSettings> {
+    return this.http.get<ApiLateFeeSettings>(`${this.path}/late-fee-settings`)
+  }
+
+  updateLateFeeSettings(payload: UpdateLateFeeSettingsPayload): Promise<ApiLateFeeSettings> {
+    return this.http.put<ApiLateFeeSettings>(`${this.path}/late-fee-settings`, payload)
   }
 }
 

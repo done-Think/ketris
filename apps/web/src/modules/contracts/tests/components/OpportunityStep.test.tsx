@@ -71,7 +71,7 @@ function setup() {
   return client
 }
 
-it('preenche dados reais, preserva a edição no refetch e limpa dados ausentes ao trocar a proposta', async () => {
+it('fills real data, keeps the edit on refetch and clears missing data when the proposal changes', async () => {
   vi.spyOn(contractsService, 'opportunities').mockResolvedValue({
     items: [first, second],
     totalCount: 2,
@@ -107,7 +107,7 @@ it('preenche dados reais, preserva a edição no refetch e limpa dados ausentes 
   })
 })
 
-it('carrega mais páginas de propostas sem depender da listagem de CRM ou de contratos', async () => {
+it('loads more proposal pages without depending on the CRM or contract listing', async () => {
   const list = vi
     .spyOn(contractsService, 'opportunities')
     .mockImplementation(async ({ page = 1 }) => ({

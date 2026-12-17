@@ -27,6 +27,8 @@ export interface Contract {
   adjustmentIndex: AdjustmentIndex
   guaranteeType: ContractGuaranteeType
   notes: string | null
+  lateFeeRate: number | null
+  monthlyInterestRate: number | null
   status: ContractStatus
   activatedAt: Date | null
   activatedBy: ContractActor | null

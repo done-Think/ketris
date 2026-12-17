@@ -8,7 +8,7 @@ import { contractFixture } from '../fixtures/contract'
 import type { ContractEditData } from '../../types/workflow'
 
 it.each(['DRAFT', 'IN_REVIEW', 'AWAITING_SIGNATURE'] as const)(
-  'permite editar %s somente sem assinaturas',
+  'allows editing %s only without signatures',
   (status) => {
     expect(() =>
       assertContractEditable({ status, parties: [{ signatureStatus: 'PENDING' }] }),
@@ -19,12 +19,12 @@ it.each(['DRAFT', 'IN_REVIEW', 'AWAITING_SIGNATURE'] as const)(
   },
 )
 it.each(['SIGNED', 'ACTIVE', 'CLOSED', 'CANCELED'] as const)(
-  'bloqueia edição no estado %s',
+  'blocks editing in the %s status',
   (status) => {
     expect(() => assertContractEditable({ status, parties: [] })).toThrow()
   },
 )
-it('separa cancelamento de contratos não ativos e encerramento dos ativos', () => {
+it('separates cancelling inactive contracts from closing active ones', () => {
   expect(() => assertContractTransition('AWAITING_SIGNATURE', 'CANCEL')).not.toThrow()
   expect(() => assertContractTransition('ACTIVE', 'CLOSE')).not.toThrow()
   expect(() => assertContractTransition('ACTIVE', 'CANCEL')).toThrow()
@@ -32,7 +32,7 @@ it('separa cancelamento de contratos não ativos e encerramento dos ativos', () 
   expect(() => assertContractTransition('CANCELED', 'CANCEL')).toThrow()
   expect(() => assertContractTransition('CLOSED', 'CLOSE')).toThrow()
 })
-it('não invalida o PDF quando só muda a formatação do CPF, telefone ou e-mail', () => {
+it('does not invalidate the PDF when only the CPF, phone or e-mail formatting changes', () => {
   const contract = contractFixture()
   const data: ContractEditData = {
     ...contract,
@@ -51,4 +51,20 @@ it('não invalida o PDF quando só muda a formatação do CPF, telefone ou e-mai
       parties: [{ ...data.parties[0], email: 'other@example.test' }, data.parties[1]],
     }),
   ).toEqual(['parties'])
+})
+it('registra a troca de multa e juros e ignora quando o pedido não traz os campos', () => {
+  const contract = contractFixture({ lateFeeRate: 2, monthlyInterestRate: 1 })
+  const data: ContractEditData = { ...contract }
+  expect(contractChangedFields(contract, data)).toEqual([])
+  expect(
+    contractChangedFields(contract, {
+      ...data,
+      lateFeeRate: undefined,
+      monthlyInterestRate: undefined,
+    }),
+  ).toEqual([])
+  expect(contractChangedFields(contract, { ...data, lateFeeRate: 10 })).toEqual(['lateFeeRate'])
+  expect(contractChangedFields(contract, { ...data, monthlyInterestRate: null })).toEqual([
+    'monthlyInterestRate',
+  ])
 })

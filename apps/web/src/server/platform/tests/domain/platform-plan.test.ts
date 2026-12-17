@@ -25,7 +25,7 @@ const agency: PlatformPlan = {
 }
 
 describe('calculateMonthlyCharge', () => {
-  it('cobra só o preço base até o limite incluso', () => {
+  it('charges only the base price up to the included limit', () => {
     expect(calculateMonthlyCharge(broker, { properties: 0, brokers: 3 }).total).toBe(99.99)
     expect(calculateMonthlyCharge(broker, { properties: 10, brokers: 3 })).toEqual({
       usageUnit: 'PROPERTIES',
@@ -38,7 +38,7 @@ describe('calculateMonthlyCharge', () => {
     })
   })
 
-  it('soma cada imóvel acima do limite para pessoa física e corretor', () => {
+  it('adds each property over the limit for individuals and brokers', () => {
     expect(calculateMonthlyCharge(individual, { properties: 12, brokers: 0 })).toMatchObject({
       extraUnits: 2,
       extraAmount: 19.98,
@@ -47,7 +47,7 @@ describe('calculateMonthlyCharge', () => {
     expect(calculateMonthlyCharge(broker, { properties: 11, brokers: 50 }).total).toBe(109.98)
   })
 
-  it('conta corretores ativos, e não imóveis, para imobiliária', () => {
+  it('counts active brokers, not properties, for agencies', () => {
     expect(calculateMonthlyCharge(agency, { properties: 500, brokers: 13 })).toEqual({
       usageUnit: 'BROKERS',
       usage: 13,
@@ -59,14 +59,14 @@ describe('calculateMonthlyCharge', () => {
     })
   })
 
-  it('soma em centavos sem erro de ponto flutuante', () => {
+  it('adds in cents without floating-point errors', () => {
     const charge = calculateMonthlyCharge(individual, { properties: 110, brokers: 0 })
 
     expect(charge.extraAmount).toBe(999)
     expect(charge.total).toBe(1048.99)
   })
 
-  it('aceita limite zero (todo uso é extra)', () => {
+  it('accepts a zero limit (all usage is extra)', () => {
     expect(
       calculateMonthlyCharge({ ...broker, includedUnits: 0 }, { properties: 1, brokers: 0 }).total,
     ).toBe(109.98)
@@ -74,7 +74,7 @@ describe('calculateMonthlyCharge', () => {
 })
 
 describe('usageUnitFor', () => {
-  it('usa corretores para imobiliária e imóveis para os demais', () => {
+  it('uses brokers for agencies and properties for the others', () => {
     expect(usageUnitFor('AGENCY')).toBe('BROKERS')
     expect(usageUnitFor('BROKER')).toBe('PROPERTIES')
     expect(usageUnitFor('INDIVIDUAL')).toBe('PROPERTIES')
@@ -82,7 +82,7 @@ describe('usageUnitFor', () => {
 })
 
 describe('isBillableTenant', () => {
-  it('não cobra o tenant de sistema dos locatários', () => {
+  it('does not charge the renters system tenant', () => {
     expect(isBillableTenant('locatarios')).toBe(false)
     expect(isBillableTenant('imobiliaria-horizonte')).toBe(true)
   })

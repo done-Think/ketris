@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { GetSystemHealthUseCase } from '../../../application/use-cases/get-system-health.use-case'
 
 describe('GetSystemHealthUseCase', () => {
-  it('junta a medição do banco, o tempo no ar e os erros do Sentry', async () => {
+  it('combines the database measurement, the uptime and the Sentry errors', async () => {
     const checkedAt = new Date('2026-10-15T12:00:00.000Z')
     const useCase = new GetSystemHealthUseCase(
       { check: vi.fn().mockResolvedValue({ status: 'up', latencyMs: 12 }) },

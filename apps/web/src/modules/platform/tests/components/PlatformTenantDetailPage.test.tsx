@@ -93,7 +93,7 @@ describe('PlatformTenantDetailPage', () => {
     })
   })
 
-  it('mostra de quem é a página: nome, identificador, tipo e situação', () => {
+  it('shows whose page it is: name, identifier, type and status', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Roberto Lima Corretor', level: 1 })).toBeVisible()
@@ -105,7 +105,7 @@ describe('PlatformTenantDetailPage', () => {
     )
   })
 
-  it('não oferece editar a conta nem criar admin no tenant de sistema dos locatários', () => {
+  it('offers neither account editing nor admin creation in the renters system tenant', () => {
     vi.mocked(useTenant).mockReturnValue({
       data: { ...tenant, id: 'locatarios', name: 'Locatários', slug: 'locatarios' },
       isPending: false,
@@ -120,13 +120,13 @@ describe('PlatformTenantDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Cadastrar|Criar/ })).not.toBeInTheDocument()
   })
 
-  it('mantém editar conta em uma imobiliária comum', () => {
+  it('keeps account editing in a regular agency', () => {
     renderPage()
 
     expect(screen.getByRole('button', { name: 'Editar conta' })).toBeVisible()
   })
 
-  it('resume a conta com mensalidade, extras e uso do plano', () => {
+  it('summarizes the account with monthly fee, extras and plan usage', () => {
     renderPage()
 
     const account = screen.getByRole('region', { name: 'Conta' })
@@ -137,7 +137,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(within(account).getByText('12 de 10 imóveis')).toBeVisible()
   })
 
-  it('explica o próximo passo quando ainda não há usuários', () => {
+  it('explains the next step when there are no users yet', () => {
     renderPage()
 
     const users = screen.getByRole('region', { name: /Usuários/ })
@@ -145,7 +145,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(within(users).getByText(/Cadastre o administrador ao lado/)).toBeVisible()
   })
 
-  it('lista os usuários com o papel traduzido e quem aguarda aprovação', () => {
+  it('lists the users with the translated role and who is waiting for approval', () => {
     vi.mocked(useTenantUsers).mockReturnValue({
       data: usersPage([
         user({ id: 'u1', name: 'Roberto Lima', role: 'OWNER' }),
@@ -172,7 +172,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(within(ana).getByText('Aguardando aprovação')).toBeVisible()
   })
 
-  it('mantém a tabela de usuários dentro do cartão com nome e e-mail longos', () => {
+  it('keeps the user table inside the card with a long name and e-mail', () => {
     const email = 'maria.aparecida.dores.conceicao.albuquerque@ketris.dev'
     vi.mocked(useTenantUsers).mockReturnValue({
       data: usersPage([
@@ -190,7 +190,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(emailCell).toHaveStyle({ textOverflow: 'ellipsis', whiteSpace: 'nowrap' })
   })
 
-  it('abre a edição da conta pelo cabeçalho', async () => {
+  it('opens the account edit from the header', async () => {
     const userEvents = setupUser()
     renderPage()
 
@@ -203,7 +203,7 @@ describe('PlatformTenantDetailPage', () => {
     )
   })
 
-  it('cria o administrador com a senha visível sob demanda', async () => {
+  it('creates the administrator with the password visible on demand', async () => {
     const userEvents = setupUser()
     createAdmin.mockResolvedValue({ email: 'admin@ketris.dev' })
     renderPage()
@@ -235,7 +235,7 @@ describe('PlatformTenantDetailPage', () => {
     )
   })
 
-  it('informa quando a conta não existe', () => {
+  it('reports when the account does not exist', () => {
     vi.mocked(useTenant).mockReturnValue({
       data: undefined,
       isPending: false,
@@ -249,7 +249,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Conta não encontrada.' })).toBeVisible()
   })
 
-  it('mostra erro de carregamento quando a busca falha por outro motivo', () => {
+  it('shows a loading error when the fetch fails for another reason', () => {
     vi.mocked(useTenant).mockReturnValue({
       data: undefined,
       isPending: false,
@@ -261,7 +261,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(screen.getByRole('heading', { name: /Não foi possível/ })).toBeVisible()
   })
 
-  it('esconde a edição da conta e a criação de admin para quem não é ADMIN', () => {
+  it('hides account editing and admin creation from users who are not ADMIN', () => {
     actor.canManage = false
     renderPage()
 
@@ -270,7 +270,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(screen.getByRole('region', { name: /Usuários/ })).toBeVisible()
   })
 
-  it('pagina os usuários pelo total do servidor', () => {
+  it('paginates the users by the server total', () => {
     vi.mocked(useTenantUsers).mockReturnValue({
       data: {
         ...usersPage([user({ id: 'u1', name: 'Roberto Lima', role: 'OWNER' })]),

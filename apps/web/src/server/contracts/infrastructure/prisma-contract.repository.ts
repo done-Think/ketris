@@ -12,6 +12,7 @@ import { AesContractDataProtector } from './aes-contract-data-protector'
 import { nextContractCode } from './next-contract-code'
 import { recordContractAudit } from './contract-audit'
 import { prisma } from '@server/db/prisma'
+import { findConfiguredLateFeeRates } from '@server/financial/public/late-fee-defaults'
 
 import type { Contract } from '../domain/contract.entity'
 import type {
@@ -55,6 +56,7 @@ export class PrismaContractRepository implements ContractRepository {
   async create(input: NewContract, scope: ContractManageScope): Promise<Contract> {
     const contract = await prisma.$transaction(async (tx) => {
       const opportunity = await lockContractOpportunity(tx, input, scope)
+      const defaults = await findConfiguredLateFeeRates(tx, input.tenantId)
       const created = await tx.contract.create({
         data: {
           tenantId: input.tenantId,
@@ -70,6 +72,12 @@ export class PrismaContractRepository implements ContractRepository {
           adjustmentIndex: input.adjustmentIndex,
           guaranteeType: input.guaranteeType,
           notes: input.notes,
+          lateFeeRate:
+            input.lateFeeRate === undefined ? (defaults?.lateFeeRate ?? null) : input.lateFeeRate,
+          monthlyInterestRate:
+            input.monthlyInterestRate === undefined
+              ? (defaults?.monthlyInterestRate ?? null)
+              : input.monthlyInterestRate,
           status: 'AWAITING_SIGNATURE',
           parties: {
             create: input.parties.map((party) => {

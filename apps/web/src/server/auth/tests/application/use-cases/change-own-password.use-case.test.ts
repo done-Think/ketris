@@ -29,7 +29,7 @@ function createDeps() {
 }
 
 describe('ChangeOwnPasswordUseCase', () => {
-  it('atualiza o hash da senha do usuário autenticado e revoga os refresh tokens dele', async () => {
+  it('updates the password hash of the authenticated user and revokes their refresh tokens', async () => {
     const deps = createDeps()
     const useCase = new ChangeOwnPasswordUseCase(deps.userRepository, deps.passwordHasher)
 
@@ -48,7 +48,7 @@ describe('ChangeOwnPasswordUseCase', () => {
     })
   })
 
-  it('rejeita a troca quando a senha atual está incorreta, sem alterar nada', async () => {
+  it('rejects the change when the current password is wrong, without changing anything', async () => {
     const deps = createDeps()
     vi.mocked(deps.passwordHasher.compare).mockResolvedValue(false)
     const useCase = new ChangeOwnPasswordUseCase(deps.userRepository, deps.passwordHasher)
@@ -61,7 +61,7 @@ describe('ChangeOwnPasswordUseCase', () => {
     expect(deps.userRepository.update).not.toHaveBeenCalled()
   })
 
-  it('rejeita a troca quando o usuário não existe', async () => {
+  it('rejects the change when the user does not exist', async () => {
     const deps = createDeps()
     vi.mocked(deps.userRepository.findById).mockResolvedValue(null)
     const useCase = new ChangeOwnPasswordUseCase(deps.userRepository, deps.passwordHasher)

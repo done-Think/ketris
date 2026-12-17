@@ -15,6 +15,7 @@ export const formats = {
   },
   number: {
     currency: currencyOptions,
+    percentage: { style: 'percent', maximumFractionDigits: 2 },
   },
 } as const
 

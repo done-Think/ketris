@@ -272,3 +272,200 @@ describe('ChargeDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: 'COB-2026-0001' })).toBeVisible()
   })
 })
+
+describe('ChargeDetailsPage late payment charges', () => {
+  const lateFees = {
+    lateFeeRate: 2,
+    monthlyInterestRate: 1,
+    daysLate: 15,
+    lateFee: 56,
+    interest: 14,
+    total: 2870,
+    lateFeeWaived: false,
+    interestWaived: false,
+  }
+  const valueOf = (label: string) => screen.getByText(label).nextSibling
+
+  it('shows the late fee, the interest and the updated total of an overdue charge', async () => {
+    service.getCharge.mockResolvedValue(apiCharge({ status: 'OVERDUE', lateFees }))
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+
+    expect(await screen.findByText('Multa (2%)')).toBeVisible()
+    expect(valueOf('Multa (2%)')).toHaveTextContent('R$ 56,00')
+    expect(valueOf('Juros (1% ao mês, 15 dias)')).toHaveTextContent('R$ 14,00')
+    expect(valueOf('Total atualizado hoje')).toHaveTextContent('R$ 2.870,00')
+  })
+
+  it('shows what was received with the charges of the payment date', async () => {
+    service.getCharge.mockResolvedValue(
+      apiCharge({
+        status: 'PAID',
+        paidAt: '2026-10-15T00:00:00.000Z',
+        paymentMethod: 'PIX',
+        lateFees: { ...lateFees, daysLate: 5, interest: 4.67, total: 2860.67 },
+      }),
+    )
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+
+    expect(await screen.findByText('Total recebido')).toBeVisible()
+    expect(valueOf('Juros (1% ao mês, 5 dias)')).toHaveTextContent('R$ 4,67')
+    expect(valueOf('Total recebido')).toHaveTextContent('R$ 2.860,67')
+  })
+
+  it('does not show late payment lines when there is nothing to add', async () => {
+    service.getCharge.mockResolvedValue(
+      apiCharge({ lateFees: { ...lateFees, daysLate: 0, lateFee: 0, interest: 0, total: 2800 } }),
+    )
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+
+    expect(await screen.findByRole('heading', { name: 'COB-2026-0001' })).toBeVisible()
+    expect(screen.queryByText(/^Multa/)).toBeNull()
+    expect(screen.queryByText('Total atualizado hoje')).toBeNull()
+  })
+
+  it('recalculates the amount due when the payment date changes', async () => {
+    service.getCharge.mockResolvedValue(apiCharge({ status: 'OVERDUE', lateFees }))
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar pagamento' }))
+    const dialog = await screen.findByRole('dialog')
+    const summary = within(dialog).getByRole('group', { name: 'Valor a receber' })
+    const date = within(dialog).getByLabelText('Data do pagamento')
+    const line = (label: string) => within(summary).getByText(label).nextSibling
+
+    expect(line('A receber nesta data')).toHaveTextContent('R$ 2.870,00')
+
+    await userEvent.type(date, '2026-11-09')
+    expect(line('Juros (1% ao mês, 30 dias)')).toHaveTextContent('R$ 28,00')
+    expect(line('A receber nesta data')).toHaveTextContent('R$ 2.884,00')
+
+    await userEvent.clear(date)
+    await userEvent.type(date, '2026-10-10')
+    expect(summary).not.toHaveTextContent('Multa')
+    expect(line('A receber nesta data')).toHaveTextContent('R$ 2.800,00')
+  })
+
+  it('does not show the amount due for a charge without late payment rates', async () => {
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar pagamento' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).queryByRole('group', { name: 'Valor a receber' })).toBeNull()
+  })
+})
+
+describe('ChargeDetailsPage late fee waiver', () => {
+  const lateFees = {
+    lateFeeRate: 2,
+    monthlyInterestRate: 1,
+    daysLate: 15,
+    lateFee: 56,
+    interest: 14,
+    total: 2870,
+    lateFeeWaived: false,
+    interestWaived: false,
+  }
+
+  async function openWaiver() {
+    await userEvent.click(await screen.findByRole('button', { name: 'Dispensar encargos' }))
+    return screen.findByRole('dialog')
+  }
+
+  it('waives the late fee with a reason', async () => {
+    service.getCharge.mockResolvedValue(apiCharge({ status: 'OVERDUE', lateFees }))
+    service.waiveLateFees.mockResolvedValue(
+      apiCharge({ status: 'OVERDUE', lateFees: { ...lateFees, lateFee: 0, total: 2814 } }),
+    )
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    const dialog = await openWaiver()
+
+    await userEvent.click(
+      within(dialog).getByRole('checkbox', { name: /^Multa \(2%\): R\$\s56,00$/ }),
+    )
+    await userEvent.type(within(dialog).getByLabelText('Motivo da dispensa'), 'Primeiro atraso')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dispensar' }))
+
+    await waitFor(() =>
+      expect(service.waiveLateFees).toHaveBeenCalledWith('charge-1', {
+        waiveLateFee: true,
+        waiveInterest: false,
+        reason: 'Primeiro atraso',
+      }),
+    )
+    expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Encargos dispensados', {
+      variant: 'success',
+    })
+  })
+
+  it('asks to choose what to waive and why', async () => {
+    service.getCharge.mockResolvedValue(apiCharge({ status: 'OVERDUE', lateFees }))
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    const dialog = await openWaiver()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dispensar' }))
+
+    expect(await within(dialog).findByText('Escolha a multa, os juros ou os dois')).toBeVisible()
+    expect(within(dialog).getByText('Informe o motivo (mínimo de 3 caracteres)')).toBeVisible()
+    expect(service.waiveLateFees).not.toHaveBeenCalled()
+  })
+
+  it('shows what was already waived instead of offering it again', async () => {
+    service.getCharge.mockResolvedValue(
+      apiCharge({
+        status: 'OVERDUE',
+        lateFees: { ...lateFees, lateFee: 0, total: 2814, lateFeeWaived: true },
+      }),
+    )
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+
+    expect(await screen.findByText('Dispensada')).toBeVisible()
+    const dialog = await openWaiver()
+    expect(within(dialog).getByText(/^Multa \(2%\): R\$\s0,00 · já dispensado$/)).toBeVisible()
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
+  })
+
+  it('offers only what is above zero today', async () => {
+    service.getCharge.mockResolvedValue(
+      apiCharge({
+        status: 'OVERDUE',
+        lateFees: { ...lateFees, monthlyInterestRate: 0, interest: 0, total: 2856 },
+      }),
+    )
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    const dialog = await openWaiver()
+
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
+    expect(
+      within(dialog).getByRole('checkbox', { name: /^Multa \(2%\): R\$\s56,00$/ }),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByText(/^Juros/)).toBeNull()
+  })
+
+  it('does not offer the waiver without late charges or to an agent', async () => {
+    const view = renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    expect(await screen.findByRole('button', { name: 'Registrar pagamento' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Dispensar encargos' })).toBeNull()
+    view.unmount()
+
+    mocks.session.role = 'AGENT'
+    service.getCharge.mockResolvedValue(apiCharge({ status: 'OVERDUE', lateFees }))
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+    expect(await screen.findByText('Total atualizado hoje')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Dispensar encargos' })).toBeNull()
+  })
+
+  it('names the waiver in the history', async () => {
+    service.getHistory.mockResolvedValue({
+      events: [
+        auditEvent({
+          action: 'LATE_FEES_WAIVED',
+          changedFields: ['lateFee', 'interest'],
+          reason: 'Acordo',
+        }),
+      ],
+    })
+    renderWithProviders(<ChargeDetailsPage chargeId="charge-1" />)
+
+    expect(await screen.findByText('Encargos dispensados')).toBeVisible()
+    expect(screen.getByText('Alterou: multa, juros')).toBeVisible()
+  })
+})

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createPlatformAdminRequestSchema } from '../../schemas/create-platform-admin.schema'
 
 describe('createPlatformAdminRequestSchema', () => {
-  it('aceita payload válido', () => {
+  it('accepts a valid payload', () => {
     const result = createPlatformAdminRequestSchema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',
@@ -14,7 +14,7 @@ describe('createPlatformAdminRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita senha curta', () => {
+  it('rejects a short password', () => {
     const result = createPlatformAdminRequestSchema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',
@@ -25,7 +25,7 @@ describe('createPlatformAdminRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita senha acima de 72 bytes mesmo com menos de 72 caracteres', () => {
+  it('rejects a password over 72 bytes even with fewer than 72 characters', () => {
     const result = createPlatformAdminRequestSchema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',

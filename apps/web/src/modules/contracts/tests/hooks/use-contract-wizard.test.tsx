@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { useContractWizard } from '../../hooks/use-contract-wizard'
 import { createContractDefaultValues } from '../../schemas/create-contract-schema'
 
-it('mantém navegação fora dos dados do contrato e impede pular etapas ainda não liberadas', () => {
+it('keeps navigation out of the contract data and prevents skipping steps that are not unlocked yet', () => {
   const { result } = renderHook(() => useContractWizard())
   expect(createContractDefaultValues).not.toHaveProperty('activeStepIndex')
   expect(createContractDefaultValues).not.toHaveProperty('maxStepIndex')
@@ -20,7 +20,7 @@ it('mantém navegação fora dos dados do contrato e impede pular etapas ainda n
   expect(result.current.activeStepIndex).toBe(1)
 })
 
-it('limita o avanço e a volta aos índices válidos do assistente', () => {
+it('limits moving forward and back to the valid wizard indexes', () => {
   const { result } = renderHook(() => useContractWizard())
   act(() => result.current.previous())
   expect(result.current.activeStepIndex).toBe(0)

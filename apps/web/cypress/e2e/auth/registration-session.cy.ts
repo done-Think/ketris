@@ -22,7 +22,7 @@ describeWithMailbox('Auth — cadastro, sessão e prova real de e-mail', () => {
     tenants.forEach((tenantId) => cy.task('cleanupAuthUser', tenantId, { log: false }))
   })
 
-  it('cadastra sem sessão antecipada, rejeita código incorreto e entra após comprovar o e-mail', () => {
+  it('signs up without an early session, rejects a wrong code and logs in after proving the e-mail', () => {
     cy.intercept('POST', '**/api/register').as('register')
     cy.visit('/pt/register/details?profile=owner')
     cy.get('input[name="fullName"]').type('Proprietária E2E')
@@ -65,7 +65,7 @@ describeWithMailbox('Auth — cadastro, sessão e prova real de e-mail', () => {
     })
   })
 
-  it('valida credenciais antes de oferecer contas e estabelece sessão na imobiliária escolhida', () => {
+  it('validates credentials before offering accounts and starts the session in the chosen agency', () => {
     const loginTenants: string[] = []
     cy.task<string>(
       'seedAuthUser',
@@ -104,7 +104,7 @@ describeWithMailbox('Auth — cadastro, sessão e prova real de e-mail', () => {
     })
   })
 
-  it('só revela contas após o código e redefine a senha apenas na conta escolhida', () => {
+  it('reveals accounts only after the code and resets the password only on the chosen account', () => {
     const recoveryEmail = `recover-${suffix}@auth.example.test`
     cy.task<string>(
       'seedAuthUser',
@@ -159,7 +159,7 @@ describeWithMailbox('Auth — cadastro, sessão e prova real de e-mail', () => {
     })
   })
 
-  it('permite confirmação pública de e-mail iniciada pela gestão sem criar sessão para o destinatário', () => {
+  it('allows a public e-mail confirmation started by management without creating a session for the recipient', () => {
     const managerEmail = `manager-${suffix}@auth.example.test`
     cy.task<string>(
       'seedAuthUser',

@@ -1,5 +1,6 @@
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import BlockRoundedIcon from '@mui/icons-material/BlockRounded'
+import MoneyOffRoundedIcon from '@mui/icons-material/MoneyOffRounded'
 import PaymentRoundedIcon from '@mui/icons-material/PaymentRounded'
 import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
 import { Button, Stack, Typography } from '@mui/material'
@@ -10,6 +11,7 @@ import { useRouter } from '@/i18n/navigation'
 import { useFinancialFormat } from '../hooks/use-financial-format'
 import { styles } from '../styles/charge-details.styles'
 import type { ChargeDetailHeaderProps } from '../types/charge'
+import { hasLateCharges } from '../utils/charge-late-fees'
 import { ChargeStatusChip } from './ChargeStatusChip'
 
 export function ChargeDetailHeader({
@@ -19,6 +21,7 @@ export function ChargeDetailHeader({
   onRegisterPayment,
   onReversePayment,
   onCancel,
+  onWaiveLateFees,
 }: ChargeDetailHeaderProps) {
   const t = useTranslations('charges.details')
   const format = useFinancialFormat()
@@ -67,6 +70,16 @@ export function ChargeDetailHeader({
                 onClick={onCancel}
               >
                 {t('cancelCharge')}
+              </Button>
+            ) : null}
+            {charge.open && hasLateCharges(charge.lateFees) ? (
+              <Button
+                variant="outlined"
+                color="secondary"
+                startIcon={<MoneyOffRoundedIcon />}
+                onClick={onWaiveLateFees}
+              >
+                {t('waiveLateFees')}
               </Button>
             ) : null}
             {charge.status === 'paid' ? (
