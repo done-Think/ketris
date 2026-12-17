@@ -6,6 +6,7 @@ import type {
   ChargeReceipt,
   FinancialSummary,
 } from '../types/charge-entity'
+import type { LateFeeSettings } from '../types/late-fee-settings'
 
 function receiptResponse(receipt: ChargeReceipt | null) {
   return receipt
@@ -43,6 +44,7 @@ export function toChargeResponse(charge: Charge) {
     propertyAddress: charge.propertyAddress,
     payerName: charge.payerName,
     payerEmail: charge.payerEmail,
+    lateFees: charge.lateFees,
   }
 }
 
@@ -62,6 +64,7 @@ export function toChargeListResponse(result: ChargeListResult<ChargeListItem>) {
       propertyTitle: item.propertyTitle,
       receipt: receiptResponse(item.receipt),
       updatedAt: item.updatedAt.toISOString(),
+      lateFees: item.lateFees,
     })),
     totalCount: result.totalCount,
     statusCounts: result.statusCounts,
@@ -96,5 +99,13 @@ export function toFinancialSummaryResponse(summary: FinancialSummary) {
       amount: due.amount,
       status: due.status,
     })),
+  }
+}
+
+export function toLateFeeSettingsResponse(settings: LateFeeSettings) {
+  return {
+    lateFeeRate: settings.lateFeeRate,
+    monthlyInterestRate: settings.monthlyInterestRate,
+    updatedAt: settings.updatedAt?.toISOString() ?? null,
   }
 }

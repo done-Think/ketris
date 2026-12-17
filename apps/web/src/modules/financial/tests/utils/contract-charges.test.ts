@@ -21,6 +21,7 @@ function row(overrides: Partial<ChargeListRow>): ChargeListRow {
     dueDate: '2026-01-10',
     status: 'pending',
     receipt: null,
+    lateFees: null,
     ...overrides,
   }
 }

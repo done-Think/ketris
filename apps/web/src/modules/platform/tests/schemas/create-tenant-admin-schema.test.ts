@@ -5,7 +5,7 @@ import { createTenantAdminSchema } from '../../schemas/create-tenant-admin-schem
 const schema = createTenantAdminSchema((key) => key)
 
 describe('createTenantAdminSchema', () => {
-  it('aceita payload válido com senhas coincidentes', () => {
+  it('accepts a valid payload with matching passwords', () => {
     const result = schema.safeParse({
       name: 'Admin da Imobiliária',
       email: 'admin@imobiliaria.dev',
@@ -16,7 +16,7 @@ describe('createTenantAdminSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita quando as senhas não coincidem', () => {
+  it('rejects when the passwords do not match', () => {
     const result = schema.safeParse({
       name: 'Admin da Imobiliária',
       email: 'admin@imobiliaria.dev',

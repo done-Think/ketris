@@ -5,8 +5,8 @@ const key = Buffer.alloc(32, 7).toString('base64')
 const context = { tenantId: 'agency', partyId: 'party' }
 const cpf = '529.982.247-25'
 
-describe('proteção dos CPFs de Contracts', () => {
-  it('preserva o valor ao descriptografar e usa um nonce novo em cada gravação', () => {
+describe('Contracts CPF protection', () => {
+  it('keeps the value when decrypting and uses a new nonce on each write', () => {
     const protector = new AesContractDataProtector(key)
     const first = protector.encryptCpf(cpf, context)
     const second = protector.encryptCpf(cpf, context)
@@ -16,7 +16,7 @@ describe('proteção dos CPFs de Contracts', () => {
     expect(protector.decryptCpf(second, context)).toBe(cpf)
   })
 
-  it('recusa troca de tenant, parte, chave ou alteração do conteúdo criptografado', () => {
+  it('refuses a changed tenant, party or key, or tampered encrypted content', () => {
     const protector = new AesContractDataProtector(key)
     const encrypted = protector.encryptCpf(cpf, context)
     for (const other of [
@@ -35,7 +35,7 @@ describe('proteção dos CPFs de Contracts', () => {
     expect(() => protector.decryptCpf(parts.join(':'), context)).toThrow()
   })
 
-  it('bloqueia novas gravações com chave inválida sem expor dados sensíveis no erro', () => {
+  it('blocks new writes with an invalid key without exposing sensitive data in the error', () => {
     expect(() => new AesContractDataProtector('short').encryptCpf(cpf, context)).toThrow(
       'Não foi possível acessar a proteção',
     )
@@ -47,7 +47,7 @@ describe('proteção dos CPFs de Contracts', () => {
     }
   })
 
-  it('permite leitura dos legados durante a migração sem atribuir proteção inexistente', () => {
+  it('allows reading legacy values during the migration without claiming protection they do not have', () => {
     expect(new AesContractDataProtector('short').decryptCpf(cpf, context)).toBe(cpf)
   })
 })

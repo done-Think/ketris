@@ -41,7 +41,7 @@ function createDeps(overrides?: { findById?: UserRepository['findById'] }, hasPo
 }
 
 describe('DeactivateUserUseCase', () => {
-  it('desativa o usuário e revoga todos os refresh tokens dele', async () => {
+  it('deactivates the user and revokes all their refresh tokens', async () => {
     const deps = createDeps()
     const useCase = new DeactivateUserUseCase(deps.userRepository, deps.portfolioReader)
 
@@ -59,7 +59,7 @@ describe('DeactivateUserUseCase', () => {
     })
   })
 
-  it('lança ForbiddenError quando o ator não é OWNER', async () => {
+  it('throws ForbiddenError when the actor is not OWNER', async () => {
     const deps = createDeps()
     const useCase = new DeactivateUserUseCase(deps.userRepository, deps.portfolioReader)
 
@@ -74,7 +74,7 @@ describe('DeactivateUserUseCase', () => {
     expect(deps.userRepository.deactivate).not.toHaveBeenCalled()
   })
 
-  it('lança CannotDeactivateSelfError quando o ator tenta desativar a própria conta', async () => {
+  it('throws CannotDeactivateSelfError when the actor tries to deactivate their own account', async () => {
     const deps = createDeps()
     const useCase = new DeactivateUserUseCase(deps.userRepository, deps.portfolioReader)
 
@@ -89,7 +89,7 @@ describe('DeactivateUserUseCase', () => {
     expect(deps.userRepository.deactivate).not.toHaveBeenCalled()
   })
 
-  it('lança UserNotFoundError quando o alvo não existe, é de outro tenant', async () => {
+  it('throws UserNotFoundError when the target does not exist or belongs to another tenant', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new DeactivateUserUseCase(deps.userRepository, deps.portfolioReader)
 
@@ -103,7 +103,7 @@ describe('DeactivateUserUseCase', () => {
     ).rejects.toThrow(UserNotFoundError)
   })
 
-  it('exige a transferência da carteira antes de desativar quem ainda tem imóveis, leads ou eventos', async () => {
+  it('requires a portfolio transfer before deactivating a user who still has properties, leads or events', async () => {
     const deps = createDeps(undefined, true)
     const useCase = new DeactivateUserUseCase(deps.userRepository, deps.portfolioReader)
 

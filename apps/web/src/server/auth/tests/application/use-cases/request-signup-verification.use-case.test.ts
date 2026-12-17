@@ -20,7 +20,7 @@ function setup() {
 }
 
 describe('RequestSignupVerificationUseCase', () => {
-  it('procura somente a conta do tenant e persiste prova antes de enviar e-mail', async () => {
+  it('looks up only the tenant account and persists the proof before sending the e-mail', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.users.findByEmail).toHaveBeenCalledWith(input.email, 't1')
@@ -36,20 +36,20 @@ describe('RequestSignupVerificationUseCase', () => {
     account({ emailVerifiedAt: null, active: false }),
     account({ emailVerifiedAt: null, tenantStatus: 'SUSPENDED' }),
     account({ emailVerifiedAt: null, tenantStatus: 'CANCELED' }),
-  ])('não revela nem envia para conta inelegível', async (user) => {
+  ])('neither reveals nor sends to an ineligible account', async (user) => {
     const d = setup()
     vi.mocked(d.users.findByEmail).mockResolvedValue(user)
     await expect(d.useCase.execute(input)).resolves.toBeUndefined()
     expect(d.codes.replace).not.toHaveBeenCalled()
     expect(d.mailer.send).not.toHaveBeenCalled()
   })
-  it('respeita o intervalo de reenvio e não envia quando a prova não foi criada', async () => {
+  it('respects the resend interval and does not send when the proof was not created', async () => {
     const d = setup()
     vi.mocked(d.codes.replace).mockResolvedValue(null)
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED' })
     expect(d.mailer.send).not.toHaveBeenCalled()
   })
-  it('distingue indisponibilidade da entrega sem encobrir falha do banco', async () => {
+  it('tells delivery unavailability apart without hiding a database failure', async () => {
     const d = setup()
     const delivery = new Error('transporte indisponível')
     vi.mocked(d.mailer.send).mockRejectedValue(delivery)

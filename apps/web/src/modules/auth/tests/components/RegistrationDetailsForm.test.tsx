@@ -19,7 +19,7 @@ function renderForm(profile: RegistrationProfileId, onSubmit?: (values: unknown)
 }
 
 describe('RegistrationDetailsForm', () => {
-  it('exibe os campos da segunda etapa e a regra de CRECI do corretor', () => {
+  it('shows the second step fields and the broker CRECI rule', () => {
     renderForm('broker')
 
     expect(screen.getByLabelText(/Nome completo/)).toBeInTheDocument()
@@ -30,7 +30,7 @@ describe('RegistrationDetailsForm', () => {
     expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
   })
 
-  it('botão de criar conta fica desabilitado até os termos serem aceitos', async () => {
+  it('keeps the create account button disabled until the terms are accepted', async () => {
     const user = setupUser()
     renderForm('broker')
 
@@ -44,7 +44,7 @@ describe('RegistrationDetailsForm', () => {
     expect(submitButton).toBeDisabled()
   })
 
-  it('valida os campos obrigatórios antes de continuar', async () => {
+  it('validates the required fields before continuing', async () => {
     const user = setupUser()
     const submit = vi.fn()
     renderForm('broker', submit)
@@ -61,7 +61,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it.each(['owner', 'renter', 'developer'] as const)(
-    'não exibe o campo CRECI para o perfil %s',
+    'does not show the CRECI field for the %s profile',
     (profile) => {
       renderForm(profile)
 
@@ -69,13 +69,13 @@ describe('RegistrationDetailsForm', () => {
     },
   )
 
-  it('exibe o campo CRECI para imobiliária', () => {
+  it('shows the CRECI field for an agency', () => {
     renderForm('agency')
 
     expect(screen.getByLabelText(/CRECI/)).toBeInTheDocument()
   })
 
-  it('alterna a visibilidade de senha e confirmar senha de forma independente', async () => {
+  it('toggles the visibility of password and password confirmation independently', async () => {
     const user = setupUser()
     renderForm('broker')
 
@@ -98,7 +98,7 @@ describe('RegistrationDetailsForm', () => {
     expect(confirmationInput).toHaveAttribute('type', 'text')
   })
 
-  it('envia dados válidos e normalizados para um proprietário', async () => {
+  it('submits valid, normalized data for a property owner', async () => {
     const user = setupUser()
     const submit = vi.fn()
     renderForm('owner', submit)
@@ -128,7 +128,7 @@ describe('RegistrationDetailsForm', () => {
     })
   }, 20000)
 
-  it('pede um único campo de CPF ou CNPJ para broker, com máscara que reconhece os dois', () => {
+  it('asks a broker for a single CPF or CNPJ field, with a mask that recognizes both', () => {
     renderForm('broker')
 
     const document = screen.getByLabelText(/CPF \/ CNPJ/)
@@ -138,7 +138,7 @@ describe('RegistrationDetailsForm', () => {
     expect(document).toHaveValue('11.222.333/0001-81')
   })
 
-  it.each(['owner', 'renter'] as const)('pede CPF e não CNPJ para %s', (profile) => {
+  it.each(['owner', 'renter'] as const)('asks for CPF and not CNPJ for %s', (profile) => {
     renderForm(profile)
 
     expect(screen.getByLabelText(/CPF/)).toBeInTheDocument()
@@ -146,7 +146,7 @@ describe('RegistrationDetailsForm', () => {
   })
 
   it.each(['agency', 'developer', 'condoManager'] as const)(
-    'pede CNPJ e não CPF para %s',
+    'asks for CNPJ and not CPF for %s',
     (profile) => {
       renderForm(profile)
 
@@ -155,7 +155,7 @@ describe('RegistrationDetailsForm', () => {
     },
   )
 
-  it('mostra o campo de nome da empresa para imobiliária, mas não para proprietário', () => {
+  it('shows the company name field for an agency, but not for a property owner', () => {
     const { rerender } = render(
       <QueryClientProvider client={new QueryClient()}>
         <RegistrationDetailsForm profile="agency" />
@@ -171,7 +171,7 @@ describe('RegistrationDetailsForm', () => {
     expect(screen.queryByLabelText(/Nome da empresa/)).not.toBeInTheDocument()
   })
 
-  it('mostra o campo de buscar imobiliária apenas para corretor', () => {
+  it('shows the agency search field only for a broker', () => {
     const { rerender } = render(
       <QueryClientProvider client={new QueryClient()}>
         <RegistrationDetailsForm profile="broker" />

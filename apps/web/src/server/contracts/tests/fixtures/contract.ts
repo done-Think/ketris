@@ -39,6 +39,8 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
     adjustmentIndex: 'IPCA',
     guaranteeType: 'DEPOSIT',
     notes: null,
+    lateFeeRate: null,
+    monthlyInterestRate: null,
     status: 'AWAITING_SIGNATURE',
     activatedAt: null,
     activatedBy: null,

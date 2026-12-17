@@ -91,6 +91,19 @@ export const chargeReasonRequestSchema = z
   .strict()
   .openapi('ChargeReasonRequest')
 
+export const waiveChargeLateFeesRequestSchema = z
+  .object({
+    waiveLateFee: z.boolean().openapi({ description: 'Dispensa a multa por atraso.' }),
+    waiveInterest: z.boolean().openapi({ description: 'Dispensa os juros por atraso.' }),
+    reason: z.string().trim().min(3).max(500),
+  })
+  .strict()
+  .refine((value) => value.waiveLateFee || value.waiveInterest, {
+    ...validationRefinement('lateFeeWaiverChoiceRequired'),
+    path: ['waiveLateFee'],
+  })
+  .openapi('WaiveChargeLateFeesRequest')
+
 export const listChargesQuerySchema = z
   .object({
     type: chargeTypeSchema.optional(),

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { ContractActions } from '../../components/ContractActions'
 import { ContractStepsNav } from '../../components/ContractStepsNav'
 
-describe('navegação do cadastro de contratos', () => {
-  it('impede selecionar uma etapa ainda não liberada e permite voltar à etapa anterior', () => {
+describe('contract wizard navigation', () => {
+  it('prevents selecting a step that is not unlocked yet and allows going back to the previous step', () => {
     const select = vi.fn()
     render(<ContractStepsNav activeStepIndex={1} maxStepIndex={1} onStepSelect={select} />)
     const opportunity = screen.getByRole('button', { name: /Oportunidade/i })
@@ -16,7 +16,7 @@ describe('navegação do cadastro de contratos', () => {
     expect(select).toHaveBeenCalledTimes(1)
   })
 
-  it('mostra avanço nas etapas e bloqueia o envio final enquanto grava', () => {
+  it('shows step progress and blocks the final submit while saving', () => {
     const next = vi.fn(),
       previous = vi.fn()
     const { rerender } = render(

@@ -1,6 +1,6 @@
 import { waitForHydration } from '../../support/hydration'
 describe(
-  'Imóveis: cadastro, publicação e inativação',
+  'Properties: creation, publication and inactivation',
   {
     defaultCommandTimeout: 20000,
     pageLoadTimeout: 120000,
@@ -39,7 +39,7 @@ describe(
       if (tenantId) cy.task('cleanupAuthUser', tenantId)
     })
 
-    it('salva rascunho, publica no detalhe e inativa sem apagar o registro', () => {
+    it('saves a draft, publishes it from the detail page and inactivates it without deleting the record', () => {
       cy.intercept('POST', '**/api/auth/login').as('login')
       cy.visit('/pt/login?callbackUrl=/dashboard/properties/new')
       waitForHydration('input[name="email"]')

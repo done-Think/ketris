@@ -26,7 +26,7 @@ function subscriptions(
 }
 
 describe('GetPlatformFinanceUseCase', () => {
-  it('resume a receita e lista as contas cobráveis da maior mensalidade para a menor', async () => {
+  it('summarizes the revenue and lists the billable accounts from the highest monthly fee to the lowest', async () => {
     const tenantRepository: PlatformTenantRepository = {
       findMany: vi.fn().mockResolvedValue([
         {
@@ -100,7 +100,7 @@ describe('GetPlatformFinanceUseCase', () => {
     ])
   })
 
-  it('mede o churn pelo histórico: reativar não apaga o cancelamento do mês', async () => {
+  it('measures churn from the history: reactivating does not erase the cancellation of the month', async () => {
     const tenantRepository: PlatformTenantRepository = {
       findMany: vi.fn().mockResolvedValue([
         {

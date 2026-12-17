@@ -1,3 +1,4 @@
+import { formats } from '@/i18n/formats'
 import { formatCurrency } from '@shared/lib/utils/format'
 import { useFormatter } from 'next-intl'
 import { useCallback, useMemo } from 'react'
@@ -42,6 +43,10 @@ export function useFinancialFormat() {
       }),
     [format],
   )
+  const rate = useCallback(
+    (value: number) => format.number(value / 100, formats.number.percentage),
+    [format],
+  )
   const fileSize = useCallback(
     (bytes: number) =>
       bytes >= 1024 * 1024
@@ -51,7 +56,7 @@ export function useFinancialFormat() {
   )
 
   return useMemo(
-    () => ({ currency, date, dayMonth, dateTime, month, shortMonth, percent, fileSize }),
-    [currency, date, dayMonth, dateTime, month, shortMonth, percent, fileSize],
+    () => ({ currency, date, dayMonth, dateTime, month, shortMonth, percent, rate, fileSize }),
+    [currency, date, dayMonth, dateTime, month, shortMonth, percent, rate, fileSize],
   )
 }

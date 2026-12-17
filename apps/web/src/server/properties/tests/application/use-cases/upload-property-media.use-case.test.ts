@@ -41,7 +41,7 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(result.url).toBe('/api/properties/media/properties/tenant-1/uuid-photo.jpg')
   })
 
-  it('bloqueia RENTER ao tentar enviar mídia', async () => {
+  it('blocks a RENTER from uploading media', async () => {
     const storage = createStorage()
     const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
 
@@ -51,7 +51,7 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(storage.upload).not.toHaveBeenCalled()
   })
 
-  it('rejeita arquivo vazio', async () => {
+  it('rejects an empty file', async () => {
     const storage = createStorage()
     const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
 
@@ -61,7 +61,7 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(storage.upload).not.toHaveBeenCalled()
   })
 
-  it('rejeita arquivo maior que 8MB', async () => {
+  it('rejects a file larger than 8MB', async () => {
     const storage = createStorage()
     const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
 
@@ -71,7 +71,7 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(storage.upload).not.toHaveBeenCalled()
   })
 
-  it('rejeita formato não suportado', async () => {
+  it('rejects an unsupported format', async () => {
     const storage = createStorage()
     const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
 
@@ -81,14 +81,17 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(storage.upload).not.toHaveBeenCalled()
   })
 
-  it.each(['image/jpeg', 'image/png', 'image/webp'])('aceita o formato %s', async (contentType) => {
-    const storage = createStorage()
-    const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
+  it.each(['image/jpeg', 'image/png', 'image/webp'])(
+    'accepts the %s format',
+    async (contentType) => {
+      const storage = createStorage()
+      const useCase = new UploadPropertyMediaUseCase(storage, createImageSanitizer())
 
-    await expect(useCase.execute({ ...baseInput, contentType })).resolves.toBeDefined()
-  })
+      await expect(useCase.execute({ ...baseInput, contentType })).resolves.toBeDefined()
+    },
+  )
 
-  it('rejeita conteúdo que não é imagem mesmo com tipo de imagem informado', async () => {
+  it('rejects non-image content even with an image content type', async () => {
     const storage = createStorage()
     const images = createImageSanitizer(null)
     const useCase = new UploadPropertyMediaUseCase(storage, images)
@@ -103,7 +106,7 @@ describe('UploadPropertyMediaUseCase', () => {
     expect(storage.upload).not.toHaveBeenCalled()
   })
 
-  it('grava a imagem limpa, com o nome e o tipo detectados, não o arquivo enviado', async () => {
+  it('stores the sanitized image with the detected name and type, not the uploaded file', async () => {
     const storage = createStorage()
     const clean = {
       filename: 'photo.webp',
@@ -121,7 +124,7 @@ describe('UploadPropertyMediaUseCase', () => {
     { actorRole: 'RENTER' as const },
     { contentType: 'application/pdf' },
     { body: Buffer.alloc(0) },
-  ])('não abre o arquivo quando a entrada já é recusada: %j', async (invalid) => {
+  ])('does not open the file when the input is already rejected: %j', async (invalid) => {
     const images = createImageSanitizer()
     const useCase = new UploadPropertyMediaUseCase(createStorage(), images)
 

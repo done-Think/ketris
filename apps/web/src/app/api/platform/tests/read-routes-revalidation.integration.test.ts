@@ -23,7 +23,7 @@ type Handler = (
   context: { params: Promise<{ id: string }> },
 ) => Promise<Response>
 
-describe('rotas GET do platform revalidam o admin no banco (DTK-290)', () => {
+describe('platform GET routes revalidate the admin in the database (DTK-290)', () => {
   const tokenService = new JosePlatformTokenService()
   const adminIds: string[] = []
   let tenantId: string
@@ -90,12 +90,12 @@ describe('rotas GET do platform revalidam o admin no banco (DTK-290)', () => {
     return handler(request, { params: Promise.resolve({ id }) })
   }
 
-  it.each(allReads)('%s sem token responde 401', async (path, handler) => {
+  it.each(allReads)('%s without a token responds 401', async (path, handler) => {
     expect((await call(handler, path, null)).status).toBe(401)
   })
 
   it.each(allReads)(
-    '%s com admin desativado depois do login responde 401',
+    '%s with an admin deactivated after login responds 401',
     async (path, handler) => {
       const { admin, token } = await createAdmin('ADMIN')
       expect((await call(handler, path, token)).status).not.toBe(401)
@@ -106,14 +106,14 @@ describe('rotas GET do platform revalidam o admin no banco (DTK-290)', () => {
     },
   )
 
-  it.each(allReads)('%s com token de admin removido responde 401', async (path, handler) => {
+  it.each(allReads)('%s with a token of a removed admin responds 401', async (path, handler) => {
     const { admin, token } = await createAdmin('ADMIN')
     await prisma.platformAdmin.delete({ where: { id: admin.id } })
 
     expect((await call(handler, path, token)).status).toBe(401)
   })
 
-  it.each(operationalReads)('%s é lido por qualquer papel ativo', async (path, handler) => {
+  it.each(operationalReads)('%s is readable by any active role', async (path, handler) => {
     for (const role of ['ADMIN', 'ADMIN_AGENT', 'AGENT'] as const) {
       const { token } = await createAdmin(role)
       expect((await call(handler, path, token)).status, `${role} em ${path}`).toBe(200)
@@ -121,7 +121,7 @@ describe('rotas GET do platform revalidam o admin no banco (DTK-290)', () => {
   })
 
   it.each(sensitiveReads)(
-    '%s responde 403 ao papel AGENT e 200 aos demais',
+    '%s responds 403 to the AGENT role and 200 to the others',
     async (path, handler) => {
       const agent = await createAdmin('AGENT')
       expect((await call(handler, path, agent.token)).status).toBe(403)
@@ -133,7 +133,7 @@ describe('rotas GET do platform revalidam o admin no banco (DTK-290)', () => {
     },
   )
 
-  it('um admin rebaixado perde na hora o acesso às leituras sensíveis', async () => {
+  it('a demoted admin loses access to sensitive reads immediately', async () => {
     const { admin, token } = await createAdmin('ADMIN_AGENT')
     expect((await call(getFinance as Handler, '/finance', token)).status).toBe(200)
 

@@ -12,7 +12,7 @@ function apiError(code: string) {
   })
 }
 
-it('traduz a conta de dono de imóvel não encontrada no vínculo do locador', () => {
+it('translates the property owner account not found error in the landlord link', () => {
   const t = vi.fn((key: string) => `msg:${key}`)
   expect(contractError(apiError('CONTRACT_LANDLORD_USER_NOT_FOUND'), t)).toBe(
     'msg:CONTRACT_LANDLORD_USER_NOT_FOUND',

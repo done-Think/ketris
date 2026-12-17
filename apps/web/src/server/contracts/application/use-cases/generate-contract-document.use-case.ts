@@ -13,6 +13,7 @@ import type {
   ContractDocumentStorage,
 } from '../ports/contract-document-storage.port'
 import type { ContractPdfRenderer } from '../ports/contract-pdf-renderer.port'
+import type { ContractLateFeeDefaults } from '../ports/contract-late-fee-defaults.port'
 
 /**
  * Generates the standard lease PDF from the registered data and stores it as a new document
@@ -26,6 +27,7 @@ export class GenerateContractDocumentUseCase {
     private readonly storage: ContractDocumentStorage,
     private readonly renderer: ContractPdfRenderer,
     private readonly ids: ContractDocumentIds,
+    private readonly lateFeeDefaults: ContractLateFeeDefaults,
   ) {}
 
   async execute(input: ContractMutationActor) {
@@ -39,7 +41,8 @@ export class GenerateContractDocumentUseCase {
     if (!contract) throw new ContractNotFoundError()
     assertContractEditable(contract)
 
-    const bytes = await this.renderer.render(buildContractTemplate(contract))
+    const accountRates = await this.lateFeeDefaults.find(contract.tenantId)
+    const bytes = await this.renderer.render(buildContractTemplate(contract, accountRates))
     const sha256 = createHash('sha256').update(bytes).digest('hex')
     const prefix = `contrato-${contract.code}-v`
     const version =

@@ -137,7 +137,10 @@
       "endAfterStart": "O término deve ser posterior ao início.",
       "amountTooLarge": "O valor máximo é 9.999.999.999,99.",
       "amountPrecision": "Use no máximo duas casas decimais.",
-      "partiesSamePerson": "Locador, locatário e fiador precisam ser pessoas diferentes"
+      "partiesSamePerson": "Locador, locatário e fiador precisam ser pessoas diferentes",
+      "rateInvalid": "Use um número com até 2 casas decimais, como 2 ou 2,5",
+      "lateFeeRateTooHigh": "A multa vai até 20%",
+      "monthlyInterestRateTooHigh": "Os juros vão até 10% ao mês"
     },
     "actions": {
       "back": "Voltar",
@@ -205,6 +208,18 @@
         "ipca": "IPCA",
         "igpm": "IGP-M",
         "inpc": "INPC"
+      },
+      "lateFees": {
+        "description": "Encargos por atraso. Deixe vazio para seguir o padrão da conta.",
+        "defaultPlaceholder": "Padrão da conta",
+        "lateFeeRate": {
+          "label": "Multa por atraso",
+          "hint": "De 0% a 20%"
+        },
+        "monthlyInterestRate": {
+          "label": "Juros por atraso",
+          "hint": "De 0% a 10% ao mês"
+        }
       }
     },
     "review": {
@@ -226,7 +241,10 @@
         "end": "Término",
         "adjustment": "Reajuste",
         "notes": "Observações",
-        "amount": "Valor"
+        "amount": "Valor",
+        "lateFeeRate": "Multa por atraso",
+        "monthlyInterestRate": "Juros ao mês",
+        "accountDefault": "Padrão da conta"
       }
     },
     "discardDialog": {
@@ -295,7 +313,11 @@
       "termination": "Distrato registrado e contrato encerrado. Multa rescisória: {penalty}.",
       "terminationScheduled": "Distrato registrado. O contrato será encerrado na data de saída. Multa rescisória: {penalty}.",
       "noPenalty": "sem multa"
-    }
+    },
+    "lateFeeRate": "Multa por atraso",
+    "monthlyInterestRate": "Juros por atraso",
+    "monthlyRate": "{rate} ao mês",
+    "accountDefault": "Padrão da conta"
   },
   "documents": {
     "chooseFile": "Escolher arquivo",
@@ -352,7 +374,8 @@
       "MANUAL_SIGNATURE_REGISTERED": "Assinatura registrada manualmente",
       "DOCUMENT_UPLOADED": "Documento enviado",
       "CANCELLED": "Contrato cancelado",
-      "CLOSED": "Contrato encerrado"
+      "CLOSED": "Contrato encerrado",
+      "IMPORTED": "Contrato importado de planilha"
     },
     "page": "Ir para a página {page}",
     "navigation": {
@@ -373,7 +396,9 @@
       "parties": "Partes e vínculos",
       "status": "Status",
       "documents": "Documentos",
-      "other": "Outros dados"
+      "other": "Outros dados",
+      "lateFeeRate": "Multa por atraso",
+      "monthlyInterestRate": "Juros por atraso"
     },
     "changes": "Dados alterados: {fields}"
   },

@@ -12,7 +12,7 @@ import { GET } from '../../finance/route'
 import { GET as getOverview } from '../../overview/route'
 import { PATCH as patchAccount } from '../../tenants/[id]/account/route'
 
-describe('GET /api/platform/finance (integração)', () => {
+describe('GET /api/platform/finance (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -51,11 +51,11 @@ describe('GET /api/platform/finance (integração)', () => {
     )
   }
 
-  it('retorna 401 sem token de platform admin', async () => {
+  it('returns 401 without a platform admin token', async () => {
     expect((await getFinance(null)).status).toBe(401)
   })
 
-  it('cobra pelo plano do tipo de conta e soma no MRR só as contas ativas', async () => {
+  it('charges by the account type plan and adds only active accounts to the MRR', async () => {
     // The plans test edits the INDIVIDUAL plan while the files run in parallel, so use BROKER.
     const plan = await prisma.platformPlan.findUniqueOrThrow({
       where: { accountType: 'BROKER' },
@@ -98,7 +98,7 @@ describe('GET /api/platform/finance (integração)', () => {
     expect(accounts.some((account) => account.slug === 'locatarios')).toBe(false)
   })
 
-  it('a visão geral traz o MRR e o churn calculados pelos planos', async () => {
+  it('the overview shows the MRR and churn calculated from the plans', async () => {
     const response = await getOverview(
       new NextRequest('http://localhost/api/platform/overview', {
         headers: { authorization: `Bearer ${actorToken}` },
@@ -111,7 +111,7 @@ describe('GET /api/platform/finance (integração)', () => {
     expect(overview.metrics).toHaveProperty('churnRate')
   })
 
-  it('mede o churn pelo histórico: reativar não muda a base nem apaga o cancelamento', async () => {
+  it('measures churn from the history: reactivating neither changes the base nor erases the cancellation', async () => {
     const month = monthBoundsInTimeZone(new Date())
     const beforeMonth = new Date(month.start.getTime() - 30 * 24 * 60 * 60 * 1000)
     const churnTenantIds = new Set<string>()

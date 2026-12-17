@@ -37,6 +37,8 @@ export interface ContractEditData {
   adjustmentIndex: AdjustmentIndex
   guaranteeType: ContractGuaranteeType
   notes: string | null
+  lateFeeRate?: number | null
+  monthlyInterestRate?: number | null
   parties: NewContractParty[]
 }
 

@@ -1,4 +1,6 @@
+import { formats } from '@/i18n/formats'
 import { formatCurrency } from '@shared/lib/utils/format'
+import { parseRateText } from '@shared/schemas/late-fee-rate-schema'
 import { parseContractFormDate } from '../../utils/contract-date'
 import { formatContractOption } from '../../utils/contract-option-message'
 import { styles } from '../../styles/review-step.styles'
@@ -44,6 +46,11 @@ export function ReviewStep({ control }: ContractStepReviewProps) {
     const date = parseContractFormDate(value)
     return date ? formatter.dateTime(date, { dateStyle: 'short', timeZone: 'UTC' }) : value
   }
+  function rateLabel(text: string) {
+    const rate = parseRateText(text)
+    if (rate === null) return t('labels.accountDefault')
+    return Number.isNaN(rate) ? text : formatter.number(rate / 100, formats.number.percentage)
+  }
   const hasActiveGuarantor = values.hasGuarantor || values.guaranteeType === 'GUARANTOR'
 
   const partiesItems = [
@@ -81,6 +88,8 @@ export function ReviewStep({ control }: ContractStepReviewProps) {
             label: t('labels.guarantee'),
             value: formatContractOption('guaranteeTypeOptions', values.guaranteeType, tConditions),
           },
+          { label: t('labels.lateFeeRate'), value: rateLabel(values.lateFeeRate) },
+          { label: t('labels.monthlyInterestRate'), value: rateLabel(values.monthlyInterestRate) },
         ]}
       />
       <ReviewPanel

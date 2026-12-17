@@ -33,7 +33,7 @@ function createDeps(findById?: UserRepository['findById']) {
 }
 
 describe('GetUserUseCase', () => {
-  it('permite consultar o próprio perfil sem acesso de gestão', async () => {
+  it('lets a user read their own profile without management access', async () => {
     const deps = createDeps(vi.fn().mockResolvedValue({ ...owner, role: 'AGENT' }))
     const result = await new GetUserUseCase(deps.userRepository).execute({
       actorId: owner.id,
@@ -44,7 +44,7 @@ describe('GetUserUseCase', () => {
     expect(result.id).toBe(owner.id)
   })
 
-  it('mantém isolamento de tenant na leitura do próprio perfil', async () => {
+  it('keeps tenant isolation when a user reads their own profile', async () => {
     const deps = createDeps()
     await expect(
       new GetUserUseCase(deps.userRepository).execute({
@@ -56,7 +56,7 @@ describe('GetUserUseCase', () => {
     ).rejects.toThrow(UserNotFoundError)
   })
 
-  it('retorna o usuário quando ele existe no tenant do ator', async () => {
+  it('returns the user when they exist in the actor tenant', async () => {
     const deps = createDeps()
     const useCase = new GetUserUseCase(deps.userRepository)
 
@@ -70,7 +70,7 @@ describe('GetUserUseCase', () => {
     expect(result).not.toHaveProperty('passwordHash')
   })
 
-  it('lança ForbiddenError quando o ator não é o dono da imobiliária', async () => {
+  it('throws ForbiddenError when the actor is not the agency owner', async () => {
     const deps = createDeps()
     const useCase = new GetUserUseCase(deps.userRepository)
 
@@ -79,7 +79,7 @@ describe('GetUserUseCase', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
-  it('lança UserNotFoundError quando o usuário não existe', async () => {
+  it('throws UserNotFoundError when the user does not exist', async () => {
     const deps = createDeps(vi.fn().mockResolvedValue(null))
     const useCase = new GetUserUseCase(deps.userRepository)
 
@@ -88,7 +88,7 @@ describe('GetUserUseCase', () => {
     ).rejects.toThrow(UserNotFoundError)
   })
 
-  it('lança UserNotFoundError quando o usuário é de outro tenant', async () => {
+  it('throws UserNotFoundError when the user belongs to another tenant', async () => {
     const deps = createDeps(vi.fn().mockResolvedValue({ ...owner, tenantId: 'tenant-2' }))
     const useCase = new GetUserUseCase(deps.userRepository)
 

@@ -41,8 +41,8 @@ const change = (label: string, value: string) =>
 const submit = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
 describe('ContractLifecycleDialog', () => {
-  describe('renovação', () => {
-    it('exige um novo término posterior ao atual', async () => {
+  describe('renewal', () => {
+    it('requires a new end date after the current one', async () => {
       const { onConfirm } = show('renewal')
       submit('Renovar')
       expect(await screen.findByText('Informe o novo término.')).toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('ContractLifecycleDialog', () => {
       expect(onConfirm).not.toHaveBeenCalled()
     })
 
-    it('envia o novo término e o valor do novo período', async () => {
+    it('submits the new end date and the amount of the new period', async () => {
       const { onConfirm } = show('renewal')
       change('Novo término', '2033-01-01')
       change('Aluguel do novo período', '290000')
@@ -67,8 +67,8 @@ describe('ContractLifecycleDialog', () => {
     })
   })
 
-  describe('aditivo', () => {
-    it('recusa aditivo que não altera nada', async () => {
+  describe('amendment', () => {
+    it('refuses an amendment that changes nothing', async () => {
       const { onConfirm } = show('amendment')
       change('Motivo', 'Ajuste')
       submit('Registrar aditivo')
@@ -78,7 +78,7 @@ describe('ContractLifecycleDialog', () => {
       expect(onConfirm).not.toHaveBeenCalled()
     })
 
-    it('exige vigência dentro do período quando o valor muda e um motivo', async () => {
+    it('requires an effective date within the period when the amount changes, and a reason', async () => {
       const { onConfirm } = show('amendment')
       change('Novo valor do aluguel', '290000')
       change('Vigência do novo valor', '2033-02-01')
@@ -90,7 +90,7 @@ describe('ContractLifecycleDialog', () => {
       expect(onConfirm).not.toHaveBeenCalled()
     })
 
-    it('envia valor, vigência e motivo', async () => {
+    it('submits the amount, effective date and reason', async () => {
       const { onConfirm } = show('amendment')
       change('Novo valor do aluguel', '290000')
       change('Vigência do novo valor', '2031-09-01')
@@ -108,8 +108,8 @@ describe('ContractLifecycleDialog', () => {
     })
   })
 
-  describe('distrato', () => {
-    it('exige data de saída e motivo', async () => {
+  describe('termination', () => {
+    it('requires a move-out date and a reason', async () => {
       const { onConfirm } = show('termination')
       submit('Registrar distrato')
       expect(await screen.findByText('Informe a data de saída.')).toBeInTheDocument()
@@ -117,7 +117,7 @@ describe('ContractLifecycleDialog', () => {
       expect(onConfirm).not.toHaveBeenCalled()
     })
 
-    it('envia a saída, a multa pactuada e a cobrança da multa', async () => {
+    it('submits the move-out, the agreed penalty and the penalty charge', async () => {
       const { onConfirm } = show('termination')
       change('Data de saída', '2031-07-01')
       change('Motivo', 'Mudança de cidade')
@@ -136,7 +136,7 @@ describe('ContractLifecycleDialog', () => {
   })
 })
 
-describe('ações do ciclo de vida no cabeçalho do contrato', () => {
+describe('lifecycle actions in the contract header', () => {
   const props = {
     readOnly: false,
     canEdit: false,
@@ -153,7 +153,7 @@ describe('ações do ciclo de vida no cabeçalho do contrato', () => {
     onTerminate: vi.fn(),
   }
 
-  it('mostra renovar, aditivo e distrato quando permitido e dispara cada ação', () => {
+  it('shows renew, amendment and termination when allowed and triggers each action', () => {
     render(
       <ContractDetailHeader
         {...props}
@@ -171,7 +171,7 @@ describe('ações do ciclo de vida no cabeçalho do contrato', () => {
     expect(props.onTerminate).toHaveBeenCalledTimes(1)
   })
 
-  it('esconde as ações quando o contrato não está ativo', () => {
+  it('hides the actions when the contract is not active', () => {
     render(
       <ContractDetailHeader
         {...props}

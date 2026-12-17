@@ -5,7 +5,7 @@ import { createPlatformAdminSchema } from '../../schemas/create-platform-admin-s
 const schema = createPlatformAdminSchema((key) => key)
 
 describe('createPlatformAdminSchema', () => {
-  it('aceita payload válido com senhas coincidentes', () => {
+  it('accepts a valid payload with matching passwords', () => {
     const result = schema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',
@@ -17,7 +17,7 @@ describe('createPlatformAdminSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita quando as senhas não coincidem', () => {
+  it('rejects when the passwords do not match', () => {
     const result = schema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',
@@ -32,7 +32,7 @@ describe('createPlatformAdminSchema', () => {
     }
   })
 
-  it('rejeita senha com menos de 8 caracteres', () => {
+  it('rejects a password shorter than 8 characters', () => {
     const result = schema.safeParse({
       name: 'Sócio Ketris',
       email: 'socio@ketris.dev',

@@ -64,6 +64,8 @@ export class CreateContractFromOpportunityUseCase {
         adjustmentIndex: input.adjustmentIndex,
         guaranteeType: input.guaranteeType,
         notes: input.notes,
+        lateFeeRate: input.lateFeeRate,
+        monthlyInterestRate: input.monthlyInterestRate,
         parties,
       },
       scope,
