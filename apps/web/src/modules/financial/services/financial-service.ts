@@ -20,6 +20,7 @@ import type {
   RegisterChargePaymentPayload,
   UpdateChargePayload,
   UpdateLateFeeSettingsPayload,
+  WaiveChargeLateFeesPayload,
 } from '../types/service'
 
 export class FinancialService extends BaseService {
@@ -80,6 +81,12 @@ export class FinancialService extends BaseService {
   reversePayment(id: string, payload: ChargeReasonPayload): Promise<ApiCharge> {
     return this.http
       .post<ChargeResponse>(`${this.path}/charges/${id}/payment-reversal`, payload)
+      .then((data) => data.charge)
+  }
+
+  waiveLateFees(id: string, payload: WaiveChargeLateFeesPayload): Promise<ApiCharge> {
+    return this.http
+      .post<ChargeResponse>(`${this.path}/charges/${id}/late-fee-waiver`, payload)
       .then((data) => data.charge)
   }
 

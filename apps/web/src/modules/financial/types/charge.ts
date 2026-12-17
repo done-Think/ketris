@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Control } from 'react-hook-form'
 
 import type { ApiChargeAuditAction, ApiChargeLateFees } from './service'
 
@@ -69,6 +70,12 @@ export interface ChargeFormValues {
   dueDate: string
   direction: ChargeDirection
   status: NewChargeStatus
+}
+
+export interface WaiveLateFeesFormValues {
+  waiveLateFee: boolean
+  waiveInterest: boolean
+  reason: string
 }
 
 export interface PaymentFormValues {
@@ -198,6 +205,22 @@ export interface ChargePaymentAmountProps {
   paymentDate: string
 }
 
+export interface WaiveLateFeesDialogProps {
+  charge: Charge
+  open: boolean
+  pending: boolean
+  onClose: () => void
+  onSubmit: (values: WaiveLateFeesFormValues) => void
+}
+
+export interface WaiveLateFeeOptionProps {
+  control: Control<WaiveLateFeesFormValues>
+  name: 'waiveLateFee' | 'waiveInterest'
+  label: string
+  waived: boolean
+  amount: number
+}
+
 export interface RegisterPaymentDialogProps {
   charge: Charge
   open: boolean
@@ -253,6 +276,7 @@ export interface ChargeDetailHeaderProps {
   onRegisterPayment: () => void
   onReversePayment: () => void
   onCancel: () => void
+  onWaiveLateFees: () => void
 }
 
 export interface ChargeReceiptLinkProps {
@@ -266,7 +290,7 @@ export interface ReceiptFileFieldProps {
   onChange: (file: File | null) => void
 }
 
-export type ChargeDetailDialog = 'payment' | 'reverse' | 'cancel'
+export type ChargeDetailDialog = 'payment' | 'reverse' | 'cancel' | 'waive'
 
 export type ContractChargeMonthStatus = 'paid' | 'overdue' | 'upcoming' | 'cancelled'
 

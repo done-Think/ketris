@@ -13,14 +13,14 @@ export function useChargeLateFeeLines() {
     (lateFees: ApiChargeLateFees, totalKey: ChargeLateFeeTotalKey): ChargeLateFeeLine[] => [
       {
         label: t('lateFee', { rate: format.rate(lateFees.lateFeeRate) }),
-        value: format.currency(lateFees.lateFee),
+        value: lateFees.lateFeeWaived ? t('lateFeeWaived') : format.currency(lateFees.lateFee),
       },
       {
         label: t('interest', {
           rate: format.rate(lateFees.monthlyInterestRate),
           days: lateFees.daysLate,
         }),
-        value: format.currency(lateFees.interest),
+        value: lateFees.interestWaived ? t('interestWaived') : format.currency(lateFees.interest),
       },
       { label: t(totalKey), value: format.currency(lateFees.total) },
     ],

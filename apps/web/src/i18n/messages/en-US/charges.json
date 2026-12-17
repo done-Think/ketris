@@ -53,7 +53,8 @@
     "deleted": "Charge deleted",
     "paymentRegistered": "Payment registered",
     "paymentReversed": "Payment reversed",
-    "lateFeeSettingsSaved": "Late payment charges saved"
+    "lateFeeSettingsSaved": "Late payment charges saved",
+    "lateFeesWaived": "Late charges waived"
   },
   "errors": {
     "createFailed": "Could not create the charge.",
@@ -77,7 +78,9 @@
     "receiptExpired": "The receipt upload expired. Try again.",
     "validation": "Check the information provided.",
     "forbidden": "You are not allowed to do this.",
-    "lateFeeSettingsFailed": "Could not save the late payment charges."
+    "lateFeeSettingsFailed": "Could not save the late payment charges.",
+    "nothingToWaive": "There is no late fee or interest to waive on this charge.",
+    "waiveFailed": "Could not waive the late charges."
   },
   "formDialog": {
     "createTitle": "New charge",
@@ -225,7 +228,8 @@
         "interest": "interest"
       },
       "LATE_FEES_WAIVED": "Late charges waived"
-    }
+    },
+    "waiveLateFees": "Waive late charges"
   },
   "contract": {
     "nextDue": "Next due date",
@@ -276,6 +280,23 @@
     "paymentTotal": "Due on this date",
     "original": "Original {amount}",
     "originalAmount": "Original amount",
-    "paymentSummary": "Amount due"
+    "paymentSummary": "Amount due",
+    "lateFeeWaived": "Waived",
+    "interestWaived": "Waived"
+  },
+  "waiveDialog": {
+    "title": "Waive late charges",
+    "description": "What you waive is no longer part of the amount due, including at payment. Who waived it and the reason stay in the history.",
+    "lateFee": "Late fee ({rate}): {amount}",
+    "interest": "Interest ({rate} per month): {amount}",
+    "alreadyWaived": "{label} · already waived",
+    "reason": "Reason for the waiver",
+    "cancel": "Back",
+    "confirm": "Waive",
+    "errors": {
+      "chooseOne": "Choose the late fee, the interest or both",
+      "reasonRequired": "Enter the reason (at least 3 characters)",
+      "reasonTooLong": "Use up to 500 characters"
+    }
   }
 }

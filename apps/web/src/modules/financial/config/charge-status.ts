@@ -67,6 +67,7 @@ export const chargeErrorKeys: Record<string, TranslationKey<'charges.errors'>> =
   CHARGE_CONTRACT_NOT_FOUND: 'contractNotFound',
   CHARGE_ALREADY_SETTLED: 'alreadySettled',
   CHARGE_NOT_PAID: 'notPaid',
+  CHARGE_NOTHING_TO_WAIVE: 'nothingToWaive',
   CHARGE_LOCKED: 'locked',
   CHARGE_HAS_MOVEMENT: 'hasMovement',
   CHARGE_CONCURRENT_CHANGE: 'concurrentChange',

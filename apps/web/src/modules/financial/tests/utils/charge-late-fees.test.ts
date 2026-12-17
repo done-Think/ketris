@@ -37,6 +37,16 @@ describe('charge late fees', () => {
     })
   })
 
+  it('leaves out of the recalculation what was waived', () => {
+    const charge = mapChargeFromApi(apiCharge({ lateFees: { ...lateFees, lateFeeWaived: true } }))
+
+    expect(chargeLateFeesOn(charge, '2026-11-09')).toMatchObject({
+      lateFee: 0,
+      interest: 28,
+      total: 2828,
+    })
+  })
+
   it('keeps the charges of today while the date is incomplete', () => {
     const charge = mapChargeFromApi(apiCharge({ lateFees }))
 

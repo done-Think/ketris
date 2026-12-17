@@ -53,7 +53,8 @@
     "deleted": "Cobrança excluída",
     "paymentRegistered": "Pagamento registrado",
     "paymentReversed": "Pagamento estornado",
-    "lateFeeSettingsSaved": "Encargos por atraso salvos"
+    "lateFeeSettingsSaved": "Encargos por atraso salvos",
+    "lateFeesWaived": "Encargos dispensados"
   },
   "errors": {
     "createFailed": "Não foi possível criar a cobrança.",
@@ -77,7 +78,9 @@
     "receiptExpired": "O envio do comprovante expirou. Tente de novo.",
     "validation": "Revise os dados informados.",
     "forbidden": "Você não tem permissão para esta ação.",
-    "lateFeeSettingsFailed": "Não foi possível salvar os encargos por atraso."
+    "lateFeeSettingsFailed": "Não foi possível salvar os encargos por atraso.",
+    "nothingToWaive": "Não há multa ou juros a dispensar nesta cobrança.",
+    "waiveFailed": "Não foi possível dispensar os encargos."
   },
   "formDialog": {
     "createTitle": "Nova cobrança",
@@ -225,7 +228,8 @@
         "interest": "juros"
       },
       "LATE_FEES_WAIVED": "Encargos dispensados"
-    }
+    },
+    "waiveLateFees": "Dispensar encargos"
   },
   "contract": {
     "nextDue": "Próximo vencimento",
@@ -276,6 +280,23 @@
     "paymentTotal": "A receber nesta data",
     "original": "Original {amount}",
     "originalAmount": "Valor original",
-    "paymentSummary": "Valor a receber"
+    "paymentSummary": "Valor a receber",
+    "lateFeeWaived": "Dispensada",
+    "interestWaived": "Dispensados"
+  },
+  "waiveDialog": {
+    "title": "Dispensar encargos",
+    "description": "O que for dispensado deixa de entrar no valor a receber, também na baixa. Quem dispensou e o motivo ficam no histórico.",
+    "lateFee": "Multa ({rate}): {amount}",
+    "interest": "Juros ({rate} ao mês): {amount}",
+    "alreadyWaived": "{label} · já dispensado",
+    "reason": "Motivo da dispensa",
+    "cancel": "Voltar",
+    "confirm": "Dispensar",
+    "errors": {
+      "chooseOne": "Escolha a multa, os juros ou os dois",
+      "reasonRequired": "Informe o motivo (mínimo de 3 caracteres)",
+      "reasonTooLong": "Use até 500 caracteres"
+    }
   }
 }

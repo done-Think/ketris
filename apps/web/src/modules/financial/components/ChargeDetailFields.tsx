@@ -5,7 +5,7 @@ import { useChargeLateFeeLines } from '../hooks/use-charge-late-fee-lines'
 import { useFinancialFormat } from '../hooks/use-financial-format'
 import { styles } from '../styles/charge-details.styles'
 import type { ChargeDetailFieldsProps } from '../types/charge'
-import { hasLateCharges } from '../utils/charge-late-fees'
+import { hasLateFeeLines } from '../utils/charge-late-fees'
 import { ChargeSectionCard } from './ChargeSectionCard'
 
 export function ChargeDetailFields({ charge, direction }: ChargeDetailFieldsProps) {
@@ -17,7 +17,7 @@ export function ChargeDetailFields({ charge, direction }: ChargeDetailFieldsProp
     [t('fields.description'), charge.description ?? t('notAvailable')],
     [t('fields.competence'), format.month(charge.competence)],
     [t('fields.amount'), format.currency(charge.amount)],
-    ...(hasLateCharges(charge.lateFees)
+    ...(hasLateFeeLines(charge.lateFees)
       ? lateFeeLines(charge.lateFees, charge.payment ? 'paidTotal' : 'openTotal').map(
           ({ label, value }): [string, string] => [label, value],
         )
