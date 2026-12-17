@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST } from '../../../../events/[id]/cancel/route'
 
-describe('/api/agenda/events/{id}/cancel (integração)', () => {
+describe('/api/agenda/events/{id}/cancel (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let actorToken: string
@@ -99,13 +99,13 @@ describe('/api/agenda/events/{id}/cancel (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('retorna 404 quando um RENTER tenta cancelar evento ao qual não está vinculado', async () => {
+  it('returns 404 when a RENTER tries to cancel an event they are not linked to', async () => {
     const response = await POST(buildRequest(eventId, renterToken), context(eventId))
 
     expect(response.status).toBe(404)
   })
 
-  it('cancela o evento (soft — status vira CANCELLED)', async () => {
+  it('cancels the event (soft — the status becomes CANCELLED)', async () => {
     const response = await POST(buildRequest(eventId), context(eventId))
     const json = await response.json()
 
@@ -116,13 +116,13 @@ describe('/api/agenda/events/{id}/cancel (integração)', () => {
     expect(persisted.status).toBe('CANCELLED')
   })
 
-  it('retorna 404 para evento inexistente', async () => {
+  it('returns 404 for an event that does not exist', async () => {
     const response = await POST(buildRequest('inexistente'), context('inexistente'))
 
     expect(response.status).toBe(404)
   })
 
-  it('um evento cancelado libera o horário para um novo agendamento (sem falso conflito)', async () => {
+  it('a cancelled event frees the time slot for a new booking (no false conflict)', async () => {
     const { POST: createEvent } = await import('../../../../events/route')
 
     const cancelResponse = await POST(buildRequest(eventId), context(eventId))

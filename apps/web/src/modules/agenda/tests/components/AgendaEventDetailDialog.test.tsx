@@ -198,7 +198,7 @@ describe('AgendaEventDetailDialog', () => {
     expect(screen.getByLabelText('Motivo do cancelamento')).toHaveValue('Cliente indisponível')
   })
 
-  it('mostra o status do resultado sem expor interesse e anotações a quem não vê dados privados', () => {
+  it('shows the outcome status without exposing interest and notes to users who cannot see private data', () => {
     render(
       <ThemeProvider theme={theme}>
         <AgendaEventDetailDialog
@@ -230,7 +230,7 @@ describe('AgendaEventDetailDialog', () => {
     expect(screen.queryByRole('button', { name: 'Agendar retorno' })).not.toBeInTheDocument()
   })
 
-  it('só oferece registrar resultado quando a página libera', () => {
+  it('offers to record the outcome only when the page allows it', () => {
     renderDialog()
 
     expect(screen.queryByRole('button', { name: 'Registrar resultado' })).not.toBeInTheDocument()

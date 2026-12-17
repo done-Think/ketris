@@ -44,7 +44,7 @@ function setup(initial = values()) {
   })
   return { ...result, onSubmit }
 }
-it('aguarda confirmação e permite voltar sem perder os dados', async () => {
+it('waits for confirmation and lets the user go back without losing the data', async () => {
   const { result, onSubmit } = setup()
   await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
   expect(result.current.confirmation.waiting).toBe(true)
@@ -53,7 +53,7 @@ it('aguarda confirmação e permite voltar sem perder os dados', async () => {
   expect(result.current.confirmation.waiting).toBe(false)
   expect(result.current.form.getValues('title')).toBe('Reunião')
 })
-it('envia uma única vez o período explicitamente confirmado', async () => {
+it('sends the explicitly confirmed period only once', async () => {
   const { result, onSubmit } = setup()
   await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
   await act(async () => result.current.confirmation.confirm())
@@ -62,7 +62,7 @@ it('envia uma única vez o período explicitamente confirmado', async () => {
     expect.objectContaining({ outsideBusinessHoursConfirmed: true }),
   )
 })
-it('exige nova confirmação se outro período fora do horário foi informado', async () => {
+it('requires a new confirmation when another period outside business hours is given', async () => {
   const { result, onSubmit } = setup()
   await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
   act(() => result.current.form.setValue('durationMinutes', 45))
@@ -72,7 +72,7 @@ it('exige nova confirmação se outro período fora do horário foi informado', 
   await act(async () => result.current.confirmation.confirm())
   expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ durationMinutes: 45 }))
 })
-it('usa os valores atuais se o período passa a estar no horário comercial', async () => {
+it('uses the current values when the period moves into business hours', async () => {
   const { result, onSubmit } = setup()
   await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
   const daytime = values('2031-03-01T12:00:00-03:00')
@@ -88,13 +88,13 @@ it('usa os valores atuais se o período passa a estar no horário comercial', as
     }),
   )
 })
-it('não abre confirmação para um horário comercial', async () => {
+it('does not open a confirmation for a time in business hours', async () => {
   const { result, onSubmit } = setup(values('2031-03-01T12:00:00-03:00'))
   await act(async () => result.current.confirmation.submit(result.current.form.getValues()))
   expect(result.current.confirmation.waiting).toBe(false)
   expect(onSubmit).toHaveBeenCalledOnce()
 })
-it('não abre confirmação às 10h de São Paulo com o navegador em UTC', async () => {
+it('does not open a confirmation at 10 a.m. São Paulo time with the browser in UTC', async () => {
   const originalTimeZone = process.env.TZ
   process.env.TZ = 'UTC'
   try {
