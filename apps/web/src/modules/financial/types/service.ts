@@ -42,3 +42,7 @@ export type FinancialMonthlyTotal = components['schemas']['FinancialMonthlyTotal
 export type FinancialUpcomingCharge = components['schemas']['FinancialUpcomingCharge']
 
 export type FinancialSummary = components['schemas']['FinancialSummary']
+
+export type ApiLateFeeSettings = components['schemas']['LateFeeSettings']
+
+export type UpdateLateFeeSettingsPayload = components['schemas']['UpdateLateFeeSettingsRequest']

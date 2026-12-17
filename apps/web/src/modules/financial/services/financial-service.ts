@@ -14,10 +14,12 @@ import type {
   ChargeReceiptUploadAuthorization,
   ChargeResponse,
   CreateChargePayload,
+  ApiLateFeeSettings,
   FinancialSummary,
   ListChargesResponse,
   RegisterChargePaymentPayload,
   UpdateChargePayload,
+  UpdateLateFeeSettingsPayload,
 } from '../types/service'
 
 export class FinancialService extends BaseService {
@@ -122,6 +124,14 @@ export class FinancialService extends BaseService {
     return this.http.get<FinancialSummary>(`${this.path}/summary`, {
       params: month ? { month } : undefined,
     })
+  }
+
+  getLateFeeSettings(): Promise<ApiLateFeeSettings> {
+    return this.http.get<ApiLateFeeSettings>(`${this.path}/late-fee-settings`)
+  }
+
+  updateLateFeeSettings(payload: UpdateLateFeeSettingsPayload): Promise<ApiLateFeeSettings> {
+    return this.http.put<ApiLateFeeSettings>(`${this.path}/late-fee-settings`, payload)
   }
 }
 
