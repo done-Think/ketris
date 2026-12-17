@@ -138,7 +138,7 @@ function request(token: string, query = '') {
     headers: { Authorization: `Bearer ${token}` },
   })
 }
-it('pagina e busca somente propostas aceitas, não arquivadas e sem contrato no tenant do gestor', async () => {
+it('paginates and searches only accepted, unarchived proposals without a contract in the manager tenant', async () => {
   const page = await GET(request(ownerToken, '?page=1&pageSize=1'))
   expect(page.status).toBe(200)
   const body = await page.json()
@@ -158,19 +158,19 @@ it('pagina e busca somente propostas aceitas, não arquivadas e sem contrato no 
   expect(filtered.items[0]).not.toHaveProperty('passwordHash')
   expect(filtered.items[0]).not.toHaveProperty('tenantId')
 })
-it('restringe o corretor aos imóveis sob sua responsabilidade', async () => {
+it('restricts the broker to the properties they are responsible for', async () => {
   const response = await GET(request(agentToken))
   expect(response.status).toBe(200)
   const body = await response.json()
   expect(body.totalCount).toBe(1)
   expect(body.items.map((item: { id: string }) => item.id)).toEqual([eligibleId])
 })
-it('recusa locatários e campos de query desconhecidos', async () => {
+it('refuses renters and unknown query fields', async () => {
   expect((await GET(request(renterToken))).status).toBe(403)
   expect((await GET(request(ownerToken, '?tenantId=other'))).status).toBe(400)
   expect((await GET(request(ownerToken, '?page=0'))).status).toBe(400)
 })
-it('preenche o locador com o contato de proprietário do CRM quando o imóvel tem um', async () => {
+it('fills the landlord with the CRM owner contact when the property has one', async () => {
   const tenantId = tenants[0]
   const manager = await prisma.user.findFirstOrThrow({ where: { tenantId, role: 'OWNER' } })
   const contact = await prisma.contact.create({

@@ -9,8 +9,9 @@ import type {
   ChargeListRow,
   PaymentFormValues,
   ReasonFormValues,
+  WaiveLateFeesFormValues,
 } from '../types/charge'
-import type { ApiCharge, ChargeListFilters } from '../types/service'
+import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
 import {
   buildCreateChargePayload,
   buildUpdateChargePayload,
@@ -95,6 +96,31 @@ export function useFinancialSummary(month?: string) {
   })
 }
 
+export function useLateFeeSettings() {
+  const { tenantId, enabled } = useFinancialScope()
+
+  return useQuery({
+    queryKey: financialQueryKeys.lateFeeSettings(tenantId),
+    queryFn: () => financialService.getLateFeeSettings(),
+    enabled,
+  })
+}
+
+export function useUpdateLateFeeSettings() {
+  const queryClient = useQueryClient()
+  const { tenantId } = useFinancialScope()
+  const invalidate = useInvalidateFinancial()
+
+  return useMutation({
+    mutationFn: (payload: UpdateLateFeeSettingsPayload) =>
+      financialService.updateLateFeeSettings(payload),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(financialQueryKeys.lateFeeSettings(tenantId), settings)
+      invalidate()
+    },
+  })
+}
+
 export function useCreateCharge() {
   const invalidate = useInvalidateFinancial()
 
@@ -140,6 +166,16 @@ export function useReverseChargePayment() {
   return useMutation({
     mutationFn: ({ chargeId, values }: { chargeId: string; values: ReasonFormValues }) =>
       financialService.reversePayment(chargeId, { reason: values.reason.trim() }),
+    onSuccess: (charge) => invalidate(charge),
+  })
+}
+
+export function useWaiveChargeLateFees() {
+  const invalidate = useInvalidateFinancial()
+
+  return useMutation({
+    mutationFn: ({ chargeId, values }: { chargeId: string; values: WaiveLateFeesFormValues }) =>
+      financialService.waiveLateFees(chargeId, { ...values, reason: values.reason.trim() }),
     onSuccess: (charge) => invalidate(charge),
   })
 }

@@ -145,7 +145,11 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
       path: '/team/members/{id}/activate',
       summary: 'Reativa um corretor',
       request: { params: teamMemberIdParamsSchema },
-      responses: { 204: { description: 'Reativado.' }, 404: error('Corretor não encontrado.') },
+      responses: {
+        204: { description: 'Reativado.' },
+        404: error('Corretor não encontrado.'),
+        409: error('A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).'),
+      },
     }),
   )
   registry.registerPath(
@@ -157,7 +161,9 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
       responses: {
         201: { description: 'Convite criado.', ...json(inviteBrokerResponseSchema) },
         400: error('Corpo inválido.'),
-        409: error('E-mail já usado nesta imobiliária.'),
+        409: error(
+          'E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED).',
+        ),
       },
     }),
   )

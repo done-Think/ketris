@@ -8,6 +8,8 @@ const knownFields = [
   'adjustmentIndex',
   'guaranteeType',
   'notes',
+  'lateFeeRate',
+  'monthlyInterestRate',
   'startDate',
   'endDate',
   'parties',

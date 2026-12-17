@@ -109,7 +109,7 @@ describe('useLogin', () => {
     })
   })
 
-  it('solicita confirmação real para conta não verificada, sem criar sessão nem oferecer tenants indevidos', async () => {
+  it('requests a real confirmation for an unverified account, without creating a session or offering wrong tenants', async () => {
     const verification = {
       outcome: 'PENDING_EMAIL_VERIFICATION' as const,
       email: credentials.email,

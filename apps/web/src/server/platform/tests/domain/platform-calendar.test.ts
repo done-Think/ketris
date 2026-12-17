@@ -9,35 +9,35 @@ const bounds = (reference: string, timeZone?: string) => {
 }
 
 describe('monthBoundsInTimeZone', () => {
-  it('usa o mês de São Paulo por padrão, de 00:00 do dia 1 a 00:00 do mês seguinte', () => {
+  it('uses the São Paulo month by default, from 00:00 on day 1 to 00:00 of the next month', () => {
     expect(bounds('2026-10-15T15:00:00.000Z')).toEqual({
       start: '2026-10-01T03:00:00.000Z',
       end: '2026-11-01T03:00:00.000Z',
     })
   })
 
-  it('no fim da noite do último dia ainda é o mês que está acabando', () => {
+  it('late at night on the last day it is still the month that is ending', () => {
     expect(bounds('2026-11-01T02:59:59.999Z')).toEqual({
       start: '2026-10-01T03:00:00.000Z',
       end: '2026-11-01T03:00:00.000Z',
     })
   })
 
-  it('exatamente às 00:00 do dia 1 já é o mês novo', () => {
+  it('at exactly 00:00 on day 1 it is already the new month', () => {
     expect(bounds('2026-11-01T03:00:00.000Z')).toEqual({
       start: '2026-11-01T03:00:00.000Z',
       end: '2026-12-01T03:00:00.000Z',
     })
   })
 
-  it('vira o ano de dezembro para janeiro', () => {
+  it('rolls the year over from December to January', () => {
     expect(bounds('2026-12-31T23:00:00.000Z')).toEqual({
       start: '2026-12-01T03:00:00.000Z',
       end: '2027-01-01T03:00:00.000Z',
     })
   })
 
-  it('respeita o horário de verão quando o fuso tem (São Paulo em 2018, Nova York)', () => {
+  it('respects daylight saving time when the time zone has it (São Paulo in 2018, New York)', () => {
     // Brazil still had daylight saving time in 2018 (UTC-2 from November 4th).
     expect(bounds('2018-11-20T12:00:00.000Z')).toEqual({
       start: '2018-11-01T03:00:00.000Z',
@@ -49,14 +49,14 @@ describe('monthBoundsInTimeZone', () => {
     })
   })
 
-  it('funciona em fusos à frente de UTC', () => {
+  it('works in time zones ahead of UTC', () => {
     expect(bounds('2026-09-30T16:00:00.000Z', 'Asia/Tokyo')).toEqual({
       start: '2026-09-30T15:00:00.000Z',
       end: '2026-10-31T15:00:00.000Z',
     })
   })
 
-  it('acerta a meia-noite quando o horário muda no próprio dia 1 (Sydney, 1º/10/2028 e 1º/04/2029)', () => {
+  it('gets midnight right when the clock changes on day 1 itself (Sydney, October 1, 2028 and April 1, 2029)', () => {
     // Daylight saving starts on 2028-10-01 at 02:00 and ends on 2029-04-01 at 03:00, so the offset
     // at midnight differs from the offset a few hours later on the same day.
     expect(bounds('2028-10-15T00:00:00.000Z', 'Australia/Sydney')).toEqual({

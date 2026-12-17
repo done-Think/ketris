@@ -8,7 +8,7 @@ import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-p
 
 import { GET } from '../../../../tenants/[id]/users/route'
 
-describe('GET /api/platform/tenants/[id]/users (integração)', () => {
+describe('GET /api/platform/tenants/[id]/users (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   let actorId: string
   let actorToken: string
@@ -69,7 +69,7 @@ describe('GET /api/platform/tenants/[id]/users (integração)', () => {
     })
   }
 
-  it('retorna 200 e todos os usuários do tenant, incluindo a conta ADMIN', async () => {
+  it('returns 200 and every user of the tenant, including the ADMIN account', async () => {
     const response = await GET(
       buildRequest(`http://localhost/api/platform/tenants/${tenantId}/users`, actorToken),
       { params: Promise.resolve({ id: tenantId }) },
@@ -82,7 +82,7 @@ describe('GET /api/platform/tenants/[id]/users (integração)', () => {
     expect(json).toMatchObject({ totalCount: 2, page: 1, pageSize: 20 })
   })
 
-  it('pagina os usuários pela ordem de criação', async () => {
+  it('paginates the users by creation order', async () => {
     const pages = await Promise.all(
       [1, 2].map(async (page) =>
         (
@@ -102,7 +102,7 @@ describe('GET /api/platform/tenants/[id]/users (integração)', () => {
     expect(pages[1]).toMatchObject({ totalCount: 2, page: 2, pageSize: 1 })
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without an Authorization header', async () => {
     const response = await GET(
       buildRequest(`http://localhost/api/platform/tenants/${tenantId}/users`),
       { params: Promise.resolve({ id: tenantId }) },
@@ -111,7 +111,7 @@ describe('GET /api/platform/tenants/[id]/users (integração)', () => {
     expect(response.status).toBe(401)
   })
 
-  it('retorna 404 para um tenant inexistente', async () => {
+  it('returns 404 for an unknown tenant', async () => {
     const response = await GET(
       buildRequest('http://localhost/api/platform/tenants/inexistente/users', actorToken),
       { params: Promise.resolve({ id: 'inexistente' }) },

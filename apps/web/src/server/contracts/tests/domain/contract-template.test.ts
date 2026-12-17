@@ -3,8 +3,11 @@ import { buildContractTemplate } from '../../domain/contract-template'
 import { ContractTemplateIncompleteError } from '../../domain/errors'
 import { contractFixture, contractParty } from '../fixtures/contract'
 
-const text = (contract = contractFixture()) => {
-  const document = buildContractTemplate(contract)
+const text = (
+  contract = contractFixture(),
+  accountRates: Parameters<typeof buildContractTemplate>[1] = null,
+) => {
+  const document = buildContractTemplate(contract, accountRates)
   return [
     document.title,
     ...document.intro,
@@ -57,6 +60,41 @@ describe('buildContractTemplate', () => {
       'guarantor',
     ])
   })
+
+  it('states the late payment fee and interest when the contract has them', () => {
+    expect(text(contractFixture({ lateFeeRate: 2.5, monthlyInterestRate: 1 }))).toContain(
+      'multa de 2,5% sobre o valor devido e juros de 1% ao mês',
+    )
+  })
+
+  it('uses the account rates for what the contract leaves to the account', () => {
+    const accountRates = { lateFeeRate: 2, monthlyInterestRate: 0.5 }
+    expect(
+      text(contractFixture({ lateFeeRate: null, monthlyInterestRate: 1 }), accountRates),
+    ).toContain('multa de 2% sobre o valor devido e juros de 1% ao mês')
+    expect(
+      text(contractFixture({ lateFeeRate: null, monthlyInterestRate: null }), accountRates),
+    ).toContain('multa de 2% sobre o valor devido e juros de 0,5% ao mês')
+  })
+
+  it('states a rate the contract has even when the account has none', () => {
+    expect(text(contractFixture({ lateFeeRate: 2, monthlyInterestRate: null }))).toContain(
+      'multa de 2% sobre o valor devido e juros de 0% ao mês',
+    )
+  })
+
+  it.each([
+    [null, null, null],
+    [0, 0, { lateFeeRate: 2, monthlyInterestRate: 1 }],
+    [null, null, { lateFeeRate: 0, monthlyInterestRate: 0 }],
+  ])(
+    'leaves the late payment clause out for fee %s and interest %s with account rates %o',
+    (fee, interest, accountRates) => {
+      expect(
+        text(contractFixture({ lateFeeRate: fee, monthlyInterestRate: interest }), accountRates),
+      ).not.toContain('Em caso de atraso')
+    },
+  )
 
   it('refuses to render with a blank field and names what is missing', () => {
     const contract = contractFixture({

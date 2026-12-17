@@ -14,6 +14,7 @@ import FormatListBulletedRoundedIcon from '@mui/icons-material/FormatListBullete
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
+import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined'
 
 import type { AppShellNavItem } from '@shared/types/app-shell'
 
@@ -95,4 +96,5 @@ export const appShellNavigationItems: readonly AppShellNavItem[] = [
     icon: ReceiptLongOutlinedIcon,
   },
   { labelKey: 'dataImport', href: '/dashboard/import', icon: UploadFileOutlinedIcon },
+  { labelKey: 'plan', href: '/dashboard/plan', icon: WorkspacePremiumOutlinedIcon },
 ]

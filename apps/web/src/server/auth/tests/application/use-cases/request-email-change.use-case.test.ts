@@ -20,7 +20,7 @@ function setup() {
   return { ...d, useCase: new RequestEmailChangeUseCase(d.users, d.codes, d.mailer) }
 }
 describe('RequestEmailChangeUseCase', () => {
-  it('mantém o e-mail atual e envia prova somente ao novo endereço normalizado', async () => {
+  it('keeps the current e-mail and sends the proof only to the new normalized address', async () => {
     const d = setup()
     await d.useCase.execute(input)
     expect(d.codes.replace).toHaveBeenCalledWith(
@@ -34,14 +34,14 @@ describe('RequestEmailChangeUseCase', () => {
     expect(d.users.update).not.toHaveBeenCalled()
     expect(d.mailer.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'next@example.test' }))
   })
-  it('permite à gestão iniciar correção de conta ainda não verificada sem alterar sua identidade', async () => {
+  it('lets management start correcting an unverified account without changing its identity', async () => {
     const d = setup()
     vi.mocked(d.users.findById).mockResolvedValue(account({ id: 'target', emailVerifiedAt: null }))
     await d.useCase.execute({ ...input, targetUserId: 'target' })
     expect(d.codes.replace).toHaveBeenCalledWith(expect.objectContaining({ userId: 'target' }))
     expect(d.users.update).not.toHaveBeenCalled()
   })
-  it('impede corretor de iniciar alteração de outra pessoa e não vaza conta de outro tenant', async () => {
+  it('prevents a broker from starting a change for someone else and does not leak an account of another tenant', async () => {
     const d = setup()
     await expect(
       d.useCase.execute({ ...input, actorRole: 'AGENT', targetUserId: 'target' }),
@@ -51,7 +51,7 @@ describe('RequestEmailChangeUseCase', () => {
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'USER_NOT_FOUND' })
     expect(d.codes.replace).not.toHaveBeenCalled()
   })
-  it('não envia quando o endereço não mudou, já está em uso no tenant ou o reenvio está limitado', async () => {
+  it('does not send when the address did not change, is already in use in the tenant or resending is limited', async () => {
     const d = setup()
     await d.useCase.execute({ ...input, email: 'ana@example.test' })
     expect(d.mailer.send).not.toHaveBeenCalled()
@@ -62,7 +62,7 @@ describe('RequestEmailChangeUseCase', () => {
     await expect(d.useCase.execute(input)).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED' })
     expect(d.mailer.send).not.toHaveBeenCalled()
   })
-  it('converte a falha de envio em 502 com a causa, sem esconder falha do banco', async () => {
+  it('turns a delivery failure into 502 with its cause, without hiding a database failure', async () => {
     const d = setup()
     const delivery = Object.assign(new Error('SES indisponível'), { name: 'MessageRejected' })
     vi.mocked(d.mailer.send).mockRejectedValue(delivery)

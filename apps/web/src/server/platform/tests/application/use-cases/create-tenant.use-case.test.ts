@@ -22,7 +22,7 @@ function createRepository(findBySlug?: TenantRepository['findBySlug']): TenantRe
 }
 
 describe('CreateTenantUseCase', () => {
-  it('cria um tenant quando o slug ainda não existe', async () => {
+  it('creates a tenant when the slug does not exist yet', async () => {
     const repository = createRepository()
     const useCase = new CreateTenantUseCase(repository)
 
@@ -35,7 +35,7 @@ describe('CreateTenantUseCase', () => {
     })
   })
 
-  it('repassa o tipo de conta e a situação inicial escolhidos', async () => {
+  it('passes on the chosen account type and initial status', async () => {
     const repository = createRepository()
     const useCase = new CreateTenantUseCase(repository)
 
@@ -54,7 +54,7 @@ describe('CreateTenantUseCase', () => {
     })
   })
 
-  it('lança TenantSlugAlreadyInUseError quando o slug já existe', async () => {
+  it('throws TenantSlugAlreadyInUseError when the slug already exists', async () => {
     const repository = createRepository(vi.fn().mockResolvedValue(createdTenant))
     const useCase = new CreateTenantUseCase(repository)
 

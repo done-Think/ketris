@@ -1,5 +1,6 @@
 import type { CalendarMonth } from '@shared/contracts/time/time-zone-calendar.types'
 
+import type { ChargeLateFeeWaiverRequest } from './charge-late-fees'
 import type { ChargeReadActor } from './charge-read'
 import type { ChargeExportLocale, ChargeStatus, ChargeType, NewChargeStatus } from './charge'
 
@@ -47,6 +48,8 @@ export interface ChargeReasonInput extends ChargeActor {
   chargeId: string
   reason: string
 }
+
+export interface WaiveChargeLateFeesInput extends ChargeReasonInput, ChargeLateFeeWaiverRequest {}
 
 export interface InitChargeReceiptUploadInput extends ChargeActor {
   chargeId: string

@@ -35,8 +35,8 @@ function show(element: React.ReactNode) {
   return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>)
 }
 
-describe('confirmações reais de Contracts', () => {
-  it('exige um PDF da revisão atual e não oferece os legados ou desatualizados para assinatura', async () => {
+describe('real Contracts confirmations', () => {
+  it('requires a PDF of the current revision and does not offer legacy or outdated ones for signature', async () => {
     const confirm = vi.fn()
     show(
       <ContractManualSignatureDialog
@@ -65,7 +65,7 @@ describe('confirmações reais de Contracts', () => {
     await waitFor(() => expect(confirm).toHaveBeenCalledWith('document'))
   })
 
-  it('bloqueia registro manual sem documento e enquanto a gravação está pendente', () => {
+  it('blocks manual recording without a document and while saving is pending', () => {
     show(
       <ContractManualSignatureDialog
         party={apiContractFixture().parties[0]}
@@ -81,7 +81,7 @@ describe('confirmações reais de Contracts', () => {
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeDisabled()
   })
 
-  it('exige motivo antes de confirmar cancelamento ou encerramento', async () => {
+  it('requires a reason before confirming cancellation or closing', async () => {
     const confirm = vi.fn()
     show(
       <ContractTransitionDialog
@@ -101,7 +101,7 @@ describe('confirmações reais de Contracts', () => {
     await waitFor(() => expect(confirm).toHaveBeenCalledWith('Fim da locação'))
   })
 
-  it('edita partes e condições sem enviar proposta ou imóvel no payload', async () => {
+  it('edits parties and terms without sending the proposal or property in the payload', async () => {
     const contract = apiContractFixture()
     const edit = vi.spyOn(contractsService, 'edit').mockResolvedValue(contract)
     const close = vi.fn()
@@ -119,8 +119,8 @@ describe('confirmações reais de Contracts', () => {
   })
 })
 
-describe('documentos e histórico no detalhe', () => {
-  it('mantém documentos antigos visíveis e impede baixar legados sem arquivo privado', () => {
+describe('documents and history in the detail', () => {
+  it('keeps old documents visible and prevents downloading legacy ones without a private file', () => {
     show(
       <ContractDocumentsPanel
         contractId="contract"
@@ -136,7 +136,7 @@ describe('documentos e histórico no detalhe', () => {
     expect(screen.getAllByText(/Versão anterior/)).toHaveLength(2)
   })
 
-  it('valida formato do arquivo antes de iniciar o envio e mantém a falha visível', async () => {
+  it('validates the file format before starting the upload and keeps the failure visible', async () => {
     const upload = vi
       .spyOn(contractDocumentsService, 'upload')
       .mockRejectedValue(new Error('Storage indisponível'))
@@ -159,7 +159,7 @@ describe('documentos e histórico no detalhe', () => {
     expect(busy.mock.calls.map(([value]) => value)).toEqual([true, false])
   })
 
-  it('carrega as páginas do histórico real e preserva a indicação de autor desconhecido', async () => {
+  it('loads the pages of the real history and keeps the unknown author label', async () => {
     const history = vi.spyOn(contractsService, 'history').mockImplementation(async (_id, page) => ({
       page,
       pageSize: 10,

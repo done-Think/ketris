@@ -29,7 +29,7 @@ describe('AgencyAutocomplete', () => {
     vi.clearAllMocks()
   })
 
-  it('não consulta a API nem lista imobiliárias antes de digitar ao menos 2 caracteres', async () => {
+  it('neither calls the API nor lists agencies before at least 2 characters are typed', async () => {
     const user = setupUser()
     renderAutocomplete()
 
@@ -40,7 +40,7 @@ describe('AgencyAutocomplete', () => {
     expect(registrationService.searchAgencies).not.toHaveBeenCalled()
   })
 
-  it('busca (com debounce) e mostra as opções encontradas', async () => {
+  it('searches (with debounce) and shows the options found', async () => {
     const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([
       { id: 'agency-1', name: 'Imobiliária Alameda' },
@@ -54,7 +54,7 @@ describe('AgencyAutocomplete', () => {
     expect(await screen.findByText('Imobiliária Alameda')).toBeInTheDocument()
   })
 
-  it('chama onChange com a imobiliária escolhida', async () => {
+  it('calls onChange with the chosen agency', async () => {
     const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([
       { id: 'agency-1', name: 'Imobiliária Alameda' },
@@ -68,7 +68,7 @@ describe('AgencyAutocomplete', () => {
     expect(onChange).toHaveBeenCalledWith({ id: 'agency-1', name: 'Imobiliária Alameda' })
   })
 
-  it('mostra o texto de nenhuma opção encontrada', async () => {
+  it('shows the no-options text', async () => {
     const user = setupUser()
     vi.mocked(registrationService.searchAgencies).mockResolvedValue([])
 

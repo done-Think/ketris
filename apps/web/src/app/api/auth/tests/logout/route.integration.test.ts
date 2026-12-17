@@ -11,7 +11,7 @@ import { POST as refresh } from '../../refresh/route'
 import { POST as logout } from '../../logout/route'
 import { GET as listUsers } from '../../users/route'
 
-describe('POST /api/auth/logout (integração)', () => {
+describe('POST /api/auth/logout (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `logout-${randomUUID()}@ketris.dev`
   const password = 'senha-correta-123'
@@ -55,7 +55,7 @@ describe('POST /api/auth/logout (integração)', () => {
     return json.refreshToken
   }
 
-  it('retorna 204 e revoga o refresh token (não pode mais ser usado no refresh)', async () => {
+  it('returns 204 and revokes the refresh token (it can no longer be used to refresh)', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const logoutResponse = await logout(
@@ -72,7 +72,7 @@ describe('POST /api/auth/logout (integração)', () => {
     expect(refreshJson.error.code).toBe('INVALID_REFRESH_TOKEN')
   })
 
-  it('invalida o access token emitido antes do logout (401 nas rotas protegidas)', async () => {
+  it('invalidates the access token issued before logout (401 on protected routes)', async () => {
     const loginResponse = await login(
       buildRequest('http://localhost/api/auth/login', { email, password }),
     )
@@ -91,7 +91,7 @@ describe('POST /api/auth/logout (integração)', () => {
     expect((await listWith()).status).toBe(401)
   })
 
-  it('retorna 204 mesmo para um refresh token que nunca existiu (idempotente)', async () => {
+  it('returns 204 even for a refresh token that never existed (idempotent)', async () => {
     const response = await logout(
       buildRequest('http://localhost/api/auth/logout', { refreshToken: 'token-que-nao-existe' }),
     )
@@ -99,7 +99,7 @@ describe('POST /api/auth/logout (integração)', () => {
     expect(response.status).toBe(204)
   })
 
-  it('retorna 400 quando o corpo falha na validação Zod', async () => {
+  it('returns 400 when the body fails Zod validation', async () => {
     const response = await logout(buildRequest('http://localhost/api/auth/logout', {}))
     const json = await response.json()
 

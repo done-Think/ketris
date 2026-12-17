@@ -136,6 +136,23 @@ describe('TeamMembershipRequests', () => {
     )
   })
 
+  it('explica quando a imobiliária atingiu o limite de corretores do plano', async () => {
+    approve.mockRejectedValue({
+      isAxiosError: true,
+      response: { data: { error: { code: 'PLAN_LIMIT_REACHED' } } },
+    })
+    renderRequests()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aprovar vínculo de Bruna Corretora' }))
+
+    await waitFor(() =>
+      expect(enqueueSnackbar).toHaveBeenCalledWith(
+        'A conta atingiu o limite de corretores do plano.',
+        { variant: 'error' },
+      ),
+    )
+  })
+
   it('mostra erro quando não consegue carregar os pedidos', () => {
     usersQuery.current = { data: undefined, isError: true }
     renderRequests()

@@ -11,6 +11,8 @@ export type ApiCharge = components['schemas']['Charge']
 
 export type ApiChargeListItem = components['schemas']['ChargeListItem']
 
+export type ApiChargeLateFees = NonNullable<components['schemas']['ChargeLateFees']>
+
 export type ApiChargeStatusCounts = components['schemas']['ChargeStatusCounts']
 
 export type ChargeListFilters = NonNullable<
@@ -24,6 +26,8 @@ export type UpdateChargePayload = components['schemas']['UpdateChargeRequest']
 export type RegisterChargePaymentPayload = components['schemas']['RegisterChargePaymentRequest']
 
 export type ChargeReasonPayload = components['schemas']['ChargeReasonRequest']
+
+export type WaiveChargeLateFeesPayload = components['schemas']['WaiveChargeLateFeesRequest']
 
 export type ListChargesResponse = components['schemas']['ChargesResponse']
 
@@ -42,3 +46,7 @@ export type FinancialMonthlyTotal = components['schemas']['FinancialMonthlyTotal
 export type FinancialUpcomingCharge = components['schemas']['FinancialUpcomingCharge']
 
 export type FinancialSummary = components['schemas']['FinancialSummary']
+
+export type ApiLateFeeSettings = components['schemas']['LateFeeSettings']
+
+export type UpdateLateFeeSettingsPayload = components['schemas']['UpdateLateFeeSettingsRequest']

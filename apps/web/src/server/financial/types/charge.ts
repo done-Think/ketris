@@ -9,7 +9,13 @@ export type ChargeStatus = StoredChargeStatus | 'OVERDUE'
 export type NewChargeStatus = Extract<StoredChargeStatus, 'PENDING' | 'SCHEDULED'>
 
 export type ChargeAuditAction =
-  'CREATED' | 'UPDATED' | 'PAYMENT_REGISTERED' | 'PAYMENT_REVERSED' | 'CANCELLED' | 'DELETED'
+  | 'CREATED'
+  | 'UPDATED'
+  | 'PAYMENT_REGISTERED'
+  | 'PAYMENT_REVERSED'
+  | 'CANCELLED'
+  | 'DELETED'
+  | 'LATE_FEES_WAIVED'
 
 export type ChargeAuditActorType = 'USER' | 'SYSTEM'
 

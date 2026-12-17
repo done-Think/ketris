@@ -840,6 +840,16 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Multa por atraso em percentual. Nulo: o contrato segue o padrão da conta."
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Juros ao mês em percentual. Nulo: o contrato segue o padrão da conta."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -886,6 +896,8 @@
           "adjustmentIndex",
           "guaranteeType",
           "notes",
+          "lateFeeRate",
+          "monthlyInterestRate",
           "status",
           "activatedAt",
           "activatedBy",
@@ -1647,6 +1659,22 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 1
+          },
           "owner": {
             "type": "object",
             "properties": {
@@ -2418,6 +2446,22 @@
             "enum": ["GUARANTOR", "DEPOSIT", "SURETY_BOND", "CAPITALIZATION_BOND"]
           },
           "notes": { "type": "string", "nullable": true, "minLength": 1, "maxLength": 10000 },
+          "lateFeeRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual. Omitido: copia o padrão da conta, se ele já foi definido. Nulo: segue o padrão da conta.",
+            "example": 1
+          },
           "owner": {
             "type": "object",
             "properties": {
@@ -4867,6 +4911,67 @@
         },
         "required": ["accessToken", "refreshToken"]
       },
+      "PlanCapacity": {
+        "type": "object",
+        "properties": {
+          "usageUnit": { "type": "string", "enum": ["PROPERTIES", "BROKERS"] },
+          "used": { "type": "integer" },
+          "includedUnits": { "type": "integer" },
+          "remainingUnits": { "type": "integer" },
+          "blocksOverage": {
+            "type": "boolean",
+            "description": "true quando o plano não cobra unidade extra: passar do incluído fica bloqueado."
+          },
+          "state": {
+            "type": "string",
+            "enum": ["AVAILABLE", "NEAR_LIMIT", "LIMIT_REACHED"],
+            "description": "NEAR_LIMIT a partir de 80% do incluído ou quando falta 1 unidade."
+          }
+        },
+        "required": [
+          "usageUnit",
+          "used",
+          "includedUnits",
+          "remainingUnits",
+          "blocksOverage",
+          "state"
+        ]
+      },
+      "TenantPlanResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "object",
+            "properties": {
+              "accountType": {
+                "type": "string",
+                "enum": ["INDIVIDUAL", "BROKER", "AGENCY"],
+                "description": "Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).",
+                "example": "AGENCY"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["TRIAL", "ACTIVE", "SUSPENDED", "CANCELED"],
+                "description": "Situação da conta na plataforma. Só ACTIVE é cobrada.",
+                "example": "ACTIVE"
+              },
+              "monthlyPrice": { "type": "number", "example": 99.99 },
+              "extraUnitPrice": { "type": "number", "example": 9.99 },
+              "capacity": { "$ref": "#/components/schemas/PlanCapacity" },
+              "monthlyCharge": { "$ref": "#/components/schemas/MonthlyCharge" }
+            },
+            "required": [
+              "accountType",
+              "status",
+              "monthlyPrice",
+              "extraUnitPrice",
+              "capacity",
+              "monthlyCharge"
+            ]
+          }
+        },
+        "required": ["plan"]
+      },
       "LoginPlatformResponse": {
         "type": "object",
         "properties": {
@@ -6007,6 +6112,37 @@
         },
         "required": ["id", "name", "contentType", "size", "uploadedAt"]
       },
+      "ChargeLateFees": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "lateFeeRate": { "type": "number", "description": "Multa aplicada, em percentual." },
+          "monthlyInterestRate": {
+            "type": "number",
+            "description": "Juros ao mês aplicados, em percentual."
+          },
+          "daysLate": { "type": "integer", "minimum": 0 },
+          "lateFee": { "type": "number" },
+          "interest": { "type": "number" },
+          "total": { "type": "number", "description": "Valor original mais multa e juros." },
+          "lateFeeWaived": { "type": "boolean", "description": "Multa dispensada: entra como 0." },
+          "interestWaived": {
+            "type": "boolean",
+            "description": "Juros dispensados: entram como 0."
+          }
+        },
+        "required": [
+          "lateFeeRate",
+          "monthlyInterestRate",
+          "daysLate",
+          "lateFee",
+          "interest",
+          "total",
+          "lateFeeWaived",
+          "interestWaived"
+        ],
+        "description": "Só em cobranças a receber de contrato. Em aberto: calculado para hoje (America/Sao_Paulo), com a multa a partir do dia seguinte ao vencimento e os juros proporcionais aos dias (mês de 30 dias). Paga: o que foi gravado na baixa. Nulo para avulsas, contas a pagar, canceladas e baixas anteriores aos encargos."
+      },
       "ChargeListItem": {
         "type": "object",
         "properties": {
@@ -6026,7 +6162,8 @@
           "payerName": { "type": "string", "nullable": true },
           "propertyTitle": { "type": "string", "nullable": true },
           "receipt": { "$ref": "#/components/schemas/ChargeReceipt" },
-          "updatedAt": { "type": "string" }
+          "updatedAt": { "type": "string" },
+          "lateFees": { "$ref": "#/components/schemas/ChargeLateFees" }
         },
         "required": [
           "id",
@@ -6041,7 +6178,8 @@
           "payerName",
           "propertyTitle",
           "receipt",
-          "updatedAt"
+          "updatedAt",
+          "lateFees"
         ]
       },
       "ChargeStatusCounts": {
@@ -6094,7 +6232,8 @@
           "propertyTitle": { "type": "string", "nullable": true },
           "propertyAddress": { "type": "string", "nullable": true },
           "payerName": { "type": "string", "nullable": true },
-          "payerEmail": { "type": "string", "nullable": true }
+          "payerEmail": { "type": "string", "nullable": true },
+          "lateFees": { "$ref": "#/components/schemas/ChargeLateFees" }
         },
         "required": [
           "id",
@@ -6118,7 +6257,8 @@
           "propertyTitle",
           "propertyAddress",
           "payerName",
-          "payerEmail"
+          "payerEmail",
+          "lateFees"
         ]
       },
       "ChargeResponse": {
@@ -6222,6 +6362,16 @@
         "required": ["reason"],
         "additionalProperties": false
       },
+      "WaiveChargeLateFeesRequest": {
+        "type": "object",
+        "properties": {
+          "waiveLateFee": { "type": "boolean", "description": "Dispensa a multa por atraso." },
+          "waiveInterest": { "type": "boolean", "description": "Dispensa os juros por atraso." },
+          "reason": { "type": "string", "minLength": 3, "maxLength": 500 }
+        },
+        "required": ["waiveLateFee", "waiveInterest", "reason"],
+        "additionalProperties": false
+      },
       "ChargeAuditEvent": {
         "type": "object",
         "properties": {
@@ -6234,7 +6384,8 @@
               "PAYMENT_REGISTERED",
               "PAYMENT_REVERSED",
               "CANCELLED",
-              "DELETED"
+              "DELETED",
+              "LATE_FEES_WAIVED"
             ]
           },
           "actorType": { "type": "string", "enum": ["USER", "SYSTEM"] },
@@ -6344,6 +6495,40 @@
           "monthlySeries",
           "upcomingDues"
         ]
+      },
+      "LateFeeSettings": {
+        "type": "object",
+        "properties": {
+          "lateFeeRate": { "type": "number" },
+          "monthlyInterestRate": { "type": "number" },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo enquanto a conta não definiu o padrão; os valores então são 0."
+          }
+        },
+        "required": ["lateFeeRate", "monthlyInterestRate", "updatedAt"]
+      },
+      "UpdateLateFeeSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "lateFeeRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Multa por atraso em percentual (2 = 2%).",
+            "example": 2
+          },
+          "monthlyInterestRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Juros ao mês em percentual (1 = 1%), proporcionais aos dias de atraso.",
+            "example": 1
+          }
+        },
+        "required": ["lateFeeRate", "monthlyInterestRate"],
+        "additionalProperties": false
       },
       "MaintenanceProviderResponse": {
         "type": "object",
@@ -7437,7 +7622,7 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7655,7 +7840,7 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7791,7 +7976,7 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -8413,6 +8598,57 @@
           }
         },
         "operationId": "postAuthEmailChangeVerify",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/tenants/current/plan": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Plano da própria conta, com o uso, a capacidade e a mensalidade estimada (só OWNER)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Plano do tipo de conta do tenant autenticado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TenantPlanResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o dono da conta (OWNER) vê o plano.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getTenantsCurrentPlan",
         "parameters": [
           {
             "in": "header",
@@ -11163,7 +11399,7 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -11385,7 +11621,7 @@
             }
           },
           "409": {
-            "description": "Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -16562,7 +16798,7 @@
       "post": {
         "tags": ["Financial"],
         "summary": "Registra o pagamento de uma cobrança pendente, agendada ou atrasada",
-        "description": "Grava quem deu baixa. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.",
+        "description": "Grava quem deu baixa. Em cobrança a receber de contrato, grava também o valor recebido com a multa e os juros calculados para paidAt (lateFees na resposta); o estorno apaga esses valores. Com receiptUploadToken, confere tamanho, hash e tipo do arquivo enviado e anexa o comprovante.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -16765,6 +17001,75 @@
           }
         },
         "operationId": "postFinancialChargesByIdCancel"
+      }
+    },
+    "/financial/charges/{id}/late-fee-waiver": {
+      "post": {
+        "tags": ["Financial"],
+        "summary": "Dispensa a multa, os juros ou os dois de uma cobrança em aberto",
+        "description": "Só OWNER, em cobrança a receber de contrato ainda em aberto. Dispensa só o que está acima de zero hoje (America/Sao_Paulo): antes do vencimento ou com taxa 0% não há o que dispensar (CHARGE_NOTHING_TO_WAIVE). Motivo obrigatório; quem dispensou e o motivo ficam no histórico (LATE_FEES_WAIVED). A dispensa vale também para a baixa.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WaiveChargeLateFeesRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Encargos dispensados.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChargeResponse" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o dono da imobiliária (OWNER) gerencia o financeiro.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Cobrança não encontrada no escopo do usuário.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postFinancialChargesByIdLateFeeWaiver"
       }
     },
     "/financial/charges/{id}/history": {
@@ -17016,6 +17321,105 @@
           }
         },
         "operationId": "getFinancialChargesExport"
+      }
+    },
+    "/financial/late-fee-settings": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Multa e juros padrão da conta",
+        "description": "OWNER e AGENT consultam. Valem para os contratos sem multa e juros próprios. Enquanto a conta não define o padrão, a resposta traz 0 e 0 com updatedAt nulo.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Padrão da conta.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LateFeeSettings" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só OWNER e AGENT consultam.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialLateFeeSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      },
+      "put": {
+        "tags": ["Financial"],
+        "summary": "Define a multa e os juros padrão da conta (só OWNER)",
+        "description": "Multa de 0 a 20% e juros de 0 a 10% ao mês, com até 2 casas decimais. Os contratos sem multa e juros próprios passam a usar os novos valores; os contratos criados depois copiam o padrão do momento.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateLateFeeSettingsRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Padrão salvo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LateFeeSettings" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o dono da imobiliária (OWNER) gerencia o financeiro.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "putFinancialLateFeeSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
       }
     },
     "/contracts/{id}/inspections": {
@@ -19720,7 +20124,7 @@
             }
           },
           "409": {
-            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -19767,7 +20171,7 @@
             }
           },
           "409": {
-            "description": "E-mail já usado nesta imobiliária. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

@@ -11,7 +11,7 @@ import { POST as login } from '../../login/route'
 import { POST as refresh } from '../../refresh/route'
 import { GET as listUsers } from '../../users/route'
 
-describe('POST /api/auth/refresh (integração)', () => {
+describe('POST /api/auth/refresh (integration)', () => {
   const tenantSlug = `test-tenant-${randomUUID()}`
   const email = `refresh-${randomUUID()}@ketris.dev`
   const password = 'senha-correta-123'
@@ -55,7 +55,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     return json.refreshToken
   }
 
-  it('retorna 200 com um novo access token e um novo refresh token', async () => {
+  it('returns 200 with a new access token and a new refresh token', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const response = await refresh(
@@ -69,7 +69,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     expect(json.refreshToken).not.toBe(refreshToken)
   })
 
-  it('tolerância: reuso do token recém-rotacionado dentro da janela devolve um novo par sem derrubar a sessão', async () => {
+  it('tolerance: reusing the just-rotated token within the window returns a new pair without ending the session', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const first = await refresh(buildRequest('http://localhost/api/auth/refresh', { refreshToken }))
@@ -88,7 +88,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     expect(stale.status).toBe(200)
   })
 
-  it('rotação: o refresh token já rotacionado é rejeitado após a janela de tolerância (401)', async () => {
+  it('rotation: an already rotated refresh token is rejected after the tolerance window (401)', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const first = await refresh(buildRequest('http://localhost/api/auth/refresh', { refreshToken }))
@@ -107,7 +107,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     expect(json.error.code).toBe('INVALID_REFRESH_TOKEN')
   })
 
-  it('reuso fora da janela revoga a família: o refresh token mais novo e o access token também deixam de valer', async () => {
+  it('reuse outside the window revokes the family: the newest refresh token and the access token stop working too', async () => {
     const refreshToken = await loginAndGetRefreshToken()
 
     const first = await refresh(buildRequest('http://localhost/api/auth/refresh', { refreshToken }))
@@ -132,7 +132,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     expect(accessResponse.status).toBe(401)
   })
 
-  it('retorna 401 para um refresh token que nunca existiu', async () => {
+  it('returns 401 for a refresh token that never existed', async () => {
     const response = await refresh(
       buildRequest('http://localhost/api/auth/refresh', { refreshToken: 'token-que-nao-existe' }),
     )
@@ -142,7 +142,7 @@ describe('POST /api/auth/refresh (integração)', () => {
     expect(json.error.code).toBe('INVALID_REFRESH_TOKEN')
   })
 
-  it('retorna 400 quando o corpo falha na validação Zod', async () => {
+  it('returns 400 when the body fails Zod validation', async () => {
     const response = await refresh(buildRequest('http://localhost/api/auth/refresh', {}))
     const json = await response.json()
 

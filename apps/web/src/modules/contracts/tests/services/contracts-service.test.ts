@@ -3,7 +3,7 @@ import type { HttpClient } from '@shared/lib/api/http-client'
 import { ContractsService } from '../../services/contracts-service'
 
 describe('ContractsService', () => {
-  it('encaminha os filtros e a página sem enviar valores ausentes', async () => {
+  it('forwards the filters and the page without sending missing values', async () => {
     const result = { items: [], totalCount: 31 }
     const get = vi.fn().mockResolvedValue(result)
     const service = new ContractsService({ get } as unknown as HttpClient)
@@ -27,7 +27,7 @@ describe('ContractsService', () => {
     })
   })
 
-  it('preserva falhas de rede para que a tela decida como apresentar o erro', async () => {
+  it('keeps network failures so the screen decides how to show the error', async () => {
     const error = new Error('Rede indisponível')
     const get = vi.fn().mockRejectedValue(error)
     const service = new ContractsService({ get } as unknown as HttpClient)

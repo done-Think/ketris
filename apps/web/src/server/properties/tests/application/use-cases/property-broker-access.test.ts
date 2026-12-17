@@ -8,6 +8,7 @@ import { UpdatePropertyUseCase } from '../../../application/use-cases/update-pro
 import { GetPropertyUseCase } from '../../../application/use-cases/get-property.use-case'
 import { ListPropertyBrokersUseCase } from '../../../application/use-cases/list-property-brokers.use-case'
 import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
+import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
 
 const property: Property = {
   id: 'property',
@@ -60,6 +61,7 @@ function setup() {
     create: new CreatePropertyUseCase(
       repository,
       createOwnerDirectory(),
+      createPlanCapacity(),
       undefined,
       undefined,
       directory,

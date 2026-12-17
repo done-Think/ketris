@@ -261,6 +261,7 @@
     },
     "createSuccess": "Inmueble creado con éxito.",
     "createError": "No se pudo crear el inmueble. Inténtalo de nuevo.",
+    "planLimitReached": "La cuenta alcanzó el límite de inmuebles del plan.",
     "errors": {
       "propertyTypeRequired": "Selecciona el tipo de inmueble",
       "purposeRequired": "Selecciona al menos una finalidad",

@@ -16,6 +16,8 @@ export interface CreateContractFromOpportunityInput {
   adjustmentIndex: AdjustmentIndex
   guaranteeType: ContractGuaranteeType
   notes: string | null
+  lateFeeRate?: number | null
+  monthlyInterestRate?: number | null
   owner: Omit<NewContractParty, 'role'>
   tenant: Omit<NewContractParty, 'role'>
   guarantor: Omit<NewContractParty, 'role'> | null

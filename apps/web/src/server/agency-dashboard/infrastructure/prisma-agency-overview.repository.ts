@@ -1,5 +1,9 @@
 import { Prisma } from '@prisma/client'
 
+import {
+  notImportedContract,
+  notImportedContractSql,
+} from '@server/contracts/public/imported-contract-filter'
 import { prisma } from '@server/db/prisma'
 
 import type { AgencyActivity, AgencyBrokerSale, AgencyTopBroker } from '../types/agency-overview'
@@ -87,7 +91,7 @@ export class PrismaAgencyOverviewRepository implements AgencyOverviewRepository 
              SUM(c."amount") AS "revenueTotal"
       FROM "contracts" c
       JOIN "opportunities" o ON o."id" = c."sourceOpportunityId"
-      WHERE c."tenantId" = ${tenantId} AND c."status" = 'ACTIVE'
+      WHERE c."tenantId" = ${tenantId} AND c."status" = 'ACTIVE' AND ${notImportedContractSql}
       GROUP BY o."responsibleId"
       ORDER BY "revenueTotal" DESC, MAX(COALESCE(c."activatedAt", c."createdAt")) DESC
       LIMIT ${TOP_BROKERS_LIMIT}
@@ -109,7 +113,12 @@ export class PrismaAgencyOverviewRepository implements AgencyOverviewRepository 
       Promise.all(
         brokerIds.map((brokerId) =>
           prisma.contract.findMany({
-            where: { tenantId, status: 'ACTIVE', sourceOpportunity: { responsibleId: brokerId } },
+            where: {
+              tenantId,
+              status: 'ACTIVE',
+              sourceOpportunity: { responsibleId: brokerId },
+              ...notImportedContract,
+            },
             orderBy: { activatedAt: 'desc' },
             take: RECENT_SALES_PER_BROKER_LIMIT,
             include: {
@@ -155,7 +164,7 @@ export class PrismaAgencyOverviewRepository implements AgencyOverviewRepository 
   async getRecentActivities(tenantId: string): Promise<AgencyActivity[]> {
     const [activatedContracts, newProperties, visitEvents, newLeads] = await Promise.all([
       prisma.contract.findMany({
-        where: { tenantId, activatedAt: { not: null } },
+        where: { tenantId, activatedAt: { not: null }, ...notImportedContract },
         orderBy: { activatedAt: 'desc' },
         take: PER_SOURCE_ACTIVITY_LIMIT,
         include: {

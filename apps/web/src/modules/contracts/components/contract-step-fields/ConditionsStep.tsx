@@ -5,6 +5,7 @@ import type { ContractStepControlProps } from '../../types/contract'
 import { FieldGrid, SectionTitle } from './shared'
 import { toFieldConfig } from '../../utils/contract-fields'
 import { conditionsStepFieldsMeta } from '../../config/contract-fields'
+import { ContractLateFeeFields } from './ContractLateFeeFields'
 
 export function ConditionsStep({ control }: ContractStepControlProps) {
   const t = useTranslations('contracts.wizard.conditions')
@@ -22,6 +23,7 @@ export function ConditionsStep({ control }: ContractStepControlProps) {
           ]}
         />
       </Box>
+      <ContractLateFeeFields control={control} />
     </Stack>
   )
 }
