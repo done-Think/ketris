@@ -11,6 +11,8 @@ export type ApiCharge = components['schemas']['Charge']
 
 export type ApiChargeListItem = components['schemas']['ChargeListItem']
 
+export type ApiChargeLateFees = NonNullable<components['schemas']['ChargeLateFees']>
+
 export type ApiChargeStatusCounts = components['schemas']['ChargeStatusCounts']
 
 export type ChargeListFilters = NonNullable<

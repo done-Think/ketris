@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Box, Button, Dialog, DialogActions, DialogContent, Stack } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { RhfTextField } from '@shared/components/form'
 
@@ -10,6 +10,7 @@ import { createRegisterPaymentSchema } from '../schemas/register-payment-schema'
 import { styles } from '../styles/financial-dialog.styles'
 import type { PaymentFormValues, RegisterPaymentDialogProps } from '../types/charge'
 import { FinancialDialogTitle } from './FinancialDialogTitle'
+import { ChargePaymentAmount } from './ChargePaymentAmount'
 import { ReceiptFileField } from './ReceiptFileField'
 
 export function RegisterPaymentDialog(props: RegisterPaymentDialogProps) {
@@ -26,13 +27,14 @@ export function RegisterPaymentDialog(props: RegisterPaymentDialogProps) {
   )
 }
 
-function RegisterPaymentForm({ pending, onClose, onSubmit }: RegisterPaymentDialogProps) {
+function RegisterPaymentForm({ charge, pending, onClose, onSubmit }: RegisterPaymentDialogProps) {
   const t = useTranslations('charges.paymentDialog')
   const schema = useMemo(() => createRegisterPaymentSchema((key) => t(`errors.${key}`)), [t])
   const { control, handleSubmit } = useForm<PaymentFormValues>({
     defaultValues: { paymentDate: '', paymentMethod: '', receipt: null },
     resolver: zodResolver(schema),
   })
+  const paymentDate = useWatch({ control, name: 'paymentDate' })
 
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -47,6 +49,7 @@ function RegisterPaymentForm({ pending, onClose, onSubmit }: RegisterPaymentDial
             slotProps={{ inputLabel: { shrink: true } }}
             fullWidth
           />
+          <ChargePaymentAmount charge={charge} paymentDate={paymentDate} />
           <RhfTextField control={control} name="paymentMethod" label={t('method')} fullWidth />
           <Controller
             control={control}

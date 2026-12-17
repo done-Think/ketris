@@ -367,3 +367,30 @@ it('mostra ao locador as cobranças da imobiliária sem o menu de ações', asyn
   expect(screen.getByRole('button', { name: 'Ações COB-2026-0001' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Ações COB-2026-0009' })).not.toBeInTheDocument()
 })
+
+it('mostra na lista o valor atualizado com encargos e o valor original embaixo', async () => {
+  service.listCharges.mockResolvedValue({
+    ...listResponse(
+      [
+        apiListItem({
+          status: 'OVERDUE',
+          lateFees: {
+            lateFeeRate: 2,
+            monthlyInterestRate: 1,
+            daysLate: 15,
+            lateFee: 56,
+            interest: 14,
+            total: 2870,
+          },
+        }),
+      ],
+      1,
+    ),
+    statusCounts: { ALL: 1, PENDING: 0, OVERDUE: 1, PAID: 0, SCHEDULED: 0, CANCELED: 0 },
+  })
+  renderWithProviders(<ChargesPage />)
+
+  const row = (await screen.findByText('Mariana Souza')).closest('tr') as HTMLElement
+  expect(row).toHaveTextContent('R$ 2.870,00')
+  expect(row).toHaveTextContent('Original R$ 2.800,00')
+})

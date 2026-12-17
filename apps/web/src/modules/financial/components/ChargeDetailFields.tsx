@@ -1,19 +1,27 @@
 import { Stack, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
+import { useChargeLateFeeLines } from '../hooks/use-charge-late-fee-lines'
 import { useFinancialFormat } from '../hooks/use-financial-format'
 import { styles } from '../styles/charge-details.styles'
 import type { ChargeDetailFieldsProps } from '../types/charge'
+import { hasLateCharges } from '../utils/charge-late-fees'
 import { ChargeSectionCard } from './ChargeSectionCard'
 
 export function ChargeDetailFields({ charge, direction }: ChargeDetailFieldsProps) {
   const t = useTranslations('charges.details')
   const format = useFinancialFormat()
+  const lateFeeLines = useChargeLateFeeLines()
   const fields: Array<[string, string]> = [
     [t('fields.type'), t(`directions.${direction}`)],
     [t('fields.description'), charge.description ?? t('notAvailable')],
     [t('fields.competence'), format.month(charge.competence)],
     [t('fields.amount'), format.currency(charge.amount)],
+    ...(hasLateCharges(charge.lateFees)
+      ? lateFeeLines(charge.lateFees, charge.payment ? 'paidTotal' : 'openTotal').map(
+          ({ label, value }): [string, string] => [label, value],
+        )
+      : []),
     [t('fields.dueDate'), format.date(charge.dueDate)],
     [t('fields.payment'), charge.payment ? format.date(charge.payment.date) : t('notPaid')],
     [t('fields.method'), charge.payment?.method || t('notAvailable')],

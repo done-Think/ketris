@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ApiChargeAuditAction } from './service'
+import type { ApiChargeAuditAction, ApiChargeLateFees } from './service'
 
 export type ChargeDirection = 'receivable' | 'payable'
 
@@ -31,6 +31,7 @@ export interface ChargeListRow {
   dueDate: string
   status: ChargeStatus
   receipt: ChargeReceipt | null
+  lateFees: ApiChargeLateFees | null
 }
 
 export interface Charge extends ChargeListRow {
@@ -185,7 +186,20 @@ export interface DeleteChargeDialogProps {
   onConfirm: () => void
 }
 
+export interface ChargeLateFeeLine {
+  label: string
+  value: string
+}
+
+export type ChargeLateFeeTotalKey = 'openTotal' | 'paidTotal' | 'paymentTotal'
+
+export interface ChargePaymentAmountProps {
+  charge: Charge
+  paymentDate: string
+}
+
 export interface RegisterPaymentDialogProps {
+  charge: Charge
   open: boolean
   pending: boolean
   onClose: () => void
