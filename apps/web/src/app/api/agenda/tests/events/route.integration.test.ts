@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { GET, POST } from '../../events/route'
 
-describe('/api/agenda/events (integração)', () => {
+describe('/api/agenda/events (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -148,7 +148,7 @@ describe('/api/agenda/events (integração)', () => {
     },
   )
 
-  it('cria evento atribuído ao próprio ator, vinculado a um imóvel do tenant', async () => {
+  it('creates an event assigned to the actor, linked to a property of the tenant', async () => {
     const response = await POST(
       buildRequest('POST', 'http://localhost/api/agenda/events', {
         title: 'Visita ao apartamento',
@@ -172,7 +172,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.event.end).toBe('2030-01-15T17:00:00.000Z')
   })
 
-  it('cria evento com referência livre de imóvel, sem propertyId', async () => {
+  it('creates an event with a free-text property reference, without propertyId', async () => {
     const response = await POST(
       buildRequest('POST', 'http://localhost/api/agenda/events', {
         title: 'Reunião externa',
@@ -190,7 +190,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.event.propertyReference).toBe('Escritório do cliente')
   })
 
-  it('retorna 400 quando nem propertyId nem propertyReference são informados', async () => {
+  it('returns 400 when neither propertyId nor propertyReference is given', async () => {
     const response = await POST(
       buildRequest('POST', 'http://localhost/api/agenda/events', {
         title: 'Evento sem imóvel',
@@ -204,7 +204,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 404 quando propertyId pertence a outro tenant', async () => {
+  it('returns 404 when propertyId belongs to another tenant', async () => {
     const response = await POST(
       buildRequest('POST', 'http://localhost/api/agenda/events', {
         title: 'Tentativa cross-tenant',
@@ -221,7 +221,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.error.code).toBe('NOT_FOUND')
   })
 
-  it('retorna 400 quando uma visita (kind VISIT) tem duração menor que 30 minutos', async () => {
+  it('returns 400 when a visit (kind VISIT) lasts less than 30 minutes', async () => {
     const response = await POST(
       buildRequest('POST', 'http://localhost/api/agenda/events', {
         title: 'Visita rápida demais',
@@ -237,7 +237,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 409 quando o responsável já tem um evento nesse horário', async () => {
+  it('returns 409 when the responsible user already has an event at that time', async () => {
     const conflictingStart = '2030-01-15T16:30:00.000Z'
 
     const response = await POST(
@@ -256,7 +256,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.error.code).toBe('CONFLICT')
   })
 
-  it('retorna 404 quando um RENTER tenta agendar em imóvel que não aluga', async () => {
+  it('returns 404 when a RENTER tries to book a property they do not rent', async () => {
     const response = await POST(
       buildRequest(
         'POST',
@@ -278,7 +278,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.error.code).toBe('NOT_FOUND')
   })
 
-  it('lista apenas eventos do tenant do ator dentro do período informado', async () => {
+  it('lists only events of the actor tenant in the given period', async () => {
     const response = await GET(
       buildRequest(
         'GET',
@@ -293,7 +293,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(titles).toContain('Reunião externa')
   })
 
-  it('não lista para um RENTER sem vínculo os eventos do tenant (agenda do time não vaza)', async () => {
+  it('does not list the tenant events to an unlinked RENTER (the team agenda does not leak)', async () => {
     const response = await GET(
       buildRequest(
         'GET',
@@ -308,7 +308,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.events).toEqual([])
   })
 
-  it('não retorna eventos fora do período informado', async () => {
+  it('does not return events outside the given period', async () => {
     const response = await GET(
       buildRequest(
         'GET',
@@ -321,7 +321,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(json.events).toHaveLength(0)
   })
 
-  it('retorna 400 quando "to" não é depois de "from"', async () => {
+  it('returns 400 when "to" is not after "from"', async () => {
     const response = await GET(
       buildRequest(
         'GET',
@@ -332,7 +332,7 @@ describe('/api/agenda/events (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without the Authorization header', async () => {
     const response = await GET(
       buildRequest(
         'GET',

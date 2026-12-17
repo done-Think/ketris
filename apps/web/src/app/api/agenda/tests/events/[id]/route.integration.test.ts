@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { GET, PATCH } from '../../../events/[id]/route'
 
-describe('/api/agenda/events/{id} (integração)', () => {
+describe('/api/agenda/events/{id} (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let otherTenantId: string
@@ -135,7 +135,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('consulta evento dentro do tenant do ator', async () => {
+  it('reads an event in the actor tenant', async () => {
     const response = await GET(buildRequest('GET', eventId), context(eventId))
     const json = await response.json()
 
@@ -145,7 +145,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     expect(json.event.responsibleId).toBe(actorId)
   })
 
-  it('retorna 404 quando um RENTER do mesmo tenant consulta um evento sem vínculo com ele', async () => {
+  it('returns 404 when a RENTER of the same tenant reads an event they are not linked to', async () => {
     const response = await GET(
       buildRequest('GET', eventId, undefined, renterToken),
       context(eventId),
@@ -157,7 +157,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     expect(json.event).toBeUndefined()
   })
 
-  it('retorna 404 para evento de outro tenant', async () => {
+  it('returns 404 for an event of another tenant', async () => {
     const response = await GET(buildRequest('GET', otherTenantEventId), context(otherTenantEventId))
     const json = await response.json()
 
@@ -165,7 +165,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     expect(json.error.code).toBe('NOT_FOUND')
   })
 
-  it('atualiza campos gerais sem alterar data/hora', async () => {
+  it('updates general fields without changing the date and time', async () => {
     const response = await PATCH(
       buildRequest('PATCH', eventId, { title: 'Follow-up atualizado', notes: 'Cliente confirmou' }),
       context(eventId),
@@ -178,7 +178,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     expect(json.event.start).toBe('2026-10-10T13:00:00.000Z')
   })
 
-  it('retorna 400 ao marcar como VISIT um evento com menos de 30 minutos', async () => {
+  it('returns 400 when marking an event shorter than 30 minutes as VISIT', async () => {
     const response = await PATCH(
       buildRequest('PATCH', eventId, { kind: 'VISIT', durationMinutes: 15 }),
       context(eventId),
@@ -187,7 +187,7 @@ describe('/api/agenda/events/{id} (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 401 sem Authorization header', async () => {
+  it('returns 401 without the Authorization header', async () => {
     const response = await GET(buildRequest('GET', eventId, undefined, ''), context(eventId))
 
     expect(response.status).toBe(401)
