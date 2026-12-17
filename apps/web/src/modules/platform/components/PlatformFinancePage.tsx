@@ -98,6 +98,41 @@ export function PlatformFinancePage() {
             />
           </Box>
 
+          <Box sx={styles.insights}>
+            <Box component="section" aria-labelledby="finance-delinquency-title" sx={styles.panel}>
+              <Typography id="finance-delinquency-title" component="h2" sx={styles.sectionTitle}>
+                {t('delinquency.title')}
+              </Typography>
+              <Typography sx={styles.typography11}>
+                {formatPrice(finance.delinquency.amount)}
+              </Typography>
+              <Typography sx={styles.typography12}>
+                {t('delinquency.accounts', { count: finance.delinquency.accounts })}
+              </Typography>
+            </Box>
+            <Box component="section" aria-labelledby="finance-trials-title" sx={styles.panel}>
+              <Typography id="finance-trials-title" component="h2" sx={styles.sectionTitle}>
+                {t('trialsEndingSoon.title')}
+              </Typography>
+              {finance.trialsEndingSoon.length === 0 ? (
+                <Typography sx={styles.typography12}>{t('trialsEndingSoon.empty')}</Typography>
+              ) : (
+                <Box component="ul" sx={styles.trialList}>
+                  {finance.trialsEndingSoon.map((trial) => (
+                    <Box component="li" key={trial.id} sx={styles.trialItem}>
+                      <AccountName account={trial} />
+                      <Typography sx={styles.typography4}>
+                        {t('trialsEndingSoon.endsOn', {
+                          date: format.dateTime(new Date(trial.trialEndsAt), 'short'),
+                        })}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+          </Box>
+
           <Box component="section" aria-labelledby="finance-by-type-title" sx={styles.panel}>
             <Typography id="finance-by-type-title" component="h2" sx={styles.sectionTitle}>
               {t('byAccountType.title')}

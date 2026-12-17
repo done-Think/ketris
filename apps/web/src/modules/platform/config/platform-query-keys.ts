@@ -12,6 +12,8 @@ export const platformQueryKeys = {
     [...platformQueryKeys.tenants(actor), 'users', tenantId] as const,
   tenantUsersPage: (actor: PlatformActorKey, tenantId: string, page: number, pageSize: number) =>
     [...platformQueryKeys.tenantUsers(actor, tenantId), page, pageSize] as const,
+  tenantInvoices: (actor: PlatformActorKey, tenantId: string) =>
+    [...platformQueryKeys.tenants(actor), 'invoices', tenantId] as const,
   admins: (actor: PlatformActorKey) => [...platformQueryKeys.all(actor), 'admins'] as const,
   plans: (actor: PlatformActorKey) => [...platformQueryKeys.all(actor), 'plans'] as const,
   finance: (actor: PlatformActorKey) => [...platformQueryKeys.all(actor), 'finance'] as const,

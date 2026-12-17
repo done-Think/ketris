@@ -11,7 +11,7 @@ import type { PlatformTenant, TenantUser } from '../../types/tenant'
 
 const { useTenant, useTenantUsers, createAdmin, enqueueSnackbar, actor } = vi.hoisted(() => ({
   useTenant: vi.fn(),
-  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true },
+  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true, canReadBilling: true },
   useTenantUsers: vi.fn(),
   createAdmin: vi.fn(),
   enqueueSnackbar: vi.fn(),
@@ -22,6 +22,8 @@ vi.mock('../../hooks/use-tenants', () => ({
   useTenantUsers,
   useCreateTenantAdmin: () => ({ mutateAsync: createAdmin, isError: false, error: null }),
   useUpdateTenantAccount: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useTenantInvoices: () => ({ isPending: false, isError: false, data: [] }),
+  useMarkInvoicePaid: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar }) }))
 
@@ -77,6 +79,7 @@ describe('PlatformTenantDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     actor.canManage = true
+    actor.canReadBilling = true
     vi.mocked(useTenant).mockReturnValue({
       data: tenant,
       isPending: false,
@@ -281,5 +284,15 @@ describe('PlatformTenantDetailPage', () => {
     const users = screen.getByRole('region', { name: /Usuários/ })
     expect(within(users).getByText('45')).toBeVisible()
     expect(within(users).getByText('1-20 de 45')).toBeVisible()
+  })
+
+  it('mostra as faturas só para quem pode ver valores de cobrança', () => {
+    const { unmount } = renderPage()
+    expect(screen.getByRole('heading', { name: 'Faturas' })).toBeVisible()
+    unmount()
+
+    actor.canReadBilling = false
+    renderPage()
+    expect(screen.queryByRole('heading', { name: 'Faturas' })).not.toBeInTheDocument()
   })
 })
