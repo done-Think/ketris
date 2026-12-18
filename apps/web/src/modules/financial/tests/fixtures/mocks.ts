@@ -18,6 +18,7 @@ export const financialServiceMock = {
   getSummary: vi.fn(),
   getOwnerStatement: vi.fn(),
   exportOwnerStatement: vi.fn(),
+  downloadOwnerIncomeReport: vi.fn(),
   getLateFeeSettings: vi.fn(),
   updateLateFeeSettings: vi.fn(),
 }

@@ -12,7 +12,10 @@ import type {
   WaiveLateFeesFormValues,
 } from '../types/charge'
 import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
-import type { OwnerStatementExportRequest } from '../types/owner-statement'
+import type {
+  OwnerIncomeReportRequest,
+  OwnerStatementExportRequest,
+} from '../types/owner-statement'
 import {
   buildCreateChargePayload,
   buildUpdateChargePayload,
@@ -226,6 +229,14 @@ export function useExportOwnerStatement() {
       financialService.exportOwnerStatement(request),
     onSuccess: (blob, { month, format }) =>
       downloadFile(blob, `extrato-proprietario-${month}.${format}`),
+  })
+}
+
+export function useDownloadOwnerIncomeReport() {
+  return useMutation({
+    mutationFn: (request: OwnerIncomeReportRequest) =>
+      financialService.downloadOwnerIncomeReport(request),
+    onSuccess: (blob, { year }) => downloadFile(blob, `informe-rendimentos-${year}.pdf`),
   })
 }
 

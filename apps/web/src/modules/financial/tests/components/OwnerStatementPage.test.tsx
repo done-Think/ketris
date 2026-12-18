@@ -195,4 +195,48 @@ describe('OwnerStatementPage', () => {
       }),
     )
   })
+
+  it('downloads the income report of the chosen calendar year', async () => {
+    const previousYear = Number(currentMonth.slice(0, 4)) - 1
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:report'), revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    service.downloadOwnerIncomeReport.mockResolvedValue(new Blob(['%PDF-']))
+    renderWithProviders(<OwnerStatementPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Informe de rendimentos' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByRole('menuitem')).toHaveLength(3)
+    await userEvent.click(
+      within(menu).getByRole('menuitem', { name: `Ano-calendário ${previousYear}` }),
+    )
+
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
+    expect(service.downloadOwnerIncomeReport).toHaveBeenCalledWith({
+      year: previousYear,
+      locale: 'pt-BR',
+    })
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+      `informe-rendimentos-${previousYear}.pdf`,
+    )
+    click.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('tells the owner when the income report does not download', async () => {
+    service.downloadOwnerIncomeReport.mockRejectedValue(apiError('INTERNAL_ERROR', 500))
+    renderWithProviders(<OwnerStatementPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Informe de rendimentos' }))
+    await userEvent.click(within(await screen.findByRole('menu')).getAllByRole('menuitem')[0])
+
+    await waitFor(() =>
+      expect(mocks.enqueueSnackbar).toHaveBeenCalledWith(
+        'Não foi possível baixar o informe de rendimentos.',
+        { variant: 'error' },
+      ),
+    )
+  })
 })

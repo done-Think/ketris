@@ -23,7 +23,10 @@ import type {
   UpdateLateFeeSettingsPayload,
   WaiveChargeLateFeesPayload,
 } from '../types/service'
-import type { OwnerStatementExportRequest } from '../types/owner-statement'
+import type {
+  OwnerIncomeReportRequest,
+  OwnerStatementExportRequest,
+} from '../types/owner-statement'
 
 export class FinancialService extends BaseService {
   private readonly path = '/financial'
@@ -132,6 +135,13 @@ export class FinancialService extends BaseService {
   exportOwnerStatement({ month, locale, format }: OwnerStatementExportRequest): Promise<Blob> {
     return this.http.get<Blob>(`${this.path}/owner-statement/export`, {
       params: { month, locale, format },
+      responseType: 'blob',
+    })
+  }
+
+  downloadOwnerIncomeReport({ year, locale }: OwnerIncomeReportRequest): Promise<Blob> {
+    return this.http.get<Blob>(`${this.path}/owner-statement/income-report`, {
+      params: { year: String(year), locale },
       responseType: 'blob',
     })
   }
