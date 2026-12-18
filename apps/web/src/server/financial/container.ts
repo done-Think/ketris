@@ -7,6 +7,7 @@ import { CreateChargeUseCase } from './application/use-cases/create-charge.use-c
 import { DeleteChargeUseCase } from './application/use-cases/delete-charge.use-case'
 import { DownloadChargeReceiptUseCase } from './application/use-cases/download-charge-receipt.use-case'
 import { ExportChargesUseCase } from './application/use-cases/export-charges.use-case'
+import { ExportOwnerIncomeReportUseCase } from './application/use-cases/export-owner-income-report.use-case'
 import { ExportOwnerStatementUseCase } from './application/use-cases/export-owner-statement.use-case'
 import { GetChargeUseCase } from './application/use-cases/get-charge.use-case'
 import { GetFinancialSummaryUseCase } from './application/use-cases/get-financial-summary.use-case'
@@ -20,6 +21,7 @@ import { ReverseChargePaymentUseCase } from './application/use-cases/reverse-cha
 import { UpdateChargeUseCase } from './application/use-cases/update-charge.use-case'
 import { UpdateLateFeeSettingsUseCase } from './application/use-cases/update-late-fee-settings.use-case'
 import { JoseChargeReceiptUploadTickets } from './infrastructure/jose-charge-receipt-upload-tickets'
+import { PdfLibOwnerIncomeReportRenderer } from './infrastructure/pdf-lib-owner-income-report-renderer'
 import { PdfLibOwnerStatementRenderer } from './infrastructure/pdf-lib-owner-statement-renderer'
 import { PrismaChargeRepository } from './infrastructure/prisma-charge.repository'
 import { PrismaLateFeeSettingsRepository } from './infrastructure/prisma-late-fee-settings.repository'
@@ -62,5 +64,9 @@ export const financialContainer = {
   exportOwnerStatementUseCase: new ExportOwnerStatementUseCase(
     ownerStatementRepository,
     new PdfLibOwnerStatementRenderer(),
+  ),
+  exportOwnerIncomeReportUseCase: new ExportOwnerIncomeReportUseCase(
+    ownerStatementRepository,
+    new PdfLibOwnerIncomeReportRenderer(),
   ),
 }

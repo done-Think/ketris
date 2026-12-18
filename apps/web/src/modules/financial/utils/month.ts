@@ -16,6 +16,11 @@ export function recentMonths(fromMonth: string, count: number): string[] {
   return Array.from({ length: count }, (_, index) => keyOf(year, monthIndex - index))
 }
 
+export function recentYears(fromMonth: string, count: number): number[] {
+  const year = Number(fromMonth.slice(0, 4))
+  return Array.from({ length: count }, (_, index) => year - index)
+}
+
 export function monthDate(month: string): Date {
   return new Date(`${month}-01T12:00:00Z`)
 }
