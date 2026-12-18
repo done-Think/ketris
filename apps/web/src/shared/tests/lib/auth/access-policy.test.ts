@@ -69,6 +69,18 @@ describe('dashboard access matrix', () => {
     expect(withPlan).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
   })
 
+  it('shows the owner statement to property owners and to account owners linked as landlords', () => {
+    const withStatement = Object.entries(dashboardFeaturesByProfile)
+      .filter(([, features]) => features.includes('ownerStatement'))
+      .map(([profile]) => profile)
+    expect(withStatement).toEqual([
+      'AGENCY_MANAGER',
+      'SOLO_BROKER',
+      'INDIVIDUAL_OWNER',
+      'PROPERTY_OWNER',
+    ])
+  })
+
   it('never grants a feature to a missing profile', () => {
     expect(canAccessFeature(null, 'agenda')).toBe(false)
   })

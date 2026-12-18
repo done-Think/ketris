@@ -35,7 +35,8 @@ export const restrictedRoleAccess: Record<RestrictedRole, RestrictedRoleAccess> 
       chargesPathname.test(pathname) ||
       maintenancePathname.test(pathname) ||
       propertyPathname.test(pathname) ||
-      profilePathname.test(pathname),
+      profilePathname.test(pathname) ||
+      pathname === '/dashboard/owner-statement',
     canManageProperties: true,
     canManageAgenda: true,
     canEditProfile: true,

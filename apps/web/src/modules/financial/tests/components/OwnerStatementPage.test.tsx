@@ -1,0 +1,151 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { renderWithProviders } from '@/test/render'
+
+import { OwnerStatementPage } from '../../components/OwnerStatementPage'
+import type { ApiOwnerStatement } from '../../types/service'
+import { monthKey, recentMonths } from '../../utils/month'
+import { apiError } from '../fixtures/api-error'
+
+const mocks = vi.hoisted(() => ({
+  session: { user: { id: 'owner' }, tenantId: 'tenant', role: 'PROPERTY_OWNER' },
+}))
+vi.mock('../../services/financial-service', async () => ({
+  financialService: (await import('../fixtures/mocks')).financialServiceMock,
+}))
+vi.mock('next-auth/react', () => ({
+  useSession: () => ({ data: mocks.session, status: 'authenticated' }),
+}))
+
+const { financialServiceMock: service } = await import('../fixtures/mocks')
+const currentMonth = monthKey(new Date())
+const previousMonth = recentMonths(currentMonth, 2)[1]
+const monthLabel = (month: string) =>
+  new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-01T12:00:00Z`),
+  )
+const money = { normalizer: (value: string) => value.replace(/\s/g, ' ') }
+const zero = { rent: 0, lateFees: 0, received: 0, open: 0 }
+
+function statement(overrides: Partial<ApiOwnerStatement> = {}): ApiOwnerStatement {
+  return {
+    month: currentMonth,
+    properties: [
+      {
+        propertyId: 'property-a',
+        propertyTitle: 'Apartamento Centro',
+        propertyAddress: 'Rua A, Centro, São Paulo',
+        agencyName: 'Imobiliária Parceira',
+        contracts: [{ id: 'contract-a', code: 'CTR-2026-0001' }],
+        received: [
+          {
+            chargeId: 'charge-a',
+            code: 'COB-2026-0001',
+            contractCode: 'CTR-2026-0001',
+            dueDate: '2026-11-10',
+            paidAt: '2026-11-15',
+            rent: 3000,
+            lateFees: 65,
+            received: 3065,
+          },
+        ],
+        open: [],
+        totals: { rent: 3000, lateFees: 65, received: 3065, open: 0 },
+      },
+      {
+        propertyId: 'property-b',
+        propertyTitle: 'Casa Jardim',
+        propertyAddress: null,
+        agencyName: 'Imobiliária Parceira',
+        contracts: [{ id: 'contract-b', code: 'CTR-2026-0002' }],
+        received: [],
+        open: [
+          {
+            chargeId: 'charge-b',
+            code: 'COB-2026-0002',
+            contractCode: 'CTR-2026-0002',
+            dueDate: '2026-11-12',
+            amount: 2000,
+            status: 'OVERDUE',
+          },
+        ],
+        totals: { ...zero, open: 2000 },
+      },
+    ],
+    totals: { rent: 3000, lateFees: 65, received: 3065, open: 2000 },
+    ...overrides,
+  }
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  service.getOwnerStatement.mockResolvedValue(statement())
+})
+
+describe('OwnerStatementPage', () => {
+  it('shows each property in its own block and the total of the month', async () => {
+    renderWithProviders(<OwnerStatementPage />)
+
+    const apartment = await screen.findByRole('region', { name: 'Apartamento Centro' })
+    const house = screen.getByRole('region', { name: 'Casa Jardim' })
+    expect(within(apartment).getByText('COB-2026-0001')).toBeVisible()
+    expect(within(apartment).getAllByText('R$ 3.065,00', money)).toHaveLength(2)
+    expect(within(apartment).getByText('Administrado por Imobiliária Parceira')).toBeVisible()
+    expect(within(house).getByText('Atrasada')).toBeVisible()
+    expect(within(house).getByText('Nenhum pagamento neste mês.')).toBeVisible()
+    expect(screen.getAllByText('R$ 3.065,00', money).length).toBeGreaterThanOrEqual(3)
+    expect(screen.getByText('R$ 2.000,00', { ...money, selector: 'p' })).toBeVisible()
+    expect(service.getOwnerStatement).toHaveBeenCalledWith(currentMonth)
+  })
+
+  it('links the contract, the charge and the maintenance requests of the property', async () => {
+    renderWithProviders(<OwnerStatementPage />)
+
+    const apartment = await screen.findByRole('region', { name: 'Apartamento Centro' })
+    expect(within(apartment).getByRole('link', { name: 'Contrato CTR-2026-0001' })).toHaveAttribute(
+      'href',
+      '/dashboard/contracts/contract-a',
+    )
+    expect(within(apartment).getByRole('link', { name: 'COB-2026-0001' })).toHaveAttribute(
+      'href',
+      '/dashboard/finance/charges/charge-a',
+    )
+    expect(within(apartment).getByRole('link', { name: 'Ver chamados' })).toHaveAttribute(
+      'href',
+      '/dashboard/maintenance',
+    )
+  })
+
+  it('loads the statement of another month', async () => {
+    renderWithProviders(<OwnerStatementPage />)
+    await userEvent.click(await screen.findByRole('button', { name: monthLabel(currentMonth) }))
+    await userEvent.click(
+      within(await screen.findByRole('menu')).getByRole('menuitem', {
+        name: monthLabel(previousMonth),
+      }),
+    )
+
+    expect(service.getOwnerStatement).toHaveBeenLastCalledWith(previousMonth)
+  })
+
+  it('explains the page when the owner has no property in the month', async () => {
+    service.getOwnerStatement.mockResolvedValue(statement({ properties: [], totals: zero }))
+    renderWithProviders(<OwnerStatementPage />)
+
+    expect(await screen.findByText('Nenhum imóvel neste mês')).toBeVisible()
+  })
+
+  it('offers to try again when the statement does not load', async () => {
+    service.getOwnerStatement.mockRejectedValueOnce(apiError('INTERNAL_ERROR', 500))
+    renderWithProviders(<OwnerStatementPage />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o extrato. Tente novamente.',
+    )
+    service.getOwnerStatement.mockResolvedValue(statement())
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByRole('region', { name: 'Apartamento Centro' })).toBeVisible()
+  })
+})
