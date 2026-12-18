@@ -10,6 +10,7 @@ import { ExportChargesUseCase } from './application/use-cases/export-charges.use
 import { GetChargeUseCase } from './application/use-cases/get-charge.use-case'
 import { GetFinancialSummaryUseCase } from './application/use-cases/get-financial-summary.use-case'
 import { GetLateFeeSettingsUseCase } from './application/use-cases/get-late-fee-settings.use-case'
+import { GetOwnerStatementUseCase } from './application/use-cases/get-owner-statement.use-case'
 import { InitChargeReceiptUploadUseCase } from './application/use-cases/init-charge-receipt-upload.use-case'
 import { ListChargeHistoryUseCase } from './application/use-cases/list-charge-history.use-case'
 import { ListChargesUseCase } from './application/use-cases/list-charges.use-case'
@@ -20,6 +21,7 @@ import { UpdateLateFeeSettingsUseCase } from './application/use-cases/update-lat
 import { JoseChargeReceiptUploadTickets } from './infrastructure/jose-charge-receipt-upload-tickets'
 import { PrismaChargeRepository } from './infrastructure/prisma-charge.repository'
 import { PrismaLateFeeSettingsRepository } from './infrastructure/prisma-late-fee-settings.repository'
+import { PrismaOwnerStatementRepository } from './infrastructure/prisma-owner-statement.repository'
 import { S3ChargeReceiptStorage } from './infrastructure/s3-charge-receipt-storage'
 
 const chargeRepository = new PrismaChargeRepository()
@@ -53,4 +55,5 @@ export const financialContainer = {
   exportChargesUseCase: new ExportChargesUseCase(chargeRepository),
   getLateFeeSettingsUseCase: new GetLateFeeSettingsUseCase(lateFeeSettingsRepository),
   updateLateFeeSettingsUseCase: new UpdateLateFeeSettingsUseCase(lateFeeSettingsRepository),
+  getOwnerStatementUseCase: new GetOwnerStatementUseCase(new PrismaOwnerStatementRepository()),
 }
