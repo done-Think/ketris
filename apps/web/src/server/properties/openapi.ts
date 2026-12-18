@@ -201,6 +201,12 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
         description: 'Imóvel incompleto para publicação.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
+      402: {
+        description:
+          'A conta não tem assinatura ativa (`SUBSCRIPTION_REQUIRED`). O imóvel continua em ' +
+          'rascunho. Só é checado depois das permissões e dos campos obrigatórios.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
       404: {
         description: 'Imóvel não encontrado neste tenant.',
         content: { 'application/json': { schema: errorResponseSchema } },

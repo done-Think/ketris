@@ -28,6 +28,22 @@ describe('DashboardService', () => {
     expect(http.get).toHaveBeenCalledWith('/tenants/current/plan')
   })
 
+  it('busca os planos, lê e inicia a assinatura da conta logada', async () => {
+    const http = { get: vi.fn(), post: vi.fn().mockResolvedValue({}) }
+    http.get.mockResolvedValue({})
+    const service = new DashboardService(http as never)
+
+    await service.getTenantPlanOptions()
+    await service.getTenantSubscription()
+    await service.startTenantSubscription('CREDIT_CARD')
+
+    expect(http.get).toHaveBeenNthCalledWith(1, '/tenants/current/plans')
+    expect(http.get).toHaveBeenNthCalledWith(2, '/tenants/current/subscription')
+    expect(http.post).toHaveBeenCalledWith('/tenants/current/subscription', {
+      paymentMethod: 'CREDIT_CARD',
+    })
+  })
+
   it('busca e dispensa os primeiros passos da imobiliária', async () => {
     const http = { get: vi.fn(), post: vi.fn() }
     const dismissed = { ...apiAgencyOnboarding, dismissed: true }

@@ -41,4 +41,19 @@ describe('requiresApiContract', () => {
   ])('keeps the contract header on app route %s', (path) => {
     expect(requiresApiContract(path)).toBe(true)
   })
+
+  it.each(['/api/platform/webhooks/asaas', '/api/platform/webhooks/asaas/'])(
+    'lets the Asaas webhook reach %s without the contract header',
+    (path) => {
+      expect(requiresApiContract(path)).toBe(false)
+    },
+  )
+
+  it.each([
+    '/api/platform/webhooks/asaas/extra',
+    '/api/platform/webhooks/other',
+    '/api/tenants/current/subscription',
+  ])('keeps the contract header on %s', (path) => {
+    expect(requiresApiContract(path)).toBe(true)
+  })
 })

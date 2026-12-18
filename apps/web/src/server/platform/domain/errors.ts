@@ -108,3 +108,49 @@ export class PlanLimitReachedError extends AppError {
     super(planLimitMessages[usageUnit], { status: 409, code: 'PLAN_LIMIT_REACHED' })
   }
 }
+
+export class SubscriptionRequiredError extends AppError {
+  constructor() {
+    super('Para publicar, a conta precisa de uma assinatura ativa. O rascunho continua salvo.', {
+      status: 402,
+      code: 'SUBSCRIPTION_REQUIRED',
+    })
+  }
+}
+
+export class SubscriptionAlreadyActiveError extends AppError {
+  constructor() {
+    super('A assinatura desta conta já está ativa.', {
+      status: 409,
+      code: 'SUBSCRIPTION_ALREADY_ACTIVE',
+    })
+  }
+}
+
+export class SubscriptionPayerIncompleteError extends AppError {
+  constructor() {
+    super('Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta.', {
+      status: 422,
+      code: 'SUBSCRIPTION_PAYER_INCOMPLETE',
+    })
+  }
+}
+
+export class PaymentGatewayUnavailableError extends AppError {
+  constructor() {
+    super('O pagamento está indisponível no momento.', {
+      status: 503,
+      code: 'PAYMENT_GATEWAY_UNAVAILABLE',
+    })
+  }
+}
+
+export class PaymentGatewayError extends AppError {
+  constructor(cause?: unknown) {
+    super('O provedor de pagamento não respondeu como esperado.', {
+      status: 502,
+      code: 'PAYMENT_GATEWAY_FAILED',
+      cause,
+    })
+  }
+}

@@ -1,0 +1,93 @@
+import { Prisma, type TenantSubscription as PrismaTenantSubscription } from '@prisma/client'
+
+import { prisma } from '@server/db/prisma'
+
+import type {
+  NewTenantSubscription,
+  StoredTenantSubscription,
+  SubscriptionPayerRecord,
+  TenantSubscriptionRepository,
+} from '../application/ports/tenant-subscription-repository.port'
+
+function toStoredSubscription(row: PrismaTenantSubscription): StoredTenantSubscription {
+  return {
+    tenantId: row.tenantId,
+    accountType: row.accountType,
+    monthlyPrice: row.monthlyPrice.toNumber(),
+    gatewayCustomerId: row.gatewayCustomerId,
+    gatewaySubscriptionId: row.gatewaySubscriptionId,
+    status: row.status,
+    activatedAt: row.activatedAt,
+  }
+}
+
+export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRepository {
+  async findByTenant(tenantId: string): Promise<StoredTenantSubscription | null> {
+    const row = await prisma.tenantSubscription.findUnique({ where: { tenantId } })
+    return row ? toStoredSubscription(row) : null
+  }
+
+  async findByGatewaySubscriptionId(
+    gatewaySubscriptionId: string,
+  ): Promise<StoredTenantSubscription | null> {
+    const row = await prisma.tenantSubscription.findUnique({ where: { gatewaySubscriptionId } })
+    return row ? toStoredSubscription(row) : null
+  }
+
+  async findPayer(tenantId: string): Promise<SubscriptionPayerRecord | null> {
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: {
+        name: true,
+        cnpj: true,
+        users: {
+          where: { role: 'OWNER', active: true },
+          orderBy: { createdAt: 'asc' },
+          take: 1,
+          select: { email: true, cpf: true, cnpj: true },
+        },
+      },
+    })
+    if (!tenant) return null
+    const [owner] = tenant.users
+
+    return {
+      tenantName: tenant.name,
+      tenantCnpj: tenant.cnpj,
+      ownerEmail: owner?.email ?? null,
+      ownerCpf: owner?.cpf ?? null,
+      ownerCnpj: owner?.cnpj ?? null,
+    }
+  }
+
+  async create(subscription: NewTenantSubscription): Promise<StoredTenantSubscription | null> {
+    try {
+      const row = await prisma.tenantSubscription.create({ data: subscription })
+      return toStoredSubscription(row)
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+        return null
+      throw error
+    }
+  }
+
+  async activate(tenantId: string, activatedAt: Date): Promise<boolean> {
+    return prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.tenantSubscription.updateMany({
+        where: { tenantId, status: 'PENDING' },
+        data: { status: 'ACTIVE', activatedAt },
+      })
+      if (count === 0) return false
+
+      const promoted = await transaction.tenant.updateMany({
+        where: { id: tenantId, status: 'TRIAL' },
+        data: { status: 'ACTIVE' },
+      })
+      if (promoted.count > 0)
+        await transaction.tenantStatusChange.create({
+          data: { tenantId, fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: activatedAt },
+        })
+      return true
+    })
+  }
+}

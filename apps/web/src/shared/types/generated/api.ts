@@ -3453,6 +3453,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/platform/webhooks/asaas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Webhook do Asaas para a assinatura do Ketris
+     * @description Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Outros eventos, pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.
+     */
+    post: operations['postPlatformWebhooksAsaas']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/properties': {
     parameters: {
       query?: never
@@ -3884,6 +3904,44 @@ export interface paths {
     get: operations['getTenantsCurrentPlan']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tenants/current/plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Planos cadastrados para comparar; marca o plano do tipo de conta (só OWNER) */
+    get: operations['getTenantsCurrentPlans']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tenants/current/subscription': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Situação da assinatura do Ketris da própria conta (só OWNER) */
+    get: operations['getTenantsCurrentSubscription']
+    put?: never
+    /**
+     * Assina o plano do tipo de conta com Pix ou cartão (só OWNER)
+     * @description Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta só fica ativa quando o webhook do Asaas confirma o pagamento.
+     */
+    post: operations['postTenantsCurrentSubscription']
     delete?: never
     options?: never
     head?: never
@@ -7395,6 +7453,15 @@ export interface components {
       /** Format: uuid */
       requestId: string
     }
+    StartTenantSubscriptionRequest: {
+      /** @enum {string} */
+      paymentMethod: 'PIX' | 'CREDIT_CARD'
+    }
+    StartTenantSubscriptionResponse: {
+      cardCheckout: components['schemas']['SubscriptionCardCheckout']
+      pix: components['schemas']['SubscriptionPix']
+      subscription: components['schemas']['TenantSubscription']
+    }
     SubmitInquiryRequest: {
       /**
        * Format: email
@@ -7418,6 +7485,38 @@ export interface components {
         /** @enum {string} */
         status: 'SENT'
       }
+    }
+    /** @description null no Pix ou enquanto o Asaas ainda não gerou a mensalidade. */
+    SubscriptionCardCheckout: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      paymentId: string
+      /** @description Página do Asaas onde a pessoa digita o cartão. Os dados não passam pelo Ketris. */
+      url: string
+      value: number
+    } | null
+    /** @description null no cartão ou enquanto o Asaas ainda não gerou a mensalidade. */
+    SubscriptionPix: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      /** @description Imagem PNG do QR Code em base64. */
+      encodedImage: string
+      expirationDate: string
+      /** @description Pix copia e cola. */
+      payload: string
+      paymentId: string
+      value: number
+    } | null
+    SubscriptionWebhookEvent: {
+      event: string
+      payment?: {
+        id: string
+        subscription?: string | null
+      } | null
+    }
+    SubscriptionWebhookResponse: {
+      /** @enum {boolean} */
+      received: true
     }
     SystemHealthResponse: {
       /** @description ISO 8601 */
@@ -7526,6 +7625,26 @@ export interface components {
       leads: number
       opportunities: number
       properties: number
+    }
+    TenantPlanOption: {
+      /**
+       * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
+       * @example AGENCY
+       * @enum {string}
+       */
+      accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      /** @description true no plano do tipo de conta do tenant: é o único que ele pode assinar. */
+      current: boolean
+      /** @example 9.99 */
+      extraUnitPrice: number
+      includedUnits: number
+      /** @example 99.99 */
+      monthlyPrice: number
+      /** @enum {string} */
+      usageUnit: 'PROPERTIES' | 'BROKERS'
+    }
+    TenantPlanOptionsResponse: {
+      plans: components['schemas']['TenantPlanOption'][]
     }
     TenantPlanResponse: {
       plan: {
@@ -7677,6 +7796,21 @@ export interface components {
     TenantSearchResult: {
       id: string
       name: string
+    }
+    TenantSubscription: {
+      /** @description true quando a conta pode publicar imóveis (conta ACTIVE). */
+      active: boolean
+      monthlyPrice: number | null
+      /** @description false quando o pagamento está desligado ou sem configuração. */
+      paymentAvailable: boolean
+      /**
+       * @description NONE: nunca assinou. PENDING: assinatura criada, ainda não paga.
+       * @enum {string}
+       */
+      status: 'NONE' | 'PENDING' | 'ACTIVE'
+    }
+    TenantSubscriptionResponse: {
+      subscription: components['schemas']['TenantSubscription']
     }
     TenantSummary: {
       /**
@@ -23506,6 +23640,59 @@ export interface operations {
       }
     }
   }
+  postPlatformWebhooksAsaas: {
+    parameters: {
+      query?: never
+      header: {
+        'asaas-access-token': string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SubscriptionWebhookEvent']
+      }
+    }
+    responses: {
+      /** @description Evento recebido. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubscriptionWebhookResponse']
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token do webhook ausente ou inválido. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE). */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getProperties: {
     parameters: {
       query?: {
@@ -23937,6 +24124,15 @@ export interface operations {
       }
       /** @description Access token ausente, inválido ou expirado. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não tem assinatura ativa (`SUBSCRIPTION_REQUIRED`). O imóvel continua em rascunho. Só é checado depois das permissões e dos campos obrigatórios. */
+      402: {
         headers: {
           [name: string]: unknown
         }
@@ -25311,6 +25507,205 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentPlans: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Os planos da plataforma. Só o plano com `current: true` pode ser assinado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPlanOptionsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) vê os planos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentSubscription: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Se a conta pode publicar e se o pagamento está disponível. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantSubscriptionResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) vê a assinatura. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTenantsCurrentSubscription: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['StartTenantSubscriptionRequest']
+      }
+    }
+    responses: {
+      /** @description Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StartTenantSubscriptionResponse']
+        }
+      }
+      /** @description Forma de pagamento ausente ou desconhecida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) assina. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falta CPF ou CNPJ, ou o e-mail do responsável pela conta (SUBSCRIPTION_PAYER_INCOMPLETE). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O Asaas respondeu com erro (PAYMENT_GATEWAY_FAILED). */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE). */
+      503: {
         headers: {
           [name: string]: unknown
         }

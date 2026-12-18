@@ -1,0 +1,92 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useSession } from 'next-auth/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { TenantPlanSummaryCard } from '../../components/TenantPlanSummaryCard'
+import { dashboardService } from '../../services/dashboard-service'
+import { apiTenantPlan, apiTrialSubscription } from '../fixtures/dashboard'
+import { renderWithProviders } from '@/test/render'
+
+vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
+vi.mock('../../services/dashboard-service', () => ({
+  dashboardService: {
+    getTenantPlan: vi.fn(),
+    getTenantSubscription: vi.fn(),
+    startTenantSubscription: vi.fn(),
+  },
+}))
+
+function mockSession(role: 'OWNER' | 'AGENT', accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY') {
+  vi.mocked(useSession).mockReturnValue({
+    data: { tenantId: 'tenant-1', role, accountType, user: { id: 'user-1' } },
+    status: 'authenticated',
+    update: vi.fn(),
+  } as unknown as ReturnType<typeof useSession>)
+}
+
+describe('TenantPlanSummaryCard', () => {
+  beforeEach(() => {
+    mockSession('OWNER', 'BROKER')
+    vi.mocked(dashboardService.getTenantPlan)
+      .mockReset()
+      .mockResolvedValue({ plan: { ...apiTenantPlan, accountType: 'BROKER', monthlyPrice: 99.99 } })
+    vi.mocked(dashboardService.getTenantSubscription)
+      .mockReset()
+      .mockResolvedValue({
+        subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+      })
+  })
+
+  it('shows the plan of the account type with its price, status and change action', async () => {
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    const card = await screen.findByRole('region', { name: 'Meu plano' })
+    expect(card).toHaveTextContent('Corretor')
+    expect(card).toHaveTextContent('99,99 por mês')
+    expect(await screen.findByText('Ativo')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Alterar' })).toHaveAttribute('href', '/dashboard/plan')
+  })
+
+  it.each([
+    [{ active: false, status: 'PENDING' as const }, 'Pendente'],
+    [{ active: false, status: 'NONE' as const }, 'Offline'],
+  ])('shows the status of the subscription %o', async (state, label) => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: { ...apiTrialSubscription, ...state },
+    })
+
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText(label)).toBeInTheDocument()
+  })
+
+  it('offers no activation when the plan is active', async () => {
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText('Ativo')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ativar' })).not.toBeInTheDocument()
+  })
+
+  it('opens the activation window when the plan is not active', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: apiTrialSubscription,
+    })
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ativar' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    expect(within(dialog).getByRole('button', { name: 'Pagar com Pix' })).toBeVisible()
+  })
+
+  it('stays hidden for a broker of an agency', () => {
+    mockSession('AGENT', 'AGENCY')
+
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(screen.queryByRole('region', { name: 'Meu plano' })).not.toBeInTheDocument()
+    expect(dashboardService.getTenantPlan).not.toHaveBeenCalled()
+    expect(dashboardService.getTenantSubscription).not.toHaveBeenCalled()
+  })
+})

@@ -7,6 +7,7 @@ import type { PropertyRepository } from '../../../application/ports/property-rep
 import { PublishPropertyUseCase } from '../../../application/use-cases/publish-property.use-case'
 import type { PropertyStatus } from '../../../types/property'
 import { historyProperty } from '../../fixtures/history-property'
+import { createSubscriptionAccess } from '../../fixtures/property-subscription-access'
 
 function createRepository(status: PropertyStatus): PropertyRepository {
   return {
@@ -34,7 +35,9 @@ describe('PublishPropertyUseCase e o limite do plano', () => {
     }
 
     await expect(
-      new PublishPropertyUseCase(repository, planCapacity).execute(input),
+      new PublishPropertyUseCase(repository, planCapacity, createSubscriptionAccess()).execute(
+        input,
+      ),
     ).rejects.toMatchObject({ status: 409, code: 'PLAN_LIMIT_REACHED' })
     expect(planCapacity.assertCanAddProperty).toHaveBeenCalledWith('agency')
     expect(repository.setStatus).not.toHaveBeenCalled()
@@ -44,7 +47,9 @@ describe('PublishPropertyUseCase e o limite do plano', () => {
     const repository = createRepository('INACTIVE')
     const planCapacity = { assertCanAddProperty: vi.fn().mockResolvedValue(undefined) }
 
-    await new PublishPropertyUseCase(repository, planCapacity).execute(input)
+    await new PublishPropertyUseCase(repository, planCapacity, createSubscriptionAccess()).execute(
+      input,
+    )
 
     expect(planCapacity.assertCanAddProperty).toHaveBeenCalledWith('agency')
     expect(repository.setStatus).toHaveBeenCalledOnce()
@@ -54,7 +59,9 @@ describe('PublishPropertyUseCase e o limite do plano', () => {
     const repository = createRepository('DRAFT')
     const planCapacity = { assertCanAddProperty: vi.fn() }
 
-    await new PublishPropertyUseCase(repository, planCapacity).execute(input)
+    await new PublishPropertyUseCase(repository, planCapacity, createSubscriptionAccess()).execute(
+      input,
+    )
 
     expect(planCapacity.assertCanAddProperty).not.toHaveBeenCalled()
     expect(repository.setStatus).toHaveBeenCalledOnce()

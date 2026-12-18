@@ -7,6 +7,7 @@ import { PrismaPropertyHistoryRepository } from './infrastructure/prisma-propert
 import { ReadPropertyHistoryUseCase } from './application/use-cases/read-property-history.use-case'
 import { CrmPropertyOwnerContactDirectory } from './infrastructure/crm-property-owner-contact-directory'
 import { PlatformPropertyPlanCapacity } from './infrastructure/platform-property-plan-capacity'
+import { PlatformPropertySubscriptionAccess } from './infrastructure/platform-property-subscription-access'
 import { ListPropertyOwnersUseCase } from './application/use-cases/list-property-owners.use-case'
 import { CreatePropertyUseCase } from './application/use-cases/create-property.use-case'
 import { DeletePropertyUseCase } from './application/use-cases/delete-property.use-case'
@@ -66,7 +67,11 @@ export const propertiesContainer = {
     propertyBrokers,
   ),
   deletePropertyUseCase: new DeletePropertyUseCase(propertyRepository),
-  publishPropertyUseCase: new PublishPropertyUseCase(propertyRepository, propertyPlanCapacity),
+  publishPropertyUseCase: new PublishPropertyUseCase(
+    propertyRepository,
+    propertyPlanCapacity,
+    new PlatformPropertySubscriptionAccess(),
+  ),
   unpublishPropertyUseCase: new UnpublishPropertyUseCase(propertyRepository),
   uploadPropertyMediaUseCase: new UploadPropertyMediaUseCase(
     propertyMediaStorage,

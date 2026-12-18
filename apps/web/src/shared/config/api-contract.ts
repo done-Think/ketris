@@ -17,6 +17,7 @@ export function requiresApiContract(pathname: string): boolean {
     // An exact list: a new route under the same prefix must opt in here on purpose.
     schedulerWorkerPaths.has(path) ||
     path === '/api/cron/instagram' ||
+    path === '/api/platform/webhooks/asaas' ||
     /^\/api\/auth\/(csrf|providers|session|signin|signout|callback|error|verify-request)(\/|$)/.test(
       path,
     ) ||

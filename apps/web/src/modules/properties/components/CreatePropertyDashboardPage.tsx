@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 
 import { styles } from '../styles/property-form-page.styles'
@@ -29,11 +30,13 @@ import { toPropertyInstagramPost } from '../utils/to-property-instagram-post'
 import { addressLocationNotice } from '../utils/property-adapter'
 import { CreatePropertyActions } from './CreatePropertyActions'
 import { CreatePropertyStepFields } from './CreatePropertyStepFields'
+import { SubscriptionRequiredDialog } from './SubscriptionRequiredDialog'
 import { PropertyFormLayout } from './PropertyFormLayout'
 
 export function CreatePropertyDashboardPage({
   renderInstagramReview,
   queueInstagramPublication,
+  renderSubscriptionActivation,
 }: CreatePropertyDashboardPageProps = {}) {
   const t = useTranslations('properties.create')
   const { enqueueSnackbar } = useSnackbar()
@@ -41,6 +44,7 @@ export function CreatePropertyDashboardPage({
   const { data: session } = useSession()
   const canChooseOwner = session?.role === 'OWNER' || session?.role === 'AGENT'
   const createAndPublish = useCreateAndPublishProperty(queueInstagramPublication)
+  const [subscriptionPropertyId, setSubscriptionPropertyId] = useState<string | null>(null)
   const { resumableProperty } = createAndPublish
   const isUploading = usePropertyMediaUploadsPending()
   const instagramT = useTranslations('properties.instagram')
@@ -80,6 +84,10 @@ export function CreatePropertyDashboardPage({
         instagram: publish ? toPropertyInstagramPost(values) : null,
       })
       if (!result) return
+      if (result.website === 'failed' && result.websiteErrorCode === 'SUBSCRIPTION_REQUIRED') {
+        setSubscriptionPropertyId(result.property.id)
+        return
+      }
       if (result.website === 'failed') {
         enqueueSnackbar(instagramT('sitePublishFailed'), { variant: 'warning' })
         openProperty(result.property.id)
@@ -156,6 +164,14 @@ export function CreatePropertyDashboardPage({
               ? t('publish')
               : t('saveDraft')
         }
+      />
+      <SubscriptionRequiredDialog
+        propertyId={subscriptionPropertyId}
+        onClose={() => {
+          if (subscriptionPropertyId) openProperty(subscriptionPropertyId)
+          setSubscriptionPropertyId(null)
+        }}
+        renderSubscriptionActivation={renderSubscriptionActivation}
       />
     </PropertyFormLayout>
   )

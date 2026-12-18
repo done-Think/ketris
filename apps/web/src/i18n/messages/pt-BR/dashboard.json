@@ -636,6 +636,56 @@
       "nearLimit": "Sua conta está perto do limite do plano: {remaining, plural, =0 {nenhuma vaga} one {resta # vaga} other {restam # vagas}} de {unit, select, PROPERTIES {imóveis} other {corretores}}.",
       "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
       "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
+    },
+    "options": {
+      "title": "Planos do Ketris",
+      "current": "Seu plano",
+      "monthlyPrice": "{price} por mês",
+      "includedUnits": "{included, number} {unit, select, PROPERTIES {imóveis} other {corretores}} incluídos",
+      "otherAccountType": "Outro tipo de conta",
+      "payWithPix": "Pagar com Pix",
+      "payWithCard": "Pagar com cartão",
+      "loadError": "Não foi possível carregar os planos."
+    },
+    "subscription": {
+      "active": "Assinatura ativa. Você já pode publicar seus imóveis.",
+      "paymentUnavailable": "O pagamento está indisponível no momento. Seus rascunhos continuam salvos. Tente de novo mais tarde.",
+      "pending": "Assinatura aguardando o pagamento.",
+      "required": "Para publicar imóveis, assine o plano do seu tipo de conta. Seus rascunhos continuam salvos.",
+      "backToProperty": "Voltar ao imóvel",
+      "startError": "Não foi possível iniciar a assinatura. Tente de novo.",
+      "gatewayFailed": "O provedor de pagamento não respondeu. Tente de novo em alguns minutos.",
+      "payerIncomplete": "Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta."
+    },
+    "card": {
+      "title": "Mensalidade no cartão: {value}",
+      "description": "Digite o cartão na página segura do Asaas, que abre em outra aba. O Ketris não recebe os dados do cartão. Se o cartão for recusado, tente outro ou pague com Pix.",
+      "open": "Abrir página de pagamento",
+      "waiting": "Depois de pagar, volte para esta página. Ela atualiza sozinha.",
+      "preparing": "Estamos gerando a mensalidade. Clique em Pagar com cartão de novo em alguns instantes."
+    },
+    "pix": {
+      "title": "Pix da mensalidade: {value}",
+      "waiting": "Aguardando a confirmação do pagamento. Esta página atualiza sozinha.",
+      "preparing": "Estamos gerando o Pix da mensalidade. Clique em Pagar com Pix de novo em alguns instantes.",
+      "qrCodeAlt": "QR Code do Pix",
+      "copy": "Copiar código Pix",
+      "copied": "Código Pix copiado.",
+      "copyError": "Não foi possível copiar o código."
+    },
+    "summary": {
+      "title": "Meu plano",
+      "activate": "Ativar",
+      "change": "Alterar",
+      "statuses": {
+        "ACTIVE": "Ativo",
+        "PENDING": "Pendente",
+        "OFFLINE": "Offline"
+      }
+    },
+    "activation": {
+      "title": "Ativar plano",
+      "close": "Fechar"
     }
   },
   "team": {

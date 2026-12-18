@@ -9,11 +9,13 @@ import {
 import { canPublishFromStatus, getPublishMissingFields } from '../../domain/property-publication'
 import type { PropertyPlanCapacity } from '../ports/property-plan-capacity.port'
 import type { PropertyRepository } from '../ports/property-repository.port'
+import type { PropertySubscriptionAccess } from '../ports/property-subscription-access.port'
 
 export class PublishPropertyUseCase {
   constructor(
     private readonly propertyRepository: PropertyRepository,
     private readonly planCapacity: PropertyPlanCapacity,
+    private readonly subscriptionAccess: PropertySubscriptionAccess,
   ) {}
 
   async execute(input: PublishPropertyInput) {
@@ -40,6 +42,8 @@ export class PublishPropertyUseCase {
     if (property.status === 'INACTIVE') {
       await this.planCapacity.assertCanAddProperty(input.actorTenantId)
     }
+
+    await this.subscriptionAccess.assertCanPublish(input.actorTenantId)
 
     const publishedProperty = await this.propertyRepository.setStatus(
       input.actorTenantId,

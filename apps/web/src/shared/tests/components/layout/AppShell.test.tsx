@@ -203,6 +203,20 @@ describe('AppShell navigation per papel', () => {
     ).toBe(false)
   })
 
+  it.each(['INDIVIDUAL', 'BROKER', 'AGENCY'] as const)(
+    'moves the plan of a %s account out of the menu and into the profile',
+    (accountType) => {
+      mockSession({ role: 'OWNER', accountType })
+
+      renderShell()
+
+      expect(screen.queryAllByText('Meu plano')).toHaveLength(0)
+      expect(
+        screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/dashboard/plan'),
+      ).toBe(false)
+    },
+  )
+
   it('OWNER também vê Dashboard, Perfil da Imobiliária e Financeiro', () => {
     mockSession({ role: 'OWNER' })
 

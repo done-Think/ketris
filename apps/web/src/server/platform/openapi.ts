@@ -28,6 +28,14 @@ import {
   updatePlatformPlanResponseSchema,
 } from './schemas/platform-plan.schema'
 import { platformFinanceResponseSchema } from './schemas/platform-finance.schema'
+import {
+  startTenantSubscriptionRequestSchema,
+  startTenantSubscriptionResponseSchema,
+  subscriptionWebhookEventSchema,
+  subscriptionWebhookResponseSchema,
+  tenantPlanOptionsResponseSchema,
+  tenantSubscriptionResponseSchema,
+} from './schemas/tenant-subscription.schema'
 import { platformOverviewResponseSchema } from './schemas/platform-overview.schema'
 import {
   loginPlatformRequestSchema,
@@ -86,6 +94,140 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
       },
       404: {
         description: 'A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/tenants/current/plans',
+    tags: ['Platform'],
+    summary: 'Planos cadastrados para comparar; marca o plano do tipo de conta (só OWNER)',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: {
+        description: 'Os planos da plataforma. Só o plano com `current: true` pode ser assinado.',
+        content: { 'application/json': { schema: tenantPlanOptionsResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Só o dono da conta (OWNER) vê os planos.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/tenants/current/subscription',
+    tags: ['Platform'],
+    summary: 'Situação da assinatura do Ketris da própria conta (só OWNER)',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: {
+        description: 'Se a conta pode publicar e se o pagamento está disponível.',
+        content: { 'application/json': { schema: tenantSubscriptionResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Só o dono da conta (OWNER) vê a assinatura.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/tenants/current/subscription',
+    tags: ['Platform'],
+    summary: 'Assina o plano do tipo de conta com Pix ou cartão (só OWNER)',
+    description:
+      'Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, ' +
+      'devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. ' +
+      'Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta ' +
+      'só fica ativa quando o webhook do Asaas confirma o pagamento.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        content: { 'application/json': { schema: startTenantSubscriptionRequestSchema } },
+      },
+    },
+    responses: {
+      200: {
+        description: 'Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade.',
+        content: { 'application/json': { schema: startTenantSubscriptionResponseSchema } },
+      },
+      400: {
+        description: 'Forma de pagamento ausente ou desconhecida.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Só o dono da conta (OWNER) assina.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description: 'A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      409: {
+        description: 'A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      422: {
+        description:
+          'Falta CPF ou CNPJ, ou o e-mail do responsável pela conta (SUBSCRIPTION_PAYER_INCOMPLETE).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      502: {
+        description: 'O Asaas respondeu com erro (PAYMENT_GATEWAY_FAILED).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      503: {
+        description: 'Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/platform/webhooks/asaas',
+    tags: ['Platform'],
+    summary: 'Webhook do Asaas para a assinatura do Ketris',
+    description:
+      'Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma ' +
+      'mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Outros eventos, ' +
+      'pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.',
+    request: {
+      headers: z.object({ 'asaas-access-token': z.string() }),
+      body: { content: { 'application/json': { schema: subscriptionWebhookEventSchema } } },
+    },
+    responses: {
+      200: {
+        description: 'Evento recebido.',
+        content: { 'application/json': { schema: subscriptionWebhookResponseSchema } },
+      },
+      400: {
+        description: 'Corpo inválido.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      401: {
+        description: 'Token do webhook ausente ou inválido.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      503: {
+        description: 'Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

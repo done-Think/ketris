@@ -10,7 +10,14 @@ export const metadata = privateMetadata
 export default async function ScopedLayout({ children }: { children: ReactNode }) {
   await requireDashboardFeature('properties')
   return (
-    <ScopedMessages namespaces={[...dashboardMessageNamespaces, 'properties', 'crm.autocomplete']}>
+    <ScopedMessages
+      namespaces={[
+        ...dashboardMessageNamespaces,
+        'properties',
+        'crm.autocomplete',
+        'dashboard.plan',
+      ]}
+    >
       {children}
     </ScopedMessages>
   )

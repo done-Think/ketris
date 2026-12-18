@@ -13,7 +13,6 @@ import FaceRetouchingNaturalOutlinedIcon from '@mui/icons-material/FaceRetouchin
 import FormatListBulletedRoundedIcon from '@mui/icons-material/FormatListBulletedRounded'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
-import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined'
 
 import type { AppShellNavItem } from '@shared/types/app-shell'
 
@@ -94,5 +93,4 @@ export const appShellNavigationItems: readonly AppShellNavItem[] = [
     href: '/dashboard/finance/charges',
     icon: ReceiptLongOutlinedIcon,
   },
-  { labelKey: 'plan', href: '/dashboard/plan', icon: WorkspacePremiumOutlinedIcon },
 ]

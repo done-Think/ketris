@@ -9,7 +9,13 @@ export const metadata = privateMetadata
 export default function ScopedLayout({ children }: { children: ReactNode }) {
   return (
     <ScopedMessages
-      namespaces={[...dashboardMessageNamespaces, 'auth', 'validation', 'properties.instagram']}
+      namespaces={[
+        ...dashboardMessageNamespaces,
+        'auth',
+        'validation',
+        'properties.instagram',
+        'dashboard.plan',
+      ]}
     >
       {children}
     </ScopedMessages>

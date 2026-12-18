@@ -636,6 +636,56 @@
       "nearLimit": "Tu cuenta está cerca del límite del plan: {remaining, plural, =0 {ninguna plaza} one {queda # plaza} other {quedan # plazas}} de {unit, select, PROPERTIES {inmuebles} other {agentes}}.",
       "limitBlocked": "La cuenta alcanzó el límite de {unit, select, PROPERTIES {inmuebles} other {agentes}} del plan. Los nuevos registros quedan bloqueados.",
       "limitOverage": "La cuenta superó lo incluido en el plan. Cada {unit, select, PROPERTIES {inmueble} other {agente}} extra entra en la cuota mensual."
+    },
+    "options": {
+      "title": "Planes de Ketris",
+      "current": "Tu plan",
+      "monthlyPrice": "{price} al mes",
+      "includedUnits": "{included, number} {unit, select, PROPERTIES {inmuebles} other {corredores}} incluidos",
+      "otherAccountType": "Otro tipo de cuenta",
+      "payWithPix": "Pagar con Pix",
+      "payWithCard": "Pagar con tarjeta",
+      "loadError": "No se pudieron cargar los planes."
+    },
+    "subscription": {
+      "active": "Suscripción activa. Ya puedes publicar tus inmuebles.",
+      "paymentUnavailable": "El pago no está disponible en este momento. Tus borradores siguen guardados. Inténtalo más tarde.",
+      "pending": "Suscripción esperando el pago.",
+      "required": "Para publicar inmuebles, suscríbete al plan de tu tipo de cuenta. Tus borradores siguen guardados.",
+      "backToProperty": "Volver al inmueble",
+      "startError": "No se pudo iniciar la suscripción. Inténtalo de nuevo.",
+      "gatewayFailed": "El proveedor de pago no respondió. Inténtalo en unos minutos.",
+      "payerIncomplete": "Para suscribirte, registra el CPF o el CNPJ y el correo del responsable de la cuenta."
+    },
+    "card": {
+      "title": "Mensualidad con tarjeta: {value}",
+      "description": "Introduce la tarjeta en la página segura de Asaas, que se abre en otra pestaña. Ketris no recibe los datos de la tarjeta. Si la tarjeta es rechazada, prueba con otra o paga con Pix.",
+      "open": "Abrir página de pago",
+      "waiting": "Después de pagar, vuelve a esta página. Se actualiza sola.",
+      "preparing": "Estamos generando la mensualidad. Haz clic en Pagar con tarjeta de nuevo en unos instantes."
+    },
+    "pix": {
+      "title": "Pix de la mensualidad: {value}",
+      "waiting": "Esperando la confirmación del pago. Esta página se actualiza sola.",
+      "preparing": "Estamos generando el Pix de la mensualidad. Haz clic en Pagar con Pix de nuevo en unos instantes.",
+      "qrCodeAlt": "Código QR del Pix",
+      "copy": "Copiar código Pix",
+      "copied": "Código Pix copiado.",
+      "copyError": "No se pudo copiar el código."
+    },
+    "summary": {
+      "title": "Mi plan",
+      "activate": "Activar",
+      "change": "Cambiar",
+      "statuses": {
+        "ACTIVE": "Activo",
+        "PENDING": "Pendiente",
+        "OFFLINE": "Offline"
+      }
+    },
+    "activation": {
+      "title": "Activar plan",
+      "close": "Cerrar"
     }
   },
   "team": {

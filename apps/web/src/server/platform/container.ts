@@ -25,6 +25,7 @@ import { UpdatePlatformAdminUseCase } from './application/use-cases/update-platf
 import { UpdatePlatformPlanUseCase } from './application/use-cases/update-platform-plan.use-case'
 import { UpdateTenantAccountUseCase } from './application/use-cases/update-tenant-account.use-case'
 import { PlanCapacityGuard } from './application/plan-capacity-guard'
+import { SubscriptionAccessGuard } from './application/subscription-access-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
@@ -36,6 +37,13 @@ import { PrismaPlatformTenantRepository } from './infrastructure/prisma-platform
 import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
+import { asaasPaymentAvailable, getAsaasConfig } from './config/asaas'
+import { GetTenantSubscriptionUseCase } from './application/use-cases/get-tenant-subscription.use-case'
+import { ListTenantPlanOptionsUseCase } from './application/use-cases/list-tenant-plan-options.use-case'
+import { ReceiveSubscriptionWebhookUseCase } from './application/use-cases/receive-subscription-webhook.use-case'
+import { StartTenantSubscriptionUseCase } from './application/use-cases/start-tenant-subscription.use-case'
+import { AsaasSubscriptionGateway } from './infrastructure/asaas-subscription-gateway'
+import { PrismaTenantSubscriptionRepository } from './infrastructure/prisma-tenant-subscription.repository'
 
 const platformAdminRepository = new PrismaPlatformAdminRepository()
 const passwordHasher = new BcryptPasswordHasher()
@@ -46,6 +54,7 @@ const platformTenantRepository = new PrismaPlatformTenantRepository()
 const platformPlanRepository = new PrismaPlatformPlanRepository()
 const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
+const tenantSubscriptionRepository = new PrismaTenantSubscriptionRepository()
 
 export const platformContainer = {
   tokenService,
@@ -92,6 +101,26 @@ export const platformContainer = {
   ),
   updateTenantAccountUseCase: new UpdateTenantAccountUseCase(platformTenantRepository),
   planCapacityGuard: new PlanCapacityGuard(platformTenantRepository, platformPlanRepository),
+  subscriptionAccessGuard: new SubscriptionAccessGuard(platformTenantRepository),
+  listTenantPlanOptionsUseCase: new ListTenantPlanOptionsUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+  ),
+  getTenantSubscriptionUseCase: new GetTenantSubscriptionUseCase(
+    platformTenantRepository,
+    tenantSubscriptionRepository,
+    asaasPaymentAvailable,
+  ),
+  startTenantSubscriptionUseCase: new StartTenantSubscriptionUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+    tenantSubscriptionRepository,
+    new AsaasSubscriptionGateway(getAsaasConfig),
+    asaasPaymentAvailable,
+  ),
+  receiveSubscriptionWebhookUseCase: new ReceiveSubscriptionWebhookUseCase(
+    tenantSubscriptionRepository,
+  ),
   getTenantPlanUseCase: new GetTenantPlanUseCase(platformTenantRepository, platformPlanRepository),
   createTenantUseCase: new CreateTenantUseCase(tenantRepository),
   listTenantUsersUseCase: new ListTenantUsersUseCase(tenantRepository, userRepository),
