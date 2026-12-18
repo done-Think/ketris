@@ -7,6 +7,7 @@ import { CreateChargeUseCase } from './application/use-cases/create-charge.use-c
 import { DeleteChargeUseCase } from './application/use-cases/delete-charge.use-case'
 import { DownloadChargeReceiptUseCase } from './application/use-cases/download-charge-receipt.use-case'
 import { ExportChargesUseCase } from './application/use-cases/export-charges.use-case'
+import { ExportOwnerStatementUseCase } from './application/use-cases/export-owner-statement.use-case'
 import { GetChargeUseCase } from './application/use-cases/get-charge.use-case'
 import { GetFinancialSummaryUseCase } from './application/use-cases/get-financial-summary.use-case'
 import { GetLateFeeSettingsUseCase } from './application/use-cases/get-late-fee-settings.use-case'
@@ -19,6 +20,7 @@ import { ReverseChargePaymentUseCase } from './application/use-cases/reverse-cha
 import { UpdateChargeUseCase } from './application/use-cases/update-charge.use-case'
 import { UpdateLateFeeSettingsUseCase } from './application/use-cases/update-late-fee-settings.use-case'
 import { JoseChargeReceiptUploadTickets } from './infrastructure/jose-charge-receipt-upload-tickets'
+import { PdfLibOwnerStatementRenderer } from './infrastructure/pdf-lib-owner-statement-renderer'
 import { PrismaChargeRepository } from './infrastructure/prisma-charge.repository'
 import { PrismaLateFeeSettingsRepository } from './infrastructure/prisma-late-fee-settings.repository'
 import { PrismaOwnerStatementRepository } from './infrastructure/prisma-owner-statement.repository'
@@ -28,6 +30,7 @@ const chargeRepository = new PrismaChargeRepository()
 const receiptStorage = new S3ChargeReceiptStorage()
 const receiptTickets = new JoseChargeReceiptUploadTickets()
 const lateFeeSettingsRepository = new PrismaLateFeeSettingsRepository()
+const ownerStatementRepository = new PrismaOwnerStatementRepository()
 
 export const financialContainer = {
   createChargeUseCase: new CreateChargeUseCase(chargeRepository),
@@ -55,5 +58,9 @@ export const financialContainer = {
   exportChargesUseCase: new ExportChargesUseCase(chargeRepository),
   getLateFeeSettingsUseCase: new GetLateFeeSettingsUseCase(lateFeeSettingsRepository),
   updateLateFeeSettingsUseCase: new UpdateLateFeeSettingsUseCase(lateFeeSettingsRepository),
-  getOwnerStatementUseCase: new GetOwnerStatementUseCase(new PrismaOwnerStatementRepository()),
+  getOwnerStatementUseCase: new GetOwnerStatementUseCase(ownerStatementRepository),
+  exportOwnerStatementUseCase: new ExportOwnerStatementUseCase(
+    ownerStatementRepository,
+    new PdfLibOwnerStatementRenderer(),
+  ),
 }

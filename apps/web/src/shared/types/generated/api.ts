@@ -2044,6 +2044,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/owner-statement/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Baixa o extrato do mês do proprietário em CSV ou PDF
+     * @description Mesmo conteúdo e mesmo acesso de GET /financial/owner-statement. CSV com uma linha por cobrança, separador ";", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8. PDF A4 com os totais do mês e um bloco por imóvel. O locale muda cabeçalhos e rótulos.
+     */
+    get: operations['getFinancialOwnerStatementExport']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/summary': {
     parameters: {
       query?: never
@@ -18076,6 +18096,70 @@ export interface operations {
         }
       }
       /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialOwnerStatementExport: {
+    parameters: {
+      query: {
+        format: 'csv' | 'pdf'
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        month: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Arquivo do extrato. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/pdf': string
+          'text/csv': string
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato. */
       403: {
         headers: {
           [name: string]: unknown
