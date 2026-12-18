@@ -12,6 +12,7 @@ import type {
   WaiveLateFeesFormValues,
 } from '../types/charge'
 import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
+import type { OwnerStatementExportRequest } from '../types/owner-statement'
 import {
   buildCreateChargePayload,
   buildUpdateChargePayload,
@@ -19,6 +20,7 @@ import {
   mapChargeListItemFromApi,
   mapHistoryEventFromApi,
 } from '../utils/charge-adapter'
+import { downloadFile } from '../utils/download-file'
 
 function useFinancialScope() {
   const { scope, tenantId, role } = useQueryScope()
@@ -215,6 +217,15 @@ export function useDownloadChargeReceipt(chargeId: string) {
   return useMutation({
     mutationFn: (receiptId: string) => financialService.downloadReceipt(chargeId, receiptId),
     onSuccess: ({ url }) => window.location.assign(url),
+  })
+}
+
+export function useExportOwnerStatement() {
+  return useMutation({
+    mutationFn: (request: OwnerStatementExportRequest) =>
+      financialService.exportOwnerStatement(request),
+    onSuccess: (blob, { month, format }) =>
+      downloadFile(blob, `extrato-proprietario-${month}.${format}`),
   })
 }
 

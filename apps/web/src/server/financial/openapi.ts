@@ -7,6 +7,7 @@ import {
   chargeReasonRequestSchema,
   createChargeRequestSchema,
   exportChargesQuerySchema,
+  exportOwnerStatementQuerySchema,
   financialSummaryQuerySchema,
   listChargesQuerySchema,
   ownerStatementQuerySchema,
@@ -359,6 +360,31 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
       401: unauthorized,
       403: error(
         'Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato.',
+      ),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/financial/owner-statement/export',
+    tags: ['Financial'],
+    summary: 'Baixa o extrato do mês do proprietário em CSV ou PDF',
+    description:
+      'Mesmo conteúdo e mesmo acesso de GET /financial/owner-statement. CSV com uma linha por cobrança, separador ";", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8. PDF A4 com os totais do mês e um bloco por imóvel. O locale muda cabeçalhos e rótulos.',
+    security: [{ bearerAuth: [] }],
+    request: { query: exportOwnerStatementQuerySchema },
+    responses: {
+      200: {
+        description: 'Arquivo do extrato.',
+        content: {
+          'text/csv': { schema: { type: 'string' } },
+          'application/pdf': { schema: { type: 'string', format: 'binary' } },
+        },
+      },
+      400: invalidBody,
+      401: unauthorized,
+      403: error(
+        'Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato.',
       ),
     },
   })

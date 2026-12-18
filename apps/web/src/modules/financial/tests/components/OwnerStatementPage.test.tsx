@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,10 +11,12 @@ import { apiError } from '../fixtures/api-error'
 
 const mocks = vi.hoisted(() => ({
   session: { user: { id: 'owner' }, tenantId: 'tenant', role: 'PROPERTY_OWNER' },
+  enqueueSnackbar: vi.fn(),
 }))
 vi.mock('../../services/financial-service', async () => ({
   financialService: (await import('../fixtures/mocks')).financialServiceMock,
 }))
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: mocks.enqueueSnackbar }) }))
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: mocks.session, status: 'authenticated' }),
 }))
@@ -147,5 +149,50 @@ describe('OwnerStatementPage', () => {
     service.getOwnerStatement.mockResolvedValue(statement())
     await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(await screen.findByRole('region', { name: 'Apartamento Centro' })).toBeVisible()
+  })
+
+  it('downloads the statement of the chosen month as PDF and CSV', async () => {
+    const file = new Blob(['%PDF-'])
+    const createObjectURL = vi.fn(() => 'blob:statement')
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    service.exportOwnerStatement.mockResolvedValue(file)
+    renderWithProviders(<OwnerStatementPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Baixar PDF' }))
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
+    await userEvent.click(screen.getByRole('button', { name: 'Baixar CSV' }))
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(2))
+
+    expect(service.exportOwnerStatement).toHaveBeenNthCalledWith(1, {
+      month: currentMonth,
+      locale: 'pt-BR',
+      format: 'pdf',
+    })
+    expect(service.exportOwnerStatement).toHaveBeenNthCalledWith(2, {
+      month: currentMonth,
+      locale: 'pt-BR',
+      format: 'csv',
+    })
+    expect(createObjectURL).toHaveBeenCalledWith(file)
+    expect(click.mock.contexts.map((link) => (link as HTMLAnchorElement).download)).toEqual([
+      `extrato-proprietario-${currentMonth}.pdf`,
+      `extrato-proprietario-${currentMonth}.csv`,
+    ])
+    click.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('tells the owner when the download fails', async () => {
+    service.exportOwnerStatement.mockRejectedValue(apiError('INTERNAL_ERROR', 500))
+    renderWithProviders(<OwnerStatementPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Baixar CSV' }))
+
+    await waitFor(() =>
+      expect(mocks.enqueueSnackbar).toHaveBeenCalledWith('Não foi possível baixar o extrato.', {
+        variant: 'error',
+      }),
+    )
   })
 })
