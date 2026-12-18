@@ -28,7 +28,7 @@ describe('RegisterTenantOwnerUseCase', () => {
     })
     const [{ trialEndsAt, termsAcceptedAt }] = vi.mocked(accounts.createTenantWithAdmin).mock
       .calls[0]
-    expect(trialEndsAt?.getTime()).toBe(termsAcceptedAt.getTime() + 14 * 24 * 60 * 60 * 1000)
+    expect(trialEndsAt?.getTime()).toBe(termsAcceptedAt.getTime() + 7 * 24 * 60 * 60 * 1000)
     expect(result).toEqual({
       email: account.email,
       tenantId: account.tenantId,

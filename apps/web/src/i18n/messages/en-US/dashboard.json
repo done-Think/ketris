@@ -636,7 +636,8 @@
       "nearLimit": "Your account is close to the plan limit: {remaining, plural, =0 {no slots} one {# slot} other {# slots}} left for {unit, select, PROPERTIES {properties} other {brokers}}.",
       "limitBlocked": "The account has reached the {unit, select, PROPERTIES {property} other {broker}} limit of its plan. New records are blocked.",
       "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee."
-    }
+    },
+    "trialExpiredNotice": "The free trial ended on {date}. Activate the plan to use Ketris again."
   },
   "team": {
     "title": "Broker Team",
@@ -844,5 +845,14 @@
     "site": "Site",
     "referral": "Referral",
     "other": "Other"
+  },
+  "trialExpired": {
+    "title": "Your free trial has ended",
+    "ownerMessage": "The 7-day trial ended on {date}. To keep using Ketris, activate your account's plan.",
+    "memberMessage": "This account's 7-day trial ended on {date}. Ask the account owner to activate the plan to keep using Ketris.",
+    "planTitle": "Your plan",
+    "viewPlan": "View my plan",
+    "profile": "My profile",
+    "signOut": "Sign out"
   }
 }

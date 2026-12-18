@@ -39,6 +39,8 @@ export class PublishPropertyUseCase {
 
     if (property.status === 'INACTIVE') {
       await this.planCapacity.assertCanAddProperty(input.actorTenantId)
+    } else {
+      await this.planCapacity.assertCanPublishProperty(input.actorTenantId)
     }
 
     const publishedProperty = await this.propertyRepository.setStatus(

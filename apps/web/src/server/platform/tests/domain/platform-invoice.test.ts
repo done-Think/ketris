@@ -70,12 +70,12 @@ describe('draftInvoices', () => {
 })
 
 describe('suspensionCutoff', () => {
-  it('suspende só o que venceu há mais de 10 dias no fuso de São Paulo', () => {
+  it('suspende só o que venceu há mais de 3 dias no fuso de São Paulo', () => {
     expect(suspensionCutoff(new Date('2026-12-21T12:00:00.000Z'))).toEqual(
-      new Date('2026-12-11T00:00:00.000Z'),
+      new Date('2026-12-18T00:00:00.000Z'),
     )
     expect(suspensionCutoff(new Date('2026-12-21T02:00:00.000Z'))).toEqual(
-      new Date('2026-12-10T00:00:00.000Z'),
+      new Date('2026-12-17T00:00:00.000Z'),
     )
   })
 })

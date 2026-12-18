@@ -28,7 +28,7 @@ function createUseCase(found: boolean) {
     countUsage: vi.fn(),
   }
   const subscriptions: PlatformSubscriptionRepository = {
-    findTrialsEndingBy: vi.fn(),
+    findTrialsEndingBetween: vi.fn(),
     findBilledTenantIds: vi.fn(),
     createInvoices: vi.fn(),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),

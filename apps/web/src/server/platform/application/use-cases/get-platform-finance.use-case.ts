@@ -1,5 +1,10 @@
 import { loadPlatformBilling } from '../load-platform-billing'
-import { overdueCutoff, trialsEndingSoonLimit } from '../../domain/platform-invoice'
+import {
+  expiredTrialsSince,
+  isTrialExpired,
+  overdueCutoff,
+  trialsEndingSoonLimit,
+} from '../../domain/platform-invoice'
 import { isBillableTenant } from '../../domain/platform-plan'
 import type { PlatformPlanRepository } from '../ports/platform-plan-repository.port'
 import type { PlatformSubscriptionRepository } from '../ports/platform-subscription-repository.port'
@@ -23,7 +28,10 @@ export class GetPlatformFinanceUseCase {
         referenceDate,
       ),
       this.subscriptions.summarizeOpenInvoicesDueBefore(overdueCutoff(referenceDate)),
-      this.subscriptions.findTrialsEndingBy(trialsEndingSoonLimit(referenceDate)),
+      this.subscriptions.findTrialsEndingBetween(
+        expiredTrialsSince(referenceDate),
+        trialsEndingSoonLimit(referenceDate),
+      ),
     ])
 
     return {
@@ -33,9 +41,9 @@ export class GetPlatformFinanceUseCase {
         .filter((tenant) => tenant.monthlyCharge !== null)
         .sort((a, b) => (b.monthlyCharge?.total ?? 0) - (a.monthlyCharge?.total ?? 0)),
       delinquency,
-      trialsEndingSoon: trials.filter(
-        (trial) => isBillableTenant(trial.slug) && trial.trialEndsAt >= referenceDate,
-      ),
+      trialsEndingSoon: trials
+        .filter((trial) => isBillableTenant(trial.slug))
+        .map((trial) => ({ ...trial, expired: isTrialExpired(trial, referenceDate) })),
     }
   }
 }

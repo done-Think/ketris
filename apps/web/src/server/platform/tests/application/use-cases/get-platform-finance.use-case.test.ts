@@ -10,10 +10,10 @@ const now = new Date(2026, 9, 15, 12, 0)
 
 function subscriptions(
   delinquency = { accounts: 0, amount: 0 },
-  trials: Awaited<ReturnType<PlatformSubscriptionRepository['findTrialsEndingBy']>> = [],
+  trials: Awaited<ReturnType<PlatformSubscriptionRepository['findTrialsEndingBetween']>> = [],
 ): PlatformSubscriptionRepository {
   return {
-    findTrialsEndingBy: vi.fn().mockResolvedValue(trials),
+    findTrialsEndingBetween: vi.fn().mockResolvedValue(trials),
     findBilledTenantIds: vi.fn(),
     createInvoices: vi.fn(),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
@@ -175,7 +175,7 @@ describe('GetPlatformFinanceUseCase', () => {
     )
   })
 
-  it('soma a inadimplência pelo vencimento de hoje e lista só os testes que ainda vão acabar nos próximos 7 dias', async () => {
+  it('soma a inadimplência pelo vencimento de hoje e lista os testes vencidos nos últimos 30 dias e os que acabam em 3 dias', async () => {
     const referenceDate = new Date('2026-12-15T15:00:00.000Z')
     const trial = {
       id: 't',
@@ -212,10 +212,16 @@ describe('GetPlatformFinanceUseCase', () => {
     ).execute()
 
     expect(finance.delinquency).toEqual({ accounts: 2, amount: 349.98 })
-    expect(finance.trialsEndingSoon.map((tenant) => tenant.id)).toEqual(['t'])
+    expect(finance.trialsEndingSoon.map(({ id, expired }) => ({ id, expired }))).toEqual([
+      { id: 'e', expired: true },
+      { id: 't', expired: false },
+    ])
     expect(repository.summarizeOpenInvoicesDueBefore).toHaveBeenCalledWith(
       new Date('2026-12-15T00:00:00.000Z'),
     )
-    expect(repository.findTrialsEndingBy).toHaveBeenCalledWith(new Date('2026-12-22T15:00:00.000Z'))
+    expect(repository.findTrialsEndingBetween).toHaveBeenCalledWith(
+      new Date('2026-11-15T15:00:00.000Z'),
+      new Date('2026-12-18T15:00:00.000Z'),
+    )
   })
 })

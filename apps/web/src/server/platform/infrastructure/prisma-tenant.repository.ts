@@ -38,6 +38,7 @@ export class PrismaTenantRepository implements TenantRepository {
         slug: newTenant.slug,
         accountType: newTenant.accountType,
         status: newTenant.status,
+        trialEndsAt: newTenant.trialEndsAt,
       },
     })
 

@@ -3913,6 +3913,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/tenants/current/access': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Situação do teste grátis da própria conta (qualquer usuário da conta) */
+    get: operations['getTenantsCurrentAccess']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/tenants/current/plan': {
     parameters: {
       query?: never
@@ -6615,7 +6632,7 @@ export interface components {
       referenceDate: string
       suspendedAccounts: number
       trialAccounts: number
-      /** @description Contas em teste que terminam nos próximos 7 dias. */
+      /** @description Contas em teste vencidas nos últimos 30 dias, que continuam em teste, e as que terminam nos próximos 3 dias, da data de fim mais antiga para a mais nova. */
       trialsEndingSoon: components['schemas']['TrialTenant'][]
     }
     PlatformGrowthMonth: {
@@ -7609,6 +7626,14 @@ export interface components {
       opportunities: number
       properties: number
     }
+    TenantAccessResponse: {
+      access: {
+        /** @description ISO 8601: fim do teste grátis; null fora do teste. */
+        trialEndsAt: string | null
+        /** @description true quando a conta continua em teste e a data de fim já passou: o uso fica bloqueado até o plano ser ativado. */
+        trialExpired: boolean
+      }
+    }
     TenantPlanResponse: {
       plan: {
         /**
@@ -7792,6 +7817,8 @@ export interface components {
       reason: string
     }
     TrialTenant: components['schemas']['PlatformTenant'] & {
+      /** @description true quando o teste já venceu e a conta continua em teste. */
+      expired: boolean
       /** @description ISO 8601: fim do teste grátis. */
       trialEndsAt: string
     }
@@ -9668,7 +9695,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9882,7 +9909,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9952,7 +9979,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23808,7 +23835,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`) ou o teste grátis venceu (`TRIAL_EXPIRED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24162,7 +24189,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`; com o teste grátis vencido, publicar qualquer imóvel devolve `TRIAL_EXPIRED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24657,7 +24684,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail já usado nesta imobiliária, limite de corretores do plano ou teste grátis vencido (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED / TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24988,7 +25015,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -25460,6 +25487,47 @@ export interface operations {
         }
       }
       /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentAccess: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Fim do teste e se ele já venceu, para a tela bloquear o uso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantAccessResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

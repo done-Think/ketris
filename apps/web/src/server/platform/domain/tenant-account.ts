@@ -1,4 +1,7 @@
+import { trialEndsAtFrom } from '@shared/contracts/platform/subscription'
+
 import type { TenantAccount, TenantStatus } from '../types/tenant-account'
+import type { TenantTrial } from '../types/tenant-trial'
 
 export const TENANT_ACCOUNT_TYPES = ['INDIVIDUAL', 'BROKER', 'AGENCY'] as const
 
@@ -13,4 +16,22 @@ export function resolveCanceledAt(
   if (current.status === 'CANCELED' && current.canceledAt) return current.canceledAt
 
   return now
+}
+
+export function resolveTrialEndsAt(
+  current: Pick<TenantAccount, 'status'>,
+  nextStatus: TenantStatus,
+  now: Date,
+): Date | undefined {
+  if (nextStatus !== 'TRIAL' || current.status === 'TRIAL') return undefined
+
+  return trialEndsAtFrom(now)
+}
+
+export function hasExpiredTrial(trial: TenantTrial, now: Date): boolean {
+  return (
+    trial.status === 'TRIAL' &&
+    trial.trialEndsAt !== null &&
+    trial.trialEndsAt.getTime() <= now.getTime()
+  )
 }

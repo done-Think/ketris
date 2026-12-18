@@ -41,6 +41,7 @@ describe('CreatePropertyUseCase e o limite do plano', () => {
       const repository = createRepository()
       const planCapacity = {
         assertCanAddProperty: vi.fn().mockRejectedValue(new PlanLimitReachedError('PROPERTIES')),
+        assertCanPublishProperty: vi.fn(),
       }
 
       await expect(
@@ -57,7 +58,10 @@ describe('CreatePropertyUseCase e o limite do plano', () => {
 
   it('cadastra quando o plano ainda comporta mais um imóvel', async () => {
     const repository = createRepository()
-    const planCapacity = { assertCanAddProperty: vi.fn().mockResolvedValue(undefined) }
+    const planCapacity = {
+      assertCanAddProperty: vi.fn().mockResolvedValue(undefined),
+      assertCanPublishProperty: vi.fn(),
+    }
 
     await createUseCase(repository, planCapacity).execute(input('OWNER'))
 
@@ -66,7 +70,7 @@ describe('CreatePropertyUseCase e o limite do plano', () => {
 
   it('não consulta o plano para quem não pode cadastrar imóvel', () => {
     const repository = createRepository()
-    const planCapacity = { assertCanAddProperty: vi.fn() }
+    const planCapacity = { assertCanAddProperty: vi.fn(), assertCanPublishProperty: vi.fn() }
 
     expect(() => createUseCase(repository, planCapacity).execute(input('RENTER'))).toThrow(
       'Só a equipe da imobiliária e o proprietário gerenciam imóveis.',

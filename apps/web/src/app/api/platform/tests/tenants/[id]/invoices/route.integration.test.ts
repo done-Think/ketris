@@ -114,11 +114,13 @@ describe('GET /api/platform/tenants/[id]/invoices e inadimplência no financeiro
     expect((await list(`missing-${randomUUID()}`)).status).toBe(404)
   })
 
-  it('o financeiro soma a inadimplência e mostra os testes que acabam na semana', async () => {
+  it('o financeiro soma a inadimplência e mostra os testes vencidos no mês e os que acabam em 3 dias', async () => {
     const late = await seedTenant()
     await seedInvoice(late, 8, new Date(Date.now() - 15 * DAY_IN_MS), 150.5)
-    const endingSoon = await seedTenant(new Date(Date.now() + 3 * DAY_IN_MS))
-    const endingLater = await seedTenant(new Date(Date.now() + 20 * DAY_IN_MS))
+    const endingSoon = await seedTenant(new Date(Date.now() + 2 * DAY_IN_MS))
+    const endingLater = await seedTenant(new Date(Date.now() + 5 * DAY_IN_MS))
+    const expiredRecently = await seedTenant(new Date(Date.now() - 2 * DAY_IN_MS))
+    const expiredLongAgo = await seedTenant(new Date(Date.now() - 40 * DAY_IN_MS))
 
     const response = await getFinance(
       new NextRequest('http://localhost/api/platform/finance', {
@@ -132,9 +134,17 @@ describe('GET /api/platform/tenants/[id]/invoices e inadimplência no financeiro
     expect(finance.delinquency.amount).toBeGreaterThanOrEqual(150.5)
     const trialIds = finance.trialsEndingSoon.map((trial: { id: string }) => trial.id)
     expect(trialIds).toContain(endingSoon)
+    expect(trialIds).toContain(expiredRecently)
     expect(trialIds).not.toContain(endingLater)
-    expect(
-      finance.trialsEndingSoon.find((trial: { id: string }) => trial.id === endingSoon),
-    ).toMatchObject({ status: 'TRIAL', trialEndsAt: expect.any(String) })
+    expect(trialIds).not.toContain(expiredLongAgo)
+    expect(trialIds.indexOf(expiredRecently)).toBeLessThan(trialIds.indexOf(endingSoon))
+    const trialOf = (id: string) =>
+      finance.trialsEndingSoon.find((trial: { id: string }) => trial.id === id)
+    expect(trialOf(endingSoon)).toMatchObject({
+      status: 'TRIAL',
+      trialEndsAt: expect.any(String),
+      expired: false,
+    })
+    expect(trialOf(expiredRecently)).toMatchObject({ status: 'TRIAL', expired: true })
   })
 })

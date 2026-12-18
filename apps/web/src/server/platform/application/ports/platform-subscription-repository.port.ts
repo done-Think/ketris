@@ -11,7 +11,7 @@ import type { PlatformTenant } from '../../types/platform-tenant'
 import type { NewTenantStatusChange } from '../../types/platform-tenant-repository'
 
 export interface PlatformSubscriptionRepository {
-  findTrialsEndingBy(limit: Date): Promise<TrialTenant[]>
+  findTrialsEndingBetween(since: Date, limit: Date): Promise<TrialTenant[]>
   findBilledTenantIds(referenceMonth: Date): Promise<Set<string>>
   createInvoices(invoices: NewPlatformInvoice[]): Promise<number>
   findTenantIdsWithOpenInvoicesDueBefore(cutoff: Date): Promise<Set<string>>

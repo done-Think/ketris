@@ -8,6 +8,7 @@ import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 import { formatCurrency } from '@shared/lib/utils/format'
 
+import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { styles } from '../styles/tenant-plan-page.styles'
 import { buildTenantPlanFields } from '../utils/build-tenant-plan-fields'
@@ -18,12 +19,20 @@ export function TenantPlanPage() {
   const format = useFormatter()
   const planQuery = useTenantPlan(true)
   const plan = planQuery.data
+  const access = useTenantAccess(true).data
   const money = (value: number) => formatCurrency(value, format.number)
 
   return (
     <Box sx={styles.page}>
       <Stack spacing={2.4}>
         <DashboardPageHeader title={t('title')} subtitle={t('subtitle')} />
+        {access?.trialExpired && access.trialEndsAt ? (
+          <Alert severity="warning">
+            {t('trialExpiredNotice', {
+              date: format.dateTime(new Date(access.trialEndsAt), { dateStyle: 'short' }),
+            })}
+          </Alert>
+        ) : null}
         {planQuery.isError ? <Alert severity="error">{t('loadError')}</Alert> : null}
         {planQuery.isPending ? <PanelSkeleton height={220} /> : null}
         {plan ? (

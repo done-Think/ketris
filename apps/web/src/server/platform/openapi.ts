@@ -42,6 +42,7 @@ import {
   refreshPlatformTokenResponseSchema,
 } from './schemas/refresh-platform-token.schema'
 import { systemHealthResponseSchema } from './schemas/system-health.schema'
+import { tenantAccessResponseSchema } from './schemas/tenant-access.schema'
 import { tenantPlanResponseSchema } from './schemas/tenant-plan.schema'
 import {
   monthlyChargeSchema,
@@ -90,6 +91,24 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
       },
       404: {
         description: 'A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/tenants/current/access',
+    tags: ['Platform'],
+    summary: 'Situação do teste grátis da própria conta (qualquer usuário da conta)',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: {
+        description: 'Fim do teste e se ele já venceu, para a tela bloquear o uso.',
+        content: { 'application/json': { schema: tenantAccessResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

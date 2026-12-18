@@ -66,6 +66,17 @@ const finance: ApiPlatformFinance = {
   delinquency: { accounts: 2, amount: 349.98 },
   trialsEndingSoon: [
     {
+      id: 'brisa',
+      name: 'Brisa Imóveis',
+      slug: 'brisa',
+      accountType: 'BROKER',
+      status: 'TRIAL',
+      canceledAt: null,
+      createdAt,
+      trialEndsAt: '2026-10-12T15:00:00.000Z',
+      expired: true,
+    },
+    {
       id: 'aurora',
       name: 'Aurora Imóveis',
       slug: 'aurora',
@@ -74,6 +85,7 @@ const finance: ApiPlatformFinance = {
       canceledAt: null,
       createdAt,
       trialEndsAt: '2026-10-18T15:00:00.000Z',
+      expired: false,
     },
   ],
 }
@@ -167,18 +179,20 @@ describe('PlatformFinancePage', () => {
     expect(screen.getByText('Não foi possível carregar o financeiro.')).toBeVisible()
   })
 
-  it('mostra a inadimplência e os testes que acabam na semana', () => {
+  it('mostra a inadimplência, os testes vencidos e os que acabam em breve', () => {
     renderPage()
 
     const delinquency = screen.getByRole('region', { name: 'Inadimplência' })
     expect(within(delinquency).getByText(/^R\$\s*349,98$/)).toBeVisible()
     expect(within(delinquency).getByText('2 contas com fatura vencida')).toBeVisible()
-    const trials = screen.getByRole('region', { name: 'Testes que acabam em 7 dias' })
+    const trials = screen.getByRole('region', { name: 'Testes vencidos ou acabando' })
+    expect(within(trials).getByRole('link', { name: 'Brisa Imóveis' })).toBeVisible()
+    expect(within(trials).getByText('Venceu em 12/10/2026')).toBeVisible()
     expect(within(trials).getByRole('link', { name: 'Aurora Imóveis' })).toBeVisible()
     expect(within(trials).getByText('Termina em 18/10/2026')).toBeVisible()
   })
 
-  it('avisa quando nenhum teste acaba na semana', () => {
+  it('avisa quando nenhum teste venceu nem acaba em breve', () => {
     vi.mocked(usePlatformFinance).mockReturnValue({
       data: { ...finance, trialsEndingSoon: [] },
       isPending: false,
@@ -186,6 +200,8 @@ describe('PlatformFinancePage', () => {
     })
     renderPage()
 
-    expect(screen.getByText('Nenhum teste acaba nos próximos 7 dias.')).toBeVisible()
+    expect(
+      screen.getByText('Nenhum teste venceu nos últimos 30 dias nem acaba nos próximos 3 dias.'),
+    ).toBeVisible()
   })
 })

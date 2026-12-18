@@ -35,9 +35,10 @@ describe('CreateTenantUseCase', () => {
     })
   })
 
-  it('passes on the chosen account type and initial status', async () => {
+  it('passes on the chosen account type and initial status, ending the trial in 7 days', async () => {
     const repository = createRepository()
-    const useCase = new CreateTenantUseCase(repository)
+    const now = new Date('2026-12-18T15:00:00.000Z')
+    const useCase = new CreateTenantUseCase(repository, () => now)
 
     await useCase.execute({
       name: 'Corretor Novo',
@@ -51,7 +52,17 @@ describe('CreateTenantUseCase', () => {
       slug: 'corretor-novo',
       accountType: 'BROKER',
       status: 'TRIAL',
+      trialEndsAt: new Date('2026-12-25T15:00:00.000Z'),
     })
+  })
+
+  it('leaves the trial end empty for an account created active', async () => {
+    const repository = createRepository()
+    const useCase = new CreateTenantUseCase(repository)
+
+    await useCase.execute({ name: 'Ativa', slug: 'ativa', status: 'ACTIVE' })
+
+    expect(vi.mocked(repository.create).mock.calls[0][0].trialEndsAt).toBeUndefined()
   })
 
   it('throws TenantSlugAlreadyInUseError when the slug already exists', async () => {

@@ -57,6 +57,7 @@ export async function applyTenantAccountUpdate(
       accountType: account.accountType,
       status: account.status,
       canceledAt: account.canceledAt,
+      trialEndsAt: account.trialEndsAt,
     },
   })
 

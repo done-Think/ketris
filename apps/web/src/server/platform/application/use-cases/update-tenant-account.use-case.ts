@@ -6,7 +6,7 @@ import {
   TenantNotFoundError,
 } from '../../domain/errors'
 import type { PlatformTenant } from '../../types/platform-tenant'
-import { resolveCanceledAt } from '../../domain/tenant-account'
+import { resolveCanceledAt, resolveTrialEndsAt } from '../../domain/tenant-account'
 import type { PlatformTenantRepository } from '../ports/platform-tenant-repository.port'
 import type { UpdateTenantAccountInput } from '../../types/use-case-inputs'
 
@@ -37,6 +37,7 @@ export class UpdateTenantAccountUseCase {
         accountType: input.accountType,
         status: input.status,
         canceledAt: resolveCanceledAt(tenant, input.status, now),
+        trialEndsAt: resolveTrialEndsAt(tenant, input.status, now),
       },
       statusChanged
         ? {

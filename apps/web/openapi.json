@@ -4972,6 +4972,27 @@
         },
         "required": ["plan"]
       },
+      "TenantAccessResponse": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "object",
+            "properties": {
+              "trialEndsAt": {
+                "type": "string",
+                "nullable": true,
+                "description": "ISO 8601: fim do teste grátis; null fora do teste."
+              },
+              "trialExpired": {
+                "type": "boolean",
+                "description": "true quando a conta continua em teste e a data de fim já passou: o uso fica bloqueado até o plano ser ativado."
+              }
+            },
+            "required": ["trialEndsAt", "trialExpired"]
+          }
+        },
+        "required": ["access"]
+      },
       "LoginPlatformResponse": {
         "type": "object",
         "properties": {
@@ -5173,9 +5194,13 @@
           {
             "type": "object",
             "properties": {
-              "trialEndsAt": { "type": "string", "description": "ISO 8601: fim do teste grátis." }
+              "trialEndsAt": { "type": "string", "description": "ISO 8601: fim do teste grátis." },
+              "expired": {
+                "type": "boolean",
+                "description": "true quando o teste já venceu e a conta continua em teste."
+              }
             },
-            "required": ["trialEndsAt"]
+            "required": ["trialEndsAt", "expired"]
           }
         ]
       },
@@ -5236,7 +5261,7 @@
           "trialsEndingSoon": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/TrialTenant" },
-            "description": "Contas em teste que terminam nos próximos 7 dias."
+            "description": "Contas em teste vencidas nos últimos 30 dias, que continuam em teste, e as que terminam nos próximos 3 dias, da data de fim mais antiga para a mais nova."
           }
         },
         "required": [
@@ -7718,7 +7743,7 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -7936,7 +7961,7 @@
             }
           },
           "409": {
-            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -8072,7 +8097,7 @@
             }
           },
           "409": {
-            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -8745,6 +8770,45 @@
           }
         },
         "operationId": "getTenantsCurrentPlan",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/tenants/current/access": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Situação do teste grátis da própria conta (qualquer usuário da conta)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Fim do teste e se ele já venceu, para a tela bloquear o uso.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TenantAccessResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getTenantsCurrentAccess",
         "parameters": [
           {
             "in": "header",
@@ -11629,7 +11693,7 @@
             }
           },
           "409": {
-            "description": "A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`) ou o teste grátis venceu (`TRIAL_EXPIRED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -11851,7 +11915,7 @@
             }
           },
           "409": {
-            "description": "Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`; com o teste grátis vencido, publicar qualquer imóvel devolve `TRIAL_EXPIRED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -20354,7 +20418,7 @@
             }
           },
           "409": {
-            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -20401,7 +20465,7 @@
             }
           },
           "409": {
-            "description": "E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "E-mail já usado nesta imobiliária, limite de corretores do plano ou teste grátis vencido (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED / TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

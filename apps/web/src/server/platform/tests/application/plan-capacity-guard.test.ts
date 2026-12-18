@@ -5,10 +5,14 @@ import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 import { PlanCapacityGuard } from '../../application/plan-capacity-guard'
 import type { PlatformPlanRepository } from '../../application/ports/platform-plan-repository.port'
 import type { PlatformTenantRepository } from '../../application/ports/platform-tenant-repository.port'
-import { PlanLimitReachedError } from '../../domain/errors'
+import type { TenantTrialRepository } from '../../application/ports/tenant-trial-repository.port'
+import { PlanLimitReachedError, TrialExpiredError } from '../../domain/errors'
 import type { PlatformPlan, TenantUsage } from '../../types/platform-plan'
 import type { PlatformTenant } from '../../types/platform-tenant'
 import type { TenantAccountType } from '../../types/tenant-account'
+import type { TenantTrial } from '../../types/tenant-trial'
+
+const now = new Date('2026-12-18T12:00:00.000Z')
 
 const createdAt = new Date('2026-12-01T00:00:00.000Z')
 
@@ -40,6 +44,7 @@ function createGuard(
   found: PlatformTenant | null,
   plans: PlatformPlan[],
   usage: TenantUsage = { properties: 2, brokers: 2 },
+  trial: TenantTrial | null = { status: 'ACTIVE', trialEndsAt: null },
 ) {
   const tenants: PlatformTenantRepository = {
     findMany: vi.fn(),
@@ -55,7 +60,9 @@ function createGuard(
     update: vi.fn(),
   }
 
-  return { guard: new PlanCapacityGuard(tenants, planRepository), tenants }
+  const trials: TenantTrialRepository = { findTrial: vi.fn().mockResolvedValue(trial) }
+
+  return { guard: new PlanCapacityGuard(tenants, planRepository, trials, () => now), tenants }
 }
 
 describe('PlanCapacityGuard', () => {
@@ -100,6 +107,30 @@ describe('PlanCapacityGuard', () => {
     })
 
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
+  })
+
+  it('recusa unidade nova quando o teste grátis venceu, mesmo com o plano sobrando', async () => {
+    const { guard } = createGuard(
+      tenant('AGENCY'),
+      [plan('AGENCY', 19.99)],
+      { properties: 0, brokers: 0 },
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T11:59:00.000Z') },
+    )
+
+    await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).rejects.toBeInstanceOf(
+      TrialExpiredError,
+    )
+  })
+
+  it('libera unidade nova enquanto o teste grátis ainda corre', async () => {
+    const { guard } = createGuard(
+      tenant('AGENCY'),
+      [plan('AGENCY', 19.99)],
+      { properties: 0, brokers: 0 },
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T12:01:00.000Z') },
+    )
+
+    await expect(guard.assertAllows('t1', 'BROKERS', 1)).resolves.toBeUndefined()
   })
 
   it.each([

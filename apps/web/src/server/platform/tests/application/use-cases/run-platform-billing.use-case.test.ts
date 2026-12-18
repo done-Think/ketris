@@ -7,7 +7,7 @@ import type { PlatformSubscriptionRepository } from '../../../application/ports/
 import type { PlatformTenantRepository } from '../../../application/ports/platform-tenant-repository.port'
 import { RunPlatformBillingUseCase } from '../../../application/use-cases/run-platform-billing.use-case'
 import type { PlatformPlan } from '../../../types/platform-plan'
-import type { NewPlatformInvoice, TrialTenant } from '../../../types/platform-invoice'
+import type { TrialTenant } from '../../../types/platform-invoice'
 import type { PlatformTenant } from '../../../types/platform-tenant'
 import type { TenantAccountType, TenantStatus } from '../../../types/tenant-account'
 import type { TenantStatusChange } from '../../../types/tenant-status-history'
@@ -61,7 +61,7 @@ function createUseCase({
     update: vi.fn(),
   }
   const subscriptions: PlatformSubscriptionRepository = {
-    findTrialsEndingBy: vi.fn().mockResolvedValue(trials),
+    findTrialsEndingBetween: vi.fn().mockResolvedValue(trials),
     findBilledTenantIds: vi.fn().mockResolvedValue(new Set(billed)),
     createInvoices: vi.fn().mockImplementation(async (invoices: unknown[]) => invoices.length),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn().mockResolvedValue(new Set(overdue)),
@@ -83,34 +83,16 @@ function createUseCase({
 }
 
 describe('RunPlatformBillingUseCase', () => {
-  it('encerra o teste vencido como mudança do sistema, fora o tenant de locatários', async () => {
+  it('deixa o teste vencido em TRIAL: só o pagamento ativa a conta', async () => {
     const { useCase, tenantRepository, subscriptions } = createUseCase({
-      trials: [trial('t1'), trial('renters', RENTER_TENANT_SLUG)],
+      tenants: [tenant('t1', 'TRIAL')],
+      trials: [trial('t1')],
     })
 
-    const result = await useCase.execute()
-
-    expect(result.trialsEnded).toBe(1)
-    expect(subscriptions.findTrialsEndingBy).toHaveBeenCalledWith(now)
-    expect(tenantRepository.updateAccount).toHaveBeenCalledTimes(1)
-    expect(tenantRepository.updateAccount).toHaveBeenCalledWith(
-      't1',
-      { accountType: 'AGENCY', status: 'TRIAL' },
-      { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
-      {
-        fromStatus: 'TRIAL',
-        toStatus: 'ACTIVE',
-        changedAt: now,
-        changedById: null,
-        reason: 'TRIAL_ENDED',
-      },
-    )
-  })
-
-  it('não conta o teste que outra pessoa mudou no meio do caminho', async () => {
-    const { useCase } = createUseCase({ trials: [trial('t1')], updateResult: () => null })
-
-    expect((await useCase.execute()).trialsEnded).toBe(0)
+    expect(await useCase.execute()).toEqual({ invoicesCreated: 0, suspended: 0 })
+    expect(subscriptions.findTrialsEndingBetween).not.toHaveBeenCalled()
+    expect(tenantRepository.updateAccount).not.toHaveBeenCalled()
+    expect(subscriptions.createInvoices).not.toHaveBeenCalled()
   })
 
   it('gera a fatura do mês só para contas ativas cobráveis ainda sem fatura', async () => {
@@ -151,7 +133,7 @@ describe('RunPlatformBillingUseCase', () => {
       billed: ['a1'],
     })
 
-    expect(await useCase.execute()).toEqual({ trialsEnded: 0, invoicesCreated: 0, suspended: 0 })
+    expect(await useCase.execute()).toEqual({ invoicesCreated: 0, suspended: 0 })
     expect(subscriptions.createInvoices).not.toHaveBeenCalled()
   })
 
@@ -187,75 +169,6 @@ describe('RunPlatformBillingUseCase', () => {
     ])
   })
 
-  it('não fatura o mês em que o teste acabou e emite a primeira fatura no mês seguinte, com um vencimento só', async () => {
-    let status: TenantStatus = 'TRIAL'
-    let today = new Date('2026-12-20T12:00:00.000Z')
-    const changes: TenantStatusChange[] = []
-    const invoices: NewPlatformInvoice[] = []
-    const tenantRepository: PlatformTenantRepository = {
-      findMany: vi.fn(async () => [tenant('a1', status)]),
-      findPage: vi.fn(),
-      countByStatus: vi.fn(),
-      findById: vi.fn(),
-      updateAccount: vi.fn(async (id, _expected, account, change) => {
-        status = account.status
-        if (change) changes.push({ tenantId: id, ...change })
-        return tenant(id, status)
-      }),
-      findStatusChanges: vi.fn(async () => changes),
-      countUsage: vi.fn().mockResolvedValue(new Map([['a1', { properties: 0, brokers: 3 }]])),
-    }
-    const subscriptions: PlatformSubscriptionRepository = {
-      findTrialsEndingBy: vi.fn(async () =>
-        status === 'TRIAL'
-          ? [{ ...tenant('a1', 'TRIAL'), trialEndsAt: new Date('2026-12-20T03:00:00.000Z') }]
-          : [],
-      ),
-      findBilledTenantIds: vi.fn(
-        async (referenceMonth: Date) =>
-          new Set(
-            invoices
-              .filter((invoice) => invoice.referenceMonth.getTime() === referenceMonth.getTime())
-              .map((invoice) => invoice.tenantId),
-          ),
-      ),
-      createInvoices: vi.fn(async (drafts: NewPlatformInvoice[]) => {
-        invoices.push(...drafts)
-        return drafts.length
-      }),
-      findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
-      suspendForNonpayment: vi.fn(),
-      findInvoice: vi.fn(),
-      markInvoicePaid: vi.fn(),
-      summarizeOpenInvoicesDueBefore: vi.fn(),
-      findInvoicesByTenant: vi.fn(),
-    }
-    const plans: PlatformPlanRepository = {
-      findAll: vi.fn().mockResolvedValue([agencyPlan]),
-      update: vi.fn(),
-    }
-    const useCase = new RunPlatformBillingUseCase(
-      tenantRepository,
-      plans,
-      subscriptions,
-      () => false,
-      () => today,
-    )
-
-    expect(await useCase.execute()).toEqual({ trialsEnded: 1, invoicesCreated: 0, suspended: 0 })
-    today = new Date('2027-01-01T12:00:00.000Z')
-    expect(await useCase.execute()).toEqual({ trialsEnded: 0, invoicesCreated: 1, suspended: 0 })
-
-    expect(invoices).toEqual([
-      expect.objectContaining({
-        tenantId: 'a1',
-        referenceMonth: new Date('2027-01-01T00:00:00.000Z'),
-        dueDate: new Date('2027-01-10T00:00:00.000Z'),
-        total: 199.99,
-      }),
-    ])
-  })
-
   it('não suspende ninguém com a suspensão automática desligada', async () => {
     const { useCase, subscriptions } = createUseCase({
       tenants: [tenant('a1', 'ACTIVE')],
@@ -283,12 +196,12 @@ describe('RunPlatformBillingUseCase', () => {
 
     expect((await useCase.execute()).suspended).toBe(1)
     expect(subscriptions.findTenantIdsWithOpenInvoicesDueBefore).toHaveBeenCalledWith(
-      new Date('2026-11-25T00:00:00.000Z'),
+      new Date('2026-12-02T00:00:00.000Z'),
     )
     expect(subscriptions.suspendForNonpayment).toHaveBeenCalledTimes(1)
     expect(subscriptions.suspendForNonpayment).toHaveBeenCalledWith(
       'a1',
-      new Date('2026-11-25T00:00:00.000Z'),
+      new Date('2026-12-02T00:00:00.000Z'),
       {
         fromStatus: 'ACTIVE',
         toStatus: 'SUSPENDED',

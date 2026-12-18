@@ -68,7 +68,7 @@ function createUseCase({
     countUsage: vi.fn(),
   }
   const subscriptions: PlatformSubscriptionRepository = {
-    findTrialsEndingBy: vi.fn(),
+    findTrialsEndingBetween: vi.fn(),
     findBilledTenantIds: vi.fn(),
     createInvoices: vi.fn(),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
@@ -119,7 +119,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
       't1',
       'inv-1',
       { paidAt: now, paidById: 'admin-1', paidByName: 'Ana Admin' },
-      { overdueCutoff: new Date('2026-12-12T00:00:00.000Z'), decide: expect.any(Function) },
+      { overdueCutoff: new Date('2026-12-19T00:00:00.000Z'), decide: expect.any(Function) },
     )
     expect(decisions).toEqual([null])
     expect(tenants.updateAccount).not.toHaveBeenCalled()

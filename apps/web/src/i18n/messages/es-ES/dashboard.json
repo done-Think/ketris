@@ -636,7 +636,8 @@
       "nearLimit": "Tu cuenta está cerca del límite del plan: {remaining, plural, =0 {ninguna plaza} one {queda # plaza} other {quedan # plazas}} de {unit, select, PROPERTIES {inmuebles} other {agentes}}.",
       "limitBlocked": "La cuenta alcanzó el límite de {unit, select, PROPERTIES {inmuebles} other {agentes}} del plan. Los nuevos registros quedan bloqueados.",
       "limitOverage": "La cuenta superó lo incluido en el plan. Cada {unit, select, PROPERTIES {inmueble} other {agente}} extra entra en la cuota mensual."
-    }
+    },
+    "trialExpiredNotice": "La prueba gratuita terminó el {date}. Activa el plan para volver a usar Ketris."
   },
   "team": {
     "title": "Equipo de Agentes",
@@ -844,5 +845,14 @@
     "site": "Site",
     "referral": "Recomendación",
     "other": "Otra"
+  },
+  "trialExpired": {
+    "title": "Tu prueba gratuita terminó",
+    "ownerMessage": "La prueba de 7 días terminó el {date}. Para seguir usando Ketris, activa el plan de tu cuenta.",
+    "memberMessage": "La prueba de 7 días de esta cuenta terminó el {date}. Pide al dueño de la cuenta que active el plan para seguir usando Ketris.",
+    "planTitle": "Tu plan",
+    "viewPlan": "Ver mi plan",
+    "profile": "Mi perfil",
+    "signOut": "Salir"
   }
 }

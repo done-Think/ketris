@@ -149,6 +149,39 @@ describe('UpdateTenantAccountUseCase', () => {
     )
   })
 
+  it('starting a trial gives it a new end 7 days ahead', async () => {
+    const repository = createRepository(activeTenant)
+    const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+    await useCase.execute({
+      tenantId: 'tenant-1',
+      accountType: 'AGENCY',
+      status: 'TRIAL',
+      actorId: 'admin-1',
+    })
+
+    expect(vi.mocked(repository.updateAccount).mock.calls[0][2]).toEqual({
+      accountType: 'AGENCY',
+      status: 'TRIAL',
+      canceledAt: null,
+      trialEndsAt: new Date('2026-10-22T12:00:00.000Z'),
+    })
+  })
+
+  it('keeps the trial end when an account already in trial is edited', async () => {
+    const repository = createRepository({ ...activeTenant, status: 'TRIAL' })
+    const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+    await useCase.execute({
+      tenantId: 'tenant-1',
+      accountType: 'BROKER',
+      status: 'TRIAL',
+      actorId: 'admin-1',
+    })
+
+    expect(vi.mocked(repository.updateAccount).mock.calls[0][2].trialEndsAt).toBeUndefined()
+  })
+
   it('throws a conflict when another change altered the status before saving', async () => {
     const repository = createRepository(activeTenant)
     vi.mocked(repository.updateAccount).mockResolvedValue(null)

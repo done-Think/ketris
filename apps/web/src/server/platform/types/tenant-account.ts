@@ -8,4 +8,5 @@ export interface TenantAccount {
   accountType: TenantAccountType
   status: TenantStatus
   canceledAt: Date | null
+  trialEndsAt?: Date
 }

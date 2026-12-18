@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TenantPlanPage } from '../../components/TenantPlanPage'
 import { dashboardService } from '../../services/dashboard-service'
-import { apiTenantPlan } from '../fixtures/dashboard'
+import { apiExpiredTrialAccess, apiTenantPlan } from '../fixtures/dashboard'
 import { renderWithProviders } from '@/test/render'
 
 vi.mock('next-auth/react', () => ({
@@ -14,7 +14,7 @@ vi.mock('@shared/components/layout', async (importOriginal) => ({
   DashboardNotificationsButton: () => null,
 }))
 vi.mock('../../services/dashboard-service', () => ({
-  dashboardService: { getTenantPlan: vi.fn() },
+  dashboardService: { getTenantPlan: vi.fn(), getTenantAccess: vi.fn() },
 }))
 
 function fieldValue(label: string) {
@@ -24,6 +24,20 @@ function fieldValue(label: string) {
 describe('TenantPlanPage', () => {
   beforeEach(() => {
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
+    vi.mocked(dashboardService.getTenantAccess)
+      .mockReset()
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
+  })
+
+  it('avisa que o teste grátis terminou e que o plano precisa ser ativado', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: apiExpiredTrialAccess })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByText(
+        'O teste grátis terminou em 10/12/2026. Ative o plano para voltar a usar o Ketris.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('mostra o plano, o uso e o aviso de limite da conta', async () => {

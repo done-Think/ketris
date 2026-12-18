@@ -120,3 +120,12 @@ export class PlanLimitReachedError extends AppError {
     super(planLimitMessages[usageUnit], { status: 409, code: 'PLAN_LIMIT_REACHED' })
   }
 }
+
+export class TrialExpiredError extends AppError {
+  constructor() {
+    super('O teste grátis terminou. Ative o plano para continuar.', {
+      status: 409,
+      code: 'TRIAL_EXPIRED',
+    })
+  }
+}

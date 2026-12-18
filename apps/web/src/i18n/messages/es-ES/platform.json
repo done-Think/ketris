@@ -425,9 +425,10 @@
       "accounts": "{count, plural, =0 {Ninguna cuenta con factura vencida} one {# cuenta con factura vencida} other {# cuentas con factura vencida}}"
     },
     "trialsEndingSoon": {
-      "title": "Pruebas que terminan en 7 días",
-      "empty": "Ninguna prueba termina en los próximos 7 días.",
-      "endsOn": "Termina el {date}"
+      "title": "Pruebas vencidas o por terminar",
+      "empty": "Ninguna prueba venció en los últimos 30 días ni termina en los próximos 3 días.",
+      "endsOn": "Termina el {date}",
+      "expiredOn": "Venció el {date}"
     }
   },
   "createAccount": {

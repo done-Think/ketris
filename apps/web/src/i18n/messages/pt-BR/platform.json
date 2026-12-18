@@ -425,9 +425,10 @@
       "accounts": "{count, plural, =0 {Nenhuma conta com fatura vencida} one {# conta com fatura vencida} other {# contas com fatura vencida}}"
     },
     "trialsEndingSoon": {
-      "title": "Testes que acabam em 7 dias",
-      "empty": "Nenhum teste acaba nos próximos 7 dias.",
-      "endsOn": "Termina em {date}"
+      "title": "Testes vencidos ou acabando",
+      "empty": "Nenhum teste venceu nos últimos 30 dias nem acaba nos próximos 3 dias.",
+      "endsOn": "Termina em {date}",
+      "expiredOn": "Venceu em {date}"
     }
   },
   "createAccount": {

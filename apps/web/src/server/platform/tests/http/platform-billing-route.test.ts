@@ -17,7 +17,7 @@ function request(authorization?: string) {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('PLATFORM_BILLING_SECRET', secret)
-  execute.mockResolvedValue({ trialsEnded: 1, invoicesCreated: 2 })
+  execute.mockResolvedValue({ invoicesCreated: 2, suspended: 0 })
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -35,5 +35,5 @@ it('devolve só as contagens, sem cache', async () => {
   const response = await GET(request(`Bearer ${secret}`))
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toContain('no-store')
-  expect(await response.json()).toEqual({ trialsEnded: 1, invoicesCreated: 2 })
+  expect(await response.json()).toEqual({ invoicesCreated: 2, suspended: 0 })
 })

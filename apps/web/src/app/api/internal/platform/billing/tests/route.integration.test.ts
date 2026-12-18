@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { suspensionCutoff } from '@server/platform/domain/platform-invoice'
 import { PrismaPlatformPlanRepository } from '@server/platform/infrastructure/prisma-platform-plan.repository'
-import { PrismaPlatformSubscriptionRepository } from '@server/platform/infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from '@server/platform/infrastructure/prisma-platform-tenant.repository'
 
 import { GET } from '../route'
@@ -59,13 +58,6 @@ describe('GET /api/internal/platform/billing (integração)', () => {
         return ownTenants(await findTenants.call(this))
       },
     )
-    const findTrials = PrismaPlatformSubscriptionRepository.prototype.findTrialsEndingBy
-    vi.spyOn(
-      PrismaPlatformSubscriptionRepository.prototype,
-      'findTrialsEndingBy',
-    ).mockImplementation(async function (this: PrismaPlatformSubscriptionRepository, limit: Date) {
-      return ownTenants(await findTrials.call(this, limit))
-    })
     vi.spyOn(PrismaPlatformPlanRepository.prototype, 'findAll').mockResolvedValue([
       {
         accountType: 'INDIVIDUAL',
@@ -103,7 +95,7 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe('TRIAL')
   })
 
-  it('encerra o teste vencido sem faturar o mês em que a conta virou ativa e não repete na segunda rodada', async () => {
+  it('deixa o teste vencido em TRIAL sem fatura e não repete a fatura na segunda rodada', async () => {
     const expired = await seedTenant('TRIAL', new Date(Date.now() - DAY_IN_MS))
     const running = await seedTenant('TRIAL', new Date(Date.now() + 5 * DAY_IN_MS))
     const manualTrial = await seedTenant('TRIAL')
@@ -113,15 +105,8 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     const response = await run()
 
     expect(response.status).toBe(200)
-    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe(
-      'ACTIVE',
-    )
-    expect(
-      await prisma.tenantStatusChange.findMany({
-        where: { tenantId: expired },
-        select: { fromStatus: true, toStatus: true, changedById: true },
-      }),
-    ).toEqual([{ fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedById: null }])
+    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe('TRIAL')
+    expect(await prisma.tenantStatusChange.findMany({ where: { tenantId: expired } })).toEqual([])
     expect(await invoicesOf(expired)).toHaveLength(0)
     const [first] = await invoicesOf(active)
     expect(first).toMatchObject({ status: 'OPEN', accountType: 'INDIVIDUAL', usage: 0 })
@@ -168,7 +153,7 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     const atCutoff = await seedTenant('ACTIVE')
     const dayBeforeCutoff = await seedTenant('ACTIVE')
     const longAgo = new Date(Date.now() - 40 * DAY_IN_MS)
-    const recent = new Date(Date.now() - 3 * DAY_IN_MS)
+    const recent = new Date(Date.now() - DAY_IN_MS)
     const cutoff = suspensionCutoff(new Date())
     await prisma.platformInvoice.createMany({
       data: [

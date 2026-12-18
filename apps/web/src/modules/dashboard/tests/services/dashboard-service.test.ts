@@ -28,6 +28,15 @@ describe('DashboardService', () => {
     expect(http.get).toHaveBeenCalledWith('/tenants/current/plan')
   })
 
+  it('busca o acesso da conta logada', async () => {
+    const access = { trialEndsAt: '2026-12-10T12:00:00.000Z', trialExpired: true }
+    const http = { get: vi.fn().mockResolvedValue({ access }) }
+    const service = new DashboardService(http as never)
+
+    await expect(service.getTenantAccess()).resolves.toEqual({ access })
+    expect(http.get).toHaveBeenCalledWith('/tenants/current/access')
+  })
+
   it('busca e dispensa os primeiros passos da imobiliária', async () => {
     const http = { get: vi.fn(), post: vi.fn() }
     const dismissed = { ...apiAgencyOnboarding, dismissed: true }

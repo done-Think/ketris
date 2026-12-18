@@ -636,7 +636,8 @@
       "nearLimit": "Sua conta está perto do limite do plano: {remaining, plural, =0 {nenhuma vaga} one {resta # vaga} other {restam # vagas}} de {unit, select, PROPERTIES {imóveis} other {corretores}}.",
       "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
       "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
-    }
+    },
+    "trialExpiredNotice": "O teste grátis terminou em {date}. Ative o plano para voltar a usar o Ketris."
   },
   "team": {
     "title": "Equipe de Corretores",
@@ -844,5 +845,14 @@
     "site": "Site",
     "referral": "Indicação",
     "other": "Outra"
+  },
+  "trialExpired": {
+    "title": "Seu teste grátis terminou",
+    "ownerMessage": "O teste de 7 dias terminou em {date}. Para continuar usando o Ketris, ative o plano da sua conta.",
+    "memberMessage": "O teste de 7 dias desta conta terminou em {date}. Peça ao dono da conta para ativar o plano e continuar usando o Ketris.",
+    "planTitle": "Seu plano",
+    "viewPlan": "Ver meu plano",
+    "profile": "Meu perfil",
+    "signOut": "Sair"
   }
 }

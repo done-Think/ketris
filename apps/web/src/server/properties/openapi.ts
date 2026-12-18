@@ -116,7 +116,7 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
       },
       409: {
         description:
-          'A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`).',
+          'A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`) ou o teste grátis venceu (`TRIAL_EXPIRED`).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -209,7 +209,8 @@ export function registerPropertiesOpenApi(registry: OpenAPIRegistry): void {
         description:
           'Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): ' +
           'alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo ' +
-          'com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`.',
+          'com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`; com o ' +
+          'teste grátis vencido, publicar qualquer imóvel devolve `TRIAL_EXPIRED`.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

@@ -24,36 +24,13 @@ export class RunPlatformBillingUseCase {
 
   async execute(): Promise<PlatformBillingRunResult> {
     const now = this.now()
-    const trialsEnded = await this.endTrials(now)
     const billable = (await this.tenants.findMany()).filter(
       (tenant) => tenant.status === 'ACTIVE' && isBillableTenant(tenant.slug),
     )
     const invoicesCreated = await this.issueInvoices(billable, now)
     const suspended = this.autoSuspensionEnabled() ? await this.suspendOverdue(billable, now) : 0
 
-    return { trialsEnded, invoicesCreated, suspended }
-  }
-
-  private async endTrials(now: Date): Promise<number> {
-    const trials = await this.subscriptions.findTrialsEndingBy(now)
-    let ended = 0
-    for (const tenant of trials.filter((trial) => isBillableTenant(trial.slug))) {
-      const updated = await this.tenants.updateAccount(
-        tenant.id,
-        { accountType: tenant.accountType, status: 'TRIAL' },
-        { accountType: tenant.accountType, status: 'ACTIVE', canceledAt: null },
-        {
-          fromStatus: 'TRIAL',
-          toStatus: 'ACTIVE',
-          changedAt: now,
-          changedById: null,
-          reason: 'TRIAL_ENDED',
-        },
-      )
-      if (updated) ended += 1
-    }
-
-    return ended
+    return { invoicesCreated, suspended }
   }
 
   private async issueInvoices(active: PlatformTenant[], now: Date): Promise<number> {

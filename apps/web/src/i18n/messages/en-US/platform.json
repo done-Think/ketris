@@ -425,9 +425,10 @@
       "accounts": "{count, plural, =0 {No account with an overdue invoice} one {# account with an overdue invoice} other {# accounts with an overdue invoice}}"
     },
     "trialsEndingSoon": {
-      "title": "Trials ending in 7 days",
-      "empty": "No trial ends in the next 7 days.",
-      "endsOn": "Ends on {date}"
+      "title": "Expired or ending trials",
+      "empty": "No trial expired in the last 30 days or ends in the next 3 days.",
+      "endsOn": "Ends on {date}",
+      "expiredOn": "Expired on {date}"
     }
   },
   "createAccount": {
