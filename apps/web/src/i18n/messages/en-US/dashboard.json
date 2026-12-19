@@ -851,8 +851,19 @@
     "ownerMessage": "The 7-day trial ended on {date}. To keep using Ketris, activate your account's plan.",
     "memberMessage": "This account's 7-day trial ended on {date}. Ask the account owner to activate the plan to keep using Ketris.",
     "planTitle": "Your plan",
-    "viewPlan": "View my plan",
     "profile": "My profile",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "activatePlan": "Activate my plan",
+    "perMonth": "/month",
+    "dataSafe": "Your properties, contacts and contracts are still saved.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Extra property} other {Extra broker}}",
+    "extraUnitEach": "{price} each",
+    "extraNotAllowed": "Not allowed",
+    "extrasThisMonth": "Extras this month",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Properties} other {Brokers}}",
+    "usageValue": "{used, number} of {included, number}",
+    "memberTitle": "Who can activate",
+    "memberHint": "Only the account owner can activate the plan. As soon as they do, you can use Ketris again as usual."
   }
 }

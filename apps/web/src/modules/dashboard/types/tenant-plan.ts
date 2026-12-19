@@ -22,3 +22,7 @@ export type BuildTenantPlanFieldsParams = {
   t: (key: TranslationKey<'dashboard.plan'>, values?: Record<string, string | number>) => string
   money: (value: number) => string
 }
+
+export type TrialExpiredPlanSummaryProps = {
+  plan: ApiTenantPlan
+}

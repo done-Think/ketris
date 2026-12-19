@@ -1,29 +1,20 @@
 'use client'
 
 import { useContext } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from '@mui/material'
+import HourglassBottomRounded from '@mui/icons-material/HourglassBottomRounded'
+import { Alert, Box, Button, Dialog, Typography } from '@mui/material'
 import { useSession } from 'next-auth/react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { Link, usePathname } from '@/i18n/navigation'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 import { LogoutToMarketplaceContext } from '@shared/lib/auth/logout-to-marketplace-context'
-import { formatCurrency } from '@shared/lib/utils/format'
 
 import { trialExpiredAllowedPaths, trialExpiredBlockedRoles } from '../config/trial-access'
 import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { styles } from '../styles/trial-expired-dialog.styles'
-import { buildTenantPlanFields } from '../utils/build-tenant-plan-fields'
+import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
 export function TrialExpiredDialog() {
   const t = useTranslations('dashboard.trialExpired')
@@ -46,61 +37,69 @@ export function TrialExpiredDialog() {
   if (!trialExpired || isAllowedPath || !access.trialEndsAt) return null
 
   const endedOn = format.dateTime(new Date(access.trialEndsAt), { dateStyle: 'short' })
-  const money = (value: number) => formatCurrency(value, format.number)
 
   return (
     <Dialog
       open
       disableEscapeKeyDown
       fullWidth
-      maxWidth="sm"
+      maxWidth="md"
       aria-labelledby="trial-expired-title"
       slotProps={{ paper: { sx: styles.paper } }}
     >
-      <DialogTitle id="trial-expired-title" sx={styles.dialogTitle}>
-        {t('title')}
-      </DialogTitle>
-      <DialogContent sx={styles.dialogContent}>
-        <Typography sx={styles.message}>
-          {isOwner ? t('ownerMessage', { date: endedOn }) : t('memberMessage', { date: endedOn })}
-        </Typography>
-        {isOwner ? (
-          <>
-            <Typography sx={styles.planTitle}>{t('planTitle')}</Typography>
-            {planQuery.isError ? <Alert severity="error">{planT('loadError')}</Alert> : null}
-            {planQuery.isPending ? <PanelSkeleton height={140} /> : null}
-            {plan ? (
-              <Box component="dl" sx={styles.fields}>
-                {buildTenantPlanFields({ plan, t: planT, money }).map(({ label, value }) => (
-                  <Box key={label}>
-                    <Typography component="dt" sx={styles.label}>
-                      {label}
-                    </Typography>
-                    <Typography component="dd" sx={styles.value}>
-                      {value}
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
+      <Box sx={styles.layout}>
+        <Box sx={styles.hero}>
+          <Box sx={styles.heroIcon}>
+            <HourglassBottomRounded />
+          </Box>
+          <Typography id="trial-expired-title" component="h2" sx={styles.title}>
+            {t('title')}
+          </Typography>
+          <Typography sx={styles.heroMessage}>
+            {isOwner ? t('ownerMessage', { date: endedOn }) : t('memberMessage', { date: endedOn })}
+          </Typography>
+          <Typography sx={styles.dataSafe}>{t('dataSafe')}</Typography>
+        </Box>
+        <Box sx={styles.side}>
+          {isOwner ? (
+            <>
+              {planQuery.isError ? <Alert severity="error">{planT('loadError')}</Alert> : null}
+              {planQuery.isPending ? <PanelSkeleton height={220} /> : null}
+              {plan ? <TrialExpiredPlanSummary plan={plan} /> : null}
+            </>
+          ) : (
+            <>
+              <Typography sx={styles.overline}>{t('memberTitle')}</Typography>
+              <Typography sx={styles.memberHint}>{t('memberHint')}</Typography>
+            </>
+          )}
+          <Box sx={styles.actions}>
+            {isOwner ? (
+              <Button
+                variant="contained"
+                component={Link}
+                href="/dashboard/plan"
+                sx={styles.mainAction}
+              >
+                {t('activatePlan')}
+              </Button>
             ) : null}
-          </>
-        ) : null}
-      </DialogContent>
-      <DialogActions sx={styles.dialogActions}>
-        {logout ? (
-          <Button color="inherit" onClick={() => void logout()}>
-            {t('signOut')}
-          </Button>
-        ) : null}
-        <Button variant="outlined" component={Link} href="/dashboard/profile">
-          {t('profile')}
-        </Button>
-        {isOwner ? (
-          <Button variant="contained" component={Link} href="/dashboard/plan">
-            {t('viewPlan')}
-          </Button>
-        ) : null}
-      </DialogActions>
+            <Button
+              variant={isOwner ? 'outlined' : 'contained'}
+              component={Link}
+              href="/dashboard/profile"
+              sx={isOwner ? undefined : styles.mainAction}
+            >
+              {t('profile')}
+            </Button>
+          </Box>
+          {logout ? (
+            <Button color="inherit" onClick={() => void logout()} sx={styles.signOut}>
+              {t('signOut')}
+            </Button>
+          ) : null}
+        </Box>
+      </Box>
     </Dialog>
   )
 }

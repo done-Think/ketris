@@ -851,8 +851,19 @@
     "ownerMessage": "La prueba de 7 días terminó el {date}. Para seguir usando Ketris, activa el plan de tu cuenta.",
     "memberMessage": "La prueba de 7 días de esta cuenta terminó el {date}. Pide al dueño de la cuenta que active el plan para seguir usando Ketris.",
     "planTitle": "Tu plan",
-    "viewPlan": "Ver mi plan",
     "profile": "Mi perfil",
-    "signOut": "Salir"
+    "signOut": "Salir",
+    "activatePlan": "Activar mi plan",
+    "perMonth": "/mes",
+    "dataSafe": "Tus inmuebles, contactos y contratos siguen guardados.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Inmueble extra} other {Agente extra}}",
+    "extraUnitEach": "{price} cada uno",
+    "extraNotAllowed": "No permitido",
+    "extrasThisMonth": "Extras este mes",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Inmuebles} other {Agentes}}",
+    "usageValue": "{used, number} de {included, number}",
+    "memberTitle": "Quién puede activar",
+    "memberHint": "Solo el dueño de la cuenta puede activar el plan. En cuanto lo active, vuelves a usar Ketris con normalidad."
   }
 }
