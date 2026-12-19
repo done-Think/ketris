@@ -636,7 +636,7 @@
       "title": "Planes de Ketris",
       "current": "Tu plan",
       "monthlyPrice": "{price} al mes",
-      "includedUnits": "{included, number} {unit, select, PROPERTIES {inmuebles} other {corredores}} incluidos",
+      "includedUnits": "{included, number} {unit, select, PROPERTIES {inmuebles} other {agentes}} incluidos",
       "otherAccountType": "Otro tipo de cuenta",
       "payWithPix": "Pagar con Pix",
       "payWithCard": "Pagar con tarjeta",

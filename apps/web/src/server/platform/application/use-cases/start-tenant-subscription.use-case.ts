@@ -14,6 +14,7 @@ import {
   SUBSCRIPTION_DESCRIPTION,
   toSubscriptionPayer,
 } from '../../domain/tenant-subscription'
+import type { PlatformPlan } from '../../types/platform-plan'
 import type { PlatformTenant } from '../../types/platform-tenant'
 import type {
   StartedTenantSubscription,
@@ -51,9 +52,10 @@ export class StartTenantSubscriptionUseCase {
     if (hasActiveSubscription(tenant.status)) throw new SubscriptionAlreadyActiveError()
     if (!this.paymentAvailable()) throw new PaymentGatewayUnavailableError()
 
-    const subscription = existing
-      ? await this.withPaymentMethod(existing, input.paymentMethod)
-      : await this.subscribe(tenant, input.paymentMethod)
+    const subscription =
+      existing && (await this.gateway.isSubscriptionOpen(existing.gatewaySubscriptionId))
+        ? await this.reuse(tenant, existing, input.paymentMethod)
+        : await this.subscribe(tenant, input.paymentMethod, existing)
     const { gatewaySubscriptionId } = subscription
     const payment =
       input.paymentMethod === 'CREDIT_CARD'
@@ -66,22 +68,44 @@ export class StartTenantSubscriptionUseCase {
     return { subscription: toSubscriptionState(tenant, subscription, true), ...payment }
   }
 
-  private async withPaymentMethod(
+  private async reuse(
+    tenant: PlatformTenant,
     subscription: StoredTenantSubscription,
     paymentMethod: SubscriptionPaymentMethod,
   ): Promise<StoredTenantSubscription> {
-    await this.gateway.changePaymentMethod(subscription.gatewaySubscriptionId, paymentMethod)
-    return subscription
+    const sameAccountType = subscription.accountType === tenant.accountType
+    const monthlyPrice = sameAccountType
+      ? subscription.monthlyPrice
+      : (await this.planOf(tenant)).monthlyPrice
+    await this.gateway.updateSubscription(subscription.gatewaySubscriptionId, {
+      paymentMethod,
+      value: monthlyPrice,
+    })
+    if (sameAccountType && subscription.status === 'PENDING') return subscription
+
+    return this.subscriptions.replace({
+      tenantId: tenant.id,
+      accountType: tenant.accountType,
+      monthlyPrice,
+      gatewayCustomerId: subscription.gatewayCustomerId,
+      gatewaySubscriptionId: subscription.gatewaySubscriptionId,
+    })
+  }
+
+  private async planOf(tenant: PlatformTenant): Promise<PlatformPlan> {
+    const plan = (await this.plans.findAll()).find(
+      (candidate) => candidate.accountType === tenant.accountType,
+    )
+    if (!plan) throw new PlatformPlanNotFoundError()
+    return plan
   }
 
   private async subscribe(
     tenant: PlatformTenant,
     paymentMethod: SubscriptionPaymentMethod,
+    closed: StoredTenantSubscription | null,
   ): Promise<StoredTenantSubscription> {
-    const plan = (await this.plans.findAll()).find(
-      (candidate) => candidate.accountType === tenant.accountType,
-    )
-    if (!plan) throw new PlatformPlanNotFoundError()
+    const plan = await this.planOf(tenant)
     const payerRecord = await this.subscriptions.findPayer(tenant.id)
     if (!payerRecord) throw new TenantNotFoundError()
     const payer = toSubscriptionPayer(payerRecord)
@@ -97,17 +121,19 @@ export class StartTenantSubscriptionUseCase {
       description: SUBSCRIPTION_DESCRIPTION,
       paymentMethod,
     })
-    const saved = await this.subscriptions.create({
+    const subscription = {
       tenantId: tenant.id,
       accountType: tenant.accountType,
       monthlyPrice: plan.monthlyPrice,
       gatewayCustomerId: created.customerId,
       gatewaySubscriptionId: created.subscriptionId,
-    })
+    }
+    if (closed) return this.subscriptions.replace(subscription)
+    const saved = await this.subscriptions.create(subscription)
     if (saved) return saved
 
     const winner = await this.subscriptions.findByTenant(tenant.id)
     if (!winner) throw new TenantNotFoundError()
-    return this.withPaymentMethod(winner, paymentMethod)
+    return this.reuse(tenant, winner, paymentMethod)
   }
 }

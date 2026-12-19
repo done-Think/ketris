@@ -15,7 +15,7 @@ export class ReceiveSubscriptionWebhookUseCase {
     const subscriptionId = paidSubscriptionId(event)
     if (!subscriptionId) return 'IGNORED'
     const subscription = await this.subscriptions.findByGatewaySubscriptionId(subscriptionId)
-    if (!subscription || subscription.status === 'ACTIVE') return 'IGNORED'
+    if (!subscription) return 'IGNORED'
 
     const activated = await this.subscriptions.activate(subscription.tenantId, this.now())
     return activated ? 'ACTIVATED' : 'IGNORED'

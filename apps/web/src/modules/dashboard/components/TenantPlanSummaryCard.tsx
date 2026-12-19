@@ -14,6 +14,7 @@ import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { useTenantSubscription } from '../hooks/use-tenant-subscription'
 import { styles } from '../styles/tenant-plan-summary-card.styles'
+import { chargedPlanPrice } from '../utils/charged-plan-price'
 import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
 import { SubscriptionActivationDialog } from './SubscriptionActivationDialog'
 import { TenantPlanHero } from './TenantPlanHero'
@@ -54,7 +55,11 @@ export function TenantPlanSummaryCard() {
               label={t(`summary.statuses.${state}`)}
             />
           </Stack>
-          <TrialExpiredPlanSummary plan={plan} hideTitle />
+          <TrialExpiredPlanSummary
+            plan={plan}
+            chargedPrice={chargedPlanPrice(plan, subscription)}
+            hideTitle
+          />
           <Box sx={styles.actions}>
             {needsPayment ? (
               <Button

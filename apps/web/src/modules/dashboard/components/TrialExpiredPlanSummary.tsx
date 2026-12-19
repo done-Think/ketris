@@ -8,15 +8,19 @@ import { formatCurrency } from '@shared/lib/utils/format'
 import { styles } from '../styles/trial-expired-dialog.styles'
 import type { TrialExpiredPlanSummaryProps } from '../types/tenant-plan'
 
-export function TrialExpiredPlanSummary({ plan, hideTitle = false }: TrialExpiredPlanSummaryProps) {
+export function TrialExpiredPlanSummary({
+  plan,
+  hideTitle = false,
+  chargedPrice,
+}: TrialExpiredPlanSummaryProps) {
   const t = useTranslations('dashboard.trialExpired')
   const planT = useTranslations('dashboard.plan')
   const format = useFormatter()
   const money = (value: number) => formatCurrency(value, format.number)
   const { capacity, monthlyCharge } = plan
   const unit = capacity.usageUnit
-  const total = monthlyCharge?.total ?? plan.monthlyPrice
-  const extraUnits = monthlyCharge?.extraUnits ?? 0
+  const total = chargedPrice ?? monthlyCharge?.total ?? plan.monthlyPrice
+  const extraUnits = chargedPrice === undefined ? (monthlyCharge?.extraUnits ?? 0) : 0
   const usagePercent =
     capacity.includedUnits > 0 ? Math.min(100, (capacity.used / capacity.includedUnits) * 100) : 100
 

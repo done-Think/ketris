@@ -26,5 +26,6 @@ export interface TenantSubscriptionRepository {
   findByGatewaySubscriptionId(subscriptionId: string): Promise<StoredTenantSubscription | null>
   findPayer(tenantId: string): Promise<SubscriptionPayerRecord | null>
   create(subscription: NewTenantSubscription): Promise<StoredTenantSubscription | null>
+  replace(subscription: NewTenantSubscription): Promise<StoredTenantSubscription>
   activate(tenantId: string, activatedAt: Date): Promise<boolean>
 }

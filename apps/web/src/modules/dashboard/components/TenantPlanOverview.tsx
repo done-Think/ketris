@@ -8,6 +8,7 @@ import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 
 import { styles } from '../styles/tenant-plan-page.styles'
 import type { TenantPlanOverviewProps } from '../types/tenant-plan'
+import { chargedPlanPrice } from '../utils/charged-plan-price'
 import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
@@ -29,7 +30,10 @@ export function TenantPlanOverview({
       <Box sx={styles.overview}>
         <TenantPlanHero state={state} trialEndsAt={access?.trialEndsAt} />
         <Box sx={styles.side}>
-          <TrialExpiredPlanSummary plan={plan} />
+          <TrialExpiredPlanSummary
+            plan={plan}
+            chargedPrice={chargedPlanPrice(plan, subscription)}
+          />
           {needsPlanPayment(state) ? (
             <>
               {subscription.paymentAvailable ? null : (

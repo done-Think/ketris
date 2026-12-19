@@ -13,10 +13,13 @@ export function toSubscriptionState(
   subscription: StoredTenantSubscription | null,
   paymentAvailable: boolean,
 ): TenantSubscriptionState {
+  const active = hasActiveSubscription(tenant.status)
+  const keepsPrice = active || subscription?.accountType === tenant.accountType
+
   return {
-    active: hasActiveSubscription(tenant.status),
+    active,
     status: subscription?.status ?? 'NONE',
-    monthlyPrice: subscription?.monthlyPrice ?? null,
+    monthlyPrice: keepsPrice ? (subscription?.monthlyPrice ?? null) : null,
     paymentAvailable,
   }
 }

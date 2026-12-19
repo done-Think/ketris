@@ -71,13 +71,23 @@ export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRep
     }
   }
 
+  async replace({
+    tenantId,
+    ...subscription
+  }: NewTenantSubscription): Promise<StoredTenantSubscription> {
+    const row = await prisma.tenantSubscription.update({
+      where: { tenantId },
+      data: { ...subscription, status: 'PENDING', activatedAt: null },
+    })
+    return toStoredSubscription(row)
+  }
+
   async activate(tenantId: string, activatedAt: Date): Promise<boolean> {
     return prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.tenantSubscription.updateMany({
+      const activated = await transaction.tenantSubscription.updateMany({
         where: { tenantId, status: 'PENDING' },
         data: { status: 'ACTIVE', activatedAt },
       })
-      if (count === 0) return false
 
       const promoted = await transaction.tenant.updateMany({
         where: { id: tenantId, status: 'TRIAL' },
@@ -87,7 +97,7 @@ export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRep
         await transaction.tenantStatusChange.create({
           data: { tenantId, fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: activatedAt },
         })
-      return true
+      return activated.count > 0 || promoted.count > 0
     })
   }
 }

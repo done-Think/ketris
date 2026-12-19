@@ -15,6 +15,11 @@ export interface NewMonthlySubscription {
   paymentMethod: SubscriptionPaymentMethod
 }
 
+export interface SubscriptionChanges {
+  paymentMethod: SubscriptionPaymentMethod
+  value: number
+}
+
 export interface CreatedMonthlySubscription {
   customerId: string
   subscriptionId: string
@@ -38,10 +43,8 @@ export interface SubscriptionCardCheckout {
 
 export interface SubscriptionGateway {
   createMonthlySubscription(input: NewMonthlySubscription): Promise<CreatedMonthlySubscription>
-  changePaymentMethod(
-    subscriptionId: string,
-    paymentMethod: SubscriptionPaymentMethod,
-  ): Promise<void>
+  isSubscriptionOpen(subscriptionId: string): Promise<boolean>
+  updateSubscription(subscriptionId: string, changes: SubscriptionChanges): Promise<void>
   findOpenPix(subscriptionId: string): Promise<SubscriptionPix | null>
   findOpenCardCheckout(subscriptionId: string): Promise<SubscriptionCardCheckout | null>
 }

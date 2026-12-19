@@ -5,10 +5,11 @@ de imóvel não faz parte desta integração.
 
 ## Regra
 
-- Cadastro, painel e rascunhos são livres.
+- Durante o teste grátis, o painel é livre. Quando o teste vence, uma janela cobre o painel e o CRM.
+  As páginas do plano e do perfil continuam abertas, e os dados continuam salvos.
 - Publicar um imóvel exige teste grátis em andamento ou assinatura ativa. Assinatura ativa é a conta
   com `Tenant.status = ACTIVE`. O teste dura 7 dias e termina em `Tenant.trialEndsAt`.
-- A conta criada pelo cadastro nasce `TRIAL`. O webhook do Asaas, ao confirmar o Pix da primeira
+- A conta criada pelo cadastro nasce `TRIAL`. O webhook do Asaas, ao confirmar o Pix ou o cartão da primeira
   mensalidade, passa a conta para `ACTIVE`. O super admin também pode ativar a conta.
 - Com o teste vencido, `POST /api/properties/{id}/publish` responde `409 TRIAL_EXPIRED`. Nas outras contas
   sem assinatura, responde `402 SUBSCRIPTION_REQUIRED`. Nos dois casos, o imóvel
@@ -17,6 +18,8 @@ de imóvel não faz parte desta integração.
   enquanto estiver `TRIAL` ou `ACTIVE`. Se tentar assinar, recebe `409 SUBSCRIPTION_BILLING_EXEMPT`.
 - O webhook só ativa uma conta `TRIAL`. Uma conta suspensa ou cancelada continua nas mãos do super
   admin, mesmo que o pagamento seja confirmado.
+- Se o super admin voltar para `TRIAL` uma conta que já assinou, o próximo pagamento confirmado ativa a
+  conta de novo. Isso vale também para um aviso atrasado de um pagamento antigo.
 - O webhook responde com sucesso e ignora eventos repetidos e pagamentos sem assinatura, para o Asaas
   não reenviar o evento.
 
@@ -26,7 +29,10 @@ de imóvel não faz parte desta integração.
   contratação. Ele fica gravado em `tenant_subscriptions.monthlyPrice`.
 - A tela `/dashboard/plan` compara os 3 planos cadastrados. Só o plano do tipo de conta pode ser
   assinado.
-- A cobrança de unidades extras não entra na assinatura nesta versão.
+- Se o tipo de conta mudar antes do pagamento, a próxima tentativa atualiza o valor no Asaas e no
+  Ketris.
+- A cobrança de unidades extras não entra na assinatura nesta versão. A tela destaca o valor que o
+  Asaas cobra, sem os extras.
 
 ## Fluxo
 
@@ -40,7 +46,8 @@ de imóvel não faz parte desta integração.
    - no Pix, devolve o QR Code e o copia e cola da mensalidade em aberto;
    - no cartão, devolve a página do Asaas (`invoiceUrl`) onde a pessoa digita o cartão, em outra aba.
      Os dados do cartão não passam pelo Ketris, e o Asaas guarda o cartão na assinatura.
-   - numa assinatura pendente, a nova escolha troca a forma de pagamento da mesma cobrança.
+   - numa assinatura pendente, a nova escolha troca a forma de pagamento da mesma cobrança;
+   - se a assinatura foi apagada no Asaas, cria outra e guarda a nova no lugar.
 4. A tela consulta `GET /api/tenants/current/subscription` a cada 5 segundos.
 5. O Asaas chama `POST /api/platform/webhooks/asaas` com `payment.subscription` e
    `PAYMENT_RECEIVED` (Pix) ou `PAYMENT_CONFIRMED` (cartão).
@@ -78,6 +85,9 @@ URL pública.
 ## Pendente
 
 - Cobrar unidades extras.
+- Cancelar a assinatura no Asaas quando a conta é cancelada ou marcada como isenta. Hoje o Asaas
+  continua cobrando.
+- Atualizar o valor no Asaas quando o tipo de uma conta já ativa muda.
 - Atraso, cancelamento e inadimplência (`PAYMENT_OVERDUE`, `SUBSCRIPTION_DELETED`): hoje a conta
   continua ativa.
 - Uma nova tentativa reaproveita a assinatura ativa da conta no Asaas (mesma `externalReference`).

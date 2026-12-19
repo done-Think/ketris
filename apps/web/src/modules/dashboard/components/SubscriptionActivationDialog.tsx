@@ -47,7 +47,10 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
             </Typography>
             <Typography sx={styles.price}>
               {t('options.monthlyPrice', {
-                price: formatCurrency(plan.monthlyPrice, format.number),
+                price: formatCurrency(
+                  subscription?.monthlyPrice ?? plan.monthlyPrice,
+                  format.number,
+                ),
               })}
             </Typography>
           </Box>

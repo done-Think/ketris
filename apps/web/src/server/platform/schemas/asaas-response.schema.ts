@@ -6,6 +6,12 @@ export const asaasCustomerListSchema = z.object({
 
 export const asaasResourceSchema = z.object({ id: z.string().min(1) })
 
+export const asaasSubscriptionSchema = z.object({
+  id: z.string().min(1),
+  status: z.string(),
+  deleted: z.boolean().nullish(),
+})
+
 export const asaasSubscriptionListSchema = z.object({
   data: z.array(
     z.object({

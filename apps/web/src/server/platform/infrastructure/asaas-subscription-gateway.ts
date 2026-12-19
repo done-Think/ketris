@@ -4,6 +4,7 @@ import type {
   CreatedMonthlySubscription,
   NewMonthlySubscription,
   SubscriptionCardCheckout,
+  SubscriptionChanges,
   SubscriptionGateway,
   SubscriptionPayer,
   SubscriptionPix,
@@ -15,9 +16,9 @@ import {
   asaasResourceSchema,
   asaasSubscriptionListSchema,
   asaasSubscriptionPaymentListSchema,
+  asaasSubscriptionSchema,
 } from '../schemas/asaas-response.schema'
-import type { AsaasConfig } from '../types/asaas'
-import type { SubscriptionPaymentMethod } from '../types/tenant-subscription'
+import type { AsaasConfig, AsaasRequestOptions } from '../types/asaas'
 
 const OPEN_PAYMENT_STATUSES: ReadonlySet<string> = new Set(['PENDING', 'OVERDUE'])
 
@@ -33,7 +34,10 @@ export class AsaasSubscriptionGateway implements SubscriptionGateway {
     const customerId = await this.customerId(input.payer)
     const existing = await this.activeSubscriptionOf(customerId, input.tenantId)
     if (existing) {
-      await this.changePaymentMethod(existing, input.paymentMethod)
+      await this.updateSubscription(existing, {
+        paymentMethod: input.paymentMethod,
+        value: input.value,
+      })
       return { customerId, subscriptionId: existing }
     }
     const subscription = await this.request('/v3/subscriptions', asaasResourceSchema, {
@@ -51,14 +55,21 @@ export class AsaasSubscriptionGateway implements SubscriptionGateway {
     return { customerId, subscriptionId: subscription.id }
   }
 
-  async changePaymentMethod(
+  async isSubscriptionOpen(subscriptionId: string): Promise<boolean> {
+    const response = await this.send(`/v3/subscriptions/${encodeURIComponent(subscriptionId)}`)
+    if (response.status === 404) return false
+    const subscription = await this.parse(response, asaasSubscriptionSchema)
+    return subscription.status === 'ACTIVE' && !subscription.deleted
+  }
+
+  async updateSubscription(
     subscriptionId: string,
-    paymentMethod: SubscriptionPaymentMethod,
+    { paymentMethod, value }: SubscriptionChanges,
   ): Promise<void> {
     await this.request(
       `/v3/subscriptions/${encodeURIComponent(subscriptionId)}`,
       asaasResourceSchema,
-      { method: 'PUT', body: { billingType: paymentMethod, updatePendingPayments: true } },
+      { method: 'PUT', body: { billingType: paymentMethod, value, updatePendingPayments: true } },
     )
   }
 
@@ -124,12 +135,15 @@ export class AsaasSubscriptionGateway implements SubscriptionGateway {
   private async request<T>(
     path: string,
     schema: z.ZodType<T>,
-    options: { method?: 'GET' | 'POST' | 'PUT'; body?: Record<string, unknown> } = {},
+    options: AsaasRequestOptions = {},
   ): Promise<T> {
+    return this.parse(await this.send(path, options), schema)
+  }
+
+  private async send(path: string, options: AsaasRequestOptions = {}): Promise<Response> {
     const { apiUrl, apiKey } = this.config()
-    let response: Response
     try {
-      response = await this.fetcher(`${apiUrl}${path}`, {
+      return await this.fetcher(`${apiUrl}${path}`, {
         method: options.method ?? 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -142,7 +156,11 @@ export class AsaasSubscriptionGateway implements SubscriptionGateway {
     } catch (error) {
       throw new PaymentGatewayError(error)
     }
-    if (!response.ok) throw new PaymentGatewayError({ status: response.status, path })
+  }
+
+  private async parse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+    if (!response.ok)
+      throw new PaymentGatewayError({ status: response.status, url: response.url.split('?')[0] })
     const parsed = schema.safeParse(await response.json().catch(() => null))
     if (!parsed.success) throw new PaymentGatewayError(parsed.error)
     return parsed.data

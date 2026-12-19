@@ -96,7 +96,7 @@ describe('StartTenantSubscriptionUseCase', () => {
     const { useCase, gateway } = startUseCase({
       subscriptions: createSubscriptions({ findByTenant: async () => pendingSubscription() }),
       gateway: createGateway({
-        changePaymentMethod: vi.fn(async () => {
+        updateSubscription: vi.fn(async () => {
           calls.push('change')
         }),
         findOpenCardCheckout: vi.fn(async () => {
@@ -109,7 +109,10 @@ describe('StartTenantSubscriptionUseCase', () => {
     await useCase.execute(ownerWithCard)
 
     expect(gateway.createMonthlySubscription).not.toHaveBeenCalled()
-    expect(gateway.changePaymentMethod).toHaveBeenCalledWith('sub_1', 'CREDIT_CARD')
+    expect(gateway.updateSubscription).toHaveBeenCalledWith('sub_1', {
+      paymentMethod: 'CREDIT_CARD',
+      value: 99.99,
+    })
     expect(calls).toEqual(['change', 'read'])
   })
 
@@ -123,6 +126,56 @@ describe('StartTenantSubscriptionUseCase', () => {
     expect(gateway.createMonthlySubscription).not.toHaveBeenCalled()
     expect(gateway.findOpenPix).toHaveBeenCalledWith('sub_1')
     expect(result.pix).toEqual(openPix)
+  })
+
+  it('creates another subscription when the stored one was deleted in the gateway', async () => {
+    const { useCase, gateway, subscriptions } = startUseCase({
+      subscriptions: createSubscriptions({
+        findByTenant: async () => pendingSubscription({ gatewaySubscriptionId: 'sub_deleted' }),
+      }),
+      gateway: createGateway({ isSubscriptionOpen: async () => false }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(gateway.updateSubscription).not.toHaveBeenCalled()
+    expect(subscriptions.create).not.toHaveBeenCalled()
+    expect(subscriptions.replace).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId: 't1', gatewaySubscriptionId: 'sub_1' }),
+    )
+    expect(gateway.findOpenPix).toHaveBeenCalledWith('sub_1')
+    expect(result.pix).toEqual(openPix)
+  })
+
+  it('charges the plan of the new account type when it changed before the payment', async () => {
+    const { useCase, gateway, subscriptions } = startUseCase({
+      tenant: subscriptionTenant('TRIAL', 'AGENCY'),
+      subscriptions: createSubscriptions({ findByTenant: async () => pendingSubscription() }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(gateway.updateSubscription).toHaveBeenCalledWith('sub_1', {
+      paymentMethod: 'PIX',
+      value: 199.99,
+    })
+    expect(subscriptions.replace).toHaveBeenCalledWith(
+      expect.objectContaining({ accountType: 'AGENCY', monthlyPrice: 199.99 }),
+    )
+    expect(result.subscription.monthlyPrice).toBe(199.99)
+  })
+
+  it('waits for a new payment when a paid account went back to the trial', async () => {
+    const { useCase, subscriptions } = startUseCase({
+      subscriptions: createSubscriptions({
+        findByTenant: async () => pendingSubscription({ status: 'ACTIVE' }),
+      }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(subscriptions.replace).toHaveBeenCalledTimes(1)
+    expect(result.subscription.status).toBe('PENDING')
   })
 
   it('uses the company CNPJ before the owner CPF', async () => {
@@ -195,7 +248,10 @@ describe('StartTenantSubscriptionUseCase', () => {
 
     await useCase.execute(owner)
 
-    expect(gateway.changePaymentMethod).toHaveBeenCalledWith('sub_first', 'PIX')
+    expect(gateway.updateSubscription).toHaveBeenCalledWith('sub_first', {
+      paymentMethod: 'PIX',
+      value: 99.99,
+    })
     expect(gateway.findOpenPix).toHaveBeenCalledWith('sub_first')
   })
 

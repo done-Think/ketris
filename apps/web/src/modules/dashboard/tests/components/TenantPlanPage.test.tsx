@@ -130,6 +130,32 @@ describe('TenantPlanPage', () => {
     expect(screen.queryByText(/limite/)).not.toBeInTheDocument()
   })
 
+  it('highlights the price that the payment charges, without the extra units', async () => {
+    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
+      plan: {
+        ...apiTenantPlan,
+        accountType: 'BROKER',
+        monthlyPrice: 99.99,
+        extraUnitPrice: 9.99,
+        capacity: { ...apiTenantPlan.capacity, used: 12, includedUnits: 10, blocksOverage: false },
+        monthlyCharge: {
+          usageUnit: 'PROPERTIES',
+          usage: 12,
+          includedUnits: 10,
+          extraUnits: 2,
+          basePrice: 99.99,
+          extraAmount: 19.98,
+          total: 119.97,
+        },
+      },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await screen.findByRole('button', { name: 'Pagar com Pix' })
+    expect(screen.queryByText(/119,97/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Extras este mês')).not.toBeInTheDocument()
+  })
+
   it('avisa quando o plano não carrega', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockRejectedValue(new Error('falhou'))
     renderWithProviders(<TenantPlanPage />)

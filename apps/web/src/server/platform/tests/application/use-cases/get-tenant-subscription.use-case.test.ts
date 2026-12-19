@@ -45,4 +45,14 @@ describe('GetTenantSubscriptionUseCase', () => {
 
     expect(state).toMatchObject({ active: false, status: 'PENDING', monthlyPrice: 99.99 })
   })
+
+  it('hides the old price when the account type changed before the payment', async () => {
+    const state = await new GetTenantSubscriptionUseCase(
+      createTenants(subscriptionTenant('TRIAL', 'AGENCY')),
+      createSubscriptions({ findByTenant: async () => pendingSubscription() }),
+      () => true,
+    ).execute(owner)
+
+    expect(state).toMatchObject({ status: 'PENDING', monthlyPrice: null })
+  })
 })

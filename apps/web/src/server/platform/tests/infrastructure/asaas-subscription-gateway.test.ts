@@ -125,7 +125,7 @@ describe('AsaasSubscriptionGateway', () => {
     expect(call(fetcher, 2)).toMatchObject({
       url: 'https://api-sandbox.asaas.com/v3/subscriptions/sub_kept',
       method: 'PUT',
-      body: { billingType: 'CREDIT_CARD' },
+      body: { billingType: 'CREDIT_CARD', value: 99.99 },
     })
   })
 
@@ -142,16 +142,32 @@ describe('AsaasSubscriptionGateway', () => {
     expect(call(fetcher, 2).body).not.toHaveProperty('creditCard')
   })
 
-  it('changes the payment method of the open payments too', async () => {
+  it('changes the payment method and the value of the open payments too', async () => {
     const { fetcher, gateway } = createGateway([json({ id: 'sub_1' })])
 
-    await gateway.changePaymentMethod('sub_1', 'PIX')
+    await gateway.updateSubscription('sub_1', { paymentMethod: 'PIX', value: 199.99 })
 
     expect(call(fetcher, 0)).toMatchObject({
       url: 'https://api-sandbox.asaas.com/v3/subscriptions/sub_1',
       method: 'PUT',
-      body: { billingType: 'PIX', updatePendingPayments: true },
+      body: { billingType: 'PIX', value: 199.99, updatePendingPayments: true },
     })
+  })
+
+  it.each([
+    ['an active subscription', json({ id: 'sub_1', status: 'ACTIVE', deleted: false }), true],
+    ['a deleted subscription', json({ id: 'sub_1', status: 'INACTIVE', deleted: true }), false],
+    ['an unknown subscription', json({ errors: [] }, 404), false],
+  ])('reads if %s is open', async (_label, response, open) => {
+    const { gateway } = createGateway([response])
+
+    await expect(gateway.isSubscriptionOpen('sub_1')).resolves.toBe(open)
+  })
+
+  it('does not treat a gateway failure as a deleted subscription', async () => {
+    const { gateway } = createGateway([json({ errors: [] }, 500)])
+
+    await expect(gateway.isSubscriptionOpen('sub_1')).rejects.toThrow(PaymentGatewayError)
   })
 
   it('returns the hosted card page of the oldest open payment', async () => {

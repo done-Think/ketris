@@ -115,6 +115,11 @@ export function createSubscriptions(
       status: 'PENDING',
       activatedAt: null,
     })),
+    replace: vi.fn().mockImplementation(async (subscription) => ({
+      ...subscription,
+      status: 'PENDING',
+      activatedAt: null,
+    })),
     activate: vi.fn().mockResolvedValue(true),
     ...overrides,
   }
@@ -125,7 +130,8 @@ export function createGateway(overrides: Partial<SubscriptionGateway> = {}): Sub
     createMonthlySubscription: vi
       .fn()
       .mockResolvedValue({ customerId: 'cus_1', subscriptionId: 'sub_1' }),
-    changePaymentMethod: vi.fn().mockResolvedValue(undefined),
+    isSubscriptionOpen: vi.fn().mockResolvedValue(true),
+    updateSubscription: vi.fn().mockResolvedValue(undefined),
     findOpenPix: vi.fn().mockResolvedValue(openPix),
     findOpenCardCheckout: vi.fn().mockResolvedValue(openCardCheckout),
     ...overrides,

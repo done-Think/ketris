@@ -34,9 +34,10 @@ describe('ReceiveSubscriptionWebhookUseCase', () => {
     expect(subscriptions.activate).not.toHaveBeenCalled()
   })
 
-  it('ignores a resent event for an active subscription', async () => {
+  it('ignores a resent event that changes nothing', async () => {
     const subscriptions = createSubscriptions({
       findByGatewaySubscriptionId: async () => pendingSubscription({ status: 'ACTIVE' }),
+      activate: async () => false,
     })
 
     const outcome = await new ReceiveSubscriptionWebhookUseCase(subscriptions, now).execute(
@@ -44,6 +45,5 @@ describe('ReceiveSubscriptionWebhookUseCase', () => {
     )
 
     expect(outcome).toBe('IGNORED')
-    expect(subscriptions.activate).not.toHaveBeenCalled()
   })
 })

@@ -146,7 +146,8 @@ describe('Assinatura do Ketris (integração)', () => {
       async () => ({ customerId: 'cus_1', subscriptionId: `sub_${randomUUID()}` }),
     )
     vi.spyOn(AsaasSubscriptionGateway.prototype, 'findOpenPix').mockResolvedValue(pix)
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'changePaymentMethod').mockResolvedValue()
+    vi.spyOn(AsaasSubscriptionGateway.prototype, 'isSubscriptionOpen').mockResolvedValue(true)
+    vi.spyOn(AsaasSubscriptionGateway.prototype, 'updateSubscription').mockResolvedValue()
     vi.spyOn(AsaasSubscriptionGateway.prototype, 'findOpenCardCheckout').mockResolvedValue(
       cardCheckout,
     )
@@ -312,9 +313,9 @@ describe('Assinatura do Ketris (integração)', () => {
     const stored = await prisma.tenantSubscription.findUniqueOrThrow({
       where: { tenantId: account.tenantId },
     })
-    expect(AsaasSubscriptionGateway.prototype.changePaymentMethod).toHaveBeenCalledWith(
+    expect(AsaasSubscriptionGateway.prototype.updateSubscription).toHaveBeenCalledWith(
       stored.gatewaySubscriptionId,
-      'CREDIT_CARD',
+      { paymentMethod: 'CREDIT_CARD', value: 99.99 },
     )
     await webhook({
       event: 'PAYMENT_CONFIRMED',

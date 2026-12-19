@@ -85,4 +85,5 @@ export type SubscriptionStartErrorProps = {
 export type TrialExpiredPlanSummaryProps = {
   plan: ApiTenantPlan
   hideTitle?: boolean
+  chargedPrice?: number
 }
