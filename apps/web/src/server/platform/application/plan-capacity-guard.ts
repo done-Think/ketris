@@ -19,7 +19,7 @@ export class PlanCapacityGuard {
   async read(tenantId: string): Promise<PlanCapacity | null> {
     const loaded = await loadTenantPlanUsage(this.tenants, this.plans, tenantId)
 
-    return loaded ? planCapacity(loaded.plan, loaded.usage) : null
+    return loaded && !loaded.tenant.billingExempt ? planCapacity(loaded.plan, loaded.usage) : null
   }
 
   async assertAllows(

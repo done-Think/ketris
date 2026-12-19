@@ -37,7 +37,11 @@ export function TenantPlanPage() {
         {planQuery.isPending ? <PanelSkeleton height={220} /> : null}
         {plan ? (
           <>
-            <PlanUsageAlert capacity={plan.capacity} />
+            {plan.billingExempt ? (
+              <Alert severity="info">{t('billingExemptNotice')}</Alert>
+            ) : (
+              <PlanUsageAlert capacity={plan.capacity} />
+            )}
             <DashboardPanel>
               <Box component="dl" sx={[styles.panelBody, styles.fields]}>
                 {buildTenantPlanFields({ plan, t, money }).map(({ label, value }) => (

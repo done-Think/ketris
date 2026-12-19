@@ -24,6 +24,7 @@ function tenant(accountType: TenantAccountType, slug = 'conta-a'): PlatformTenan
     accountType,
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   }
 }
@@ -44,7 +45,7 @@ function createGuard(
   found: PlatformTenant | null,
   plans: PlatformPlan[],
   usage: TenantUsage = { properties: 2, brokers: 2 },
-  trial: TenantTrial | null = { status: 'ACTIVE', trialEndsAt: null },
+  trial: TenantTrial | null = { status: 'ACTIVE', trialEndsAt: null, billingExempt: false },
 ) {
   const tenants: PlatformTenantRepository = {
     findMany: vi.fn(),
@@ -109,12 +110,24 @@ describe('PlanCapacityGuard', () => {
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
   })
 
+  it('libera a conta isenta: sem limite do plano e sem bloqueio do teste vencido', async () => {
+    const { guard } = createGuard(
+      { ...tenant('INDIVIDUAL'), billingExempt: true },
+      [plan('INDIVIDUAL')],
+      { properties: 2, brokers: 0 },
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-01T00:00:00.000Z'), billingExempt: true },
+    )
+
+    await expect(guard.read('t1')).resolves.toBeNull()
+    await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
+  })
+
   it('recusa unidade nova quando o teste grátis venceu, mesmo com o plano sobrando', async () => {
     const { guard } = createGuard(
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],
       { properties: 0, brokers: 0 },
-      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T11:59:00.000Z') },
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T11:59:00.000Z'), billingExempt: false },
     )
 
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).rejects.toBeInstanceOf(
@@ -127,7 +140,7 @@ describe('PlanCapacityGuard', () => {
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],
       { properties: 0, brokers: 0 },
-      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T12:01:00.000Z') },
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T12:01:00.000Z'), billingExempt: false },
     )
 
     await expect(guard.assertAllows('t1', 'BROKERS', 1)).resolves.toBeUndefined()

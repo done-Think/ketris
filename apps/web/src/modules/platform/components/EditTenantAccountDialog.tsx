@@ -9,9 +9,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   IconButton,
   MenuItem,
   Stack,
+  Switch,
   TextField,
   Typography,
 } from '@mui/material'
@@ -38,7 +40,11 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
   const schema = useMemo(() => createTenantAccountSchema(), [])
   const { control, handleSubmit, watch } = useForm<TenantAccountFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { accountType: tenant.accountType, status: tenant.status },
+    defaultValues: {
+      accountType: tenant.accountType,
+      status: tenant.status,
+      billingExempt: tenant.billingExempt,
+    },
   })
   // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const status = watch('status')
@@ -49,6 +55,7 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
         tenantId: tenant.id,
         accountType: values.accountType,
         status: values.status,
+        billingExempt: values.billingExempt,
       })
       enqueueSnackbar(t('updateSuccess'), { variant: 'success' })
       onClose()
@@ -124,6 +131,30 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
                     </MenuItem>
                   ))}
                 </TextField>
+              )}
+            />
+            <Controller
+              control={control}
+              name="billingExempt"
+              render={({ field }) => (
+                <FormControlLabel
+                  sx={styles.exemptLabel}
+                  control={
+                    <Switch
+                      checked={field.value}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      inputRef={field.ref}
+                    />
+                  }
+                  label={
+                    <Box>
+                      <Typography sx={styles.exemptTitle}>{t('fields.billingExempt')}</Typography>
+                      <Typography sx={styles.exemptHelper}>
+                        {t('fields.billingExemptHelper')}
+                      </Typography>
+                    </Box>
+                  }
+                />
               )}
             />
           </Stack>

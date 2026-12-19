@@ -49,6 +49,11 @@ export const platformTenantSchema = z
       description: 'ISO 8601. Preenchido quando a situação passa a CANCELED.',
       example: null,
     }),
+    billingExempt: z.boolean().openapi({
+      description:
+        'true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).',
+      example: false,
+    }),
     createdAt: z.string().openapi({ description: 'ISO 8601', example: '2026-08-04T12:00:00.000Z' }),
     monthlyCharge: monthlyChargeSchema
       .nullable()
@@ -56,7 +61,7 @@ export const platformTenantSchema = z
       .openapi({
         description:
           'Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). ' +
-          'null para o tenant de sistema dos locatários.',
+          'null para o tenant de sistema dos locatários e para conta isenta.',
       }),
   })
   .openapi('PlatformTenant')

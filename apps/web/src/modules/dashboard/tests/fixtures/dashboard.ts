@@ -133,6 +133,7 @@ export const topBroker: AgencyTopBroker = {
 export const apiTenantPlan: ApiTenantPlan = {
   accountType: 'INDIVIDUAL',
   status: 'ACTIVE',
+  billingExempt: false,
   monthlyPrice: 49.99,
   extraUnitPrice: 0,
   capacity: {

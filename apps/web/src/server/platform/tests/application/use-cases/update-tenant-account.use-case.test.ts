@@ -13,6 +13,7 @@ const activeTenant: PlatformTenant = {
   accountType: 'AGENCY',
   status: 'ACTIVE',
   canceledAt: null,
+  billingExempt: false,
   createdAt: new Date('2026-01-10T00:00:00.000Z'),
 }
 
@@ -60,7 +61,8 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
       { accountType: 'AGENCY', status: 'ACTIVE' },
-      { accountType: 'BROKER', status: 'ACTIVE', canceledAt: null },
+      { accountType: 'BROKER', status: 'ACTIVE', canceledAt: null, billingExempt: false },
+      null,
       null,
     )
   })
@@ -80,8 +82,9 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
       { accountType: 'AGENCY', status: 'ACTIVE' },
-      { accountType: 'AGENCY', status: 'CANCELED', canceledAt: now },
+      { accountType: 'AGENCY', status: 'CANCELED', canceledAt: now, billingExempt: false },
       { fromStatus: 'ACTIVE', toStatus: 'CANCELED', changedAt: now, changedById: 'admin-1' },
+      null,
     )
   })
 
@@ -101,7 +104,8 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
       { accountType: 'AGENCY', status: 'CANCELED' },
-      { accountType: 'INDIVIDUAL', status: 'CANCELED', canceledAt },
+      { accountType: 'INDIVIDUAL', status: 'CANCELED', canceledAt, billingExempt: false },
+      null,
       null,
     )
   })
@@ -125,8 +129,9 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
       { accountType: 'AGENCY', status: 'CANCELED' },
-      { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
+      { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: false },
       { fromStatus: 'CANCELED', toStatus: 'ACTIVE', changedAt: now, changedById: 'admin-2' },
+      null,
     )
   })
 
@@ -144,8 +149,9 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
       { accountType: 'AGENCY', status: 'ACTIVE' },
-      { accountType: 'AGENCY', status: 'SUSPENDED', canceledAt: null },
+      { accountType: 'AGENCY', status: 'SUSPENDED', canceledAt: null, billingExempt: false },
       { fromStatus: 'ACTIVE', toStatus: 'SUSPENDED', changedAt: now, changedById: null },
+      null,
     )
   })
 
@@ -165,6 +171,7 @@ describe('UpdateTenantAccountUseCase', () => {
       status: 'TRIAL',
       canceledAt: null,
       trialEndsAt: new Date('2026-10-22T12:00:00.000Z'),
+      billingExempt: false,
     })
   })
 
@@ -180,6 +187,43 @@ describe('UpdateTenantAccountUseCase', () => {
     })
 
     expect(vi.mocked(repository.updateAccount).mock.calls[0][2].trialEndsAt).toBeUndefined()
+  })
+
+  it('marks the account as billing exempt and records who did it and when', async () => {
+    const repository = createRepository(activeTenant)
+    const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+    await useCase.execute({
+      tenantId: 'tenant-1',
+      accountType: 'AGENCY',
+      status: 'ACTIVE',
+      billingExempt: true,
+      actorId: 'admin-1',
+    })
+
+    expect(repository.updateAccount).toHaveBeenCalledWith(
+      'tenant-1',
+      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: true },
+      null,
+      { changedAt: now, changedById: 'admin-1' },
+    )
+  })
+
+  it('keeps the exemption and records no change when the request leaves it out', async () => {
+    const repository = createRepository({ ...activeTenant, billingExempt: true })
+    const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+    await useCase.execute({
+      tenantId: 'tenant-1',
+      accountType: 'BROKER',
+      status: 'ACTIVE',
+      actorId: 'admin-1',
+    })
+
+    const [, , account, , billingExemptChange] = vi.mocked(repository.updateAccount).mock.calls[0]
+    expect(account.billingExempt).toBe(true)
+    expect(billingExemptChange).toBeNull()
   })
 
   it('throws a conflict when another change altered the status before saving', async () => {

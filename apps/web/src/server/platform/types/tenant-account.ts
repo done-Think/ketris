@@ -9,4 +9,5 @@ export interface TenantAccount {
   status: TenantStatus
   canceledAt: Date | null
   trialEndsAt?: Date
+  billingExempt: boolean
 }

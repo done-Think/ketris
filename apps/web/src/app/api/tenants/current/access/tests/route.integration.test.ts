@@ -15,9 +15,20 @@ describe('GET /api/tenants/current/access (integração)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
-  async function tokenFor(status: TenantStatus, trialEndsAt: Date | null, role: UserRole) {
+  async function tokenFor(
+    status: TenantStatus,
+    trialEndsAt: Date | null,
+    role: UserRole,
+    billingExempt = false,
+  ) {
     const tenant = await prisma.tenant.create({
-      data: { name: 'Conta Acesso', slug: `current-access-${randomUUID()}`, status, trialEndsAt },
+      data: {
+        name: 'Conta Acesso',
+        slug: `current-access-${randomUUID()}`,
+        status,
+        trialEndsAt,
+        billingExempt,
+      },
     })
     tenantIds.push(tenant.id)
     const user = await prisma.user.create({
@@ -70,6 +81,15 @@ describe('GET /api/tenants/current/access (integração)', () => {
 
     expect((await running.json()).access.trialExpired).toBe(false)
     expect(await active.json()).toEqual({ access: { trialEndsAt: null, trialExpired: false } })
+  })
+
+  it('não bloqueia a conta isenta mesmo com o teste vencido', async () => {
+    const trialEndsAt = new Date(Date.now() - DAY_IN_MS)
+    const response = await get(await tokenFor('TRIAL', trialEndsAt, 'OWNER', true))
+
+    expect(await response.json()).toEqual({
+      access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: false },
+    })
   })
 
   it('responde 401 sem token', async () => {

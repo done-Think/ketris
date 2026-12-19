@@ -21,7 +21,7 @@ export class ListPlatformPlansUseCase {
         (tenant) =>
           tenant.accountType === plan.accountType &&
           tenant.status === 'ACTIVE' &&
-          isBillableTenant(tenant.slug),
+          isBillableTenant(tenant),
       ).length,
     }))
   }

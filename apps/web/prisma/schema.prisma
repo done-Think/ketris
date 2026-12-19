@@ -31,9 +31,13 @@ model Tenant {
   status         TenantStatus      @default(ACTIVE)
   canceledAt     DateTime?
   trialEndsAt    DateTime?
+  billingExempt  Boolean           @default(false)
+  billingExemptChangedAt   DateTime?
+  billingExemptChangedById String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
+  billingExemptChangedBy        PlatformAdmin?                @relation("TenantBillingExemptChangedBy", fields: [billingExemptChangedById], references: [id], onDelete: SetNull)
   users                         User[]
   properties                    Property[]
   propertyAuditEvents           PropertyAuditEvent[]
@@ -70,6 +74,7 @@ model Tenant {
   instagramOAuthStates    InstagramOAuthState[]
   importRecords           ImportRecord[]
 
+  @@index([billingExemptChangedById])
   @@map("tenants")
 }
 
@@ -460,6 +465,7 @@ model PlatformAdmin {
   updatedPlans        PlatformPlan[]              @relation("PlatformPlanUpdatedBy")
   planChanges         PlatformPlanChange[]
   paidInvoices        PlatformInvoice[]
+  billingExemptTenants Tenant[]                   @relation("TenantBillingExemptChangedBy")
 
   @@map("platform_admins")
 }

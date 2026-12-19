@@ -27,6 +27,7 @@ function tenant(status: TenantStatus): PlatformTenant {
     accountType: 'AGENCY',
     status,
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   }
 }
@@ -135,7 +136,12 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect(decisions).toEqual([
       {
         expected: { accountType: 'AGENCY', status: 'SUSPENDED' },
-        account: { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
+        account: {
+          accountType: 'AGENCY',
+          status: 'ACTIVE',
+          canceledAt: null,
+          billingExempt: false,
+        },
         statusChange: {
           fromStatus: 'SUSPENDED',
           toStatus: 'ACTIVE',
@@ -143,6 +149,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
           changedById: 'admin-1',
           reason: 'PAYMENT_RECEIVED',
         },
+        billingExemptChange: null,
       },
     ])
   })

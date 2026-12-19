@@ -637,7 +637,8 @@
       "limitBlocked": "The account has reached the {unit, select, PROPERTIES {property} other {broker}} limit of its plan. New records are blocked.",
       "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee."
     },
-    "trialExpiredNotice": "The free trial ended on {date}. Activate the plan to use Ketris again."
+    "trialExpiredNotice": "The free trial ended on {date}. Activate the plan to use Ketris again.",
+    "billingExemptNotice": "This account is billing-exempt: it gets no invoices, is never blocked and has no plan limit."
   },
   "team": {
     "title": "Broker Team",

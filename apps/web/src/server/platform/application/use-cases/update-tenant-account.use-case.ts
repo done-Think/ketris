@@ -30,6 +30,7 @@ export class UpdateTenantAccountUseCase {
 
     const now = this.now()
     const statusChanged = tenant.status !== input.status
+    const billingExempt = input.billingExempt ?? tenant.billingExempt
     const updated = await this.platformTenantRepository.updateAccount(
       tenant.id,
       { accountType: tenant.accountType, status: tenant.status },
@@ -38,6 +39,7 @@ export class UpdateTenantAccountUseCase {
         status: input.status,
         canceledAt: resolveCanceledAt(tenant, input.status, now),
         trialEndsAt: resolveTrialEndsAt(tenant, input.status, now),
+        billingExempt,
       },
       statusChanged
         ? {
@@ -46,6 +48,9 @@ export class UpdateTenantAccountUseCase {
             changedAt: now,
             changedById: input.actorId,
           }
+        : null,
+      billingExempt !== tenant.billingExempt
+        ? { changedAt: now, changedById: input.actorId }
         : null,
     )
 

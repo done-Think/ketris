@@ -52,7 +52,12 @@ export class MarkPlatformInvoicePaidUseCase {
 
     return {
       expected: { accountType: tenant.accountType, status: 'SUSPENDED' },
-      account: { accountType: tenant.accountType, status: 'ACTIVE', canceledAt: null },
+      account: {
+        accountType: tenant.accountType,
+        status: 'ACTIVE',
+        canceledAt: null,
+        billingExempt: tenant.billingExempt,
+      },
       statusChange: {
         fromStatus: 'SUSPENDED',
         toStatus: 'ACTIVE',
@@ -60,6 +65,7 @@ export class MarkPlatformInvoicePaidUseCase {
         changedById: actorId,
         reason: 'PAYMENT_RECEIVED',
       },
+      billingExemptChange: null,
     }
   }
 }

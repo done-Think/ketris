@@ -56,6 +56,16 @@ describe('TenantPlanPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('avisa que a conta é isenta e não mostra o aviso de limite', async () => {
+    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
+      plan: { ...apiTenantPlan, billingExempt: true },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByText(/Esta conta é isenta de cobrança/)).toBeVisible()
+    expect(screen.queryByText(/atingiu o limite de imóveis/)).not.toBeInTheDocument()
+  })
+
   it('mostra o preço da unidade extra quando o plano cobra excedente', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
       plan: {

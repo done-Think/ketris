@@ -123,6 +123,14 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     expect(await invoicesOf(active)).toHaveLength(1)
   })
 
+  it('não fatura a conta ativa marcada como isenta', async () => {
+    const exempt = await seedTenant('ACTIVE')
+    await prisma.tenant.update({ where: { id: exempt }, data: { billingExempt: true } })
+
+    expect((await run()).status).toBe(200)
+    expect(await invoicesOf(exempt)).toHaveLength(0)
+  })
+
   it('não cobra na fatura da imobiliária o corretor com vínculo pendente', async () => {
     const agency = await seedTenant('ACTIVE', null, 'AGENCY')
     await prisma.user.createMany({

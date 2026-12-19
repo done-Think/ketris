@@ -39,6 +39,7 @@ function tenant(
     accountType: options.accountType ?? 'AGENCY',
     status,
     canceledAt: null,
+    billingExempt: false,
     createdAt: options.createdAt ? new Date(options.createdAt) : longAgo,
     monthlyCharge: total === null ? null : charge(total),
   }

@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 
 import type { PlatformTenantRepository } from '../application/ports/platform-tenant-repository.port'
 import type {
+  BillingExemptChange,
   NewTenantStatusChange,
   TenantAccountUpdate,
 } from '../types/platform-tenant-repository'
@@ -21,6 +22,7 @@ export function toDomainPlatformTenant(tenant: Tenant): PlatformTenant {
     accountType: tenant.accountType,
     status: tenant.status,
     canceledAt: tenant.canceledAt,
+    billingExempt: tenant.billingExempt,
     createdAt: tenant.createdAt,
   }
 }
@@ -49,7 +51,7 @@ function tenantWhere({
 export async function applyTenantAccountUpdate(
   transaction: Prisma.TransactionClient,
   tenantId: string,
-  { expected, account, statusChange }: TenantAccountUpdate,
+  { expected, account, statusChange, billingExemptChange }: TenantAccountUpdate,
 ): Promise<PlatformTenant | null> {
   const { count } = await transaction.tenant.updateMany({
     where: { id: tenantId, accountType: expected.accountType, status: expected.status },
@@ -58,6 +60,13 @@ export async function applyTenantAccountUpdate(
       status: account.status,
       canceledAt: account.canceledAt,
       trialEndsAt: account.trialEndsAt,
+      billingExempt: account.billingExempt,
+      ...(billingExemptChange
+        ? {
+            billingExemptChangedAt: billingExemptChange.changedAt,
+            billingExemptChangedById: billingExemptChange.changedById,
+          }
+        : {}),
     },
   })
 
@@ -121,9 +130,15 @@ export class PrismaPlatformTenantRepository implements PlatformTenantRepository 
     expected: Pick<TenantAccount, 'accountType' | 'status'>,
     account: TenantAccount,
     statusChange: NewTenantStatusChange | null,
+    billingExemptChange: BillingExemptChange | null,
   ): Promise<PlatformTenant | null> {
     return prisma.$transaction((transaction) =>
-      applyTenantAccountUpdate(transaction, tenantId, { expected, account, statusChange }),
+      applyTenantAccountUpdate(transaction, tenantId, {
+        expected,
+        account,
+        statusChange,
+        billingExemptChange,
+      }),
     )
   }
 

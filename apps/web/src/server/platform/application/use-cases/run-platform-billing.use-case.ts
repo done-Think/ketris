@@ -25,7 +25,7 @@ export class RunPlatformBillingUseCase {
   async execute(): Promise<PlatformBillingRunResult> {
     const now = this.now()
     const billable = (await this.tenants.findMany()).filter(
-      (tenant) => tenant.status === 'ACTIVE' && isBillableTenant(tenant.slug),
+      (tenant) => tenant.status === 'ACTIVE' && isBillableTenant(tenant),
     )
     const invoicesCreated = await this.issueInvoices(billable, now)
     const suspended = this.autoSuspensionEnabled() ? await this.suspendOverdue(billable, now) : 0

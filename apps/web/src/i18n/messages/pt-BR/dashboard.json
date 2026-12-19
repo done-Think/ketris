@@ -637,7 +637,8 @@
       "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
       "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
     },
-    "trialExpiredNotice": "O teste grátis terminou em {date}. Ative o plano para voltar a usar o Ketris."
+    "trialExpiredNotice": "O teste grátis terminou em {date}. Ative o plano para voltar a usar o Ketris.",
+    "billingExemptNotice": "Esta conta é isenta de cobrança: não recebe fatura, não é bloqueada e não tem limite do plano."
   },
   "team": {
     "title": "Equipe de Corretores",

@@ -15,7 +15,11 @@ function createUseCase(trial: TenantTrial | null) {
 describe('GetTenantAccessUseCase', () => {
   it('marca o teste vencido da própria conta', async () => {
     const trialEndsAt = new Date('2026-12-18T12:00:00.000Z')
-    const { useCase, trials } = createUseCase({ status: 'TRIAL', trialEndsAt })
+    const { useCase, trials } = createUseCase({
+      status: 'TRIAL',
+      trialEndsAt,
+      billingExempt: false,
+    })
 
     expect(await useCase.execute({ actorTenantId: 't1' })).toEqual({
       trialEndsAt,
@@ -26,7 +30,7 @@ describe('GetTenantAccessUseCase', () => {
 
   it('não marca o teste que ainda corre', async () => {
     const trialEndsAt = new Date('2026-12-19T12:00:00.000Z')
-    const { useCase } = createUseCase({ status: 'TRIAL', trialEndsAt })
+    const { useCase } = createUseCase({ status: 'TRIAL', trialEndsAt, billingExempt: false })
 
     expect(await useCase.execute({ actorTenantId: 't1' })).toEqual({
       trialEndsAt,
@@ -37,9 +41,16 @@ describe('GetTenantAccessUseCase', () => {
   it.each([
     [
       'conta ativa com data antiga de teste',
-      { status: 'ACTIVE', trialEndsAt: new Date('2026-12-01') },
+      { status: 'ACTIVE', trialEndsAt: new Date('2026-12-01'), billingExempt: false },
     ],
-    ['conta em teste sem data de fim', { status: 'TRIAL', trialEndsAt: null }],
+    [
+      'conta em teste sem data de fim',
+      { status: 'TRIAL', trialEndsAt: null, billingExempt: false },
+    ],
+    [
+      'conta isenta com o teste vencido',
+      { status: 'TRIAL', trialEndsAt: new Date('2026-12-01'), billingExempt: true },
+    ],
     ['conta que não existe', null],
   ] as const)('não bloqueia %s', async (_label, trial) => {
     const { useCase } = createUseCase(trial)

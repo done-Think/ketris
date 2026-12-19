@@ -637,7 +637,8 @@
       "limitBlocked": "La cuenta alcanzó el límite de {unit, select, PROPERTIES {inmuebles} other {agentes}} del plan. Los nuevos registros quedan bloqueados.",
       "limitOverage": "La cuenta superó lo incluido en el plan. Cada {unit, select, PROPERTIES {inmueble} other {agente}} extra entra en la cuota mensual."
     },
-    "trialExpiredNotice": "La prueba gratuita terminó el {date}. Activa el plan para volver a usar Ketris."
+    "trialExpiredNotice": "La prueba gratuita terminó el {date}. Activa el plan para volver a usar Ketris.",
+    "billingExemptNotice": "Esta cuenta está exenta de cobro: no recibe facturas, no se bloquea y no tiene límite del plan."
   },
   "team": {
     "title": "Equipo de Agentes",

@@ -6435,7 +6435,7 @@ export interface components {
       invoice: components['schemas']['PlatformInvoice']
       tenant: components['schemas']['PlatformTenant']
     }
-    /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários. */
+    /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários e para conta isenta. */
     MonthlyCharge: {
       basePrice: number
       extraAmount: number
@@ -6730,6 +6730,11 @@ export interface components {
        * @enum {string}
        */
       accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      /**
+       * @description true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).
+       * @example false
+       */
+      billingExempt: boolean
       /** @description ISO 8601. Preenchido quando a situação passa a CANCELED. */
       canceledAt: string | null
       /**
@@ -7642,6 +7647,11 @@ export interface components {
          * @enum {string}
          */
         accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+        /**
+         * @description true para conta interna isenta: sem cobrança, sem bloqueio e sem limite do plano.
+         * @example false
+         */
+        billingExempt: boolean
         capacity: components['schemas']['PlanCapacity']
         /** @example 9.99 */
         extraUnitPrice: number
@@ -7964,6 +7974,11 @@ export interface components {
        * @enum {string}
        */
       accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      /**
+       * @description Conta interna isenta: sem fatura, sem bloqueio no fim do teste ou por atraso, fora do MRR e sem limite do plano. Omitido mantém o valor atual.
+       * @example false
+       */
+      billingExempt?: boolean
       /**
        * @description Situação da conta na plataforma. Só ACTIVE é cobrada.
        * @example ACTIVE
