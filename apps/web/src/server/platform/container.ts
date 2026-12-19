@@ -27,14 +27,21 @@ import { UpdateTenantAccountUseCase } from './application/use-cases/update-tenan
 import { PlanCapacityGuard } from './application/plan-capacity-guard'
 import { SubscriptionAccessGuard } from './application/subscription-access-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
+import { GetTenantAccessUseCase } from './application/use-cases/get-tenant-access.use-case'
+import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
+import { MarkPlatformInvoicePaidUseCase } from './application/use-cases/mark-platform-invoice-paid.use-case'
+import { ListTenantInvoicesUseCase } from './application/use-cases/list-tenant-invoices.use-case'
+import { platformAutoSuspensionEnabled } from './config'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
 import { PrismaPlatformAdminRepository } from './infrastructure/prisma-platform-admin.repository'
 import { PrismaPlatformOverviewRepository } from './infrastructure/prisma-platform-overview.repository'
 import { PrismaPlatformRefreshTokenRepository } from './infrastructure/prisma-platform-refresh-token.repository'
 import { PrismaPlatformPlanRepository } from './infrastructure/prisma-platform-plan.repository'
+import { PrismaPlatformSubscriptionRepository } from './infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from './infrastructure/prisma-platform-tenant.repository'
 import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repository'
+import { PrismaTenantTrialRepository } from './infrastructure/prisma-tenant-trial.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
 import { asaasPaymentAvailable, getAsaasConfig } from './config/asaas'
@@ -52,9 +59,11 @@ const refreshTokenRepository = new PrismaPlatformRefreshTokenRepository()
 const tenantRepository = new PrismaTenantRepository()
 const platformTenantRepository = new PrismaPlatformTenantRepository()
 const platformPlanRepository = new PrismaPlatformPlanRepository()
+const tenantTrialRepository = new PrismaTenantTrialRepository()
 const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
 const tenantSubscriptionRepository = new PrismaTenantSubscriptionRepository()
+const platformSubscriptionRepository = new PrismaPlatformSubscriptionRepository()
 
 export const platformContainer = {
   tokenService,
@@ -98,10 +107,16 @@ export const platformContainer = {
   getPlatformFinanceUseCase: new GetPlatformFinanceUseCase(
     platformTenantRepository,
     platformPlanRepository,
+    platformSubscriptionRepository,
   ),
   updateTenantAccountUseCase: new UpdateTenantAccountUseCase(platformTenantRepository),
-  planCapacityGuard: new PlanCapacityGuard(platformTenantRepository, platformPlanRepository),
-  subscriptionAccessGuard: new SubscriptionAccessGuard(platformTenantRepository),
+  planCapacityGuard: new PlanCapacityGuard(
+    platformTenantRepository,
+    platformPlanRepository,
+    tenantTrialRepository,
+  ),
+  getTenantAccessUseCase: new GetTenantAccessUseCase(tenantTrialRepository),
+  subscriptionAccessGuard: new SubscriptionAccessGuard(tenantTrialRepository),
   listTenantPlanOptionsUseCase: new ListTenantPlanOptionsUseCase(
     platformTenantRepository,
     platformPlanRepository,
@@ -122,6 +137,20 @@ export const platformContainer = {
     tenantSubscriptionRepository,
   ),
   getTenantPlanUseCase: new GetTenantPlanUseCase(platformTenantRepository, platformPlanRepository),
+  runPlatformBillingUseCase: new RunPlatformBillingUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+    platformSubscriptionRepository,
+    platformAutoSuspensionEnabled,
+  ),
+  markPlatformInvoicePaidUseCase: new MarkPlatformInvoicePaidUseCase(
+    platformTenantRepository,
+    platformSubscriptionRepository,
+  ),
+  listTenantInvoicesUseCase: new ListTenantInvoicesUseCase(
+    platformTenantRepository,
+    platformSubscriptionRepository,
+  ),
   createTenantUseCase: new CreateTenantUseCase(tenantRepository),
   listTenantUsersUseCase: new ListTenantUsersUseCase(tenantRepository, userRepository),
   createTenantAdminUseCase: new CreateTenantAdminUseCase(

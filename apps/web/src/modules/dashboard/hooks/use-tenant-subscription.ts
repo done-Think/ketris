@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
+import { useEffect } from 'react'
 
 import { dashboardQueryKeys } from '../config/dashboard-query-keys'
 import { dashboardService } from '../services/dashboard-service'
@@ -23,9 +24,10 @@ export function useTenantPlanOptions() {
 
 export function useTenantSubscription(enabled = true) {
   const { data: session } = useSession()
+  const queryClient = useQueryClient()
   const tenantId = session?.tenantId
 
-  return useQuery({
+  const query = useQuery({
     queryKey: dashboardQueryKeys.tenantSubscription(tenantId ?? ''),
     queryFn: () => dashboardService.getTenantSubscription(),
     select: (response) => response.subscription,
@@ -38,6 +40,14 @@ export function useTenantSubscription(enabled = true) {
         : false
     },
   })
+  const active = query.data?.active === true
+
+  useEffect(() => {
+    if (!active || !tenantId) return
+    void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.tenantAccess(tenantId) })
+  }, [active, queryClient, tenantId])
+
+  return query
 }
 
 export function useStartTenantSubscription() {

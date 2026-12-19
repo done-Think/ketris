@@ -5,13 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TenantPlanSummaryCard } from '../../components/TenantPlanSummaryCard'
 import { dashboardService } from '../../services/dashboard-service'
-import { apiTenantPlan, apiTrialSubscription } from '../fixtures/dashboard'
+import { apiExpiredTrialAccess, apiTenantPlan, apiTrialSubscription } from '../fixtures/dashboard'
 import { renderWithProviders } from '@/test/render'
 
 vi.mock('next-auth/react', () => ({ useSession: vi.fn() }))
 vi.mock('../../services/dashboard-service', () => ({
   dashboardService: {
     getTenantPlan: vi.fn(),
+    getTenantAccess: vi.fn(),
     getTenantSubscription: vi.fn(),
     startTenantSubscription: vi.fn(),
   },
@@ -30,7 +31,17 @@ describe('TenantPlanSummaryCard', () => {
     mockSession('OWNER', 'BROKER')
     vi.mocked(dashboardService.getTenantPlan)
       .mockReset()
-      .mockResolvedValue({ plan: { ...apiTenantPlan, accountType: 'BROKER', monthlyPrice: 99.99 } })
+      .mockResolvedValue({
+        plan: {
+          ...apiTenantPlan,
+          accountType: 'BROKER',
+          monthlyPrice: 99.99,
+          monthlyCharge: null,
+        },
+      })
+    vi.mocked(dashboardService.getTenantAccess)
+      .mockReset()
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
       .mockResolvedValue({
@@ -43,7 +54,7 @@ describe('TenantPlanSummaryCard', () => {
 
     const card = await screen.findByRole('region', { name: 'Meu plano' })
     expect(card).toHaveTextContent('Corretor')
-    expect(card).toHaveTextContent('99,99 por mês')
+    expect(card).toHaveTextContent('99,99/mês')
     expect(await screen.findByText('Ativo')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Alterar' })).toHaveAttribute('href', '/dashboard/plan')
   })
@@ -59,6 +70,22 @@ describe('TenantPlanSummaryCard', () => {
     renderWithProviders(<TenantPlanSummaryCard />)
 
     expect(await screen.findByText(label)).toBeInTheDocument()
+  })
+
+  it.each([
+    [false, 'Em teste', 'Você está no teste grátis'],
+    [true, 'Offline', 'Seu teste grátis terminou'],
+  ])('shows the free trial with trialExpired=%s', async (trialExpired, label, heading) => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: apiTrialSubscription,
+    })
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { ...apiExpiredTrialAccess, trialExpired },
+    })
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText(label)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
   })
 
   it('offers no activation when the plan is active', async () => {

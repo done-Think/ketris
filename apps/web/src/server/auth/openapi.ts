@@ -213,7 +213,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
-          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -316,7 +316,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
-          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -390,7 +390,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+        description:
+          'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

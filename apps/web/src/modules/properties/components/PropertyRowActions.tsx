@@ -26,6 +26,7 @@ import { extractErrorMessage, getApiErrorCode } from '@shared/utils/error-messag
 import { canPublishStatus } from '../utils/property-publication'
 import { DeletePropertyDialog } from './DeletePropertyDialog'
 import { SubscriptionRequiredDialog } from './SubscriptionRequiredDialog'
+import { isSubscriptionRequired } from '../utils/is-subscription-required'
 
 export function PropertyRowActions({
   property,
@@ -83,7 +84,7 @@ export function PropertyRowActions({
         enqueueSnackbar(detailT('publishSuccess'), { variant: 'success' })
       }
     } catch (error) {
-      if (!isPublished && getApiErrorCode(error) === 'SUBSCRIPTION_REQUIRED') {
+      if (!isPublished && isSubscriptionRequired(getApiErrorCode(error))) {
         setSubscriptionPropertyId(property.id)
         return
       }

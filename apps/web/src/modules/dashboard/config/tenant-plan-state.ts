@@ -1,0 +1,26 @@
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
+import HourglassBottomRounded from '@mui/icons-material/HourglassBottomRounded'
+import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded'
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded'
+import WorkspacePremiumRounded from '@mui/icons-material/WorkspacePremiumRounded'
+import type { ChipProps } from '@mui/material'
+
+import type { TenantPlanState } from '../types/tenant-plan'
+
+export const tenantPlanStateColors = {
+  ACTIVE: 'success',
+  PENDING: 'warning',
+  TRIAL: 'info',
+  EXPIRED: 'default',
+  REQUIRED: 'default',
+} as const satisfies Record<TenantPlanState, ChipProps['color']>
+
+export const tenantPlanStateIcons = {
+  ACTIVE: CheckCircleRounded,
+  PENDING: ScheduleRounded,
+  TRIAL: HourglassTopRounded,
+  EXPIRED: HourglassBottomRounded,
+  REQUIRED: WorkspacePremiumRounded,
+} as const satisfies Record<TenantPlanState, typeof CheckCircleRounded>
+
+export const dataSafeNoticeStates: readonly TenantPlanState[] = ['PENDING', 'EXPIRED', 'REQUIRED']

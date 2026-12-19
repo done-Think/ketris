@@ -14,5 +14,6 @@ export function usePlatformActor() {
     key,
     enabled: Boolean(session?.accessToken) && session?.scope === 'platform',
     canManage: role === 'ADMIN',
+    canReadBilling: role === 'ADMIN' || role === 'ADMIN_AGENT',
   }
 }

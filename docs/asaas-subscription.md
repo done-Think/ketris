@@ -6,10 +6,12 @@ de imóvel não faz parte desta integração.
 ## Regra
 
 - Cadastro, painel e rascunhos são livres.
-- Publicar um imóvel exige assinatura ativa. Assinatura ativa é a conta com `Tenant.status = ACTIVE`.
+- Publicar um imóvel exige teste grátis em andamento ou assinatura ativa. Assinatura ativa é a conta
+  com `Tenant.status = ACTIVE`. O teste dura 7 dias e termina em `Tenant.trialEndsAt`.
 - A conta criada pelo cadastro nasce `TRIAL`. O webhook do Asaas, ao confirmar o Pix da primeira
   mensalidade, passa a conta para `ACTIVE`. O super admin também pode ativar a conta.
-- Sem assinatura, `POST /api/properties/{id}/publish` responde `402 SUBSCRIPTION_REQUIRED` e o imóvel
+- Com o teste vencido, `POST /api/properties/{id}/publish` responde `409 TRIAL_EXPIRED`. Nas outras contas
+  sem assinatura, responde `402 SUBSCRIPTION_REQUIRED`. Nos dois casos, o imóvel
   continua `DRAFT`. Permissões e campos obrigatórios são checados antes.
 - O webhook só ativa uma conta `TRIAL`. Uma conta suspensa ou cancelada continua nas mãos do super
   admin, mesmo que o pagamento seja confirmado.
@@ -26,7 +28,7 @@ de imóvel não faz parte desta integração.
 
 ## Fluxo
 
-1. O dono clica em Publicar. A API responde 402. A tela abre a janela "Ativar plano". O corretor vê
+1. O dono clica em Publicar. Com o teste vencido, a API recusa. A tela abre a janela "Ativar plano". O corretor vê
    o aviso para falar com o responsável pela conta.
 2. O dono escolhe a forma de pagamento na janela ou em `/dashboard/plan`, aberta pelo perfil.
 3. "Pagar com Pix" ou "Pagar com cartão" chama `POST /api/tenants/current/subscription` com
@@ -66,7 +68,7 @@ URL pública.
 - Testes: `publish-property.use-case.test.ts`, os testes de `server/platform` e
   `app/api/tenants/current/subscription/tests/route.integration.test.ts` (fluxo inteiro com o Asaas
   simulado).
-- Bloqueio sem Asaas: com uma conta `TRIAL`, crie um rascunho completo e clique em Publicar.
+- Bloqueio sem Asaas: com uma conta `TRIAL` e `trialEndsAt` no passado, crie um rascunho completo e clique em Publicar.
 - Liberar sem pagamento: o super admin troca a conta para `ACTIVE` em
   `PATCH /api/platform/tenants/{id}/account`.
 - Sandbox: assine pela tela e simule o pagamento da cobrança no painel do Asaas sandbox.

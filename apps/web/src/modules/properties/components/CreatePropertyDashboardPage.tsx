@@ -32,6 +32,7 @@ import { CreatePropertyActions } from './CreatePropertyActions'
 import { CreatePropertyStepFields } from './CreatePropertyStepFields'
 import { SubscriptionRequiredDialog } from './SubscriptionRequiredDialog'
 import { PropertyFormLayout } from './PropertyFormLayout'
+import { isSubscriptionRequired } from '../utils/is-subscription-required'
 
 export function CreatePropertyDashboardPage({
   renderInstagramReview,
@@ -84,7 +85,7 @@ export function CreatePropertyDashboardPage({
         instagram: publish ? toPropertyInstagramPost(values) : null,
       })
       if (!result) return
-      if (result.website === 'failed' && result.websiteErrorCode === 'SUBSCRIPTION_REQUIRED') {
+      if (result.website === 'failed' && isSubscriptionRequired(result.websiteErrorCode)) {
         setSubscriptionPropertyId(result.property.id)
         return
       }

@@ -54,7 +54,7 @@ describe('SubscriptionActivationDialog', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
     expect(await within(dialog).findByText('Corretor')).toBeVisible()
     expect(within(dialog).getByText(/99,99 por mês/)).toBeVisible()
-    expect(within(dialog).getByText(/Para publicar imóveis/)).toBeVisible()
+    expect(within(dialog).getByText(/para publicar imóveis depois do teste grátis/)).toBeVisible()
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Pagar com Pix' }))
 

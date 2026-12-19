@@ -12,6 +12,11 @@ describe('requiresApiContract', () => {
     expect(requiresApiContract(path)).toBe(false)
   })
 
+  it('exempts the platform billing worker endpoint', () => {
+    expect(requiresApiContract('/api/internal/platform/billing')).toBe(false)
+    expect(requiresApiContract('/api/internal/platform/other')).toBe(true)
+  })
+
   it.each([
     '/api/properties',
     '/api/internal/other',

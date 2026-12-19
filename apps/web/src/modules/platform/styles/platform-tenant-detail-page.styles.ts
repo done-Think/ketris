@@ -10,7 +10,7 @@ const headingSx = {
   overflowWrap: 'anywhere',
 }
 
-const cardSx = {
+export const cardSx = {
   bgcolor: surface.paper,
   borderColor: alpha.graphite[6],
   borderRadius: `${radius.sm}px`,

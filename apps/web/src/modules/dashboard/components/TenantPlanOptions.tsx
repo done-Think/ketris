@@ -1,82 +1,60 @@
 'use client'
 
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { Box, Stack, Typography } from '@mui/material'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 import { PillBadge } from '@shared/components/ui/PillBadge'
 import { formatCurrency } from '@shared/lib/utils/format'
 
-import { styles } from '../styles/tenant-subscription.styles'
+import { styles } from '../styles/tenant-plan-options.styles'
 import type { TenantPlanOptionsProps } from '../types/tenant-plan'
 
-export function TenantPlanOptions({
-  plans,
-  subscription,
-  isSubscribing,
-  onSubscribe,
-}: TenantPlanOptionsProps) {
+export function TenantPlanOptions({ plans }: TenantPlanOptionsProps) {
   const t = useTranslations('dashboard.plan')
+  const trialT = useTranslations('dashboard.trialExpired')
   const format = useFormatter()
   const money = (value: number) => formatCurrency(value, format.number)
 
   return (
-    <Box component="ul" aria-label={t('options.title')} sx={styles.options}>
-      {plans.map((plan) => (
-        <Box component="li" key={plan.accountType} sx={styles.option}>
-          <DashboardPanel>
-            <Stack sx={styles.optionBody}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="subtitle1" fontWeight={700}>
-                  {t('accountTypeValue', { accountType: plan.accountType })}
-                </Typography>
-                {plan.current ? <PillBadge>{t('options.current')}</PillBadge> : null}
-              </Stack>
-              <Typography sx={styles.optionPrice}>
-                {t('options.monthlyPrice', { price: money(plan.monthlyPrice) })}
+    <DashboardPanel>
+      <Box component="ul" aria-label={t('options.title')} sx={styles.options}>
+        {plans.map((plan) => (
+          <Box
+            component="li"
+            key={plan.accountType}
+            sx={[styles.option, plan.current && styles.currentOption]}
+          >
+            <Stack direction="row" sx={styles.optionHeader}>
+              <Typography sx={styles.optionName}>
+                {t('accountTypeValue', { accountType: plan.accountType })}
               </Typography>
-              <Typography sx={styles.optionDetail}>
-                {t('options.includedUnits', {
-                  unit: plan.usageUnit,
-                  included: plan.includedUnits,
-                })}
-              </Typography>
-              <Typography sx={styles.optionDetail}>
-                {plan.extraUnitPrice === 0
-                  ? t('noOverage')
-                  : t('extraUnitPriceValue', {
-                      unit: plan.usageUnit,
-                      price: money(plan.extraUnitPrice),
-                    })}
-              </Typography>
-              <Box sx={styles.optionAction}>
-                {!plan.current ? (
-                  <Typography sx={styles.optionDetail}>{t('options.otherAccountType')}</Typography>
-                ) : subscription.active ? null : (
-                  <Stack spacing={1}>
-                    <Button
-                      variant="contained"
-                      fullWidth
-                      disabled={!subscription.paymentAvailable || isSubscribing}
-                      onClick={() => onSubscribe('PIX')}
-                    >
-                      {t('options.payWithPix')}
-                    </Button>
-                    <Button
-                      variant="outlined"
-                      fullWidth
-                      disabled={!subscription.paymentAvailable || isSubscribing}
-                      onClick={() => onSubscribe('CREDIT_CARD')}
-                    >
-                      {t('options.payWithCard')}
-                    </Button>
-                  </Stack>
-                )}
-              </Box>
+              {plan.current ? (
+                <PillBadge>{t('options.current')}</PillBadge>
+              ) : (
+                <Typography sx={styles.optionDetail}>{t('options.otherAccountType')}</Typography>
+              )}
             </Stack>
-          </DashboardPanel>
-        </Box>
-      ))}
-    </Box>
+            <Typography sx={styles.optionPrice}>
+              {money(plan.monthlyPrice)}
+              <Box component="span" sx={styles.perMonth}>
+                {trialT('perMonth')}
+              </Box>
+            </Typography>
+            <Typography sx={styles.optionUnits}>
+              {t('options.includedUnits', { unit: plan.usageUnit, included: plan.includedUnits })}
+            </Typography>
+            <Typography sx={styles.optionDetail}>
+              {plan.extraUnitPrice === 0
+                ? t('noOverage')
+                : t('extraUnitPriceValue', {
+                    unit: plan.usageUnit,
+                    price: money(plan.extraUnitPrice),
+                  })}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </DashboardPanel>
   )
 }

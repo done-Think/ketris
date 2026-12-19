@@ -60,3 +60,12 @@ export const platformTenantSchema = z
       }),
   })
   .openapi('PlatformTenant')
+
+export const trialTenantSchema = platformTenantSchema
+  .extend({
+    trialEndsAt: z.string().openapi({ description: 'ISO 8601: fim do teste grátis.' }),
+    expired: z
+      .boolean()
+      .openapi({ description: 'true quando o teste já venceu e a conta continua em teste.' }),
+  })
+  .openapi('TrialTenant')

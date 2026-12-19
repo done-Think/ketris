@@ -34,6 +34,7 @@ import { PropertyDetailHeader } from './PropertyDetailHeader'
 import { PropertyDetailMainPanel } from './PropertyDetailMainPanel'
 import { PropertyDetailSidebar } from './PropertyDetailSidebar'
 import { PropertyDetailTabs } from './PropertyDetailTabs'
+import { isSubscriptionRequired } from '../utils/is-subscription-required'
 
 export function PropertyDetailDashboardPage({
   propertyId,
@@ -89,7 +90,7 @@ export function PropertyDetailDashboardPage({
       await publishProperty.mutateAsync(propertyId)
       enqueueSnackbar(t('publishSuccess'), { variant: 'success' })
     } catch (error) {
-      if (getApiErrorCode(error) === 'SUBSCRIPTION_REQUIRED') {
+      if (isSubscriptionRequired(getApiErrorCode(error))) {
         setSubscriptionPropertyId(propertyId)
         return
       }

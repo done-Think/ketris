@@ -17,6 +17,11 @@ import type {
   UpdateTenantAccountPayload,
   UpdateTenantAccountResponse,
 } from '../types/tenant'
+import type {
+  ApiPlatformInvoice,
+  ListTenantInvoicesResponse,
+  MarkPlatformInvoicePaidResponse,
+} from '../types/platform-invoice'
 
 class TenantService extends BaseService {
   private readonly path = '/platform/tenants'
@@ -43,6 +48,18 @@ class TenantService extends BaseService {
     return this.http.get<ListTenantUsersResponse>(`${this.path}/${tenantId}/users`, {
       params: { page, pageSize },
     })
+  }
+
+  listInvoices(tenantId: string): Promise<ApiPlatformInvoice[]> {
+    return this.http
+      .get<ListTenantInvoicesResponse>(`${this.path}/${tenantId}/invoices`)
+      .then((data) => data.invoices)
+  }
+
+  markInvoicePaid(tenantId: string, invoiceId: string): Promise<MarkPlatformInvoicePaidResponse> {
+    return this.http.post<MarkPlatformInvoicePaidResponse>(
+      `${this.path}/${tenantId}/invoices/${invoiceId}/payment`,
+    )
   }
 
   createAdmin(tenantId: string, payload: CreateTenantAdminPayload): Promise<TenantUser> {

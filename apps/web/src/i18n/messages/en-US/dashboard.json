@@ -622,14 +622,9 @@
     "subtitle": "The plan for your account type, what you already use and the estimated monthly fee.",
     "loadError": "Could not load the plan.",
     "fields": {
-      "accountType": "Account type",
-      "monthlyPrice": "Plan monthly fee",
-      "usage": "Usage",
-      "extraUnitPrice": "Extra unit",
-      "estimatedCharge": "Estimated monthly fee"
+      "monthlyPrice": "Plan monthly fee"
     },
     "accountTypeValue": "{accountType, select, INDIVIDUAL {Individual} BROKER {Broker} other {Agency}}",
-    "usageValue": "{used, number} of {included, number} {unit, select, PROPERTIES {properties} other {brokers}}",
     "extraUnitPriceValue": "{price} per {unit, select, PROPERTIES {property} other {broker}} above the included amount",
     "noOverage": "Not charged: the plan blocks anything above the included amount",
     "alerts": {
@@ -651,7 +646,7 @@
       "active": "Subscription active. You can now publish your properties.",
       "paymentUnavailable": "Payment is unavailable right now. Your drafts stay saved. Try again later.",
       "pending": "Subscription waiting for the payment.",
-      "required": "To publish properties, subscribe to the plan of your account type. Your drafts stay saved.",
+      "required": "Subscribe to the plan of your account type to publish properties after the free trial. Your drafts stay saved.",
       "backToProperty": "Back to the property",
       "startError": "Could not start the subscription. Try again.",
       "gatewayFailed": "The payment provider did not answer. Try again in a few minutes.",
@@ -680,12 +675,36 @@
       "statuses": {
         "ACTIVE": "Active",
         "PENDING": "Pending",
-        "OFFLINE": "Offline"
+        "TRIAL": "On trial",
+        "EXPIRED": "Offline",
+        "REQUIRED": "Offline"
       }
     },
     "activation": {
       "title": "Activate plan",
       "close": "Close"
+    },
+    "hero": {
+      "ACTIVE": {
+        "title": "Your plan is active",
+        "message": "Your subscription is up to date. You can publish your properties."
+      },
+      "PENDING": {
+        "title": "Only the payment is left",
+        "message": "As soon as the payment is confirmed, your plan becomes active. This page updates by itself."
+      },
+      "TRIAL": {
+        "title": "You are on the free trial",
+        "message": "The trial runs until {date}. Activate the plan before that date to keep using Ketris."
+      },
+      "EXPIRED": {
+        "title": "Your free trial has ended",
+        "message": "The trial ended on {date}. Activate the plan to use Ketris again."
+      },
+      "REQUIRED": {
+        "title": "Activate your plan",
+        "message": "Subscribe to the plan of your account type to publish properties on Ketris."
+      }
     }
   },
   "team": {
@@ -894,5 +913,25 @@
     "site": "Site",
     "referral": "Referral",
     "other": "Other"
+  },
+  "trialExpired": {
+    "title": "Your free trial has ended",
+    "ownerMessage": "The 7-day trial ended on {date}. To keep using Ketris, activate your account's plan.",
+    "memberMessage": "This account's 7-day trial ended on {date}. Ask the account owner to activate the plan to keep using Ketris.",
+    "planTitle": "Your plan",
+    "profile": "My profile",
+    "signOut": "Sign out",
+    "activatePlan": "Activate my plan",
+    "perMonth": "/month",
+    "dataSafe": "Your properties, contacts and contracts are still saved.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Extra property} other {Extra broker}}",
+    "extraUnitEach": "{price} each",
+    "extraNotAllowed": "Not allowed",
+    "extrasThisMonth": "Extras this month",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Properties} other {Brokers}}",
+    "usageValue": "{used, number} of {included, number}",
+    "memberTitle": "Who can activate",
+    "memberHint": "Only the account owner can activate the plan. As soon as they do, you can use Ketris again as usual."
   }
 }

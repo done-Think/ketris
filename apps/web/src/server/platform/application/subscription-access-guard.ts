@@ -1,12 +1,16 @@
 import { SubscriptionRequiredError } from '../domain/errors'
-import { hasActiveSubscription } from '../domain/tenant-subscription'
-import type { PlatformTenantRepository } from './ports/platform-tenant-repository.port'
+import { canPublishWithAccount } from '../domain/tenant-account'
+import type { TenantTrialRepository } from './ports/tenant-trial-repository.port'
 
 export class SubscriptionAccessGuard {
-  constructor(private readonly tenants: PlatformTenantRepository) {}
+  constructor(
+    private readonly trials: TenantTrialRepository,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   async assertCanPublish(tenantId: string): Promise<void> {
-    const tenant = await this.tenants.findById(tenantId)
-    if (!tenant || !hasActiveSubscription(tenant.status)) throw new SubscriptionRequiredError()
+    const account = await this.trials.findTrial(tenantId)
+    if (!account || !canPublishWithAccount(account, this.now()))
+      throw new SubscriptionRequiredError()
   }
 }

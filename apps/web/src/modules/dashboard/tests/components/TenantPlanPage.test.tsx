@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TenantPlanPage } from '../../components/TenantPlanPage'
 import { dashboardService } from '../../services/dashboard-service'
 import {
+  apiExpiredTrialAccess,
   apiSubscriptionCardCheckout,
   apiSubscriptionPix,
   apiTenantPlan,
@@ -23,6 +24,7 @@ vi.mock('@shared/components/layout', async (importOriginal) => ({
 vi.mock('../../services/dashboard-service', () => ({
   dashboardService: {
     getTenantPlan: vi.fn(),
+    getTenantAccess: vi.fn(),
     getTenantPlanOptions: vi.fn(),
     getTenantSubscription: vi.fn(),
     startTenantSubscription: vi.fn(),
@@ -49,18 +51,42 @@ describe('TenantPlanPage', () => {
       .mockResolvedValue({ subscription: apiTrialSubscription })
     vi.mocked(dashboardService.startTenantSubscription).mockReset()
     searchParams.current = new URLSearchParams()
+    vi.mocked(dashboardService.getTenantAccess)
+      .mockReset()
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
+  })
+
+  it('avisa que o teste grátis terminou e que o plano precisa ser ativado', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: apiExpiredTrialAccess })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu teste grátis terminou' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/O teste terminou em 10\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+  })
+
+  it('shows until when the free trial is valid', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { ...apiExpiredTrialAccess, trialExpired: false },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Você está no teste grátis' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/O teste vai até 10\/12\/2026/)).toBeInTheDocument()
   })
 
   it('mostra o plano, o uso e o aviso de limite da conta', async () => {
     renderWithProviders(<TenantPlanPage />)
 
-    await screen.findByText('Tipo de conta')
-    expect(fieldValue('Tipo de conta')).toHaveTextContent('Pessoa física')
-    expect(fieldValue('Uso')).toHaveTextContent('2 de 2 imóveis')
-    expect(fieldValue('Unidade extra')).toHaveTextContent(
-      'Não cobrada: o plano bloqueia o que passar do incluído',
-    )
-    expect(fieldValue('Mensalidade estimada')).toHaveTextContent('49,99')
+    await screen.findByText('Mensalidade do plano')
+    expect(fieldValue('Mensalidade do plano')).toHaveTextContent('49,99')
+    expect(fieldValue('Imóveis')).toHaveTextContent('2 de 2')
+    expect(fieldValue('Imóvel extra')).toHaveTextContent('Não permitido')
     expect(
       screen.getByText(
         'A conta atingiu o limite de imóveis do plano. Novos cadastros ficam bloqueados.',
@@ -87,9 +113,9 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
-    await screen.findByText('Tipo de conta')
-    expect(fieldValue('Tipo de conta')).toHaveTextContent('Imobiliária')
-    expect(fieldValue('Unidade extra')).toHaveTextContent('19,99 por corretor acima do incluído')
+    await screen.findByText('Mensalidade do plano')
+    expect(fieldValue('Corretores')).toHaveTextContent('3 de 10')
+    expect(fieldValue('Corretor extra')).toHaveTextContent('19,99 cada')
     expect(screen.queryByText(/limite/)).not.toBeInTheDocument()
   })
 
@@ -100,7 +126,7 @@ describe('TenantPlanPage', () => {
     expect(await screen.findByText('Não foi possível carregar o plano.')).toBeInTheDocument()
   })
 
-  it('compara os planos cadastrados e só deixa assinar o plano do tipo de conta', async () => {
+  it('compara os planos cadastrados e marca o plano do tipo de conta', async () => {
     renderWithProviders(<TenantPlanPage />)
 
     const plans = await screen.findByRole('list', { name: 'Planos do Ketris' })
@@ -109,11 +135,10 @@ describe('TenantPlanPage', () => {
     expect(cards[0]).toHaveTextContent('Pessoa física')
     expect(cards[0]).toHaveTextContent('49,99')
     expect(cards[0]).toHaveTextContent('Seu plano')
-    expect(within(cards[0]!).getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
     expect(cards[1]).toHaveTextContent('99,99')
     expect(cards[1]).toHaveTextContent('10 imóveis incluídos')
     expect(cards[1]).toHaveTextContent('Outro tipo de conta')
-    expect(within(cards[1]!).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(plans).queryByRole('button')).not.toBeInTheDocument()
     expect(cards[2]).toHaveTextContent('10 corretores incluídos')
   })
 
@@ -180,7 +205,7 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
-    expect(await screen.findByText(/Assinatura ativa/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Seu plano está ativo' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
   })
 

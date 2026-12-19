@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { ScopedMessages } from '@/i18n/scoped-messages'
-import { dashboardMessageNamespaces } from '@/i18n/message-selection'
+import { dashboardMessageNamespaces, trialExpiredMessageNamespaces } from '@/i18n/message-selection'
 import { privateMetadata } from '@/i18n/seo'
 
 export const metadata = privateMetadata
@@ -14,7 +14,7 @@ export default function ScopedLayout({ children }: { children: ReactNode }) {
         'auth',
         'validation',
         'properties.instagram',
-        'dashboard.plan',
+        ...trialExpiredMessageNamespaces,
       ]}
     >
       {children}

@@ -1,25 +1,26 @@
 'use client'
 
-import { Box, Button, Chip, Link as MuiLink, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import { useSession } from 'next-auth/react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Link } from '@/i18n/navigation'
 import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 import { canAccessFeature, resolveAccessProfile } from '@shared/lib/auth/access-policy'
-import { formatCurrency } from '@shared/lib/utils/format'
 
-import { tenantPlanSummaryStatusColors } from '../config/tenant-plan-summary-status'
+import { tenantPlanStateColors } from '../config/tenant-plan-state'
+import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { useTenantSubscription } from '../hooks/use-tenant-subscription'
 import { styles } from '../styles/tenant-plan-summary-card.styles'
+import { tenantPlanState } from '../utils/tenant-plan-state'
 import { SubscriptionActivationDialog } from './SubscriptionActivationDialog'
-import { tenantPlanSummaryStatus } from '../utils/tenant-plan-summary-status'
+import { TenantPlanHero } from './TenantPlanHero'
+import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
 export function TenantPlanSummaryCard() {
   const t = useTranslations('dashboard.plan')
-  const format = useFormatter()
   const { data: session } = useSession()
   const visible = canAccessFeature(
     resolveAccessProfile(session?.role, session?.accountType),
@@ -27,44 +28,48 @@ export function TenantPlanSummaryCard() {
   )
   const plan = useTenantPlan(visible).data
   const subscription = useTenantSubscription(visible).data
+  const accessQuery = useTenantAccess(visible)
   const [activationOpen, setActivationOpen] = useState(false)
 
-  if (!visible || !plan || !subscription) return null
-  const status = tenantPlanSummaryStatus(subscription)
+  if (!visible || !plan || !subscription || accessQuery.isPending) return null
+  const state = tenantPlanState(subscription, accessQuery.data)
 
   return (
     <DashboardPanel>
-      <Box component="section" aria-labelledby="tenant-plan-summary-title" sx={styles.body}>
-        <Stack spacing={0.5}>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Typography id="tenant-plan-summary-title" variant="subtitle1" sx={styles.title}>
+      <Box component="section" aria-labelledby="tenant-plan-summary-title" sx={styles.card}>
+        <TenantPlanHero state={state} trialEndsAt={accessQuery.data?.trialEndsAt} />
+        <Box sx={styles.side}>
+          <Stack direction="row" sx={styles.header}>
+            <Typography id="tenant-plan-summary-title" component="h2" sx={styles.title}>
               {t('summary.title')}
             </Typography>
             <Chip
               size="small"
-              color={tenantPlanSummaryStatusColors[status]}
-              label={t(`summary.statuses.${status}`)}
+              color={tenantPlanStateColors[state]}
+              label={t(`summary.statuses.${state}`)}
             />
           </Stack>
-          <Typography sx={styles.planName}>
-            {t('accountTypeValue', { accountType: plan.accountType })}
-          </Typography>
-          <Typography sx={styles.price}>
-            {t('options.monthlyPrice', {
-              price: formatCurrency(plan.monthlyPrice, format.number),
-            })}
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={1} sx={styles.actions}>
-          {status === 'ACTIVE' ? null : (
-            <Button variant="contained" onClick={() => setActivationOpen(true)}>
-              {t('summary.activate')}
+          <TrialExpiredPlanSummary plan={plan} hideTitle />
+          <Box sx={styles.actions}>
+            {state === 'ACTIVE' ? null : (
+              <Button
+                variant="contained"
+                onClick={() => setActivationOpen(true)}
+                sx={styles.mainAction}
+              >
+                {t('summary.activate')}
+              </Button>
+            )}
+            <Button
+              variant="outlined"
+              component={Link}
+              href="/dashboard/plan"
+              sx={state === 'ACTIVE' ? styles.mainAction : undefined}
+            >
+              {t('summary.change')}
             </Button>
-          )}
-          <MuiLink component={Link} href="/dashboard/plan" underline="none" sx={styles.change}>
-            {t('summary.change')}
-          </MuiLink>
-        </Stack>
+          </Box>
+        </Box>
       </Box>
       <SubscriptionActivationDialog
         open={activationOpen}

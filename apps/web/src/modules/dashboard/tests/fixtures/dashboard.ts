@@ -3,6 +3,7 @@ import type { ApiAgencyOverview } from '../../types/agency-service'
 import type { AgencyActivity, AgencyTopBroker } from '../../types/agency-overview'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../../types/dashboard-overview'
 import type { ApiDashboardOverview } from '../../types/service'
+import type { ApiTenantAccess } from '../../types/tenant-access'
 import type {
   ApiSubscriptionCardCheckout,
   ApiSubscriptionPix,
@@ -157,6 +158,11 @@ export const apiTenantPlan: ApiTenantPlan = {
     extraAmount: 0,
     total: 49.99,
   },
+}
+
+export const apiExpiredTrialAccess: ApiTenantAccess = {
+  trialEndsAt: '2026-12-10T15:00:00.000Z',
+  trialExpired: true,
 }
 
 export const apiAgencyOnboarding: ApiAgencyOnboarding = {

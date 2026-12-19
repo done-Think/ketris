@@ -174,14 +174,22 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
     expect(await history(tenantId)).toEqual([
       { fromStatus: 'ACTIVE', toStatus: 'TRIAL', changedById: actorId },
     ])
+    const { trialEndsAt } = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })
+    const days = ((trialEndsAt?.getTime() ?? 0) - Date.now()) / (24 * 60 * 60 * 1000)
+    expect(days).toBeGreaterThan(6.9)
+    expect(days).toBeLessThanOrEqual(7)
   })
 
   it('changing only the account type does not record a status change', async () => {
     const before = await history(tenantId)
+    const trialEnds = async () =>
+      (await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).trialEndsAt
+    const trialEndsBefore = await trialEnds()
     const response = await patch({ accountType: 'AGENCY', status: 'TRIAL' })
 
     expect(response.status).toBe(200)
     expect(await history(tenantId)).toEqual(before)
+    expect(await trialEnds()).toEqual(trialEndsBefore)
   })
 
   it('cancelling, reactivating and cancelling again stores the three changes', async () => {

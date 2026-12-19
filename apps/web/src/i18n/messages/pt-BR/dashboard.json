@@ -622,14 +622,9 @@
     "subtitle": "O plano do seu tipo de conta, o que você já usa e a mensalidade estimada.",
     "loadError": "Não foi possível carregar o plano.",
     "fields": {
-      "accountType": "Tipo de conta",
-      "monthlyPrice": "Mensalidade do plano",
-      "usage": "Uso",
-      "extraUnitPrice": "Unidade extra",
-      "estimatedCharge": "Mensalidade estimada"
+      "monthlyPrice": "Mensalidade do plano"
     },
     "accountTypeValue": "{accountType, select, INDIVIDUAL {Pessoa física} BROKER {Corretor} other {Imobiliária}}",
-    "usageValue": "{used, number} de {included, number} {unit, select, PROPERTIES {imóveis} other {corretores}}",
     "extraUnitPriceValue": "{price} por {unit, select, PROPERTIES {imóvel} other {corretor}} acima do incluído",
     "noOverage": "Não cobrada: o plano bloqueia o que passar do incluído",
     "alerts": {
@@ -651,7 +646,7 @@
       "active": "Assinatura ativa. Você já pode publicar seus imóveis.",
       "paymentUnavailable": "O pagamento está indisponível no momento. Seus rascunhos continuam salvos. Tente de novo mais tarde.",
       "pending": "Assinatura aguardando o pagamento.",
-      "required": "Para publicar imóveis, assine o plano do seu tipo de conta. Seus rascunhos continuam salvos.",
+      "required": "Assine o plano do seu tipo de conta para publicar imóveis depois do teste grátis. Seus rascunhos continuam salvos.",
       "backToProperty": "Voltar ao imóvel",
       "startError": "Não foi possível iniciar a assinatura. Tente de novo.",
       "gatewayFailed": "O provedor de pagamento não respondeu. Tente de novo em alguns minutos.",
@@ -680,12 +675,36 @@
       "statuses": {
         "ACTIVE": "Ativo",
         "PENDING": "Pendente",
-        "OFFLINE": "Offline"
+        "TRIAL": "Em teste",
+        "EXPIRED": "Offline",
+        "REQUIRED": "Offline"
       }
     },
     "activation": {
       "title": "Ativar plano",
       "close": "Fechar"
+    },
+    "hero": {
+      "ACTIVE": {
+        "title": "Seu plano está ativo",
+        "message": "Sua assinatura está em dia. Você já pode publicar seus imóveis."
+      },
+      "PENDING": {
+        "title": "Falta só o pagamento",
+        "message": "Assim que o pagamento for confirmado, seu plano fica ativo. Esta página atualiza sozinha."
+      },
+      "TRIAL": {
+        "title": "Você está no teste grátis",
+        "message": "O teste vai até {date}. Ative o plano antes dessa data para continuar usando o Ketris."
+      },
+      "EXPIRED": {
+        "title": "Seu teste grátis terminou",
+        "message": "O teste terminou em {date}. Ative o plano para voltar a usar o Ketris."
+      },
+      "REQUIRED": {
+        "title": "Ative o seu plano",
+        "message": "Assine o plano do seu tipo de conta para publicar imóveis no Ketris."
+      }
     }
   },
   "team": {
@@ -894,5 +913,25 @@
     "site": "Site",
     "referral": "Indicação",
     "other": "Outra"
+  },
+  "trialExpired": {
+    "title": "Seu teste grátis terminou",
+    "ownerMessage": "O teste de 7 dias terminou em {date}. Para continuar usando o Ketris, ative o plano da sua conta.",
+    "memberMessage": "O teste de 7 dias desta conta terminou em {date}. Peça ao dono da conta para ativar o plano e continuar usando o Ketris.",
+    "planTitle": "Seu plano",
+    "profile": "Meu perfil",
+    "signOut": "Sair",
+    "activatePlan": "Ativar meu plano",
+    "perMonth": "/mês",
+    "dataSafe": "Seus imóveis, contatos e contratos continuam salvos.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Imóvel extra} other {Corretor extra}}",
+    "extraUnitEach": "{price} cada",
+    "extraNotAllowed": "Não permitido",
+    "extrasThisMonth": "Extras este mês",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Imóveis} other {Corretores}}",
+    "usageValue": "{used, number} de {included, number}",
+    "memberTitle": "Quem pode ativar",
+    "memberHint": "Só o dono da conta pode ativar o plano. Assim que ele ativar, você volta a usar o Ketris normalmente."
   }
 }

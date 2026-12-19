@@ -41,13 +41,18 @@ describe('Assinatura do Ketris (integração)', () => {
     vi.stubEnv('ASAAS_WEBHOOK_TOKEN', webhookToken)
   }
 
-  async function seedAccount(status: TenantStatus = 'TRIAL', cpf: string | null = '52998224725') {
+  async function seedAccount(
+    status: TenantStatus = 'TRIAL',
+    cpf: string | null = '52998224725',
+    trialEndsAt: Date | null = null,
+  ) {
     const tenant = await prisma.tenant.create({
       data: {
         name: 'Corretora Teste',
         slug: `subscription-${randomUUID()}`,
         accountType: 'BROKER',
         status,
+        trialEndsAt,
       },
     })
     tenantIds.push(tenant.id)
@@ -155,14 +160,34 @@ describe('Assinatura do Ketris (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('keeps the draft and answers 402 when a trial account publishes', async () => {
-    const account = await seedAccount('TRIAL')
+  it('publishes during the free trial without a subscription', async () => {
+    const account = await seedAccount('TRIAL', undefined, new Date(Date.now() + 60 * 60 * 1000))
 
-    const response = await publishDraft(account.ownerToken, account.draftId)
+    expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
+    expect(await statusOf(account.draftId)).toBe('PUBLISHED')
+  })
 
-    expect(response.status).toBe(402)
-    expect((await response.json()).error.code).toBe('SUBSCRIPTION_REQUIRED')
+  it('blocks an expired trial until the webhook confirms the payment', async () => {
+    enableAsaas()
+    const account = await seedAccount('TRIAL', undefined, new Date(Date.now() - 1000))
+
+    const blocked = await publishDraft(account.ownerToken, account.draftId)
+
+    expect(blocked.status).toBe(409)
+    expect((await blocked.json()).error.code).toBe('TRIAL_EXPIRED')
     expect(await statusOf(account.draftId)).toBe('DRAFT')
+
+    expect((await subscribe(account.ownerToken)).status).toBe(200)
+    const stored = await prisma.tenantSubscription.findUniqueOrThrow({
+      where: { tenantId: account.tenantId },
+    })
+    await webhook({
+      event: 'PAYMENT_RECEIVED',
+      payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
+    })
+
+    expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
+    expect(await statusOf(account.draftId)).toBe('PUBLISHED')
   })
 
   it('still publishes for an active account', async () => {

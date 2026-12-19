@@ -1,6 +1,6 @@
 import type { components } from '@shared/types/generated/api'
 
-import type { TranslationKey } from '@/i18n/types/messages.types'
+import type { ApiTenantAccess } from './tenant-access'
 
 export type ApiTenantPlanResponse = components['schemas']['TenantPlanResponse']
 
@@ -10,17 +10,6 @@ export type ApiPlanCapacity = components['schemas']['PlanCapacity']
 
 export type PlanUsageAlertProps = {
   capacity: ApiPlanCapacity
-}
-
-export type TenantPlanField = {
-  label: string
-  value: string
-}
-
-export type BuildTenantPlanFieldsParams = {
-  plan: ApiTenantPlan
-  t: (key: TranslationKey<'dashboard.plan'>, values?: Record<string, string | number>) => string
-  money: (value: number) => string
 }
 
 export type ApiTenantPlanOptionsResponse = components['schemas']['TenantPlanOptionsResponse']
@@ -43,14 +32,19 @@ export type SubscriptionPaymentMethod =
 
 export type TenantPlanOptionsProps = {
   plans: ApiTenantPlanOption[]
+}
+
+export type TenantPlanOverviewProps = {
+  plan: ApiTenantPlan
   subscription: ApiTenantSubscription
+  access?: ApiTenantAccess
+  returnPropertyId: string | null
   isSubscribing: boolean
   onSubscribe: (paymentMethod: SubscriptionPaymentMethod) => void
 }
 
 export type TenantSubscriptionStatusProps = {
   subscription: ApiTenantSubscription
-  returnPropertyId?: string | null
 }
 
 export type SubscriptionPixPanelProps = {
@@ -66,7 +60,12 @@ export type SubscriptionPaymentPanelProps = {
   started: ApiStartTenantSubscriptionResponse
 }
 
-export type TenantPlanSummaryStatus = 'ACTIVE' | 'PENDING' | 'OFFLINE'
+export type TenantPlanState = 'ACTIVE' | 'PENDING' | 'TRIAL' | 'EXPIRED' | 'REQUIRED'
+
+export type TenantPlanHeroProps = {
+  state: TenantPlanState
+  trialEndsAt?: string | null
+}
 
 export type SubscriptionActivationDialogProps = {
   open: boolean
@@ -75,4 +74,9 @@ export type SubscriptionActivationDialogProps = {
 
 export type SubscriptionStartErrorProps = {
   error: unknown
+}
+
+export type TrialExpiredPlanSummaryProps = {
+  plan: ApiTenantPlan
+  hideTitle?: boolean
 }

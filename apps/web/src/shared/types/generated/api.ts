@@ -3433,6 +3433,46 @@ export interface paths {
     patch: operations['patchPlatformTenantsByIdAccount']
     trace?: never
   }
+  '/platform/tenants/{id}/invoices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as faturas da plataforma de um tenant
+     * @description Da mais recente para a mais antiga. overdue indica fatura em aberto que já venceu (vencimento no dia 10, fuso America/Sao_Paulo).
+     */
+    get: operations['getPlatformTenantsByIdInvoices']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/tenants/{id}/invoices/{invoiceId}/payment': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Marca uma fatura da plataforma como paga
+     * @description Registra o pagamento com data e autor. Se a conta estava suspensa por falta de pagamento e não restar outra fatura vencida além da tolerância, ela volta a ACTIVE e a mudança entra no histórico com o motivo PAYMENT_RECEIVED. Suspensões manuais não são desfeitas.
+     */
+    post: operations['postPlatformTenantsByIdInvoicesByInvoiceIdPayment']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/platform/tenants/{id}/users': {
     parameters: {
       query?: never
@@ -3888,6 +3928,23 @@ export interface paths {
      * @description Remove o cadastro de um corretor que pediu para entrar na imobiliária e ainda não foi aprovado. Ele nunca acessou a imobiliária, então o cadastro é apagado e o e-mail fica livre para um novo pedido. Corretores já aprovados não são afetados: para retirá-los da equipe, use a desativação.
      */
     delete: operations['deleteTeamMembershipRequestsById']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tenants/current/access': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Situação do teste grátis da própria conta (qualquer usuário da conta) */
+    get: operations['getTenantsCurrentAccess']
+    put?: never
+    post?: never
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -5916,6 +5973,9 @@ export interface components {
     ListPlatformPlansResponse: {
       plans: components['schemas']['PlatformPlan'][]
     }
+    ListTenantInvoicesResponse: {
+      invoices: components['schemas']['PlatformInvoice'][]
+    }
     ListTenantPropertiesQuery: {
       /**
        * @default pt-BR
@@ -6429,6 +6489,10 @@ export interface components {
     MarkNotificationsReadRequest: {
       ids: 'all' | string[]
     }
+    MarkPlatformInvoicePaidResponse: {
+      invoice: components['schemas']['PlatformInvoice']
+      tenant: components['schemas']['PlatformTenant']
+    }
     /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários. */
     MonthlyCharge: {
       basePrice: number
@@ -6614,6 +6678,11 @@ export interface components {
       churnBaseAccounts: number
       /** @description canceledThisMonth / churnBaseAccounts (0–1), calculado pelo histórico de situações: uma reativação posterior não altera o churn de um mês. null sem base. */
       churnRate: number | null
+      /** @description Faturas da plataforma em aberto que já venceram: quantas contas e quanto somam, em BRL. */
+      delinquency: {
+        accounts: number
+        amount: number
+      }
       /** @description Soma das mensalidades das contas ACTIVE, em BRL (calculada pelos planos). */
       mrr: number
       payingAccounts: number
@@ -6621,12 +6690,42 @@ export interface components {
       referenceDate: string
       suspendedAccounts: number
       trialAccounts: number
+      /** @description Contas em teste vencidas nos últimos 30 dias, que continuam em teste, e as que terminam nos próximos 3 dias, da data de fim mais antiga para a mais nova. */
+      trialsEndingSoon: components['schemas']['TrialTenant'][]
     }
     PlatformGrowthMonth: {
       contracts: number
       month: number
       tenants: number
       year: number
+    }
+    PlatformInvoice: {
+      /**
+       * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
+       * @example AGENCY
+       * @enum {string}
+       */
+      accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      basePrice: number
+      createdAt: string
+      /** @description Vencimento (ISO 8601, UTC). Sempre no dia 10. */
+      dueDate: string
+      extraAmount: number
+      extraUnits: number
+      id: string
+      includedUnits: number
+      /** @description true quando está em aberto e já venceu. */
+      overdue: boolean
+      paidAt: string | null
+      paidByName: string | null
+      /** @description Primeiro dia do mês cobrado (ISO 8601, UTC). */
+      referenceMonth: string
+      /** @enum {string} */
+      status: 'OPEN' | 'PAID'
+      tenantId: string
+      /** @example 119.97 */
+      total: number
+      usage: number
     }
     PlatformOverviewMetrics: {
       brokersCount: number
@@ -7626,6 +7725,14 @@ export interface components {
       opportunities: number
       properties: number
     }
+    TenantAccessResponse: {
+      access: {
+        /** @description ISO 8601: fim do teste grátis; null fora do teste. */
+        trialEndsAt: string | null
+        /** @description true quando a conta continua em teste e a data de fim já passou: o uso fica bloqueado até o plano ser ativado. */
+        trialExpired: boolean
+      }
+    }
     TenantPlanOption: {
       /**
        * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
@@ -7842,6 +7949,12 @@ export interface components {
     }
     TransitionContractRequest: {
       reason: string
+    }
+    TrialTenant: components['schemas']['PlatformTenant'] & {
+      /** @description true quando o teste já venceu e a conta continua em teste. */
+      expired: boolean
+      /** @description ISO 8601: fim do teste grátis. */
+      trialEndsAt: string
     }
     UnavailableFavoriteProperty: {
       city: string | null
@@ -9716,7 +9829,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9930,7 +10043,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10000,7 +10113,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23585,6 +23698,129 @@ export interface operations {
       }
     }
   }
+  getPlatformTenantsByIdInvoices: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Faturas do tenant. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListTenantInvoicesResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Valores de cobrança não aparecem para a função AGENT (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant não encontrado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformTenantsByIdInvoicesByInvoiceIdPayment: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+        invoiceId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Fatura paga e situação atual da conta. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MarkPlatformInvoicePaidResponse']
+        }
+      }
+      /** @description Access token de platform admin ausente, inválido ou expirado, ou admin desativado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só platform admins com a função ADMIN registram pagamentos (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Tenant ou fatura não encontrados, ou a fatura é de outro tenant (TENANT_NOT_FOUND, PLATFORM_INVOICE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A fatura já estava paga (PLATFORM_INVOICE_ALREADY_PAID). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getPlatformTenantsByIdUsers: {
     parameters: {
       query?: {
@@ -23786,7 +24022,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`) ou o teste grátis venceu (`TRIAL_EXPIRED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24131,7 +24367,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A conta não tem assinatura ativa (`SUBSCRIPTION_REQUIRED`). O imóvel continua em rascunho. Só é checado depois das permissões e dos campos obrigatórios. */
+      /** @description A conta não está ativa nem em teste grátis (`SUBSCRIPTION_REQUIRED`). O imóvel continua em rascunho. Só é checado depois das permissões e dos campos obrigatórios. */
       402: {
         headers: {
           [name: string]: unknown
@@ -24149,7 +24385,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`; com o teste grátis vencido, publicar qualquer imóvel devolve `TRIAL_EXPIRED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24644,7 +24880,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail já usado nesta imobiliária, limite de corretores do plano ou teste grátis vencido (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED / TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24975,7 +25211,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -25447,6 +25683,47 @@ export interface operations {
         }
       }
       /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentAccess: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Fim do teste e se ele já venceu, para a tela bloquear o uso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantAccessResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

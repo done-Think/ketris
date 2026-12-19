@@ -74,6 +74,18 @@ export class TenantNotFoundError extends AppError {
   }
 }
 
+export class PlatformInvoiceNotFoundError extends AppError {
+  constructor() {
+    super('Fatura não encontrada.', { status: 404, code: 'PLATFORM_INVOICE_NOT_FOUND' })
+  }
+}
+
+export class PlatformInvoiceAlreadyPaidError extends AppError {
+  constructor() {
+    super('Esta fatura já foi paga.', { status: 409, code: 'PLATFORM_INVOICE_ALREADY_PAID' })
+  }
+}
+
 export class PlatformPlanNotFoundError extends AppError {
   constructor() {
     super('Plano não encontrado.', { status: 404, code: 'PLATFORM_PLAN_NOT_FOUND' })
@@ -151,6 +163,15 @@ export class PaymentGatewayError extends AppError {
       status: 502,
       code: 'PAYMENT_GATEWAY_FAILED',
       cause,
+    })
+  }
+}
+
+export class TrialExpiredError extends AppError {
+  constructor() {
+    super('O teste grátis terminou. Ative o plano para continuar.', {
+      status: 409,
+      code: 'TRIAL_EXPIRED',
     })
   }
 }

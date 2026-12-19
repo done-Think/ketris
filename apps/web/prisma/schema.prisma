@@ -31,6 +31,7 @@ model Tenant {
   accountType    TenantAccountType @default(AGENCY)
   status         TenantStatus      @default(ACTIVE)
   canceledAt     DateTime?
+  trialEndsAt    DateTime?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -57,6 +58,7 @@ model Tenant {
   faceCheckRateLimits           FaceCheckRateLimit[]
   statusChanges                 TenantStatusChange[]
   subscription                  TenantSubscription?
+  platformInvoices              PlatformInvoice[]
 
   crmAuditEvents          CrmAuditEvent[]
   teamInvitations         TeamInvitation[]
@@ -86,16 +88,23 @@ enum TenantStatus {
   CANCELED
 }
 
+enum TenantStatusChangeReason {
+  TRIAL_ENDED
+  NONPAYMENT
+  PAYMENT_RECEIVED
+}
+
 // Histórico das mudanças de situação do tenant, base do churn mensal. É só de inclusão: reativar um
 // tenant cancelado registra uma nova mudança em vez de reescrever o passado, então o churn de um mês
 // já fechado não muda depois. Tenant.canceledAt fica apenas para exibição do cancelamento atual.
 model TenantStatusChange {
-  id          String       @id @default(cuid())
+  id          String                    @id @default(cuid())
   tenantId    String
   fromStatus  TenantStatus
   toStatus    TenantStatus
-  changedAt   DateTime     @default(now())
+  changedAt   DateTime                  @default(now())
   changedById String?
+  reason      TenantStatusChangeReason?
 
   tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   changedBy PlatformAdmin? @relation(fields: [changedById], references: [id], onDelete: SetNull)
@@ -168,6 +177,39 @@ model TenantSubscription {
 enum TenantSubscriptionStatus {
   PENDING
   ACTIVE
+}
+
+enum PlatformInvoiceStatus {
+  OPEN
+  PAID
+}
+
+model PlatformInvoice {
+  id             String                @id @default(cuid())
+  tenantId       String
+  referenceMonth DateTime              @db.Date
+  dueDate        DateTime              @db.Date
+  accountType    TenantAccountType
+  usage          Int
+  includedUnits  Int
+  extraUnits     Int
+  basePrice      Decimal               @db.Decimal(12, 2)
+  extraAmount    Decimal               @db.Decimal(12, 2)
+  total          Decimal               @db.Decimal(12, 2)
+  status         PlatformInvoiceStatus @default(OPEN)
+  paidAt         DateTime?
+  paidById       String?
+  paidByName     String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  paidBy PlatformAdmin? @relation(fields: [paidById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, referenceMonth])
+  @@index([status, dueDate])
+  @@index([paidById])
+  @@map("platform_invoices")
 }
 
 enum UserRole {
@@ -443,6 +485,7 @@ model PlatformAdmin {
   userAuditEvents     UserAuditEvent[]
   updatedPlans        PlatformPlan[]              @relation("PlatformPlanUpdatedBy")
   planChanges         PlatformPlanChange[]
+  paidInvoices        PlatformInvoice[]
 
   @@map("platform_admins")
 }
