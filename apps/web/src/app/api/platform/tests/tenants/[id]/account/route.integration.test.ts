@@ -255,8 +255,9 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
     const result = await repository.updateAccount(
       tenant.id,
       { accountType: 'AGENCY', status: 'TRIAL' },
-      { accountType: 'BROKER', status: 'CANCELED', canceledAt: new Date() },
+      { accountType: 'BROKER', status: 'CANCELED', canceledAt: new Date(), billingExempt: false },
       { fromStatus: 'TRIAL', toStatus: 'CANCELED', changedAt: new Date(), changedById: actorId },
+      null,
     )
 
     expect(result).toBeNull()
@@ -275,7 +276,8 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
     const result = await repository.updateAccount(
       tenant.id,
       { accountType: 'BROKER', status: 'ACTIVE' },
-      { accountType: 'INDIVIDUAL', status: 'ACTIVE', canceledAt: null },
+      { accountType: 'INDIVIDUAL', status: 'ACTIVE', canceledAt: null, billingExempt: false },
+      null,
       null,
     )
 
@@ -338,6 +340,48 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
 
     await prisma.tenant.delete({ where: { id: tenant.id } })
     expect(await prisma.tenantStatusChange.count({ where: { tenantId: tenant.id } })).toBe(0)
+  })
+
+  it('marks an account as billing exempt, records who did it and keeps it when the field is left out', async () => {
+    const tenant = await createTenant()
+
+    const response = await patch(
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: true },
+      { id: tenant.id },
+    )
+    const json = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(json.tenant).toMatchObject({ id: tenant.id, billingExempt: true })
+    const marked = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })
+    expect(marked).toMatchObject({ billingExempt: true, billingExemptChangedById: actorId })
+    expect(marked.billingExemptChangedAt).toBeInstanceOf(Date)
+    expect(await history(tenant.id)).toEqual([])
+
+    const kept = await patch({ accountType: 'BROKER', status: 'ACTIVE' }, { id: tenant.id })
+
+    expect(kept.status).toBe(200)
+    expect(await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })).toMatchObject({
+      accountType: 'BROKER',
+      billingExempt: true,
+      billingExemptChangedAt: marked.billingExemptChangedAt,
+    })
+  })
+
+  it('does not calculate a monthly fee for an exempt account', async () => {
+    const tenant = await createTenant()
+    await prisma.tenant.update({ where: { id: tenant.id }, data: { billingExempt: true } })
+
+    const response = await listTenants(
+      new NextRequest(`http://localhost/api/platform/tenants?q=${tenant.slug}`, {
+        headers: { authorization: `Bearer ${actorToken}` },
+      }),
+    )
+    const json = await response.json()
+
+    expect(json.tenants).toEqual([
+      expect.objectContaining({ id: tenant.id, billingExempt: true, monthlyCharge: null }),
+    ])
   })
 })
 

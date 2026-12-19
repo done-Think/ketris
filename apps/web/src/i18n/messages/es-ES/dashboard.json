@@ -673,6 +673,7 @@
       "activate": "Activar",
       "change": "Cambiar",
       "statuses": {
+        "EXEMPT": "Exenta",
         "ACTIVE": "Activo",
         "PENDING": "Pendiente",
         "TRIAL": "En prueba",
@@ -685,6 +686,10 @@
       "close": "Cerrar"
     },
     "hero": {
+      "EXEMPT": {
+        "title": "Cuenta exenta",
+        "message": "Esta cuenta está exenta de cobro: no recibe facturas, no se bloquea y no tiene límite del plan."
+      },
       "ACTIVE": {
         "title": "Tu plan está activo",
         "message": "Tu suscripción está al día. Ya puedes publicar tus inmuebles."

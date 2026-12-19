@@ -111,7 +111,7 @@
           "extraAmount",
           "total"
         ],
-        "description": "Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários."
+        "description": "Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários e para conta isenta."
       },
       "PlatformTenant": {
         "type": "object",
@@ -136,6 +136,11 @@
             "nullable": true,
             "description": "ISO 8601. Preenchido quando a situação passa a CANCELED."
           },
+          "billingExempt": {
+            "type": "boolean",
+            "description": "true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).",
+            "example": false
+          },
           "createdAt": {
             "type": "string",
             "description": "ISO 8601",
@@ -143,7 +148,16 @@
           },
           "monthlyCharge": { "$ref": "#/components/schemas/MonthlyCharge" }
         },
-        "required": ["id", "name", "slug", "accountType", "status", "canceledAt", "createdAt"]
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "accountType",
+          "status",
+          "canceledAt",
+          "billingExempt",
+          "createdAt"
+        ]
       },
       "PlatformPlan": {
         "type": "object",
@@ -4782,6 +4796,11 @@
             "enum": ["TRIAL", "ACTIVE", "SUSPENDED", "CANCELED"],
             "description": "Situação da conta na plataforma. Só ACTIVE é cobrada.",
             "example": "ACTIVE"
+          },
+          "billingExempt": {
+            "type": "boolean",
+            "description": "Conta interna isenta: sem fatura, sem bloqueio no fim do teste ou por atraso, fora do MRR e sem limite do plano. Omitido mantém o valor atual.",
+            "example": false
           }
         },
         "required": ["accountType", "status"],
@@ -4955,6 +4974,11 @@
                 "description": "Situação da conta na plataforma. Só ACTIVE é cobrada.",
                 "example": "ACTIVE"
               },
+              "billingExempt": {
+                "type": "boolean",
+                "description": "true para conta interna isenta: sem cobrança, sem bloqueio e sem limite do plano.",
+                "example": false
+              },
               "monthlyPrice": { "type": "number", "example": 99.99 },
               "extraUnitPrice": { "type": "number", "example": 9.99 },
               "capacity": { "$ref": "#/components/schemas/PlanCapacity" },
@@ -4963,6 +4987,7 @@
             "required": [
               "accountType",
               "status",
+              "billingExempt",
               "monthlyPrice",
               "extraUnitPrice",
               "capacity",
@@ -9040,7 +9065,7 @@
             }
           },
           "409": {
-            "description": "A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

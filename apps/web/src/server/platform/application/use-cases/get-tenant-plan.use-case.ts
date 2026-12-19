@@ -25,6 +25,7 @@ export class GetTenantPlanUseCase {
     return {
       accountType: tenant.accountType,
       status: tenant.status,
+      billingExempt: tenant.billingExempt,
       monthlyPrice: plan.monthlyPrice,
       extraUnitPrice: plan.extraUnitPrice,
       capacity: planCapacity(plan, usage),

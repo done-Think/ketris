@@ -673,6 +673,7 @@
       "activate": "Activate",
       "change": "Change",
       "statuses": {
+        "EXEMPT": "Exempt",
         "ACTIVE": "Active",
         "PENDING": "Pending",
         "TRIAL": "On trial",
@@ -685,6 +686,10 @@
       "close": "Close"
     },
     "hero": {
+      "EXEMPT": {
+        "title": "Billing-exempt account",
+        "message": "This account is billing-exempt: it gets no invoices, is never blocked and has no plan limit."
+      },
       "ACTIVE": {
         "title": "Your plan is active",
         "message": "Your subscription is up to date. You can publish your properties."

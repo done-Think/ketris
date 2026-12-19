@@ -673,6 +673,7 @@
       "activate": "Ativar",
       "change": "Alterar",
       "statuses": {
+        "EXEMPT": "Isenta",
         "ACTIVE": "Ativo",
         "PENDING": "Pendente",
         "TRIAL": "Em teste",
@@ -685,6 +686,10 @@
       "close": "Fechar"
     },
     "hero": {
+      "EXEMPT": {
+        "title": "Conta isenta",
+        "message": "Esta conta é isenta de cobrança: não recebe fatura, não é bloqueada e não tem limite do plano."
+      },
       "ACTIVE": {
         "title": "Seu plano está ativo",
         "message": "Sua assinatura está em dia. Você já pode publicar seus imóveis."

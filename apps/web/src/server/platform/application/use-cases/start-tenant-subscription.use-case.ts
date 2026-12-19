@@ -4,6 +4,7 @@ import {
   PaymentGatewayUnavailableError,
   PlatformPlanNotFoundError,
   SubscriptionAlreadyActiveError,
+  SubscriptionBillingExemptError,
   SubscriptionPayerIncompleteError,
   TenantNotFoundError,
 } from '../../domain/errors'
@@ -46,6 +47,7 @@ export class StartTenantSubscriptionUseCase {
       this.subscriptions,
       input.actorTenantId,
     )
+    if (tenant.billingExempt) throw new SubscriptionBillingExemptError()
     if (hasActiveSubscription(tenant.status)) throw new SubscriptionAlreadyActiveError()
     if (!this.paymentAvailable()) throw new PaymentGatewayUnavailableError()
 

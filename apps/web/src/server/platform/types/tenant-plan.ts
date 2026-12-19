@@ -13,6 +13,7 @@ export interface GetTenantPlanInput {
 export interface TenantPlan {
   accountType: TenantAccountType
   status: TenantStatus
+  billingExempt: boolean
   monthlyPrice: number
   extraUnitPrice: number
   capacity: PlanCapacity

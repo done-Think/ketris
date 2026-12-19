@@ -42,7 +42,7 @@ export class GetPlatformFinanceUseCase {
         .sort((a, b) => (b.monthlyCharge?.total ?? 0) - (a.monthlyCharge?.total ?? 0)),
       delinquency,
       trialsEndingSoon: trials
-        .filter((trial) => isBillableTenant(trial.slug))
+        .filter((trial) => isBillableTenant(trial))
         .map((trial) => ({ ...trial, expired: isTrialExpired(trial, referenceDate) })),
     }
   }

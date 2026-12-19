@@ -30,6 +30,7 @@ export function resolveTrialEndsAt(
 
 export function hasExpiredTrial(trial: TenantTrial, now: Date): boolean {
   return (
+    !trial.billingExempt &&
     trial.status === 'TRIAL' &&
     trial.trialEndsAt !== null &&
     trial.trialEndsAt.getTime() <= now.getTime()

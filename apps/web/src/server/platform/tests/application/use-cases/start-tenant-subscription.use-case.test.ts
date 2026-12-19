@@ -4,6 +4,7 @@ import { StartTenantSubscriptionUseCase } from '../../../application/use-cases/s
 import {
   PaymentGatewayUnavailableError,
   SubscriptionAlreadyActiveError,
+  SubscriptionBillingExemptError,
   SubscriptionPayerIncompleteError,
 } from '../../../domain/errors'
 import {
@@ -154,6 +155,16 @@ describe('StartTenantSubscriptionUseCase', () => {
 
     await expect(useCase.execute(owner)).rejects.toThrow(SubscriptionAlreadyActiveError)
     expect(gateway.createMonthlySubscription).not.toHaveBeenCalled()
+  })
+
+  it('never charges a billing-exempt account', async () => {
+    const { useCase, gateway, subscriptions } = startUseCase({
+      tenant: { ...subscriptionTenant('TRIAL'), billingExempt: true },
+    })
+
+    await expect(useCase.execute(owner)).rejects.toThrow(SubscriptionBillingExemptError)
+    expect(gateway.createMonthlySubscription).not.toHaveBeenCalled()
+    expect(subscriptions.create).not.toHaveBeenCalled()
   })
 
   it('reports the payment as unavailable when the gateway is off', async () => {

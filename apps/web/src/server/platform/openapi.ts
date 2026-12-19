@@ -186,7 +186,9 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE).',
+        description:
+          'A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança ' +
+          '(SUBSCRIPTION_BILLING_EXEMPT).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       422: {

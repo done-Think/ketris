@@ -201,8 +201,9 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
   } as const
   const reactivation: TenantAccountUpdate = {
     expected: { accountType: 'AGENCY', status: 'SUSPENDED' },
-    account: { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null },
+    account: { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: false },
     statusChange,
+    billingExemptChange: null,
   }
   const overdueCutoff = new Date(Date.now() - 10 * DAY_IN_MS)
   const reactivate = (update: TenantAccountUpdate | null = reactivation) => ({

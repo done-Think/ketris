@@ -7,7 +7,7 @@ export class PrismaTenantTrialRepository implements TenantTrialRepository {
   async findTrial(tenantId: string): Promise<TenantTrial | null> {
     return prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { status: true, trialEndsAt: true },
+      select: { status: true, trialEndsAt: true, billingExempt: true },
     })
   }
 }

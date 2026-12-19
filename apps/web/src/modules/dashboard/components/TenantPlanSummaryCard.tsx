@@ -14,7 +14,7 @@ import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { useTenantSubscription } from '../hooks/use-tenant-subscription'
 import { styles } from '../styles/tenant-plan-summary-card.styles'
-import { tenantPlanState } from '../utils/tenant-plan-state'
+import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
 import { SubscriptionActivationDialog } from './SubscriptionActivationDialog'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
@@ -32,7 +32,12 @@ export function TenantPlanSummaryCard() {
   const [activationOpen, setActivationOpen] = useState(false)
 
   if (!visible || !plan || !subscription || accessQuery.isPending) return null
-  const state = tenantPlanState(subscription, accessQuery.data)
+  const state = tenantPlanState({
+    billingExempt: plan.billingExempt,
+    subscription,
+    access: accessQuery.data,
+  })
+  const needsPayment = needsPlanPayment(state)
 
   return (
     <DashboardPanel>
@@ -51,7 +56,7 @@ export function TenantPlanSummaryCard() {
           </Stack>
           <TrialExpiredPlanSummary plan={plan} hideTitle />
           <Box sx={styles.actions}>
-            {state === 'ACTIVE' ? null : (
+            {needsPayment ? (
               <Button
                 variant="contained"
                 onClick={() => setActivationOpen(true)}
@@ -59,12 +64,12 @@ export function TenantPlanSummaryCard() {
               >
                 {t('summary.activate')}
               </Button>
-            )}
+            ) : null}
             <Button
               variant="outlined"
               component={Link}
               href="/dashboard/plan"
-              sx={state === 'ACTIVE' ? styles.mainAction : undefined}
+              sx={needsPayment ? undefined : styles.mainAction}
             >
               {t('summary.change')}
             </Button>

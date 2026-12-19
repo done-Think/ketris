@@ -8,7 +8,7 @@ import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 
 import { styles } from '../styles/tenant-plan-page.styles'
 import type { TenantPlanOverviewProps } from '../types/tenant-plan'
-import { tenantPlanState } from '../utils/tenant-plan-state'
+import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
@@ -21,18 +21,16 @@ export function TenantPlanOverview({
   onSubscribe,
 }: TenantPlanOverviewProps) {
   const t = useTranslations('dashboard.plan')
+  const state = tenantPlanState({ billingExempt: plan.billingExempt, subscription, access })
   const paymentDisabled = !subscription.paymentAvailable || isSubscribing
 
   return (
     <DashboardPanel>
       <Box sx={styles.overview}>
-        <TenantPlanHero
-          state={tenantPlanState(subscription, access)}
-          trialEndsAt={access?.trialEndsAt}
-        />
+        <TenantPlanHero state={state} trialEndsAt={access?.trialEndsAt} />
         <Box sx={styles.side}>
           <TrialExpiredPlanSummary plan={plan} />
-          {subscription.active ? null : (
+          {needsPlanPayment(state) ? (
             <>
               {subscription.paymentAvailable ? null : (
                 <Alert severity="warning" sx={styles.unavailable}>
@@ -58,7 +56,7 @@ export function TenantPlanOverview({
                 </Button>
               </Box>
             </>
-          )}
+          ) : null}
           {returnPropertyId ? (
             <MuiLink
               component={Link}

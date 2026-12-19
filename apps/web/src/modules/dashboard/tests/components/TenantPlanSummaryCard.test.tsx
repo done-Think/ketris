@@ -95,6 +95,19 @@ describe('TenantPlanSummaryCard', () => {
     expect(screen.queryByRole('button', { name: 'Ativar' })).not.toBeInTheDocument()
   })
 
+  it('offers no activation to a billing-exempt account', async () => {
+    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
+      plan: { ...apiTenantPlan, billingExempt: true },
+    })
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: apiTrialSubscription,
+    })
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText('Isenta')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ativar' })).not.toBeInTheDocument()
+  })
+
   it('opens the activation window when the plan is not active', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
       subscription: apiTrialSubscription,

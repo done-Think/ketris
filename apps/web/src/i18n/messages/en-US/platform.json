@@ -327,6 +327,8 @@
       "status": "Status",
       "statusHelper": "Only active accounts are charged.",
       "canceledHelper": "The cancellation date is recorded and counts toward this month’s churn.",
+      "billingExempt": "Billing-exempt account",
+      "billingExemptHelper": "For internal test accounts: no invoices, no blocking at the end of the trial or for late payment, no plan limit, and not counted in MRR.",
       "monthlyCharge": "Monthly fee"
     },
     "accountTypes": {
@@ -340,6 +342,7 @@
       "SUSPENDED": "Suspended",
       "CANCELED": "Canceled"
     },
+    "billingExemptChip": "Exempt",
     "errors": {
       "forbidden": "Only platform admins with the Admin role can change accounts.",
       "changedConcurrently": "This account was changed by someone else. Reload and try again.",

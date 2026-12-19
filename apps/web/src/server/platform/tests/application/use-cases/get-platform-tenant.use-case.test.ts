@@ -14,6 +14,7 @@ const tenant: PlatformTenant = {
   accountType: 'AGENCY',
   status: 'ACTIVE',
   canceledAt: null,
+  billingExempt: false,
   createdAt,
 }
 

@@ -113,5 +113,6 @@ export interface UpdateTenantAccountInput {
   tenantId: string
   accountType: TenantAccountType
   status: TenantStatus
+  billingExempt?: boolean
   actorId: string | null
 }

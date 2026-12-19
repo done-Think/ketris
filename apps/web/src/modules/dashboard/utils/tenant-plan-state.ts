@@ -1,12 +1,17 @@
-import type { ApiTenantAccess } from '../types/tenant-access'
-import type { ApiTenantSubscription, TenantPlanState } from '../types/tenant-plan'
+import type { TenantPlanState, TenantPlanStateParams } from '../types/tenant-plan'
 
-export function tenantPlanState(
-  subscription: ApiTenantSubscription,
-  access?: ApiTenantAccess,
-): TenantPlanState {
+export function tenantPlanState({
+  billingExempt,
+  subscription,
+  access,
+}: TenantPlanStateParams): TenantPlanState {
+  if (billingExempt) return 'EXEMPT'
   if (subscription.active) return 'ACTIVE'
   if (subscription.status === 'PENDING') return 'PENDING'
   if (!access?.trialEndsAt) return 'REQUIRED'
   return access.trialExpired ? 'EXPIRED' : 'TRIAL'
+}
+
+export function needsPlanPayment(state: TenantPlanState): boolean {
+  return state !== 'EXEMPT' && state !== 'ACTIVE'
 }

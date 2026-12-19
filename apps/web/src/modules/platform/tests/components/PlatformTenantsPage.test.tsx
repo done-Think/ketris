@@ -29,6 +29,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt: '2026-09-01T12:00:00Z',
     monthlyCharge: {
       usageUnit: 'BROKERS',
@@ -47,6 +48,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'BROKER',
     status: 'TRIAL',
     canceledAt: null,
+    billingExempt: false,
     createdAt: '2026-10-02T12:00:00Z',
     monthlyCharge: {
       usageUnit: 'PROPERTIES',
@@ -141,6 +143,16 @@ describe('PlatformTenantsPage', () => {
     expect(await screen.findByText(/R\$\s*99,99 \+ 2 imóveis extras \(R\$\s*19,98\)/)).toBeVisible()
   })
 
+  it('marks the exempt account in the monthly fee column instead of a fee', () => {
+    vi.mocked(useTenantsPage).mockImplementation(
+      serverPage([{ ...tenants[0], billingExempt: true, monthlyCharge: null }]),
+    )
+    renderPage()
+
+    const row = screen.getByRole('row', { name: new RegExp(tenants[0].name) })
+    expect(within(row).getByText('Isenta')).toBeVisible()
+  })
+
   it('counts the accounts by status in the tabs and filters by them', async () => {
     const user = setupUser()
     renderPage()
@@ -221,6 +233,7 @@ describe('PlatformTenantsPage', () => {
       tenantId: 'roberto',
       accountType: 'INDIVIDUAL',
       status: 'CANCELED',
+      billingExempt: false,
     })
     expect(enqueueSnackbar).toHaveBeenCalledWith('Conta atualizada.', { variant: 'success' })
   })

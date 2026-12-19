@@ -25,6 +25,7 @@ export function subscriptionTenant(
     accountType,
     status,
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   }
 }

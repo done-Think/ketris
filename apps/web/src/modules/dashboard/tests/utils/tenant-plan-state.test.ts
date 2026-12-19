@@ -1,35 +1,57 @@
 import { describe, expect, it } from 'vitest'
 
-import { tenantPlanState } from '../../utils/tenant-plan-state'
+import type { TenantPlanStateParams } from '../../types/tenant-plan'
+import { needsPlanPayment, tenantPlanState } from '../../utils/tenant-plan-state'
 import { apiExpiredTrialAccess, apiTrialSubscription } from '../fixtures/dashboard'
 
-const validTrial = { ...apiExpiredTrialAccess, trialExpired: false }
+const stateOf = (params: Partial<TenantPlanStateParams> = {}) =>
+  tenantPlanState({ billingExempt: false, subscription: apiTrialSubscription, ...params })
 
 describe('tenantPlanState', () => {
+  it('puts the billing exemption before everything else', () => {
+    expect(
+      stateOf({
+        billingExempt: true,
+        subscription: { ...apiTrialSubscription, status: 'PENDING' },
+        access: apiExpiredTrialAccess,
+      }),
+    ).toBe('EXEMPT')
+  })
+
   it('puts an active subscription before the trial', () => {
     expect(
-      tenantPlanState(
-        { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
-        apiExpiredTrialAccess,
-      ),
+      stateOf({
+        subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+        access: apiExpiredTrialAccess,
+      }),
     ).toBe('ACTIVE')
   })
 
   it('puts a pending payment before the trial', () => {
     expect(
-      tenantPlanState({ ...apiTrialSubscription, status: 'PENDING' }, apiExpiredTrialAccess),
+      stateOf({
+        subscription: { ...apiTrialSubscription, status: 'PENDING' },
+        access: apiExpiredTrialAccess,
+      }),
     ).toBe('PENDING')
   })
 
   it('separates a valid trial from an expired one', () => {
-    expect(tenantPlanState(apiTrialSubscription, validTrial)).toBe('TRIAL')
-    expect(tenantPlanState(apiTrialSubscription, apiExpiredTrialAccess)).toBe('EXPIRED')
+    expect(stateOf({ access: { ...apiExpiredTrialAccess, trialExpired: false } })).toBe('TRIAL')
+    expect(stateOf({ access: apiExpiredTrialAccess })).toBe('EXPIRED')
   })
 
   it('asks for the subscription when the account has no trial', () => {
-    expect(tenantPlanState(apiTrialSubscription)).toBe('REQUIRED')
-    expect(tenantPlanState(apiTrialSubscription, { trialEndsAt: null, trialExpired: false })).toBe(
-      'REQUIRED',
+    expect(stateOf()).toBe('REQUIRED')
+    expect(stateOf({ access: { trialEndsAt: null, trialExpired: false } })).toBe('REQUIRED')
+  })
+})
+
+describe('needsPlanPayment', () => {
+  it('asks for payment only when the account is neither exempt nor active', () => {
+    expect((['EXEMPT', 'ACTIVE'] as const).some(needsPlanPayment)).toBe(false)
+    expect((['PENDING', 'TRIAL', 'EXPIRED', 'REQUIRED'] as const).every(needsPlanPayment)).toBe(
+      true,
     )
   })
 })

@@ -45,6 +45,7 @@ describe('Assinatura do Ketris (integração)', () => {
     status: TenantStatus = 'TRIAL',
     cpf: string | null = '52998224725',
     trialEndsAt: Date | null = null,
+    billingExempt = false,
   ) {
     const tenant = await prisma.tenant.create({
       data: {
@@ -53,6 +54,7 @@ describe('Assinatura do Ketris (integração)', () => {
         accountType: 'BROKER',
         status,
         trialEndsAt,
+        billingExempt,
       },
     })
     tenantIds.push(tenant.id)
@@ -186,6 +188,19 @@ describe('Assinatura do Ketris (integração)', () => {
       payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
     })
 
+    expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
+    expect(await statusOf(account.draftId)).toBe('PUBLISHED')
+  })
+
+  it('lets a billing-exempt account publish after the trial and never charges it', async () => {
+    enableAsaas()
+    const account = await seedAccount('TRIAL', undefined, new Date(Date.now() - 1000), true)
+
+    const started = await subscribe(account.ownerToken)
+
+    expect(started.status).toBe(409)
+    expect((await started.json()).error.code).toBe('SUBSCRIPTION_BILLING_EXEMPT')
+    expect(AsaasSubscriptionGateway.prototype.createMonthlySubscription).not.toHaveBeenCalled()
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
     expect(await statusOf(account.draftId)).toBe('PUBLISHED')
   })

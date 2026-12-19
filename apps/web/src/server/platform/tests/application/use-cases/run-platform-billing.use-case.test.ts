@@ -21,7 +21,16 @@ function tenant(
   accountType: TenantAccountType = 'AGENCY',
   slug = id,
 ): PlatformTenant {
-  return { id, name: `Conta ${id}`, slug, accountType, status, canceledAt: null, createdAt }
+  return {
+    id,
+    name: `Conta ${id}`,
+    slug,
+    accountType,
+    status,
+    canceledAt: null,
+    billingExempt: false,
+    createdAt,
+  }
 }
 
 function trial(id: string, slug = id): TrialTenant {
@@ -125,6 +134,17 @@ describe('RunPlatformBillingUseCase', () => {
         total: 239.97,
       }),
     ])
+  })
+
+  it('não fatura nem suspende a conta isenta, mesmo ativa e com fatura vencida', async () => {
+    const { useCase, subscriptions } = createUseCase({
+      tenants: [{ ...tenant('a1', 'ACTIVE'), billingExempt: true }],
+      overdue: ['a1'],
+      autoSuspension: true,
+    })
+
+    expect(await useCase.execute()).toEqual({ invoicesCreated: 0, suspended: 0 })
+    expect(subscriptions.suspendForNonpayment).not.toHaveBeenCalled()
   })
 
   it('não grava nada quando todas as contas já têm a fatura do mês', async () => {

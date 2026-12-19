@@ -41,7 +41,7 @@ export function TenantPlanPage() {
         {planQuery.isError || subscriptionQuery.isError ? (
           <Alert severity="error">{t('loadError')}</Alert>
         ) : null}
-        {plan ? <PlanUsageAlert capacity={plan.capacity} /> : null}
+        {plan && !plan.billingExempt ? <PlanUsageAlert capacity={plan.capacity} /> : null}
         {isLoading ? <PanelSkeleton height={320} /> : null}
         {!isLoading && plan && subscription ? (
           <TenantPlanOverview
@@ -56,7 +56,7 @@ export function TenantPlanPage() {
         {startSubscription.isError ? (
           <SubscriptionStartError error={startSubscription.error} />
         ) : null}
-        {startSubscription.data && !subscription?.active ? (
+        {startSubscription.data && !subscription?.active && !plan?.billingExempt ? (
           <SubscriptionPaymentPanel
             paymentMethod={startSubscription.variables}
             started={startSubscription.data}

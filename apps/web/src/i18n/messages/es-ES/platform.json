@@ -327,6 +327,8 @@
       "status": "Situación",
       "statusHelper": "Solo se cobran las cuentas activas.",
       "canceledHelper": "La fecha de cancelación se registra y cuenta en el churn de este mes.",
+      "billingExempt": "Cuenta exenta de cobro y bloqueo",
+      "billingExemptHelper": "Para cuentas internas de prueba: no recibe facturas, no se bloquea al terminar la prueba ni por atraso, no tiene límite del plan y no entra en el MRR.",
       "monthlyCharge": "Mensualidad"
     },
     "accountTypes": {
@@ -340,6 +342,7 @@
       "SUSPENDED": "Suspendida",
       "CANCELED": "Cancelada"
     },
+    "billingExemptChip": "Exenta",
     "errors": {
       "forbidden": "Solo los administradores de la plataforma con la función Admin pueden cambiar cuentas.",
       "changedConcurrently": "Otra persona cambió esta cuenta. Recarga e inténtalo de nuevo.",

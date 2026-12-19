@@ -60,7 +60,13 @@ export type SubscriptionPaymentPanelProps = {
   started: ApiStartTenantSubscriptionResponse
 }
 
-export type TenantPlanState = 'ACTIVE' | 'PENDING' | 'TRIAL' | 'EXPIRED' | 'REQUIRED'
+export type TenantPlanState = 'EXEMPT' | 'ACTIVE' | 'PENDING' | 'TRIAL' | 'EXPIRED' | 'REQUIRED'
+
+export type TenantPlanStateParams = {
+  billingExempt: boolean
+  subscription: ApiTenantSubscription
+  access?: ApiTenantAccess
+}
 
 export type TenantPlanHeroProps = {
   state: TenantPlanState

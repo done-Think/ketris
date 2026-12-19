@@ -27,6 +27,7 @@ export const PATCH = withErrorHandling(
       tenantId: id,
       accountType: body.accountType,
       status: body.status,
+      billingExempt: body.billingExempt,
       actorId: actor.id,
     })
 

@@ -13,6 +13,8 @@ de imóvel não faz parte desta integração.
 - Com o teste vencido, `POST /api/properties/{id}/publish` responde `409 TRIAL_EXPIRED`. Nas outras contas
   sem assinatura, responde `402 SUBSCRIPTION_REQUIRED`. Nos dois casos, o imóvel
   continua `DRAFT`. Permissões e campos obrigatórios são checados antes.
+- A conta isenta de cobrança (`billingExempt`, marcada pelo super admin) publica sem assinatura
+  enquanto estiver `TRIAL` ou `ACTIVE`. Se tentar assinar, recebe `409 SUBSCRIPTION_BILLING_EXEMPT`.
 - O webhook só ativa uma conta `TRIAL`. Uma conta suspensa ou cancelada continua nas mãos do super
   admin, mesmo que o pagamento seja confirmado.
 - O webhook responde com sucesso e ignora eventos repetidos e pagamentos sem assinatura, para o Asaas

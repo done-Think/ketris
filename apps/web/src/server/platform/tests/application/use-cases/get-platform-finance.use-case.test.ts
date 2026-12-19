@@ -36,6 +36,7 @@ describe('GetPlatformFinanceUseCase', () => {
           accountType: 'BROKER',
           status: 'ACTIVE',
           canceledAt: null,
+          billingExempt: false,
           createdAt,
         },
         {
@@ -45,6 +46,17 @@ describe('GetPlatformFinanceUseCase', () => {
           accountType: 'AGENCY',
           status: 'ACTIVE',
           canceledAt: null,
+          billingExempt: false,
+          createdAt,
+        },
+        {
+          id: 'x',
+          name: 'Conta interna isenta',
+          slug: 'conta-interna',
+          accountType: 'AGENCY',
+          status: 'ACTIVE',
+          canceledAt: null,
+          billingExempt: true,
           createdAt,
         },
         {
@@ -54,6 +66,7 @@ describe('GetPlatformFinanceUseCase', () => {
           accountType: 'AGENCY',
           status: 'ACTIVE',
           canceledAt: null,
+          billingExempt: false,
           createdAt,
         },
       ]),
@@ -110,6 +123,7 @@ describe('GetPlatformFinanceUseCase', () => {
           accountType: 'AGENCY',
           status: 'ACTIVE',
           canceledAt: null,
+          billingExempt: false,
           createdAt,
         },
         {
@@ -119,6 +133,7 @@ describe('GetPlatformFinanceUseCase', () => {
           accountType: 'AGENCY',
           status: 'ACTIVE',
           canceledAt: null,
+          billingExempt: false,
           createdAt,
         },
       ]),
@@ -184,12 +199,19 @@ describe('GetPlatformFinanceUseCase', () => {
       accountType: 'BROKER' as const,
       status: 'TRIAL' as const,
       canceledAt: null,
+      billingExempt: false,
       createdAt,
       trialEndsAt: new Date('2026-12-18T12:00:00.000Z'),
     }
     const renters = { ...trial, id: 'r', slug: 'locatarios' }
     const ended = { ...trial, id: 'e', trialEndsAt: new Date('2026-12-15T14:59:00.000Z') }
-    const repository = subscriptions({ accounts: 2, amount: 349.98 }, [ended, trial, renters])
+    const exempt = { ...ended, id: 'x', slug: 'conta-interna', billingExempt: true }
+    const repository = subscriptions({ accounts: 2, amount: 349.98 }, [
+      ended,
+      exempt,
+      trial,
+      renters,
+    ])
     const tenantRepository: PlatformTenantRepository = {
       findMany: vi.fn().mockResolvedValue([]),
       findById: vi.fn(),

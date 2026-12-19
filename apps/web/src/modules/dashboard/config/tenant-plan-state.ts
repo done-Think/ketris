@@ -2,12 +2,14 @@ import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
 import HourglassBottomRounded from '@mui/icons-material/HourglassBottomRounded'
 import HourglassTopRounded from '@mui/icons-material/HourglassTopRounded'
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded'
+import VerifiedRounded from '@mui/icons-material/VerifiedRounded'
 import WorkspacePremiumRounded from '@mui/icons-material/WorkspacePremiumRounded'
 import type { ChipProps } from '@mui/material'
 
 import type { TenantPlanState } from '../types/tenant-plan'
 
 export const tenantPlanStateColors = {
+  EXEMPT: 'success',
   ACTIVE: 'success',
   PENDING: 'warning',
   TRIAL: 'info',
@@ -16,6 +18,7 @@ export const tenantPlanStateColors = {
 } as const satisfies Record<TenantPlanState, ChipProps['color']>
 
 export const tenantPlanStateIcons = {
+  EXEMPT: VerifiedRounded,
   ACTIVE: CheckCircleRounded,
   PENDING: ScheduleRounded,
   TRIAL: HourglassTopRounded,

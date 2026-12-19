@@ -139,6 +139,15 @@ export class SubscriptionAlreadyActiveError extends AppError {
   }
 }
 
+export class SubscriptionBillingExemptError extends AppError {
+  constructor() {
+    super('Esta conta é isenta de cobrança e não precisa de assinatura.', {
+      status: 409,
+      code: 'SUBSCRIPTION_BILLING_EXEMPT',
+    })
+  }
+}
+
 export class SubscriptionPayerIncompleteError extends AppError {
   constructor() {
     super('Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta.', {
