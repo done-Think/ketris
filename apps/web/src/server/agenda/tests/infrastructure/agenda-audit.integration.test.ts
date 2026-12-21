@@ -16,8 +16,8 @@ afterEach(async () => {
   for (const id of tenants.splice(0)) await prisma.tenant.delete({ where: { id } })
 })
 
-describe('histórico transacional de Agenda', () => {
-  it('registra as quatro operações, com tenant, autor e motivo do cancelamento', async () => {
+describe('transactional Agenda history', () => {
+  it('records the four operations, with tenant, author and cancellation reason', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await repository.update(tenantId, event.id, { title: 'Novo título' }, undefined, userId)
@@ -53,7 +53,7 @@ describe('histórico transacional de Agenda', () => {
     expect(stored.canceledAt).toBeInstanceOf(Date)
   })
 
-  it('reverte a edição quando o histórico não pode registrar o autor', async () => {
+  it('rolls back the edit when the history cannot record the author', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await expect(
@@ -71,7 +71,7 @@ describe('histórico transacional de Agenda', () => {
     expect(await prisma.agendaEventAudit.count({ where: { eventId: event.id } })).toBe(1)
   })
 
-  it('reverte o cancelamento se a auditoria falhar e não grava eventos em outro tenant', async () => {
+  it('rolls back the cancellation when the audit fails and does not save events in another tenant', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await expect(
@@ -96,7 +96,7 @@ describe('histórico transacional de Agenda', () => {
     expect(await prisma.agendaEventAudit.count({ where: { tenantId: other.tenantId } })).toBe(0)
   })
 
-  it('bloqueia exclusão física do responsável e preserva inativação e eventos', async () => {
+  it('blocks the hard delete of the responsible user and keeps the deactivation and events', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await expect(prisma.user.delete({ where: { id: userId } })).rejects.toMatchObject({
@@ -111,7 +111,7 @@ describe('histórico transacional de Agenda', () => {
   })
 })
 
-it('prioriza o vínculo da conta no tenant mesmo quando há um locatário com o mesmo e-mail em outro tenant', async () => {
+it('prefers the account membership in the tenant even when a renter in another tenant has the same email', async () => {
   const local = await fixture(),
     foreign = await fixture()
   const manager = await prisma.user.findUniqueOrThrow({ where: { id: local.userId } })
@@ -131,7 +131,7 @@ it('prioriza o vínculo da conta no tenant mesmo quando há um locatário com o 
   expect(event.ownerUserId).not.toBe(renter.id)
 })
 
-it('registra o autor real quando ele difere do responsável pelo evento', async () => {
+it('records the real author when it differs from the responsible user of the event', async () => {
   const { tenantId, userId } = await fixture()
   const responsible = await prisma.user.create({
     data: {

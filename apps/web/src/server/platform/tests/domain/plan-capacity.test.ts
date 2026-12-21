@@ -16,7 +16,7 @@ const individual: PlatformPlan = {
 const agency: PlatformPlan = { ...individual, accountType: 'AGENCY', monthlyPrice: 199.99 }
 
 describe('planCapacity', () => {
-  it('conta imóveis para pessoa física e corretores para imobiliária', () => {
+  it('counts properties for an individual and brokers for an agency', () => {
     const usage = { properties: 4, brokers: 9 }
 
     expect(planCapacity(individual, usage)).toMatchObject({
@@ -36,18 +36,18 @@ describe('planCapacity', () => {
     [8, 'NEAR_LIMIT'],
     [10, 'LIMIT_REACHED'],
     [12, 'LIMIT_REACHED'],
-  ] as const)('com %i de 10 imóveis a situação é %s', (properties, state) => {
+  ] as const)('with %i of 10 properties the state is %s', (properties, state) => {
     expect(planCapacity(individual, { properties, brokers: 0 }).state).toBe(state)
   })
 
-  it('avisa quando falta 1 unidade, mesmo abaixo de 80% do plano', () => {
+  it('warns when 1 unit is left, even below 80% of the plan', () => {
     const small = { ...individual, includedUnits: 3 }
 
     expect(planCapacity(small, { properties: 1, brokers: 0 }).state).toBe('AVAILABLE')
     expect(planCapacity(small, { properties: 2, brokers: 0 }).state).toBe('NEAR_LIMIT')
   })
 
-  it('só bloqueia o excedente nos planos sem preço por unidade extra', () => {
+  it('blocks the overage only in plans without a price per extra unit', () => {
     expect(planCapacity(individual, { properties: 0, brokers: 0 }).blocksOverage).toBe(true)
     expect(
       planCapacity({ ...individual, extraUnitPrice: 9.99 }, { properties: 0, brokers: 0 })
@@ -57,7 +57,7 @@ describe('planCapacity', () => {
 })
 
 describe('allowsAdditionalUnits', () => {
-  it('permite até completar o plano e recusa o que passar dele', () => {
+  it('allows units up to the plan size and rejects what goes over it', () => {
     const capacity = planCapacity(individual, { properties: 9, brokers: 0 })
 
     expect(allowsAdditionalUnits(capacity, 1)).toBe(true)
@@ -67,7 +67,7 @@ describe('allowsAdditionalUnits', () => {
     )
   })
 
-  it('sempre permite quando o plano cobra o excedente', () => {
+  it('always allows when the plan charges the overage', () => {
     const capacity = planCapacity(
       { ...individual, extraUnitPrice: 9.99 },
       { properties: 50, brokers: 0 },

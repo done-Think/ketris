@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { normalizeAgendaEventLinks } from '../../domain/agenda-event-links'
 
 describe('normalizeAgendaEventLinks', () => {
-  it('normaliza e remove e-mails duplicados de participantes', () => {
+  it('normalizes participant emails and removes duplicates', () => {
     expect(
       normalizeAgendaEventLinks({
         ownerEmail: '  Ana@Ketris.Dev ',
@@ -15,7 +15,7 @@ describe('normalizeAgendaEventLinks', () => {
     })
   })
 
-  it('preserva a semântica de edição: omitido mantém, null remove dono, [] remove participantes', () => {
+  it('keeps the edit semantics: omitted keeps, null removes the owner, [] removes the participants', () => {
     expect(normalizeAgendaEventLinks({})).toEqual({
       ownerEmail: undefined,
       participantEmails: undefined,

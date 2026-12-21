@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest'
 import { AgendaEventCard } from '../../components/agenda-dashboard/AgendaEventCard'
 import { agendaEventFixture } from '../fixtures/agenda-event'
 
-it('abre o evento original por um controle com nome acessível', async () => {
+it('opens the original event through a control with an accessible name', async () => {
   const event = agendaEventFixture({
     title: 'Visita ao apartamento',
     participant: 'Ana',
@@ -19,7 +19,7 @@ it('abre o evento original por um controle com nome acessível', async () => {
   expect(screen.getByText('12:00 – 13:00')).toBeVisible()
 })
 
-it('mostra no nome acessível o resultado registrado', () => {
+it('shows the recorded outcome in the accessible name', () => {
   render(
     <AgendaEventCard
       event={agendaEventFixture({ title: 'Visita', status: 'COMPLETED', tone: 'success' })}
@@ -30,7 +30,7 @@ it('mostra no nome acessível o resultado registrado', () => {
   expect(screen.getByRole('button', { name: 'Abrir Visita (Realizado)' })).toBeVisible()
 })
 
-it('destaca evento que já terminou sem resultado registrado', () => {
+it('highlights an event that has ended without a recorded outcome', () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2031-03-01T13:00:00-03:00'))
   render(

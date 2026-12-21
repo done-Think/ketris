@@ -74,7 +74,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     vi.useRealTimers()
   })
 
-  it('mantém a duração original quando durationMinutes não é informado', async () => {
+  it('keeps the original duration when durationMinutes is not given', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
     const newStart = NEW_VALID_INICIO
@@ -97,7 +97,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     )
   })
 
-  it('usa a nova duração quando informada', async () => {
+  it('uses the new duration when given', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
     const newStart = NEW_VALID_INICIO
@@ -121,7 +121,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     )
   })
 
-  it('o RENTER não remarca evento criado por outra pessoa', async () => {
+  it('the RENTER cannot reschedule an event created by another person', async () => {
     const deps = createDeps()
     vi.mocked(deps.agendaEventRepository.findByScopeAndId).mockResolvedValue({
       id: 'event-1',
@@ -143,7 +143,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaEventNotFoundError quando o evento não existe', async () => {
+  it('throws AgendaEventNotFoundError when the event does not exist', async () => {
     const deps = createDeps({ findByTenantAndId: vi.fn().mockResolvedValue(null) })
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -157,7 +157,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     ).rejects.toThrow(AgendaEventNotFoundError)
   })
 
-  it('lança AgendaEventNotFoundError quando o reschedule não encontra o evento', async () => {
+  it('throws AgendaEventNotFoundError when the reschedule does not find the event', async () => {
     const deps = createDeps({ reschedule: vi.fn().mockResolvedValue(null) })
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -172,7 +172,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     ).rejects.toThrow(AgendaEventNotFoundError)
   })
 
-  it('lança AgendaEventConflictError quando o novo horário colide com outro evento do responsável', async () => {
+  it('throws AgendaEventConflictError when the new time overlaps another event of the responsible user', async () => {
     const deps = createDeps({ hasOverlap: vi.fn().mockResolvedValue(true) })
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -187,7 +187,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).not.toHaveBeenCalled()
   })
 
-  it('exclui o próprio evento da checagem de conflito', async () => {
+  it('leaves the event itself out of the conflict check', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
     const newStart = NEW_VALID_INICIO
@@ -208,7 +208,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     )
   })
 
-  it('lança AgendaOutsideBusinessHoursError ao reagendar para fora do horário comercial', async () => {
+  it('throws AgendaOutsideBusinessHoursError when rescheduling outside business hours', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -223,7 +223,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaMinimumAdvanceNoticeError ao reagendar para menos de 3 horas no futuro', async () => {
+  it('throws AgendaMinimumAdvanceNoticeError when rescheduling to less than 3 hours ahead', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -238,7 +238,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).not.toHaveBeenCalled()
   })
 
-  it('não reaplica a checagem de janela quando o horário permanece o mesmo', async () => {
+  it('does not apply the window check again when the time stays the same', async () => {
     const deps = createDeps()
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -261,7 +261,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     )
   })
 
-  it('lança AgendaVisitMinimumDurationError ao reagendar uma VISIT para menos de 30min', async () => {
+  it('throws AgendaVisitMinimumDurationError when rescheduling a VISIT to less than 30 minutes', async () => {
     const deps = createDeps({ findByTenantAndId: vi.fn().mockResolvedValue(existingVisitEvent) })
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -277,7 +277,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).not.toHaveBeenCalled()
   })
 
-  it('permite reagendar uma VISIT mantendo 30min ou mais', async () => {
+  it('allows rescheduling a VISIT that keeps 30 minutes or more', async () => {
     const deps = createDeps({ findByTenantAndId: vi.fn().mockResolvedValue(existingVisitEvent) })
     const useCase = new RescheduleAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -291,7 +291,7 @@ describe('RescheduleAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.reschedule).toHaveBeenCalled()
   })
 
-  it('não reagenda evento com resultado registrado', async () => {
+  it('does not reschedule an event with a recorded outcome', async () => {
     const deps = createDeps({
       findByTenantAndId: vi.fn().mockResolvedValue({ ...existingEvent, status: 'COMPLETED' }),
     })

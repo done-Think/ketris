@@ -21,7 +21,7 @@ const plan = (accountType: TenantAccountType, includedUnits: number, extraUnitPr
   updatedBy: null,
 })
 
-describe('GET /api/tenants/current/plan (integração)', () => {
+describe('GET /api/tenants/current/plan (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -91,7 +91,7 @@ describe('GET /api/tenants/current/plan (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('mostra ao dono o plano e o uso só da conta dele', async () => {
+  it('shows the owner the plan and the usage of their own account only', async () => {
     const account = await seedAccount('INDIVIDUAL', 4)
     await seedAccount('INDIVIDUAL', 1)
 
@@ -114,7 +114,7 @@ describe('GET /api/tenants/current/plan (integração)', () => {
     })
   })
 
-  it('conta corretores na imobiliária', async () => {
+  it('counts the brokers in the agency', async () => {
     const agency = await seedAccount('AGENCY', 3)
     await agency.token('AGENT')
 
@@ -123,7 +123,7 @@ describe('GET /api/tenants/current/plan (integração)', () => {
     expect(body.plan.capacity).toMatchObject({ usageUnit: 'BROKERS', used: 2, state: 'AVAILABLE' })
   })
 
-  it.each(['AGENT', 'PROPERTY_OWNER', 'RENTER'] as const)('responde 403 para %s', async (role) => {
+  it.each(['AGENT', 'PROPERTY_OWNER', 'RENTER'] as const)('returns 403 for %s', async (role) => {
     const agency = await seedAccount('AGENCY', 0)
 
     const response = await read(await agency.token(role))
@@ -132,7 +132,7 @@ describe('GET /api/tenants/current/plan (integração)', () => {
     expect((await response.json()).error.code).toBe('FORBIDDEN')
   })
 
-  it('responde 401 sem token', async () => {
+  it('returns 401 without a token', async () => {
     const response = await GET(new NextRequest('http://localhost/api/tenants/current/plan'))
 
     expect(response.status).toBe(401)
