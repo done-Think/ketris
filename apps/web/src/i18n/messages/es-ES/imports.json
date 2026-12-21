@@ -110,7 +110,7 @@
       },
       "contracts": {
         "label": "3. Contratos activos",
-        "description": "El contrato entra activo, sin pedir firma, con los cobros a partir de hoy. El código del inmueble debe ser de un inmueble ya importado.",
+        "description": "El contrato entra activo, sin pedir firma, con la misma regla de la activación manual: un inmueble de alquiler recibe los cobros mensuales desde hoy hasta el término; un inmueble en venta o en venta y alquiler pasa a vendido, con un único cobro. El código del inmueble debe ser de un inmueble ya importado.",
         "fileName": "plantilla-contratos.csv"
       }
     },

@@ -29,6 +29,16 @@ export interface ImportPreviewGridRow {
   issues: string[]
 }
 
+export interface ImportStepPanelProps {
+  kind: ImportKind
+  hidden: boolean
+}
+
+export interface ImportDropzoneProps {
+  disabled: boolean
+  onFile: (file: File) => void
+}
+
 export interface ImportPreviewGridProps {
   rows: ImportPreviewGridRow[]
 }
