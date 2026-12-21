@@ -2,6 +2,13 @@ import type { NextRequest } from 'next/server'
 
 import { AppError, UnauthorizedError } from '@server/shared/errors'
 import { isAuthenticationError } from '@server/security/authentication-errors'
+import { TrialExpiredError } from '@server/platform/public/trial-access'
+import { resolveRequestLocale } from '@server/shared/http/request-locale'
+import { validationMessage } from '@server/shared/http/validation-messages'
+import {
+  allowsApiRequestAfterTrial,
+  isTrialRestrictedRole,
+} from '@shared/lib/auth/trial-expired-access'
 
 import type { AccessTokenPayload, TokenService } from './application/ports/token-service.port'
 
@@ -16,6 +23,18 @@ export async function requireBearerAuth(
     throw new UnauthorizedError()
   }
 
+  const actor = await verifyToken(token, tokenService)
+  if (
+    actor.tenantTrialExpired &&
+    isTrialRestrictedRole(actor.role) &&
+    !allowsApiRequestAfterTrial(request.method, request.nextUrl.pathname)
+  )
+    throw new TrialExpiredError(validationMessage(resolveRequestLocale(request), 'trialExpired'))
+
+  return actor
+}
+
+async function verifyToken(token: string, tokenService: TokenService): Promise<AccessTokenPayload> {
   try {
     return await tokenService.verify(token)
   } catch (error) {

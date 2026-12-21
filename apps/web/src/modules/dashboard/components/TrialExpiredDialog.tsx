@@ -9,8 +9,11 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 import { LogoutToMarketplaceContext } from '@shared/lib/auth/logout-to-marketplace-context'
+import {
+  isTrialRestrictedRole,
+  trialExpiredModeForPath,
+} from '@shared/lib/auth/trial-expired-access'
 
-import { trialExpiredAllowedPaths, trialExpiredBlockedRoles } from '../config/trial-access'
 import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { styles } from '../styles/trial-expired-dialog.styles'
@@ -24,15 +27,13 @@ export function TrialExpiredDialog() {
   const logout = useContext(LogoutToMarketplaceContext)
   const { data: session } = useSession()
   const role = session?.scope === 'tenant' ? session.role : undefined
-  const isBlockedRole = trialExpiredBlockedRoles.some((blocked) => blocked === role)
+  const isBlockedRole = isTrialRestrictedRole(role)
   const isOwner = role === 'OWNER'
   const access = useTenantAccess(isBlockedRole).data
   const trialExpired = access?.trialExpired === true
   const planQuery = useTenantPlan(isOwner && trialExpired)
   const plan = planQuery.data
-  const isAllowedPath = trialExpiredAllowedPaths.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  )
+  const isAllowedPath = trialExpiredModeForPath(pathname) === 'open'
 
   if (!trialExpired || isAllowedPath || !access.trialEndsAt) return null
 

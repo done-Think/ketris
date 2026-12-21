@@ -1,5 +1,6 @@
 import type { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
 import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '@shared/config/api-contract'
+import { allowsApiRequestAfterTrial } from '@shared/lib/auth/trial-expired-access'
 
 type OpenAPIObject = ReturnType<OpenApiGeneratorV3['generateDocument']>
 type PathItem = NonNullable<OpenAPIObject['paths'][string]>
@@ -17,6 +18,21 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const
 const ERROR_RESPONSE = { $ref: '#/components/schemas/ErrorResponse' }
 const CLIENT_UPDATE_DESCRIPTION =
   'CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.'
+const TRIAL_EXPIRED_DESCRIPTION =
+  'TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado.'
+
+function addConflict(responses: Responses, code: string, description: string): void {
+  const conflict = responses['409']
+  if (conflict !== undefined && !isInlineResponse(conflict)) return
+  responses['409'] = conflict
+    ? {
+        ...conflict,
+        description: conflict.description.includes(code)
+          ? conflict.description
+          : `${conflict.description} Também usado para ${description}`,
+      }
+    : { description }
+}
 
 /** Ordem e descrição das seções exibidas no Swagger UI. */
 export const OPENAPI_TAGS: { name: string; description: string }[] = [
@@ -113,17 +129,15 @@ export function standardizeOpenApiDocument(
               'Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação.',
           },
         ]
-        const conflict = responses['409']
-        if (conflict === undefined || isInlineResponse(conflict))
-          responses['409'] = conflict
-            ? {
-                ...conflict,
-                description: conflict.description.includes('CLIENT_UPDATE_REQUIRED')
-                  ? conflict.description
-                  : `${conflict.description} Também usado para ${CLIENT_UPDATE_DESCRIPTION}`,
-              }
-            : { description: CLIENT_UPDATE_DESCRIPTION }
+        addConflict(responses, 'CLIENT_UPDATE_REQUIRED', CLIENT_UPDATE_DESCRIPTION)
       }
+
+      if (
+        hasBearer(operation) &&
+        !isPlatformPath(pathname) &&
+        !allowsApiRequestAfterTrial(method, `/api${pathname}`)
+      )
+        addConflict(responses, 'TRIAL_EXPIRED', TRIAL_EXPIRED_DESCRIPTION)
 
       if (!isBinaryMediaPath(pathname))
         for (const [status, response] of Object.entries(responses))

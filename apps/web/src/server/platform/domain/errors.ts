@@ -177,8 +177,8 @@ export class PaymentGatewayError extends AppError {
 }
 
 export class TrialExpiredError extends AppError {
-  constructor() {
-    super('O teste grátis terminou. Ative o plano para continuar.', {
+  constructor(message = 'O teste grátis terminou. Ative o plano para continuar.') {
+    super(message, {
       status: 409,
       code: 'TRIAL_EXPIRED',
     })
