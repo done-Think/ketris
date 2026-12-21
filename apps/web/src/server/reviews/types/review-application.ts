@@ -1,6 +1,6 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
 
-import type { ReviewCriterion, ReviewScoreInput } from './review'
+import type { ReviewCriterion, ReviewRating, ReviewScoreInput } from './review'
 
 export type ReviewSubjectType = 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
 export type ReviewSourceType = 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
@@ -94,4 +94,65 @@ export interface UpdateReviewInput {
   reviewId: string
   scores: ReviewScoreInput[]
   comment?: string | null
+}
+
+export interface SubjectScores {
+  subjectId: string
+  reviewScores: number[][]
+}
+
+export interface SubjectScoresQuery {
+  tenantId: string
+  subjectType: ReviewSubjectType
+  subjectIds: string[]
+}
+
+export interface TenantReviewRatingsInput {
+  actor: ReviewActor
+  subjectType: ReviewSubjectType
+  subjectIds: string[]
+}
+
+export interface PublicReviewRatingsInput {
+  tenantId: string
+  subjectType: ReviewSubjectType
+  subjectIds: string[]
+}
+
+export interface SubjectRating {
+  subjectId: string
+  rating: ReviewRating
+}
+
+export interface PublicSubjectRating {
+  subjectId: string
+  rating: ReviewRating | null
+}
+
+export interface ReviewComment {
+  id: string
+  comment: string
+  authorRole: UserRole
+  scores: number[]
+  createdAt: Date
+}
+
+export interface ReviewCommentsQuery {
+  tenantId: string
+  subject: ReviewSubject
+  limit: number
+}
+
+export interface ListReviewCommentsInput {
+  actor: ReviewActor
+  subject: ReviewSubject
+  limit?: number
+}
+
+export interface ReviewCommentView {
+  id: string
+  comment: string
+  authorRole: UserRole
+  score: number | null
+  createdAt: Date
 }

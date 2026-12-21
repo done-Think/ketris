@@ -57,6 +57,8 @@ export function createReviewRepository(
     update: vi.fn(async (changes) =>
       storedReview({ scores: changes.scores, comment: changes.comment }),
     ),
+    listPublishedScores: vi.fn().mockResolvedValue([]),
+    listRecentComments: vi.fn().mockResolvedValue([]),
     ...overrides,
   }
 }
