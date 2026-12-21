@@ -1,0 +1,22 @@
+import 'server-only'
+
+import type { ReviewSourceGateway } from './application/ports/review-source-gateway.port'
+import { CreateReviewUseCase } from './application/use-cases/create-review.use-case'
+import { GetPublicReviewRatingsUseCase } from './application/use-cases/get-public-review-ratings.use-case'
+import { GetTenantReviewRatingsUseCase } from './application/use-cases/get-tenant-review-ratings.use-case'
+import { ListReviewCommentsUseCase } from './application/use-cases/list-review-comments.use-case'
+import { UpdateReviewUseCase } from './application/use-cases/update-review.use-case'
+import { PrismaReviewRepository } from './infrastructure/prisma-review.repository'
+import { RateLimitReviewAttemptLimiter } from './infrastructure/rate-limit-review-attempt-limiter'
+
+const repository = new PrismaReviewRepository()
+const limiter = new RateLimitReviewAttemptLimiter()
+
+export const reviewsContainer = {
+  createReviewUseCase: (sources: readonly ReviewSourceGateway[]) =>
+    new CreateReviewUseCase(repository, sources, limiter),
+  updateReviewUseCase: new UpdateReviewUseCase(repository, limiter),
+  getTenantReviewRatingsUseCase: new GetTenantReviewRatingsUseCase(repository),
+  getPublicReviewRatingsUseCase: new GetPublicReviewRatingsUseCase(repository),
+  listReviewCommentsUseCase: new ListReviewCommentsUseCase(repository),
+}
