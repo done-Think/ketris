@@ -239,7 +239,7 @@ describe('UpdateUserUseCase', () => {
     expect(other.userRepository.update).not.toHaveBeenCalled()
   })
 
-  it('não promove o proprietário de imóvel a corretor quando o plano está cheio', async () => {
+  it('does not promote the property owner to broker when the plan is full', async () => {
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue({ ...owner, id: 'user-2', role: 'PROPERTY_OWNER' }),
     })
@@ -260,7 +260,7 @@ describe('UpdateUserUseCase', () => {
     expect(deps.userRepository.update).not.toHaveBeenCalled()
   })
 
-  it('troca o papel entre corretor e gestão sem consultar o plano, pois o uso não muda', async () => {
+  it('switches the role between broker and management without checking the plan, because the usage does not change', async () => {
     const deps = createDeps({
       findById: vi.fn().mockResolvedValue({ ...owner, id: 'user-2', role: 'AGENT' }),
     })

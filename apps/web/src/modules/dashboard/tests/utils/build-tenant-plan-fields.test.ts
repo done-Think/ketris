@@ -8,7 +8,7 @@ const t = (key: string, values?: Record<string, string | number>) =>
 const money = (value: number) => `R$ ${value.toFixed(2)}`
 
 describe('buildTenantPlanFields', () => {
-  it('monta as linhas do plano que bloqueia o excedente', () => {
+  it('builds the rows of a plan that blocks overage', () => {
     expect(buildTenantPlanFields({ plan: apiTenantPlan, t, money })).toEqual([
       {
         label: 'fields.accountType',
@@ -24,7 +24,7 @@ describe('buildTenantPlanFields', () => {
     ])
   })
 
-  it('mostra o preço da unidade extra e a mensalidade com os extras quando o plano cobra excedente', () => {
+  it('shows the extra unit price and the monthly fee with the extras when the plan charges overage', () => {
     const fields = buildTenantPlanFields({
       plan: {
         ...apiTenantPlan,

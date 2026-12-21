@@ -12,7 +12,7 @@ import { POST } from '../../../../members/[id]/activate/route'
 
 const updatedAt = new Date('2026-12-01T00:00:00.000Z')
 
-describe('POST /api/team/members/{id}/activate com o limite do plano (integração)', () => {
+describe('POST /api/team/members/{id}/activate with the plan limit (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -81,7 +81,7 @@ describe('POST /api/team/members/{id}/activate com o limite do plano (integraç�
     await prisma.$disconnect()
   })
 
-  it('recusa reativar o corretor quando a imobiliária já usa todas as vagas', async () => {
+  it('refuses to reactivate the broker when the agency already uses all the slots', async () => {
     const full = await seedAgency(2)
 
     const response = await activate(full.ownerToken, full.inactiveId)
@@ -91,7 +91,7 @@ describe('POST /api/team/members/{id}/activate com o limite do plano (integraç�
     expect(await isActive(full.inactiveId)).toBe(false)
   })
 
-  it('reativa o corretor quando ainda há vaga no plano', async () => {
+  it('reactivates the broker when the plan still has room', async () => {
     const agency = await seedAgency(1)
 
     expect((await activate(agency.ownerToken, agency.inactiveId)).status).toBe(204)
