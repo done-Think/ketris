@@ -361,7 +361,8 @@ describe('PrismaReviewRepository', () => {
 
   it('soma a nota de cada corretor avaliado em separado', async () => {
     const brokers = [await createUser(ids.agency, 'AGENT'), await createUser(ids.agency, 'AGENT')]
-    for (const broker of brokers)
+    const otherBroker = await createUser(ids.agency, 'AGENT')
+    for (const broker of [...brokers, otherBroker])
       await repository.create(await newReview({ subject: { type: 'BROKER', id: broker } }))
 
     const scores = await repository.listPublishedScores({
