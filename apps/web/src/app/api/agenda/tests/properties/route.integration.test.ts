@@ -136,8 +136,8 @@ async function page(token: string, query = '') {
   )
 }
 
-describe('busca mínima e autorizada de imóveis de Agenda', () => {
-  it('pagina os dados sem revelar registros ou contagens de outro tenant', async () => {
+describe('minimal and authorized Agenda property search', () => {
+  it('paginates the data without revealing records or counts of another tenant', async () => {
     const first = await (await page(ownerToken, '?pageSize=25')).json(),
       second = await (await page(ownerToken, '?pageSize=25&page=2')).json()
     expect(first.total).toBe(27)
@@ -150,7 +150,7 @@ describe('busca mínima e autorizada de imóveis de Agenda', () => {
     ).toBe(true)
     expect(Object.keys(first.items[0]).sort()).toEqual(['id', 'label'])
   })
-  it.each(['agent', 'owner', 'renter'])('aplica a regra de acesso do %s', async (role) => {
+  it.each(['agent', 'owner', 'renter'])('applies the access rule of the %s', async (role) => {
     const token =
       role === 'agent' ? agentToken : role === 'owner' ? propertyOwnerToken : renterToken
     const response = await page(token)
@@ -159,7 +159,7 @@ describe('busca mínima e autorizada de imóveis de Agenda', () => {
     expect(body.items.map((item: { id: string }) => item.id)).toEqual([ownPropertyId])
     expect(body.total).toBe(1)
   })
-  it('busca no servidor e rejeita campos extras ou paginação inválida', async () => {
+  it('searches on the server and rejects extra fields or invalid pagination', async () => {
     const body = await (await page(ownerToken, '?search=autorizado')).json()
     expect(body.total).toBe(1)
     expect((await page(ownerToken, '?tenantId=forged')).status).toBe(400)
@@ -168,7 +168,7 @@ describe('busca mínima e autorizada de imóveis de Agenda', () => {
   })
 })
 
-it('não revela o resumo de um imóvel sem contrato na visão reduzida de um locatário vinculado ao evento', async () => {
+it('does not reveal the summary of a property without a contract in the reduced view of a renter linked to the event', async () => {
   const property = await prisma.property.findFirstOrThrow({
     where: { tenantId, title: 'Opção 00' },
   })
@@ -205,7 +205,7 @@ it('não revela o resumo de um imóvel sem contrato na visão reduzida de um loc
   expect(body.event).not.toHaveProperty('notes')
 })
 
-it('mostra ao corretor qual é o imóvel do evento atribuído a ele, sem dar acesso ao cadastro', async () => {
+it('shows the broker the property of the event assigned to them, without access to the property record', async () => {
   const property = await prisma.property.findFirstOrThrow({
     where: { tenantId, title: 'Opção 01' },
   })

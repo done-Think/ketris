@@ -42,14 +42,14 @@ it('marks a linked broker as read-only in actor-specific responses', () => {
   expect(toAgendaEventReadResponse(shared, 'AGENT', 'guest')).toMatchObject({ readOnly: true })
   expect(toAgendaEventReadResponse(shared, 'AGENT', 'agent')).toMatchObject({ readOnly: false })
 })
-it('integra nome e papel reais do criador na visão completa', () => {
+it('includes the real name and role of the creator in the full view', () => {
   expect(toAgendaEventResponse(event)).toMatchObject({
     createdById: 'manager',
     createdBy: { name: 'Marina', role: 'OWNER' },
     cancellationReason: 'Motivo privado',
   })
 })
-it('mantém a visão reduzida sem criador, contato, notas ou motivo de terceiros', () => {
+it('keeps the reduced view without the creator, contact, notes or third-party reason', () => {
   const response = toAgendaEventReadResponse(event, 'RENTER', 'renter')
   expect(response).not.toHaveProperty('createdBy')
   expect(response).not.toHaveProperty('createdById')

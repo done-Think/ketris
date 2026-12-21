@@ -25,7 +25,7 @@ function createDeps() {
 }
 
 describe('ListAgendaEventsUseCase', () => {
-  it('repassa o escopo do tenant, período e responsibleId pro repositório', async () => {
+  it('passes the tenant scope, period and responsibleId to the repository', async () => {
     const deps = createDeps()
     const useCase = new ListAgendaEventsUseCase(deps.agendaEventRepository)
 
@@ -47,7 +47,7 @@ describe('ListAgendaEventsUseCase', () => {
   })
 
   it.each(['OWNER', 'AGENT', 'PROPERTY_OWNER'] as const)(
-    'repassa o escopo de leitura do perfil %s',
+    'passes the read scope of the %s role',
     async (role) => {
       const deps = createDeps()
       const useCase = new ListAgendaEventsUseCase(deps.agendaEventRepository)
@@ -76,7 +76,7 @@ describe('ListAgendaEventsUseCase', () => {
     },
   )
 
-  it('lista para RENTER só pelo vínculo com o próprio usuário, combinado com os filtros', async () => {
+  it('lists for a RENTER only by the link to their own user, combined with the filters', async () => {
     const deps = createDeps()
     const useCase = new ListAgendaEventsUseCase(deps.agendaEventRepository)
 
@@ -99,8 +99,8 @@ describe('ListAgendaEventsUseCase', () => {
   })
 })
 
-describe('ListAgendaEventsUseCase · imóvel de outro corretor', () => {
-  it('mostra qual é o imóvel do evento atribuído ao corretor, sem liberar o cadastro', async () => {
+describe('ListAgendaEventsUseCase · property of another broker', () => {
+  it('shows the property of the event assigned to the broker, without access to the property record', async () => {
     const deps = createDeps()
     const assignedEvent = { id: 'event-1', propertyId: 'property-1' } as AgendaEvent
     vi.mocked(deps.agendaEventRepository.list).mockResolvedValue([assignedEvent])
