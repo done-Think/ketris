@@ -20,6 +20,16 @@ import { normalizeEmail } from '@server/shared/normalize-email'
 import type { PrismaUserRecord } from '../types/prisma-user'
 import type { UserDeactivationHook, UserDeparture } from '../types/user-deactivation-hook'
 
+const tenantAccessSelect = {
+  status: true,
+  name: true,
+  slug: true,
+  accountType: true,
+  cnpj: true,
+  trialEndsAt: true,
+  billingExempt: true,
+} as const
+
 function uniqueConflictError(error: unknown): Error | null {
   const target = uniqueViolation(error)
   if (target === null) return null
@@ -52,6 +62,8 @@ function toDomainUser(user: PrismaUserRecord): User {
     tenantCnpj: user.tenant.cnpj,
     tenantName: user.tenant.name,
     tenantSlug: user.tenant.slug,
+    tenantTrialEndsAt: user.tenant.trialEndsAt,
+    tenantBillingExempt: user.tenant.billingExempt,
   }
 }
 
@@ -66,7 +78,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
     const user = await prisma.user.findUnique({
       where: { id },
       include: {
-        tenant: { select: { status: true, name: true, slug: true, accountType: true, cnpj: true } },
+        tenant: { select: tenantAccessSelect },
       },
     })
 
@@ -77,7 +89,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
     const users = await prisma.user.findMany({
       where: { email: normalizeEmail(email), tenantId },
       include: {
-        tenant: { select: { status: true, name: true, slug: true, accountType: true, cnpj: true } },
+        tenant: { select: tenantAccessSelect },
       },
       take: 2,
     })
@@ -88,7 +100,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
     const users = await prisma.user.findMany({
       where: { email: normalizeEmail(email) },
       include: {
-        tenant: { select: { status: true, name: true, slug: true, accountType: true, cnpj: true } },
+        tenant: { select: tenantAccessSelect },
       },
       orderBy: { id: 'asc' },
     })
@@ -121,9 +133,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
           include: {
-            tenant: {
-              select: { status: true, name: true, slug: true, accountType: true, cnpj: true },
-            },
+            tenant: { select: tenantAccessSelect },
           },
         }),
         prisma.user.count({ where }),
@@ -138,7 +148,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
       where: { tenantId },
       orderBy: { createdAt: 'asc' },
       include: {
-        tenant: { select: { status: true, name: true, slug: true, accountType: true, cnpj: true } },
+        tenant: { select: tenantAccessSelect },
       },
     })
 
@@ -150,9 +160,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
       .$transaction(async (tx) => {
         const created = await tx.user.create({
           include: {
-            tenant: {
-              select: { status: true, name: true, slug: true, accountType: true, cnpj: true },
-            },
+            tenant: { select: tenantAccessSelect },
           },
           data: {
             tenantId: newUser.tenantId,
@@ -194,9 +202,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
         const credentialsChanged = Boolean(changes.passwordHash || changes.email || changes.role)
         const user = await tx.user.update({
           include: {
-            tenant: {
-              select: { status: true, name: true, slug: true, accountType: true, cnpj: true },
-            },
+            tenant: { select: tenantAccessSelect },
           },
           where: { id, tenantId: changes.tenantId },
           data: {
@@ -263,9 +269,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
     return prisma.$transaction(async (tx) => {
       const user = await tx.user.update({
         include: {
-          tenant: {
-            select: { status: true, name: true, slug: true, accountType: true, cnpj: true },
-          },
+          tenant: { select: tenantAccessSelect },
         },
         where: { id, tenantId },
         data: { active: false, sessionVersion: { increment: 1 } },
@@ -294,9 +298,7 @@ export class PrismaUserRepository implements UserRepository, UserListRepository 
     return prisma.$transaction(async (tx) => {
       const user = await tx.user.update({
         include: {
-          tenant: {
-            select: { status: true, name: true, slug: true, accountType: true, cnpj: true },
-          },
+          tenant: { select: tenantAccessSelect },
         },
         where: { id, tenantId },
         data: { membershipApprovedAt: new Date() },

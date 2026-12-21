@@ -41,6 +41,19 @@ describe('extractErrorMessage', () => {
     },
   )
 
+  it('shows the localized expired trial message sent by the server in any module', () => {
+    const message = 'The free trial has ended. Activate the plan to continue.'
+    const error = {
+      isAxiosError: true,
+      response: { status: 409, data: { error: { code: 'TRIAL_EXPIRED', message } } },
+    }
+
+    expect(extractErrorMessage(error, 'Could not save.')).toBe(message)
+    expect(extractErrorMessage(error, 'Could not save.', { TRIAL_EXPIRED: 'Specific' })).toBe(
+      'Specific',
+    )
+  })
+
   it('uses the translated fallback for unknown errors', () => {
     expect(extractErrorMessage(new Error('Mensagem interna'), 'Something went wrong.')).toBe(
       'Something went wrong.',

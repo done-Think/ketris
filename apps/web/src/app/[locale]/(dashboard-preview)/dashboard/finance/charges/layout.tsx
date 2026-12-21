@@ -6,13 +6,14 @@ import { redirect } from 'next/navigation'
 
 import { getPathname } from '@/i18n/navigation'
 import { ScopedMessages } from '@/i18n/scoped-messages'
-import { dashboardMessageNamespaces } from '@/i18n/message-selection'
+import { dashboardMessageNamespaces, trialExpiredMessageNamespaces } from '@/i18n/message-selection'
 import { privateMetadata } from '@/i18n/seo'
 
 import { resolveLocale } from '@/i18n/routing'
 import type { LocaleRouteParams } from '@/i18n/types/route.types'
 import { getRequestSession } from '@server/auth/session/get-request-session'
 import { isLocalDashboardPreview } from '@server/auth/session/local-dashboard-preview'
+import { TrialExpiredDialog } from '@modules/dashboard'
 import { AppShell } from '@shared/components/layout/AppShell'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 
@@ -38,8 +39,11 @@ export default async function ChargesPreviewLayout({
   }
 
   return (
-    <ScopedMessages namespaces={[...dashboardMessageNamespaces, 'charges']}>
+    <ScopedMessages
+      namespaces={[...dashboardMessageNamespaces, 'charges', ...trialExpiredMessageNamespaces]}
+    >
       <AppShell allowLocalDashboardPreview={allowLocalDashboardPreview}>
+        <TrialExpiredDialog />
         <Box sx={{ minHeight: '100vh' }}>{children}</Box>
       </AppShell>
     </ScopedMessages>

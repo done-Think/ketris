@@ -20,10 +20,12 @@ const user: User = {
 }
 const payload = { sub: user.id, tenantId: user.tenantId, role: user.role, sessionVersion: 2 }
 
+const now = new Date('2026-12-21T15:00:00.000Z')
+
 function buildUseCase(currentUser: User | null, claims = payload) {
   const users = { findById: vi.fn().mockResolvedValue(currentUser) } as unknown as UserRepository
   const tokens: TokenService = { sign: vi.fn(), verify: vi.fn().mockResolvedValue(claims) }
-  return new ValidateAccessTokenUseCase(tokens, users)
+  return new ValidateAccessTokenUseCase(tokens, users, () => now)
 }
 
 describe('ValidateAccessTokenUseCase', () => {
@@ -32,7 +34,7 @@ describe('ValidateAccessTokenUseCase', () => {
     async (tenantStatus) => {
       await expect(
         buildUseCase({ ...user, tenantStatus }).execute('signed-token'),
-      ).resolves.toEqual(payload)
+      ).resolves.toEqual({ ...payload, tenantTrialExpired: false })
     },
   )
 
@@ -57,9 +59,39 @@ describe('ValidateAccessTokenUseCase', () => {
     const legacyClaims = { ...payload, sessionVersion: 0 }
     await expect(
       buildUseCase({ ...user, sessionVersion: 0 }, legacyClaims).execute('legacy-token'),
-    ).resolves.toEqual(legacyClaims)
+    ).resolves.toEqual({ ...legacyClaims, tenantTrialExpired: false })
     await expect(
       buildUseCase({ ...user, sessionVersion: 1 }, legacyClaims).execute('legacy-token'),
     ).rejects.toThrow()
+  })
+
+  it('marks the session when the free trial ends exactly now', async () => {
+    const result = await buildUseCase({
+      ...user,
+      tenantStatus: 'TRIAL',
+      tenantTrialEndsAt: now,
+    }).execute('signed-token')
+
+    expect(result.tenantTrialExpired).toBe(true)
+  })
+
+  it('keeps the session unmarked one millisecond before the trial ends', async () => {
+    const result = await buildUseCase({
+      ...user,
+      tenantStatus: 'TRIAL',
+      tenantTrialEndsAt: new Date(now.getTime() + 1),
+    }).execute('signed-token')
+
+    expect(result.tenantTrialExpired).toBe(false)
+  })
+
+  it.each([
+    { tenantStatus: 'TRIAL' as const, tenantTrialEndsAt: new Date(0), tenantBillingExempt: true },
+    { tenantStatus: 'ACTIVE' as const, tenantTrialEndsAt: new Date(0) },
+    { tenantStatus: 'TRIAL' as const, tenantTrialEndsAt: null },
+  ])('never marks exempt, active or open-ended accounts: %j', async (tenant) => {
+    const result = await buildUseCase({ ...user, ...tenant }).execute('signed-token')
+
+    expect(result.tenantTrialExpired).toBe(false)
   })
 })

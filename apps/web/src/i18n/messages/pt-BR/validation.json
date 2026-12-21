@@ -13,6 +13,7 @@
   "server": {
     "invalidRequest": "Dados inválidos.",
     "internalError": "Erro interno. Tente novamente.",
+    "trialExpired": "O teste grátis terminou. Ative o plano para continuar.",
     "invalidJson": "Corpo da requisição não é um JSON válido.",
     "required": "Campo obrigatório.",
     "invalidValue": "Valor inválido.",
