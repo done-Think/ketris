@@ -67,7 +67,7 @@ function createGuard(
 }
 
 describe('PlanCapacityGuard', () => {
-  it('lê a capacidade só com o uso do próprio tenant', async () => {
+  it('reads the capacity from the usage of its own tenant only', async () => {
     const { guard, tenants } = createGuard(tenant('INDIVIDUAL'), [plan('INDIVIDUAL')], {
       properties: 1,
       brokers: 0,
@@ -82,7 +82,7 @@ describe('PlanCapacityGuard', () => {
     expect(tenants.countUsage).toHaveBeenCalledWith(['t1'])
   })
 
-  it('recusa a unidade nova quando o plano sem excedente está cheio', async () => {
+  it('rejects a new unit when a plan without overage is full', async () => {
     const { guard } = createGuard(tenant('INDIVIDUAL'), [plan('INDIVIDUAL')])
 
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).rejects.toBeInstanceOf(
@@ -91,7 +91,7 @@ describe('PlanCapacityGuard', () => {
     await expect(guard.assertAllows('t1', 'PROPERTIES', 0)).resolves.toBeUndefined()
   })
 
-  it('recusa corretor novo na imobiliária cheia, sem limitar os imóveis dela', async () => {
+  it('rejects a new broker in a full agency without limiting its properties', async () => {
     const { guard } = createGuard(tenant('AGENCY'), [plan('AGENCY')])
 
     await expect(guard.assertAllows('t1', 'BROKERS', 1)).rejects.toMatchObject({
@@ -101,7 +101,7 @@ describe('PlanCapacityGuard', () => {
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
   })
 
-  it('não bloqueia quando o plano cobra o excedente', async () => {
+  it('does not block when the plan charges the overage', async () => {
     const { guard } = createGuard(tenant('BROKER'), [plan('BROKER', 9.99)], {
       properties: 30,
       brokers: 1,
@@ -147,10 +147,10 @@ describe('PlanCapacityGuard', () => {
   })
 
   it.each([
-    ['o tenant de locatários', tenant('AGENCY', RENTER_TENANT_SLUG), [plan('AGENCY')]],
-    ['um tenant que não existe', null, [plan('AGENCY')]],
-    ['uma conta sem plano cadastrado', tenant('AGENCY'), [plan('INDIVIDUAL')]],
-  ] as const)('deixa de fora %s', async (_label, found, plans) => {
+    ['the renters tenant', tenant('AGENCY', RENTER_TENANT_SLUG), [plan('AGENCY')]],
+    ['a tenant that does not exist', null, [plan('AGENCY')]],
+    ['an account without a registered plan', tenant('AGENCY'), [plan('INDIVIDUAL')]],
+  ] as const)('skips the plan limit for %s', async (_label, found, plans) => {
     const { guard } = createGuard(found, [...plans])
 
     expect(await guard.read('t1')).toBeNull()

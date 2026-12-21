@@ -34,9 +34,9 @@ const input = (actorRole: CreatePropertyInput['actorRole']): CreatePropertyInput
   price: 3200,
 })
 
-describe('CreatePropertyUseCase e o limite do plano', () => {
+describe('CreatePropertyUseCase and the plan limit', () => {
   it.each(['OWNER', 'AGENT', 'PROPERTY_OWNER'] as const)(
-    'recusa o cadastro de %s quando a conta atingiu o limite de imóveis do plano',
+    'rejects a new property from %s when the account reached the property limit of the plan',
     async (actorRole) => {
       const repository = createRepository()
       const planCapacity = {
@@ -56,7 +56,7 @@ describe('CreatePropertyUseCase e o limite do plano', () => {
     },
   )
 
-  it('cadastra quando o plano ainda comporta mais um imóvel', async () => {
+  it('creates the property when the plan still has room for one more', async () => {
     const repository = createRepository()
     const planCapacity = {
       assertCanAddProperty: vi.fn().mockResolvedValue(undefined),
@@ -68,7 +68,7 @@ describe('CreatePropertyUseCase e o limite do plano', () => {
     expect(repository.create).toHaveBeenCalledOnce()
   })
 
-  it('não consulta o plano para quem não pode cadastrar imóvel', () => {
+  it('does not check the plan for an actor who cannot create properties', () => {
     const repository = createRepository()
     const planCapacity = { assertCanAddProperty: vi.fn(), assertCanPublishProperty: vi.fn() }
 

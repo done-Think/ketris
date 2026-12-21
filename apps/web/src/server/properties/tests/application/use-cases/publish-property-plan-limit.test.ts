@@ -27,8 +27,8 @@ const input = {
   id: 'property',
 }
 
-describe('PublishPropertyUseCase e o limite do plano', () => {
-  it('recusa republicar um imóvel inativo quando a conta atingiu o limite de imóveis', async () => {
+describe('PublishPropertyUseCase and the plan limit', () => {
+  it('rejects republishing an inactive property when the account reached the property limit', async () => {
     const repository = createRepository('INACTIVE')
     const planCapacity: PropertyPlanCapacity = {
       assertCanAddProperty: vi.fn().mockRejectedValue(new PlanLimitReachedError('PROPERTIES')),
@@ -44,7 +44,7 @@ describe('PublishPropertyUseCase e o limite do plano', () => {
     expect(repository.setStatus).not.toHaveBeenCalled()
   })
 
-  it('republica o imóvel inativo quando o plano ainda comporta mais um', async () => {
+  it('republishes the inactive property when the plan still has room for one more', async () => {
     const repository = createRepository('INACTIVE')
     const planCapacity = {
       assertCanAddProperty: vi.fn().mockResolvedValue(undefined),
@@ -59,7 +59,7 @@ describe('PublishPropertyUseCase e o limite do plano', () => {
     expect(repository.setStatus).toHaveBeenCalledOnce()
   })
 
-  it('não consulta o limite para publicar um rascunho, que já conta no uso', async () => {
+  it('does not check the plan to publish a draft, which already counts in the usage', async () => {
     const repository = createRepository('DRAFT')
     const planCapacity = {
       assertCanAddProperty: vi.fn(),

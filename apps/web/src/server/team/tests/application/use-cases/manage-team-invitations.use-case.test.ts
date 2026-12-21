@@ -173,7 +173,7 @@ describe('InviteBrokerUseCase', () => {
     expect(invitations.create).not.toHaveBeenCalled()
   })
 
-  it('não convida corretor quando a conta atingiu o limite de corretores do plano', async () => {
+  it('does not invite a broker when the account reached the plan broker limit', async () => {
     const invitations = invitationRepository({ create: vi.fn().mockResolvedValue(stored) })
     const capacity = teamPlanCapacity({
       assertCanAddBroker: vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
@@ -194,7 +194,7 @@ describe('InviteBrokerUseCase', () => {
     expect(mailer.send).not.toHaveBeenCalled()
   })
 
-  it('não consulta o plano quando quem convida não gere a equipe', async () => {
+  it('does not check the plan when the inviter does not manage the team', async () => {
     const capacity = teamPlanCapacity()
 
     await expect(

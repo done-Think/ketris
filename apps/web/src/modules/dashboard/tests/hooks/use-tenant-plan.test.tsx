@@ -20,20 +20,20 @@ describe('useTenantPlan', () => {
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
   })
 
-  it('não pede o plano quando desabilitado', () => {
+  it('does not request the plan when disabled', () => {
     const { result } = renderHook(() => useTenantPlan(false), { wrapper: TestProviders })
 
     expect(dashboardService.getTenantPlan).not.toHaveBeenCalled()
     expect(result.current.data).toBeUndefined()
   })
 
-  it('devolve só o plano da resposta', async () => {
+  it('returns only the plan from the response', async () => {
     const { result } = renderHook(() => useTenantPlan(true), { wrapper: TestProviders })
 
     await waitFor(() => expect(result.current.data).toEqual(apiTenantPlan))
   })
 
-  it('busca o uso de novo ao voltar para a tela, mesmo com o cache padrão de 1 minuto', async () => {
+  it('fetches the usage again when returning to the screen, even with the default one-minute cache', async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
     })
