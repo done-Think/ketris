@@ -20,13 +20,14 @@ describe('ImportPreviewGrid', () => {
       {
         id: 4,
         rowNumber: 4,
-        ready: false,
+        status: 'failed',
         record: '',
         issues: ['CPF do locador: Informe um CPF válido.', 'Término: O contrato já terminou.'],
       },
     ])
 
     expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByText('Não importada')).toBeInTheDocument()
     expect(screen.getByText('CPF do locador: Informe um CPF válido.')).toBeInTheDocument()
     expect(screen.getByText('Término: O contrato já terminou.')).toBeInTheDocument()
   })

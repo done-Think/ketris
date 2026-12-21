@@ -15,7 +15,7 @@ const base = {
   participantName: 'Ana',
   participantPhone: '11999999999',
 }
-it('preserva todos os vínculos legítimos de entrada e rejeita campos desconhecidos', () => {
+it('keeps all legitimate input links and rejects unknown fields', () => {
   const input = {
     ...base,
     ownerEmail: 'ana@example.test',
@@ -36,7 +36,7 @@ it.each([
   [rescheduleAgendaEventRequestSchema, { start: base.start }],
   [listAgendaEventsQuerySchema, { from: base.start, to: '2031-03-02T15:00:00Z' }],
   [cancelAgendaEventRequestSchema, { reason: 'Cliente indisponível' }],
-] as const)('rejeita extras em todos os demais contratos de entrada', (schema, input) => {
+] as const)('rejects extra fields in all other input contracts', (schema, input) => {
   expect(schema.safeParse(input).success).toBe(true)
   expect(schema.safeParse({ ...input, unexpected: true }).success).toBe(false)
 })
@@ -46,7 +46,7 @@ it.each([
   ['participantPhone', 32],
   ['propertyReference', 500],
   ['notes', 10000],
-] as const)('aplica o teto aprovado de %s', (field, maximum) => {
+] as const)('applies the approved maximum of %s', (field, maximum) => {
   expect(
     createAgendaEventRequestSchema.safeParse({ ...base, [field]: 'a'.repeat(maximum) }).success,
   ).toBe(true)
@@ -54,7 +54,7 @@ it.each([
     createAgendaEventRequestSchema.safeParse({ ...base, [field]: 'a'.repeat(maximum + 1) }).success,
   ).toBe(false)
 })
-it('exige motivo em cancelamento e em PATCH com status CANCELLED', () => {
+it('requires a reason on cancellation and on PATCH with status CANCELLED', () => {
   expect(cancelAgendaEventRequestSchema.safeParse({ reason: '   ' }).success).toBe(false)
   expect(updateAgendaEventRequestSchema.safeParse({ status: 'CANCELLED' }).success).toBe(false)
   expect(

@@ -8,7 +8,7 @@ import { prisma } from '@server/db/prisma'
 
 import { POST } from '../../../../events/[id]/reschedule/route'
 
-describe('/api/agenda/events/{id}/reschedule (integração)', () => {
+describe('/api/agenda/events/{id}/reschedule (integration)', () => {
   const tokenService = new JoseTokenService()
   let tenantId: string
   let actorId: string
@@ -94,7 +94,7 @@ describe('/api/agenda/events/{id}/reschedule (integração)', () => {
     return { params: Promise.resolve({ id }) }
   }
 
-  it('reagenda o evento e marca como CONFIRMED', async () => {
+  it('reschedules the event and marks it as CONFIRMED', async () => {
     const response = await POST(
       buildRequest(eventId, { start: '2031-10-14T13:00:00.000Z' }),
       context(eventId),
@@ -107,7 +107,7 @@ describe('/api/agenda/events/{id}/reschedule (integração)', () => {
     expect(json.event.end).toBe('2031-10-14T14:00:00.000Z')
   })
 
-  it('retorna 400 ao tentar reagendar a visita para menos de 30 minutos', async () => {
+  it('returns 400 when rescheduling the visit to less than 30 minutes', async () => {
     const response = await POST(
       buildRequest(eventId, { start: '2031-10-15T13:00:00.000Z', durationMinutes: 15 }),
       context(eventId),
@@ -116,7 +116,7 @@ describe('/api/agenda/events/{id}/reschedule (integração)', () => {
     expect(response.status).toBe(400)
   })
 
-  it('retorna 409 ao reagendar para um horário que colide com outro evento do mesmo responsável', async () => {
+  it('returns 409 when rescheduling to a time that overlaps another event of the same responsible user', async () => {
     const response = await POST(
       buildRequest(eventId, { start: '2031-10-13T13:00:00.000Z', durationMinutes: 60 }),
       context(eventId),
@@ -127,7 +127,7 @@ describe('/api/agenda/events/{id}/reschedule (integração)', () => {
     expect(json.error.code).toBe('CONFLICT')
   })
 
-  it('retorna 404 para evento inexistente', async () => {
+  it('returns 404 for an event that does not exist', async () => {
     const response = await POST(
       buildRequest('inexistente', { start: '2031-10-16T10:00:00.000Z' }),
       context('inexistente'),
@@ -136,7 +136,7 @@ describe('/api/agenda/events/{id}/reschedule (integração)', () => {
     expect(response.status).toBe(404)
   })
 
-  it('não considera o próprio evento como conflito ao reagendar para o mesmo período', async () => {
+  it('does not count the event itself as a conflict when rescheduling to the same period', async () => {
     const response = await POST(
       buildRequest(eventId, { start: '2031-10-14T13:00:00.000Z', durationMinutes: 60 }),
       context(eventId),

@@ -23,13 +23,13 @@ const event = (overrides: Partial<AgendaEvent> = {}) =>
 
 describe('assertAgendaEventOpen', () => {
   it.each(['CONFIRMED', 'PENDING', 'RESCHEDULE', 'CANCELLED'] as const)(
-    'aceita evento com status %s',
+    'accepts an event with status %s',
     (status) => {
       expect(() => assertAgendaEventOpen({ status })).not.toThrow()
     },
   )
 
-  it.each(['COMPLETED', 'NO_SHOW'] as const)('recusa evento com resultado %s', (status) => {
+  it.each(['COMPLETED', 'NO_SHOW'] as const)('rejects an event with outcome %s', (status) => {
     expect(() => assertAgendaEventOpen({ status })).toThrow(
       expect.objectContaining({ status: 409, code: 'AGENDA_EVENT_CLOSED' }),
     )
@@ -37,14 +37,14 @@ describe('assertAgendaEventOpen', () => {
 })
 
 describe('assertCanRecordAgendaOutcome', () => {
-  it('o corretor responsável registra o resultado do evento aberto', () => {
+  it('the responsible broker records the outcome of the open event', () => {
     expect(() =>
       assertCanRecordAgendaOutcome('AGENT', 'agent-1', event({ audience: 'ASSIGNED_AGENT' })),
     ).not.toThrow()
   })
 
   it.each(['RENTER', 'PROPERTY_OWNER'] as const)(
-    '%s não registra resultado, nem do evento que criou',
+    '%s cannot record an outcome, not even for an event they created',
     (role) => {
       expect(() =>
         assertCanRecordAgendaOutcome(role, 'user-1', event({ createdById: 'user-1' })),
@@ -52,19 +52,19 @@ describe('assertCanRecordAgendaOutcome', () => {
     },
   )
 
-  it('o corretor não registra resultado de evento direcionado a outro corretor', () => {
+  it('the broker cannot record the outcome of an event assigned to another broker', () => {
     expect(() =>
       assertCanRecordAgendaOutcome('AGENT', 'agent-2', event({ audience: 'ASSIGNED_AGENT' })),
     ).toThrow(expect.objectContaining({ code: 'FORBIDDEN' }))
   })
 
-  it('o corretor não altera um resultado já registrado', () => {
+  it('the broker cannot change a recorded outcome', () => {
     expect(() =>
       assertCanRecordAgendaOutcome('AGENT', 'agent-1', event({ status: 'COMPLETED' })),
     ).toThrow(expect.objectContaining({ code: 'AGENDA_EVENT_CLOSED' }))
   })
 
-  it('o OWNER corrige um resultado já registrado', () => {
+  it('the OWNER corrects a recorded outcome', () => {
     expect(() =>
       assertCanRecordAgendaOutcome('OWNER', 'owner-1', event({ status: 'NO_SHOW' })),
     ).not.toThrow()
@@ -72,17 +72,17 @@ describe('assertCanRecordAgendaOutcome', () => {
 })
 
 describe('assertAgendaOutcomeAllowed', () => {
-  it('aceita visita realizada com interesse informado', () => {
+  it('accepts a completed visit with the interest given', () => {
     expect(() => assertAgendaOutcomeAllowed(event(), 'COMPLETED', 'HIGH', now)).not.toThrow()
   })
 
-  it('aceita o registro exatamente no início do evento', () => {
+  it('accepts the record exactly at the start of the event', () => {
     expect(() =>
       assertAgendaOutcomeAllowed(event({ start: now }), 'COMPLETED', 'LOW', now),
     ).not.toThrow()
   })
 
-  it('recusa evento que ainda não começou', () => {
+  it('rejects an event that has not started yet', () => {
     expect(() =>
       assertAgendaOutcomeAllowed(
         event({ start: new Date(now.getTime() + 60_000) }),
@@ -93,19 +93,19 @@ describe('assertAgendaOutcomeAllowed', () => {
     ).toThrow(expect.objectContaining({ status: 409, code: 'AGENDA_OUTCOME_BEFORE_START' }))
   })
 
-  it('recusa evento cancelado', () => {
+  it('rejects a cancelled event', () => {
     expect(() =>
       assertAgendaOutcomeAllowed(event({ status: 'CANCELLED' }), 'COMPLETED', 'HIGH', now),
     ).toThrow(expect.objectContaining({ status: 409, code: 'AGENDA_OUTCOME_CANCELLED_EVENT' }))
   })
 
-  it('exige o interesse do cliente em visita realizada', () => {
+  it('requires the client interest for a completed visit', () => {
     expect(() => assertAgendaOutcomeAllowed(event(), 'COMPLETED', undefined, now)).toThrow(
       expect.objectContaining({ status: 400, code: 'AGENDA_VISIT_INTEREST_REQUIRED' }),
     )
   })
 
-  it('aceita reunião realizada sem interesse e recusa interesse fora de visita', () => {
+  it('accepts a completed meeting without interest and rejects interest outside a visit', () => {
     expect(() =>
       assertAgendaOutcomeAllowed(event({ type: 'MEETING' }), 'COMPLETED', undefined, now),
     ).not.toThrow()
@@ -114,14 +114,14 @@ describe('assertAgendaOutcomeAllowed', () => {
     ).toThrow(expect.objectContaining({ code: 'AGENDA_VISIT_INTEREST_NOT_ALLOWED' }))
   })
 
-  it('recusa interesse quando o cliente não compareceu', () => {
+  it('rejects the interest when the client did not show up', () => {
     expect(() => assertAgendaOutcomeAllowed(event(), 'NO_SHOW', 'LOW', now)).toThrow(
       expect.objectContaining({ code: 'AGENDA_VISIT_INTEREST_NOT_ALLOWED' }),
     )
     expect(() => assertAgendaOutcomeAllowed(event(), 'NO_SHOW', undefined, now)).not.toThrow()
   })
 
-  it('recusa ausência de cliente em evento interno', () => {
+  it('rejects client absence for an internal event', () => {
     expect(() =>
       assertAgendaOutcomeAllowed(
         event({ internal: true, type: 'MEETING' }),

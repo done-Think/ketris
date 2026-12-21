@@ -13,7 +13,7 @@ import { POST } from '../../users/route'
 
 const updatedAt = new Date('2026-12-01T00:00:00.000Z')
 
-describe('/api/auth/users com o limite de corretores do plano (integração)', () => {
+describe('/api/auth/users with the plan broker limit (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -86,7 +86,7 @@ describe('/api/auth/users com o limite de corretores do plano (integração)', (
     await prisma.$disconnect()
   })
 
-  it('recusa criar corretor com a imobiliária cheia, mas cria o proprietário de imóvel', async () => {
+  it('refuses to create a broker in a full agency, but creates the property owner', async () => {
     const agency = await seedFullAgency()
 
     const response = await createUser(agency.ownerToken, 'AGENT')
@@ -97,7 +97,7 @@ describe('/api/auth/users com o limite de corretores do plano (integração)', (
     expect((await createUser(agency.ownerToken, 'PROPERTY_OWNER')).status).toBe(201)
   })
 
-  it('recusa promover o proprietário de imóvel a corretor com a imobiliária cheia', async () => {
+  it('refuses to promote the property owner to broker in a full agency', async () => {
     const agency = await seedFullAgency()
 
     const response = await PATCH(

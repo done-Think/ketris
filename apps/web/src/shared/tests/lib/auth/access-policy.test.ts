@@ -62,6 +62,14 @@ describe('dashboard access matrix', () => {
     expect(withTeam).toEqual(['AGENCY_MANAGER'])
   })
 
+  it('opens the data import only to the owner of the account', () => {
+    expect(
+      Object.entries(dashboardFeaturesByProfile)
+        .filter(([, features]) => features.includes('dataImport'))
+        .map(([profile]) => profile),
+    ).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
+  })
+
   it('shows the plan only to the account owner of a billable account', () => {
     const withPlan = Object.entries(dashboardFeaturesByProfile)
       .filter(([, features]) => features.includes('plan'))

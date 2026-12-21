@@ -15,7 +15,7 @@ beforeEach(() => {
   session.user.id = 'u1'
   session.role = 'OWNER'
 })
-it('busca por página e carrega a próxima sem perder a primeira', async () => {
+it('searches by page and loads the next one without losing the first', async () => {
   vi.mocked(agendaService.listProperties)
     .mockResolvedValueOnce({
       items: [{ id: 'p1', label: 'Primeiro' }],
@@ -44,7 +44,7 @@ it('busca por página e carrega a próxima sem perder a primeira', async () => {
   )
   expect(result.current.hasNextPage).toBe(false)
 })
-it('isola resultados ao trocar usuário ou papel no mesmo tenant', async () => {
+it('isolates results when the user or role changes in the same tenant', async () => {
   vi.mocked(agendaService.listProperties)
     .mockResolvedValueOnce({
       items: [{ id: 'private', label: 'Restrito' }],
@@ -67,7 +67,7 @@ it('isola resultados ao trocar usuário ou papel no mesmo tenant', async () => {
   await waitFor(() => expect(agendaService.listProperties).toHaveBeenCalledTimes(3))
   expect(result.current.allowCustom).toBe(false)
 })
-it('não consulta sem identidade resolvida', () => {
+it('does not query without a resolved identity', () => {
   session.user.id = ''
   renderHook(() => useAgendaProperties(''), { wrapper: AgendaQueryTestProvider })
   expect(agendaService.listProperties).not.toHaveBeenCalled()

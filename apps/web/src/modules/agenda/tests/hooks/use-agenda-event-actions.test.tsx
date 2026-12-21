@@ -63,10 +63,10 @@ function renderActions(mutateAsync: ReturnType<typeof vi.fn>, selectedEventReadO
   return { result, onUpdated }
 }
 
-describe('useAgendaEventActions — resultado', () => {
+describe('useAgendaEventActions — outcome', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('envia o payload enxuto, atualiza o evento aberto e confirma o registro', async () => {
+  it('sends the minimal payload, updates the open event and confirms the record', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(recordedEvent)
     const { result, onUpdated } = renderActions(mutateAsync)
 
@@ -94,7 +94,7 @@ describe('useAgendaEventActions — resultado', () => {
     )
   })
 
-  it('mostra a mensagem do código de erro do servidor e devolve falha', async () => {
+  it('shows the message of the server error code and returns a failure', async () => {
     const mutateAsync = vi.fn().mockRejectedValue({
       isAxiosError: true,
       response: { status: 409, data: { error: { code: 'AGENDA_EVENT_CLOSED' } } },
@@ -118,7 +118,7 @@ describe('useAgendaEventActions — resultado', () => {
     )
   })
 
-  it('não chama o servidor quando o evento aberto é só leitura', async () => {
+  it('does not call the server when the open event is read-only', async () => {
     const mutateAsync = vi.fn()
     const { result } = renderActions(mutateAsync, true)
 
