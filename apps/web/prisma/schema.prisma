@@ -75,6 +75,7 @@ model Tenant {
   instagramPublications   InstagramPublication[]
   instagramOAuthStates    InstagramOAuthState[]
   importRecords           ImportRecord[]
+  reviews                 Review[]
 
   @@index([billingExemptChangedById])
   @@map("tenants")
@@ -363,6 +364,11 @@ model User {
   instagramOAuthStates       InstagramOAuthState[]
   instagramPublications      InstagramPublication[]
   createdImportRecords       ImportRecord[]                @relation("ImportRecordCreatedBy")
+  authoredReviews            Review[]                      @relation("ReviewAuthor")
+  receivedReviews            Review[]                      @relation("ReviewSubjectBroker")
+  updatedReviews             Review[]                      @relation("ReviewUpdatedBy")
+  deletedReviews             Review[]                      @relation("ReviewDeletedBy")
+  reviewAuditEvents          ReviewAuditEvent[]            @relation("ReviewAuditActor")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -1199,6 +1205,7 @@ model Contract {
   amendments         ContractAmendment[]
   inspections        Inspection[]
   expiryNotices      ContractExpiryNotice[]
+  reviews            Review[]
 
   @@unique([id, tenantId])
   @@unique([tenantId, code])
@@ -1494,6 +1501,7 @@ model AgendaEvent {
   canceledBy   User?                    @relation("AgendaEventCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
   auditEvents  AgendaEventAudit[]
   participants AgendaEventParticipant[]
+  reviews      Review[]
 
   outcomeRecordedBy User? @relation("AgendaEventOutcomeRecordedBy", fields: [outcomeRecordedById], references: [id], onDelete: SetNull)
 
@@ -1723,12 +1731,14 @@ model MaintenanceTicket {
   provider       MaintenanceProvider?          @relation(fields: [providerId], references: [id], onDelete: SetNull)
   changeRequests ProviderChangeRequest[]
   activities     MaintenanceTicketActivity[]
+  reviews        Review[]
   attachments    MaintenanceTicketAttachment[]
   openedBy       User?                         @relation("TicketOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
   completedBy    User?                         @relation("TicketCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
   deletedBy      User?                         @relation("TicketDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
   updatedBy      User?                         @relation("TicketUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
+  @@unique([id, tenantId])
   @@index([openedById])
   @@index([completedById])
   @@index([deletedById])
@@ -1854,10 +1864,12 @@ model MaintenanceProvider {
   tenant     Tenant                        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   tickets    MaintenanceTicket[]
   activities MaintenanceProviderActivity[]
+  reviews    Review[]
   createdBy  User?                         @relation("ProviderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy  User?                         @relation("ProviderUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@unique([tenantId, fingerprint])
+  @@unique([id, tenantId])
   @@index([createdById])
   @@index([updatedById])
   @@index([tenantId, active, name])
@@ -2336,4 +2348,111 @@ model ImportRecord {
   @@unique([tenantId, kind, externalKey])
   @@index([createdById])
   @@map("import_records")
+}
+
+enum ReviewSubjectType {
+  AGENCY
+  BROKER
+  MAINTENANCE_PROVIDER
+}
+
+enum ReviewSourceType {
+  VISIT
+  CONTRACT
+  MAINTENANCE_TICKET
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum ReviewCriterion {
+  QUALITY
+  DEADLINE
+  PRICE
+  SERVICE
+  RESOLUTION
+}
+
+enum ReviewAuditAction {
+  CREATED
+  UPDATED
+}
+
+model Review {
+  id                        String            @id @default(cuid())
+  tenantId                  String
+  authorUserId              String?
+  authorRole                UserRole
+  subjectType               ReviewSubjectType
+  subjectBrokerId           String?
+  subjectProviderId         String?
+  sourceType                ReviewSourceType
+  sourceVisitId             String?
+  sourceContractId          String?
+  sourceMaintenanceTicketId String?
+  status                    ReviewStatus      @default(PUBLISHED)
+  comment                   String?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  updatedById               String?
+  deletedAt                 DateTime?
+  deletedById               String?
+
+  tenant                  Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  author                  User?                @relation("ReviewAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  subjectBroker           User?                @relation("ReviewSubjectBroker", fields: [subjectBrokerId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  subjectProvider         MaintenanceProvider? @relation(fields: [subjectProviderId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceVisit             AgendaEvent?         @relation(fields: [sourceVisitId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceContract          Contract?            @relation(fields: [sourceContractId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceMaintenanceTicket MaintenanceTicket?   @relation(fields: [sourceMaintenanceTicketId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  updatedBy               User?                @relation("ReviewUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  deletedBy               User?                @relation("ReviewDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+  scores                  ReviewScore[]
+  auditEvents             ReviewAuditEvent[]
+
+  @@unique([id, tenantId])
+  @@unique([sourceVisitId, authorUserId, subjectType], map: "reviews_one_per_visit_author_subject", where: raw("\"sourceVisitId\" IS NOT NULL"))
+  @@unique([sourceContractId, authorUserId, subjectType], map: "reviews_one_per_contract_author_subject", where: raw("\"sourceContractId\" IS NOT NULL"))
+  @@unique([sourceMaintenanceTicketId, authorUserId, subjectType], map: "reviews_one_per_ticket_author_subject", where: raw("\"sourceMaintenanceTicketId\" IS NOT NULL"))
+  @@index([tenantId, subjectType])
+  @@index([subjectBrokerId, tenantId])
+  @@index([subjectProviderId, tenantId])
+  @@index([authorUserId])
+  @@index([updatedById])
+  @@index([deletedById])
+  @@map("reviews")
+}
+
+model ReviewScore {
+  tenantId  String
+  reviewId  String
+  criterion ReviewCriterion
+  score     Int
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  review Review @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@id([reviewId, criterion])
+  @@map("review_scores")
+}
+
+model ReviewAuditEvent {
+  id            String            @id @default(cuid())
+  tenantId      String
+  reviewId      String
+  actorUserId   String?
+  action        ReviewAuditAction
+  changedFields String[]          @default([])
+  createdAt     DateTime          @default(now())
+
+  review Review @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  actor  User?  @relation("ReviewAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, reviewId, createdAt])
+  @@index([reviewId, tenantId])
+  @@index([actorUserId])
+  @@map("review_audit_events")
 }

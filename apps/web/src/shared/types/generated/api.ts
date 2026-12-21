@@ -2024,6 +2024,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/owner-statement': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Extrato do mês do proprietário, por imóvel e no total
+     * @description Para PROPERTY_OWNER (imóveis da própria conta em que é o dono e contratos em que está vinculado como Locador) e para OWNER (contratos de outras contas em que está vinculado como Locador). Considera só cobranças a receber: as pagas no mês (pela data do pagamento) e as em aberto que vencem no mês (America/Sao_Paulo). Imóveis com contrato ativo aparecem mesmo sem movimento. Datas no formato AAAA-MM-DD e valores em BRL.
+     */
+    get: operations['getFinancialOwnerStatement']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/summary': {
     parameters: {
       query?: never
@@ -6603,6 +6623,53 @@ export interface components {
     }
     OwnBrokerProfileResponse: {
       profile: components['schemas']['PublicBrokerProfile']
+    }
+    OwnerStatement: {
+      month: string
+      properties: components['schemas']['OwnerStatementProperty'][]
+      totals: components['schemas']['OwnerStatementTotals']
+    }
+    OwnerStatementOpenCharge: {
+      amount: number
+      chargeId: string
+      code: string
+      contractCode: string | null
+      dueDate: string
+      /**
+       * @description OVERDUE não é gravada: é calculada para PENDING ou SCHEDULED com vencimento antes de hoje (America/Sao_Paulo).
+       * @enum {string}
+       */
+      status: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
+    }
+    OwnerStatementProperty: {
+      agencyName: string
+      contracts: {
+        code: string
+        id: string
+      }[]
+      open: components['schemas']['OwnerStatementOpenCharge'][]
+      propertyAddress: string | null
+      propertyId: string
+      propertyTitle: string
+      received: components['schemas']['OwnerStatementReceivedCharge'][]
+      totals: components['schemas']['OwnerStatementTotals']
+    }
+    OwnerStatementReceivedCharge: {
+      chargeId: string
+      code: string
+      contractCode: string | null
+      dueDate: string
+      lateFees: number
+      paidAt: string
+      received: number
+      rent: number
+    }
+    /** @description rent: aluguel das cobranças pagas no mês; lateFees: multa e juros recebidos nelas; received: total recebido; open: cobranças em aberto que vencem no mês. Valores em BRL. */
+    OwnerStatementTotals: {
+      lateFees: number
+      open: number
+      received: number
+      rent: number
     }
     OwnPublicProfileAddress: {
       handle: string | null
@@ -18219,6 +18286,67 @@ export interface operations {
         }
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialOwnerStatement: {
+    parameters: {
+      query?: {
+        month?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Extrato. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnerStatement']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

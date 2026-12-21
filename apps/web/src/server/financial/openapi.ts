@@ -9,6 +9,7 @@ import {
   exportChargesQuerySchema,
   financialSummaryQuerySchema,
   listChargesQuerySchema,
+  ownerStatementQuerySchema,
   registerChargePaymentRequestSchema,
   updateChargeRequestSchema,
   waiveChargeLateFeesRequestSchema,
@@ -28,6 +29,7 @@ import {
   lateFeeSettingsResponseSchema,
   updateLateFeeSettingsRequestSchema,
 } from './schemas/late-fee-settings.schema'
+import { ownerStatementSchema } from './schemas/owner-statement.schema'
 
 const json = (schema: ZodTypeAny) => ({ 'application/json': { schema } })
 const error = (description: string) => ({ description, content: json(errorResponseSchema) })
@@ -339,6 +341,25 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
       400: invalidBody,
       401: unauthorized,
       403: ownerOnly,
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/financial/owner-statement',
+    tags: ['Financial'],
+    summary: 'Extrato do mês do proprietário, por imóvel e no total',
+    description:
+      'Para PROPERTY_OWNER (imóveis da própria conta em que é o dono e contratos em que está vinculado como Locador) e para OWNER (contratos de outras contas em que está vinculado como Locador). Considera só cobranças a receber: as pagas no mês (pela data do pagamento) e as em aberto que vencem no mês (America/Sao_Paulo). Imóveis com contrato ativo aparecem mesmo sem movimento. Datas no formato AAAA-MM-DD e valores em BRL.',
+    security: [{ bearerAuth: [] }],
+    request: { query: ownerStatementQuerySchema },
+    responses: {
+      200: { description: 'Extrato.', content: json(ownerStatementSchema) },
+      400: invalidBody,
+      401: unauthorized,
+      403: error(
+        'Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato.',
+      ),
     },
   })
 }

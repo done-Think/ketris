@@ -9,6 +9,7 @@ import type { DashboardPropertyStatus } from '@server/dashboard/types/dashboard-
 import type { ChargeStatus } from '@server/financial/types/charge'
 import type { PublicProfileStatus } from '@server/marketplace/types/public-profile-status'
 import type { PropertyStatus } from '@server/properties/types/property'
+import type { ReviewCriterion } from '@server/reviews/types/review'
 import type { components } from '@shared/types/generated/api'
 
 type Schemas = components['schemas']
@@ -32,5 +33,9 @@ describe('server status unions', () => {
 
   it('keep the domain user role equal to the Prisma enum', () => {
     expectTypeOf<UserRole>().toEqualTypeOf<$Enums.UserRole>()
+  })
+
+  it('keep the review criteria equal to the Prisma enum', () => {
+    expectTypeOf<ReviewCriterion>().toEqualTypeOf<$Enums.ReviewCriterion>()
   })
 })
