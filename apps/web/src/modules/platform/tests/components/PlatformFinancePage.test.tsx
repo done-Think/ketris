@@ -183,7 +183,7 @@ describe('PlatformFinancePage', () => {
     expect(screen.getByText('Não foi possível carregar o financeiro.')).toBeVisible()
   })
 
-  it('mostra a inadimplência, os testes vencidos e os que acabam em breve', () => {
+  it('shows the delinquency, the expired trials and the ones ending soon', () => {
     renderPage()
 
     const delinquency = screen.getByRole('region', { name: 'Inadimplência' })
@@ -196,7 +196,7 @@ describe('PlatformFinancePage', () => {
     expect(within(trials).getByText('Termina em 18/10/2026')).toBeVisible()
   })
 
-  it('avisa quando nenhum teste venceu nem acaba em breve', () => {
+  it('warns when no trial has ended or ends soon', () => {
     vi.mocked(usePlatformFinance).mockReturnValue({
       data: { ...finance, trialsEndingSoon: [] },
       isPending: false,

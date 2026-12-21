@@ -76,7 +76,7 @@ describe('TenantInvoicesCard', () => {
     markPaid.mockResolvedValue({})
   })
 
-  it('lista as faturas com situação, vencimento e quem registrou o pagamento', () => {
+  it('lists the invoices with status, due date and who recorded the payment', () => {
     renderCard()
 
     expect(within(rowOf(/novembro de 2026/i)).getByText('Vencida')).toBeVisible()
@@ -89,7 +89,7 @@ describe('TenantInvoicesCard', () => {
     expect(within(rowOf(/outubro de 2026/i)).queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('marca a fatura como paga depois de confirmar', async () => {
+  it('marks the invoice as paid after confirmation', async () => {
     const user = setupUser()
     renderCard()
 
@@ -102,7 +102,7 @@ describe('TenantInvoicesCard', () => {
     expect(enqueueSnackbar).toHaveBeenCalledWith('Pagamento registrado.', { variant: 'success' })
   })
 
-  it('mostra a mesma mensagem da API quando a fatura já foi paga', async () => {
+  it('shows the same API message when the invoice is already paid', async () => {
     markPaid.mockRejectedValue(
       new AxiosError('conflict', '409', undefined, undefined, {
         status: 409,
@@ -122,13 +122,13 @@ describe('TenantInvoicesCard', () => {
     expect(enqueueSnackbar).toHaveBeenCalledWith('Esta fatura já foi paga.', { variant: 'error' })
   })
 
-  it('não oferece marcar como paga para quem não é ADMIN', () => {
+  it('does not offer to mark as paid to non-ADMIN users', () => {
     renderCard(false)
 
     expect(screen.queryByRole('button', { name: 'Marcar como paga' })).not.toBeInTheDocument()
   })
 
-  it('avisa quando não há faturas', () => {
+  it('warns when there are no invoices', () => {
     vi.mocked(useTenantInvoices).mockReturnValue({ isPending: false, isError: false, data: [] })
     renderCard()
 

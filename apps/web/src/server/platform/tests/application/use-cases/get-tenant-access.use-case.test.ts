@@ -13,7 +13,7 @@ function createUseCase(trial: TenantTrial | null) {
 }
 
 describe('GetTenantAccessUseCase', () => {
-  it('marca o teste vencido da própria conta', async () => {
+  it('marks the expired trial of the own account', async () => {
     const trialEndsAt = new Date('2026-12-18T12:00:00.000Z')
     const { useCase, trials } = createUseCase({
       status: 'TRIAL',
@@ -28,7 +28,7 @@ describe('GetTenantAccessUseCase', () => {
     expect(trials.findTrial).toHaveBeenCalledWith('t1')
   })
 
-  it('não marca o teste que ainda corre', async () => {
+  it('does not mark a trial that is still running', async () => {
     const trialEndsAt = new Date('2026-12-19T12:00:00.000Z')
     const { useCase } = createUseCase({ status: 'TRIAL', trialEndsAt, billingExempt: false })
 
@@ -52,7 +52,7 @@ describe('GetTenantAccessUseCase', () => {
       { status: 'TRIAL', trialEndsAt: new Date('2026-12-01'), billingExempt: true },
     ],
     ['conta que não existe', null],
-  ] as const)('não bloqueia %s', async (_label, trial) => {
+  ] as const)('does not block %s', async (_label, trial) => {
     const { useCase } = createUseCase(trial)
 
     expect((await useCase.execute({ actorTenantId: 't1' })).trialExpired).toBe(false)

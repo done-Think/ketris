@@ -110,7 +110,7 @@ describe('PlanCapacityGuard', () => {
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
   })
 
-  it('libera a conta isenta: sem limite do plano e sem bloqueio do teste vencido', async () => {
+  it('allows the billing-exempt account: no plan limit and no expired trial block', async () => {
     const { guard } = createGuard(
       { ...tenant('INDIVIDUAL'), billingExempt: true },
       [plan('INDIVIDUAL')],
@@ -122,7 +122,7 @@ describe('PlanCapacityGuard', () => {
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).resolves.toBeUndefined()
   })
 
-  it('recusa unidade nova quando o teste grátis venceu, mesmo com o plano sobrando', async () => {
+  it('rejects a new unit when the free trial ended, even with room in the plan', async () => {
     const { guard } = createGuard(
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],
@@ -135,7 +135,7 @@ describe('PlanCapacityGuard', () => {
     )
   })
 
-  it('libera unidade nova enquanto o teste grátis ainda corre', async () => {
+  it('allows a new unit while the free trial is still running', async () => {
     const { guard } = createGuard(
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],

@@ -21,7 +21,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllEnvs())
 
-it('só roda a cobrança com o segredo próprio e o Bearer exato', async () => {
+it('runs billing only with its own secret and the exact Bearer', async () => {
   for (const authorization of [undefined, 'Bearer wrong', secret])
     expect((await GET(request(authorization))).status).toBe(401)
   vi.stubEnv('PLATFORM_BILLING_SECRET', 'short')
@@ -31,7 +31,7 @@ it('só roda a cobrança com o segredo próprio e o Bearer exato', async () => {
   expect(execute).not.toHaveBeenCalled()
 })
 
-it('devolve só as contagens, sem cache', async () => {
+it('returns only the counts, without cache', async () => {
   const response = await GET(request(`Bearer ${secret}`))
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toContain('no-store')

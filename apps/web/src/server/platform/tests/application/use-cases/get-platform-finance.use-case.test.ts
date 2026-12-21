@@ -190,7 +190,7 @@ describe('GetPlatformFinanceUseCase', () => {
     )
   })
 
-  it('soma a inadimplência pelo vencimento de hoje e lista os testes vencidos nos últimos 30 dias e os que acabam em 3 dias', async () => {
+  it('sums the delinquency by the due date of today and lists the trials that ended in the last 30 days and the ones ending in 3 days', async () => {
     const referenceDate = new Date('2026-12-15T15:00:00.000Z')
     const trial = {
       id: 't',

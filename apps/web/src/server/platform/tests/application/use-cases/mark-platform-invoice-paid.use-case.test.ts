@@ -108,7 +108,7 @@ function createUseCase({
 const input = { tenantId: 't1', invoiceId: 'inv-1', actor }
 
 describe('MarkPlatformInvoicePaidUseCase', () => {
-  it('registra o pagamento com data e autor sem mexer na conta ativa', async () => {
+  it('records the payment with date and author without changing the active account', async () => {
     const { useCase, tenants, subscriptions, decisions } = createUseCase()
 
     const result = await useCase.execute(input)
@@ -126,7 +126,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect(tenants.updateAccount).not.toHaveBeenCalled()
   })
 
-  it('reativa a conta suspensa por falta de pagamento', async () => {
+  it('reactivates the account suspended for nonpayment', async () => {
     const { useCase, decisions } = createUseCase({
       status: 'SUSPENDED',
       latest: { toStatus: 'SUSPENDED', reason: 'NONPAYMENT' },
@@ -157,7 +157,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
   it.each([
     ['suspensa à mão', { toStatus: 'SUSPENDED', reason: null }, false],
     ['ainda com outra fatura vencida', { toStatus: 'SUSPENDED', reason: 'NONPAYMENT' }, true],
-  ] as const)('mantém suspensa a conta %s', async (_label, latest, otherOverdue) => {
+  ] as const)('keeps the %s account suspended', async (_label, latest, otherOverdue) => {
     const { useCase, decisions } = createUseCase({
       status: 'SUSPENDED',
       latest,
@@ -168,7 +168,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect(decisions).toEqual([null])
   })
 
-  it('recusa fatura de outro tenant ou inexistente com 404', async () => {
+  it('rejects an invoice from another tenant or a missing one with 404', async () => {
     const { useCase, subscriptions } = createUseCase({ invoice: null })
 
     await expect(useCase.execute(input)).rejects.toMatchObject({
@@ -178,13 +178,13 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect(subscriptions.markInvoicePaid).not.toHaveBeenCalled()
   })
 
-  it('recusa tenant inexistente com 404', async () => {
+  it('rejects a missing tenant with 404', async () => {
     const { useCase } = createUseCase({ found: false })
 
     await expect(useCase.execute(input)).rejects.toMatchObject({ code: 'TENANT_NOT_FOUND' })
   })
 
-  it('recusa fatura já paga com 409', async () => {
+  it('rejects an already paid invoice with 409', async () => {
     const { useCase, subscriptions } = createUseCase({
       invoice: { ...openInvoice, status: 'PAID' },
     })
@@ -196,7 +196,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect(subscriptions.markInvoicePaid).not.toHaveBeenCalled()
   })
 
-  it('recusa com 409 quando outra baixa pagou a fatura entre a leitura e a gravação', async () => {
+  it('rejects with 409 when another payment paid the invoice between the read and the write', async () => {
     const { useCase, subscriptions } = createUseCase({ raceLost: true })
 
     await expect(useCase.execute(input)).rejects.toMatchObject({

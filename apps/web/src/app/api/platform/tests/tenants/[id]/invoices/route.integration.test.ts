@@ -12,7 +12,7 @@ import { GET } from '../../../../tenants/[id]/invoices/route'
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-describe('GET /api/platform/tenants/[id]/invoices e inadimplência no financeiro (integração)', () => {
+describe('GET /api/platform/tenants/[id]/invoices and delinquency in finance (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   const tenantIds: string[] = []
   const adminIds: string[] = []
@@ -84,7 +84,7 @@ describe('GET /api/platform/tenants/[id]/invoices e inadimplência no financeiro
     )
   }
 
-  it('lista só as faturas do tenant, da mais recente para a mais antiga, com o atraso', async () => {
+  it('lists only the tenant invoices, newest first, with the overdue days', async () => {
     const tenantId = await seedTenant()
     const other = await seedTenant()
     await seedInvoice(tenantId, 9, new Date(Date.now() - 40 * DAY_IN_MS), 199.99)
@@ -107,14 +107,14 @@ describe('GET /api/platform/tenants/[id]/invoices e inadimplência no financeiro
     ])
   })
 
-  it('responde 403 para AGENT e 404 para tenant inexistente', async () => {
+  it('responds 403 for AGENT and 404 for a missing tenant', async () => {
     const tenantId = await seedTenant()
 
     expect((await list(tenantId, tokens.AGENT)).status).toBe(403)
     expect((await list(`missing-${randomUUID()}`)).status).toBe(404)
   })
 
-  it('o financeiro soma a inadimplência e mostra os testes vencidos no mês e os que acabam em 3 dias', async () => {
+  it('finance sums the delinquency and shows the trials that ended this month and the ones ending in 3 days', async () => {
     const late = await seedTenant()
     await seedInvoice(late, 8, new Date(Date.now() - 15 * DAY_IN_MS), 150.5)
     const endingSoon = await seedTenant(new Date(Date.now() + 2 * DAY_IN_MS))

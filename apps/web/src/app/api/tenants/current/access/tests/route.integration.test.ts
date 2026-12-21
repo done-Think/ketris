@@ -11,7 +11,7 @@ import { GET } from '../route'
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-describe('GET /api/tenants/current/access (integração)', () => {
+describe('GET /api/tenants/current/access (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -63,7 +63,7 @@ describe('GET /api/tenants/current/access (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('mostra o teste vencido para o dono e para o corretor da conta', async () => {
+  it('shows the expired trial to the account owner and broker', async () => {
     const trialEndsAt = new Date(Date.now() - DAY_IN_MS)
     for (const role of ['OWNER', 'AGENT'] as const) {
       const response = await get(await tokenFor('TRIAL', trialEndsAt, role))
@@ -75,7 +75,7 @@ describe('GET /api/tenants/current/access (integração)', () => {
     }
   })
 
-  it('não bloqueia o teste em andamento nem a conta ativa', async () => {
+  it('does not block a running trial or an active account', async () => {
     const running = await get(await tokenFor('TRIAL', new Date(Date.now() + DAY_IN_MS), 'OWNER'))
     const active = await get(await tokenFor('ACTIVE', null, 'OWNER'))
 
@@ -83,7 +83,7 @@ describe('GET /api/tenants/current/access (integração)', () => {
     expect(await active.json()).toEqual({ access: { trialEndsAt: null, trialExpired: false } })
   })
 
-  it('não bloqueia a conta isenta mesmo com o teste vencido', async () => {
+  it('does not block a billing-exempt account even with an expired trial', async () => {
     const trialEndsAt = new Date(Date.now() - DAY_IN_MS)
     const response = await get(await tokenFor('TRIAL', trialEndsAt, 'OWNER', true))
 
@@ -92,7 +92,7 @@ describe('GET /api/tenants/current/access (integração)', () => {
     })
   })
 
-  it('responde 401 sem token', async () => {
+  it('responds 401 without a token', async () => {
     expect((await get()).status).toBe(401)
   })
 })

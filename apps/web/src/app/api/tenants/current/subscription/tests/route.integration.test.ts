@@ -30,7 +30,7 @@ const cardCheckout = {
   url: 'https://sandbox.asaas.com/i/pay_1',
 }
 
-describe('Assinatura do Ketris (integração)', () => {
+describe('Ketris subscription (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 

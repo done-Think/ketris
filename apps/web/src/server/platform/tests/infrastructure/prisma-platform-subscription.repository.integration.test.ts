@@ -12,7 +12,7 @@ import type { TenantAccountUpdate } from '../../types/platform-tenant-repository
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagamento (integração)', () => {
+describe('PrismaPlatformSubscriptionRepository: suspension for nonpayment (integration)', () => {
   const repository = new PrismaPlatformSubscriptionRepository()
   const tenantIds: string[] = []
   const cutoff = new Date(Date.now() - 10 * DAY_IN_MS)
@@ -55,7 +55,7 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
   const statusOf = async (tenantId: string) =>
     (await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).status
 
-  it('suspende a conta com fatura vencida e grava o histórico na mesma transação', async () => {
+  it('suspends the account with an overdue invoice and writes the history in the same transaction', async () => {
     const tenantId = await seedOverdueAccount('OPEN')
 
     const suspended = await repository.suspendForNonpayment(tenantId, cutoff, statusChange)
@@ -70,7 +70,7 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
     ).toEqual([{ toStatus: 'SUSPENDED', reason: 'NONPAYMENT' }])
   })
 
-  it('não suspende nem grava histórico quando a fatura foi paga depois da leitura da rotina', async () => {
+  it('does not suspend or write history when the invoice was paid after the billing run read it', async () => {
     const tenantId = await seedOverdueAccount('PAID')
 
     expect(await repository.suspendForNonpayment(tenantId, cutoff, statusChange)).toBeNull()
@@ -79,7 +79,7 @@ describe('PrismaPlatformSubscriptionRepository: suspensão por falta de pagament
   })
 })
 
-describe('PrismaPlatformSubscriptionRepository: inadimplência (integração)', () => {
+describe('PrismaPlatformSubscriptionRepository: delinquency (integration)', () => {
   const repository = new PrismaPlatformSubscriptionRepository()
   const cutoff = new Date(Date.UTC(2001, 0, 10))
   const daysFromCutoff = (days: number) => new Date(cutoff.getTime() + days * DAY_IN_MS)
@@ -89,7 +89,7 @@ describe('PrismaPlatformSubscriptionRepository: inadimplência (integração)', 
     if (tenantId) await prisma.tenant.delete({ where: { id: tenantId } })
   })
 
-  it('soma só as faturas em aberto já vencidas e conta cada conta uma vez', async () => {
+  it('sums only the open overdue invoices and counts each account once', async () => {
     const before = await repository.summarizeOpenInvoicesDueBefore(cutoff)
 
     const tenant = await prisma.tenant.create({
@@ -126,7 +126,7 @@ describe('PrismaPlatformSubscriptionRepository: inadimplência (integração)', 
   })
 })
 
-describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integração)', () => {
+describe('PrismaPlatformSubscriptionRepository: invoice payment (integration)', () => {
   const repository = new PrismaPlatformSubscriptionRepository()
   const tenantIds: string[] = []
   let admin: { id: string; name: string }
@@ -211,7 +211,7 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
     decide: vi.fn().mockReturnValue(update),
   })
 
-  it('não paga a fatura de B pelo caminho de A nem mexe nas contas', async () => {
+  it('does not pay the invoice of B through the path of A or change the accounts', async () => {
     const accountA = await seedAccount('SUSPENDED')
     const accountB = await seedAccount('SUSPENDED')
 
@@ -234,7 +234,7 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
     }
   })
 
-  it('paga e reativa na mesma transação', async () => {
+  it('pays and reactivates in the same transaction', async () => {
     const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
 
     const result = await repository.markInvoicePaid(tenantId, invoiceId, payment(), reactivate())
@@ -249,7 +249,7 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
     ).toEqual([{ toStatus: 'ACTIVE', reason: 'PAYMENT_RECEIVED' }])
   })
 
-  it('desfaz o pagamento se a reativação falhar no meio', async () => {
+  it('rolls back the payment when the reactivation fails midway', async () => {
     const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
 
     await expect(
@@ -272,7 +272,7 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
     )
   })
 
-  it('decide a reativação vendo só as faturas vencidas da própria conta, já sem a que foi paga', async () => {
+  it('decides the reactivation from the own account overdue invoices only, without the paid one', async () => {
     const own = await seedAccount('SUSPENDED')
     await seedAccount('SUSPENDED')
     const first = reactivate(null)
@@ -294,7 +294,7 @@ describe('PrismaPlatformSubscriptionRepository: pagamento de fatura (integraçã
     expect(next.decide).toHaveBeenCalledWith(expect.objectContaining({ hasOverdueInvoice: true }))
   })
 
-  it('reativa a conta quando duas faturas vencidas são pagas ao mesmo tempo', async () => {
+  it('reactivates the account when two overdue invoices are paid at the same time', async () => {
     const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
     const other = await seedInvoice(tenantId, -45, 9)
     await prisma.tenantStatusChange.create({

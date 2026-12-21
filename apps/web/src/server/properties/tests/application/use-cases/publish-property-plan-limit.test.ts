@@ -75,7 +75,7 @@ describe('PublishPropertyUseCase and the plan limit', () => {
     expect(repository.setStatus).toHaveBeenCalledOnce()
   })
 
-  it('recusa publicar o rascunho quando o teste grátis venceu', async () => {
+  it('refuses to publish the draft when the free trial ended', async () => {
     const repository = createRepository('DRAFT')
     const planCapacity = {
       assertCanAddProperty: vi.fn(),

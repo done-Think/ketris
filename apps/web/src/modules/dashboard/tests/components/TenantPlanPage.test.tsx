@@ -56,7 +56,7 @@ describe('TenantPlanPage', () => {
       .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
   })
 
-  it('avisa que o teste grátis terminou e que o plano precisa ser ativado', async () => {
+  it('warns that the free trial ended and the plan must be activated', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: apiExpiredTrialAccess })
     renderWithProviders(<TenantPlanPage />)
 
@@ -94,7 +94,7 @@ describe('TenantPlanPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('avisa que a conta é isenta e não mostra o aviso de limite', async () => {
+  it('warns that the account is billing-exempt and hides the limit warning', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
       plan: { ...apiTenantPlan, billingExempt: true },
     })
@@ -163,7 +163,7 @@ describe('TenantPlanPage', () => {
     expect(await screen.findByText('Não foi possível carregar o plano.')).toBeInTheDocument()
   })
 
-  it('compara os planos cadastrados e marca o plano do tipo de conta', async () => {
+  it('compares the registered plans and marks the plan of the account type', async () => {
     renderWithProviders(<TenantPlanPage />)
 
     const plans = await screen.findByRole('list', { name: 'Planos do Ketris' })
@@ -179,7 +179,7 @@ describe('TenantPlanPage', () => {
     expect(cards[2]).toHaveTextContent('10 corretores incluídos')
   })
 
-  it('mostra o Pix da mensalidade depois de assinar', async () => {
+  it('shows the monthly fee Pix after subscribing', async () => {
     vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
       subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 49.99 },
       pix: apiSubscriptionPix,
@@ -214,7 +214,7 @@ describe('TenantPlanPage', () => {
     expect(dashboardService.startTenantSubscription).toHaveBeenCalledWith('CREDIT_CARD')
   })
 
-  it('deixa claro quando o pagamento está indisponível', async () => {
+  it('makes it clear when payment is unavailable', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
       subscription: { ...apiTrialSubscription, paymentAvailable: false },
     })
@@ -224,7 +224,7 @@ describe('TenantPlanPage', () => {
     expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeDisabled()
   })
 
-  it('pede o documento do responsável quando falta no cadastro', async () => {
+  it('asks for the owner document when the account lacks it', async () => {
     vi.mocked(dashboardService.startTenantSubscription).mockRejectedValue({
       isAxiosError: true,
       response: { status: 422, data: { error: { code: 'SUBSCRIPTION_PAYER_INCOMPLETE' } } },
@@ -236,7 +236,7 @@ describe('TenantPlanPage', () => {
     expect(await screen.findByText(/cadastre o CPF ou o CNPJ/)).toBeInTheDocument()
   })
 
-  it('mostra a assinatura ativa sem o botão de assinar', async () => {
+  it('shows the active subscription without the subscribe button', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
       subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
     })
@@ -246,7 +246,7 @@ describe('TenantPlanPage', () => {
     expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
   })
 
-  it('mantém o caminho de volta para o imóvel que pediu a assinatura', async () => {
+  it('keeps the return path to the property that required the subscription', async () => {
     searchParams.current = new URLSearchParams({ property: 'property-1' })
     renderWithProviders(<TenantPlanPage />)
 
@@ -256,7 +256,7 @@ describe('TenantPlanPage', () => {
     )
   })
 
-  it('ignora um endereço de volta inválido', async () => {
+  it('ignores an invalid return path', async () => {
     searchParams.current = new URLSearchParams({ property: '../../outra-pagina' })
     renderWithProviders(<TenantPlanPage />)
 

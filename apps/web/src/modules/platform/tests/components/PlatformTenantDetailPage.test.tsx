@@ -324,7 +324,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(within(users).getByText('1-20 de 45')).toBeVisible()
   })
 
-  it('mostra as faturas só para quem pode ver valores de cobrança', () => {
+  it('shows the invoices only to users who can see billing amounts', () => {
     const { unmount } = renderPage()
     expect(screen.getByRole('heading', { name: 'Faturas' })).toBeVisible()
     unmount()

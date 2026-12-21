@@ -92,7 +92,7 @@ function createUseCase({
 }
 
 describe('RunPlatformBillingUseCase', () => {
-  it('deixa o teste vencido em TRIAL: só o pagamento ativa a conta', async () => {
+  it('keeps the expired trial in TRIAL: only the payment activates the account', async () => {
     const { useCase, tenantRepository, subscriptions } = createUseCase({
       tenants: [tenant('t1', 'TRIAL')],
       trials: [trial('t1')],
@@ -104,7 +104,7 @@ describe('RunPlatformBillingUseCase', () => {
     expect(subscriptions.createInvoices).not.toHaveBeenCalled()
   })
 
-  it('gera a fatura do mês só para contas ativas cobráveis ainda sem fatura', async () => {
+  it('issues the monthly invoice only for active billable accounts without an invoice yet', async () => {
     const { useCase, tenantRepository, subscriptions } = createUseCase({
       tenants: [
         tenant('a1', 'ACTIVE'),
@@ -136,7 +136,7 @@ describe('RunPlatformBillingUseCase', () => {
     ])
   })
 
-  it('não fatura nem suspende a conta isenta, mesmo ativa e com fatura vencida', async () => {
+  it('does not invoice or suspend the billing-exempt account, even when active with an overdue invoice', async () => {
     const { useCase, subscriptions } = createUseCase({
       tenants: [{ ...tenant('a1', 'ACTIVE'), billingExempt: true }],
       overdue: ['a1'],
@@ -147,7 +147,7 @@ describe('RunPlatformBillingUseCase', () => {
     expect(subscriptions.suspendForNonpayment).not.toHaveBeenCalled()
   })
 
-  it('não grava nada quando todas as contas já têm a fatura do mês', async () => {
+  it('writes nothing when every account already has the monthly invoice', async () => {
     const { useCase, subscriptions } = createUseCase({
       tenants: [tenant('a1', 'ACTIVE')],
       billed: ['a1'],
@@ -157,7 +157,7 @@ describe('RunPlatformBillingUseCase', () => {
     expect(subscriptions.createInvoices).not.toHaveBeenCalled()
   })
 
-  it('não fatura a conta que ficou ativa neste mês, criada ativa ou reativada', async () => {
+  it('does not invoice an account that became active this month, created active or reactivated', async () => {
     const { useCase, tenantRepository, subscriptions } = createUseCase({
       tenants: [
         tenant('a1', 'ACTIVE'),
@@ -189,7 +189,7 @@ describe('RunPlatformBillingUseCase', () => {
     ])
   })
 
-  it('não suspende ninguém com a suspensão automática desligada', async () => {
+  it('suspends nobody when automatic suspension is off', async () => {
     const { useCase, subscriptions } = createUseCase({
       tenants: [tenant('a1', 'ACTIVE')],
       billed: ['a1'],
@@ -201,7 +201,7 @@ describe('RunPlatformBillingUseCase', () => {
     expect(subscriptions.suspendForNonpayment).not.toHaveBeenCalled()
   })
 
-  it('suspende por falta de pagamento só a conta ativa com fatura vencida além da tolerância', async () => {
+  it('suspends for nonpayment only the active account with an invoice overdue beyond the grace period', async () => {
     const { useCase, tenantRepository, subscriptions } = createUseCase({
       tenants: [
         tenant('a1', 'ACTIVE'),

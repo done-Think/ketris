@@ -20,14 +20,14 @@ describe('useTenantAccess', () => {
       .mockResolvedValue({ access: apiExpiredTrialAccess })
   })
 
-  it('não pede o acesso quando desabilitado', () => {
+  it('does not request access when disabled', () => {
     const { result } = renderHook(() => useTenantAccess(false), { wrapper: TestProviders })
 
     expect(dashboardService.getTenantAccess).not.toHaveBeenCalled()
     expect(result.current.data).toBeUndefined()
   })
 
-  it('devolve só o acesso da resposta', async () => {
+  it('returns only the access from the response', async () => {
     const { result } = renderHook(() => useTenantAccess(true), { wrapper: TestProviders })
 
     await waitFor(() => expect(result.current.data).toEqual(apiExpiredTrialAccess))

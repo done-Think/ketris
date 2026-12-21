@@ -40,7 +40,7 @@ describe('TrialExpiredDialog', () => {
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
   })
 
-  it('bloqueia o dono com o plano da conta e o caminho para ativar', async () => {
+  it('blocks the owner with the account plan and the path to activate it', async () => {
     renderWithProviders(<TrialExpiredDialog />)
 
     expect(await screen.findByRole('dialog', { name: 'Seu teste grátis terminou' })).toBeVisible()
@@ -65,7 +65,7 @@ describe('TrialExpiredDialog', () => {
     )
   })
 
-  it('mostra a mensalidade com os corretores além do incluído', async () => {
+  it('shows the monthly fee with the brokers beyond the included ones', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
       plan: {
         ...apiTenantPlan,
@@ -100,7 +100,7 @@ describe('TrialExpiredDialog', () => {
     expect(screen.getByText('Corretores').nextElementSibling).toHaveTextContent('12 de 10')
   })
 
-  it('pede ao corretor que fale com o dono, sem buscar o plano', async () => {
+  it('asks the broker to talk to the owner, without fetching the plan', async () => {
     mocks.role = 'AGENT'
     renderWithProviders(<TrialExpiredDialog />)
 
@@ -111,7 +111,7 @@ describe('TrialExpiredDialog', () => {
     expect(dashboardService.getTenantPlan).not.toHaveBeenCalled()
   })
 
-  it('deixa a pessoa sair da conta pelo popup', async () => {
+  it('lets the person sign out from the dialog', async () => {
     const logout = vi.fn().mockResolvedValue(undefined)
     renderWithProviders(
       <LogoutToMarketplaceContext.Provider value={logout}>
@@ -125,7 +125,7 @@ describe('TrialExpiredDialog', () => {
   })
 
   it.each(['/dashboard/plan', '/dashboard/profile', '/dashboard/profile/security'])(
-    'libera a tela %s para ativar o plano e editar o perfil',
+    'allows the %s screen to activate the plan and edit the profile',
     async (pathname) => {
       mocks.pathname = pathname
       renderWithProviders(<TrialExpiredDialog />)
@@ -135,7 +135,7 @@ describe('TrialExpiredDialog', () => {
     },
   )
 
-  it('não aparece enquanto o teste está em andamento', async () => {
+  it('does not appear while the trial is running', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
       access: { trialEndsAt: '2026-12-25T15:00:00.000Z', trialExpired: false },
     })
@@ -145,7 +145,7 @@ describe('TrialExpiredDialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('não consulta o acesso de quem não usa o painel da conta', () => {
+  it('does not query access for users outside the account dashboard', () => {
     mocks.role = 'RENTER'
     renderWithProviders(<TrialExpiredDialog />)
 
