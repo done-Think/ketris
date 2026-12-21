@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+
+import { draftInvoices, invoicePeriod } from '../../domain/platform-invoice'
+import type { ChargedPlatformTenant } from '../../types/platform-tenant'
+
+const createdAt = new Date('2026-10-01T00:00:00.000Z')
+
+function tenant(id: string, total: number | null): ChargedPlatformTenant {
+  return {
+    id,
+    name: `Conta ${id}`,
+    slug: id,
+    accountType: 'BROKER',
+    status: 'ACTIVE',
+    canceledAt: null,
+    createdAt,
+    monthlyCharge:
+      total === null
+        ? null
+        : {
+            usageUnit: 'PROPERTIES',
+            usage: 32,
+            includedUnits: 30,
+            extraUnits: 2,
+            basePrice: 99.99,
+            extraAmount: total - 99.99,
+            total,
+          },
+  }
+}
+
+describe('invoicePeriod', () => {
+  it.each([
+    ['2026-12-01T12:00:00.000Z', '2026-12-01', '2026-12-10'],
+    ['2026-12-09T12:00:00.000Z', '2026-12-01', '2026-12-10'],
+    ['2026-12-10T12:00:00.000Z', '2026-12-01', '2027-01-10'],
+    ['2026-12-20T12:00:00.000Z', '2026-12-01', '2027-01-10'],
+    ['2026-12-01T02:00:00.000Z', '2026-11-01', '2026-12-10'],
+  ])('emitida em %s fica no mês %s e vence em %s', (issuedAt, referenceMonth, dueDate) => {
+    expect(invoicePeriod(new Date(issuedAt))).toEqual({
+      referenceMonth: new Date(`${referenceMonth}T00:00:00.000Z`),
+      dueDate: new Date(`${dueDate}T00:00:00.000Z`),
+    })
+  })
+})
+
+describe('draftInvoices', () => {
+  it('copia a mensalidade calculada e pula a conta sem plano', () => {
+    const period = invoicePeriod(new Date('2026-12-01T12:00:00.000Z'))
+
+    expect(draftInvoices([tenant('a', 119.97), tenant('b', null)], period)).toEqual([
+      {
+        tenantId: 'a',
+        accountType: 'BROKER',
+        ...period,
+        usage: 32,
+        includedUnits: 30,
+        extraUnits: 2,
+        basePrice: 99.99,
+        extraAmount: 119.97 - 99.99,
+        total: 119.97,
+      },
+    ])
+  })
+})
