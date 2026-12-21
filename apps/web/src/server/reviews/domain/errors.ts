@@ -50,3 +50,30 @@ export class ReviewCommentTooLongError extends AppError {
     })
   }
 }
+
+export class ReviewSourceNotFoundError extends AppError {
+  constructor() {
+    super('Atendimento não encontrado.', { status: 404, code: 'REVIEW_SOURCE_NOT_FOUND' })
+  }
+}
+
+export class ReviewNotFoundError extends AppError {
+  constructor() {
+    super('Avaliação não encontrada.', { status: 404, code: 'REVIEW_NOT_FOUND' })
+  }
+}
+
+export class ReviewAlreadyExistsError extends AppError {
+  constructor() {
+    super('Você já avaliou este atendimento.', { status: 409, code: 'REVIEW_ALREADY_EXISTS' })
+  }
+}
+
+export class ReviewRateLimitedError extends AppError {
+  constructor() {
+    super('Muitas avaliações em pouco tempo. Tente de novo mais tarde.', {
+      status: 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+    })
+  }
+}

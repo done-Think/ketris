@@ -314,6 +314,10 @@ Listagem, busca, paginação, ordenação e indicadores usam todo o conjunto aut
 
 Consulte [operação de Contracts](../../../../docs/contracts-operations.md) para chave de criptografia, migrations/backfill, upload privado, CORS, recuperação e débitos aprovados. As fixtures de PDFs usam simulador local na porta 3102 quando CONTRACTS_E2E_STORAGE_PORT está configurada, com AWS_ENDPOINT_URL_S3 local e bucket fictício. Exigem banco isolado; nenhum teste usa S3 real.
 
+## Avaliações
+
+A avaliação fica sempre no tenant do evento avaliado (visita, contrato ou chamado), não no tenant de quem avalia. Contas `RENTER` vivem no tenant de sistema `locatarios`, então a busca da própria avaliação para editar é uma **exceção deliberada** ao filtro pelo tenant do ator: para `RENTER` ela filtra só por id, autor e `deletedAt`; para os demais papéis filtra também pelo tenant do ator, e avaliação de outro tenant responde o mesmo 404 de inexistente. A gravação da edição repete o tenant da avaliação no `updateMany` e grava o histórico na mesma transação.
+
 ## Fronteiras entre módulos
 
 Um módulo de servidor só importa outro pela pasta `public/` dele (`@server/<modulo>/public/...`), nunca por `infrastructure/` nem por `container`. A regra de lint fica em `eslint.boundaries.mjs` e vale como `error`. O que sai de `public/` é o que o módulo aceita manter estável; a infraestrutura continua livre para mudar.
