@@ -28,7 +28,7 @@ beforeEach(() => {
   session.accessToken = 'actor-token'
   session.authUnavailable = false
 })
-it('isola o sino entre usuários e papéis e usa o rótulo autorizado do imóvel', async () => {
+it('isolates the bell between users and roles and uses the authorized property label', async () => {
   const event = {
     id: 'private',
     title: 'Visita',
@@ -63,7 +63,7 @@ it('isola o sino entre usuários e papéis e usa o rótulo autorizado do imóvel
   await waitFor(() => expect(agendaService.listNotificationSources).toHaveBeenCalledTimes(3))
 })
 
-it('aguarda um token válido antes de consultar as notificações', async () => {
+it('waits for a valid token before fetching the notifications', async () => {
   session.accessToken = ''
   vi.mocked(agendaService.listNotificationSources).mockResolvedValue([])
   const view = renderHook(() => useDashboardAgendaNotifications(), {
@@ -78,7 +78,7 @@ it('aguarda um token válido antes de consultar as notificações', async () => 
   view.rerender()
   await waitFor(() => expect(agendaService.listNotificationSources).toHaveBeenCalledTimes(1))
 })
-it('não consulta notificações sem usuário resolvido ou para locatários', () => {
+it('does not fetch notifications without a resolved user or for renters', () => {
   session.user.id = ''
   const { rerender } = renderHook(() => useDashboardAgendaNotifications(), {
     wrapper: AgendaQueryTestProvider,
@@ -89,7 +89,7 @@ it('não consulta notificações sem usuário resolvido ou para locatários', ()
   expect(agendaService.listNotificationSources).not.toHaveBeenCalled()
 })
 
-it('não avisa no sino sobre visita de hoje que já tem resultado registrado', async () => {
+it('does not show a bell alert for a visit today that already has a recorded outcome', async () => {
   const visit = {
     id: 'visit',
     title: 'Visita',

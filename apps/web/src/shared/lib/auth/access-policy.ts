@@ -22,6 +22,7 @@ export type DashboardFeature =
   | 'maintenance'
   | 'finance'
   | 'charges'
+  | 'dataImport'
   | 'plan'
 
 /**
@@ -44,6 +45,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'maintenance',
     'finance',
     'charges',
+    'dataImport',
     'plan',
   ],
   SOLO_BROKER: [
@@ -59,6 +61,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agenda',
     'maintenance',
     'charges',
+    'dataImport',
     'plan',
   ],
   INDIVIDUAL_OWNER: [
@@ -72,6 +75,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agenda',
     'maintenance',
     'charges',
+    'dataImport',
     'plan',
   ],
   // The overview of a team broker is filled with their own leads and visits, not the agency's.
@@ -138,6 +142,7 @@ export const dashboardFeatureHrefs = {
   maintenance: '/dashboard/maintenance',
   finance: '/dashboard/finance',
   charges: '/dashboard/finance/charges',
+  dataImport: '/dashboard/import',
   plan: '/dashboard/plan',
 } as const satisfies Record<DashboardFeature, string>
 

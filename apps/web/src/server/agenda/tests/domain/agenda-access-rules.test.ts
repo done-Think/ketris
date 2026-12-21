@@ -25,14 +25,14 @@ describe('assertCanManageAgendaEvent', () => {
     expect(() => assertCanManageAgendaEvent('AGENT', 'agent-1', shared)).not.toThrow()
     expect(() => assertCanManageAgendaEvent('OWNER', 'owner-1', shared)).not.toThrow()
   })
-  it('o OWNER gerencia qualquer evento da imobiliária', () => {
+  it('the OWNER manages any event of the agency', () => {
     expect(() =>
       assertCanManageAgendaEvent('OWNER', 'owner-1', event({ internal: true })),
     ).not.toThrow()
   })
 
   it.each(['RENTER', 'PROPERTY_OWNER'] as const)(
-    '%s gerencia só os eventos que criou ou dos quais é responsável',
+    '%s manages only the events they created or are responsible for',
     (role) => {
       expect(() =>
         assertCanManageAgendaEvent(role, 'user-1', event({ createdById: 'user-1' })),
@@ -48,7 +48,7 @@ describe('assertCanManageAgendaEvent', () => {
 })
 
 describe('resolveAgendaReadScope', () => {
-  it('usa o tenant inteiro para o dono da imobiliária (OWNER)', () => {
+  it('uses the whole tenant for the agency owner (OWNER)', () => {
     expect(
       resolveAgendaReadScope({
         actorTenantId: 'tenant-1',
@@ -58,17 +58,20 @@ describe('resolveAgendaReadScope', () => {
     ).toEqual({ kind: 'tenant', tenantId: 'tenant-1' })
   })
 
-  it.each(['AGENT', 'PROPERTY_OWNER'] as const)('usa o tenant e o usuário para %s', (actorRole) => {
-    expect(
-      resolveAgendaReadScope({ actorTenantId: 'tenant-1', actorUserId: 'user-1', actorRole }),
-    ).toEqual({
-      kind: actorRole === 'AGENT' ? 'agent' : 'owner',
-      tenantId: 'tenant-1',
-      userId: 'user-1',
-    })
-  })
+  it.each(['AGENT', 'PROPERTY_OWNER'] as const)(
+    'uses the tenant and the user for %s',
+    (actorRole) => {
+      expect(
+        resolveAgendaReadScope({ actorTenantId: 'tenant-1', actorUserId: 'user-1', actorRole }),
+      ).toEqual({
+        kind: actorRole === 'AGENT' ? 'agent' : 'owner',
+        tenantId: 'tenant-1',
+        userId: 'user-1',
+      })
+    },
+  )
 
-  it('usa o vínculo com o próprio usuário (e não o tenant) para RENTER', () => {
+  it('uses the link to their own user (and not the tenant) for a RENTER', () => {
     expect(
       resolveAgendaReadScope({
         actorTenantId: 'renters-tenant',
@@ -82,7 +85,7 @@ describe('resolveAgendaReadScope', () => {
 describe('canLinkUserToAgendaEvent', () => {
   const approvedAt = new Date('2026-01-01T00:00:00.000Z')
 
-  it('aceita RENTER ativo do tenant compartilhado de locatários', () => {
+  it('accepts an active RENTER of the shared renters tenant', () => {
     expect(
       canLinkUserToAgendaEvent(
         {
@@ -96,7 +99,7 @@ describe('canLinkUserToAgendaEvent', () => {
     ).toBe(true)
   })
 
-  it('recusa RENTER inativo', () => {
+  it('rejects an inactive RENTER', () => {
     expect(
       canLinkUserToAgendaEvent(
         {
@@ -110,16 +113,19 @@ describe('canLinkUserToAgendaEvent', () => {
     ).toBe(false)
   })
 
-  it.each(['OWNER', 'AGENT'] as const)('aceita %s ativo e aprovado do tenant do evento', (role) => {
-    expect(
-      canLinkUserToAgendaEvent(
-        { tenantId: 'tenant-1', role, active: true, membershipApprovedAt: approvedAt },
-        'tenant-1',
-      ),
-    ).toBe(true)
-  })
+  it.each(['OWNER', 'AGENT'] as const)(
+    'accepts an active and approved %s of the event tenant',
+    (role) => {
+      expect(
+        canLinkUserToAgendaEvent(
+          { tenantId: 'tenant-1', role, active: true, membershipApprovedAt: approvedAt },
+          'tenant-1',
+        ),
+      ).toBe(true)
+    },
+  )
 
-  it('recusa membro da equipe de outro tenant', () => {
+  it('rejects a team member of another tenant', () => {
     expect(
       canLinkUserToAgendaEvent(
         { tenantId: 'tenant-2', role: 'AGENT', active: true, membershipApprovedAt: approvedAt },
@@ -128,7 +134,7 @@ describe('canLinkUserToAgendaEvent', () => {
     ).toBe(false)
   })
 
-  it('recusa membro da equipe inativo ou com vínculo pendente de aprovação', () => {
+  it('rejects a team member who is inactive or has a membership waiting for approval', () => {
     expect(
       canLinkUserToAgendaEvent(
         { tenantId: 'tenant-1', role: 'AGENT', active: false, membershipApprovedAt: approvedAt },

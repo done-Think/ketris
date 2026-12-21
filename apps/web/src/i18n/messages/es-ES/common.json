@@ -78,6 +78,7 @@
     "faceCheckSessions": "Sesiones",
     "faceCheckSettings": "Configuración",
     "faceCheckMyVerifications": "Mis verificaciones",
+    "dataImport": "Importar datos",
     "expandNavigationSection": "Expandir opciones de {section}",
     "collapseNavigationSection": "Contraer opciones de {section}"
   },
