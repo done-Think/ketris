@@ -9,6 +9,7 @@ export const styles = {
   },
   panel: { pt: 1, '&[hidden]': { display: 'none' } },
   description: { color: 'text.secondary', maxWidth: 760 },
-  templateButton: { alignSelf: 'flex-start' },
+  actionButton: { alignSelf: 'flex-start' },
+  actions: { flexWrap: 'wrap' },
   summary: { fontWeight: 700 },
 } satisfies Record<string, SxProps<Theme>>
