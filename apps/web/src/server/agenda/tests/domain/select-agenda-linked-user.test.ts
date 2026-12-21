@@ -17,7 +17,7 @@ function candidate(
   }
 }
 it.each([false, true])(
-  'prioriza a conta elegível do tenant independentemente da ordem (reverse=%s)',
+  'prefers the eligible account of the tenant in any order (reverse=%s)',
   (reverse) => {
     const users = [
       candidate('local', 'agency'),
@@ -29,7 +29,7 @@ it.each([false, true])(
     ).toBe('local')
   },
 )
-it('aceita somente um locatário elegível fora do tenant', () => {
+it('accepts only one eligible renter outside the tenant', () => {
   expect(
     selectAgendaLinkedUser(
       [candidate('renter', 'shared', 'RENTER'), candidate('staff', 'other')],
@@ -38,7 +38,7 @@ it('aceita somente um locatário elegível fora do tenant', () => {
     )?.id,
   ).toBe('renter')
 })
-it('recusa ambiguidade e ignora contas inativas ou ainda não aprovadas', () => {
+it('rejects ambiguity and ignores inactive or not yet approved accounts', () => {
   expect(
     selectAgendaLinkedUser(
       [candidate('r1', 'one', 'RENTER'), candidate('r2', 'two', 'RENTER')],

@@ -136,7 +136,7 @@ describe('TeamMembershipRequests', () => {
     )
   })
 
-  it('explica quando a imobiliária atingiu o limite de corretores do plano', async () => {
+  it('explains when the agency reached the plan broker limit', async () => {
     approve.mockRejectedValue({
       isAxiosError: true,
       response: { data: { error: { code: 'PLAN_LIMIT_REACHED' } } },

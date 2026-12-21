@@ -207,6 +207,16 @@ export default defineConfig({
           await prisma.tenant.delete({ where: { id: tenantId } }).catch(() => null)
           return null
         },
+        async cleanupImportTenant(tenantId: string) {
+          const tenant = { slug: { startsWith: 'e2e-import-' } }
+          await prisma.charge.deleteMany({ where: { tenantId, tenant } })
+          await prisma.contractSignature.deleteMany({
+            where: { contractParty: { contract: { tenantId, tenant } } },
+          })
+          await prisma.contract.deleteMany({ where: { tenantId, tenant } })
+          await prisma.tenant.deleteMany({ where: { id: tenantId, ...tenant } })
+          return null
+        },
         async seedUserInTenant({
           tenantId,
           email,

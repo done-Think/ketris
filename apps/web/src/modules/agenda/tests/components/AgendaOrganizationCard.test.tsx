@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { AgendaOrganizationCard } from '../../components/agenda-dashboard/AgendaOrganizationCard'
 
-it('mostra cobrança em BRL e abre a rota tipada do lançamento', () => {
+it('shows a charge in BRL and opens the typed route of the entry', () => {
   render(
     <AgendaOrganizationCard
       item={{
@@ -21,7 +21,7 @@ it('mostra cobrança em BRL e abre a rota tipada do lançamento', () => {
   expect(screen.getByText(/1.234,56/)).toBeVisible()
   expect(screen.getByText(/Pendente/)).toBeVisible()
 })
-it('direciona atendimento ao chamado correspondente', () => {
+it('links a scheduled service visit to the matching ticket', () => {
   render(
     <AgendaOrganizationCard
       item={{

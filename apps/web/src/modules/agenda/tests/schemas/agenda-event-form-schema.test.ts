@@ -46,12 +46,12 @@ describe('buildAgendaEventFormSchema', () => {
     vi.useRealTimers()
   })
 
-  it('aceita um horário com pelo menos 3 horas de antecedência dentro do horário comercial', () => {
+  it('accepts a time at least 3 hours ahead within business hours', () => {
     const result = buildAgendaEventFormSchema(t).safeParse(baseValues)
     expect(result.success).toBe(true)
   })
 
-  it('rejeita um horário com menos de 3 horas de antecedência', () => {
+  it('rejects a time less than 3 hours ahead', () => {
     const result = buildAgendaEventFormSchema(t).safeParse({
       ...baseValues,
       scheduledTime: '10:00',
@@ -74,7 +74,7 @@ describe('buildAgendaEventFormSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('não reaplica a regra quando o horário é o mesmo já salvo (edição sem mudar data/hora)', () => {
+  it('does not apply the rule again when the time is the same as saved (edit without changing the date and time)', () => {
     const result = buildAgendaEventFormSchema(t, {
       unchangedScheduleDate: '2026-01-01',
       unchangedScheduleTime: '22:00',
@@ -87,7 +87,7 @@ describe('buildAgendaEventFormSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('reaplica a regra quando o horário muda, mesmo em modo de edição', () => {
+  it('applies the rule again when the time changes, even in edit mode', () => {
     const result = buildAgendaEventFormSchema(t, {
       unchangedScheduleDate: '2026-01-01',
       unchangedScheduleTime: '22:00',
