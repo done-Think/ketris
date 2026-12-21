@@ -19,6 +19,7 @@ export const REVIEW_SCORE_MAX = 5
 export const REVIEW_COMMENT_MAX_LENGTH = 1000
 export const REVIEW_WINDOW_DAYS = 30
 export const REVIEW_EDIT_WINDOW_DAYS = 7
+export const REVIEW_ATTEMPTS_PER_HOUR = 20
 
 function endOfBusinessDayAfter(start: Date, days: number): Date {
   const calendarDate = calendarDateInTimeZone(start)

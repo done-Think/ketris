@@ -1,0 +1,148 @@
+import { prisma } from '@server/db/prisma'
+import { uniqueViolation } from '@server/shared/prisma-unique-violation'
+
+import type { ReviewRepository } from '../application/ports/review-repository.port'
+import { ReviewAlreadyExistsError } from '../domain/errors'
+import type {
+  AuthoredReviewQuery,
+  NewReview,
+  ReviewChanges,
+  ReviewComment,
+  ReviewCommentsQuery,
+  ReviewRecord,
+  SubjectScores,
+  SubjectScoresQuery,
+} from '../types/review-application'
+import {
+  reviewInclude,
+  sourceColumns,
+  subjectColumns,
+  subjectFilter,
+  subjectIdOf,
+  toReviewRecord,
+} from './review-mapper'
+
+const visibleReview = { status: 'PUBLISHED', deletedAt: null } as const
+
+export class PrismaReviewRepository implements ReviewRepository {
+  async create(review: NewReview): Promise<ReviewRecord> {
+    try {
+      const row = await prisma.review.create({
+        data: {
+          tenantId: review.tenantId,
+          authorUserId: review.authorUserId,
+          authorRole: review.authorRole,
+          ...subjectColumns(review.subject, review.tenantId),
+          ...sourceColumns(review.source),
+          comment: review.comment,
+          scores: { create: review.scores },
+          auditEvents: { create: { actorUserId: review.authorUserId, action: 'CREATED' } },
+        },
+        include: reviewInclude,
+      })
+      return toReviewRecord(row)
+    } catch (error) {
+      if (uniqueViolation(error) !== null) throw new ReviewAlreadyExistsError()
+      throw error
+    }
+  }
+
+  async findAuthored(query: AuthoredReviewQuery): Promise<ReviewRecord | null> {
+    const row = await prisma.review.findFirst({
+      where: {
+        id: query.reviewId,
+        authorUserId: query.authorUserId,
+        deletedAt: null,
+        ...(query.tenantId === null ? {} : { tenantId: query.tenantId }),
+      },
+      include: reviewInclude,
+    })
+    return row ? toReviewRecord(row) : null
+  }
+
+  async update(changes: ReviewChanges): Promise<ReviewRecord | null> {
+    const { id, tenantId, authorUserId } = changes
+
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.review.updateMany({
+        where: { id, tenantId, authorUserId, deletedAt: null },
+        data: { comment: changes.comment, updatedById: authorUserId },
+      })
+      if (count === 0) return null
+
+      if (changes.changedFields.includes('scores'))
+        for (const { criterion, score } of changes.scores)
+          await tx.reviewScore.updateMany({
+            where: { reviewId: id, tenantId, criterion },
+            data: { score },
+          })
+      await tx.reviewAuditEvent.create({
+        data: {
+          tenantId,
+          reviewId: id,
+          actorUserId: authorUserId,
+          action: 'UPDATED',
+          changedFields: changes.changedFields,
+        },
+      })
+
+      return toReviewRecord(
+        await tx.review.findFirstOrThrow({ where: { id, tenantId }, include: reviewInclude }),
+      )
+    })
+  }
+
+  async listPublishedScores(query: SubjectScoresQuery): Promise<SubjectScores[]> {
+    if (query.subjectType === 'AGENCY' && !query.subjectIds.includes(query.tenantId)) return []
+
+    const rows = await prisma.review.findMany({
+      where: {
+        tenantId: query.tenantId,
+        ...visibleReview,
+        ...subjectFilter(query.subjectType, query.subjectIds),
+      },
+      select: {
+        tenantId: true,
+        subjectType: true,
+        subjectBrokerId: true,
+        subjectProviderId: true,
+        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+      },
+    })
+    const bySubject = new Map<string, number[][]>()
+    for (const row of rows) {
+      const subjectId = subjectIdOf(row)
+      const reviewScores = bySubject.get(subjectId) ?? []
+      reviewScores.push(row.scores.map(({ score }) => score))
+      bySubject.set(subjectId, reviewScores)
+    }
+
+    return [...bySubject].map(([subjectId, reviewScores]) => ({ subjectId, reviewScores }))
+  }
+
+  async listRecentComments(query: ReviewCommentsQuery): Promise<ReviewComment[]> {
+    if (query.subject.type === 'AGENCY' && query.subject.id !== query.tenantId) return []
+
+    const rows = await prisma.review.findMany({
+      where: {
+        tenantId: query.tenantId,
+        ...visibleReview,
+        ...subjectFilter(query.subject.type, [query.subject.id]),
+        comment: { not: null },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: query.limit,
+      select: {
+        id: true,
+        comment: true,
+        authorRole: true,
+        createdAt: true,
+        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+      },
+    })
+
+    return rows.flatMap(({ comment, scores, ...row }) =>
+      comment ? [{ ...row, comment, scores: scores.map(({ score }) => score) }] : [],
+    )
+  }
+}

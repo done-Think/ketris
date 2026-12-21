@@ -20,6 +20,7 @@ const serverModules = [
   'platform',
   'properties',
   'registration',
+  'reviews',
   'security',
   'team',
 ]
