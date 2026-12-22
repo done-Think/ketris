@@ -141,7 +141,10 @@ describe('Ketris subscription (integration)', () => {
   const statusOf = async (propertyId: string) =>
     (await prisma.property.findUniqueOrThrow({ where: { id: propertyId } })).status
 
+  let paymentId: string
+
   beforeEach(() => {
+    paymentId = `pay_${randomUUID()}`
     vi.spyOn(AsaasSubscriptionGateway.prototype, 'createMonthlySubscription').mockImplementation(
       async () => ({ customerId: 'cus_1', subscriptionId: `sub_${randomUUID()}` }),
     )
@@ -186,7 +189,7 @@ describe('Ketris subscription (integration)', () => {
     })
     await webhook({
       event: 'PAYMENT_RECEIVED',
-      payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
+      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
     })
 
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
@@ -274,7 +277,7 @@ describe('Ketris subscription (integration)', () => {
     const paid = await webhook({
       id: 'evt_1',
       event: 'PAYMENT_RECEIVED',
-      payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
+      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
     })
 
     expect(paid.status).toBe(200)
@@ -295,7 +298,7 @@ describe('Ketris subscription (integration)', () => {
     const resent = await webhook({
       id: 'evt_1',
       event: 'PAYMENT_RECEIVED',
-      payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
+      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
     })
     expect(resent.status).toBe(200)
     expect(await prisma.tenantStatusChange.count({ where: { tenantId: account.tenantId } })).toBe(1)
@@ -319,7 +322,7 @@ describe('Ketris subscription (integration)', () => {
     )
     await webhook({
       event: 'PAYMENT_CONFIRMED',
-      payment: { id: 'pay_1', subscription: stored.gatewaySubscriptionId },
+      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
     })
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
   })
