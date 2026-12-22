@@ -128,6 +128,7 @@ export const routing = defineRouting({
       'en-US': '/agencies/[id]/[creci]',
       'es-ES': '/inmobiliarias/[id]/[creci]',
     },
+    '/visit-review/[token]': '/visit-review/[token]',
   },
 })
 

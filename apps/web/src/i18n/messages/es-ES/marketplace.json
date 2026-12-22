@@ -75,6 +75,10 @@
     },
     "favorites": {
       "metadataTitle": "Mis favoritos"
+    },
+    "visitReview": {
+      "metadataTitle": "Ketris | Valora tu visita",
+      "metadataDescription": "Cuéntanos cómo fue la atención del corredor y de la inmobiliaria."
     }
   },
   "home": {
@@ -741,5 +745,45 @@
         "buyAction": "Ver inmuebles en venta"
       }
     }
+  },
+  "visitReview": {
+    "eyebrow": "Valoración de la visita",
+    "title": "¿Cómo fue tu visita?",
+    "subtitle": "{property} · {date}",
+    "propertyFallback": "Inmueble visitado",
+    "brokerRole": "Corredor(a)",
+    "agencyRole": "Inmobiliaria",
+    "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+    "scoreHints": {
+      "1": "Muy mala",
+      "2": "Mala",
+      "3": "Regular",
+      "4": "Buena",
+      "5": "Excelente"
+    },
+    "comment": "¿Quieres contarnos más? (opcional)",
+    "commentHelper": "Tu comentario va a la inmobiliaria. En el perfil público solo aparece la nota.",
+    "submit": "Enviar valoración",
+    "saveChanges": "Guardar cambios",
+    "cancelEdit": "Cancelar",
+    "edit": "Cambiar valoración",
+    "privacy": "Tu nombre no aparece en el perfil público.",
+    "thanksTitle": "¡Gracias, {name}!",
+    "thanksText": "Tu valoración ayuda a otras personas a elegir con quién visitar.",
+    "editUntil": "Puedes cambiarla hasta el {date}.",
+    "closedTitle": "Esta invitación está cerrada",
+    "closedText": "Terminó el plazo para valorar esta visita o la inmobiliaria la canceló.",
+    "notFoundTitle": "No encontramos esta invitación",
+    "notFoundText": "Comprueba que el enlace esté completo, tal como llegó por correo o WhatsApp.",
+    "errors": {
+      "scoreRequired": "Elige de 1 a 5 estrellas",
+      "commentTooLong": "Usa como máximo 1000 caracteres",
+      "generic": "No se pudo enviar ahora. Inténtalo de nuevo en un momento.",
+      "alreadyReviewed": "Esta visita ya fue valorada con este enlace.",
+      "closed": "Terminó el plazo para valorar esta visita.",
+      "editClosed": "Terminó el plazo para cambiar esta valoración.",
+      "notFound": "No encontramos esta invitación."
+    },
+    "noScore": "Sin nota"
   }
 }
