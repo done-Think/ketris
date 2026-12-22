@@ -6751,6 +6751,93 @@
         "required": ["token"],
         "additionalProperties": false
       },
+      "ReviewCriterion": {
+        "type": "string",
+        "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+      },
+      "ReviewScore": {
+        "type": "object",
+        "properties": {
+          "criterion": { "$ref": "#/components/schemas/ReviewCriterion" },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 }
+        },
+        "required": ["criterion", "score"],
+        "additionalProperties": false
+      },
+      "MaintenanceTicketReview": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string" },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["MAINTENANCE_PROVIDER"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["MAINTENANCE_TICKET"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "status": { "type": "string", "enum": ["PUBLISHED", "HIDDEN"] },
+          "score": { "type": "number", "nullable": true },
+          "scores": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewScore" } },
+          "comment": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "editableUntil": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "subject",
+          "source",
+          "status",
+          "score",
+          "scores",
+          "comment",
+          "createdAt",
+          "updatedAt",
+          "editableUntil"
+        ]
+      },
+      "MaintenanceTicketReviewStatus": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewCriterion" }
+          },
+          "reviewableUntil": { "type": "string", "nullable": true },
+          "canReview": { "type": "boolean" },
+          "review": { "$ref": "#/components/schemas/MaintenanceTicketReview" }
+        },
+        "required": ["criteria", "reviewableUntil", "canReview", "review"]
+      },
+      "MaintenanceTicketReviewResponse": {
+        "type": "object",
+        "properties": { "review": { "$ref": "#/components/schemas/MaintenanceTicketReview" } },
+        "required": ["review"]
+      },
+      "MaintenanceTicketReviewRequest": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewScore" },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "comment": { "type": "string", "nullable": true }
+        },
+        "required": ["scores"],
+        "additionalProperties": false
+      },
       "MaintenanceAttachmentUpload": {
         "type": "object",
         "properties": {
@@ -19004,6 +19091,204 @@
           "503": { "description": "Storage indisponível." }
         },
         "operationId": "getMaintenanceMediaByKey"
+      }
+    },
+    "/maintenance/tickets/{id}/review": {
+      "get": {
+        "tags": ["Maintenance"],
+        "summary": "Mostra a avaliação do prestador que quem pede pode fazer ou já fez no chamado",
+        "description": "A gestão (OWNER) da imobiliária do chamado avalia qualidade, prazo e preço; o inquilino do imóvel avalia atendimento e resolução. Para os outros papéis, criteria vem vazio. canReview só é verdadeiro com o chamado em RESOLVED, prestador cadastrado, nenhuma avaliação feita (nem removida pela moderação) e até reviewableUntil, o fim do 30º dia depois da conclusão no fuso de São Paulo. review traz só a avaliação da própria pessoa, com editableUntil.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Situação da avaliação de quem pede.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaintenanceTicketReviewStatus" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado inexistente, de outra imobiliária ou fora do acesso de quem pede (MAINTENANCE_TICKET_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getMaintenanceTicketsByIdReview"
+      },
+      "post": {
+        "tags": ["Maintenance"],
+        "summary": "Avalia o prestador do chamado concluído",
+        "description": "Uma nota inteira de 1 a 5 para cada critério do papel de quem avalia, uma vez cada, e comentário opcional de até 1000 caracteres. Cada pessoa avalia o chamado uma vez; a nota fica com o prestador que fez o serviço, mesmo que o chamado seja reaberto depois.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MaintenanceTicketReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Avaliação gravada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaintenanceTicketReviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, nota fora de 1 a 5 (REVIEW_INVALID_SCORE), critério que o papel não avalia (REVIEW_CRITERIA_MISMATCH) ou comentário longo (REVIEW_COMMENT_TOO_LONG).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Chamado não concluído, sem prestador cadastrado ou papel que não avalia (REVIEW_NOT_ELIGIBLE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado inexistente, de outra imobiliária ou fora do acesso de quem pede (MAINTENANCE_TICKET_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "A pessoa já avaliou este chamado (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postMaintenanceTicketsByIdReview"
+      },
+      "patch": {
+        "tags": ["Maintenance"],
+        "summary": "Edita a própria avaliação do prestador do chamado",
+        "description": "Troca as notas dos mesmos critérios e o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo. A avaliação oculta pela moderação continua oculta.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MaintenanceTicketReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avaliação editada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaintenanceTicketReviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, nota fora de 1 a 5, critério diferente do avaliado ou comentário longo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Chamado fora do acesso (MAINTENANCE_TICKET_NOT_FOUND) ou a pessoa ainda não avaliou este chamado (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchMaintenanceTicketsByIdReview"
       }
     },
     "/maintenance/tickets/{id}/attachments": {
