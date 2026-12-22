@@ -57,6 +57,8 @@ export const routing = defineRouting({
     '/dashboard/face_check/settings': '/dashboard/face_check/settings',
     '/face_check/verify/[token]': '/face_check/verify/[token]',
     '/dashboard/maintenance': '/dashboard/maintenance',
+    '/dashboard/import': '/dashboard/import',
+    '/dashboard/owner-statement': '/dashboard/owner-statement',
     '/dashboard/leads': '/dashboard/leads',
     '/dashboard/maintenance/[id]': '/dashboard/maintenance/[id]',
     '/dashboard/properties': '/dashboard/properties',

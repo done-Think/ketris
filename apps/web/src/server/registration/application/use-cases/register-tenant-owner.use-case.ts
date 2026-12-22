@@ -2,6 +2,8 @@ import {
   accountTypeForProfile,
   SELF_REGISTERED_TENANT_STATUS,
 } from '../../domain/tenant-owner-profile'
+import { trialEndsAtFrom } from '@shared/contracts/platform/subscription'
+
 import { assertTermsAccepted } from '../../domain/registration-policy'
 import type { RegisterTenantOwnerInput } from '../../types/use-case-inputs'
 import type { RegisterTenantOwnerOutput } from '../../types/use-case-outputs'
@@ -17,6 +19,7 @@ export class RegisterTenantOwnerUseCase {
   async execute(input: RegisterTenantOwnerInput): Promise<RegisterTenantOwnerOutput> {
     assertTermsAccepted(input.acceptTerms)
     const passwordHash = await this.passwords.hash(input.password)
+    const now = new Date()
     const { user } = await this.accounts.createTenantWithAdmin({
       tenantName: input.companyName?.trim() || input.fullName,
       adminName: input.fullName,
@@ -24,12 +27,13 @@ export class RegisterTenantOwnerUseCase {
       passwordHash,
       accountType: accountTypeForProfile(input.profile),
       status: SELF_REGISTERED_TENANT_STATUS,
+      trialEndsAt: trialEndsAtFrom(now),
       phone: input.phone,
       creci: input.creci,
       cpf: input.cpf,
       document: input.document,
       cnpj: input.cnpj,
-      termsAcceptedAt: new Date(),
+      termsAcceptedAt: now,
       createBrokerProfile: input.profile === 'broker',
     })
     return { email: user.email, tenantId: user.tenantId, pendingApproval: false }

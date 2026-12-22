@@ -43,7 +43,7 @@ function propertyRow(rowNumber: number, code: string, ownerEmail: string | null)
   }
 }
 
-describe('/api/imports/properties (integração)', () => {
+describe('/api/imports/properties (integration)', () => {
   let tenantId: string
   let otherTenantId: string
   let ownerId: string

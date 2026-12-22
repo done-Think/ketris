@@ -10,7 +10,7 @@ function routeFiles(directory: string): string[] {
     return entry.isDirectory() ? routeFiles(path) : entry.name === 'route.ts' ? [path] : []
   })
 }
-it('documenta cada método HTTP real de Agenda, incluindo a busca de imóveis e o motivo obrigatório', () => {
+it('documents each real Agenda HTTP method, including the property search and the required reason', () => {
   const registry = new OpenAPIRegistry()
   registerAgendaOpenApi(registry)
   const document = new OpenApiGeneratorV3(registry.definitions).generateDocument({
