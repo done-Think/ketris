@@ -40,7 +40,7 @@ function createDeps(existing: AgendaEvent | null = openVisit) {
 }
 
 describe('RecordAgendaEventOutcomeUseCase', () => {
-  it('registra a visita realizada com o status esperado, o autor e as anotações aparadas', async () => {
+  it('records the completed visit with the expected status, the author and the trimmed notes', async () => {
     const { agendaEventRepository, useCase } = createDeps()
 
     const result = await useCase.execute({
@@ -64,7 +64,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     })
   })
 
-  it('grava anotações em branco como nulas', async () => {
+  it('saves blank notes as null', async () => {
     const { agendaEventRepository, useCase } = createDeps()
 
     await useCase.execute({
@@ -83,7 +83,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     )
   })
 
-  it('o OWNER corrige um resultado já registrado, informando o status atual', async () => {
+  it('the OWNER corrects a recorded outcome by giving the current status', async () => {
     const { agendaEventRepository, useCase } = createDeps(completedVisit)
 
     await useCase.execute({
@@ -101,7 +101,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     )
   })
 
-  it('devolve 404 para evento de outro tenant ou inexistente, sem gravar', async () => {
+  it('returns 404 for an event of another tenant or that does not exist, without saving', async () => {
     const { agendaEventRepository, useCase } = createDeps(null)
 
     await expect(
@@ -117,7 +117,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     expect(agendaEventRepository.recordOutcome).not.toHaveBeenCalled()
   })
 
-  it('o RENTER procura só nos eventos vinculados e não registra resultado', async () => {
+  it('the RENTER searches only in linked events and cannot record an outcome', async () => {
     const { agendaEventRepository, useCase } = createDeps()
     vi.mocked(agendaEventRepository.findByScopeAndId).mockResolvedValue({
       ...openVisit,
@@ -141,7 +141,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     expect(agendaEventRepository.recordOutcome).not.toHaveBeenCalled()
   })
 
-  it('usa o relógio injetado para recusar evento que ainda não começou', async () => {
+  it('uses the injected clock to reject an event that has not started yet', async () => {
     const { agendaEventRepository, useCase } = createDeps({
       ...openVisit,
       start: new Date('2026-11-04T16:00:00.000Z'),
@@ -160,7 +160,7 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
     expect(agendaEventRepository.recordOutcome).not.toHaveBeenCalled()
   })
 
-  it('devolve 404 quando o evento some entre a leitura e a gravação', async () => {
+  it('returns 404 when the event disappears between the read and the write', async () => {
     const { agendaEventRepository, useCase } = createDeps()
     vi.mocked(agendaEventRepository.recordOutcome).mockResolvedValue(null)
 

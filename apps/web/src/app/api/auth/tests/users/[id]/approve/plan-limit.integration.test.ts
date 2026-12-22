@@ -11,7 +11,7 @@ import { PATCH } from '../../../../users/[id]/approve/route'
 
 const updatedAt = new Date('2026-12-01T00:00:00.000Z')
 
-describe('PATCH /api/auth/users/{id}/approve com o limite do plano (integração)', () => {
+describe('PATCH /api/auth/users/{id}/approve with the plan limit (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -82,14 +82,14 @@ describe('PATCH /api/auth/users/{id}/approve com o limite do plano (integração
     await prisma.$disconnect()
   })
 
-  it('aprova o pedido que ainda cabe no plano', async () => {
+  it('approves the request that still fits the plan', async () => {
     const agency = await seedAgency(1)
 
     expect((await approve(agency.pendingId, agency.ownerToken)).status).toBe(200)
     expect(await approvedAt(agency.pendingId)).not.toBeNull()
   })
 
-  it('recusa aprovar o pedido que passaria do limite de corretores do plano', async () => {
+  it('refuses to approve the request that would exceed the plan broker limit', async () => {
     const full = await seedAgency(2)
 
     const response = await approve(full.pendingId, full.ownerToken)
@@ -102,7 +102,7 @@ describe('PATCH /api/auth/users/{id}/approve com o limite do plano (integração
     expect(await approvedAt(full.pendingId)).toBeNull()
   })
 
-  it('não conta os pedidos pendentes no uso: aprova enquanto há vaga e recusa o que passa', async () => {
+  it('does not count pending requests in the usage: approves while there is room and refuses the one over the limit', async () => {
     const agency = await seedAgency(1, 2)
     const [first, second] = agency.pendingIds
 
@@ -115,7 +115,7 @@ describe('PATCH /api/auth/users/{id}/approve com o limite do plano (integração
     expect(await approvedAt(second)).toBeNull()
   })
 
-  it('não deixa a imobiliária cheia bloquear a aprovação em outra', async () => {
+  it('does not let a full agency block the approval in another agency', async () => {
     await seedAgency(2)
     const other = await seedAgency(1)
 

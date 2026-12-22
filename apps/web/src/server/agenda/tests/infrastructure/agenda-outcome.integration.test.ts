@@ -14,8 +14,8 @@ afterEach(async () => {
   for (const id of tenants.splice(0)) await prisma.tenant.delete({ where: { id } })
 })
 
-describe('resultado de evento da Agenda no banco', () => {
-  it('grava status, autor, data, interesse e anotações com o histórico na mesma transação', async () => {
+describe('Agenda event outcome in the database', () => {
+  it('saves status, author, date, interest and notes with the history in the same transaction', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create({
       ...agendaFixtureEvent(tenantId, userId),
@@ -51,7 +51,7 @@ describe('resultado de evento da Agenda no banco', () => {
     expect(stored.updatedById).toBe(userId)
   })
 
-  it('recusa o registro quando o status mudou desde a leitura, sem gravar nada', async () => {
+  it('rejects the record when the status changed since the read, without saving anything', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await repository.recordOutcome(tenantId, event.id, {
@@ -77,7 +77,7 @@ describe('resultado de evento da Agenda no banco', () => {
     expect(await prisma.agendaEventAudit.count({ where: { eventId: event.id } })).toBe(2)
   })
 
-  it('não registra resultado em evento de outro tenant', async () => {
+  it('does not record an outcome for an event of another tenant', async () => {
     const owner = await fixture()
     const other = await fixture()
     const event = await repository.create(agendaFixtureEvent(owner.tenantId, owner.userId))
@@ -96,7 +96,7 @@ describe('resultado de evento da Agenda no banco', () => {
     )
   })
 
-  it('bloqueia edição, reagendamento e cancelamento de evento com resultado', async () => {
+  it('blocks edit, reschedule and cancellation of an event with an outcome', async () => {
     const { tenantId, userId } = await fixture()
     const event = await repository.create(agendaFixtureEvent(tenantId, userId))
     await repository.recordOutcome(tenantId, event.id, {

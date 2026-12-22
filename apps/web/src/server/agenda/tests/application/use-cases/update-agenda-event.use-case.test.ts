@@ -67,7 +67,7 @@ function createDeps(overrides?: {
 }
 
 describe('UpdateAgendaEventUseCase', () => {
-  it('atualiza o evento com os campos informados', async () => {
+  it('updates the event with the given fields', async () => {
     const deps = createDeps()
     const useCase = new UpdateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -92,7 +92,7 @@ describe('UpdateAgendaEventUseCase', () => {
     )
   })
 
-  it('o RENTER não edita evento criado por outra pessoa', async () => {
+  it('the RENTER cannot edit an event created by another person', async () => {
     const deps = createDeps()
     vi.mocked(deps.agendaEventRepository.findByScopeAndId).mockResolvedValue({
       id: 'event-1',
@@ -118,7 +118,7 @@ describe('UpdateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.update).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaPropertyNotFoundError quando o novo imovelId não existe no tenant', async () => {
+  it('throws AgendaPropertyNotFoundError when the new propertyId does not exist in the tenant', async () => {
     const deps = createDeps({ findAccessibleProperty: vi.fn().mockResolvedValue(null) })
     const useCase = new UpdateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -136,7 +136,7 @@ describe('UpdateAgendaEventUseCase', () => {
     ).rejects.toThrow(AgendaPropertyNotFoundError)
   })
 
-  it('lança AgendaEventNotFoundError quando o evento não existe no tenant', async () => {
+  it('throws AgendaEventNotFoundError when the event does not exist in the tenant', async () => {
     const deps = createDeps({ update: vi.fn().mockResolvedValue(null) })
     const useCase = new UpdateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -149,7 +149,7 @@ describe('UpdateAgendaEventUseCase', () => {
     ).rejects.toThrow(AgendaEventNotFoundError)
   })
 
-  it('lança AgendaVisitMinimumDurationError ao marcar como VISIT um evento com menos de 30min', async () => {
+  it('throws AgendaVisitMinimumDurationError when marking an event shorter than 30 minutes as VISIT', async () => {
     const deps = createDeps()
     const useCase = new UpdateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -168,7 +168,7 @@ describe('UpdateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.update).not.toHaveBeenCalled()
   })
 
-  it('permite marcar como VISIT um evento que já dura 30min ou mais', async () => {
+  it('allows marking an event that already lasts 30 minutes or more as VISIT', async () => {
     const longEvent = {
       ...shortEvent,
       end: new Date('2026-10-01T13:30:00.000Z'),
@@ -192,51 +192,48 @@ describe('UpdateAgendaEventUseCase', () => {
 
   const linkEditCases: [string, AgendaEventLinks, AgendaEventLinks][] = [
     [
-      'omitidos mantêm dono e participantes',
+      'omitted fields keep the owner and participants',
       {},
       { ownerEmail: undefined, participantEmails: undefined },
     ],
     [
-      'null remove o dono e [] remove os participantes',
+      'null removes the owner and [] removes the participants',
       { ownerEmail: null, participantEmails: [] },
       { ownerEmail: null, participantEmails: [] },
     ],
     [
-      'e-mails trocam o dono e substituem os participantes',
+      'emails change the owner and replace the participants',
       { ownerEmail: 'Novo@Ketris.dev', participantEmails: ['a@ketris.dev', 'A@ketris.dev'] },
       { ownerEmail: 'novo@ketris.dev', participantEmails: ['a@ketris.dev'] },
     ],
   ]
 
-  it.each(linkEditCases)(
-    'repassa a semântica de edição dos vínculos: %s',
-    async (_, links, expected) => {
-      const deps = createDeps()
-      const useCase = new UpdateAgendaEventUseCase(
-        deps.agendaEventRepository,
-        deps.propertyRepository,
-        deps.userRepository,
-      )
+  it.each(linkEditCases)('passes the link edit semantics: %s', async (_, links, expected) => {
+    const deps = createDeps()
+    const useCase = new UpdateAgendaEventUseCase(
+      deps.agendaEventRepository,
+      deps.propertyRepository,
+      deps.userRepository,
+    )
 
-      await useCase.execute({
-        actorTenantId: 'tenant-1',
-        actorRole: 'AGENT',
-        id: 'event-1',
-        title: 'Atualizado',
-        ...links,
-      })
+    await useCase.execute({
+      actorTenantId: 'tenant-1',
+      actorRole: 'AGENT',
+      id: 'event-1',
+      title: 'Atualizado',
+      ...links,
+    })
 
-      expect(deps.agendaEventRepository.update).toHaveBeenCalledWith(
-        'tenant-1',
-        'event-1',
-        expect.objectContaining({ title: 'Atualizado' }),
-        expected,
-        undefined,
-      )
-    },
-  )
+    expect(deps.agendaEventRepository.update).toHaveBeenCalledWith(
+      'tenant-1',
+      'event-1',
+      expect.objectContaining({ title: 'Atualizado' }),
+      expected,
+      undefined,
+    )
+  })
 
-  it('não edita evento com resultado registrado, nem para o OWNER', async () => {
+  it('does not edit an event with a recorded outcome, not even for the OWNER', async () => {
     const deps = createDeps({
       agendaFindByTenantAndId: vi.fn().mockResolvedValue({ ...shortEvent, status: 'NO_SHOW' }),
     })

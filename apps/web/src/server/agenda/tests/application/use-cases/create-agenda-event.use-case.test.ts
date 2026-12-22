@@ -101,7 +101,7 @@ describe('CreateAgendaEventUseCase', () => {
     vi.useRealTimers()
   })
 
-  it('cria o evento atribuído ao próprio ator quando responsibleId não é informado', async () => {
+  it('creates the event assigned to the actor when responsibleId is not given', async () => {
     const deps = createDeps()
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -134,7 +134,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.userRepository.findById).not.toHaveBeenCalled()
   })
 
-  it('o RENTER precisa escolher o imóvel do contrato dele', async () => {
+  it('the RENTER must choose the property of their contract', async () => {
     const deps = createDeps()
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -157,7 +157,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.create).not.toHaveBeenCalled()
   })
 
-  it('o RENTER cria o evento na agenda da imobiliária do contrato', async () => {
+  it('the RENTER creates the event in the agenda of the contract agency', async () => {
     const deps = createDeps()
     vi.mocked(deps.propertyRepository.findRentedProperty).mockResolvedValue({
       propertyId: 'property-1',
@@ -197,7 +197,7 @@ describe('CreateAgendaEventUseCase', () => {
     )
   })
 
-  it('o RENTER não agenda em imóvel que não aluga', async () => {
+  it('the RENTER cannot book a property they do not rent', async () => {
     const deps = createDeps()
     vi.mocked(deps.propertyRepository.findRentedProperty).mockResolvedValue(null)
     const useCase = new CreateAgendaEventUseCase(
@@ -221,7 +221,7 @@ describe('CreateAgendaEventUseCase', () => {
     ).rejects.toThrow(AgendaPropertyNotFoundError)
   })
 
-  it('lança AgendaResponsibleNotFoundError quando responsibleId não pertence ao tenant', async () => {
+  it('throws AgendaResponsibleNotFoundError when responsibleId does not belong to the tenant', async () => {
     const deps = createDeps({ findById: vi.fn().mockResolvedValue(null) })
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -245,7 +245,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaPropertyNotFoundError quando propertyId não existe no tenant', async () => {
+  it('throws AgendaPropertyNotFoundError when propertyId does not exist in the tenant', async () => {
     const deps = createDeps({ findAccessibleProperty: vi.fn().mockResolvedValue(null) })
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -269,7 +269,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaMinimumAdvanceNoticeError quando o horário é menos de 3 horas no futuro', async () => {
+  it('throws AgendaMinimumAdvanceNoticeError when the time is less than 3 hours ahead', async () => {
     const deps = createDeps()
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -292,7 +292,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.create).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaEventConflictError quando o responsável já tem evento nesse horário', async () => {
+  it('throws AgendaEventConflictError when the responsible user already has an event at that time', async () => {
     const deps = createDeps({ hasOverlap: vi.fn().mockResolvedValue(true) })
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,
@@ -315,7 +315,7 @@ describe('CreateAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.create).not.toHaveBeenCalled()
   })
 
-  it('repassa dono e participantes normalizados e sem duplicatas para gravação atômica', async () => {
+  it('passes the normalized owner and participants, without duplicates, to the atomic write', async () => {
     const deps = createDeps()
     const useCase = new CreateAgendaEventUseCase(
       deps.agendaEventRepository,

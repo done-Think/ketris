@@ -13,13 +13,13 @@ function renderAlert(capacity: Partial<ApiPlanCapacity>) {
 }
 
 describe('PlanUsageAlert', () => {
-  it('não mostra nada com folga no plano', () => {
+  it('shows nothing when the plan still has room', () => {
     const { container } = renderAlert({ used: 1, includedUnits: 10, state: 'AVAILABLE' })
 
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('avisa quantas vagas restam perto do limite', () => {
+  it('warns how many slots are left near the limit', () => {
     renderAlert({
       usageUnit: 'BROKERS',
       used: 9,
@@ -33,7 +33,7 @@ describe('PlanUsageAlert', () => {
     ).toBeInTheDocument()
   })
 
-  it('diz que novos cadastros ficam bloqueados no plano sem excedente', () => {
+  it('says that new records are blocked on a plan without overage', () => {
     renderAlert({})
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -41,7 +41,7 @@ describe('PlanUsageAlert', () => {
     )
   })
 
-  it('diz que o extra entra na mensalidade quando o plano cobra excedente', () => {
+  it('says that the extra goes into the monthly fee when the plan charges overage', () => {
     renderAlert({ blocksOverage: false })
 
     expect(

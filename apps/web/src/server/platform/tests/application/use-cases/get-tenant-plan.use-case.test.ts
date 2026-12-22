@@ -53,7 +53,7 @@ function createUseCase(found: PlatformTenant | null, plans: PlatformPlan[] = [ag
 }
 
 describe('GetTenantPlanUseCase', () => {
-  it('mostra ao dono o plano, o uso e a mensalidade só da conta dele', async () => {
+  it('shows the owner the plan, the usage and the monthly fee of their own account only', async () => {
     const { useCase, tenants } = createUseCase(tenant())
 
     const plan = await useCase.execute({ actorTenantId: 't1', actorRole: 'OWNER' })
@@ -78,7 +78,7 @@ describe('GetTenantPlanUseCase', () => {
   })
 
   it.each(['AGENT', 'PROPERTY_OWNER', 'RENTER'] as UserRole[])(
-    'recusa %s sem ler a conta',
+    'refuses %s without reading the account',
     async (actorRole) => {
       const { useCase, tenants } = createUseCase(tenant())
 
@@ -90,9 +90,9 @@ describe('GetTenantPlanUseCase', () => {
   )
 
   it.each([
-    ['o tenant de locatários', tenant(RENTER_TENANT_SLUG), [agencyPlan]],
-    ['uma conta sem plano cadastrado', tenant(), []],
-  ] as const)('devolve 404 para %s', async (_label, found, plans) => {
+    ['the renters tenant', tenant(RENTER_TENANT_SLUG), [agencyPlan]],
+    ['an account without a registered plan', tenant(), []],
+  ] as const)('returns 404 for %s', async (_label, found, plans) => {
     const { useCase } = createUseCase(found, [...plans])
 
     await expect(

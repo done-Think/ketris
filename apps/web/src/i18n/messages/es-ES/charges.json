@@ -65,6 +65,8 @@
     "reverseFailed": "No se pudo revertir el pago.",
     "downloadFailed": "No se pudo descargar el comprobante.",
     "exportFailed": "No se pudieron exportar los cobros.",
+    "statementExportFailed": "No se pudo descargar el extracto.",
+    "incomeReportFailed": "No se pudo descargar el informe de rendimientos.",
     "notFound": "Cobro no encontrado.",
     "contractNotFound": "Contrato no encontrado.",
     "alreadySettled": "Este cobro ya fue pagado o cancelado.",
@@ -298,5 +300,44 @@
       "reasonRequired": "Indica el motivo (mínimo 3 caracteres)",
       "reasonTooLong": "Usa hasta 500 caracteres"
     }
+  },
+  "ownerStatement": {
+    "metadata": {
+      "metadataTitle": "Ketris | Extracto del propietario",
+      "metadataDescription": "Consulta lo que tus inmuebles generaron en el mes."
+    },
+    "title": "Extracto del propietario",
+    "subtitle": "Lo que tus inmuebles generaron en el mes, por fecha de pago.",
+    "kpis": {
+      "received": "Recibido en el mes",
+      "lateFees": "Multa e intereses recibidos",
+      "open": "Pendiente en el mes"
+    },
+    "managedBy": "Administrado por {agency}",
+    "contract": "Contrato {code}",
+    "seeTickets": "Ver solicitudes",
+    "downloadCsv": "Descargar CSV",
+    "downloadPdf": "Descargar PDF",
+    "incomeReport": "Informe de rendimientos",
+    "incomeReportYear": "Año calendario {year}",
+    "receivedTitle": "Recibido",
+    "openTitle": "Pendiente",
+    "noReceived": "Ningún pago en este mes.",
+    "noOpen": "Nada pendiente en este mes.",
+    "columns": {
+      "code": "Cobro",
+      "dueDate": "Vencimiento",
+      "paidAt": "Pago",
+      "rent": "Alquiler",
+      "lateFees": "Multa e intereses",
+      "received": "Recibido",
+      "amount": "Importe",
+      "status": "Estado"
+    },
+    "propertyTotal": "Total recibido del inmueble",
+    "emptyTitle": "Ningún inmueble en este mes",
+    "emptyDescription": "Aquí aparecen los inmuebles de los que eres propietario: los que la inmobiliaria registró a tu nombre y los contratos en los que la inmobiliaria vinculó tu cuenta como arrendador.",
+    "loadFailed": "No fue posible cargar el extracto. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo"
   }
 }
