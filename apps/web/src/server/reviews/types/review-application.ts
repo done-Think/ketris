@@ -157,6 +157,11 @@ export interface ReviewAverage {
   average: number
 }
 
+export interface SubjectReviewAveragesInput {
+  tenantId: string
+  subject: ReviewSubject
+}
+
 export interface SubjectScoresQuery {
   tenantId: string
   subjectType: ReviewSubjectType

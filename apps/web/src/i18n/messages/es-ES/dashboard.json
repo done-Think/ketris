@@ -67,6 +67,10 @@
       "maintenanceCompleted": {
         "title": "Solicitud de mantenimiento concluida",
         "message": "La solicitud \"{ticket}\" en {property} fue concluida."
+      },
+      "maintenanceProviderLowRatings": {
+        "title": "Proveedor con notas bajas seguidas",
+        "message": "El proveedor {provider} recibió {count} notas bajas seguidas. Revisa las evaluaciones antes de llamarlo de nuevo."
       }
     },
     "email": {
@@ -89,7 +93,8 @@
         "CONTRACT_EXPIRING": "Contrato próximo a vencer",
         "MAINTENANCE_OPENED": "Solicitud de mantenimiento abierta",
         "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
-        "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida"
+        "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida",
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas"
       }
     }
   },

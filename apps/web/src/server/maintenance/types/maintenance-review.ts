@@ -1,6 +1,7 @@
 import type {
   CriterionRating,
   ReviewActor,
+  ReviewAverage,
   ReviewCommentView,
   ReviewCriterion,
   ReviewParticipation,
@@ -17,6 +18,7 @@ import type { MaintenanceTicketInput } from './use-case-inputs'
 export type {
   CriterionRating,
   ReviewActor,
+  ReviewAverage,
   ReviewCommentView,
   ReviewCriterion,
   ReviewParticipation,
@@ -31,6 +33,13 @@ export interface MaintenanceProviderRating {
   reviewCount: number
   reviewedTicketCount: number
   lowRatingAlert: boolean
+}
+
+export interface ProviderReviewChange {
+  tenantId: string
+  providerId: string
+  reviewId: string
+  previousAverage: number | null
 }
 
 export interface MaintenanceProviderListItem extends MaintenanceProviderRecord {

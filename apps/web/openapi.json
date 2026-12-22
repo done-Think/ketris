@@ -7472,7 +7472,8 @@
           "CONTRACT_EXPIRING",
           "MAINTENANCE_OPENED",
           "MAINTENANCE_UPDATED",
-          "MAINTENANCE_COMPLETED"
+          "MAINTENANCE_COMPLETED",
+          "MAINTENANCE_PROVIDER_LOW_RATINGS"
         ]
       },
       "NotificationItem": {

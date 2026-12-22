@@ -2,6 +2,7 @@ export type { ReviewSourceGateway } from '../application/ports/review-source-gat
 export type {
   CriterionRating,
   ReviewActor,
+  ReviewAverage,
   ReviewCommentView,
   ReviewParticipation,
   ReviewView,
