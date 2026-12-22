@@ -20,7 +20,7 @@ describe('DashboardService', () => {
     expect(http.get).toHaveBeenNthCalledWith(2, '/agency-dashboard/overview')
   })
 
-  it('busca o plano da conta logada', async () => {
+  it('fetches the plan of the signed-in account', async () => {
     const http = { get: vi.fn().mockResolvedValue({ plan: apiTenantPlan }) }
     const service = new DashboardService(http as never)
 

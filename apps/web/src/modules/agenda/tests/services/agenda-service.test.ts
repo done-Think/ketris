@@ -166,7 +166,7 @@ describe('AgendaService', () => {
   })
 })
 
-it('carrega corretores aprovados das páginas seguintes, mantendo a filtragem dos inativos', async () => {
+it('loads approved brokers from the next pages and still filters out inactive ones', async () => {
   const get = vi
     .fn()
     .mockResolvedValueOnce({

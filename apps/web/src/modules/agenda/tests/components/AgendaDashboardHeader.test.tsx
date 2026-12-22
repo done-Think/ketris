@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { AgendaDashboardHeader } from '../../components/agenda-dashboard/AgendaDashboardHeader'
 
-it('respeita os limites de navegação e permite abrir um novo evento', async () => {
+it('respects the navigation limits and lets the user open a new event', async () => {
   const onNewEvent = vi.fn(),
     onNextWeek = vi.fn(),
     onPreviousWeek = vi.fn()

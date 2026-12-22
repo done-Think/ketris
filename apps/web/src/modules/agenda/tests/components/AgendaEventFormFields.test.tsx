@@ -57,7 +57,7 @@ function Fields() {
     </>
   )
 }
-it('vincula a escolha paginada ao formulário e oferece mais resultados', async () => {
+it('binds the paginated choice to the form and offers more results', async () => {
   render(<Fields />)
   await userEvent.click(screen.getByRole('combobox', { name: 'Imóvel em questão' }))
   await userEvent.click(screen.getByRole('option', { name: 'Apartamento Jardins' }))
@@ -66,7 +66,7 @@ it('vincula a escolha paginada ao formulário e oferece mais resultados', async 
   expect(query.fetchNextPage).toHaveBeenCalledOnce()
   expect(screen.getByLabelText('Duração')).toHaveAttribute('min', '30')
 })
-it('não oferece referência livre ao locatário e permite repetir uma busca com erro', async () => {
+it('does not offer a free-text reference to the renter and lets a failed search be retried', async () => {
   query.allowCustom = false
   query.isError = true
   render(<Fields />)

@@ -4,7 +4,7 @@ import { getAgendaNotifications } from '../../utils/agenda-calendar'
 import { agendaEventFixture } from '../fixtures/agenda-event'
 
 const today = dayjs('2031-03-01')
-it('reconhece uma visita pelo tipo e não pelo idioma do título', () => {
+it('recognizes a visit by its kind and not by the title language', () => {
   const t = vi.fn((key: string) => key)
   const visit = agendaEventFixture({ id: 'visit', title: 'Property tour', apiKind: 'VISIT' })
   const meeting = agendaEventFixture({
@@ -20,7 +20,7 @@ it('reconhece uma visita pelo tipo e não pelo idioma do título', () => {
   })
   expect(notifications.map((item) => item.id)).toEqual(['visit-today-visit'])
 })
-it('notifica atribuição apenas ao responsável quando outra pessoa criou o evento', () => {
+it('notifies the assignment only to the responsible user when another person created the event', () => {
   const t = vi.fn((key: string) => (key === 'creatorRoles.AGENT' ? 'corretor' : key))
   const assigned = agendaEventFixture({
     id: 'assigned',
@@ -42,7 +42,7 @@ it('notifica atribuição apenas ao responsável quando outra pessoa criou o eve
   )
 })
 
-it('não avisa sobre visita de hoje que já tem resultado registrado', () => {
+it('does not alert about a visit today that already has a recorded outcome', () => {
   const notifications = getAgendaNotifications({
     events: [
       agendaEventFixture({ id: 'done', apiKind: 'VISIT', status: 'COMPLETED' }),

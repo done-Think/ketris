@@ -16,7 +16,7 @@ beforeEach(() => {
     async (callback: unknown) => (callback as (tx: unknown) => unknown)(prisma) as never,
   )
 })
-it('mantém filtros de responsável, proprietário e contrato ativo em todas as projeções', () => {
+it('keeps the responsible user, property owner and active contract filters in all projections', () => {
   const actor = { actorTenantId: 'tenant', actorUserId: 'user' }
   expect(agendaPropertyWhere({ ...actor, actorRole: 'OWNER' })).toEqual({ tenantId: 'tenant' })
   expect(agendaPropertyWhere({ ...actor, actorRole: 'AGENT' })).toEqual({
@@ -33,7 +33,7 @@ it('mantém filtros de responsável, proprietário e contrato ativo em todas as 
     },
   })
 })
-it('projeta somente o rótulo autorizado e pagina no banco, sem carregar cadastros completos', async () => {
+it('projects only the authorized label and paginates in the database, without loading full records', async () => {
   vi.mocked(prisma.property.findMany).mockResolvedValue([
     { id: 'p1', title: 'Apartamento', address: { neighborhood: 'Centro', city: 'São Paulo' } },
   ] as never)
@@ -65,7 +65,7 @@ it('projeta somente o rótulo autorizado e pagina no banco, sem carregar cadastr
     }),
   )
 })
-it('não consulta o banco quando não há imóvel para resumir', async () => {
+it('does not query the database when there is no property to summarize', async () => {
   expect(
     await new PrismaAgendaPropertyCatalog().summaries(
       { actorTenantId: 'tenant', actorUserId: 'user', actorRole: 'OWNER' },
@@ -74,7 +74,7 @@ it('não consulta o banco quando não há imóvel para resumir', async () => {
   ).toEqual([])
   expect(prisma.property.findMany).not.toHaveBeenCalled()
 })
-it('resolve o imóvel dos eventos do corretor em todo o tenant, sem filtrar pelo responsável', () => {
+it('resolves the property of the broker events in the whole tenant, without filtering by responsible user', () => {
   const actor = { actorTenantId: 'tenant', actorUserId: 'user' }
   expect(agendaEventPropertyWhere({ ...actor, actorRole: 'AGENT' })).toEqual({ tenantId: 'tenant' })
   expect(agendaEventPropertyWhere({ ...actor, actorRole: 'PROPERTY_OWNER' })).toEqual({
@@ -82,7 +82,7 @@ it('resolve o imóvel dos eventos do corretor em todo o tenant, sem filtrar pelo
     ownerId: 'user',
   })
 })
-it('mostra o rótulo do imóvel de outro corretor sem liberar o acesso ao cadastro', async () => {
+it('shows the property label of another broker without access to the property record', async () => {
   vi.mocked(prisma.property.findMany).mockResolvedValue([
     {
       id: 'own',
@@ -109,7 +109,7 @@ it('mostra o rótulo do imóvel de outro corretor sem liberar o acesso ao cadast
     expect.objectContaining({ where: { tenantId: 'tenant', id: { in: ['own', 'other'] } } }),
   )
 })
-it('mantém o acesso ao cadastro para a gestão da imobiliária', async () => {
+it('keeps access to the property record for the agency management', async () => {
   vi.mocked(prisma.property.findMany).mockResolvedValue([
     { id: 'p1', title: 'Cobertura', address: null, responsibleId: 'agent' },
   ] as never)

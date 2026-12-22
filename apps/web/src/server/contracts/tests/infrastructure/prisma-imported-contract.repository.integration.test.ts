@@ -16,7 +16,7 @@ const party = (name: string, cpf: string) => ({
   phone: null,
 })
 
-describe('PrismaImportedContractRepository (integração)', () => {
+describe('PrismaImportedContractRepository (integration)', () => {
   let tenantId: string
   let ownerId: string
 

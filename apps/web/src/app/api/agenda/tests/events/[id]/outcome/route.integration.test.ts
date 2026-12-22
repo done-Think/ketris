@@ -10,7 +10,7 @@ import { prisma } from '@server/db/prisma'
 import { PATCH } from '../../../../events/[id]/route'
 import { POST } from '../../../../events/[id]/outcome/route'
 
-describe('/api/agenda/events/{id}/outcome (integração)', () => {
+describe('/api/agenda/events/{id}/outcome (integration)', () => {
   const tokenService = new JoseTokenService()
   const now = new Date('2026-10-01T15:00:00.000Z')
   const pastStart = new Date('2026-10-01T13:00:00.000Z')
@@ -112,7 +112,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('o corretor responsável registra a visita realizada com interesse, autor e histórico', async () => {
+  it('the responsible broker records the completed visit with interest, author and history', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, agentToken, {
@@ -137,7 +137,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect(audit.actorUserId).toBe(agentId)
   })
 
-  it('depois do resultado, o corretor não registra de novo e ninguém edita o evento', async () => {
+  it('after the outcome, the broker cannot record it again and nobody edits the event', async () => {
     const eventId = await createEvent()
     await record(eventId, agentToken, { outcome: 'NO_SHOW' })
 
@@ -157,7 +157,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect((await edit.json()).error.code).toBe('AGENDA_EVENT_CLOSED')
   })
 
-  it('o gestor corrige o resultado e o interesse anterior é limpo', async () => {
+  it('the manager corrects the outcome and the previous interest is cleared', async () => {
     const eventId = await createEvent()
     await record(eventId, agentToken, { outcome: 'COMPLETED', visitInterest: 'HIGH' })
 
@@ -172,7 +172,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     })
   })
 
-  it('exige o interesse do cliente em visita realizada', async () => {
+  it('requires the client interest for a completed visit', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, agentToken, { outcome: 'COMPLETED' })
@@ -181,7 +181,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect((await response.json()).error.code).toBe('AGENDA_VISIT_INTEREST_REQUIRED')
   })
 
-  it('valida o corpo com Zod antes de buscar o evento', async () => {
+  it('validates the body with Zod before fetching the event', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, agentToken, { outcome: 'NO_SHOW', visitInterest: 'LOW' })
@@ -190,7 +190,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect((await response.json()).error.code).toBe('VALIDATION_ERROR')
   })
 
-  it('recusa evento que ainda não começou', async () => {
+  it('rejects an event that has not started yet', async () => {
     const eventId = await createEvent({ start: futureStart })
 
     const response = await record(eventId, agentToken, {
@@ -202,7 +202,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect((await response.json()).error.code).toBe('AGENDA_OUTCOME_BEFORE_START')
   })
 
-  it('recusa evento cancelado', async () => {
+  it('rejects a cancelled event', async () => {
     const eventId = await createEvent({ status: 'CANCELLED', cancellationReason: 'Desistiu' })
 
     const response = await record(eventId, ownerToken, {
@@ -214,7 +214,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect((await response.json()).error.code).toBe('AGENDA_OUTCOME_CANCELLED_EVENT')
   })
 
-  it('outro corretor não registra o resultado de visita direcionada ao colega', async () => {
+  it('another broker cannot record the outcome of a visit assigned to a colleague', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, otherAgentToken, { outcome: 'NO_SHOW' })
@@ -222,7 +222,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect(response.status).toBe(403)
   })
 
-  it('o gestor de outra imobiliária recebe o mesmo 404 de evento inexistente', async () => {
+  it('the manager of another agency gets the same 404 as for an event that does not exist', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, otherTenantOwnerToken, { outcome: 'NO_SHOW' })
@@ -234,7 +234,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     )
   })
 
-  it('o locatário sem vínculo com o evento recebe 404', async () => {
+  it('a renter not linked to the event gets 404', async () => {
     const eventId = await createEvent()
 
     const response = await record(eventId, renterToken, { outcome: 'NO_SHOW' })
@@ -242,7 +242,7 @@ describe('/api/agenda/events/{id}/outcome (integração)', () => {
     expect(response.status).toBe(404)
   })
 
-  it('exige autenticação', async () => {
+  it('requires authentication', async () => {
     const eventId = await createEvent()
 
     const response = await POST(

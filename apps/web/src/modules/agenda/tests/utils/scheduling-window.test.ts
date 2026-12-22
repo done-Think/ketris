@@ -10,27 +10,27 @@ import {
 describe('meetsMinimumAdvanceNotice', () => {
   const now = dayjs('2026-09-29T09:00:00')
 
-  it('rejeita um horário com menos de 3 horas de antecedência', () => {
+  it('rejects a time less than 3 hours ahead', () => {
     expect(meetsMinimumAdvanceNotice(now.add(2, 'hour'), now)).toBe(false)
   })
 
-  it('aceita um horário com exatamente 3 horas de antecedência', () => {
+  it('accepts a time exactly 3 hours ahead', () => {
     expect(meetsMinimumAdvanceNotice(now.add(3, 'hour'), now)).toBe(true)
   })
 
-  it('rejeita um horário no passado', () => {
+  it('rejects a time in the past', () => {
     expect(meetsMinimumAdvanceNotice(now.subtract(1, 'hour'), now)).toBe(false)
   })
 })
 
 describe('isWithinBusinessHours', () => {
-  it('aceita horários entre 08:00 e 18:00', () => {
+  it('accepts times between 08:00 and 18:00', () => {
     expect(isWithinBusinessHours(dayjs('2026-09-29T08:00:00-03:00'))).toBe(true)
     expect(isWithinBusinessHours(dayjs('2026-09-29T12:30:00-03:00'))).toBe(true)
     expect(isWithinBusinessHours(dayjs('2026-09-29T18:00:00-03:00'))).toBe(true)
   })
 
-  it('rejeita horários antes das 08:00 ou depois das 18:00', () => {
+  it('rejects times before 08:00 or after 18:00', () => {
     expect(isWithinBusinessHours(dayjs('2026-09-29T07:59:00-03:00'))).toBe(false)
     expect(isWithinBusinessHours(dayjs('2026-09-29T18:01:00-03:00'))).toBe(false)
     expect(isWithinBusinessHours(dayjs('2026-09-29T22:00:00-03:00'))).toBe(false)
@@ -44,7 +44,7 @@ describe('computeEarliestSchedulableSlot', () => {
     expect(slot.format('HH:mm')).toBe('12:30')
     expect(meetsMinimumAdvanceNotice(slot, now)).toBe(true)
   })
-  it('soma 3 horas e arredonda para a próxima meia hora quando o resultado cai no horário comercial', () => {
+  it('adds 3 hours and rounds up to the next half hour when the result falls in business hours', () => {
     const now = dayjs('2026-09-29T09:10:00')
     const slot = computeEarliestSchedulableSlot(now)
 
