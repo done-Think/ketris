@@ -136,6 +136,17 @@ export const exportOwnerStatementQuerySchema = z
   .strict()
   .openapi('ExportOwnerStatementQuery')
 
+export const ownerIncomeReportQuerySchema = z
+  .object({
+    year: z
+      .string()
+      .regex(/^\d{4}$/)
+      .transform(Number),
+    locale: z.enum(['pt-BR', 'en-US', 'es-ES']).default('pt-BR'),
+  })
+  .strict()
+  .openapi('OwnerIncomeReportQuery')
+
 export const exportChargesQuerySchema = z
   .object({ month: monthSchema, locale: z.enum(['pt-BR', 'en-US', 'es-ES']).default('pt-BR') })
   .strict()

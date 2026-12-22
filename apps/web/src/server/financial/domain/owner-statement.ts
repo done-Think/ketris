@@ -30,8 +30,12 @@ function sumTotals(items: OwnerStatementTotals[]): OwnerStatementTotals {
   }
 }
 
+export function chargeReceivedAmount(charge: StoredCharge): number {
+  return charge.paidAmounts?.paidAmount ?? charge.amount
+}
+
 function receivedCharge(charge: StoredCharge & { paidAt: Date }) {
-  const received = charge.paidAmounts?.paidAmount ?? charge.amount
+  const received = chargeReceivedAmount(charge)
   return {
     chargeId: charge.id,
     code: charge.code,

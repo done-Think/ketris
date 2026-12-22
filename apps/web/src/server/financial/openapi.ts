@@ -10,6 +10,7 @@ import {
   exportOwnerStatementQuerySchema,
   financialSummaryQuerySchema,
   listChargesQuerySchema,
+  ownerIncomeReportQuerySchema,
   ownerStatementQuerySchema,
   registerChargePaymentRequestSchema,
   updateChargeRequestSchema,
@@ -386,6 +387,29 @@ export function registerFinancialOpenApi(registry: OpenAPIRegistry): void {
       403: error(
         'Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato.',
       ),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/financial/owner-statement/income-report',
+    tags: ['Financial'],
+    summary: 'Baixa em PDF o informe anual de rendimentos de aluguel do proprietário',
+    description:
+      'Mesmo acesso do extrato. Soma as cobranças a receber pagas no ano (pela data do pagamento, com multa e juros recebidos), por imóvel e por contrato, mês a mês. Mostra o nome do locatário com o CPF mascarado, como na tela do contrato. A taxa de administração sai zerada até a imobiliária passar a registrá-la. O locale muda os rótulos.',
+    security: [{ bearerAuth: [] }],
+    request: { query: ownerIncomeReportQuerySchema },
+    responses: {
+      200: {
+        description: 'Informe em PDF.',
+        content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+      },
+      400: invalidBody,
+      401: unauthorized,
+      403: error(
+        'Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o informe.',
+      ),
+      503: error('Não foi possível acessar a proteção dos dados do contrato.'),
     },
   })
 }

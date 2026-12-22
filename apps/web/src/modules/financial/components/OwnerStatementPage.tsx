@@ -11,11 +11,15 @@ import { EmptyStatePanel } from '@shared/components/ui/EmptyStatePanel'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 
 import { useCurrentMonth } from '../hooks/use-current-month'
-import { useExportOwnerStatement, useOwnerStatement } from '../hooks/use-financial'
+import {
+  useDownloadOwnerIncomeReport,
+  useExportOwnerStatement,
+  useOwnerStatement,
+} from '../hooks/use-financial'
 import { useFinancialError } from '../hooks/use-financial-error'
 import { styles } from '../styles/owner-statement.styles'
 import type { OwnerStatementExportFormat } from '../types/owner-statement'
-import { recentMonths } from '../utils/month'
+import { recentMonths, recentYears } from '../utils/month'
 import { OwnerStatementHeaderActions } from './OwnerStatementHeaderActions'
 import { OwnerStatementKpis } from './OwnerStatementKpis'
 import { OwnerStatementPropertyCard } from './OwnerStatementPropertyCard'
@@ -24,10 +28,12 @@ export function OwnerStatementPage() {
   const t = useTranslations('charges.ownerStatement')
   const currentMonth = useCurrentMonth()
   const monthOptions = useMemo(() => recentMonths(currentMonth, 12), [currentMonth])
+  const yearOptions = useMemo(() => recentYears(currentMonth, 3), [currentMonth])
   const [month, setMonth] = useState(currentMonth)
   const statement = useOwnerStatement(month)
   const locale = useLocale()
   const exportStatement = useExportOwnerStatement()
+  const downloadReport = useDownloadOwnerIncomeReport()
   const errorMessage = useFinancialError()
   const { enqueueSnackbar } = useSnackbar()
 
@@ -37,6 +43,15 @@ export function OwnerStatementPage() {
       {
         onError: (error) =>
           enqueueSnackbar(errorMessage(error, 'statementExportFailed'), { variant: 'error' }),
+      },
+    )
+
+  const downloadReportOf = (year: number) =>
+    downloadReport.mutate(
+      { year, locale },
+      {
+        onError: (error) =>
+          enqueueSnackbar(errorMessage(error, 'incomeReportFailed'), { variant: 'error' }),
       },
     )
 
@@ -50,9 +65,12 @@ export function OwnerStatementPage() {
             <OwnerStatementHeaderActions
               month={month}
               months={monthOptions}
+              years={yearOptions}
               exportingFormat={exportStatement.isPending ? exportStatement.variables.format : null}
               onMonthChange={setMonth}
+              downloadingReport={downloadReport.isPending}
               onExport={exportAs}
+              onDownloadReport={downloadReportOf}
             />
           }
         />
