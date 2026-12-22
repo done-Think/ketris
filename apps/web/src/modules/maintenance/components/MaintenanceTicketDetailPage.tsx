@@ -19,6 +19,7 @@ import { MaintenanceWorkflowControls } from './MaintenanceWorkflowControls'
 import { MaintenanceTicketAttachments } from './ticket-detail/MaintenanceTicketAttachments'
 import { MaintenanceTicketDescription } from './ticket-detail/MaintenanceTicketDescription'
 import { MaintenanceTicketInformation } from './ticket-detail/MaintenanceTicketInformation'
+import { MaintenanceTicketReviewCard } from './ticket-detail/MaintenanceTicketReviewCard'
 import { MaintenanceTicketTimeline } from './ticket-detail/MaintenanceTicketTimeline'
 
 export function MaintenanceTicketDetailPage({ ticketId }: MaintenanceTicketDetailPageProps) {
@@ -121,6 +122,7 @@ export function MaintenanceTicketDetailPage({ ticketId }: MaintenanceTicketDetai
             {t('renter.readOnlyNotice')}
           </Typography>
         )}
+        <MaintenanceTicketReviewCard ticket={ticket} />
         <Box sx={maintenanceStyles.boxSx5}>
           <Stack spacing={2}>
             <MaintenanceTicketDescription ticket={ticket} />
