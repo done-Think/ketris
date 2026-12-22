@@ -1,5 +1,6 @@
 'use client'
 
+import * as ratingStyles from '../styles/maintenance-provider-rating.styles'
 import * as maintenanceStyles from '../styles/maintenance-providers-dialog.styles'
 
 import {
@@ -36,7 +37,12 @@ import type {
   MaintenanceProvidersDialogProps,
 } from '../types/maintenance-provider'
 import { formatMaintenancePhone } from '../utils/maintenance-phone'
+import { providerRatingTone } from '../utils/maintenance-review'
+import { MaintenanceProviderAvatar } from './MaintenanceProviderAvatar'
 import { MaintenanceProviderForm } from './MaintenanceProviderForm'
+import { MaintenanceProviderRatingPill } from './MaintenanceProviderRatingPill'
+import { MaintenanceProviderRatingSummary } from './MaintenanceProviderRatingSummary'
+import { MaintenanceProviderReviewsDialog } from './MaintenanceProviderReviewsDialog'
 
 export function MaintenanceProvidersDialog(props: MaintenanceProvidersDialogProps) {
   return props.open ? <MaintenanceProvidersList {...props} /> : null
@@ -125,31 +131,36 @@ function MaintenanceProvidersList({ onClose }: MaintenanceProvidersDialogProps) 
               <Typography>{t('empty')}</Typography>
             )}
             {query.data?.items.map((provider) => (
-              <Box key={provider.id} sx={maintenanceStyles.boxSx}>
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  justifyContent="space-between"
-                  gap={1}
-                >
-                  <Stack>
-                    <Typography fontWeight={700}>
+              <Box
+                key={provider.id}
+                sx={ratingStyles.providerRowSx(providerRatingTone(provider.rating))}
+              >
+                <Box sx={ratingStyles.providerMainSx}>
+                  <MaintenanceProviderAvatar name={provider.name} rating={provider.rating} />
+                  <Box sx={ratingStyles.providerTextSx}>
+                    <Typography sx={ratingStyles.providerNameSx}>
                       {provider.name} {!provider.active && t('inactive')}
                     </Typography>
+                    <MaintenanceProviderRatingSummary rating={provider.rating} />
                     <Typography>
                       {provider.phone && formatMaintenancePhone(provider.phone)}
                     </Typography>
                     <Typography>{provider.email}</Typography>
                     <Typography sx={maintenanceStyles.typographySx}>{provider.notes}</Typography>
-                  </Stack>
-                  <Stack direction="row" gap={1} alignItems="center">
-                    <Button onClick={() => setEditor({ kind: 'edit', provider })}>
-                      {t('edit')}
+                  </Box>
+                  <MaintenanceProviderRatingPill rating={provider.rating} />
+                </Box>
+                <Box sx={ratingStyles.providerActionsSx}>
+                  {Boolean(provider.rating?.reviewCount) && (
+                    <Button onClick={() => setEditor({ kind: 'reviews', provider })}>
+                      {t('viewReviews')}
                     </Button>
-                    <Button disabled={update.isPending} onClick={() => toggleActive(provider)}>
-                      {provider.active ? t('inactivate') : t('reactivate')}
-                    </Button>
-                  </Stack>
-                </Stack>
+                  )}
+                  <Button onClick={() => setEditor({ kind: 'edit', provider })}>{t('edit')}</Button>
+                  <Button disabled={update.isPending} onClick={() => toggleActive(provider)}>
+                    {provider.active ? t('inactivate') : t('reactivate')}
+                  </Button>
+                </Box>
               </Box>
             ))}
             <TablePagination
@@ -168,7 +179,13 @@ function MaintenanceProvidersList({ onClose }: MaintenanceProvidersDialogProps) 
           <Button onClick={onClose}>{t('close')}</Button>
         </DialogActions>
       </Dialog>
-      {editor && (
+      {editor?.kind === 'reviews' && (
+        <MaintenanceProviderReviewsDialog
+          provider={editor.provider}
+          onClose={() => setEditor(null)}
+        />
+      )}
+      {(editor?.kind === 'create' || editor?.kind === 'edit') && (
         <MaintenanceProviderForm
           key={editor.kind === 'edit' ? editor.provider.id : 'new'}
           provider={editor.kind === 'edit' ? editor.provider : undefined}

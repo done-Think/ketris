@@ -2,6 +2,8 @@ import {
   seedMaintenanceFixtures,
   cleanupMaintenanceFixtures,
   readMaintenanceEvidence,
+  readMaintenanceReviewEvidence,
+  seedMaintenanceReviewFixtures,
 } from './cypress/support/maintenance-fixtures'
 import type { MaintenanceFixtureInput } from './cypress/types/maintenance-fixtures'
 import {
@@ -132,6 +134,10 @@ export default defineConfig({
         cleanupMaintenanceFixtures: (tenantIds: string[]) =>
           cleanupMaintenanceFixtures(prisma, tenantIds),
         readMaintenanceEvidence: (id: string) => readMaintenanceEvidence(prisma, id),
+        seedMaintenanceReviewFixtures: (input: MaintenanceFixtureInput) =>
+          seedMaintenanceReviewFixtures(prisma, input),
+        readMaintenanceReviewEvidence: (ticketId: string) =>
+          readMaintenanceReviewEvidence(prisma, ticketId),
         seedFinancialFixtures: (input: FinancialFixtureInput) =>
           seedFinancialFixtures(prisma, input),
         cleanupFinancialFixtures: (tenantIds: string[]) =>
