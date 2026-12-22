@@ -83,19 +83,26 @@ export async function resolveMaintenanceProvider(
   return toMaintenanceProvider(row)
 }
 
+function providerWhere(
+  tenantId: string,
+  filters: MaintenanceProviderFilters,
+): Prisma.MaintenanceProviderWhereInput {
+  return {
+    tenantId,
+    ...(filters.includeInactive ? {} : { active: true }),
+    ...(filters.search?.trim()
+      ? {
+          OR: ['name', 'phone', 'email'].map((field) => ({
+            [field]: { contains: filters.search!.trim(), mode: 'insensitive' },
+          })),
+        }
+      : {}),
+  }
+}
+
 export class PrismaMaintenanceProviderRepository implements MaintenanceProviderRepository {
   async list(tenantId: string, filters: MaintenanceProviderFilters) {
-    const where: Prisma.MaintenanceProviderWhereInput = {
-      tenantId,
-      ...(filters.includeInactive ? {} : { active: true }),
-      ...(filters.search?.trim()
-        ? {
-            OR: ['name', 'phone', 'email'].map((field) => ({
-              [field]: { contains: filters.search!.trim(), mode: 'insensitive' },
-            })),
-          }
-        : {}),
-    }
+    const where = providerWhere(tenantId, filters)
     const pageSize = filters.pageSize ?? 5
     return prisma.$transaction(
       async (tx) => {
@@ -111,6 +118,26 @@ export class PrismaMaintenanceProviderRepository implements MaintenanceProviderR
       },
       { isolationLevel: 'RepeatableRead' },
     )
+  }
+
+  listCandidates(tenantId: string, filters: MaintenanceProviderFilters) {
+    return prisma.maintenanceProvider.findMany({
+      where: providerWhere(tenantId, filters),
+      select: { id: true, name: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    })
+  }
+
+  async findMany(tenantId: string, ids: readonly string[]) {
+    const rows = await prisma.maintenanceProvider.findMany({
+      where: { tenantId, id: { in: [...ids] } },
+    })
+    return rows.map(toMaintenanceProvider)
+  }
+
+  async find(tenantId: string, id: string) {
+    const row = await prisma.maintenanceProvider.findFirst({ where: { id, tenantId } })
+    return row ? toMaintenanceProvider(row) : null
   }
 
   create(actor: MaintenanceActor, tenantId: string, provider: MaintenanceProvider) {

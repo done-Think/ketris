@@ -36,10 +36,11 @@ export class CreateReviewUseCase {
     const gateway = this.sources.get(input.source.type)
     const participation = await gateway?.findParticipation(input.source.id, input.actor)
     if (!participation) throw new ReviewSourceNotFoundError()
-    if (!participation.completedAt || participation.criteria.length === 0)
+    const { subject, completedAt } = participation
+    if (!subject || !completedAt || participation.criteria.length === 0)
       throw new ReviewNotEligibleError()
 
-    assertReviewWindowOpen(participation.completedAt, this.now())
+    assertReviewWindowOpen(completedAt, this.now())
     const scores = normalizeReviewScores(input.scores, participation.criteria)
     const comment = normalizeReviewComment(input.comment)
 
@@ -47,7 +48,7 @@ export class CreateReviewUseCase {
       tenantId: participation.tenantId,
       authorUserId: input.actor.userId,
       authorRole: input.actor.role,
-      subject: participation.subject,
+      subject,
       source: input.source,
       scores,
       comment,

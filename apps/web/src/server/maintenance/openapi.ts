@@ -1,6 +1,7 @@
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { registerMaintenanceAttachmentsOpenApi } from './openapi-attachments'
 import { registerMaintenanceProvidersOpenApi } from './openapi-providers'
+import { registerMaintenanceReviewsOpenApi } from './openapi-reviews'
 import {
   maintenanceAttachmentResponseSchema,
   maintenanceAttachmentUploadSchema,
@@ -34,6 +35,7 @@ import {
 export function registerMaintenanceOpenApi(registry: OpenAPIRegistry): void {
   registerMaintenanceProvidersOpenApi(registry)
   registerMaintenanceAttachmentsOpenApi(registry)
+  registerMaintenanceReviewsOpenApi(registry)
   registry.registerPath({
     method: 'post',
     path: '/maintenance/tickets/{id}/attachments',

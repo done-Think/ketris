@@ -121,6 +121,20 @@ export class NotificationEvents {
     })
   }
 
+  async maintenanceProviderLowRatings(providerId: string, lowRatings: number): Promise<void> {
+    const data = await this.guard(() => this.source.maintenanceProvider(providerId))
+    if (!data) return
+    const owners = await this.guard(() => this.repository.findOwnerIds(data.tenantId))
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind: 'MAINTENANCE_PROVIDER_LOW_RATINGS',
+      recipientIds: owners ?? [],
+      params: { provider: data.providerName, count: String(lowRatings) },
+      href: '/dashboard/maintenance',
+      actorId: null,
+    })
+  }
+
   private async guard<T>(read: () => Promise<T>): Promise<T | null> {
     try {
       return await read()

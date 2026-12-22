@@ -70,3 +70,27 @@ export type MaintenanceProvidersFiltersDTO = Partial<
 export type MaintenancePrepareUploadResponseDTO = z.infer<
   typeof import('../schemas/maintenance-upload.schema').maintenancePrepareUploadResponseSchema
 >
+export type ReviewCriterionDTO = z.infer<
+  typeof import('../schemas/maintenance-review.schema').reviewCriterionSchema
+>
+export type MaintenanceTicketReviewDTO = z.infer<
+  typeof import('../schemas/maintenance-review.schema').maintenanceTicketReviewSchema
+>
+export type MaintenanceTicketReviewStatusDTO = z.infer<
+  typeof import('../schemas/maintenance-review.schema').maintenanceTicketReviewStatusSchema
+>
+export type MaintenanceTicketReviewRequestDTO = z.input<
+  typeof import('../schemas/maintenance-review.schema').maintenanceTicketReviewRequestSchema
+>
+export type MaintenanceTicketReviewResponseDTO = z.infer<
+  typeof import('../schemas/maintenance-review.schema').maintenanceTicketReviewResponseSchema
+>
+export type MaintenanceProviderListItemDTO = z.infer<
+  typeof import('../schemas/maintenance-provider.schema').maintenanceProviderListItemSchema
+>
+export type MaintenanceProviderRatingDTO = z.infer<
+  typeof import('../schemas/maintenance-provider.schema').maintenanceProviderRatingSchema
+>
+export type MaintenanceProviderReviewsResponseDTO = z.infer<
+  typeof import('../schemas/maintenance-review.schema').maintenanceProviderReviewsResponseSchema
+>

@@ -2618,7 +2618,7 @@ export interface paths {
     }
     /**
      * Lista prestadores autorizados da imobiliária
-     * @description Gestão consulta o catálogo do próprio tenant. Outros usuários precisam informar um chamado no qual já podem atribuir prestador; o catálogo pertence ao tenant do chamado, inclusive para RENTER de tenant compartilhado. Prestadores inativos só aparecem para a gestão quando solicitado.
+     * @description Gestão consulta o catálogo do próprio tenant. Outros usuários precisam informar um chamado no qual já podem atribuir prestador; o catálogo pertence ao tenant do chamado, inclusive para RENTER de tenant compartilhado. Prestadores inativos só aparecem para a gestão quando solicitado. rating traz a média das avaliações publicadas, quantas avaliações e quantos chamados avaliados; lowRatingAlert indica que as 2 últimas avaliações publicadas tiveram média até 2,0. vem preenchido só para a gestão e os corretores do próprio tenant, e null para os outros. Sem ticketId a ordem é por nome; com ticketId (escolha do prestador de um chamado) a ordem é pela média, com empate decidido por mais chamados avaliados e depois pelo nome, e os prestadores sem avaliação vêm por último, por nome.
      */
     get: operations['getMaintenanceProviders']
     put?: never
@@ -2651,6 +2651,26 @@ export interface paths {
      * @description Registra autor, data e campos alterados na mesma transação. Mantém os dados já registrados em chamados e atividades. Prestadores inativos ficam indisponíveis para novas atribuições.
      */
     patch: operations['patchMaintenanceProvidersById']
+    trace?: never
+  }
+  '/maintenance/providers/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra a nota do prestador, a nota por critério e os últimos comentários
+     * @description Só para a gestão e os corretores do tenant do prestador, inclusive prestador inativo. Conta só avaliações publicadas e não removidas do próprio tenant. Os comentários (até 5, mais recentes primeiro) trazem só o papel de quem avaliou, nunca o nome.
+     */
+    get: operations['getMaintenanceProvidersByIdReviews']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/maintenance/tickets': {
@@ -2825,6 +2845,34 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/maintenance/tickets/{id}/review': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra a avaliação do prestador que quem pede pode fazer ou já fez no chamado
+     * @description A gestão (OWNER) da imobiliária do chamado avalia qualidade, prazo e preço; o inquilino do imóvel avalia atendimento e resolução. Para os outros papéis, criteria vem vazio. canReview só é verdadeiro com o chamado em RESOLVED, prestador cadastrado, nenhuma avaliação feita (nem removida pela moderação) e até reviewableUntil, o fim do 30º dia depois da conclusão no fuso de São Paulo. review traz só a avaliação da própria pessoa, com editableUntil.
+     */
+    get: operations['getMaintenanceTicketsByIdReview']
+    put?: never
+    /**
+     * Avalia o prestador do chamado concluído
+     * @description Uma nota inteira de 1 a 5 para cada critério do papel de quem avalia, uma vez cada, e comentário opcional de até 1000 caracteres. Cada pessoa avalia o chamado uma vez; a nota fica com o prestador que fez o serviço, mesmo que o chamado seja reaberto depois.
+     */
+    post: operations['postMaintenanceTicketsByIdReview']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a própria avaliação do prestador do chamado
+     * @description Troca as notas dos mesmos critérios e o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo. A avaliação oculta pela moderação continua oculta.
+     */
+    patch: operations['patchMaintenanceTicketsByIdReview']
     trace?: never
   }
   '/marketplace/agencies': {
@@ -6391,6 +6439,15 @@ export interface components {
         url: string
       }
     }
+    MaintenanceProviderListItem: components['schemas']['MaintenanceProviderRecord'] & {
+      rating: components['schemas']['MaintenanceProviderRating']
+    }
+    MaintenanceProviderRating: {
+      average: number | null
+      lowRatingAlert: boolean
+      reviewCount: number
+      reviewedTicketCount: number
+    } | null
     MaintenanceProviderRecord: {
       active: boolean
       createdAt: string
@@ -6405,8 +6462,24 @@ export interface components {
     MaintenanceProviderResponse: {
       provider: components['schemas']['MaintenanceProviderRecord']
     }
+    MaintenanceProviderReviewsResponse: {
+      comments: {
+        /** @enum {string} */
+        authorRole: 'OWNER' | 'RENTER'
+        comment: string
+        createdAt: string
+        id: string
+        score: number | null
+      }[]
+      criteria: {
+        average: number | null
+        count: number
+        criterion: components['schemas']['ReviewCriterion']
+      }[]
+      rating: components['schemas']['MaintenanceProviderRating']
+    }
     MaintenanceProvidersResponse: {
-      items: components['schemas']['MaintenanceProviderRecord'][]
+      items: components['schemas']['MaintenanceProviderListItem'][]
       page: number
       pageSize: number
       totalCount: number
@@ -6537,6 +6610,40 @@ export interface components {
     MaintenanceTicketResponse: {
       ticket: components['schemas']['MaintenanceTicket']
     }
+    MaintenanceTicketReview: {
+      comment: string | null
+      createdAt: string
+      editableUntil: string
+      id: string
+      score: number | null
+      scores: components['schemas']['ReviewScore'][]
+      source: {
+        id: string
+        /** @enum {string} */
+        type: 'MAINTENANCE_TICKET'
+      }
+      /** @enum {string} */
+      status: 'PUBLISHED' | 'HIDDEN'
+      subject: {
+        id: string
+        /** @enum {string} */
+        type: 'MAINTENANCE_PROVIDER'
+      }
+      updatedAt: string
+    }
+    MaintenanceTicketReviewRequest: {
+      comment?: string | null
+      scores: components['schemas']['ReviewScore'][]
+    }
+    MaintenanceTicketReviewResponse: {
+      review: components['schemas']['MaintenanceTicketReview']
+    }
+    MaintenanceTicketReviewStatus: {
+      canReview: boolean
+      criteria: components['schemas']['ReviewCriterion'][]
+      review: components['schemas']['MaintenanceTicketReview'] & unknown
+      reviewableUntil: string | null
+    }
     MaintenanceTicketsResponse: {
       items: components['schemas']['MaintenanceTicketListItem'][]
       pagination: {
@@ -6629,6 +6736,7 @@ export interface components {
       | 'MAINTENANCE_OPENED'
       | 'MAINTENANCE_UPDATED'
       | 'MAINTENANCE_COMPLETED'
+      | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -7579,6 +7687,12 @@ export interface components {
     RespondOpportunityResponse: {
       activity: components['schemas']['OpportunityActivity']
       opportunity: components['schemas']['Opportunity']
+    }
+    /** @enum {string} */
+    ReviewCriterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+    ReviewScore: {
+      criterion: components['schemas']['ReviewCriterion']
+      score: number
     }
     SaveAgencyProfileRequest: {
       address?: string | null
@@ -20902,6 +21016,67 @@ export interface operations {
       }
     }
   }
+  getMaintenanceProvidersByIdReviews: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Avaliações do prestador. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceProviderReviewsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem acesso às notas da imobiliária. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prestador inexistente ou de outra imobiliária (MAINTENANCE_PROVIDER_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getMaintenanceTickets: {
     parameters: {
       query?: {
@@ -21761,6 +21936,215 @@ export interface operations {
       }
       /** @description Chamado já está resolvido ou fechado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceTicketsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Situação da avaliação de quem pede. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketReviewStatus']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado inexistente, de outra imobiliária ou fora do acesso de quem pede (MAINTENANCE_TICKET_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMaintenanceTicketsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MaintenanceTicketReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5 (REVIEW_INVALID_SCORE), critério que o papel não avalia (REVIEW_CRITERIA_MISMATCH) ou comentário longo (REVIEW_COMMENT_TOO_LONG). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado não concluído, sem prestador cadastrado ou papel que não avalia (REVIEW_NOT_ELIGIBLE). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado inexistente, de outra imobiliária ou fora do acesso de quem pede (MAINTENANCE_TICKET_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A pessoa já avaliou este chamado (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchMaintenanceTicketsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MaintenanceTicketReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação editada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceTicketReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5, critério diferente do avaliado ou comentário longo. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Chamado fora do acesso (MAINTENANCE_TICKET_NOT_FOUND) ou a pessoa ainda não avaliou este chamado (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
         headers: {
           [name: string]: unknown
         }

@@ -3,6 +3,12 @@ import {
   dayBoundsInTimeZone,
   middayInTimeZone,
 } from '@shared/contracts/time/time-zone-calendar'
+import {
+  REVIEW_COMMENT_MAX_LENGTH,
+  REVIEW_SCORE_MAX,
+  REVIEW_SCORE_MIN,
+  reviewCommentLength,
+} from '@shared/contracts/reviews/review-limits'
 
 import type { ReviewCriterion, ReviewScoreInput } from '../types/review'
 import {
@@ -14,9 +20,6 @@ import {
   ReviewWindowClosedError,
 } from './errors'
 
-export const REVIEW_SCORE_MIN = 1
-export const REVIEW_SCORE_MAX = 5
-export const REVIEW_COMMENT_MAX_LENGTH = 1000
 export const REVIEW_WINDOW_DAYS = 30
 export const REVIEW_EDIT_WINDOW_DAYS = 7
 export const REVIEW_ATTEMPTS_PER_HOUR = 20
@@ -39,6 +42,10 @@ export function reviewEditDeadline(createdAt: Date): Date {
 export function assertReviewWindowOpen(eventAt: Date, now: Date): void {
   if (now < eventAt) throw new ReviewNotEligibleError()
   if (now >= reviewDeadline(eventAt)) throw new ReviewWindowClosedError()
+}
+
+export function isReviewWindowOpen(eventAt: Date | null, now: Date): boolean {
+  return eventAt !== null && now >= eventAt && now < reviewDeadline(eventAt)
 }
 
 export function assertReviewEditable(createdAt: Date, now: Date): void {
@@ -70,7 +77,8 @@ export function normalizeReviewScores(
 export function normalizeReviewComment(comment: string | null | undefined): string | null {
   const trimmed = comment?.trim() ?? ''
   if (!trimmed) return null
-  if ([...trimmed].length > REVIEW_COMMENT_MAX_LENGTH) throw new ReviewCommentTooLongError()
+  if (reviewCommentLength(trimmed) > REVIEW_COMMENT_MAX_LENGTH)
+    throw new ReviewCommentTooLongError()
 
   return trimmed
 }

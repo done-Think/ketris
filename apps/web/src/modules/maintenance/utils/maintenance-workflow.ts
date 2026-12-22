@@ -40,8 +40,8 @@ export function buildMaintenanceWorkflowAction(
   }
 }
 
-export function withoutReplacedProvider(
-  options: MaintenanceProviderOption[],
+export function withoutReplacedProvider<Option extends MaintenanceProviderOption>(
+  options: Option[],
   replacedProviderId?: string,
 ) {
   return options.filter((option) => option.id !== replacedProviderId)

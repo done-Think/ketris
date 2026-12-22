@@ -204,6 +204,41 @@ describe('PrismaReviewRepository', () => {
     await expect(repository.findAuthored(query)).resolves.toBeNull()
   })
 
+  it('acha a avaliação do autor pela origem, inclusive a removida, só no tenant dele', async () => {
+    const input = await newReview()
+    const review = await repository.create(input)
+    const query = {
+      source: input.source,
+      subjectType: 'MAINTENANCE_PROVIDER' as const,
+      authorUserId: input.authorUserId,
+      tenantId: ids.agency,
+    }
+
+    await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({
+      record: { id: review.id, source: input.source },
+      removed: false,
+    })
+    await expect(
+      repository.findAuthoredBySource({ ...query, tenantId: null }),
+    ).resolves.toMatchObject({ record: { id: review.id } })
+    for (const other of [
+      { authorUserId: ids.owner },
+      { tenantId: ids.otherAgency },
+      { subjectType: 'BROKER' as const },
+      { source: { type: 'MAINTENANCE_TICKET' as const, id: await createTicket() } },
+    ])
+      await expect(repository.findAuthoredBySource({ ...query, ...other })).resolves.toBeNull()
+
+    await prisma.review.update({
+      where: { id: review.id },
+      data: { deletedAt: new Date(), deletedById: ids.owner },
+    })
+    await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({
+      record: { id: review.id },
+      removed: true,
+    })
+  })
+
   it('edita notas e comentário com quem editou e o histórico, sem sair do tenant', async () => {
     const input = await newReview()
     const review = await repository.create(input)
@@ -284,6 +319,67 @@ describe('PrismaReviewRepository', () => {
     const scores = new Set(stored?.scores.map(({ score }) => score))
     expect(scores.size).toBe(1)
     expect(stored?.comment === 'Aba um' ? [2] : [3]).toEqual([...scores])
+  })
+
+  it('lista as avaliações publicadas de cada avaliado com o atendimento e as notas, mais antigas primeiro', async () => {
+    const provider = await prisma.maintenanceProvider.create({
+      data: { tenantId: ids.agency, name: 'Elétrica Já', fingerprint: `${slug}-${randomUUID()}` },
+    })
+    const subject = { type: 'MAINTENANCE_PROVIDER' as const, id: provider.id }
+    const agencyReview = await repository.create(await newReview({ subject }))
+    const renterReview = await repository.create(
+      await newReview({
+        subject,
+        source: agencyReview.source,
+        authorRole: 'RENTER',
+        scores: [
+          { criterion: 'SERVICE', score: 2 },
+          { criterion: 'RESOLUTION', score: 1 },
+        ],
+      }),
+    )
+    const hidden = await repository.create(await newReview({ subject }))
+    const removed = await repository.create(await newReview({ subject }))
+    await prisma.review.update({ where: { id: hidden.id }, data: { status: 'HIDDEN' } })
+    await prisma.review.update({
+      where: { id: removed.id },
+      data: { deletedAt: new Date(), deletedById: ids.owner },
+    })
+    const query = {
+      tenantId: ids.agency,
+      subjectType: 'MAINTENANCE_PROVIDER' as const,
+      subjectIds: [provider.id],
+    }
+
+    await expect(repository.listPublishedReviews(query)).resolves.toEqual([
+      {
+        subjectId: provider.id,
+        reviews: [
+          {
+            id: agencyReview.id,
+            sourceId: agencyReview.source.id,
+            scores: [
+              { criterion: 'QUALITY', score: 5 },
+              { criterion: 'DEADLINE', score: 4 },
+              { criterion: 'PRICE', score: 3 },
+            ],
+            createdAt: agencyReview.createdAt,
+          },
+          {
+            id: renterReview.id,
+            sourceId: agencyReview.source.id,
+            scores: [
+              { criterion: 'SERVICE', score: 2 },
+              { criterion: 'RESOLUTION', score: 1 },
+            ],
+            createdAt: renterReview.createdAt,
+          },
+        ],
+      },
+    ])
+    await expect(
+      repository.listPublishedReviews({ ...query, tenantId: ids.otherAgency }),
+    ).resolves.toEqual([])
   })
 
   it('soma só as avaliações publicadas e não removidas de cada avaliado, no tenant pedido', async () => {

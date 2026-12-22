@@ -49,9 +49,22 @@ export const updateMaintenanceProviderRequestSchema = maintenanceProviderDataSch
 export const maintenanceProviderResponseSchema = z
   .object({ provider: maintenanceProviderRecordSchema })
   .openapi('MaintenanceProviderResponse')
+export const maintenanceProviderRatingSchema = z
+  .object({
+    average: z.number().nullable(),
+    reviewCount: z.number().int(),
+    reviewedTicketCount: z.number().int(),
+    lowRatingAlert: z.boolean(),
+  })
+  .openapi('MaintenanceProviderRating')
+
+export const maintenanceProviderListItemSchema = maintenanceProviderRecordSchema
+  .extend({ rating: maintenanceProviderRatingSchema.nullable() })
+  .openapi('MaintenanceProviderListItem')
+
 export const maintenanceProvidersResponseSchema = z
   .object({
-    items: z.array(maintenanceProviderRecordSchema),
+    items: z.array(maintenanceProviderListItemSchema),
     totalCount: z.number().int(),
     page: z.number().int(),
     pageSize: z.number().int(),

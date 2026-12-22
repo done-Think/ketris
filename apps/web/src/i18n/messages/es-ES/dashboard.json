@@ -67,6 +67,10 @@
       "maintenanceCompleted": {
         "title": "Solicitud de mantenimiento concluida",
         "message": "La solicitud \"{ticket}\" en {property} fue concluida."
+      },
+      "maintenanceProviderLowRatings": {
+        "title": "Proveedor con notas bajas seguidas",
+        "message": "El proveedor {provider} recibió {count} notas bajas seguidas. Revisa las evaluaciones antes de llamarlo de nuevo."
       }
     },
     "email": {
@@ -89,7 +93,8 @@
         "CONTRACT_EXPIRING": "Contrato próximo a vencer",
         "MAINTENANCE_OPENED": "Solicitud de mantenimiento abierta",
         "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
-        "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida"
+        "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida",
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas"
       }
     }
   },
@@ -530,7 +535,8 @@
       "previousPage": "Página anterior",
       "nextPage": "Página siguiente",
       "firstPage": "Primera página",
-      "lastPage": "Última página"
+      "lastPage": "Última página",
+      "viewReviews": "Ver valoraciones"
     },
     "categories": {
       "plumbing": "Fontanería",
@@ -553,7 +559,13 @@
       "replacementSameProvider": "Elija un prestador distinto del actual para aprobar el cambio.",
       "storageUnavailable": "El servicio de archivos no está disponible. Intente más tarde.",
       "uploadExpired": "La autorización de envío expiró. Envíe el archivo de nuevo.",
-      "uploadInvalid": "No se pudo confirmar este envío. Envíe el archivo de nuevo."
+      "uploadInvalid": "No se pudo confirmar este envío. Envíe el archivo de nuevo.",
+      "reviewNotEligible": "No puedes valorar esta incidencia.",
+      "reviewWindowClosed": "El plazo para valorar esta incidencia terminó.",
+      "reviewEditWindowClosed": "El plazo para editar esta valoración terminó.",
+      "reviewAlreadyExists": "Ya valoraste esta incidencia. Actualiza la página para ver tu valoración.",
+      "reviewNotFound": "Valoración no encontrada. Actualiza la página.",
+      "reviewRateLimited": "Demasiados intentos en poco tiempo. Inténtalo de nuevo más tarde."
     },
     "listLoading": "Cargando llamados…",
     "listError": "No se pudieron cargar los llamados.",
@@ -587,6 +599,107 @@
       "openAll": "Ver todas las solicitudes",
       "empty": "No hay solicitudes abiertas para este contrato.",
       "meta": "{category} · abierta el {date} por {name}"
+    },
+    "review": {
+      "providerFallback": "el proveedor",
+      "open": {
+        "title": "¿Cómo fue el servicio de {provider}?",
+        "description": "Toca las estrellas para empezar. Tienes hasta el {date}.",
+        "daysLeft": "{count, plural, =0 {último día} one {falta # día} other {faltan # días}}"
+      },
+      "reviewed": {
+        "title": "Valoraste a {provider}",
+        "editableUntil": "Puedes editar la valoración hasta el {date}.",
+        "locked": "El plazo para editar esta valoración terminó."
+      },
+      "closed": {
+        "title": "Valoración de {provider}",
+        "description": "La valoración de este servicio ya no está disponible."
+      },
+      "edit": "Editar valoración",
+      "averageLabel": "Nota media {score}",
+      "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+      "startLabel": "Empezar la valoración con {count, plural, one {# estrella} other {# estrellas}}",
+      "criterionScore": "{criterion} {score}",
+      "quotedComment": "“{comment}”",
+      "scoreLabels": {
+        "1": "Malo",
+        "2": "Regular",
+        "3": "Bueno",
+        "4": "Muy bueno",
+        "5": "Excelente"
+      },
+      "created": "Valoración enviada.",
+      "updated": "Valoración actualizada.",
+      "saveError": "No se pudo guardar la valoración.",
+      "dialog": {
+        "title": "Valorar a {provider}",
+        "subtitle": "Incidencia \"{ticket}\"",
+        "comment": "Comentario (opcional)",
+        "commentPlaceholder": "Cuenta qué salió bien o qué se puede mejorar.",
+        "commentCount": "{count}/{maximum}",
+        "createInfo": "Puedes valorar hasta el {date}. Después de enviarla, todavía puedes editarla durante 7 días. Tu nombre no se muestra al proveedor ni a otras inmobiliarias.",
+        "updateInfo": "Puedes editar esta valoración hasta el {date}.",
+        "cancel": "Cancelar",
+        "createSubmit": "Enviar valoración",
+        "updateSubmit": "Guardar cambios"
+      },
+      "validation": {
+        "scoreRequired": "Da una nota del 1 al 5.",
+        "commentTooLong": "Usa hasta {maximum} caracteres."
+      },
+      "criteria": {
+        "QUALITY": {
+          "label": "Calidad",
+          "help": "¿El trabajo quedó bien hecho?"
+        },
+        "DEADLINE": {
+          "label": "Plazo",
+          "help": "¿Cumplió lo acordado?"
+        },
+        "PRICE": {
+          "label": "Precio",
+          "help": "¿El precio fue justo?"
+        },
+        "SERVICE": {
+          "label": "Atención",
+          "help": "¿Fue amable y puntual?"
+        },
+        "RESOLUTION": {
+          "label": "Resolución",
+          "help": "¿Se resolvió el problema?"
+        }
+      }
+    },
+    "providerRatings": {
+      "unrated": "Sin nota",
+      "averageLabel": "Nota media {average}",
+      "ticketCount": "{tickets, plural, one {# incidencia valorada} other {# incidencias valoradas}}",
+      "bestRated": "Mejor nota",
+      "lowRatingBadge": "Notas bajas seguidas",
+      "title": "Valoraciones de {provider}",
+      "loading": "Cargando valoraciones…",
+      "retry": "Intentar de nuevo",
+      "loadError": "No se pudieron cargar las valoraciones.",
+      "empty": "Este proveedor todavía no tiene valoraciones.",
+      "counts": "{tickets, plural, one {# incidencia valorada} other {# incidencias valoradas}} · {reviews, plural, one {# valoración} other {# valoraciones}}",
+      "lowRatingAlert": "Las 2 últimas valoraciones fueron bajas (nota media hasta 2). Conviene hablar con el proveedor antes de la próxima incidencia.",
+      "byCriterion": "Por criterio",
+      "latestComments": "Últimos comentarios",
+      "noComments": "Todavía no hay comentarios.",
+      "noScore": "—",
+      "close": "Cerrar",
+      "authors": {
+        "OWNER": "Inmobiliaria",
+        "RENTER": "Inquilino"
+      },
+      "audiences": {
+        "QUALITY": "inmobiliaria",
+        "DEADLINE": "inmobiliaria",
+        "PRICE": "inmobiliaria",
+        "SERVICE": "inquilino",
+        "RESOLUTION": "inquilino"
+      }
     }
   },
   "finance": {

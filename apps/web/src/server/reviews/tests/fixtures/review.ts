@@ -54,10 +54,12 @@ export function createReviewRepository(
       storedReview({ ...review, id: 'review-new', status: 'PUBLISHED' }),
     ),
     findAuthored: vi.fn().mockResolvedValue(storedReview()),
+    findAuthoredBySource: vi.fn().mockResolvedValue(null),
     update: vi.fn(async (changes) =>
       storedReview({ scores: changes.scores, comment: changes.comment }),
     ),
     listPublishedScores: vi.fn().mockResolvedValue([]),
+    listPublishedReviews: vi.fn().mockResolvedValue([]),
     listRecentComments: vi.fn().mockResolvedValue([]),
     ...overrides,
   }

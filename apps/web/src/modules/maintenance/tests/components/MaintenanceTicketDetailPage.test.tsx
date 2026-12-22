@@ -21,6 +21,11 @@ vi.mock('next-auth/react', () => ({
   useSession: vi.fn(),
 }))
 
+vi.mock('../../hooks/use-maintenance-review', () => ({
+  useMaintenanceTicketReview: () => ({ data: undefined }),
+  useSaveMaintenanceTicketReview: vi.fn(),
+}))
+
 vi.mock('../../hooks/use-maintenance-providers', () => ({
   useMaintenanceProviderOptions: () => ({ data: { pages: [] }, isLoading: false }),
 }))

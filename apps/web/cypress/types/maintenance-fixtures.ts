@@ -10,6 +10,14 @@ export interface MaintenanceFixtureResult {
   propertyTitle: string
   contractCode: string
 }
+export interface MaintenanceReviewFixtureResult extends MaintenanceFixtureResult {
+  providerName: string
+}
+export interface MaintenanceReviewEvidence {
+  authorRole: string
+  comment: string | null
+  scores: Record<string, number>
+}
 export interface MaintenanceEvidence {
   providerName: string | null
   providerId: string | null

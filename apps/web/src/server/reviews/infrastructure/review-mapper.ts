@@ -60,7 +60,12 @@ export function subjectIdOf(
   return required(row.subjectProviderId, 'subjectProviderId')
 }
 
-function sourceIdOf(row: ReviewRow): string {
+export function sourceIdOf(
+  row: Pick<
+    ReviewRow,
+    'sourceType' | 'sourceVisitId' | 'sourceContractId' | 'sourceMaintenanceTicketId'
+  >,
+): string {
   if (row.sourceType === 'VISIT') return required(row.sourceVisitId, 'sourceVisitId')
   if (row.sourceType === 'CONTRACT') return required(row.sourceContractId, 'sourceContractId')
 

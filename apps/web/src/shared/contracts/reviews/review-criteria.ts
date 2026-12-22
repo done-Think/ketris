@@ -1,0 +1,1 @@
+export const REVIEW_CRITERIA = ['QUALITY', 'DEADLINE', 'PRICE', 'SERVICE', 'RESOLUTION'] as const

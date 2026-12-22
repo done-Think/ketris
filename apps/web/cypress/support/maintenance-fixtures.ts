@@ -5,6 +5,8 @@ import type {
   MaintenanceFixtureInput,
   MaintenanceFixtureResult,
   MaintenanceEvidence,
+  MaintenanceReviewEvidence,
+  MaintenanceReviewFixtureResult,
 } from '../types/maintenance-fixtures'
 import { propertyResponsibleId } from '../../src/server/shared/tests/fixtures/property-responsible'
 function isolated() {
@@ -117,6 +119,51 @@ export async function seedMaintenanceFixtures(
     propertyTitle: property.title,
     contractCode: contract.code,
   }
+}
+export async function seedMaintenanceReviewFixtures(
+  prisma: PrismaClient,
+  input: MaintenanceFixtureInput,
+): Promise<MaintenanceReviewFixtureResult> {
+  const result = await seedMaintenanceFixtures(prisma, input)
+  const ticket = await prisma.maintenanceTicket.findUniqueOrThrow({
+    where: { id: result.ticketId },
+  })
+  const provider = await prisma.maintenanceProvider.create({
+    data: {
+      tenantId: ticket.tenantId,
+      name: 'Eletro Rápido E2E',
+      fingerprint: 'maintenance-e2e-review-' + input.suffix,
+    },
+  })
+  await prisma.maintenanceTicket.update({
+    where: { id: ticket.id },
+    data: {
+      status: 'RESOLVED',
+      resolvedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      providerId: provider.id,
+      providerName: provider.name,
+    },
+  })
+  return { ...result, providerName: provider.name }
+}
+export async function readMaintenanceReviewEvidence(
+  prisma: PrismaClient,
+  ticketId: string,
+): Promise<MaintenanceReviewEvidence[]> {
+  isolated()
+  const reviews = await prisma.review.findMany({
+    where: {
+      sourceMaintenanceTicketId: ticketId,
+      tenant: { slug: { startsWith: 'maintenance-e2e-' } },
+    },
+    include: { scores: true },
+    orderBy: { createdAt: 'asc' },
+  })
+  return reviews.map((review) => ({
+    authorRole: review.authorRole,
+    comment: review.comment,
+    scores: Object.fromEntries(review.scores.map((item) => [item.criterion, item.score])),
+  }))
 }
 export async function cleanupMaintenanceFixtures(prisma: PrismaClient, tenantIds: string[]) {
   isolated()

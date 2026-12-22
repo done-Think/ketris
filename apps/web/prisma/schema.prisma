@@ -882,6 +882,7 @@ enum NotificationKind {
   MAINTENANCE_UPDATED
   MAINTENANCE_COMPLETED
   CONTRACT_EXPIRING
+  MAINTENANCE_PROVIDER_LOW_RATINGS
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,

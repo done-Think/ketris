@@ -11,6 +11,9 @@ import { actor, admin, agent, renter, repository, ticket } from '../../fixtures/
 function catalog() {
   return {
     list: vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 5 }),
+    listCandidates: vi.fn(),
+    findMany: vi.fn(),
+    find: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
   }

@@ -15,7 +15,9 @@ export function registerMaintenanceProvidersOpenApi(registry: OpenAPIRegistry) {
     tags: ['Maintenance'],
     summary: 'Lista prestadores autorizados da imobiliária',
     description:
-      'Gestão consulta o catálogo do próprio tenant. Outros usuários precisam informar um chamado no qual já podem atribuir prestador; o catálogo pertence ao tenant do chamado, inclusive para RENTER de tenant compartilhado. Prestadores inativos só aparecem para a gestão quando solicitado.',
+      'Gestão consulta o catálogo do próprio tenant. Outros usuários precisam informar um chamado no qual já podem atribuir prestador; o catálogo pertence ao tenant do chamado, inclusive para RENTER de tenant compartilhado. Prestadores inativos só aparecem para a gestão quando solicitado. ' +
+      'rating traz a média das avaliações publicadas, quantas avaliações e quantos chamados avaliados; lowRatingAlert indica que as 2 últimas avaliações publicadas tiveram média até 2,0. vem preenchido só para a gestão e os corretores do próprio tenant, e null para os outros. ' +
+      'Sem ticketId a ordem é por nome; com ticketId (escolha do prestador de um chamado) a ordem é pela média, com empate decidido por mais chamados avaliados e depois pelo nome, e os prestadores sem avaliação vêm por último, por nome.',
     security: [{ bearerAuth: [] }],
     request: { query: listMaintenanceProvidersQuerySchema },
     responses: {
