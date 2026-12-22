@@ -17580,6 +17580,79 @@
         "operationId": "getFinancialOwnerStatement"
       }
     },
+    "/financial/owner-statement/export": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Baixa o extrato do mês do proprietário em CSV ou PDF",
+        "description": "Mesmo conteúdo e mesmo acesso de GET /financial/owner-statement. CSV com uma linha por cobrança, separador \";\", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8. PDF A4 com os totais do mês e um bloco por imóvel. O locale muda cabeçalhos e rótulos.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Mês no formato AAAA-MM.",
+              "example": "2026-10"
+            },
+            "required": true,
+            "name": "month",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "string", "enum": ["csv", "pdf"] },
+            "required": true,
+            "name": "format",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "default": "pt-BR" },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arquivo do extrato.",
+            "content": {
+              "text/csv": { "schema": { "type": "string" } },
+              "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialOwnerStatementExport"
+      }
+    },
     "/contracts/{id}/inspections": {
       "get": {
         "tags": ["Inspections"],

@@ -2,7 +2,8 @@
 
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined'
 import { Box, Button, Stack, Typography } from '@mui/material'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { useSnackbar } from 'notistack'
 import { useMemo, useState } from 'react'
 
 import { DashboardPageHeader } from '@shared/components/layout'
@@ -10,10 +11,12 @@ import { EmptyStatePanel } from '@shared/components/ui/EmptyStatePanel'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 
 import { useCurrentMonth } from '../hooks/use-current-month'
-import { useOwnerStatement } from '../hooks/use-financial'
+import { useExportOwnerStatement, useOwnerStatement } from '../hooks/use-financial'
+import { useFinancialError } from '../hooks/use-financial-error'
 import { styles } from '../styles/owner-statement.styles'
+import type { OwnerStatementExportFormat } from '../types/owner-statement'
 import { recentMonths } from '../utils/month'
-import { DashboardMonthSelector } from './DashboardMonthSelector'
+import { OwnerStatementHeaderActions } from './OwnerStatementHeaderActions'
 import { OwnerStatementKpis } from './OwnerStatementKpis'
 import { OwnerStatementPropertyCard } from './OwnerStatementPropertyCard'
 
@@ -23,6 +26,19 @@ export function OwnerStatementPage() {
   const monthOptions = useMemo(() => recentMonths(currentMonth, 12), [currentMonth])
   const [month, setMonth] = useState(currentMonth)
   const statement = useOwnerStatement(month)
+  const locale = useLocale()
+  const exportStatement = useExportOwnerStatement()
+  const errorMessage = useFinancialError()
+  const { enqueueSnackbar } = useSnackbar()
+
+  const exportAs = (format: OwnerStatementExportFormat) =>
+    exportStatement.mutate(
+      { month, locale, format },
+      {
+        onError: (error) =>
+          enqueueSnackbar(errorMessage(error, 'statementExportFailed'), { variant: 'error' }),
+      },
+    )
 
   return (
     <Box sx={styles.page}>
@@ -31,7 +47,13 @@ export function OwnerStatementPage() {
           title={t('title')}
           subtitle={t('subtitle')}
           actions={
-            <DashboardMonthSelector value={month} options={monthOptions} onChange={setMonth} />
+            <OwnerStatementHeaderActions
+              month={month}
+              months={monthOptions}
+              exportingFormat={exportStatement.isPending ? exportStatement.variables.format : null}
+              onMonthChange={setMonth}
+              onExport={exportAs}
+            />
           }
         />
         {statement.isError && !statement.data ? (
