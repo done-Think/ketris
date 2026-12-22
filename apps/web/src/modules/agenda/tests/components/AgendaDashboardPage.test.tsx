@@ -96,6 +96,7 @@ function makeEvent(overrides: Partial<AgendaEventApi> = {}): AgendaEventApi {
     end: dayjs(`${today}T10:00:00`).toISOString(),
     participantName: 'Ana Nóbrega',
     participantPhone: '11999990000',
+    participantEmail: null,
     notes: 'Cliente quer validar luminosidade da sala.',
     createdAt: dayjs(`${today}T00:00:00`).toISOString(),
     updatedAt: dayjs(`${today}T00:00:00`).toISOString(),

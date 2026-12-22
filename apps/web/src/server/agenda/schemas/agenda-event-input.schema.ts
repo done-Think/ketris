@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { AGENDA_MINIMUM_VISIT_MINUTES } from '@shared/lib/utils/agenda-scheduling'
 
 import { AGENDA_OUTCOME_NOTES_MAX_LENGTH } from '@shared/lib/utils/agenda-outcome'
+import { VISIT_REVIEW_EMAIL_MAX_LENGTH } from '@shared/contracts/reviews/visit-review'
 import {
   agendaEventEditableStatusSchema,
   agendaEventKindSchema,
@@ -18,6 +19,16 @@ const outsideBusinessHoursConfirmed = z.boolean().optional().openapi({
 })
 
 const linkEmailSchema = z.string().trim().max(254).email()
+const participantEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(VISIT_REVIEW_EMAIL_MAX_LENGTH)
+  .email()
+  .openapi({
+    description:
+      'E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.',
+  })
 const participantEmailsSchema = z
   .array(linkEmailSchema)
   .max(20)
@@ -42,6 +53,7 @@ export const createAgendaEventRequestSchema = z
     durationMinutes: durationMinutesSchema,
     participantName: z.string().trim().max(200).default(''),
     participantPhone: z.string().trim().max(32).default(''),
+    participantEmail: participantEmailSchema.optional(),
     notes: z.string().trim().max(10000).optional(),
     ownerEmail: linkEmailSchema.optional().openapi({
       description:
@@ -92,6 +104,7 @@ export const updateAgendaEventRequestSchema = z
     propertyReference: z.string().trim().min(1).max(500).nullable().optional(),
     participantName: z.string().trim().optional(),
     participantPhone: z.string().trim().optional(),
+    participantEmail: participantEmailSchema.nullable().optional(),
     notes: z.string().trim().nullable().optional(),
     ownerEmail: linkEmailSchema.nullable().optional().openapi({
       description: 'Omitido mantém o dono atual, null remove o dono e um e-mail troca o dono.',
@@ -146,6 +159,7 @@ export const recordAgendaEventOutcomeRequestSchema = z
       description: 'Obrigatório em visita realizada e proibido nos demais casos.',
     }),
     notes: z.string().trim().max(AGENDA_OUTCOME_NOTES_MAX_LENGTH).optional(),
+    participantEmail: participantEmailSchema.nullable().optional(),
   })
   .strict()
   .refine((value) => value.outcome === 'COMPLETED' || value.visitInterest === undefined, {

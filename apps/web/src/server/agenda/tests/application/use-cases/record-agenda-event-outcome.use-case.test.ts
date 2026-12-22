@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { AgendaEvent } from '../../../domain/agenda-event.entity'
 import type { AgendaEventRepository } from '../../../application/ports/agenda-event-repository.port'
+import type { AgendaVisitReviewInvitations } from '../../../application/ports/agenda-visit-review-invitations.port'
 import { RecordAgendaEventOutcomeUseCase } from '../../../application/use-cases/record-agenda-event-outcome.use-case'
 
 const now = new Date('2026-11-04T15:00:00.000Z')
@@ -20,9 +21,28 @@ const openVisit = {
   end: new Date('2026-11-04T14:30:00.000Z'),
 } as AgendaEvent
 
-const completedVisit = { ...openVisit, status: 'COMPLETED' } as AgendaEvent
+const completedVisit = {
+  ...openVisit,
+  status: 'COMPLETED',
+  participantName: 'Lia Souza',
+  participantPhone: '(11) 98888-7777',
+  participantEmail: 'lia@mail.com',
+  propertyLabel: null,
+  freeFormPropertyReference: 'Casa da Rua Azul',
+} as AgendaEvent
 
-function createDeps(existing: AgendaEvent | null = openVisit) {
+function createReviewInvitations(): AgendaVisitReviewInvitations {
+  return {
+    issue: vi.fn().mockResolvedValue(undefined),
+    cancel: vi.fn().mockResolvedValue(undefined),
+    find: vi.fn().mockResolvedValue(null),
+  }
+}
+
+function createDeps(
+  existing: AgendaEvent | null = openVisit,
+  reviewInvitations?: AgendaVisitReviewInvitations,
+) {
   const agendaEventRepository: AgendaEventRepository = {
     create: vi.fn(),
     list: vi.fn(),
@@ -34,7 +54,12 @@ function createDeps(existing: AgendaEvent | null = openVisit) {
     recordOutcome: vi.fn().mockResolvedValue(completedVisit),
     hasOverlap: vi.fn(),
   }
-  const useCase = new RecordAgendaEventOutcomeUseCase(agendaEventRepository, undefined, () => now)
+  const useCase = new RecordAgendaEventOutcomeUseCase(
+    agendaEventRepository,
+    undefined,
+    () => now,
+    reviewInvitations,
+  )
 
   return { agendaEventRepository, useCase }
 }
@@ -174,5 +199,83 @@ describe('RecordAgendaEventOutcomeUseCase', () => {
         id: 'event-1',
       }),
     ).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('issues the review invitation for the client when the visit is completed', async () => {
+    const reviewInvitations = createReviewInvitations()
+    const { agendaEventRepository, useCase } = createDeps(openVisit, reviewInvitations)
+
+    await useCase.execute({
+      outcome: 'COMPLETED',
+      visitInterest: 'HIGH',
+      participantEmail: 'lia@mail.com',
+      actorTenantId: 'tenant-1',
+      actorRole: 'AGENT',
+      actorUserId: 'agent-1',
+      id: 'event-1',
+    })
+
+    expect(agendaEventRepository.recordOutcome).toHaveBeenCalledWith(
+      'tenant-1',
+      'event-1',
+      expect.objectContaining({ participantEmail: 'lia@mail.com' }),
+    )
+    expect(reviewInvitations.issue).toHaveBeenCalledWith({
+      tenantId: 'tenant-1',
+      visitId: 'event-1',
+      brokerId: 'agent-1',
+      recipientName: 'Lia Souza',
+      email: 'lia@mail.com',
+      phone: '(11) 98888-7777',
+      propertyLabel: 'Casa da Rua Azul',
+      visitAt: openVisit.start,
+      actorUserId: 'agent-1',
+    })
+    expect(reviewInvitations.cancel).not.toHaveBeenCalled()
+  })
+
+  it('cancels the review invitation when the outcome becomes a no-show', async () => {
+    const reviewInvitations = createReviewInvitations()
+    const { agendaEventRepository, useCase } = createDeps(completedVisit, reviewInvitations)
+    vi.mocked(agendaEventRepository.recordOutcome).mockResolvedValue({
+      ...completedVisit,
+      status: 'NO_SHOW',
+    } as AgendaEvent)
+
+    await useCase.execute({
+      outcome: 'NO_SHOW',
+      actorTenantId: 'tenant-1',
+      actorRole: 'OWNER',
+      actorUserId: 'owner-1',
+      id: 'event-1',
+    })
+
+    expect(reviewInvitations.cancel).toHaveBeenCalledWith({
+      tenantId: 'tenant-1',
+      visitId: 'event-1',
+      actorUserId: 'owner-1',
+    })
+    expect(reviewInvitations.issue).not.toHaveBeenCalled()
+  })
+
+  it('does not invite anyone for an internal visit', async () => {
+    const reviewInvitations = createReviewInvitations()
+    const { agendaEventRepository, useCase } = createDeps(openVisit, reviewInvitations)
+    vi.mocked(agendaEventRepository.recordOutcome).mockResolvedValue({
+      ...completedVisit,
+      internal: true,
+    } as AgendaEvent)
+
+    await useCase.execute({
+      outcome: 'COMPLETED',
+      visitInterest: 'LOW',
+      actorTenantId: 'tenant-1',
+      actorRole: 'AGENT',
+      actorUserId: 'agent-1',
+      id: 'event-1',
+    })
+
+    expect(reviewInvitations.issue).not.toHaveBeenCalled()
+    expect(reviewInvitations.cancel).not.toHaveBeenCalled()
   })
 })

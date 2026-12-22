@@ -130,7 +130,7 @@ export interface paths {
     put?: never
     /**
      * Registra o resultado de um evento: realizado ou cliente não compareceu
-     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação.
+     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação. Em visita (kind VISIT) não interna, COMPLETED cria o convite para o interessado avaliar o corretor e a imobiliária (e-mail, se houver participantEmail, e aviso no sino de quem já tem conta) e NO_SHOW cancela o convite e oculta as avaliações feitas por ele. Uma falha no convite não desfaz o resultado.
      */
     post: operations['postAgendaEventsByIdOutcome']
     delete?: never
@@ -153,6 +153,26 @@ export interface paths {
      * @description Sem durationMinutes, mantém a duração atual do evento. Se o evento for do tipo VISIT, a duração final não pode ficar abaixo de 30 minutos. Períodos fora de 08:00–18:00 exigem outsideBusinessHoursConfirmed=true. O novo horário não pode colidir com outro evento (não cancelado) do mesmo responsável.
      */
     post: operations['postAgendaEventsByIdReschedule']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/agenda/events/{id}/review-invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita realizada
+     * @description Só a equipe da imobiliária (OWNER e AGENT) que pode ler o evento. Devolve null em evento que não é visita, em visita interna e em visita sem convite (ainda não realizada, com mais de 30 dias, sem contato, com e-mail de alguém da equipe ou com o mesmo contato convidado para o mesmo corretor nos últimos 30 dias). O e-mail vem mascarado; o token monta o link que a equipe pode copiar ou mandar pelo WhatsApp. As notas dadas nunca aparecem aqui.
+     */
+    get: operations['getAgendaEventsByIdReviewInvitation']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -4233,6 +4253,7 @@ export interface components {
       } | null
       outcomeRecordedById: string | null
       owner: components['schemas']['AgendaEventLinkedUser']
+      participantEmail: string | null
       participantName: string
       participantPhone: string
       /** @description Usuários participantes vinculados (acesso de leitura). */
@@ -4295,6 +4316,17 @@ export interface components {
      * @enum {string|null}
      */
     AgendaVisitInterest: 'LOW' | 'MEDIUM' | 'HIGH' | null
+    AgendaVisitReviewInvitationResponse: {
+      invitation: {
+        createdAt: string
+        expiresAt: string
+        maskedEmail: string | null
+        phone: string
+        /** @enum {string} */
+        state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+        token: string
+      } | null
+    }
     AmendContractRequest: {
       amount?: number | null
       documentId?: string | null
@@ -4985,6 +5017,11 @@ export interface components {
        * @description E-mail do dono explícito do evento (RENTER ativo ou membro ativo do tenant do evento), que passa a poder consultá-lo.
        */
       ownerEmail?: string
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       /** @default  */
@@ -7433,6 +7470,11 @@ export interface components {
     RecordAgendaEventOutcomeRequest: {
       notes?: string
       outcome: components['schemas']['AgendaEventOutcome']
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       visitInterest?: components['schemas']['AgendaVisitInterest'] & unknown
     }
     RefreshPlatformTokenRequest: {
@@ -8093,6 +8135,11 @@ export interface components {
        * @description Omitido mantém o dono atual, null remove o dono e um e-mail troca o dono.
        */
       ownerEmail?: string | null
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       participantName?: string
@@ -8937,6 +8984,67 @@ export interface operations {
         }
       }
       /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaEventsByIdReviewInvitation: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite da visita, ou null. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaVisitReviewInvitationResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel fora da equipe da imobiliária. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado ou fora do acesso de quem pede. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

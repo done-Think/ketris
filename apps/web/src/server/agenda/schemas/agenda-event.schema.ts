@@ -58,6 +58,7 @@ export const agendaEventSchema = z
     readOnly: z.boolean().optional(),
     participantName: z.string(),
     participantPhone: z.string(),
+    participantEmail: z.string().nullable(),
     notes: z.string().nullable(),
     owner: agendaEventLinkedUserSchema.nullable().openapi({
       description: 'Dono explícito do evento (acesso de leitura).',
@@ -106,6 +107,21 @@ const agendaEventReadSchema = z.union([agendaEventSchema, renterAgendaEventSchem
 export const agendaEventIdParamsSchema = z.object({
   id: z.string().min(1),
 })
+
+export const agendaVisitReviewInvitationResponseSchema = z
+  .object({
+    invitation: z
+      .object({
+        state: z.enum(['OPEN', 'REVIEWED', 'CLOSED']),
+        maskedEmail: z.string().nullable(),
+        phone: z.string(),
+        token: z.string(),
+        expiresAt: z.string(),
+        createdAt: z.string(),
+      })
+      .nullable(),
+  })
+  .openapi('AgendaVisitReviewInvitationResponse')
 
 export const agendaEventResponseSchema = z
   .object({ event: agendaEventSchema })

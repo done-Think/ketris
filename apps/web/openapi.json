@@ -377,6 +377,7 @@
           "readOnly": { "type": "boolean" },
           "participantName": { "type": "string" },
           "participantPhone": { "type": "string" },
+          "participantEmail": { "type": "string", "nullable": true },
           "notes": { "type": "string", "nullable": true },
           "owner": { "$ref": "#/components/schemas/AgendaEventLinkedUser" },
           "participants": {
@@ -424,6 +425,7 @@
           "end",
           "participantName",
           "participantPhone",
+          "participantEmail",
           "notes",
           "owner",
           "participants",
@@ -1614,6 +1616,12 @@
           "durationMinutes": { "type": "integer", "minimum": 15 },
           "participantName": { "type": "string", "maxLength": 200, "default": "" },
           "participantPhone": { "type": "string", "maxLength": 32, "default": "" },
+          "participantEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "description": "E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária."
+          },
           "notes": { "type": "string", "maxLength": 10000 },
           "ownerEmail": {
             "type": "string",
@@ -4392,7 +4400,14 @@
               { "description": "Obrigatório em visita realizada e proibido nos demais casos." }
             ]
           },
-          "notes": { "type": "string", "maxLength": 10000 }
+          "notes": { "type": "string", "maxLength": 10000 },
+          "participantEmail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 254,
+            "format": "email",
+            "description": "E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária."
+          }
         },
         "required": ["outcome"],
         "additionalProperties": false
@@ -4828,6 +4843,13 @@
           },
           "participantName": { "type": "string" },
           "participantPhone": { "type": "string" },
+          "participantEmail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 254,
+            "format": "email",
+            "description": "E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária."
+          },
           "notes": { "type": "string", "nullable": true },
           "ownerEmail": {
             "type": "string",
@@ -6408,6 +6430,25 @@
         "type": "object",
         "properties": { "event": { "$ref": "#/components/schemas/AgendaEvent" } },
         "required": ["event"]
+      },
+      "AgendaVisitReviewInvitationResponse": {
+        "type": "object",
+        "properties": {
+          "invitation": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "state": { "type": "string", "enum": ["OPEN", "REVIEWED", "CLOSED"] },
+              "maskedEmail": { "type": "string", "nullable": true },
+              "phone": { "type": "string" },
+              "token": { "type": "string" },
+              "expiresAt": { "type": "string" },
+              "createdAt": { "type": "string" }
+            },
+            "required": ["state", "maskedEmail", "phone", "token", "expiresAt", "createdAt"]
+          }
+        },
+        "required": ["invitation"]
       },
       "TransitionContractRequest": {
         "type": "object",
@@ -15771,7 +15812,7 @@
       "post": {
         "tags": ["Agenda"],
         "summary": "Registra o resultado de um evento: realizado ou cliente não compareceu",
-        "description": "Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação.",
+        "description": "Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação. Em visita (kind VISIT) não interna, COMPLETED cria o convite para o interessado avaliar o corretor e a imobiliária (e-mail, se houver participantEmail, e aviso no sino de quem já tem conta) e NO_SHOW cancela o convite e oculta as avaliações feitas por ele. Uma falha no convite não desfaz o resultado.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -15837,6 +15878,64 @@
           }
         },
         "operationId": "postAgendaEventsByIdOutcome"
+      }
+    },
+    "/agenda/events/{id}/review-invitation": {
+      "get": {
+        "tags": ["Agenda"],
+        "summary": "Mostra o convite de avaliação de uma visita realizada",
+        "description": "Só a equipe da imobiliária (OWNER e AGENT) que pode ler o evento. Devolve null em evento que não é visita, em visita interna e em visita sem convite (ainda não realizada, com mais de 30 dias, sem contato, com e-mail de alguém da equipe ou com o mesmo contato convidado para o mesmo corretor nos últimos 30 dias). O e-mail vem mascarado; o token monta o link que a equipe pode copiar ou mandar pelo WhatsApp. As notas dadas nunca aparecem aqui.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Convite da visita, ou null.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgendaVisitReviewInvitationResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Papel fora da equipe da imobiliária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Evento não encontrado ou fora do acesso de quem pede.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getAgendaEventsByIdReviewInvitation"
       }
     },
     "/contracts/{id}/documents/uploads": {

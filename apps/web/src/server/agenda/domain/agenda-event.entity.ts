@@ -30,6 +30,7 @@ export interface AgendaEvent {
   end: Date
   participantName: string
   participantPhone: string
+  participantEmail?: string | null
   notes: string | null
   canceledAt?: Date | null
   canceledById?: string | null
