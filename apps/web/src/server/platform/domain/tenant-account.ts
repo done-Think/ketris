@@ -5,7 +5,7 @@ import type { TenantTrial } from '../types/tenant-trial'
 
 export const TENANT_ACCOUNT_TYPES = ['INDIVIDUAL', 'BROKER', 'AGENCY'] as const
 
-export const TENANT_STATUSES = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'CANCELED'] as const
+export const TENANT_STATUSES = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'BLOCKED', 'CANCELED'] as const
 
 export function resolveCanceledAt(
   current: Pick<TenantAccount, 'status' | 'canceledAt'>,

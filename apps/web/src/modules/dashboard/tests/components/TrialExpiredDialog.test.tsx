@@ -137,7 +137,7 @@ describe('TrialExpiredDialog', () => {
 
   it('does not appear while the trial is running', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
-      access: { trialEndsAt: '2026-12-25T15:00:00.000Z', trialExpired: false },
+      access: { trialEndsAt: '2026-12-25T15:00:00.000Z', trialExpired: false, suspended: false },
     })
     renderWithProviders(<TrialExpiredDialog />)
 

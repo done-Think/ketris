@@ -13,4 +13,5 @@ export interface GetTenantAccessInput {
 export interface TenantAccess {
   trialEndsAt: Date | null
   trialExpired: boolean
+  suspended: boolean
 }

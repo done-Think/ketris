@@ -69,7 +69,7 @@ function serverPage(source: PlatformTenant[]) {
         (!q || tenant.name.toLowerCase().includes(q) || tenant.slug.includes(q)) &&
         (!accountType || tenant.accountType === accountType),
     )
-    const statusCounts = { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, CANCELED: 0 }
+    const statusCounts = { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, BLOCKED: 0, CANCELED: 0 }
     for (const tenant of matches) statusCounts[tenant.status] += 1
     const visible = matches.filter((tenant) => !status || tenant.status === status)
 
@@ -160,6 +160,8 @@ describe('PlatformTenantsPage', () => {
     expect(screen.getByRole('tab', { name: /Todas\s*2/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: /Ativa\s*1/ })).toBeVisible()
     expect(screen.getByRole('tab', { name: /Canceladas?\s*0/ })).toBeVisible()
+    expect(screen.getByRole('tab', { name: /Atrasadas?\s*0/ })).toBeVisible()
+    expect(screen.getByRole('tab', { name: /Bloqueadas?\s*0/ })).toBeVisible()
 
     await user.click(screen.getByRole('tab', { name: /Em teste\s*1/ }))
 

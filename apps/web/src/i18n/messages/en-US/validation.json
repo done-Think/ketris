@@ -14,6 +14,7 @@
     "invalidRequest": "Invalid request data.",
     "internalError": "Internal error. Please try again.",
     "trialExpired": "The free trial has ended. Activate the plan to continue.",
+    "subscriptionOverdue": "The account payment is overdue. Pay the overdue amount to continue.",
     "invalidJson": "The request body is not valid JSON.",
     "required": "This field is required.",
     "invalidValue": "Invalid value.",

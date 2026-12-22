@@ -214,7 +214,8 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
     summary: 'Webhook do Asaas para a assinatura do Ketris',
     description:
       'Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma ' +
-      'mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Outros eventos, ' +
+      'mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Uma conta atrasada ' +
+      '(SUSPENDED) volta a ACTIVE e as faturas internas vencidas ficam pagas. Outros eventos, ' +
       'pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.',
     request: {
       headers: z.object({ 'asaas-access-token': z.string() }),
@@ -666,7 +667,9 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a ' +
-          'leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo.',
+          'leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Ou a ' +
+          'conta isenta de cobrança iria para SUSPENDED ou BLOCKED ' +
+          '(TENANT_BILLING_EXEMPT_STATUS_CONFLICT); tire a isenção na mesma alteração.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

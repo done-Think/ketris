@@ -13,7 +13,7 @@ import { resolveLocale } from '@/i18n/routing'
 import type { LocaleRouteParams } from '@/i18n/types/route.types'
 import { getRequestSession } from '@server/auth/session/get-request-session'
 import { isLocalDashboardPreview } from '@server/auth/session/local-dashboard-preview'
-import { TrialExpiredDialog } from '@modules/dashboard'
+import { OverdueAccountDialog, TrialExpiredDialog } from '@modules/dashboard'
 import { AppShell } from '@shared/components/layout/AppShell'
 import { AuthenticationUnavailable } from '@shared/components/layout/AuthenticationUnavailable'
 
@@ -50,6 +50,7 @@ export default async function MaintenancePreviewLayout({
     >
       <AppShell allowLocalDashboardPreview={allowLocalDashboardPreview}>
         <TrialExpiredDialog />
+        <OverdueAccountDialog />
         <Box sx={{ minHeight: '100vh' }}>{children}</Box>
       </AppShell>
     </ScopedMessages>

@@ -675,6 +675,7 @@
       "statuses": {
         "EXEMPT": "Exenta",
         "ACTIVE": "Activo",
+        "OVERDUE": "Atrasada",
         "PENDING": "Pendiente",
         "TRIAL": "En prueba",
         "EXPIRED": "Offline",
@@ -693,6 +694,10 @@
       "ACTIVE": {
         "title": "Tu plan está activo",
         "message": "Tu suscripción está al día. Ya puedes publicar tus inmuebles."
+      },
+      "OVERDUE": {
+        "title": "Tu pago está atrasado",
+        "message": "Paga la mensualidad para volver a usar Ketris. En cuanto se confirme el pago, la cuenta se libera."
       },
       "PENDING": {
         "title": "Solo falta el pago",
@@ -918,6 +923,18 @@
     "site": "Site",
     "referral": "Recomendación",
     "other": "Otra"
+  },
+  "overdueAccount": {
+    "title": "Pago atrasado",
+    "ownerMessage": "El pago de tu cuenta está atrasado. Tus datos están guardados y vuelven en cuanto se confirme el pago.",
+    "memberMessage": "La cuenta tiene el pago pendiente. Habla con el dueño de la cuenta para regularizarlo.",
+    "dataSafe": "Tus inmuebles, contactos y contratos siguen guardados.",
+    "memberTitle": "Quién puede pagar",
+    "memberHint": "Solo el dueño de la cuenta puede pagar la mensualidad. En cuanto se confirme el pago, vuelves a usar Ketris con normalidad.",
+    "profile": "Mi perfil",
+    "exemptHint": "Esta cuenta está exenta de cobro. Habla con el equipo de Ketris para recuperar el acceso.",
+    "payNow": "Pagar ahora",
+    "signOut": "Salir"
   },
   "trialExpired": {
     "title": "Tu prueba gratuita terminó",

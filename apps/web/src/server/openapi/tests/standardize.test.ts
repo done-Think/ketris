@@ -56,7 +56,7 @@ describe('standardizeOpenApiDocument trial expired conflict', () => {
       () => false,
     )
 
-    expect(conflictOf(document, '/properties', 'get')).toBeUndefined()
+    expect(conflictOf(document, '/properties', 'get')).not.toContain('TRIAL_EXPIRED')
     expect(conflictOf(document, '/tenants/current/subscription', 'post')).toBeUndefined()
     expect(conflictOf(document, '/register', 'post')).toBeUndefined()
     expect(conflictOf(document, '/platform/tenants', 'post')).toBeUndefined()
@@ -69,5 +69,20 @@ describe('standardizeOpenApiDocument trial expired conflict', () => {
     )
 
     expect(conflictOf(document, '/face_check/sessions', 'get')).toContain('TRIAL_EXPIRED')
+  })
+
+  it('documents SUBSCRIPTION_OVERDUE outside the payment routes', () => {
+    const document = standardizeOpenApiDocument(
+      documentWith({
+        '/properties': { get: { security: bearer, responses: {} } },
+        '/tenants/current/subscription': { post: { security: bearer, responses: {} } },
+        '/platform/tenants': { post: { security: bearer, responses: {} } },
+      }),
+      () => false,
+    )
+
+    expect(conflictOf(document, '/properties', 'get')).toContain('SUBSCRIPTION_OVERDUE')
+    expect(conflictOf(document, '/tenants/current/subscription', 'post')).toBeUndefined()
+    expect(conflictOf(document, '/platform/tenants', 'post')).toBeUndefined()
   })
 })

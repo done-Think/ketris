@@ -203,6 +203,20 @@ describe('StartTenantSubscriptionUseCase', () => {
     expect(gateway.createMonthlySubscription).not.toHaveBeenCalled()
   })
 
+  it('lets an overdue owner start or reuse the subscription', async () => {
+    const { useCase, subscriptions } = startUseCase({
+      tenant: subscriptionTenant('SUSPENDED', 'BROKER'),
+      subscriptions: createSubscriptions({
+        findByTenant: async () => pendingSubscription({ status: 'ACTIVE' }),
+      }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(subscriptions.replace).toHaveBeenCalledTimes(1)
+    expect(result.subscription.status).toBe('PENDING')
+  })
+
   it('refuses a second subscription for an active account', async () => {
     const { useCase, gateway } = startUseCase({ tenant: subscriptionTenant('ACTIVE') })
 

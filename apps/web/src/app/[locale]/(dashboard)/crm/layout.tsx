@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { ScopedMessages } from '@/i18n/scoped-messages'
 import { dashboardMessageNamespaces, trialExpiredMessageNamespaces } from '@/i18n/message-selection'
 
-import { TrialExpiredDialog } from '@modules/dashboard'
+import { OverdueAccountDialog, TrialExpiredDialog } from '@modules/dashboard'
 import { AppShell } from '@shared/components/layout/AppShell'
 
 export default async function CrmLayout({ children }: { children: ReactNode }) {
@@ -15,6 +15,7 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
     >
       <AppShell>
         <TrialExpiredDialog />
+        <OverdueAccountDialog />
         {children}
       </AppShell>
     </ScopedMessages>

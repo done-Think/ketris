@@ -69,7 +69,7 @@ const plans: PlatformPlan[] = [
   },
 ]
 
-const statusCounts = { TRIAL: 1, ACTIVE: 2, SUSPENDED: 0, CANCELED: 0 }
+const statusCounts = { TRIAL: 1, ACTIVE: 2, SUSPENDED: 0, BLOCKED: 1, CANCELED: 0 }
 
 function createRepositories() {
   const tenantRepository: PlatformTenantRepository = {

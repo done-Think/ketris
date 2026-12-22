@@ -70,7 +70,7 @@ describe('GET /api/tenants/current/access (integration)', () => {
 
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual({
-        access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: true },
+        access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: true, suspended: false },
       })
     }
   })
@@ -80,7 +80,9 @@ describe('GET /api/tenants/current/access (integration)', () => {
     const active = await get(await tokenFor('ACTIVE', null, 'OWNER'))
 
     expect((await running.json()).access.trialExpired).toBe(false)
-    expect(await active.json()).toEqual({ access: { trialEndsAt: null, trialExpired: false } })
+    expect(await active.json()).toEqual({
+      access: { trialEndsAt: null, trialExpired: false, suspended: false },
+    })
   })
 
   it('does not block a billing-exempt account even with an expired trial', async () => {
@@ -88,8 +90,15 @@ describe('GET /api/tenants/current/access (integration)', () => {
     const response = await get(await tokenFor('TRIAL', trialEndsAt, 'OWNER', true))
 
     expect(await response.json()).toEqual({
-      access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: false },
+      access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: false, suspended: false },
     })
+  })
+
+  it('lets an overdue account read its access and marks it as suspended', async () => {
+    const response = await get(await tokenFor('SUSPENDED', null, 'AGENT'))
+
+    expect(response.status).toBe(200)
+    expect((await response.json()).access).toMatchObject({ suspended: true, trialExpired: false })
   })
 
   it('responds 401 without a token', async () => {

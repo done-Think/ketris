@@ -10,6 +10,7 @@ export const dashboardMessageNamespaces = [
 
 export const trialExpiredMessageNamespaces = [
   'dashboard.trialExpired',
+  'dashboard.overdueAccount',
   'dashboard.plan',
 ] as const satisfies readonly MessageNamespace[]
 

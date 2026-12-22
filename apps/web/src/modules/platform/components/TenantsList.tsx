@@ -107,6 +107,7 @@ export function TenantsList({ filters }: TenantsListProps) {
     TRIAL: data?.statusCounts.TRIAL ?? 0,
     ACTIVE: data?.statusCounts.ACTIVE ?? 0,
     SUSPENDED: data?.statusCounts.SUSPENDED ?? 0,
+    BLOCKED: data?.statusCounts.BLOCKED ?? 0,
     CANCELED: data?.statusCounts.CANCELED ?? 0,
   }
 

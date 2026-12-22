@@ -29,19 +29,23 @@ function buildUseCase(currentUser: User | null, claims = payload) {
 }
 
 describe('ValidateAccessTokenUseCase', () => {
-  it.each(['ACTIVE', 'TRIAL'] as const)(
+  it.each(['ACTIVE', 'TRIAL', 'SUSPENDED'] as const)(
     'accepts a current session in tenant %s',
     async (tenantStatus) => {
       await expect(
         buildUseCase({ ...user, tenantStatus }).execute('signed-token'),
-      ).resolves.toEqual({ ...payload, tenantTrialExpired: false })
+      ).resolves.toEqual({
+        ...payload,
+        tenantTrialExpired: false,
+        tenantSuspended: tenantStatus === 'SUSPENDED',
+      })
     },
   )
 
   it.each([
     null,
     { ...user, active: false },
-    { ...user, tenantStatus: 'SUSPENDED' as const },
+    { ...user, tenantStatus: 'BLOCKED' as const },
     { ...user, tenantStatus: 'CANCELED' as const },
     { ...user, membershipApprovedAt: null },
     { ...user, emailVerifiedAt: null },
@@ -59,10 +63,24 @@ describe('ValidateAccessTokenUseCase', () => {
     const legacyClaims = { ...payload, sessionVersion: 0 }
     await expect(
       buildUseCase({ ...user, sessionVersion: 0 }, legacyClaims).execute('legacy-token'),
-    ).resolves.toEqual({ ...legacyClaims, tenantTrialExpired: false })
+    ).resolves.toEqual({ ...legacyClaims, tenantTrialExpired: false, tenantSuspended: false })
     await expect(
       buildUseCase({ ...user, sessionVersion: 1 }, legacyClaims).execute('legacy-token'),
     ).rejects.toThrow()
+  })
+
+  it('flags a SUSPENDED tenant as tenantSuspended', async () => {
+    const result = await buildUseCase({ ...user, tenantStatus: 'SUSPENDED' }).execute(
+      'signed-token',
+    )
+
+    expect(result.tenantSuspended).toBe(true)
+  })
+
+  it('does not flag an active tenant', async () => {
+    const result = await buildUseCase({ ...user, tenantStatus: 'ACTIVE' }).execute('signed-token')
+
+    expect(result.tenantSuspended).toBe(false)
   })
 
   it('marks the session when the free trial ends exactly now', async () => {

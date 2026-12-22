@@ -22,6 +22,15 @@ function trialTokens(role: string, tenantTrialExpired: boolean): TokenService {
   }
 }
 
+function overdueTokens(role: string): TokenService {
+  return {
+    sign: vi.fn(),
+    verify: vi
+      .fn()
+      .mockResolvedValue({ sub: 'user-1', tenantId: 'tenant-1', role, tenantSuspended: true }),
+  }
+}
+
 const bearer = { authorization: 'Bearer token-valido' }
 
 describe('requireBearerAuth', () => {
@@ -137,5 +146,58 @@ describe('requireBearerAuth', () => {
         trialTokens(role, expired),
       ),
     ).resolves.toMatchObject({ role })
+  })
+
+  it('refuses even reads of an overdue owner with SUBSCRIPTION_OVERDUE', async () => {
+    await expect(
+      requireBearerAuth(buildRequest(bearer, { path: '/api/properties' }), overdueTokens('OWNER')),
+    ).rejects.toMatchObject({ status: 409, code: 'SUBSCRIPTION_OVERDUE' })
+  })
+
+  it('lets an overdue owner reach the subscription routes', async () => {
+    await expect(
+      requireBearerAuth(
+        buildRequest(bearer, { method: 'POST', path: '/api/tenants/current/subscription' }),
+        overdueTokens('OWNER'),
+      ),
+    ).resolves.toMatchObject({ role: 'OWNER' })
+  })
+
+  it('answers in the language of the request', async () => {
+    await expect(
+      requireBearerAuth(
+        buildRequest({ ...bearer, 'accept-language': 'en-US' }, { path: '/api/properties' }),
+        overdueTokens('AGENT'),
+      ),
+    ).rejects.toMatchObject({
+      message: 'The account payment is overdue. Pay the overdue amount to continue.',
+    })
+  })
+
+  it.each(['RENTER', 'PROPERTY_OWNER'])(
+    'never restricts %s users of an overdue account',
+    async (role) => {
+      await expect(
+        requireBearerAuth(
+          buildRequest(bearer, { method: 'POST', path: '/api/maintenance/tickets' }),
+          overdueTokens(role),
+        ),
+      ).resolves.toMatchObject({ role })
+    },
+  )
+
+  it('lets an overdue user save the own profile but not another user', async () => {
+    await expect(
+      requireBearerAuth(
+        buildRequest(bearer, { method: 'PATCH', path: '/api/auth/users/user-1' }),
+        overdueTokens('OWNER'),
+      ),
+    ).resolves.toMatchObject({ sub: 'user-1' })
+    await expect(
+      requireBearerAuth(
+        buildRequest(bearer, { method: 'PATCH', path: '/api/auth/users/user-2' }),
+        overdueTokens('OWNER'),
+      ),
+    ).rejects.toMatchObject({ code: 'SUBSCRIPTION_OVERDUE' })
   })
 })

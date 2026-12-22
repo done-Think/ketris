@@ -62,6 +62,7 @@ model Tenant {
   faceCheckRateLimits           FaceCheckRateLimit[]
   statusChanges                 TenantStatusChange[]
   subscription                  TenantSubscription?
+  subscriptionPayments          TenantSubscriptionPayment[]
   platformInvoices              PlatformInvoice[]
 
   crmAuditEvents          CrmAuditEvent[]
@@ -91,6 +92,7 @@ enum TenantStatus {
   TRIAL
   ACTIVE
   SUSPENDED
+  BLOCKED
   CANCELED
 }
 
@@ -178,6 +180,17 @@ model TenantSubscription {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("tenant_subscriptions")
+}
+
+model TenantSubscriptionPayment {
+  gatewayPaymentId String   @id
+  tenantId         String
+  receivedAt       DateTime
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("tenant_subscription_payments")
 }
 
 enum TenantSubscriptionStatus {

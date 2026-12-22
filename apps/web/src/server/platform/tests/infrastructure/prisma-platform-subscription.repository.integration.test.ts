@@ -70,6 +70,15 @@ describe('PrismaPlatformSubscriptionRepository: suspension for nonpayment (integ
     ).toEqual([{ toStatus: 'SUSPENDED', reason: 'NONPAYMENT' }])
   })
 
+  it('does not suspend an account that became billing exempt after the billing run read it', async () => {
+    const tenantId = await seedOverdueAccount('OPEN')
+    await prisma.tenant.update({ where: { id: tenantId }, data: { billingExempt: true } })
+
+    expect(await repository.suspendForNonpayment(tenantId, cutoff, statusChange)).toBeNull()
+    expect(await statusOf(tenantId)).toBe('ACTIVE')
+    expect(await prisma.tenantStatusChange.count({ where: { tenantId } })).toBe(0)
+  })
+
   it('does not suspend or write history when the invoice was paid after the billing run read it', async () => {
     const tenantId = await seedOverdueAccount('PAID')
 
@@ -200,7 +209,7 @@ describe('PrismaPlatformSubscriptionRepository: invoice payment (integration)', 
     reason: 'PAYMENT_RECEIVED',
   } as const
   const reactivation: TenantAccountUpdate = {
-    expected: { accountType: 'AGENCY', status: 'SUSPENDED' },
+    expected: { accountType: 'AGENCY', status: 'SUSPENDED', billingExempt: false },
     account: { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: false },
     statusChange,
     billingExemptChange: null,

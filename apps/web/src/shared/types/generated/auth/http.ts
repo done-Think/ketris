@@ -1,5 +1,7 @@
 import type { components } from '../api'
 
+export type BlockedContactRequestDTO = components['schemas']['BlockedContactRequest']
+export type BlockedContactResponseDTO = components['schemas']['BlockedContactResponse']
 export type ChangeOwnPasswordRequestDTO = components['schemas']['ChangeOwnPasswordRequest']
 export type CreateUserRequestDTO = components['schemas']['CreateUserRequest']
 export type LoginRequestDTO = components['schemas']['LoginRequest']

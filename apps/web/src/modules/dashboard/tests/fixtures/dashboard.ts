@@ -164,6 +164,7 @@ export const apiTenantPlan: ApiTenantPlan = {
 export const apiExpiredTrialAccess: ApiTenantAccess = {
   trialEndsAt: '2026-12-10T15:00:00.000Z',
   trialExpired: true,
+  suspended: false,
 }
 
 export const apiAgencyOnboarding: ApiAgencyOnboarding = {

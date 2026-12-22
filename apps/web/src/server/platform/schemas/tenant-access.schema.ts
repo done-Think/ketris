@@ -13,6 +13,11 @@ export const tenantAccessResponseSchema = z
           'true quando a conta continua em teste e a data de fim já passou: o uso fica ' +
           'bloqueado até o plano ser ativado.',
       }),
+      suspended: z.boolean().openapi({
+        description:
+          'true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só ' +
+          'acessam o plano até o pagamento ser confirmado.',
+      }),
     }),
   })
   .openapi('TenantAccessResponse')

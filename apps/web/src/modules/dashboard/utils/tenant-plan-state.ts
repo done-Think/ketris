@@ -6,6 +6,7 @@ export function tenantPlanState({
   access,
 }: TenantPlanStateParams): TenantPlanState {
   if (billingExempt) return 'EXEMPT'
+  if (access?.suspended) return 'OVERDUE'
   if (subscription.active) return 'ACTIVE'
   if (subscription.status === 'PENDING') return 'PENDING'
   if (!access?.trialEndsAt) return 'REQUIRED'

@@ -1,5 +1,6 @@
 export interface SendEmailInput {
   to: string
+  replyTo?: string
   subject: string
   html: string
   text: string

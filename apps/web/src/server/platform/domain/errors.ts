@@ -101,6 +101,15 @@ export class TenantAccountChangedConcurrentlyError extends AppError {
   }
 }
 
+export class BillingExemptStatusConflictError extends AppError {
+  constructor() {
+    super('Uma conta isenta de cobrança não pode ficar atrasada nem bloqueada.', {
+      status: 409,
+      code: 'TENANT_BILLING_EXEMPT_STATUS_CONFLICT',
+    })
+  }
+}
+
 export class SystemTenantProtectedError extends AppError {
   constructor() {
     super('Este tenant é do sistema e não pode ser alterado por esta ação.', {
@@ -172,6 +181,17 @@ export class PaymentGatewayError extends AppError {
       status: 502,
       code: 'PAYMENT_GATEWAY_FAILED',
       cause,
+    })
+  }
+}
+
+export class SubscriptionOverdueError extends AppError {
+  constructor(
+    message = 'O pagamento da conta está atrasado. Regularize o pagamento para continuar.',
+  ) {
+    super(message, {
+      status: 409,
+      code: 'SUBSCRIPTION_OVERDUE',
     })
   }
 }

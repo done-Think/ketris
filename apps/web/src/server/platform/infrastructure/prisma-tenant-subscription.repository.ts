@@ -2,6 +2,9 @@ import { Prisma, type TenantSubscription as PrismaTenantSubscription } from '@pr
 
 import { prisma } from '@server/db/prisma'
 
+import { overdueCutoff } from '../domain/platform-invoice'
+import { GATEWAY_PAYMENT_PAYER_NAME } from '../domain/tenant-subscription'
+
 import type {
   NewTenantSubscription,
   StoredTenantSubscription,
@@ -82,8 +85,14 @@ export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRep
     return toStoredSubscription(row)
   }
 
-  async activate(tenantId: string, activatedAt: Date): Promise<boolean> {
+  async activate(tenantId: string, activatedAt: Date, gatewayPaymentId: string): Promise<boolean> {
     return prisma.$transaction(async (transaction) => {
+      const recorded = await transaction.tenantSubscriptionPayment.createMany({
+        data: [{ gatewayPaymentId, tenantId, receivedAt: activatedAt }],
+        skipDuplicates: true,
+      })
+      if (recorded.count === 0) return false
+
       const activated = await transaction.tenantSubscription.updateMany({
         where: { tenantId, status: 'PENDING' },
         data: { status: 'ACTIVE', activatedAt },
@@ -97,7 +106,32 @@ export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRep
         await transaction.tenantStatusChange.create({
           data: { tenantId, fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: activatedAt },
         })
-      return activated.count > 0 || promoted.count > 0
+
+      const reactivated = await transaction.tenant.updateMany({
+        where: { id: tenantId, status: 'SUSPENDED' },
+        data: { status: 'ACTIVE' },
+      })
+      if (reactivated.count > 0) {
+        await transaction.tenantStatusChange.create({
+          data: {
+            tenantId,
+            fromStatus: 'SUSPENDED',
+            toStatus: 'ACTIVE',
+            reason: 'PAYMENT_RECEIVED',
+            changedAt: activatedAt,
+          },
+        })
+        await transaction.platformInvoice.updateMany({
+          where: { tenantId, status: 'OPEN', dueDate: { lt: overdueCutoff(activatedAt) } },
+          data: {
+            status: 'PAID',
+            paidAt: activatedAt,
+            paidById: null,
+            paidByName: GATEWAY_PAYMENT_PAYER_NAME,
+          },
+        })
+      }
+      return activated.count > 0 || promoted.count > 0 || reactivated.count > 0
     })
   }
 }

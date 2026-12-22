@@ -53,7 +53,7 @@ describe('TenantPlanPage', () => {
     searchParams.current = new URLSearchParams()
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
-      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })
   })
 
   it('warns that the free trial ended and the plan must be activated', async () => {
@@ -66,6 +66,20 @@ describe('TenantPlanPage', () => {
     expect(screen.getByText(/O teste terminou em 10\/12\/2026/)).toBeInTheDocument()
     expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+  })
+
+  it('shows the overdue state and the payment buttons for an overdue account', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu pagamento está atrasado' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pagar com cartão' })).toBeEnabled()
   })
 
   it('shows until when the free trial is valid', async () => {

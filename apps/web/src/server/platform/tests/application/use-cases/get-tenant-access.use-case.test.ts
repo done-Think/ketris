@@ -24,6 +24,7 @@ describe('GetTenantAccessUseCase', () => {
     expect(await useCase.execute({ actorTenantId: 't1' })).toEqual({
       trialEndsAt,
       trialExpired: true,
+      suspended: false,
     })
     expect(trials.findTrial).toHaveBeenCalledWith('t1')
   })
@@ -35,6 +36,7 @@ describe('GetTenantAccessUseCase', () => {
     expect(await useCase.execute({ actorTenantId: 't1' })).toEqual({
       trialEndsAt,
       trialExpired: false,
+      suspended: false,
     })
   })
 
@@ -56,5 +58,24 @@ describe('GetTenantAccessUseCase', () => {
     const { useCase } = createUseCase(trial)
 
     expect((await useCase.execute({ actorTenantId: 't1' })).trialExpired).toBe(false)
+  })
+
+  it('marks an overdue account as suspended', async () => {
+    const { useCase } = createUseCase({
+      status: 'SUSPENDED',
+      trialEndsAt: new Date('2026-11-01'),
+      billingExempt: false,
+    })
+
+    expect(await useCase.execute({ actorTenantId: 't1' })).toMatchObject({
+      suspended: true,
+      trialExpired: false,
+    })
+  })
+
+  it('does not mark an active account', async () => {
+    const { useCase } = createUseCase({ status: 'ACTIVE', trialEndsAt: null, billingExempt: false })
+
+    expect((await useCase.execute({ actorTenantId: 't1' })).suspended).toBe(false)
   })
 })

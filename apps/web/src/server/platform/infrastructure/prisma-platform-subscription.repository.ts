@@ -92,6 +92,7 @@ export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptio
         where: {
           id: tenantId,
           status: 'ACTIVE',
+          billingExempt: false,
           platformInvoices: { some: { status: 'OPEN', dueDate: { lt: cutoff } } },
         },
         data: { status: 'SUSPENDED' },

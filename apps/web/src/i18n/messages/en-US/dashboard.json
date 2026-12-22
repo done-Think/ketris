@@ -675,6 +675,7 @@
       "statuses": {
         "EXEMPT": "Exempt",
         "ACTIVE": "Active",
+        "OVERDUE": "Overdue",
         "PENDING": "Pending",
         "TRIAL": "On trial",
         "EXPIRED": "Offline",
@@ -693,6 +694,10 @@
       "ACTIVE": {
         "title": "Your plan is active",
         "message": "Your subscription is up to date. You can publish your properties."
+      },
+      "OVERDUE": {
+        "title": "Your payment is overdue",
+        "message": "Pay the monthly fee to use Ketris again. As soon as the payment is confirmed, the account is released."
       },
       "PENDING": {
         "title": "Only the payment is left",
@@ -918,6 +923,18 @@
     "site": "Site",
     "referral": "Referral",
     "other": "Other"
+  },
+  "overdueAccount": {
+    "title": "Payment overdue",
+    "ownerMessage": "Your account payment is overdue. Your data is kept and comes back as soon as the payment is confirmed.",
+    "memberMessage": "The account payment is pending. Talk to the account owner to settle it.",
+    "dataSafe": "Your properties, contacts and contracts are still saved.",
+    "memberTitle": "Who can pay",
+    "memberHint": "Only the account owner can pay the monthly fee. As soon as the payment is confirmed, you can use Ketris normally again.",
+    "profile": "My profile",
+    "exemptHint": "This account is exempt from billing. Contact the Ketris team to restore access.",
+    "payNow": "Pay now",
+    "signOut": "Sign out"
   },
   "trialExpired": {
     "title": "Your free trial has ended",

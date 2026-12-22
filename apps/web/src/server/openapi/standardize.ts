@@ -1,6 +1,7 @@
 import type { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
 import { API_CONTRACT_HEADER, API_CONTRACT_VERSION } from '@shared/config/api-contract'
 import { allowsApiRequestAfterTrial } from '@shared/lib/auth/trial-expired-access'
+import { allowsApiRequestWhileOverdue } from '@shared/lib/auth/overdue-access'
 
 type OpenAPIObject = ReturnType<OpenApiGeneratorV3['generateDocument']>
 type PathItem = NonNullable<OpenAPIObject['paths'][string]>
@@ -20,6 +21,9 @@ const CLIENT_UPDATE_DESCRIPTION =
   'CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.'
 const TRIAL_EXPIRED_DESCRIPTION =
   'TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado.'
+
+const SUBSCRIPTION_OVERDUE_DESCRIPTION =
+  'SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar.'
 
 function addConflict(responses: Responses, code: string, description: string): void {
   const conflict = responses['409']
@@ -138,6 +142,13 @@ export function standardizeOpenApiDocument(
         !allowsApiRequestAfterTrial(method, `/api${pathname}`)
       )
         addConflict(responses, 'TRIAL_EXPIRED', TRIAL_EXPIRED_DESCRIPTION)
+
+      if (
+        hasBearer(operation) &&
+        !isPlatformPath(pathname) &&
+        !allowsApiRequestWhileOverdue(`/api${pathname}`)
+      )
+        addConflict(responses, 'SUBSCRIPTION_OVERDUE', SUBSCRIPTION_OVERDUE_DESCRIPTION)
 
       if (!isBinaryMediaPath(pathname))
         for (const [status, response] of Object.entries(responses))

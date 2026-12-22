@@ -51,7 +51,11 @@ export class MarkPlatformInvoicePaidUseCase {
       return null
 
     return {
-      expected: { accountType: tenant.accountType, status: 'SUSPENDED' },
+      expected: {
+        accountType: tenant.accountType,
+        status: 'SUSPENDED',
+        billingExempt: tenant.billingExempt,
+      },
       account: {
         accountType: tenant.accountType,
         status: 'ACTIVE',

@@ -21,7 +21,10 @@ vi.mock('@/i18n/scoped-messages', () => ({
   ScopedMessages: ({ children }: { children: import('react').ReactNode }) => children,
 }))
 
-vi.mock('@modules/dashboard', () => ({ TrialExpiredDialog: () => null }))
+vi.mock('@modules/dashboard', () => ({
+  TrialExpiredDialog: () => null,
+  OverdueAccountDialog: () => null,
+}))
 
 vi.mock('@server/auth/session/get-request-session', async () => ({
   getRequestSession: (await import('next-auth')).getServerSession,

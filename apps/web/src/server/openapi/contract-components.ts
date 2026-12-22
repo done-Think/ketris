@@ -10,170 +10,172 @@ import { agendaPropertyOptionsResponseSchema as contractSchema6 } from '../agend
 import { amendContractRequestSchema as contractSchema7 } from '../contracts/schemas/contract-workflow.schema'
 import { authenticatedUserResponseSchema as contractSchema8 } from '../auth/schemas/user.schema'
 import { avatarUploadResponseSchema as contractSchema9 } from '../auth/schemas/avatar.schema'
-import { cancelAgendaEventRequestSchema as contractSchema10 } from '../agenda/schemas/agenda-event-input.schema'
-import { changeOwnPasswordRequestSchema as contractSchema11 } from '../auth/schemas/change-own-password.schema'
-import { completeInteractionSchema as contractSchema12 } from '../crm/schemas/interaction.schema'
-import { completeInspectionResponseSchema as contractSchema13 } from '../inspections/schemas/inspection.schema'
-import { confirmContractDocumentRequestSchema as contractSchema14 } from '../contracts/schemas/contract-document.schema'
-import { confirmEmailChangeSchema as contractSchema15 } from '../auth/schemas/email-verification.schema'
-import { confirmSignupVerificationSchema as contractSchema16 } from '../auth/schemas/email-verification.schema'
-import { confirmSignupVerificationResponseSchema as contractSchema17 } from '../auth/schemas/email-verification.schema'
-import { contactSchema as contractSchema18 } from '../crm/schemas/contact.schema'
-import { contactImportDataSchema as contractSchema19 } from '../data-import/schemas/contact-import.schema'
-import { contactImportRowSchema as contractSchema20 } from '../data-import/schemas/contact-import.schema'
-import { contactListItemSchema as contractSchema21 } from '../crm/schemas/contact.schema'
-import { contactResponseSchema as contractSchema22 } from '../crm/schemas/contact.schema'
-import { contactTypeSchema as contractSchema23 } from '../crm/schemas/contact.schema'
-import { contractSchema as contractSchema24 } from '../contracts/schemas/contract.schema'
-import { contractDocumentSchema as contractSchema25 } from '../contracts/schemas/contract.schema'
-import { contractDocumentDownloadResponseSchema as contractSchema26 } from '../contracts/schemas/contract-document.schema'
-import { contractDocumentResponseSchema as contractSchema27 } from '../contracts/schemas/contract-document.schema'
-import { contractDocumentUploadResponseSchema as contractSchema28 } from '../contracts/schemas/contract-document.schema'
-import { contractGuaranteeTypeSchema as contractSchema29 } from '../contracts/schemas/contract.schema'
-import { contractHistoryResponseSchema as contractSchema30 } from '../contracts/schemas/contract-workflow.schema'
-import { contractImportDataSchema as contractSchema31 } from '../data-import/schemas/contract-import.schema'
-import { contractImportRowSchema as contractSchema32 } from '../data-import/schemas/contract-import.schema'
-import { contractInspectionsResponseSchema as contractSchema33 } from '../inspections/schemas/inspection.schema'
-import { contractLifecycleResponseSchema as contractSchema34 } from '../contracts/schemas/contract-workflow.schema'
-import { contractListItemSchema as contractSchema35 } from '../contracts/schemas/contract.schema'
-import { contractOpportunitiesResponseSchema as contractSchema36 } from '../contracts/schemas/contract-opportunity.schema'
-import { contractOpportunitySchema as contractSchema37 } from '../contracts/schemas/contract-opportunity.schema'
-import { contractPartySchema as contractSchema38 } from '../contracts/schemas/contract.schema'
-import { contractPartyRoleSchema as contractSchema39 } from '../contracts/schemas/contract.schema'
-import { contractPartyUserLinkSchema as contractSchema40 } from '../contracts/schemas/contract.schema'
-import { contractResponseSchema as contractSchema41 } from '../contracts/schemas/contract.schema'
-import { contractsResponseSchema as contractSchema42 } from '../contracts/schemas/contract.schema'
-import { contractStatusSchema as contractSchema43 } from '../contracts/schemas/contract.schema'
-import { contractTypeSchema as contractSchema44 } from '../contracts/schemas/contract.schema'
-import { contractVersionSchema as contractSchema45 } from '../contracts/schemas/contract-workflow.schema'
-import { contractVersionsResponseSchema as contractSchema46 } from '../contracts/schemas/contract-workflow.schema'
-import { convertLeadRequestSchema as contractSchema47 } from '../crm/schemas/lead.schema'
-import { convertLeadResponseSchema as contractSchema48 } from '../crm/schemas/lead.schema'
-import { createAgendaEventRequestSchema as contractSchema49 } from '../agenda/schemas/agenda-event-input.schema'
-import { createContactRequestSchema as contractSchema50 } from '../crm/schemas/contact.schema'
-import { createContractRequestSchema as contractSchema51 } from '../contracts/schemas/contract-input.schema'
-import { createInspectionRequestSchema as contractSchema52 } from '../inspections/schemas/inspection.schema'
-import { createLeadRequestSchema as contractSchema53 } from '../crm/schemas/lead.schema'
-import { createMaintenanceProviderRequestSchema as contractSchema54 } from '../maintenance/schemas/maintenance-provider.schema'
-import { createMaintenanceTicketRequestSchema as contractSchema55 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { createOpportunityRequestSchema as contractSchema56 } from '../crm/schemas/opportunity.schema'
-import { createPlatformAdminRequestSchema as contractSchema57 } from '../platform/schemas/create-platform-admin.schema'
-import { createPlatformAdminResponseSchema as contractSchema58 } from '../platform/schemas/create-platform-admin.schema'
-import { createTenantAdminRequestSchema as contractSchema59 } from '../platform/schemas/create-tenant-admin.schema'
-import { createTenantAdminResponseSchema as contractSchema60 } from '../platform/schemas/create-tenant-admin.schema'
-import { createPropertyRequestSchema as contractSchema61 } from '../properties/schemas/property-input.schema'
-import { createTenantRequestSchema as contractSchema62 } from '../platform/schemas/create-tenant.schema'
-import { createUserRequestSchema as contractSchema63 } from '../auth/schemas/create-user.schema'
-import { createUserResponseSchema as contractSchema64 } from '../auth/schemas/create-user.schema'
-import { crmInteractionSchema as contractSchema65 } from '../crm/schemas/interaction.schema'
-import { interactionChannelSchema as contractSchema66 } from '../crm/schemas/interaction.schema'
-import { interactionResponseSchema as contractSchema67 } from '../crm/schemas/interaction.schema'
-import { interactionPageSchema as contractSchema68 } from '../crm/schemas/interaction.schema'
-import { crmPropertyDetailSchema as contractSchema69 } from '../crm/schemas/property.schema'
-import { crmPropertyQuerySchema as contractSchema70 } from '../crm/schemas/property.schema'
-import { crmPropertyPageSchema as contractSchema71 } from '../crm/schemas/property.schema'
-import { crmPropertyResponseSchema as contractSchema72 } from '../crm/schemas/property.schema'
-import { crmPropertySummarySchema as contractSchema73 } from '../crm/schemas/property.schema'
-import { dashboardOverviewResponseSchema as contractSchema74 } from '../dashboard/schemas/dashboard-overview.schema'
-import { editContractRequestSchema as contractSchema75 } from '../contracts/schemas/contract-workflow.schema'
-import { getUserResponseSchema as contractSchema76 } from '../auth/schemas/list-users.schema'
-import { guaranteeTypeSchema as contractSchema77 } from '../crm/schemas/opportunity.schema'
-import { initContractDocumentRequestSchema as contractSchema78 } from '../contracts/schemas/contract-document.schema'
-import { inspectionSchema as contractSchema79 } from '../inspections/schemas/inspection.schema'
-import { inspectionDifferenceSchema as contractSchema80 } from '../inspections/schemas/inspection.schema'
-import { inspectionItemSchema as contractSchema81 } from '../inspections/schemas/inspection.schema'
-import { inspectionItemConditionSchema as contractSchema82 } from '../inspections/schemas/inspection.schema'
-import { inspectionItemRequestSchema as contractSchema83 } from '../inspections/schemas/inspection.schema'
-import { inspectionKindSchema as contractSchema84 } from '../inspections/schemas/inspection.schema'
-import { inspectionPhotoSchema as contractSchema85 } from '../inspections/schemas/inspection.schema'
-import { inspectionStatusSchema as contractSchema86 } from '../inspections/schemas/inspection.schema'
-import { leadSchema as contractSchema87 } from '../crm/schemas/lead.schema'
-import { listLeadsQuerySchema as contractSchema88 } from '../crm/schemas/lead.schema'
-import { leadResponseSchema as contractSchema89 } from '../crm/schemas/lead.schema'
-import { leadStageSchema as contractSchema90 } from '../crm/schemas/lead.schema'
-import { linkLeadContactSchema as contractSchema91 } from '../crm/schemas/lead-contact.schema'
-import { listAgendaEventsQuerySchema as contractSchema92 } from '../agenda/schemas/agenda-event-input.schema'
-import { listContactsQuerySchema as contractSchema93 } from '../crm/schemas/contact.schema'
-import { listContactsResponseSchema as contractSchema94 } from '../crm/schemas/contact.schema'
-import { listContractOpportunitiesQuerySchema as contractSchema95 } from '../contracts/schemas/contract-opportunity.schema'
-import { listContractsQuerySchema as contractSchema96 } from '../contracts/schemas/contract-input.schema'
-import { listLeadsResponseSchema as contractSchema97 } from '../crm/schemas/lead.schema'
-import { listMaintenanceProvidersQuerySchema as contractSchema98 } from '../maintenance/schemas/maintenance-provider.schema'
-import { listMaintenanceTicketsQuerySchema as contractSchema99 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { listOpportunitiesQuerySchema as contractSchema100 } from '../crm/schemas/opportunity.schema'
-import { listOpportunitiesResponseSchema as contractSchema101 } from '../crm/schemas/opportunity.schema'
-import { listActivitiesResponseSchema as contractSchema102 } from '../crm/schemas/activity.schema'
-import { listOpportunityResponsiblesResponseSchema as contractSchema103 } from '../crm/schemas/opportunity.schema'
-import { listPropertiesQuerySchema as contractSchema104 } from '../properties/schemas/property-input.schema'
-import { listUsersResponseSchema as contractSchema105 } from '../auth/schemas/list-users.schema'
-import { loginPlatformRequestSchema as contractSchema106 } from '../platform/schemas/login-platform.schema'
-import { loginRequestSchema as contractSchema107 } from '../auth/schemas/login.schema'
-import { loginResponseSchema as contractSchema108 } from '../auth/schemas/login.schema'
-import { logoutRequestSchema as contractSchema109 } from '../auth/schemas/logout.schema'
-import { maintenanceActionSchema as contractSchema110 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { maintenanceActivitySchema as contractSchema111 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceActivityTypeSchema as contractSchema112 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceAttachmentSchema as contractSchema113 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceLinksSchema as contractSchema114 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { maintenanceOptionsSchema as contractSchema115 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenancePermissionsSchema as contractSchema116 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenancePrepareUploadResponseSchema as contractSchema117 } from '../maintenance/schemas/maintenance-upload.schema'
-import { maintenanceProviderRecordSchema as contractSchema118 } from '../maintenance/schemas/maintenance-provider.schema'
-import { maintenanceProvidersResponseSchema as contractSchema119 } from '../maintenance/schemas/maintenance-provider.schema'
-import { maintenanceTicketSchema as contractSchema120 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceTicketListItemSchema as contractSchema121 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceTicketPrioritySchema as contractSchema122 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceTicketsResponseSchema as contractSchema123 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { maintenanceTicketStatusSchema as contractSchema124 } from '../maintenance/schemas/maintenance-ticket.schema'
-import { opportunitySchema as contractSchema125 } from '../crm/schemas/opportunity.schema'
-import { opportunityActivitySchema as contractSchema126 } from '../crm/schemas/activity.schema'
-import { activityResponseSchema as contractSchema127 } from '../crm/schemas/activity.schema'
-import { opportunityResponseSchema as contractSchema128 } from '../crm/schemas/opportunity.schema'
-import { opportunityStatusSchema as contractSchema129 } from '../crm/schemas/opportunity.schema'
-import { patchContactRequestSchema as contractSchema130 } from '../crm/schemas/contact.schema'
-import { patchLeadRequestSchema as contractSchema131 } from '../crm/schemas/lead.schema'
-import { patchOpportunityRequestSchema as contractSchema132 } from '../crm/schemas/opportunity.schema'
-import { propertyHistoryChangeSchema as contractSchema133 } from '../properties/schemas/property-history.schema'
-import { propertyHistoryEventSchema as contractSchema134 } from '../properties/schemas/property-history.schema'
-import { propertyHistoryPageSchema as contractSchema135 } from '../properties/schemas/property-history.schema'
-import { propertyImportDataSchema as contractSchema136 } from '../data-import/schemas/property-import.schema'
-import { propertyImportRowSchema as contractSchema137 } from '../data-import/schemas/property-import.schema'
-import { publicConfirmEmailChangeSchema as contractSchema138 } from '../auth/schemas/email-verification.schema'
-import { recordAgendaEventOutcomeRequestSchema as contractSchema139 } from '../agenda/schemas/agenda-event-input.schema'
-import { refreshPlatformTokenRequestSchema as contractSchema140 } from '../platform/schemas/refresh-platform-token.schema'
-import { refreshTokenRequestSchema as contractSchema141 } from '../auth/schemas/refresh-token.schema'
-import { registerRequestSchema as contractSchema142 } from '../registration/schemas/register.schema'
-import { registerResponseSchema as contractSchema143 } from '../registration/schemas/register.schema'
-import { renewContractRequestSchema as contractSchema144 } from '../contracts/schemas/contract-workflow.schema'
-import { renterAgendaEventSchema as contractSchema145 } from '../agenda/schemas/agenda-event.schema'
-import { requestEmailChangeSchema as contractSchema146 } from '../auth/schemas/email-verification.schema'
-import { requestPasswordResetCodeSchema as contractSchema147 } from '../auth/schemas/password-reset-code.schema'
-import { requestSignupVerificationSchema as contractSchema148 } from '../auth/schemas/email-verification.schema'
-import { rescheduleAgendaEventRequestSchema as contractSchema149 } from '../agenda/schemas/agenda-event-input.schema'
-import { resetPasswordRequestSchema as contractSchema150 } from '../auth/schemas/reset-password.schema'
-import { respondOpportunityRequestSchema as contractSchema151 } from '../crm/schemas/respond-opportunity.schema'
-import { respondOpportunityResponseSchema as contractSchema152 } from '../crm/schemas/respond-opportunity.schema'
-import { saveAgencyProfileRequestSchema as contractSchema153 } from '../marketplace/schemas/agency-profile.schema'
-import { saveBrokerProfileRequestSchema as contractSchema154 } from '../marketplace/schemas/broker-profile.schema'
-import { searchPropertiesQuerySchema as contractSchema155 } from '../marketplace/schemas/search-properties.schema'
-import { searchTenantsQuerySchema as contractSchema156 } from '../registration/schemas/search-tenants.schema'
-import { signatureStatusSchema as contractSchema157 } from '../contracts/schemas/contract.schema'
-import { signContractPartyRequestSchema as contractSchema158 } from '../contracts/schemas/contract-workflow.schema'
-import { startInteractionSchema as contractSchema159 } from '../crm/schemas/interaction.schema'
-import { submitInquiryRequestSchema as contractSchema160 } from '../marketplace/schemas/submit-inquiry.schema'
-import { terminateContractRequestSchema as contractSchema161 } from '../contracts/schemas/contract-workflow.schema'
-import { updateAgendaEventRequestSchema as contractSchema162 } from '../agenda/schemas/agenda-event-input.schema'
-import { updateInspectionRequestSchema as contractSchema163 } from '../inspections/schemas/inspection.schema'
-import { updateMaintenanceProviderRequestSchema as contractSchema164 } from '../maintenance/schemas/maintenance-provider.schema'
-import { updateMaintenanceTicketRequestSchema as contractSchema165 } from '../maintenance/schemas/maintenance-ticket-input.schema'
-import { updatePlatformAdminRequestSchema as contractSchema166 } from '../platform/schemas/update-platform-admin.schema'
-import { updatePlatformPlanRequestSchema as contractSchema167 } from '../platform/schemas/platform-plan.schema'
-import { updateTenantAccountRequestSchema as contractSchema168 } from '../platform/schemas/update-tenant-account.schema'
-import { updatePropertyRequestSchema as contractSchema169 } from '../properties/schemas/property-input.schema'
-import { updateUserRequestSchema as contractSchema170 } from '../auth/schemas/update-user.schema'
-import { updateUserResponseSchema as contractSchema171 } from '../auth/schemas/update-user.schema'
-import { verifyPasswordResetCodeSchema as contractSchema172 } from '../auth/schemas/password-reset-code.schema'
-import { verifyPasswordResetCodeResponseSchema as contractSchema173 } from '../auth/schemas/password-reset-code.schema'
+import { blockedContactRequestSchema as contractSchema10 } from '../auth/schemas/blocked-contact.schema'
+import { blockedContactResponseSchema as contractSchema11 } from '../auth/schemas/blocked-contact.schema'
+import { cancelAgendaEventRequestSchema as contractSchema12 } from '../agenda/schemas/agenda-event-input.schema'
+import { changeOwnPasswordRequestSchema as contractSchema13 } from '../auth/schemas/change-own-password.schema'
+import { completeInteractionSchema as contractSchema14 } from '../crm/schemas/interaction.schema'
+import { completeInspectionResponseSchema as contractSchema15 } from '../inspections/schemas/inspection.schema'
+import { confirmContractDocumentRequestSchema as contractSchema16 } from '../contracts/schemas/contract-document.schema'
+import { confirmEmailChangeSchema as contractSchema17 } from '../auth/schemas/email-verification.schema'
+import { confirmSignupVerificationSchema as contractSchema18 } from '../auth/schemas/email-verification.schema'
+import { confirmSignupVerificationResponseSchema as contractSchema19 } from '../auth/schemas/email-verification.schema'
+import { contactSchema as contractSchema20 } from '../crm/schemas/contact.schema'
+import { contactImportDataSchema as contractSchema21 } from '../data-import/schemas/contact-import.schema'
+import { contactImportRowSchema as contractSchema22 } from '../data-import/schemas/contact-import.schema'
+import { contactListItemSchema as contractSchema23 } from '../crm/schemas/contact.schema'
+import { contactResponseSchema as contractSchema24 } from '../crm/schemas/contact.schema'
+import { contactTypeSchema as contractSchema25 } from '../crm/schemas/contact.schema'
+import { contractSchema as contractSchema26 } from '../contracts/schemas/contract.schema'
+import { contractDocumentSchema as contractSchema27 } from '../contracts/schemas/contract.schema'
+import { contractDocumentDownloadResponseSchema as contractSchema28 } from '../contracts/schemas/contract-document.schema'
+import { contractDocumentResponseSchema as contractSchema29 } from '../contracts/schemas/contract-document.schema'
+import { contractDocumentUploadResponseSchema as contractSchema30 } from '../contracts/schemas/contract-document.schema'
+import { contractGuaranteeTypeSchema as contractSchema31 } from '../contracts/schemas/contract.schema'
+import { contractHistoryResponseSchema as contractSchema32 } from '../contracts/schemas/contract-workflow.schema'
+import { contractImportDataSchema as contractSchema33 } from '../data-import/schemas/contract-import.schema'
+import { contractImportRowSchema as contractSchema34 } from '../data-import/schemas/contract-import.schema'
+import { contractInspectionsResponseSchema as contractSchema35 } from '../inspections/schemas/inspection.schema'
+import { contractLifecycleResponseSchema as contractSchema36 } from '../contracts/schemas/contract-workflow.schema'
+import { contractListItemSchema as contractSchema37 } from '../contracts/schemas/contract.schema'
+import { contractOpportunitiesResponseSchema as contractSchema38 } from '../contracts/schemas/contract-opportunity.schema'
+import { contractOpportunitySchema as contractSchema39 } from '../contracts/schemas/contract-opportunity.schema'
+import { contractPartySchema as contractSchema40 } from '../contracts/schemas/contract.schema'
+import { contractPartyRoleSchema as contractSchema41 } from '../contracts/schemas/contract.schema'
+import { contractPartyUserLinkSchema as contractSchema42 } from '../contracts/schemas/contract.schema'
+import { contractResponseSchema as contractSchema43 } from '../contracts/schemas/contract.schema'
+import { contractsResponseSchema as contractSchema44 } from '../contracts/schemas/contract.schema'
+import { contractStatusSchema as contractSchema45 } from '../contracts/schemas/contract.schema'
+import { contractTypeSchema as contractSchema46 } from '../contracts/schemas/contract.schema'
+import { contractVersionSchema as contractSchema47 } from '../contracts/schemas/contract-workflow.schema'
+import { contractVersionsResponseSchema as contractSchema48 } from '../contracts/schemas/contract-workflow.schema'
+import { convertLeadRequestSchema as contractSchema49 } from '../crm/schemas/lead.schema'
+import { convertLeadResponseSchema as contractSchema50 } from '../crm/schemas/lead.schema'
+import { createAgendaEventRequestSchema as contractSchema51 } from '../agenda/schemas/agenda-event-input.schema'
+import { createContactRequestSchema as contractSchema52 } from '../crm/schemas/contact.schema'
+import { createContractRequestSchema as contractSchema53 } from '../contracts/schemas/contract-input.schema'
+import { createInspectionRequestSchema as contractSchema54 } from '../inspections/schemas/inspection.schema'
+import { createLeadRequestSchema as contractSchema55 } from '../crm/schemas/lead.schema'
+import { createMaintenanceProviderRequestSchema as contractSchema56 } from '../maintenance/schemas/maintenance-provider.schema'
+import { createMaintenanceTicketRequestSchema as contractSchema57 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { createOpportunityRequestSchema as contractSchema58 } from '../crm/schemas/opportunity.schema'
+import { createPlatformAdminRequestSchema as contractSchema59 } from '../platform/schemas/create-platform-admin.schema'
+import { createPlatformAdminResponseSchema as contractSchema60 } from '../platform/schemas/create-platform-admin.schema'
+import { createTenantAdminRequestSchema as contractSchema61 } from '../platform/schemas/create-tenant-admin.schema'
+import { createTenantAdminResponseSchema as contractSchema62 } from '../platform/schemas/create-tenant-admin.schema'
+import { createPropertyRequestSchema as contractSchema63 } from '../properties/schemas/property-input.schema'
+import { createTenantRequestSchema as contractSchema64 } from '../platform/schemas/create-tenant.schema'
+import { createUserRequestSchema as contractSchema65 } from '../auth/schemas/create-user.schema'
+import { createUserResponseSchema as contractSchema66 } from '../auth/schemas/create-user.schema'
+import { crmInteractionSchema as contractSchema67 } from '../crm/schemas/interaction.schema'
+import { interactionChannelSchema as contractSchema68 } from '../crm/schemas/interaction.schema'
+import { interactionResponseSchema as contractSchema69 } from '../crm/schemas/interaction.schema'
+import { interactionPageSchema as contractSchema70 } from '../crm/schemas/interaction.schema'
+import { crmPropertyDetailSchema as contractSchema71 } from '../crm/schemas/property.schema'
+import { crmPropertyQuerySchema as contractSchema72 } from '../crm/schemas/property.schema'
+import { crmPropertyPageSchema as contractSchema73 } from '../crm/schemas/property.schema'
+import { crmPropertyResponseSchema as contractSchema74 } from '../crm/schemas/property.schema'
+import { crmPropertySummarySchema as contractSchema75 } from '../crm/schemas/property.schema'
+import { dashboardOverviewResponseSchema as contractSchema76 } from '../dashboard/schemas/dashboard-overview.schema'
+import { editContractRequestSchema as contractSchema77 } from '../contracts/schemas/contract-workflow.schema'
+import { getUserResponseSchema as contractSchema78 } from '../auth/schemas/list-users.schema'
+import { guaranteeTypeSchema as contractSchema79 } from '../crm/schemas/opportunity.schema'
+import { initContractDocumentRequestSchema as contractSchema80 } from '../contracts/schemas/contract-document.schema'
+import { inspectionSchema as contractSchema81 } from '../inspections/schemas/inspection.schema'
+import { inspectionDifferenceSchema as contractSchema82 } from '../inspections/schemas/inspection.schema'
+import { inspectionItemSchema as contractSchema83 } from '../inspections/schemas/inspection.schema'
+import { inspectionItemConditionSchema as contractSchema84 } from '../inspections/schemas/inspection.schema'
+import { inspectionItemRequestSchema as contractSchema85 } from '../inspections/schemas/inspection.schema'
+import { inspectionKindSchema as contractSchema86 } from '../inspections/schemas/inspection.schema'
+import { inspectionPhotoSchema as contractSchema87 } from '../inspections/schemas/inspection.schema'
+import { inspectionStatusSchema as contractSchema88 } from '../inspections/schemas/inspection.schema'
+import { leadSchema as contractSchema89 } from '../crm/schemas/lead.schema'
+import { listLeadsQuerySchema as contractSchema90 } from '../crm/schemas/lead.schema'
+import { leadResponseSchema as contractSchema91 } from '../crm/schemas/lead.schema'
+import { leadStageSchema as contractSchema92 } from '../crm/schemas/lead.schema'
+import { linkLeadContactSchema as contractSchema93 } from '../crm/schemas/lead-contact.schema'
+import { listAgendaEventsQuerySchema as contractSchema94 } from '../agenda/schemas/agenda-event-input.schema'
+import { listContactsQuerySchema as contractSchema95 } from '../crm/schemas/contact.schema'
+import { listContactsResponseSchema as contractSchema96 } from '../crm/schemas/contact.schema'
+import { listContractOpportunitiesQuerySchema as contractSchema97 } from '../contracts/schemas/contract-opportunity.schema'
+import { listContractsQuerySchema as contractSchema98 } from '../contracts/schemas/contract-input.schema'
+import { listLeadsResponseSchema as contractSchema99 } from '../crm/schemas/lead.schema'
+import { listMaintenanceProvidersQuerySchema as contractSchema100 } from '../maintenance/schemas/maintenance-provider.schema'
+import { listMaintenanceTicketsQuerySchema as contractSchema101 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { listOpportunitiesQuerySchema as contractSchema102 } from '../crm/schemas/opportunity.schema'
+import { listOpportunitiesResponseSchema as contractSchema103 } from '../crm/schemas/opportunity.schema'
+import { listActivitiesResponseSchema as contractSchema104 } from '../crm/schemas/activity.schema'
+import { listOpportunityResponsiblesResponseSchema as contractSchema105 } from '../crm/schemas/opportunity.schema'
+import { listPropertiesQuerySchema as contractSchema106 } from '../properties/schemas/property-input.schema'
+import { listUsersResponseSchema as contractSchema107 } from '../auth/schemas/list-users.schema'
+import { loginPlatformRequestSchema as contractSchema108 } from '../platform/schemas/login-platform.schema'
+import { loginRequestSchema as contractSchema109 } from '../auth/schemas/login.schema'
+import { loginResponseSchema as contractSchema110 } from '../auth/schemas/login.schema'
+import { logoutRequestSchema as contractSchema111 } from '../auth/schemas/logout.schema'
+import { maintenanceActionSchema as contractSchema112 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { maintenanceActivitySchema as contractSchema113 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceActivityTypeSchema as contractSchema114 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceAttachmentSchema as contractSchema115 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceLinksSchema as contractSchema116 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { maintenanceOptionsSchema as contractSchema117 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenancePermissionsSchema as contractSchema118 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenancePrepareUploadResponseSchema as contractSchema119 } from '../maintenance/schemas/maintenance-upload.schema'
+import { maintenanceProviderRecordSchema as contractSchema120 } from '../maintenance/schemas/maintenance-provider.schema'
+import { maintenanceProvidersResponseSchema as contractSchema121 } from '../maintenance/schemas/maintenance-provider.schema'
+import { maintenanceTicketSchema as contractSchema122 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceTicketListItemSchema as contractSchema123 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceTicketPrioritySchema as contractSchema124 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceTicketsResponseSchema as contractSchema125 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { maintenanceTicketStatusSchema as contractSchema126 } from '../maintenance/schemas/maintenance-ticket.schema'
+import { opportunitySchema as contractSchema127 } from '../crm/schemas/opportunity.schema'
+import { opportunityActivitySchema as contractSchema128 } from '../crm/schemas/activity.schema'
+import { activityResponseSchema as contractSchema129 } from '../crm/schemas/activity.schema'
+import { opportunityResponseSchema as contractSchema130 } from '../crm/schemas/opportunity.schema'
+import { opportunityStatusSchema as contractSchema131 } from '../crm/schemas/opportunity.schema'
+import { patchContactRequestSchema as contractSchema132 } from '../crm/schemas/contact.schema'
+import { patchLeadRequestSchema as contractSchema133 } from '../crm/schemas/lead.schema'
+import { patchOpportunityRequestSchema as contractSchema134 } from '../crm/schemas/opportunity.schema'
+import { propertyHistoryChangeSchema as contractSchema135 } from '../properties/schemas/property-history.schema'
+import { propertyHistoryEventSchema as contractSchema136 } from '../properties/schemas/property-history.schema'
+import { propertyHistoryPageSchema as contractSchema137 } from '../properties/schemas/property-history.schema'
+import { propertyImportDataSchema as contractSchema138 } from '../data-import/schemas/property-import.schema'
+import { propertyImportRowSchema as contractSchema139 } from '../data-import/schemas/property-import.schema'
+import { publicConfirmEmailChangeSchema as contractSchema140 } from '../auth/schemas/email-verification.schema'
+import { recordAgendaEventOutcomeRequestSchema as contractSchema141 } from '../agenda/schemas/agenda-event-input.schema'
+import { refreshPlatformTokenRequestSchema as contractSchema142 } from '../platform/schemas/refresh-platform-token.schema'
+import { refreshTokenRequestSchema as contractSchema143 } from '../auth/schemas/refresh-token.schema'
+import { registerRequestSchema as contractSchema144 } from '../registration/schemas/register.schema'
+import { registerResponseSchema as contractSchema145 } from '../registration/schemas/register.schema'
+import { renewContractRequestSchema as contractSchema146 } from '../contracts/schemas/contract-workflow.schema'
+import { renterAgendaEventSchema as contractSchema147 } from '../agenda/schemas/agenda-event.schema'
+import { requestEmailChangeSchema as contractSchema148 } from '../auth/schemas/email-verification.schema'
+import { requestPasswordResetCodeSchema as contractSchema149 } from '../auth/schemas/password-reset-code.schema'
+import { requestSignupVerificationSchema as contractSchema150 } from '../auth/schemas/email-verification.schema'
+import { rescheduleAgendaEventRequestSchema as contractSchema151 } from '../agenda/schemas/agenda-event-input.schema'
+import { resetPasswordRequestSchema as contractSchema152 } from '../auth/schemas/reset-password.schema'
+import { respondOpportunityRequestSchema as contractSchema153 } from '../crm/schemas/respond-opportunity.schema'
+import { respondOpportunityResponseSchema as contractSchema154 } from '../crm/schemas/respond-opportunity.schema'
+import { saveAgencyProfileRequestSchema as contractSchema155 } from '../marketplace/schemas/agency-profile.schema'
+import { saveBrokerProfileRequestSchema as contractSchema156 } from '../marketplace/schemas/broker-profile.schema'
+import { searchPropertiesQuerySchema as contractSchema157 } from '../marketplace/schemas/search-properties.schema'
+import { searchTenantsQuerySchema as contractSchema158 } from '../registration/schemas/search-tenants.schema'
+import { signatureStatusSchema as contractSchema159 } from '../contracts/schemas/contract.schema'
+import { signContractPartyRequestSchema as contractSchema160 } from '../contracts/schemas/contract-workflow.schema'
+import { startInteractionSchema as contractSchema161 } from '../crm/schemas/interaction.schema'
+import { submitInquiryRequestSchema as contractSchema162 } from '../marketplace/schemas/submit-inquiry.schema'
+import { terminateContractRequestSchema as contractSchema163 } from '../contracts/schemas/contract-workflow.schema'
+import { updateAgendaEventRequestSchema as contractSchema164 } from '../agenda/schemas/agenda-event-input.schema'
+import { updateInspectionRequestSchema as contractSchema165 } from '../inspections/schemas/inspection.schema'
+import { updateMaintenanceProviderRequestSchema as contractSchema166 } from '../maintenance/schemas/maintenance-provider.schema'
+import { updateMaintenanceTicketRequestSchema as contractSchema167 } from '../maintenance/schemas/maintenance-ticket-input.schema'
+import { updatePlatformAdminRequestSchema as contractSchema168 } from '../platform/schemas/update-platform-admin.schema'
+import { updatePlatformPlanRequestSchema as contractSchema169 } from '../platform/schemas/platform-plan.schema'
+import { updateTenantAccountRequestSchema as contractSchema170 } from '../platform/schemas/update-tenant-account.schema'
+import { updatePropertyRequestSchema as contractSchema171 } from '../properties/schemas/property-input.schema'
+import { updateUserRequestSchema as contractSchema172 } from '../auth/schemas/update-user.schema'
+import { updateUserResponseSchema as contractSchema173 } from '../auth/schemas/update-user.schema'
+import { verifyPasswordResetCodeSchema as contractSchema174 } from '../auth/schemas/password-reset-code.schema'
+import { verifyPasswordResetCodeResponseSchema as contractSchema175 } from '../auth/schemas/password-reset-code.schema'
 
 export function registerContractComponents(registry: OpenAPIRegistry) {
   registry.register('AcknowledgeInspectionRequest', contractSchema0)
@@ -186,168 +188,170 @@ export function registerContractComponents(registry: OpenAPIRegistry) {
   registry.register('AmendContractRequest', contractSchema7)
   registry.register('AuthenticatedUserResponse', contractSchema8)
   registry.register('AvatarUploadResponse', contractSchema9)
-  registry.register('CancelAgendaEventRequest', contractSchema10)
-  registry.register('ChangeOwnPasswordRequest', contractSchema11)
-  registry.register('CompleteCrmInteractionRequest', contractSchema12)
-  registry.register('CompleteInspectionResponse', contractSchema13)
-  registry.register('ConfirmContractDocumentRequest', contractSchema14)
-  registry.register('ConfirmEmailChange', contractSchema15)
-  registry.register('ConfirmSignupVerification', contractSchema16)
-  registry.register('ConfirmSignupVerificationResponse', contractSchema17)
-  registry.register('Contact', contractSchema18)
-  registry.register('ContactImportData', contractSchema19)
-  registry.register('ContactImportRow', contractSchema20)
-  registry.register('ContactListItem', contractSchema21)
-  registry.register('ContactResponse', contractSchema22)
-  registry.register('ContactType', contractSchema23)
-  registry.register('Contract', contractSchema24)
-  registry.register('ContractDocument', contractSchema25)
-  registry.register('ContractDocumentDownloadResponse', contractSchema26)
-  registry.register('ContractDocumentResponse', contractSchema27)
-  registry.register('ContractDocumentUploadResponse', contractSchema28)
-  registry.register('ContractGuaranteeType', contractSchema29)
-  registry.register('ContractHistoryResponse', contractSchema30)
-  registry.register('ContractImportData', contractSchema31)
-  registry.register('ContractImportRow', contractSchema32)
-  registry.register('ContractInspectionsResponse', contractSchema33)
-  registry.register('ContractLifecycleResponse', contractSchema34)
-  registry.register('ContractListItem', contractSchema35)
-  registry.register('ContractOpportunitiesResponse', contractSchema36)
-  registry.register('ContractOpportunity', contractSchema37)
-  registry.register('ContractParty', contractSchema38)
-  registry.register('ContractPartyRole', contractSchema39)
-  registry.register('ContractPartyUserLink', contractSchema40)
-  registry.register('ContractResponse', contractSchema41)
-  registry.register('ContractsResponse', contractSchema42)
-  registry.register('ContractStatus', contractSchema43)
-  registry.register('ContractType', contractSchema44)
-  registry.register('ContractVersion', contractSchema45)
-  registry.register('ContractVersionsResponse', contractSchema46)
-  registry.register('ConvertLeadRequest', contractSchema47)
-  registry.register('ConvertLeadResponse', contractSchema48)
-  registry.register('CreateAgendaEventRequest', contractSchema49)
-  registry.register('CreateContactRequest', contractSchema50)
-  registry.register('CreateContractRequest', contractSchema51)
-  registry.register('CreateInspectionRequest', contractSchema52)
-  registry.register('CreateLeadRequest', contractSchema53)
-  registry.register('CreateMaintenanceProviderRequest', contractSchema54)
-  registry.register('CreateMaintenanceTicketRequest', contractSchema55)
-  registry.register('CreateOpportunityRequest', contractSchema56)
-  registry.register('CreatePlatformAdminRequest', contractSchema57)
-  registry.register('CreatePlatformAdminResponse', contractSchema58)
-  registry.register('CreateTenantAdminRequest', contractSchema59)
-  registry.register('CreateTenantAdminResponse', contractSchema60)
-  registry.register('CreateTenantPropertyRequest', contractSchema61)
-  registry.register('CreateTenantRequest', contractSchema62)
-  registry.register('CreateUserRequest', contractSchema63)
-  registry.register('CreateUserResponse', contractSchema64)
-  registry.register('CrmInteraction', contractSchema65)
-  registry.register('CrmInteractionChannel', contractSchema66)
-  registry.register('CrmInteractionResponse', contractSchema67)
-  registry.register('CrmInteractionsPage', contractSchema68)
-  registry.register('CrmPropertyDetail', contractSchema69)
-  registry.register('CrmPropertyFilters', contractSchema70)
-  registry.register('CrmPropertyPage', contractSchema71)
-  registry.register('CrmPropertyResponse', contractSchema72)
-  registry.register('CrmPropertySummary', contractSchema73)
-  registry.register('DashboardOverviewResponse', contractSchema74)
-  registry.register('EditContractRequest', contractSchema75)
-  registry.register('GetUserResponse', contractSchema76)
-  registry.register('GuaranteeType', contractSchema77)
-  registry.register('InitContractDocumentRequest', contractSchema78)
-  registry.register('Inspection', contractSchema79)
-  registry.register('InspectionDifference', contractSchema80)
-  registry.register('InspectionItem', contractSchema81)
-  registry.register('InspectionItemCondition', contractSchema82)
-  registry.register('InspectionItemRequest', contractSchema83)
-  registry.register('InspectionKind', contractSchema84)
-  registry.register('InspectionPhoto', contractSchema85)
-  registry.register('InspectionStatus', contractSchema86)
-  registry.register('Lead', contractSchema87)
-  registry.register('LeadListQuery', contractSchema88)
-  registry.register('LeadResponse', contractSchema89)
-  registry.register('LeadStage', contractSchema90)
-  registry.register('LinkLeadContactRequest', contractSchema91)
-  registry.register('ListAgendaEventsQuery', contractSchema92)
-  registry.register('ListContactsQuery', contractSchema93)
-  registry.register('ListContactsResponse', contractSchema94)
-  registry.register('ListContractOpportunitiesQuery', contractSchema95)
-  registry.register('ListContractsQuery', contractSchema96)
-  registry.register('ListLeadsResponse', contractSchema97)
-  registry.register('ListMaintenanceProvidersQuery', contractSchema98)
-  registry.register('ListMaintenanceTicketsQuery', contractSchema99)
-  registry.register('ListOpportunitiesQuery', contractSchema100)
-  registry.register('ListOpportunitiesResponse', contractSchema101)
-  registry.register('ListOpportunityActivitiesResponse', contractSchema102)
-  registry.register('ListOpportunityResponsiblesResponse', contractSchema103)
-  registry.register('ListTenantPropertiesQuery', contractSchema104)
-  registry.register('ListUsersResponse', contractSchema105)
-  registry.register('LoginPlatformRequest', contractSchema106)
-  registry.register('LoginRequest', contractSchema107)
-  registry.register('LoginResponse', contractSchema108)
-  registry.register('LogoutRequest', contractSchema109)
-  registry.register('MaintenanceAction', contractSchema110)
-  registry.register('MaintenanceActivity', contractSchema111)
-  registry.register('MaintenanceActivityType', contractSchema112)
-  registry.register('MaintenanceAttachment', contractSchema113)
-  registry.register('MaintenanceLinks', contractSchema114)
-  registry.register('MaintenanceOptions', contractSchema115)
-  registry.register('MaintenancePermissions', contractSchema116)
-  registry.register('MaintenancePrepareUploadResponse', contractSchema117)
-  registry.register('MaintenanceProviderRecord', contractSchema118)
-  registry.register('MaintenanceProvidersResponse', contractSchema119)
-  registry.register('MaintenanceTicket', contractSchema120)
-  registry.register('MaintenanceTicketListItem', contractSchema121)
-  registry.register('MaintenanceTicketPriority', contractSchema122)
-  registry.register('MaintenanceTicketsResponse', contractSchema123)
-  registry.register('MaintenanceTicketStatus', contractSchema124)
-  registry.register('Opportunity', contractSchema125)
-  registry.register('OpportunityActivity', contractSchema126)
-  registry.register('OpportunityActivityResponse', contractSchema127)
-  registry.register('OpportunityResponse', contractSchema128)
-  registry.register('OpportunityStatus', contractSchema129)
-  registry.register('PatchContactRequest', contractSchema130)
-  registry.register('PatchLeadRequest', contractSchema131)
-  registry.register('PatchOpportunityRequest', contractSchema132)
-  registry.register('PropertyHistoryChange', contractSchema133)
-  registry.register('PropertyHistoryEvent', contractSchema134)
-  registry.register('PropertyHistoryPage', contractSchema135)
-  registry.register('PropertyImportData', contractSchema136)
-  registry.register('PropertyImportRow', contractSchema137)
-  registry.register('PublicConfirmEmailChange', contractSchema138)
-  registry.register('RecordAgendaEventOutcomeRequest', contractSchema139)
-  registry.register('RefreshPlatformTokenRequest', contractSchema140)
-  registry.register('RefreshTokenRequest', contractSchema141)
-  registry.register('RegisterRequest', contractSchema142)
-  registry.register('RegisterResponse', contractSchema143)
-  registry.register('RenewContractRequest', contractSchema144)
-  registry.register('RenterAgendaEvent', contractSchema145)
-  registry.register('RequestEmailChange', contractSchema146)
-  registry.register('RequestPasswordResetCodeRequest', contractSchema147)
-  registry.register('RequestSignupVerification', contractSchema148)
-  registry.register('RescheduleAgendaEventRequest', contractSchema149)
-  registry.register('ResetPasswordRequest', contractSchema150)
-  registry.register('RespondOpportunityRequest', contractSchema151)
-  registry.register('RespondOpportunityResponse', contractSchema152)
-  registry.register('SaveAgencyProfileRequest', contractSchema153)
-  registry.register('SaveBrokerProfileRequest', contractSchema154)
-  registry.register('SearchPropertiesQuery', contractSchema155)
-  registry.register('SearchTenantsQuery', contractSchema156)
-  registry.register('SignatureStatus', contractSchema157)
-  registry.register('SignContractPartyRequest', contractSchema158)
-  registry.register('StartCrmInteractionRequest', contractSchema159)
-  registry.register('SubmitInquiryRequest', contractSchema160)
-  registry.register('TerminateContractRequest', contractSchema161)
-  registry.register('UpdateAgendaEventRequest', contractSchema162)
-  registry.register('UpdateInspectionRequest', contractSchema163)
-  registry.register('UpdateMaintenanceProviderRequest', contractSchema164)
-  registry.register('UpdateMaintenanceTicketRequest', contractSchema165)
-  registry.register('UpdatePlatformAdminRequest', contractSchema166)
-  registry.register('UpdatePlatformPlanRequest', contractSchema167)
-  registry.register('UpdateTenantAccountRequest', contractSchema168)
-  registry.register('UpdateTenantPropertyRequest', contractSchema169)
-  registry.register('UpdateUserRequest', contractSchema170)
-  registry.register('UpdateUserResponse', contractSchema171)
-  registry.register('VerifyPasswordResetCodeRequest', contractSchema172)
-  registry.register('VerifyPasswordResetCodeResponse', contractSchema173)
+  registry.register('BlockedContactRequest', contractSchema10)
+  registry.register('BlockedContactResponse', contractSchema11)
+  registry.register('CancelAgendaEventRequest', contractSchema12)
+  registry.register('ChangeOwnPasswordRequest', contractSchema13)
+  registry.register('CompleteCrmInteractionRequest', contractSchema14)
+  registry.register('CompleteInspectionResponse', contractSchema15)
+  registry.register('ConfirmContractDocumentRequest', contractSchema16)
+  registry.register('ConfirmEmailChange', contractSchema17)
+  registry.register('ConfirmSignupVerification', contractSchema18)
+  registry.register('ConfirmSignupVerificationResponse', contractSchema19)
+  registry.register('Contact', contractSchema20)
+  registry.register('ContactImportData', contractSchema21)
+  registry.register('ContactImportRow', contractSchema22)
+  registry.register('ContactListItem', contractSchema23)
+  registry.register('ContactResponse', contractSchema24)
+  registry.register('ContactType', contractSchema25)
+  registry.register('Contract', contractSchema26)
+  registry.register('ContractDocument', contractSchema27)
+  registry.register('ContractDocumentDownloadResponse', contractSchema28)
+  registry.register('ContractDocumentResponse', contractSchema29)
+  registry.register('ContractDocumentUploadResponse', contractSchema30)
+  registry.register('ContractGuaranteeType', contractSchema31)
+  registry.register('ContractHistoryResponse', contractSchema32)
+  registry.register('ContractImportData', contractSchema33)
+  registry.register('ContractImportRow', contractSchema34)
+  registry.register('ContractInspectionsResponse', contractSchema35)
+  registry.register('ContractLifecycleResponse', contractSchema36)
+  registry.register('ContractListItem', contractSchema37)
+  registry.register('ContractOpportunitiesResponse', contractSchema38)
+  registry.register('ContractOpportunity', contractSchema39)
+  registry.register('ContractParty', contractSchema40)
+  registry.register('ContractPartyRole', contractSchema41)
+  registry.register('ContractPartyUserLink', contractSchema42)
+  registry.register('ContractResponse', contractSchema43)
+  registry.register('ContractsResponse', contractSchema44)
+  registry.register('ContractStatus', contractSchema45)
+  registry.register('ContractType', contractSchema46)
+  registry.register('ContractVersion', contractSchema47)
+  registry.register('ContractVersionsResponse', contractSchema48)
+  registry.register('ConvertLeadRequest', contractSchema49)
+  registry.register('ConvertLeadResponse', contractSchema50)
+  registry.register('CreateAgendaEventRequest', contractSchema51)
+  registry.register('CreateContactRequest', contractSchema52)
+  registry.register('CreateContractRequest', contractSchema53)
+  registry.register('CreateInspectionRequest', contractSchema54)
+  registry.register('CreateLeadRequest', contractSchema55)
+  registry.register('CreateMaintenanceProviderRequest', contractSchema56)
+  registry.register('CreateMaintenanceTicketRequest', contractSchema57)
+  registry.register('CreateOpportunityRequest', contractSchema58)
+  registry.register('CreatePlatformAdminRequest', contractSchema59)
+  registry.register('CreatePlatformAdminResponse', contractSchema60)
+  registry.register('CreateTenantAdminRequest', contractSchema61)
+  registry.register('CreateTenantAdminResponse', contractSchema62)
+  registry.register('CreateTenantPropertyRequest', contractSchema63)
+  registry.register('CreateTenantRequest', contractSchema64)
+  registry.register('CreateUserRequest', contractSchema65)
+  registry.register('CreateUserResponse', contractSchema66)
+  registry.register('CrmInteraction', contractSchema67)
+  registry.register('CrmInteractionChannel', contractSchema68)
+  registry.register('CrmInteractionResponse', contractSchema69)
+  registry.register('CrmInteractionsPage', contractSchema70)
+  registry.register('CrmPropertyDetail', contractSchema71)
+  registry.register('CrmPropertyFilters', contractSchema72)
+  registry.register('CrmPropertyPage', contractSchema73)
+  registry.register('CrmPropertyResponse', contractSchema74)
+  registry.register('CrmPropertySummary', contractSchema75)
+  registry.register('DashboardOverviewResponse', contractSchema76)
+  registry.register('EditContractRequest', contractSchema77)
+  registry.register('GetUserResponse', contractSchema78)
+  registry.register('GuaranteeType', contractSchema79)
+  registry.register('InitContractDocumentRequest', contractSchema80)
+  registry.register('Inspection', contractSchema81)
+  registry.register('InspectionDifference', contractSchema82)
+  registry.register('InspectionItem', contractSchema83)
+  registry.register('InspectionItemCondition', contractSchema84)
+  registry.register('InspectionItemRequest', contractSchema85)
+  registry.register('InspectionKind', contractSchema86)
+  registry.register('InspectionPhoto', contractSchema87)
+  registry.register('InspectionStatus', contractSchema88)
+  registry.register('Lead', contractSchema89)
+  registry.register('LeadListQuery', contractSchema90)
+  registry.register('LeadResponse', contractSchema91)
+  registry.register('LeadStage', contractSchema92)
+  registry.register('LinkLeadContactRequest', contractSchema93)
+  registry.register('ListAgendaEventsQuery', contractSchema94)
+  registry.register('ListContactsQuery', contractSchema95)
+  registry.register('ListContactsResponse', contractSchema96)
+  registry.register('ListContractOpportunitiesQuery', contractSchema97)
+  registry.register('ListContractsQuery', contractSchema98)
+  registry.register('ListLeadsResponse', contractSchema99)
+  registry.register('ListMaintenanceProvidersQuery', contractSchema100)
+  registry.register('ListMaintenanceTicketsQuery', contractSchema101)
+  registry.register('ListOpportunitiesQuery', contractSchema102)
+  registry.register('ListOpportunitiesResponse', contractSchema103)
+  registry.register('ListOpportunityActivitiesResponse', contractSchema104)
+  registry.register('ListOpportunityResponsiblesResponse', contractSchema105)
+  registry.register('ListTenantPropertiesQuery', contractSchema106)
+  registry.register('ListUsersResponse', contractSchema107)
+  registry.register('LoginPlatformRequest', contractSchema108)
+  registry.register('LoginRequest', contractSchema109)
+  registry.register('LoginResponse', contractSchema110)
+  registry.register('LogoutRequest', contractSchema111)
+  registry.register('MaintenanceAction', contractSchema112)
+  registry.register('MaintenanceActivity', contractSchema113)
+  registry.register('MaintenanceActivityType', contractSchema114)
+  registry.register('MaintenanceAttachment', contractSchema115)
+  registry.register('MaintenanceLinks', contractSchema116)
+  registry.register('MaintenanceOptions', contractSchema117)
+  registry.register('MaintenancePermissions', contractSchema118)
+  registry.register('MaintenancePrepareUploadResponse', contractSchema119)
+  registry.register('MaintenanceProviderRecord', contractSchema120)
+  registry.register('MaintenanceProvidersResponse', contractSchema121)
+  registry.register('MaintenanceTicket', contractSchema122)
+  registry.register('MaintenanceTicketListItem', contractSchema123)
+  registry.register('MaintenanceTicketPriority', contractSchema124)
+  registry.register('MaintenanceTicketsResponse', contractSchema125)
+  registry.register('MaintenanceTicketStatus', contractSchema126)
+  registry.register('Opportunity', contractSchema127)
+  registry.register('OpportunityActivity', contractSchema128)
+  registry.register('OpportunityActivityResponse', contractSchema129)
+  registry.register('OpportunityResponse', contractSchema130)
+  registry.register('OpportunityStatus', contractSchema131)
+  registry.register('PatchContactRequest', contractSchema132)
+  registry.register('PatchLeadRequest', contractSchema133)
+  registry.register('PatchOpportunityRequest', contractSchema134)
+  registry.register('PropertyHistoryChange', contractSchema135)
+  registry.register('PropertyHistoryEvent', contractSchema136)
+  registry.register('PropertyHistoryPage', contractSchema137)
+  registry.register('PropertyImportData', contractSchema138)
+  registry.register('PropertyImportRow', contractSchema139)
+  registry.register('PublicConfirmEmailChange', contractSchema140)
+  registry.register('RecordAgendaEventOutcomeRequest', contractSchema141)
+  registry.register('RefreshPlatformTokenRequest', contractSchema142)
+  registry.register('RefreshTokenRequest', contractSchema143)
+  registry.register('RegisterRequest', contractSchema144)
+  registry.register('RegisterResponse', contractSchema145)
+  registry.register('RenewContractRequest', contractSchema146)
+  registry.register('RenterAgendaEvent', contractSchema147)
+  registry.register('RequestEmailChange', contractSchema148)
+  registry.register('RequestPasswordResetCodeRequest', contractSchema149)
+  registry.register('RequestSignupVerification', contractSchema150)
+  registry.register('RescheduleAgendaEventRequest', contractSchema151)
+  registry.register('ResetPasswordRequest', contractSchema152)
+  registry.register('RespondOpportunityRequest', contractSchema153)
+  registry.register('RespondOpportunityResponse', contractSchema154)
+  registry.register('SaveAgencyProfileRequest', contractSchema155)
+  registry.register('SaveBrokerProfileRequest', contractSchema156)
+  registry.register('SearchPropertiesQuery', contractSchema157)
+  registry.register('SearchTenantsQuery', contractSchema158)
+  registry.register('SignatureStatus', contractSchema159)
+  registry.register('SignContractPartyRequest', contractSchema160)
+  registry.register('StartCrmInteractionRequest', contractSchema161)
+  registry.register('SubmitInquiryRequest', contractSchema162)
+  registry.register('TerminateContractRequest', contractSchema163)
+  registry.register('UpdateAgendaEventRequest', contractSchema164)
+  registry.register('UpdateInspectionRequest', contractSchema165)
+  registry.register('UpdateMaintenanceProviderRequest', contractSchema166)
+  registry.register('UpdateMaintenanceTicketRequest', contractSchema167)
+  registry.register('UpdatePlatformAdminRequest', contractSchema168)
+  registry.register('UpdatePlatformPlanRequest', contractSchema169)
+  registry.register('UpdateTenantAccountRequest', contractSchema170)
+  registry.register('UpdateTenantPropertyRequest', contractSchema171)
+  registry.register('UpdateUserRequest', contractSchema172)
+  registry.register('UpdateUserResponse', contractSchema173)
+  registry.register('VerifyPasswordResetCodeRequest', contractSchema174)
+  registry.register('VerifyPasswordResetCodeResponse', contractSchema175)
 }

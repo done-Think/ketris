@@ -41,7 +41,7 @@ describe('TenantPlanSummaryCard', () => {
       })
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
-      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false } })
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
       .mockResolvedValue({
@@ -86,6 +86,15 @@ describe('TenantPlanSummaryCard', () => {
 
     expect(await screen.findByText(label)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+  })
+
+  it('shows the overdue chip for an overdue account', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+    })
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText('Atrasada')).toBeInTheDocument()
   })
 
   it('offers no activation when the plan is active', async () => {

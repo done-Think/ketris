@@ -188,7 +188,7 @@ describe('public listing visibility by account billing state', () => {
     )
   })
 
-  it.each(['SUSPENDED', 'CANCELED'] as const)(
+  it.each(['SUSPENDED', 'BLOCKED', 'CANCELED'] as const)(
     'hides the property and the profiles of a %s account from the public site',
     async (status) => {
       await setAccount({ status })

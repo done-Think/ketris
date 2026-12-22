@@ -47,6 +47,45 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(repository.updateAccount).not.toHaveBeenCalled()
   })
 
+  it.each(['SUSPENDED', 'BLOCKED'] as const)(
+    'refuses to set an exempt account to %s',
+    async (status) => {
+      for (const [tenant, billingExempt] of [
+        [activeTenant, true],
+        [{ ...activeTenant, billingExempt: true }, undefined],
+      ] as const) {
+        const repository = createRepository(tenant)
+        const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+        await expect(
+          useCase.execute({
+            tenantId: 'tenant-1',
+            accountType: 'AGENCY',
+            status,
+            billingExempt,
+            actorId: 'admin-1',
+          }),
+        ).rejects.toMatchObject({ status: 409, code: 'TENANT_BILLING_EXEMPT_STATUS_CONFLICT' })
+        expect(repository.updateAccount).not.toHaveBeenCalled()
+      }
+    },
+  )
+
+  it('suspends an exempt account when the same change removes the exemption', async () => {
+    const repository = createRepository({ ...activeTenant, billingExempt: true })
+    const useCase = new UpdateTenantAccountUseCase(repository, () => now)
+
+    await useCase.execute({
+      tenantId: 'tenant-1',
+      accountType: 'AGENCY',
+      status: 'SUSPENDED',
+      billingExempt: false,
+      actorId: 'admin-1',
+    })
+
+    expect(repository.updateAccount).toHaveBeenCalled()
+  })
+
   it('changes only the account type without recording a status change', async () => {
     const repository = createRepository(activeTenant)
     const useCase = new UpdateTenantAccountUseCase(repository, () => now)
@@ -60,7 +99,7 @@ describe('UpdateTenantAccountUseCase', () => {
 
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: false },
       { accountType: 'BROKER', status: 'ACTIVE', canceledAt: null, billingExempt: false },
       null,
       null,
@@ -81,7 +120,7 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(result.canceledAt).toEqual(now)
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: false },
       { accountType: 'AGENCY', status: 'CANCELED', canceledAt: now, billingExempt: false },
       { fromStatus: 'ACTIVE', toStatus: 'CANCELED', changedAt: now, changedById: 'admin-1' },
       null,
@@ -103,7 +142,7 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(result.canceledAt).toEqual(canceledAt)
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'CANCELED' },
+      { accountType: 'AGENCY', status: 'CANCELED', billingExempt: false },
       { accountType: 'INDIVIDUAL', status: 'CANCELED', canceledAt, billingExempt: false },
       null,
       null,
@@ -128,7 +167,7 @@ describe('UpdateTenantAccountUseCase', () => {
     expect(result.canceledAt).toBeNull()
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'CANCELED' },
+      { accountType: 'AGENCY', status: 'CANCELED', billingExempt: false },
       { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: false },
       { fromStatus: 'CANCELED', toStatus: 'ACTIVE', changedAt: now, changedById: 'admin-2' },
       null,
@@ -148,7 +187,7 @@ describe('UpdateTenantAccountUseCase', () => {
 
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: false },
       { accountType: 'AGENCY', status: 'SUSPENDED', canceledAt: null, billingExempt: false },
       { fromStatus: 'ACTIVE', toStatus: 'SUSPENDED', changedAt: now, changedById: null },
       null,
@@ -203,7 +242,7 @@ describe('UpdateTenantAccountUseCase', () => {
 
     expect(repository.updateAccount).toHaveBeenCalledWith(
       'tenant-1',
-      { accountType: 'AGENCY', status: 'ACTIVE' },
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: false },
       { accountType: 'AGENCY', status: 'ACTIVE', canceledAt: null, billingExempt: true },
       null,
       { changedAt: now, changedById: 'admin-1' },

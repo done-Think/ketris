@@ -18,7 +18,7 @@ describe('ReceiveSubscriptionWebhookUseCase', () => {
     )
 
     expect(outcome).toBe('ACTIVATED')
-    expect(subscriptions.activate).toHaveBeenCalledWith('t1', now())
+    expect(subscriptions.activate).toHaveBeenCalledWith('t1', now(), 'pay_1')
   })
 
   it.each([

@@ -21,6 +21,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { useSnackbar } from 'notistack'
+import { isLockedForBillingExempt } from '@shared/contracts/platform/billing-exempt'
 import { extractErrorMessage } from '@shared/utils/error-message'
 
 import { useUpdateTenantAccount } from '../hooks/use-tenants'
@@ -48,6 +49,7 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
   })
   // eslint-disable-next-line react-hooks/incompatible-library -- React Hook Form watch() is intentionally subscribed here; the value only drives rendering and the compiler skips this component
   const status = watch('status')
+  const billingExempt = watch('billingExempt')
 
   async function onSubmit(values: TenantAccountFormValues) {
     try {
@@ -64,6 +66,7 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
         extractErrorMessage(error, t('updateError'), {
           FORBIDDEN: t('errors.forbidden'),
           TENANT_ACCOUNT_CHANGED_CONCURRENTLY: t('errors.changedConcurrently'),
+          TENANT_BILLING_EXEMPT_STATUS_CONFLICT: t('fields.exemptStatusLock'),
           TENANT_NOT_FOUND: t('errors.notFound'),
         }),
         { variant: 'error' },
@@ -122,11 +125,21 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
                   onChange={field.onChange}
                   inputRef={field.ref}
                   helperText={
-                    status === 'CANCELED' ? t('fields.canceledHelper') : t('fields.statusHelper')
+                    status === 'CANCELED'
+                      ? t('fields.canceledHelper')
+                      : status === 'BLOCKED'
+                        ? t('fields.blockedHelper')
+                        : billingExempt
+                          ? t('fields.exemptStatusLock')
+                          : t('fields.statusHelper')
                   }
                 >
                   {TENANT_STATUSES.map((item) => (
-                    <MenuItem key={item} value={item}>
+                    <MenuItem
+                      key={item}
+                      value={item}
+                      disabled={billingExempt && isLockedForBillingExempt(item)}
+                    >
                       {t(`statuses.${item}`)}
                     </MenuItem>
                   ))}
@@ -144,13 +157,16 @@ export function EditTenantAccountDialog({ tenant, onClose }: EditTenantAccountDi
                       checked={field.value}
                       onChange={(event) => field.onChange(event.target.checked)}
                       inputRef={field.ref}
+                      disabled={!field.value && isLockedForBillingExempt(status)}
                     />
                   }
                   label={
                     <Box>
                       <Typography sx={styles.exemptTitle}>{t('fields.billingExempt')}</Typography>
                       <Typography sx={styles.exemptHelper}>
-                        {t('fields.billingExemptHelper')}
+                        {!field.value && isLockedForBillingExempt(status)
+                          ? t('fields.exemptStatusLock')
+                          : t('fields.billingExemptHelper')}
                       </Typography>
                     </Box>
                   }

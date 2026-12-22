@@ -11,6 +11,8 @@ export function hasActiveSubscription(status: TenantStatus): boolean {
 
 export const SUBSCRIPTION_DESCRIPTION = 'Assinatura mensal do Ketris'
 
+export const GATEWAY_PAYMENT_PAYER_NAME = 'Pagamento Asaas'
+
 const PAID_EVENTS: ReadonlySet<string> = new Set(['PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED'])
 
 export function paidSubscriptionId(event: SubscriptionPaymentEvent): string | null {

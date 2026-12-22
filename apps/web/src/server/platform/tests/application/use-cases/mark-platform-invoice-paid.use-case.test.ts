@@ -135,7 +135,7 @@ describe('MarkPlatformInvoicePaidUseCase', () => {
     expect((await useCase.execute(input)).tenant.status).toBe('ACTIVE')
     expect(decisions).toEqual([
       {
-        expected: { accountType: 'AGENCY', status: 'SUSPENDED' },
+        expected: { accountType: 'AGENCY', status: 'SUSPENDED', billingExempt: false },
         account: {
           accountType: 'AGENCY',
           status: 'ACTIVE',

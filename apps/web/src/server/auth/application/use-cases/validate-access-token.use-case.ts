@@ -37,6 +37,10 @@ export class ValidateAccessTokenUseCase {
       throw new UnauthorizedError()
     }
     assertUserCanAuthenticate(user)
-    return { ...payload, tenantTrialExpired: hasExpiredTenantTrial(user, this.now()) }
+    return {
+      ...payload,
+      tenantTrialExpired: hasExpiredTenantTrial(user, this.now()),
+      tenantSuspended: user.tenantStatus === 'SUSPENDED',
+    }
   }
 }

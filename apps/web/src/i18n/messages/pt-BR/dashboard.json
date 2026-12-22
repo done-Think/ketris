@@ -675,6 +675,7 @@
       "statuses": {
         "EXEMPT": "Isenta",
         "ACTIVE": "Ativo",
+        "OVERDUE": "Atrasada",
         "PENDING": "Pendente",
         "TRIAL": "Em teste",
         "EXPIRED": "Offline",
@@ -693,6 +694,10 @@
       "ACTIVE": {
         "title": "Seu plano está ativo",
         "message": "Sua assinatura está em dia. Você já pode publicar seus imóveis."
+      },
+      "OVERDUE": {
+        "title": "Seu pagamento está atrasado",
+        "message": "Pague a mensalidade para voltar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
       },
       "PENDING": {
         "title": "Falta só o pagamento",
@@ -918,6 +923,18 @@
     "site": "Site",
     "referral": "Indicação",
     "other": "Outra"
+  },
+  "overdueAccount": {
+    "title": "Pagamento em atraso",
+    "ownerMessage": "O pagamento da sua conta está atrasado. Seus dados estão guardados e voltam assim que o pagamento for confirmado.",
+    "memberMessage": "A conta está com o pagamento pendente. Fale com o dono da conta para regularizar.",
+    "dataSafe": "Seus imóveis, contatos e contratos continuam salvos.",
+    "memberTitle": "Quem pode pagar",
+    "memberHint": "Só o dono da conta pode pagar a mensalidade. Assim que o pagamento for confirmado, você volta a usar o Ketris normalmente.",
+    "profile": "Meu perfil",
+    "exemptHint": "Esta conta é isenta de cobrança. Fale com a equipe Ketris para liberar o acesso.",
+    "payNow": "Pagar agora",
+    "signOut": "Sair"
   },
   "trialExpired": {
     "title": "Seu teste grátis terminou",

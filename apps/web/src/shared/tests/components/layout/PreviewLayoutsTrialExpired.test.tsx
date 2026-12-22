@@ -21,6 +21,7 @@ vi.mock('@shared/components/layout/AppShell', () => ({
 }))
 vi.mock('@modules/dashboard', () => ({
   TrialExpiredDialog: () => <div>trial-expired-dialog</div>,
+  OverdueAccountDialog: () => <div>overdue-account-dialog</div>,
 }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: 'app.ketris.test' }) }))
 vi.mock('@server/auth/session/get-request-session', () => ({
@@ -50,9 +51,14 @@ describe('Preview dashboard layouts after the trial ends', () => {
     render(result)
 
     expect(screen.getByText('trial-expired-dialog')).toBeInTheDocument()
+    expect(screen.getByText('overdue-account-dialog')).toBeInTheDocument()
     expect(screen.getByText('Protected content')).toBeInTheDocument()
     expect(scopedNamespaces[0]).toEqual(
-      expect.arrayContaining(['dashboard.trialExpired', 'dashboard.plan']),
+      expect.arrayContaining([
+        'dashboard.trialExpired',
+        'dashboard.overdueAccount',
+        'dashboard.plan',
+      ]),
     )
     expect(requireDashboardFeatureMock).toHaveBeenCalledWith(feature)
   })

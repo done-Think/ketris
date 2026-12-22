@@ -15,7 +15,7 @@ export interface PlatformTenantRepository {
   findById(tenantId: string): Promise<PlatformTenant | null>
   updateAccount(
     tenantId: string,
-    expected: Pick<TenantAccount, 'accountType' | 'status'>,
+    expected: Pick<TenantAccount, 'accountType' | 'status' | 'billingExempt'>,
     account: TenantAccount,
     statusChange: NewTenantStatusChange | null,
     billingExemptChange: BillingExemptChange | null,

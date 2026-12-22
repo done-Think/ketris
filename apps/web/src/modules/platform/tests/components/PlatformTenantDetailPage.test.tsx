@@ -228,6 +228,58 @@ describe('PlatformTenantDetailPage', () => {
     })
   })
 
+  it('locks Atrasada and Bloqueada while the account is exempt', async () => {
+    vi.mocked(useTenant).mockReturnValue({
+      data: { ...tenant, billingExempt: true, monthlyCharge: null },
+      isPending: false,
+      isError: false,
+      error: null,
+    })
+    const userEvents = setupUser()
+    renderPage()
+
+    await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
+    const dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog).getByText('Uma conta isenta não pode ficar Atrasada nem Bloqueada.'),
+    ).toBeVisible()
+    await userEvents.click(within(dialog).getByRole('combobox', { name: 'Situação' }))
+
+    expect(screen.getByRole('option', { name: 'Atrasada' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('option', { name: 'Bloqueada' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('option', { name: 'Cancelada' })).not.toHaveAttribute('aria-disabled')
+  })
+
+  it.each(['SUSPENDED', 'BLOCKED'] as const)(
+    'does not let a %s account become exempt',
+    async (status) => {
+      vi.mocked(useTenant).mockReturnValue({
+        data: { ...tenant, status },
+        isPending: false,
+        isError: false,
+        error: null,
+      })
+      const userEvents = setupUser()
+      renderPage()
+
+      await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
+      const dialog = screen.getByRole('dialog')
+
+      expect(
+        within(dialog).getByRole('checkbox', { name: /Conta isenta de cobrança e bloqueio/ }),
+      ).toBeDisabled()
+      expect(
+        within(dialog).getByText('Uma conta isenta não pode ficar Atrasada nem Bloqueada.'),
+      ).toBeVisible()
+    },
+  )
+
   it('shows the exempt badge and no monthly fee for an exempt account', () => {
     vi.mocked(useTenant).mockReturnValue({
       data: { ...tenant, billingExempt: true, monthlyCharge: null },

@@ -13,11 +13,16 @@ export class ReceiveSubscriptionWebhookUseCase {
 
   async execute(event: SubscriptionPaymentEvent): Promise<SubscriptionWebhookOutcome> {
     const subscriptionId = paidSubscriptionId(event)
-    if (!subscriptionId) return 'IGNORED'
+    const paymentId = event.payment?.id
+    if (!subscriptionId || !paymentId) return 'IGNORED'
     const subscription = await this.subscriptions.findByGatewaySubscriptionId(subscriptionId)
     if (!subscription) return 'IGNORED'
 
-    const activated = await this.subscriptions.activate(subscription.tenantId, this.now())
+    const activated = await this.subscriptions.activate(
+      subscription.tenantId,
+      this.now(),
+      paymentId,
+    )
     return activated ? 'ACTIVATED' : 'IGNORED'
   }
 }

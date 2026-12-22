@@ -10,8 +10,12 @@ export class GetTenantAccessUseCase {
 
   async execute(input: GetTenantAccessInput): Promise<TenantAccess> {
     const trial = await this.trials.findTrial(input.actorTenantId)
-    if (!trial) return { trialEndsAt: null, trialExpired: false }
+    if (!trial) return { trialEndsAt: null, trialExpired: false, suspended: false }
 
-    return { trialEndsAt: trial.trialEndsAt, trialExpired: hasExpiredTrial(trial, this.now()) }
+    return {
+      trialEndsAt: trial.trialEndsAt,
+      trialExpired: hasExpiredTrial(trial, this.now()),
+      suspended: trial.status === 'SUSPENDED',
+    }
   }
 }

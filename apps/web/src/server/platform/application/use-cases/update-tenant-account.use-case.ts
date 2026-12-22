@@ -1,6 +1,8 @@
+import { isLockedForBillingExempt } from '@shared/contracts/platform/billing-exempt'
 import { isSystemTenant } from '@shared/contracts/platform/system-tenants'
 
 import {
+  BillingExemptStatusConflictError,
   SystemTenantProtectedError,
   TenantAccountChangedConcurrentlyError,
   TenantNotFoundError,
@@ -31,9 +33,15 @@ export class UpdateTenantAccountUseCase {
     const now = this.now()
     const statusChanged = tenant.status !== input.status
     const billingExempt = input.billingExempt ?? tenant.billingExempt
+    if (billingExempt && isLockedForBillingExempt(input.status))
+      throw new BillingExemptStatusConflictError()
     const updated = await this.platformTenantRepository.updateAccount(
       tenant.id,
-      { accountType: tenant.accountType, status: tenant.status },
+      {
+        accountType: tenant.accountType,
+        status: tenant.status,
+        billingExempt: tenant.billingExempt,
+      },
       {
         accountType: input.accountType,
         status: input.status,

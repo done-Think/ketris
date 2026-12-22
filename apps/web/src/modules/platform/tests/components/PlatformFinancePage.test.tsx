@@ -118,7 +118,7 @@ describe('PlatformFinancePage', () => {
     expect(screen.getByText(/outubro de 2026/)).toBeVisible()
     expect(screen.getByText(/^R\$\s*1\.259,94$/)).toBeVisible()
     expect(screen.getByText('Contas pagantes').nextSibling).toHaveTextContent('3')
-    expect(screen.getByText('2 suspensas')).toBeVisible()
+    expect(screen.getByText('2 atrasadas')).toBeVisible()
     expect(screen.getByText('25%')).toBeVisible()
     expect(screen.getByText('1 cancelamento')).toBeVisible()
   })

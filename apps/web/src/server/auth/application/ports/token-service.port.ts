@@ -7,6 +7,7 @@ export interface AccessTokenPayload {
   role: UserRole
   sessionVersion?: number
   tenantTrialExpired?: boolean
+  tenantSuspended?: boolean
 }
 
 export interface TokenService {

@@ -16,7 +16,7 @@ export interface BillingExemptChange {
 }
 
 export interface TenantAccountUpdate {
-  expected: Pick<TenantAccount, 'accountType' | 'status'>
+  expected: Pick<TenantAccount, 'accountType' | 'status' | 'billingExempt'>
   account: TenantAccount
   statusChange: NewTenantStatusChange | null
   billingExemptChange: BillingExemptChange | null

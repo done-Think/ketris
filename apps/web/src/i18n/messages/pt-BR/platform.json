@@ -165,7 +165,7 @@
       "status": "{state, select, PAID {Paga} OVERDUE {Vencida} other {Em aberto}}",
       "markPaid": "Marcar como paga",
       "confirmTitle": "Marcar a fatura de {month} como paga?",
-      "confirmDescription": "O pagamento fica registrado com a data de hoje e o seu nome. Se a conta estiver suspensa por falta de pagamento, ela volta a ficar ativa.",
+      "confirmDescription": "O pagamento fica registrado com a data de hoje e o seu nome. Se a conta estiver atrasada por falta de pagamento, ela volta a ficar ativa.",
       "confirm": "Confirmar pagamento",
       "cancel": "Cancelar",
       "paidSuccess": "Pagamento registrado.",
@@ -327,8 +327,10 @@
       "status": "Situação",
       "statusHelper": "Só contas ativas são cobradas.",
       "canceledHelper": "A data de cancelamento é registrada e entra no churn deste mês.",
+      "blockedHelper": "Ninguém da conta consegue entrar. A pessoa só pode escrever para a equipe, uma vez por dia.",
       "billingExempt": "Conta isenta de cobrança e bloqueio",
       "billingExemptHelper": "Para contas internas de teste: não recebe fatura, não é bloqueada no fim do teste nem por atraso, não tem limite do plano e não entra no MRR.",
+      "exemptStatusLock": "Uma conta isenta não pode ficar Atrasada nem Bloqueada.",
       "monthlyCharge": "Mensalidade"
     },
     "accountTypes": {
@@ -339,7 +341,8 @@
     "statuses": {
       "TRIAL": "Em teste",
       "ACTIVE": "Ativa",
-      "SUSPENDED": "Suspensa",
+      "SUSPENDED": "Atrasada",
+      "BLOCKED": "Bloqueada",
       "CANCELED": "Cancelada"
     },
     "billingExemptChip": "Isenta",
@@ -400,7 +403,7 @@
       "mrr": "MRR",
       "payingAccounts": "Contas pagantes",
       "trialAccounts": "Em teste",
-      "suspendedAccounts": "{count, plural, =0 {Nenhuma suspensa} one {# suspensa} other {# suspensas}}",
+      "suspendedAccounts": "{count, plural, =0 {Nenhuma atrasada} one {# atrasada} other {# atrasadas}}",
       "churn": "Churn do mês",
       "churnNoBase": "Sem base no início do mês",
       "canceledThisMonth": "{count, plural, =0 {Nenhum cancelamento} one {# cancelamento} other {# cancelamentos}}"
