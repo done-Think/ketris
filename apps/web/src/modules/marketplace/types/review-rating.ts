@@ -16,10 +16,23 @@ export type DirectoryRatingFilters = {
   minRating: number | null
 }
 
+export type PublicReviewerTypeRating = NonNullable<PublicReviewSummary>['reviewerTypes'][number]
+
+export type PublicCriterionRating = NonNullable<PublicReviewSummary>['criteria'][number]
+
+export type PublicReviewSubjectType = 'AGENCY' | 'BROKER'
+
 export type PublicProfileReviewsProps = {
   accentColor: string
   summary: PublicReviewSummary
   subjectName: string
+  subjectType: PublicReviewSubjectType
+}
+
+export type PublicProfileReviewBreakdownProps = {
+  accentColor: string
+  reviewerTypes: readonly PublicReviewerTypeRating[]
+  criteria: readonly PublicCriterionRating[]
 }
 
 export type RatingDistributionRow = {

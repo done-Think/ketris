@@ -62,6 +62,7 @@ export function BrokerPublicProfilePage({
               accentColor={accentColor}
               summary={broker.reviewSummary}
               subjectName={broker.name}
+              subjectType="BROKER"
             />
           </Box>
 

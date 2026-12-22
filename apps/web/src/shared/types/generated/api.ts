@@ -7609,8 +7609,22 @@ export interface components {
     PublicReviewSummary: {
       average: number
       count: number
+      /** @description Média dos critérios opcionais das avaliações de contrato (atendimento, agilidade na manutenção e clareza na cobrança e no repasse). Só os critérios com alguma nota; average nulo com menos de 3. */
+      criteria: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        criterion: 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+      }[]
       /** @description Quantidade de avaliações por nota, de 5 a 1 estrelas. */
       distribution: number[]
+      /** @description Só no perfil da imobiliária: nota de inquilinos, proprietários e visitantes, cada avaliação valendo 1. average vem nulo com menos de 3 avaliações do tipo. No perfil do corretor vem vazio. */
+      reviewerTypes: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        type: 'RENTER' | 'LANDLORD' | 'VISITOR'
+      }[]
     } | null
     RatedAgencyProfile: components['schemas']['PublicAgencyProfile'] & {
       rating: components['schemas']['PublicRating']

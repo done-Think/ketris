@@ -208,7 +208,29 @@
       "distributionLabel": "Avaliações por nota",
       "rowLabel": "{stars} estrelas: {count}",
       "note": "Notas dadas por clientes depois de visitas com {name}.",
-      "empty": "Ainda sem nota pública. Ela aparece a partir de 3 avaliações de clientes depois de visitas."
+      "empty": "Ainda sem nota pública. Ela aparece a partir de 3 avaliações de clientes depois de visitas.",
+      "noteAgency": "Notas de inquilinos e proprietários com contrato na {name} e de clientes depois de visitas.",
+      "emptyAgency": "Ainda sem nota pública. Ela aparece a partir de 3 avaliações de inquilinos, proprietários ou clientes depois de visitas.",
+      "byType": {
+        "title": "Por quem avaliou",
+        "types": {
+          "RENTER": "Inquilinos",
+          "LANDLORD": "Proprietários",
+          "VISITOR": "Visitantes"
+        },
+        "few": "Poucas avaliações ainda",
+        "none": "Sem avaliações"
+      },
+      "criteria": {
+        "title": "Administração do contrato",
+        "hint": "(inquilinos e proprietários)",
+        "count": "({count})",
+        "labels": {
+          "SERVICE": "Atendimento",
+          "MAINTENANCE_SPEED": "Agilidade na manutenção",
+          "BILLING_CLARITY": "Clareza na cobrança e no repasse"
+        }
+      }
     }
   },
   "propertyDetail": {

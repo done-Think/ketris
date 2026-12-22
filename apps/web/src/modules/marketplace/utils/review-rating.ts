@@ -1,4 +1,4 @@
-import type { RatingDistributionRow } from '../types/review-rating'
+import type { PublicCriterionRating, RatingDistributionRow } from '../types/review-rating'
 
 export function formatRatingAverage(average: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
@@ -18,4 +18,8 @@ export function ratingDistributionRows(distribution: readonly number[]): RatingD
     count,
     share: ratingShare(count, total),
   }))
+}
+
+export function criterionShare(rating: PublicCriterionRating, max: number): number {
+  return rating.average === null ? 0 : Math.round((rating.average / max) * 100)
 }

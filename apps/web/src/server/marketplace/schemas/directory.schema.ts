@@ -2,6 +2,10 @@ import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
 import { DIRECTORY_SORTS, DEFAULT_DIRECTORY_SORT } from '@shared/contracts/marketplace/directory'
+import {
+  CONTRACT_REVIEW_OPTIONAL_CRITERIA,
+  REVIEWER_TYPES,
+} from '@shared/contracts/reviews/contract-review'
 import { REVIEW_SCORE_MAX, REVIEW_SCORE_MIN } from '@shared/contracts/reviews/review-limits'
 
 export const DEFAULT_DIRECTORY_PAGE_SIZE = 12
@@ -48,5 +52,29 @@ export const publicReviewSummarySchema = z
     distribution: z.array(z.number().int().nonnegative()).length(5).openapi({
       description: 'Quantidade de avaliações por nota, de 5 a 1 estrelas.',
     }),
+    reviewerTypes: z
+      .array(
+        z.object({
+          type: z.enum(REVIEWER_TYPES),
+          average: z.number().nullable(),
+          count: z.number().int().nonnegative(),
+        }),
+      )
+      .openapi({
+        description:
+          'Só no perfil da imobiliária: nota de inquilinos, proprietários e visitantes, cada avaliação valendo 1. average vem nulo com menos de 3 avaliações do tipo. No perfil do corretor vem vazio.',
+      }),
+    criteria: z
+      .array(
+        z.object({
+          criterion: z.enum(CONTRACT_REVIEW_OPTIONAL_CRITERIA),
+          average: z.number().nullable(),
+          count: z.number().int().nonnegative(),
+        }),
+      )
+      .openapi({
+        description:
+          'Média dos critérios opcionais das avaliações de contrato (atendimento, agilidade na manutenção e clareza na cobrança e no repasse). Só os critérios com alguma nota; average nulo com menos de 3.',
+      }),
   })
   .openapi('PublicReviewSummary')

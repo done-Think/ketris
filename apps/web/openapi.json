@@ -6108,9 +6108,38 @@
             "type": "array",
             "items": { "type": "integer", "minimum": 0 },
             "description": "Quantidade de avaliações por nota, de 5 a 1 estrelas."
+          },
+          "reviewerTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "type": "string", "enum": ["RENTER", "LANDLORD", "VISITOR"] },
+                "average": { "type": "number", "nullable": true },
+                "count": { "type": "integer", "minimum": 0 }
+              },
+              "required": ["type", "average", "count"]
+            },
+            "description": "Só no perfil da imobiliária: nota de inquilinos, proprietários e visitantes, cada avaliação valendo 1. average vem nulo com menos de 3 avaliações do tipo. No perfil do corretor vem vazio."
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "enum": ["SERVICE", "MAINTENANCE_SPEED", "BILLING_CLARITY"]
+                },
+                "average": { "type": "number", "nullable": true },
+                "count": { "type": "integer", "minimum": 0 }
+              },
+              "required": ["criterion", "average", "count"]
+            },
+            "description": "Média dos critérios opcionais das avaliações de contrato (atendimento, agilidade na manutenção e clareza na cobrança e no repasse). Só os critérios com alguma nota; average nulo com menos de 3."
           }
         },
-        "required": ["average", "count", "distribution"]
+        "required": ["average", "count", "distribution", "reviewerTypes", "criteria"]
       },
       "GetAgencyProfileResponse": {
         "type": "object",
