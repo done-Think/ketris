@@ -1,11 +1,14 @@
+import { ForbiddenError } from '@server/shared/errors'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { MaintenanceProviderRepository } from '../../../application/ports/maintenance-provider-repository.port'
 import type { MaintenanceProviderReviews } from '../../../application/ports/maintenance-provider-reviews.port'
+import { GetMaintenanceProviderReviewsUseCase } from '../../../application/use-cases/get-maintenance-provider-reviews.use-case'
 import { ListMaintenanceProvidersUseCase } from '../../../application/use-cases/list-maintenance-providers.use-case'
+import { MaintenanceProviderNotFoundError } from '../../../domain/errors'
 import type { MaintenanceProviderRecord } from '../../../types/maintenance-provider'
 import type { SubjectReviewSummary } from '../../../types/maintenance-review'
-import { actor, admin, agent, repository } from '../../fixtures/maintenance-ticket'
+import { actor, admin, agent, owner, repository } from '../../fixtures/maintenance-ticket'
 
 const at = new Date('2026-12-01T12:00:00.000Z')
 const record = (id: string): MaintenanceProviderRecord => ({
@@ -37,6 +40,7 @@ function providers(overrides: Partial<MaintenanceProviderRepository> = {}) {
     findMany: vi.fn(async (_tenantId: string, ids: readonly string[]) =>
       [...ids].reverse().map(record),
     ),
+    find: vi.fn().mockResolvedValue(record('Ana')),
     create: vi.fn(),
     update: vi.fn(),
     ...overrides,
@@ -46,6 +50,11 @@ function providers(overrides: Partial<MaintenanceProviderRepository> = {}) {
 function reviews(summaries: SubjectReviewSummary[] = []): MaintenanceProviderReviews {
   return {
     summaries: vi.fn().mockResolvedValue(summaries),
+    comments: vi
+      .fn()
+      .mockResolvedValue([
+        { id: 'r1', comment: 'Rápido.', authorRole: 'RENTER', score: 5, createdAt: at },
+      ]),
   }
 }
 
@@ -138,5 +147,64 @@ describe('ListMaintenanceProvidersUseCase com notas', () => {
 
     expect(page.items.map(({ rating }) => rating)).toEqual([null, null])
     expect(store.listCandidates).not.toHaveBeenCalled()
+  })
+})
+
+describe('GetMaintenanceProviderReviewsUseCase', () => {
+  it('mostra a nota, a nota por critério e os comentários do prestador do próprio tenant', async () => {
+    const store = providers()
+    const ratings = reviews([summary('Ana', 4, 2)])
+
+    await expect(
+      new GetMaintenanceProviderReviewsUseCase(store, ratings).execute({
+        ...agent,
+        providerId: 'Ana',
+      }),
+    ).resolves.toEqual({
+      rating: { average: 4, reviewCount: 2, reviewedTicketCount: 2, lowRatingAlert: false },
+      criteria: [{ criterion: 'QUALITY', average: 4, count: 2 }],
+      comments: [{ id: 'r1', comment: 'Rápido.', authorRole: 'RENTER', score: 5, createdAt: at }],
+    })
+    expect(store.find).toHaveBeenCalledWith('tenant-1', 'Ana')
+  })
+
+  it('mostra sem nota o prestador ainda não avaliado', async () => {
+    const ratings = reviews([])
+
+    await expect(
+      new GetMaintenanceProviderReviewsUseCase(providers(), ratings).execute({
+        ...admin,
+        providerId: 'Ana',
+      }),
+    ).resolves.toMatchObject({
+      rating: { average: null, reviewCount: 0, reviewedTicketCount: 0, lowRatingAlert: false },
+      criteria: [],
+    })
+  })
+
+  it('responde 404 para prestador inexistente ou de outra imobiliária', async () => {
+    const ratings = reviews()
+    const store = providers({ find: vi.fn().mockResolvedValue(null) })
+
+    await expect(
+      new GetMaintenanceProviderReviewsUseCase(store, ratings).execute({
+        ...admin,
+        providerId: 'other',
+      }),
+    ).rejects.toBeInstanceOf(MaintenanceProviderNotFoundError)
+    expect(ratings.summaries).not.toHaveBeenCalled()
+  })
+
+  it('recusa proprietário e inquilino antes de procurar o prestador', async () => {
+    for (const reader of [owner, actor('RENTER')]) {
+      const store = providers()
+      await expect(
+        new GetMaintenanceProviderReviewsUseCase(store, reviews()).execute({
+          ...reader,
+          providerId: 'Ana',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      expect(store.find).not.toHaveBeenCalled()
+    }
   })
 })

@@ -2633,6 +2633,26 @@ export interface paths {
     patch: operations['patchMaintenanceProvidersById']
     trace?: never
   }
+  '/maintenance/providers/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra a nota do prestador, a nota por critério e os últimos comentários
+     * @description Só para a gestão e os corretores do tenant do prestador, inclusive prestador inativo. Conta só avaliações publicadas e não removidas do próprio tenant. Os comentários (até 5, mais recentes primeiro) trazem só o papel de quem avaliou, nunca o nome.
+     */
+    get: operations['getMaintenanceProvidersByIdReviews']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/maintenance/tickets': {
     parameters: {
       query?: never
@@ -6330,6 +6350,22 @@ export interface components {
     MaintenanceProviderResponse: {
       provider: components['schemas']['MaintenanceProviderRecord']
     }
+    MaintenanceProviderReviewsResponse: {
+      comments: {
+        /** @enum {string} */
+        authorRole: 'OWNER' | 'RENTER'
+        comment: string
+        createdAt: string
+        id: string
+        score: number | null
+      }[]
+      criteria: {
+        average: number | null
+        count: number
+        criterion: components['schemas']['ReviewCriterion']
+      }[]
+      rating: components['schemas']['MaintenanceProviderRating']
+    }
     MaintenanceProvidersResponse: {
       items: components['schemas']['MaintenanceProviderListItem'][]
       page: number
@@ -6482,7 +6518,7 @@ export interface components {
         type: 'MAINTENANCE_PROVIDER'
       }
       updatedAt: string
-    } | null
+    }
     MaintenanceTicketReviewRequest: {
       comment?: string | null
       scores: components['schemas']['ReviewScore'][]
@@ -6493,7 +6529,7 @@ export interface components {
     MaintenanceTicketReviewStatus: {
       canReview: boolean
       criteria: components['schemas']['ReviewCriterion'][]
-      review: components['schemas']['MaintenanceTicketReview']
+      review: components['schemas']['MaintenanceTicketReview'] & unknown
       reviewableUntil: string | null
     }
     MaintenanceTicketsResponse: {
@@ -20666,6 +20702,67 @@ export interface operations {
         }
       }
       /** @description Dados duplicados ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMaintenanceProvidersByIdReviews: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Avaliações do prestador. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MaintenanceProviderReviewsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel sem acesso às notas da imobiliária. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prestador inexistente ou de outra imobiliária (MAINTENANCE_PROVIDER_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

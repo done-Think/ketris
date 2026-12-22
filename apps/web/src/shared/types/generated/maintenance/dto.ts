@@ -30,3 +30,15 @@ export type MaintenanceProvidersFiltersDTO = Partial<
 >
 export type MaintenancePrepareUploadResponseDTO =
   components['schemas']['MaintenancePrepareUploadResponse']
+export type ReviewCriterionDTO = components['schemas']['ReviewCriterion']
+export type MaintenanceTicketReviewDTO = components['schemas']['MaintenanceTicketReview']
+export type MaintenanceTicketReviewStatusDTO =
+  components['schemas']['MaintenanceTicketReviewStatus']
+export type MaintenanceTicketReviewRequestDTO =
+  components['schemas']['MaintenanceTicketReviewRequest']
+export type MaintenanceTicketReviewResponseDTO =
+  components['schemas']['MaintenanceTicketReviewResponse']
+export type MaintenanceProviderListItemDTO = components['schemas']['MaintenanceProviderListItem']
+export type MaintenanceProviderRatingDTO = components['schemas']['MaintenanceProviderRating']
+export type MaintenanceProviderReviewsResponseDTO =
+  components['schemas']['MaintenanceProviderReviewsResponse']

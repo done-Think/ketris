@@ -1,6 +1,8 @@
 export type { ReviewSourceGateway } from '../application/ports/review-source-gateway.port'
 export type {
+  CriterionRating,
   ReviewActor,
+  ReviewCommentView,
   ReviewParticipation,
   ReviewView,
   SourceReviewView,

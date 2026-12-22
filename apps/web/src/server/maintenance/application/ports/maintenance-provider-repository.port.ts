@@ -14,6 +14,7 @@ export interface MaintenanceProviderRepository {
     filters: MaintenanceProviderFilters,
   ): Promise<MaintenanceProviderCandidate[]>
   findMany(tenantId: string, ids: readonly string[]): Promise<MaintenanceProviderRecord[]>
+  find(tenantId: string, id: string): Promise<MaintenanceProviderRecord | null>
   create(
     actor: MaintenanceActor,
     tenantId: string,
