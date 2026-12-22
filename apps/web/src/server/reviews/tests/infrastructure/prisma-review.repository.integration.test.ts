@@ -204,6 +204,41 @@ describe('PrismaReviewRepository', () => {
     await expect(repository.findAuthored(query)).resolves.toBeNull()
   })
 
+  it('acha a avaliação do autor pela origem, inclusive a removida, só no tenant dele', async () => {
+    const input = await newReview()
+    const review = await repository.create(input)
+    const query = {
+      source: input.source,
+      subjectType: 'MAINTENANCE_PROVIDER' as const,
+      authorUserId: input.authorUserId,
+      tenantId: ids.agency,
+    }
+
+    await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({
+      record: { id: review.id, source: input.source },
+      removed: false,
+    })
+    await expect(
+      repository.findAuthoredBySource({ ...query, tenantId: null }),
+    ).resolves.toMatchObject({ record: { id: review.id } })
+    for (const other of [
+      { authorUserId: ids.owner },
+      { tenantId: ids.otherAgency },
+      { subjectType: 'BROKER' as const },
+      { source: { type: 'MAINTENANCE_TICKET' as const, id: await createTicket() } },
+    ])
+      await expect(repository.findAuthoredBySource({ ...query, ...other })).resolves.toBeNull()
+
+    await prisma.review.update({
+      where: { id: review.id },
+      data: { deletedAt: new Date(), deletedById: ids.owner },
+    })
+    await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({
+      record: { id: review.id },
+      removed: true,
+    })
+  })
+
   it('edita notas e comentário com quem editou e o histórico, sem sair do tenant', async () => {
     const input = await newReview()
     const review = await repository.create(input)

@@ -23,15 +23,28 @@ export interface ReviewActor {
   tenantId: string
 }
 
-export interface AuthoredReviewQuery {
-  reviewId: string
+export interface ReviewAuthorScope {
   authorUserId: string
   tenantId: string | null
 }
 
+export interface AuthoredReviewQuery extends ReviewAuthorScope {
+  reviewId: string
+}
+
+export interface AuthoredSourceReviewQuery extends ReviewAuthorScope {
+  source: ReviewSource
+  subjectType: ReviewSubjectType
+}
+
+export interface AuthoredSourceReview {
+  record: ReviewRecord
+  removed: boolean
+}
+
 export interface ReviewParticipation {
   tenantId: string
-  subject: ReviewSubject
+  subject: ReviewSubject | null
   criteria: ReviewCriterion[]
   completedAt: Date | null
 }
@@ -87,6 +100,18 @@ export interface CreateReviewInput {
   source: ReviewSource
   scores: ReviewScoreInput[]
   comment?: string | null
+}
+
+export interface SourceReviewInput {
+  actor: ReviewActor
+  source: ReviewSource
+}
+
+export interface SourceReviewView {
+  criteria: ReviewCriterion[]
+  reviewableUntil: Date | null
+  canReview: boolean
+  review: ReviewView | null
 }
 
 export interface UpdateReviewInput {

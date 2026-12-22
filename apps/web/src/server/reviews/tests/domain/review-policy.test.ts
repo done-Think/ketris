@@ -11,6 +11,7 @@ import {
 import {
   assertReviewEditable,
   assertReviewWindowOpen,
+  isReviewWindowOpen,
   normalizeReviewComment,
   normalizeReviewScores,
   reviewDeadline,
@@ -57,6 +58,22 @@ describe('assertReviewWindowOpen', () => {
     const before = new Date(completedAt.getTime() - 1)
 
     expect(() => assertReviewWindowOpen(completedAt, before)).toThrow(ReviewNotEligibleError)
+  })
+})
+
+describe('isReviewWindowOpen', () => {
+  const completedAt = new Date('2026-12-01T13:00:00.000Z')
+  const deadline = new Date('2027-01-01T03:00:00.000Z')
+
+  it('fica aberta da conclusão até o último instante do prazo, igual à recusa ao gravar', () => {
+    expect(isReviewWindowOpen(completedAt, completedAt)).toBe(true)
+    expect(isReviewWindowOpen(completedAt, lastMillisecond(deadline))).toBe(true)
+    expect(isReviewWindowOpen(completedAt, deadline)).toBe(false)
+    expect(isReviewWindowOpen(completedAt, new Date(completedAt.getTime() - 1))).toBe(false)
+  })
+
+  it('fica fechada sem conclusão', () => {
+    expect(isReviewWindowOpen(null, completedAt)).toBe(false)
   })
 })
 
