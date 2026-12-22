@@ -103,7 +103,9 @@
       "timeZone": "Brasília time",
       "duration": "Duration",
       "notes": "Notes",
-      "currentProperty": "Property linked to the event"
+      "currentProperty": "Property linked to the event",
+      "email": "Client e-mail (optional)",
+      "emailHelper": "Used only to send the review invitation after the visit."
     },
     "cancel": "Cancel",
     "submit": "Create event",
@@ -126,7 +128,9 @@
       "phoneTooLong": "Use no more than 32 characters for the phone number",
       "propertyReferenceTooLong": "Use no more than 500 characters for the property reference",
       "notesTooLong": "Use no more than 10,000 characters for notes",
-      "timeSlotInvalid": "Select a time with minutes 00 or 30"
+      "timeSlotInvalid": "Select a time with minutes 00 or 30",
+      "emailInvalid": "Enter a valid e-mail",
+      "emailTooLong": "Use at most 254 characters in the e-mail"
     },
     "outsideHoursWarning": {
       "message": "This event falls outside business hours (08:00–18:00). Would you like to continue?",
@@ -213,12 +217,34 @@
       "cancel": "Cancel",
       "confirm": "Save outcome",
       "visitInterestRequired": "Select the client interest",
-      "notesTooLong": "Use at most 10,000 characters in the notes"
+      "notesTooLong": "Use at most 10,000 characters in the notes",
+      "email": "Client e-mail (optional)",
+      "emailHelper": "We send the invitation to review the service. Without an e-mail, you send the link on WhatsApp.",
+      "emailInvalid": "Enter a valid e-mail",
+      "emailTooLong": "Use at most 254 characters in the e-mail"
     },
     "visitInterests": {
       "LOW": "Low",
       "MEDIUM": "Medium",
       "HIGH": "High"
+    },
+    "reviewInvitation": {
+      "title": "Review invitation",
+      "states": {
+        "OPEN": "Waiting",
+        "REVIEWED": "Reviewed",
+        "CLOSED": "Closed"
+      },
+      "sentByEmail": "We sent the invitation to {email}. The link is valid until {date}.",
+      "withoutEmail": "No e-mail on file: send the link on WhatsApp or copy it and send it your way. Valid until {date}.",
+      "reviewed": "The client already reviewed this visit. The rating shows on the public profile from 3 reviews on.",
+      "closed": "Invitation closed: the deadline passed or the visit was marked as a no-show.",
+      "notIssued": "No invitation for this visit: the client was already invited to review this broker in the last 30 days, the visit was more than 30 days ago or the contact belongs to the team.",
+      "copyLink": "Copy link",
+      "sendWhatsApp": "Send on WhatsApp",
+      "copied": "Link copied",
+      "copyError": "Could not copy the link",
+      "whatsAppMessage": "Hi, {name}! Thanks for the visit. Could you review the service in less than a minute? {link}"
     }
   },
   "errors": {

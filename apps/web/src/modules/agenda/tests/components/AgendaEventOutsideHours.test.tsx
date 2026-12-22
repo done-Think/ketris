@@ -124,6 +124,7 @@ it('warns when an edited duration extends past business hours', async () => {
     apiKind: 'MEETING',
     participant: '',
     phone: '',
+    email: '',
     notes: '',
     status: 'CONFIRMED',
     tone: 'info',

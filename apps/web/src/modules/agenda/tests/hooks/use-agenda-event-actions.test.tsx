@@ -73,6 +73,7 @@ describe('useAgendaEventActions — outcome', () => {
     let success = false
     await act(async () => {
       success = await result.current.recordSelectedEventOutcome({
+        email: '',
         outcome: 'COMPLETED',
         visitInterest: 'MEDIUM',
         notes: '  ',
@@ -82,7 +83,7 @@ describe('useAgendaEventActions — outcome', () => {
     expect(success).toBe(true)
     expect(mutateAsync).toHaveBeenCalledWith({
       id: 'event-1',
-      payload: { outcome: 'COMPLETED', visitInterest: 'MEDIUM' },
+      payload: { outcome: 'COMPLETED', participantEmail: null, visitInterest: 'MEDIUM' },
     })
     expect(onUpdated).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'event-1', status: 'COMPLETED', outcomeRecordedBy: 'Camila' }),
@@ -104,6 +105,7 @@ describe('useAgendaEventActions — outcome', () => {
     let success = true
     await act(async () => {
       success = await result.current.recordSelectedEventOutcome({
+        email: '',
         outcome: 'NO_SHOW',
         visitInterest: null,
         notes: '',
@@ -125,6 +127,7 @@ describe('useAgendaEventActions — outcome', () => {
     let success = true
     await act(async () => {
       success = await result.current.recordSelectedEventOutcome({
+        email: '',
         outcome: 'NO_SHOW',
         visitInterest: null,
         notes: '',

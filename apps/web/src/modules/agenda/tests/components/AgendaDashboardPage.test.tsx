@@ -47,6 +47,9 @@ vi.mock('next-auth/react', () => ({
 
 vi.mock('../../hooks/use-agenda-agents', () => ({ useAgendaAgents: vi.fn() }))
 vi.mock('../../hooks/use-agenda-organization', () => ({ useAgendaOrganization: vi.fn() }))
+vi.mock('../../hooks/use-agenda-visit-review-invitation', () => ({
+  useAgendaVisitReviewInvitation: () => ({ isPending: false, isError: false, data: null }),
+}))
 
 vi.mock('../../hooks/use-agenda-events', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../hooks/use-agenda-events')>()
@@ -655,6 +658,7 @@ describe('AgendaDashboardPage', () => {
         id: 'event-1',
         payload: {
           outcome: 'COMPLETED',
+          participantEmail: null,
           visitInterest: 'MEDIUM',
           notes: 'Quer proposta com desconto.',
         },
