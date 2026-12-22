@@ -1,3 +1,5 @@
+import { publicContractCriteria, ratingsByReviewerType } from '../../domain/public-review-summary'
+import { reviewHeadlineScores } from '../../domain/review-headline'
 import {
   publicReviewRating,
   rateReviews,
@@ -17,14 +19,16 @@ export class GetPublicReviewSummaryUseCase {
     subjectType: PublicSubjectsQuery['subjectType'],
     subject: PublicSubjectRef,
   ): Promise<PublicReviewSummary | null> {
-    const [entry] = await this.repository.listPublicSubjectScores({
-      subjectType,
-      subjects: [subject],
-    })
-    const reviewScores = entry?.reviewScores ?? []
+    const reviews = await this.repository.listPublicSubjectReviews({ subjectType, subject })
+    const reviewScores = reviews.map(({ scores }) => reviewHeadlineScores(scores))
     const rating = publicReviewRating(rateReviews(reviewScores))
     if (!rating) return null
 
-    return { rating, distribution: reviewScoreDistribution(reviewScores) }
+    return {
+      rating,
+      distribution: reviewScoreDistribution(reviewScores),
+      reviewerTypes: ratingsByReviewerType(subjectType, reviews),
+      criteria: publicContractCriteria(reviews),
+    }
   }
 }

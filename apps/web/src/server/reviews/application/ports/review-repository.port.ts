@@ -3,6 +3,8 @@ import type {
   AuthoredSourceReview,
   AuthoredSourceReviewQuery,
   NewReview,
+  PublicSubjectReview,
+  PublicSubjectReviewsQuery,
   PublicSubjectsQuery,
   ReviewChanges,
   ReviewComment,
@@ -22,4 +24,5 @@ export interface ReviewRepository {
   listPublicSubjectScores(query: PublicSubjectsQuery): Promise<SubjectScores[]>
   listPublishedReviews(query: SubjectScoresQuery): Promise<SubjectReviews[]>
   listRecentComments(query: ReviewCommentsQuery): Promise<ReviewComment[]>
+  listPublicSubjectReviews(query: PublicSubjectReviewsQuery): Promise<PublicSubjectReview[]>
 }

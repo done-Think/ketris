@@ -6,6 +6,7 @@ export type {
   ReviewCommentView,
   PublicReviewSummary,
   PublicSubjectRating,
+  ReviewerTypeRating,
   PublicSubjectRef,
   ReviewParticipation,
   ReviewView,
@@ -14,6 +15,7 @@ export type {
   SubjectRating,
 } from '../types/review-application'
 export type { ReviewCriterion, ReviewRating, ReviewScoreInput } from '../types/review'
+export type { ContractReviewPeriod, ReviewerType } from '../types/contract-review'
 export type {
   VisitReviewInvitationRequest,
   VisitReviewInvitationView,

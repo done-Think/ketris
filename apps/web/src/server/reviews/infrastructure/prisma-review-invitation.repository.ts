@@ -195,6 +195,7 @@ export class PrismaReviewInvitationRepository implements ReviewInvitationReposit
               authorRole: 'RENTER',
               ...subjectColumns(subject, invitation.tenantId),
               ...sourceColumns({ type: 'VISIT', id: invitation.visitId }),
+              reviewerType: 'VISITOR',
               comment: creation.comment,
               scores: { create: review.scores },
               auditEvents: {

@@ -340,6 +340,7 @@ model User {
   deletedReviews             Review[]                      @relation("ReviewDeletedBy")
   reviewInvitationsAsBroker  ReviewInvitation[]            @relation("ReviewInvitationBroker")
   reviewInvitationsReceived  ReviewInvitation[]            @relation("ReviewInvitationRecipient")
+  contractReviewNotices      ContractReviewNotice[]
   reviewInvitationsCreated   ReviewInvitation[]            @relation("ReviewInvitationCreatedBy")
   reviewInvitationsCanceled  ReviewInvitation[]            @relation("ReviewInvitationCanceledBy")
   reviewAuditEvents          ReviewAuditEvent[]            @relation("ReviewAuditActor")
@@ -1180,6 +1181,7 @@ model Contract {
   amendments         ContractAmendment[]
   inspections        Inspection[]
   expiryNotices      ContractExpiryNotice[]
+  reviewNotices      ContractReviewNotice[]
   reviews            Review[]
 
   @@unique([id, tenantId])
@@ -1330,6 +1332,23 @@ model ContractExpiryNotice {
   @@unique([contractId, endDate, daysBefore])
   @@index([tenantId, contractId])
   @@map("contract_expiry_notices")
+}
+
+model ContractReviewNotice {
+  id         String   @id @default(cuid())
+  tenantId   String
+  contractId String
+  userId     String
+  period     String
+  sentAt     DateTime @default(now())
+
+  contract Contract @relation(fields: [contractId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([contractId, period, userId])
+  @@index([tenantId, contractId])
+  @@index([userId])
+  @@map("contract_review_notices")
 }
 
 enum ContractAuditAction {
@@ -2350,6 +2369,15 @@ enum ReviewCriterion {
   PRICE
   SERVICE
   RESOLUTION
+  OVERALL
+  MAINTENANCE_SPEED
+  BILLING_CLARITY
+}
+
+enum ReviewerType {
+  VISITOR
+  RENTER
+  LANDLORD
 }
 
 enum ReviewAuditAction {
@@ -2372,6 +2400,8 @@ model Review {
   sourceContractId          String?
   sourceMaintenanceTicketId String?
   invitationId              String?
+  reviewerType              ReviewerType?
+  contractPeriod            String?
   status                    ReviewStatus      @default(PUBLISHED)
   comment                   String?
   createdAt                 DateTime          @default(now())
@@ -2395,7 +2425,7 @@ model Review {
 
   @@unique([id, tenantId])
   @@unique([sourceVisitId, authorUserId, subjectType], map: "reviews_one_per_visit_author_subject", where: raw("\"sourceVisitId\" IS NOT NULL"))
-  @@unique([sourceContractId, authorUserId, subjectType], map: "reviews_one_per_contract_author_subject", where: raw("\"sourceContractId\" IS NOT NULL"))
+  @@unique([sourceContractId, contractPeriod, authorUserId, subjectType], map: "reviews_one_per_contract_period_author_subject", where: raw("\"sourceContractId\" IS NOT NULL"))
   @@unique([sourceMaintenanceTicketId, authorUserId, subjectType], map: "reviews_one_per_ticket_author_subject", where: raw("\"sourceMaintenanceTicketId\" IS NOT NULL"))
   @@unique([invitationId, subjectType], map: "reviews_one_per_invitation_subject", where: raw("\"invitationId\" IS NOT NULL"))
   @@index([tenantId, subjectType])

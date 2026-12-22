@@ -62,6 +62,7 @@ export function createReviewRepository(
     listPublicSubjectScores: vi.fn().mockResolvedValue([]),
     listPublishedReviews: vi.fn().mockResolvedValue([]),
     listRecentComments: vi.fn().mockResolvedValue([]),
+    listPublicSubjectReviews: vi.fn().mockResolvedValue([]),
     ...overrides,
   }
 }

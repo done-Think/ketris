@@ -1,3 +1,4 @@
+import { headlineFirst } from '../domain/review-headline'
 import type {
   ReviewRecord,
   ReviewSource,
@@ -82,7 +83,7 @@ export function toReviewRecord(row: ReviewRow): ReviewRecord {
     source: { type: row.sourceType, id: sourceIdOf(row) },
     status: row.status,
     comment: row.comment,
-    scores: row.scores.map(({ criterion, score }) => ({ criterion, score })),
+    scores: headlineFirst(row.scores.map(({ criterion, score }) => ({ criterion, score }))),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }

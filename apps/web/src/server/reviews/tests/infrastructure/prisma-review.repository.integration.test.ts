@@ -67,6 +67,8 @@ async function newReview(overrides: Partial<NewReview> = {}): Promise<NewReview>
     authorRole: 'OWNER',
     subject: { type: 'MAINTENANCE_PROVIDER', id: ids.provider },
     source: { type: 'MAINTENANCE_TICKET', id: await createTicket() },
+    reviewerType: null,
+    contractPeriod: null,
     scores: [
       { criterion: 'QUALITY', score: 5 },
       { criterion: 'DEADLINE', score: 4 },
@@ -212,6 +214,7 @@ describe('PrismaReviewRepository', () => {
       subjectType: 'MAINTENANCE_PROVIDER' as const,
       authorUserId: input.authorUserId,
       tenantId: ids.agency,
+      contractPeriod: null,
     }
 
     await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({

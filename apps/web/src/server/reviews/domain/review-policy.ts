@@ -59,18 +59,20 @@ function isValidScore(score: number): boolean {
 export function normalizeReviewScores(
   scores: readonly ReviewScoreInput[],
   criteria: readonly ReviewCriterion[],
+  optionalCriteria: readonly ReviewCriterion[] = [],
 ): ReviewScoreInput[] {
   if (scores.some(({ score }) => !isValidScore(score))) throw new ReviewInvalidScoreError()
 
+  const allowed = [...criteria, ...optionalCriteria]
   const byCriterion = new Map(scores.map((entry) => [entry.criterion, entry.score]))
   const sameCriteria =
     byCriterion.size === scores.length &&
-    scores.length === criteria.length &&
-    criteria.every((criterion) => byCriterion.has(criterion))
+    criteria.every((criterion) => byCriterion.has(criterion)) &&
+    scores.every(({ criterion }) => allowed.includes(criterion))
   if (!sameCriteria) throw new ReviewCriteriaMismatchError()
 
   return [...scores].sort(
-    (first, second) => criteria.indexOf(first.criterion) - criteria.indexOf(second.criterion),
+    (first, second) => allowed.indexOf(first.criterion) - allowed.indexOf(second.criterion),
   )
 }
 

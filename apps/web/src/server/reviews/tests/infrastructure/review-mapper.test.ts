@@ -21,6 +21,8 @@ const row: ReviewRow = {
   sourceContractId: null,
   sourceMaintenanceTicketId: null,
   invitationId: null,
+  reviewerType: 'VISITOR',
+  contractPeriod: null,
   status: 'PUBLISHED',
   comment: null,
   createdAt: new Date('2026-12-01T12:00:00.000Z'),

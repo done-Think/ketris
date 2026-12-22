@@ -5815,8 +5815,26 @@ export interface components {
       canEdit: boolean
       comment: string | null
       criteria: {
-        agency: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
-        broker: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+        agency: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
+        broker: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
       }
       editableUntil: string | null
       propertyLabel: string | null
@@ -8372,7 +8390,15 @@ export interface components {
         }
     VisitReviewScore: {
       /** @enum {string} */
-      criterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+      criterion:
+        | 'QUALITY'
+        | 'DEADLINE'
+        | 'PRICE'
+        | 'SERVICE'
+        | 'RESOLUTION'
+        | 'OVERALL'
+        | 'MAINTENANCE_SPEED'
+        | 'BILLING_CLARITY'
       score: number
     }
     WaiveChargeLateFeesRequest: {

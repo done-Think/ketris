@@ -39,6 +39,7 @@ export class GetSourceReviewUseCase {
     const authored = await this.repository.findAuthoredBySource({
       source: input.source,
       subjectType: subject.type,
+      contractPeriod: participation.period?.key ?? null,
       ...reviewAuthorScope(input.actor),
     })
 

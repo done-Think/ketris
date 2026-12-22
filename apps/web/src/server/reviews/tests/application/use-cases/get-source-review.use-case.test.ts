@@ -45,6 +45,7 @@ describe('GetSourceReviewUseCase', () => {
       subjectType: 'MAINTENANCE_PROVIDER',
       authorUserId: 'owner-1',
       tenantId: 'tenant-1',
+      contractPeriod: null,
     })
   })
 

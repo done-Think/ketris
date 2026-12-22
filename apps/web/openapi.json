@@ -6144,7 +6144,16 @@
         "properties": {
           "criterion": {
             "type": "string",
-            "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+            "enum": [
+              "QUALITY",
+              "DEADLINE",
+              "PRICE",
+              "SERVICE",
+              "RESOLUTION",
+              "OVERALL",
+              "MAINTENANCE_SPEED",
+              "BILLING_CLARITY"
+            ]
           },
           "score": { "type": "integer", "minimum": 1, "maximum": 5 }
         },
@@ -6168,14 +6177,32 @@
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+                  "enum": [
+                    "QUALITY",
+                    "DEADLINE",
+                    "PRICE",
+                    "SERVICE",
+                    "RESOLUTION",
+                    "OVERALL",
+                    "MAINTENANCE_SPEED",
+                    "BILLING_CLARITY"
+                  ]
                 }
               },
               "agency": {
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+                  "enum": [
+                    "QUALITY",
+                    "DEADLINE",
+                    "PRICE",
+                    "SERVICE",
+                    "RESOLUTION",
+                    "OVERALL",
+                    "MAINTENANCE_SPEED",
+                    "BILLING_CLARITY"
+                  ]
                 }
               }
             },
@@ -6228,13 +6255,13 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/VisitReviewScore" },
             "minItems": 1,
-            "maxItems": 5
+            "maxItems": 8
           },
           "agency": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/VisitReviewScore" },
             "minItems": 1,
-            "maxItems": 5
+            "maxItems": 8
           },
           "comment": { "type": "string", "nullable": true }
         },
