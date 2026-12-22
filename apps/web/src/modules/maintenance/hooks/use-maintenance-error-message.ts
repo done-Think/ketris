@@ -22,5 +22,14 @@ export function useMaintenanceErrorMessage() {
           MAINTENANCE_PROVIDER_INACTIVE: t('providerInactive'),
           MAINTENANCE_PROVIDER_ALREADY_EXISTS: t('providerExists'),
           MAINTENANCE_REPLACEMENT_SAME_PROVIDER: t('replacementSameProvider'),
+          REVIEW_NOT_ELIGIBLE: t('reviewNotEligible'),
+          REVIEW_WINDOW_CLOSED: t('reviewWindowClosed'),
+          REVIEW_EDIT_WINDOW_CLOSED: t('reviewEditWindowClosed'),
+          REVIEW_ALREADY_EXISTS: t('reviewAlreadyExists'),
+          REVIEW_NOT_FOUND: t('reviewNotFound'),
+          REVIEW_INVALID_SCORE: t('validation'),
+          REVIEW_CRITERIA_MISMATCH: t('validation'),
+          REVIEW_COMMENT_TOO_LONG: t('validation'),
+          RATE_LIMIT_EXCEEDED: t('reviewRateLimited'),
         })
 }

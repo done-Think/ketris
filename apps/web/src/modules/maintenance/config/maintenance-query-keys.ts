@@ -29,6 +29,8 @@ export const maintenanceQueryKeys = {
     [...maintenanceQueryKeys.details(tenantId), ticketId] as const,
   activities: (tenantId: string | undefined, ticketId: string) =>
     [...maintenanceQueryKeys.detail(tenantId, ticketId), 'activities'] as const,
+  review: (tenantId: string | undefined, ticketId: string) =>
+    [...maintenanceQueryKeys.detail(tenantId, ticketId), 'review'] as const,
   contract: (tenantId: string | undefined, contractId: string, locale: string) =>
     [...maintenanceQueryKeys.lists(tenantId), 'contract', contractId, locale] as const,
   options: (tenantId: string | undefined, userId: string | undefined, role: string | undefined) =>
@@ -37,4 +39,6 @@ export const maintenanceQueryKeys = {
 
 export const maintenanceProviderQueryKeys = {
   all: ['maintenance-providers'] as const,
+  reviews: (tenantId: string | undefined, providerId: string) =>
+    [...maintenanceProviderQueryKeys.all, tenantId, 'reviews', providerId] as const,
 }

@@ -163,3 +163,33 @@ describe('MaintenanceService contract tickets', () => {
     })
   })
 })
+
+describe('MaintenanceService ticket review', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('reads, creates and edits the review of a ticket and returns the saved review', async () => {
+    const http = new HttpClient()
+    const service = new MaintenanceService(http)
+    const payload = { scores: [{ criterion: 'SERVICE' as const, score: 5 }], comment: null }
+    const review = { id: 'review-1' }
+    const get = vi.spyOn(http, 'get').mockResolvedValue({ canReview: true })
+    const post = vi.spyOn(http, 'post').mockResolvedValue({ review })
+    const patch = vi.spyOn(http, 'patch').mockResolvedValue({ review })
+
+    await expect(service.getReview('ticket-1')).resolves.toEqual({ canReview: true })
+    await expect(service.rateTicket('ticket-1', payload)).resolves.toBe(review)
+    await expect(service.updateReview('ticket-1', payload)).resolves.toBe(review)
+    expect(get).toHaveBeenCalledWith('/maintenance/tickets/ticket-1/review')
+    expect(post).toHaveBeenCalledWith('/maintenance/tickets/ticket-1/review', payload)
+    expect(patch).toHaveBeenCalledWith('/maintenance/tickets/ticket-1/review', payload)
+  })
+
+  it('reads the ratings of a provider', async () => {
+    const http = new HttpClient()
+    const get = vi.spyOn(http, 'get').mockResolvedValue({ comments: [] })
+    await expect(new MaintenanceService(http).getProviderReviews('provider-1')).resolves.toEqual({
+      comments: [],
+    })
+    expect(get).toHaveBeenCalledWith('/maintenance/providers/provider-1/reviews')
+  })
+})

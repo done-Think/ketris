@@ -535,7 +535,8 @@
       "previousPage": "Previous page",
       "nextPage": "Next page",
       "firstPage": "First page",
-      "lastPage": "Last page"
+      "lastPage": "Last page",
+      "viewReviews": "View ratings"
     },
     "categories": {
       "plumbing": "Plumbing",
@@ -558,7 +559,13 @@
       "replacementSameProvider": "Choose a provider other than the current one to approve the replacement.",
       "storageUnavailable": "Attachment storage is unavailable. Try again later.",
       "uploadExpired": "The upload authorization expired. Upload the file again.",
-      "uploadInvalid": "Unable to confirm this upload. Upload the file again."
+      "uploadInvalid": "Unable to confirm this upload. Upload the file again.",
+      "reviewNotEligible": "You cannot rate this ticket.",
+      "reviewWindowClosed": "The time to rate this ticket is over.",
+      "reviewEditWindowClosed": "The time to edit this rating is over.",
+      "reviewAlreadyExists": "You already rated this ticket. Refresh the page to see your rating.",
+      "reviewNotFound": "Rating not found. Refresh the page.",
+      "reviewRateLimited": "Too many attempts in a short time. Try again later."
     },
     "listLoading": "Loading tickets…",
     "listError": "Unable to load tickets.",
@@ -592,6 +599,107 @@
       "openAll": "See all tickets",
       "empty": "No open tickets for this contract.",
       "meta": "{category} · opened on {date} by {name}"
+    },
+    "review": {
+      "providerFallback": "the provider",
+      "open": {
+        "title": "How was the service from {provider}?",
+        "description": "Tap the stars to start. You have until {date}.",
+        "daysLeft": "{count, plural, =0 {last day} one {# day left} other {# days left}}"
+      },
+      "reviewed": {
+        "title": "You rated {provider}",
+        "editableUntil": "You can edit your rating until {date}.",
+        "locked": "The time to edit this rating is over."
+      },
+      "closed": {
+        "title": "Rating of {provider}",
+        "description": "Rating this service is no longer available."
+      },
+      "edit": "Edit rating",
+      "averageLabel": "Average rating {score}",
+      "starLabel": "{count, plural, one {# star} other {# stars}}",
+      "startLabel": "Start the review with {count, plural, one {# star} other {# stars}}",
+      "criterionScore": "{criterion} {score}",
+      "quotedComment": "“{comment}”",
+      "scoreLabels": {
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Very good",
+        "5": "Excellent"
+      },
+      "created": "Rating sent.",
+      "updated": "Rating updated.",
+      "saveError": "Could not save the rating.",
+      "dialog": {
+        "title": "Rate {provider}",
+        "subtitle": "Ticket \"{ticket}\"",
+        "comment": "Comment (optional)",
+        "commentPlaceholder": "Tell what went well or what could improve.",
+        "commentCount": "{count}/{maximum}",
+        "createInfo": "You can rate until {date}. After sending, you can still edit it for 7 days. Your name is not shown to the provider or to other agencies.",
+        "updateInfo": "You can edit this rating until {date}.",
+        "cancel": "Cancel",
+        "createSubmit": "Send rating",
+        "updateSubmit": "Save changes"
+      },
+      "validation": {
+        "scoreRequired": "Give a rating from 1 to 5.",
+        "commentTooLong": "Use up to {maximum} characters."
+      },
+      "criteria": {
+        "QUALITY": {
+          "label": "Quality",
+          "help": "Was the work well done?"
+        },
+        "DEADLINE": {
+          "label": "Timeliness",
+          "help": "Did they keep to what was agreed?"
+        },
+        "PRICE": {
+          "label": "Price",
+          "help": "Was the price fair?"
+        },
+        "SERVICE": {
+          "label": "Service",
+          "help": "Were they polite and on time?"
+        },
+        "RESOLUTION": {
+          "label": "Resolution",
+          "help": "Was the problem solved?"
+        }
+      }
+    },
+    "providerRatings": {
+      "unrated": "No rating",
+      "averageLabel": "Average rating {average}",
+      "ticketCount": "{tickets, plural, one {# rated ticket} other {# rated tickets}}",
+      "bestRated": "Top rated",
+      "lowRatingBadge": "Low ratings in a row",
+      "title": "Ratings of {provider}",
+      "loading": "Loading ratings…",
+      "retry": "Try again",
+      "loadError": "Could not load the ratings.",
+      "empty": "This provider has no ratings yet.",
+      "counts": "{tickets, plural, one {# rated ticket} other {# rated tickets}} · {reviews, plural, one {# rating} other {# ratings}}",
+      "lowRatingAlert": "The last 2 ratings were low (average up to 2). Consider talking to the provider before the next ticket.",
+      "byCriterion": "By criterion",
+      "latestComments": "Latest comments",
+      "noComments": "No comments yet.",
+      "noScore": "—",
+      "close": "Close",
+      "authors": {
+        "OWNER": "Agency",
+        "RENTER": "Renter"
+      },
+      "audiences": {
+        "QUALITY": "agency",
+        "DEADLINE": "agency",
+        "PRICE": "agency",
+        "SERVICE": "renter",
+        "RESOLUTION": "renter"
+      }
     }
   },
   "finance": {

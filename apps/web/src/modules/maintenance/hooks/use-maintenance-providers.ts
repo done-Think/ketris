@@ -50,6 +50,19 @@ export function useMaintenanceProviderOptions(ticketId: string, search: string) 
   })
 }
 
+export function useMaintenanceProviderReviews(providerId: string) {
+  const { data: session, status } = useSession()
+  return useQuery({
+    queryKey: [
+      ...maintenanceProviderQueryKeys.reviews(session?.tenantId, providerId),
+      session?.user?.id,
+      session?.role,
+    ],
+    queryFn: () => maintenanceService.getProviderReviews(providerId),
+    enabled: status === 'authenticated' && Boolean(session?.user?.id && providerId),
+  })
+}
+
 export function useCreateMaintenanceProvider() {
   const client = useQueryClient()
   return useMutation({
