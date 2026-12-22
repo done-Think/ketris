@@ -176,7 +176,7 @@ describe('AgendaEventFormDialog', () => {
   })
 })
 
-it('preserva a edição local durante rerender e reinicializa somente ao reabrir', async () => {
+it('keeps the local edit during a rerender and resets only when reopened', async () => {
   const props = {
     open: true,
     propertyOptions,

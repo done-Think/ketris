@@ -84,6 +84,7 @@ export class PrismaRegistrationRepository implements RegistrationRepository {
                 slug,
                 accountType: input.accountType,
                 status: input.status,
+                trialEndsAt: input.trialEndsAt,
                 cnpj: documentKey(input.cnpj),
               },
               select: tenantSelect,

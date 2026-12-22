@@ -169,7 +169,7 @@ describe('DeactivateBrokerUseCase', () => {
 })
 
 describe('ActivateBrokerUseCase', () => {
-  it('não reativa o corretor quando a imobiliária atingiu o limite de corretores do plano', async () => {
+  it('does not reactivate the broker when the agency reached the plan broker limit', async () => {
     const repository = teamRepository(people)
     const planCapacity = teamPlanCapacity({
       assertCanAddBroker: vi.fn().mockRejectedValue(new PlanLimitReachedError('BROKERS')),
@@ -185,7 +185,7 @@ describe('ActivateBrokerUseCase', () => {
     expect(repository.activate).not.toHaveBeenCalled()
   })
 
-  it('reativa o corretor inativo quando o plano comporta e não consulta o plano para quem já está ativo', async () => {
+  it('reactivates an inactive broker when the plan has room and does not check the plan for an active broker', async () => {
     const repository = teamRepository(people)
     const planCapacity = teamPlanCapacity()
     const useCase = new ActivateBrokerUseCase(repository, planCapacity)

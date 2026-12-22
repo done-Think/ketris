@@ -116,7 +116,7 @@ describe('ApproveUserMembershipUseCase', () => {
     expect(result.membershipApprovedAt).not.toBeNull()
   })
 
-  it('não aprova quando a imobiliária atingiu o limite de corretores do plano', async () => {
+  it('does not approve when the agency reached the plan broker limit', async () => {
     const userRepository = {
       findById: vi.fn().mockResolvedValue(buildUser()),
       approveMembership: vi.fn(),
@@ -135,7 +135,7 @@ describe('ApproveUserMembershipUseCase', () => {
     expect(userRepository.approveMembership).not.toHaveBeenCalled()
   })
 
-  it('não consulta o plano para quem não gere a imobiliária nem para vínculo já aprovado', async () => {
+  it('does not check the plan for someone who does not manage the agency or for an already approved membership', async () => {
     const capacity = planCapacity()
     const approvedTarget = {
       findById: vi.fn().mockResolvedValue(buildUser({ membershipApprovedAt: new Date() })),

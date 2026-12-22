@@ -13,7 +13,9 @@ import FaceRetouchingNaturalOutlinedIcon from '@mui/icons-material/FaceRetouchin
 import FormatListBulletedRoundedIcon from '@mui/icons-material/FormatListBulletedRounded'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
+import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined'
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 
 import type { AppShellNavItem } from '@shared/types/app-shell'
 
@@ -85,6 +87,11 @@ export const appShellNavigationItems: readonly AppShellNavItem[] = [
     icon: BuildOutlinedIcon,
   },
   {
+    labelKey: 'ownerStatement',
+    href: '/dashboard/owner-statement',
+    icon: AccountBalanceWalletOutlinedIcon,
+  },
+  {
     labelKey: 'finance',
     href: '/dashboard/finance',
     icon: InsertChartOutlinedRoundedIcon,
@@ -94,5 +101,6 @@ export const appShellNavigationItems: readonly AppShellNavItem[] = [
     href: '/dashboard/finance/charges',
     icon: ReceiptLongOutlinedIcon,
   },
+  { labelKey: 'dataImport', href: '/dashboard/import', icon: UploadFileOutlinedIcon },
   { labelKey: 'plan', href: '/dashboard/plan', icon: WorkspacePremiumOutlinedIcon },
 ]

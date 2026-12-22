@@ -42,6 +42,7 @@ describe('restricted-role-access', () => {
     expect(access?.isAllowedPathname('/dashboard/contracts/abc')).toBe(true)
     expect(access?.isAllowedPathname('/dashboard/contracts/new')).toBe(false)
     expect(access?.isAllowedPathname('/crm')).toBe(false)
+    expect(access?.isAllowedPathname('/dashboard/owner-statement')).toBe(false)
     expect(access).toMatchObject({
       canManageProperties: false,
       canManageAgenda: true,
@@ -65,6 +66,8 @@ describe('restricted-role-access', () => {
     expect(access?.isAllowedPathname('/dashboard/contracts/new')).toBe(false)
     expect(access?.isAllowedPathname('/dashboard/finance')).toBe(false)
     expect(access?.isAllowedPathname('/crm/contacts')).toBe(false)
+    expect(access?.isAllowedPathname('/dashboard/owner-statement')).toBe(true)
+    expect(access?.navigationHrefs).toContain('/dashboard/owner-statement')
     expect(access?.navigationHrefs).toContain('/dashboard/finance/charges')
     expect(access).toMatchObject({
       canManageProperties: true,

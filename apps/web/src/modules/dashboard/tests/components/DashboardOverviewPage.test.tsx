@@ -93,7 +93,7 @@ describe('DashboardOverviewPage', () => {
     expect(dashboardService.getAgencyOverview).toHaveBeenCalledTimes(1)
   })
 
-  it('avisa o OWNER que a conta chegou no limite do plano', async () => {
+  it('warns the OWNER that the account reached the plan limit', async () => {
     renderPage('OWNER')
 
     expect(
@@ -103,7 +103,7 @@ describe('DashboardOverviewPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('não busca o plano para o corretor', async () => {
+  it('does not fetch the plan for the broker', async () => {
     renderPage('AGENT')
 
     expect(await screen.findByText('Visita ao apartamento Batel')).toBeInTheDocument()

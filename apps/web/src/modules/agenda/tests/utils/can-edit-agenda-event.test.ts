@@ -19,7 +19,7 @@ const scenarios = (['OWNER', 'AGENT', 'PROPERTY_OWNER', 'RENTER'] as const).flat
     ),
   ),
 )
-describe('permissões do frontend preservam as regras de Agenda do backend', () => {
+describe('frontend permissions keep the backend Agenda rules', () => {
   it('respects the server read-only flag for a broker participant', () => {
     const event = agendaEventFixture({
       readOnly: true,
@@ -47,7 +47,7 @@ describe('permissões do frontend preservam as regras de Agenda do backend', () 
       expect(canEditAgendaEvent({ role, userId: 'user' }, event)).toBe(allowed)
     },
   )
-  it('não libera edição sem evento ou identidade resolvida', () => {
+  it('does not allow editing without an event or a resolved identity', () => {
     expect(canEditAgendaEvent({ role: 'OWNER', userId: 'user' }, null)).toBe(false)
     expect(canEditAgendaEvent({}, agendaEventFixture())).toBe(false)
   })

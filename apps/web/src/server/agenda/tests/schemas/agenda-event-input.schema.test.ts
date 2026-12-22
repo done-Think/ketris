@@ -52,13 +52,13 @@ describe('createAgendaEventRequestSchema', () => {
     )
   })
 
-  it('aceita payload válido com propertyId', () => {
+  it('accepts a valid payload with propertyId', () => {
     const result = createAgendaEventRequestSchema.safeParse({ ...base, propertyId: 'property-1' })
 
     expect(result.success).toBe(true)
   })
 
-  it('aceita payload válido com propertyReference', () => {
+  it('accepts a valid payload with propertyReference', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyReference: 'Apto fora da carteira',
@@ -67,13 +67,13 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita quando nem propertyId nem propertyReference são informados', () => {
+  it('rejects when neither propertyId nor propertyReference is given', () => {
     const result = createAgendaEventRequestSchema.safeParse(base)
 
     expect(result.success).toBe(false)
   })
 
-  it('rejeita duração menor que 15 minutos', () => {
+  it('rejects a duration shorter than 15 minutes', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyId: 'property-1',
@@ -83,7 +83,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita visita (kind VISIT) com duração menor que 30 minutos', () => {
+  it('rejects a visit (kind VISIT) shorter than 30 minutes', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyId: 'property-1',
@@ -94,7 +94,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('aceita visita (kind VISIT) com duração de 30 minutos ou mais', () => {
+  it('accepts a visit (kind VISIT) of 30 minutes or more', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyId: 'property-1',
@@ -105,7 +105,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('não exige 30 minutos para outros tipos de evento', () => {
+  it('does not require 30 minutes for other event kinds', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyId: 'property-1',
@@ -116,7 +116,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita título muito curto', () => {
+  it('rejects a title that is too short', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyId: 'property-1',
@@ -126,7 +126,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('aceita ownerEmail e participantEmails opcionais', () => {
+  it('accepts optional ownerEmail and participantEmails', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyReference: 'Apto',
@@ -137,7 +137,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita e-mail de vínculo inválido', () => {
+  it('rejects an invalid link email', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyReference: 'Apto',
@@ -147,7 +147,7 @@ describe('createAgendaEventRequestSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejeita mais de 20 participantes', () => {
+  it('rejects more than 20 participants', () => {
     const result = createAgendaEventRequestSchema.safeParse({
       ...base,
       propertyReference: 'Apto',
@@ -159,26 +159,26 @@ describe('createAgendaEventRequestSchema', () => {
 })
 
 describe('updateAgendaEventRequestSchema', () => {
-  it('rejeita objeto vazio', () => {
+  it('rejects an empty object', () => {
     const result = updateAgendaEventRequestSchema.safeParse({})
 
     expect(result.success).toBe(false)
   })
 
-  it('aceita atualização parcial de um único campo', () => {
+  it('accepts a partial update of a single field', () => {
     const result = updateAgendaEventRequestSchema.safeParse({ status: 'PENDING' })
 
     expect(result.success).toBe(true)
   })
 
-  it('aceita ownerEmail null (remover dono) e participantEmails [] (remover todos)', () => {
+  it('accepts ownerEmail null (remove the owner) and participantEmails [] (remove all)', () => {
     expect(updateAgendaEventRequestSchema.safeParse({ ownerEmail: null }).success).toBe(true)
     expect(updateAgendaEventRequestSchema.safeParse({ participantEmails: [] }).success).toBe(true)
   })
 })
 
 describe('rescheduleAgendaEventRequestSchema', () => {
-  it('aceita apenas start, sem durationMinutes', () => {
+  it('accepts only start, without durationMinutes', () => {
     const result = rescheduleAgendaEventRequestSchema.safeParse({
       start: '2026-10-02T10:00:00.000Z',
     })
@@ -188,7 +188,7 @@ describe('rescheduleAgendaEventRequestSchema', () => {
 })
 
 describe('listAgendaEventsQuerySchema', () => {
-  it('aceita from e to válidos', () => {
+  it('accepts valid from and to', () => {
     const result = listAgendaEventsQuerySchema.safeParse({
       from: '2026-10-01T00:00:00.000Z',
       to: '2026-10-08T00:00:00.000Z',
@@ -197,7 +197,7 @@ describe('listAgendaEventsQuerySchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejeita quando from ou to estão ausentes', () => {
+  it('rejects when from or to is missing', () => {
     const result = listAgendaEventsQuerySchema.safeParse({ from: '2026-10-01T00:00:00.000Z' })
 
     expect(result.success).toBe(false)
@@ -205,7 +205,7 @@ describe('listAgendaEventsQuerySchema', () => {
 })
 
 describe('recordAgendaEventOutcomeRequestSchema', () => {
-  it('aceita visita realizada com interesse e apara as anotações', () => {
+  it('accepts a completed visit with interest and trims the notes', () => {
     expect(
       recordAgendaEventOutcomeRequestSchema.parse({
         outcome: 'COMPLETED',
@@ -215,13 +215,13 @@ describe('recordAgendaEventOutcomeRequestSchema', () => {
     ).toEqual({ outcome: 'COMPLETED', visitInterest: 'HIGH', notes: 'Quer proposta.' })
   })
 
-  it('aceita ausência do cliente sem interesse', () => {
+  it('accepts client absence without interest', () => {
     expect(recordAgendaEventOutcomeRequestSchema.parse({ outcome: 'NO_SHOW' })).toEqual({
       outcome: 'NO_SHOW',
     })
   })
 
-  it('recusa interesse quando o cliente não compareceu', () => {
+  it('rejects the interest when the client did not show up', () => {
     const result = recordAgendaEventOutcomeRequestSchema.safeParse({
       outcome: 'NO_SHOW',
       visitInterest: 'LOW',
@@ -236,13 +236,13 @@ describe('recordAgendaEventOutcomeRequestSchema', () => {
     { outcome: 'COMPLETED', visitInterest: 'VERY_HIGH' },
     { outcome: 'COMPLETED', notes: 'x'.repeat(10001) },
     { outcome: 'COMPLETED', status: 'COMPLETED' },
-  ])('recusa corpo inválido %o', (body) => {
+  ])('rejects the invalid body %o', (body) => {
     expect(recordAgendaEventOutcomeRequestSchema.safeParse(body).success).toBe(false)
   })
 })
 
-describe('updateAgendaEventRequestSchema e os status de resultado', () => {
-  it.each(['COMPLETED', 'NO_SHOW'])('não deixa a edição definir o status %s', (status) => {
+describe('updateAgendaEventRequestSchema and the outcome statuses', () => {
+  it.each(['COMPLETED', 'NO_SHOW'])('does not let an edit set the status %s', (status) => {
     expect(updateAgendaEventRequestSchema.safeParse({ status }).success).toBe(false)
   })
 })

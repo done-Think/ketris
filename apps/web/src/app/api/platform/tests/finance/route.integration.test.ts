@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
 import { NextRequest } from 'next/server'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
 import { monthBoundsInTimeZone } from '@server/platform/domain/platform-calendar'
 import { JosePlatformTokenService } from '@server/platform/infrastructure/jose-platform-token.service'
+import { PrismaPlatformTenantRepository } from '@server/platform/infrastructure/prisma-platform-tenant.repository'
 
 import { GET } from '../../finance/route'
 import { GET as getOverview } from '../../overview/route'
@@ -36,6 +37,7 @@ describe('GET /api/platform/finance (integration)', () => {
   })
 
   afterAll(async () => {
+    vi.restoreAllMocks()
     await prisma.tenant.deleteMany({ where: { id: { in: tenantIds } } })
     await prisma.platformAdmin.delete({ where: { id: actorId } })
     await prisma.$disconnect()
@@ -112,6 +114,13 @@ describe('GET /api/platform/finance (integration)', () => {
   it('measures churn from the history: reactivating neither changes the base nor erases the cancellation', async () => {
     const month = monthBoundsInTimeZone(new Date())
     const beforeMonth = new Date(month.start.getTime() - 30 * 24 * 60 * 60 * 1000)
+    const churnTenantIds = new Set<string>()
+    const findMany = PrismaPlatformTenantRepository.prototype.findMany
+    vi.spyOn(PrismaPlatformTenantRepository.prototype, 'findMany').mockImplementation(
+      async function (this: PrismaPlatformTenantRepository) {
+        return (await findMany.call(this)).filter((tenant) => churnTenantIds.has(tenant.id))
+      },
+    )
     const create = async (data: { status: 'ACTIVE' | 'CANCELED'; canceledAt?: Date }) => {
       const tenant = await prisma.tenant.create({
         data: {
@@ -122,6 +131,7 @@ describe('GET /api/platform/finance (integration)', () => {
         },
       })
       tenantIds.push(tenant.id)
+      churnTenantIds.add(tenant.id)
 
       return tenant
     }
@@ -156,7 +166,6 @@ describe('GET /api/platform/finance (integration)', () => {
       }
     }
 
-    // Tenants created by other test files are new this month, so they never enter the base.
     const baseline = await churnNumbers()
     const stays = await create({ status: 'ACTIVE' })
     const leaves = await create({ status: 'ACTIVE' })

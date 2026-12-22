@@ -12,6 +12,10 @@ import type {
   WaiveLateFeesFormValues,
 } from '../types/charge'
 import type { ApiCharge, ChargeListFilters, UpdateLateFeeSettingsPayload } from '../types/service'
+import type {
+  OwnerIncomeReportRequest,
+  OwnerStatementExportRequest,
+} from '../types/owner-statement'
 import {
   buildCreateChargePayload,
   buildUpdateChargePayload,
@@ -19,6 +23,7 @@ import {
   mapChargeListItemFromApi,
   mapHistoryEventFromApi,
 } from '../utils/charge-adapter'
+import { downloadFile } from '../utils/download-file'
 
 function useFinancialScope() {
   const { scope, tenantId, role } = useQueryScope()
@@ -91,6 +96,18 @@ export function useFinancialSummary(month?: string) {
     queryKey: financialQueryKeys.summary(tenantId, scope, month ?? null),
     queryFn: () => financialService.getSummary(month),
     enabled: enabled && role === 'OWNER',
+    meta: { scope },
+    placeholderData: keepPreviousInScope(scope),
+  })
+}
+
+export function useOwnerStatement(month: string) {
+  const { tenantId, scope, enabled } = useFinancialScope()
+
+  return useQuery({
+    queryKey: financialQueryKeys.ownerStatement(tenantId, scope, month),
+    queryFn: () => financialService.getOwnerStatement(month),
+    enabled,
     meta: { scope },
     placeholderData: keepPreviousInScope(scope),
   })
@@ -203,6 +220,23 @@ export function useDownloadChargeReceipt(chargeId: string) {
   return useMutation({
     mutationFn: (receiptId: string) => financialService.downloadReceipt(chargeId, receiptId),
     onSuccess: ({ url }) => window.location.assign(url),
+  })
+}
+
+export function useExportOwnerStatement() {
+  return useMutation({
+    mutationFn: (request: OwnerStatementExportRequest) =>
+      financialService.exportOwnerStatement(request),
+    onSuccess: (blob, { month, format }) =>
+      downloadFile(blob, `extrato-proprietario-${month}.${format}`),
+  })
+}
+
+export function useDownloadOwnerIncomeReport() {
+  return useMutation({
+    mutationFn: (request: OwnerIncomeReportRequest) =>
+      financialService.downloadOwnerIncomeReport(request),
+    onSuccess: (blob, { year }) => downloadFile(blob, `informe-rendimentos-${year}.pdf`),
   })
 }
 

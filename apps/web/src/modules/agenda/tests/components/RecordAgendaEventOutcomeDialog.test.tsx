@@ -27,7 +27,7 @@ function renderDialog(event: AgendaEvent, isPending = false) {
 }
 
 describe('RecordAgendaEventOutcomeDialog', () => {
-  it('pede o interesse do cliente só para visita realizada', async () => {
+  it('asks for the client interest only for a completed visit', async () => {
     const { onConfirm } = renderDialog(agendaEventFixture({ apiKind: 'VISIT', title: 'Visita' }))
 
     expect(screen.getByText('Como foi “Visita”?')).toBeVisible()
@@ -45,7 +45,7 @@ describe('RecordAgendaEventOutcomeDialog', () => {
     )
   })
 
-  it('não oferece ausência de cliente em evento interno', () => {
+  it('does not offer client absence for an internal event', () => {
     renderDialog(agendaEventFixture({ internal: true, apiKind: 'MEETING' }))
 
     expect(screen.getByRole('button', { name: 'Realizado' })).toBeVisible()
@@ -53,7 +53,7 @@ describe('RecordAgendaEventOutcomeDialog', () => {
     expect(screen.queryByText('Interesse do cliente')).not.toBeInTheDocument()
   })
 
-  it('abre a correção com o resultado já registrado', () => {
+  it('opens the correction with the outcome already recorded', () => {
     renderDialog(
       agendaEventFixture({
         apiKind: 'VISIT',
@@ -71,7 +71,7 @@ describe('RecordAgendaEventOutcomeDialog', () => {
     expect(screen.getByLabelText('Anotações (opcional)')).toHaveValue('Quer proposta.')
   })
 
-  it('trava os campos enquanto salva', () => {
+  it('locks the fields while saving', () => {
     const { onClose } = renderDialog(agendaEventFixture({ apiKind: 'MEETING' }), true)
 
     expect(screen.getByRole('button', { name: 'Realizado' })).toBeDisabled()

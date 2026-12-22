@@ -15,6 +15,7 @@ import type {
   ChargeResponse,
   CreateChargePayload,
   ApiLateFeeSettings,
+  ApiOwnerStatement,
   FinancialSummary,
   ListChargesResponse,
   RegisterChargePaymentPayload,
@@ -22,6 +23,10 @@ import type {
   UpdateLateFeeSettingsPayload,
   WaiveChargeLateFeesPayload,
 } from '../types/service'
+import type {
+  OwnerIncomeReportRequest,
+  OwnerStatementExportRequest,
+} from '../types/owner-statement'
 
 export class FinancialService extends BaseService {
   private readonly path = '/financial'
@@ -127,10 +132,28 @@ export class FinancialService extends BaseService {
     })
   }
 
+  exportOwnerStatement({ month, locale, format }: OwnerStatementExportRequest): Promise<Blob> {
+    return this.http.get<Blob>(`${this.path}/owner-statement/export`, {
+      params: { month, locale, format },
+      responseType: 'blob',
+    })
+  }
+
+  downloadOwnerIncomeReport({ year, locale }: OwnerIncomeReportRequest): Promise<Blob> {
+    return this.http.get<Blob>(`${this.path}/owner-statement/income-report`, {
+      params: { year: String(year), locale },
+      responseType: 'blob',
+    })
+  }
+
   getSummary(month?: string): Promise<FinancialSummary> {
     return this.http.get<FinancialSummary>(`${this.path}/summary`, {
       params: month ? { month } : undefined,
     })
+  }
+
+  getOwnerStatement(month: string): Promise<ApiOwnerStatement> {
+    return this.http.get<ApiOwnerStatement>(`${this.path}/owner-statement`, { params: { month } })
   }
 
   getLateFeeSettings(): Promise<ApiLateFeeSettings> {
