@@ -6517,6 +6517,7 @@ export interface components {
       | 'MAINTENANCE_OPENED'
       | 'MAINTENANCE_UPDATED'
       | 'MAINTENANCE_COMPLETED'
+      | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
     NotificationPreference: {
       email: boolean
       inApp: boolean

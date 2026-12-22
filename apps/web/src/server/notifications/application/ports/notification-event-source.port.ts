@@ -24,9 +24,15 @@ export interface MaintenanceEventData {
   renterUserIds: string[]
 }
 
+export interface MaintenanceProviderEventData {
+  tenantId: string
+  providerName: string
+}
+
 /** Reads what the notices of each event need, so the modules that raise events only send an id. */
 export interface NotificationEventSource {
   proposal(id: string): Promise<ProposalEventData | null>
   contract(id: string): Promise<ContractEventData | null>
   maintenance(id: string): Promise<MaintenanceEventData | null>
+  maintenanceProvider(id: string): Promise<MaintenanceProviderEventData | null>
 }

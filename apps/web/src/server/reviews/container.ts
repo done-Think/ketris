@@ -6,6 +6,7 @@ import { GetSourceReviewUseCase } from './application/use-cases/get-source-revie
 import { GetPublicReviewRatingsUseCase } from './application/use-cases/get-public-review-ratings.use-case'
 import { GetTenantReviewSummariesUseCase } from './application/use-cases/get-tenant-review-summaries.use-case'
 import { GetTenantReviewRatingsUseCase } from './application/use-cases/get-tenant-review-ratings.use-case'
+import { ListSubjectReviewAveragesUseCase } from './application/use-cases/list-subject-review-averages.use-case'
 import { ListReviewCommentsUseCase } from './application/use-cases/list-review-comments.use-case'
 import { UpdateReviewUseCase } from './application/use-cases/update-review.use-case'
 import { PrismaReviewRepository } from './infrastructure/prisma-review.repository'
@@ -24,4 +25,5 @@ export const reviewsContainer = {
   getTenantReviewSummariesUseCase: new GetTenantReviewSummariesUseCase(repository),
   getPublicReviewRatingsUseCase: new GetPublicReviewRatingsUseCase(repository),
   listReviewCommentsUseCase: new ListReviewCommentsUseCase(repository),
+  listSubjectReviewAveragesUseCase: new ListSubjectReviewAveragesUseCase(repository),
 }

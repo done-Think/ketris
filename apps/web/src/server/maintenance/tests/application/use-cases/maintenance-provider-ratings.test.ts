@@ -55,6 +55,7 @@ function reviews(summaries: SubjectReviewSummary[] = []): MaintenanceProviderRev
       .mockResolvedValue([
         { id: 'r1', comment: 'Rápido.', authorRole: 'RENTER', score: 5, createdAt: at },
       ]),
+    averages: vi.fn().mockResolvedValue([]),
   }
 }
 

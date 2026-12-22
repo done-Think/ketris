@@ -67,6 +67,10 @@
       "maintenanceCompleted": {
         "title": "Maintenance ticket completed",
         "message": "The ticket \"{ticket}\" for {property} was completed."
+      },
+      "maintenanceProviderLowRatings": {
+        "title": "Provider with low ratings in a row",
+        "message": "Provider {provider} got {count} low ratings in a row. Check the reviews before calling them again."
       }
     },
     "email": {
@@ -89,7 +93,8 @@
         "CONTRACT_EXPIRING": "Contract about to expire",
         "MAINTENANCE_OPENED": "Maintenance ticket opened",
         "MAINTENANCE_UPDATED": "Maintenance ticket updated",
-        "MAINTENANCE_COMPLETED": "Maintenance ticket completed"
+        "MAINTENANCE_COMPLETED": "Maintenance ticket completed",
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Provider with low ratings in a row"
       }
     }
   },

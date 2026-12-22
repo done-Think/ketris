@@ -146,3 +146,52 @@ describe('UpdateMaintenanceTicketReviewUseCase', () => {
     expect(reviews.update).not.toHaveBeenCalled()
   })
 })
+
+describe('alerta de notas baixas depois de avaliar ou editar', () => {
+  it('confere a sequência do prestador avaliado, no tenant do chamado, depois de gravar', async () => {
+    const reviews = reviewsPort()
+    const alerts = { reviewChanged: vi.fn() }
+
+    await new RateMaintenanceTicketUseCase(repository(), reviews, alerts).execute({
+      ...renter,
+      ticketId: ticket.id,
+      ...rating,
+    })
+
+    expect(alerts.reviewChanged).toHaveBeenCalledWith({
+      tenantId: 'tenant-1',
+      providerId: 'provider-1',
+      reviewId: 'review-1',
+      previousAverage: null,
+    })
+  })
+
+  it('compara com a nota de antes da edição', async () => {
+    const reviews = reviewsPort()
+    const alerts = { reviewChanged: vi.fn() }
+
+    await new UpdateMaintenanceTicketReviewUseCase(repository(), reviews, alerts).execute({
+      ...renter,
+      ticketId: ticket.id,
+      ...rating,
+    })
+
+    expect(alerts.reviewChanged).toHaveBeenCalledWith(
+      expect.objectContaining({ reviewId: 'review-1', previousAverage: 4.5 }),
+    )
+  })
+
+  it('não confere nada quando a avaliação é recusada', async () => {
+    const reviews = { ...reviewsPort(), create: vi.fn().mockRejectedValue(new Error('refused')) }
+    const alerts = { reviewChanged: vi.fn() }
+
+    await expect(
+      new RateMaintenanceTicketUseCase(repository(), reviews, alerts).execute({
+        ...renter,
+        ticketId: ticket.id,
+        ...rating,
+      }),
+    ).rejects.toThrow('refused')
+    expect(alerts.reviewChanged).not.toHaveBeenCalled()
+  })
+})

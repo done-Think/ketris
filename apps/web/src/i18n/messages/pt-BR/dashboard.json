@@ -67,6 +67,10 @@
       "maintenanceCompleted": {
         "title": "Chamado de manutenção concluído",
         "message": "O chamado \"{ticket}\" em {property} foi concluído."
+      },
+      "maintenanceProviderLowRatings": {
+        "title": "Prestador com notas baixas seguidas",
+        "message": "O prestador {provider} recebeu {count} notas baixas seguidas. Veja as avaliações antes de chamá-lo de novo."
       }
     },
     "email": {
@@ -89,7 +93,8 @@
         "CONTRACT_EXPIRING": "Contrato perto do vencimento",
         "MAINTENANCE_OPENED": "Chamado de manutenção aberto",
         "MAINTENANCE_UPDATED": "Chamado de manutenção atualizado",
-        "MAINTENANCE_COMPLETED": "Chamado de manutenção concluído"
+        "MAINTENANCE_COMPLETED": "Chamado de manutenção concluído",
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Prestador com notas baixas seguidas"
       }
     }
   },

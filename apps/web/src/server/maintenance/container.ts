@@ -29,11 +29,13 @@ import { UploadMaintenanceTicketAttachmentUseCase } from './application/use-case
 import type { MaintenanceProviderReviews } from './application/ports/maintenance-provider-reviews.port'
 import type { MaintenanceTicketReviews } from './application/ports/maintenance-ticket-reviews.port'
 import { MaintenanceReviewSource } from './application/maintenance-review-source'
+import { ProviderLowRatingAlerts } from './application/provider-low-rating-alerts'
 import { JoseMaintenanceUploadTickets } from './infrastructure/jose-maintenance-upload-tickets'
 import { PrismaMaintenanceProviderRepository } from './infrastructure/prisma-maintenance-provider.repository'
 import { PrismaMaintenanceTicketRepository } from './infrastructure/prisma-maintenance-ticket.repository'
 import { S3MaintenanceAttachmentStorage } from './infrastructure/s3-maintenance-attachment-storage'
 import { SharpImageSanitizer } from '@server/shared/images/sharp-image-sanitizer'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 
 const maintenanceTicketRepository = new PrismaMaintenanceTicketRepository(
   (transaction, actor, input) =>
@@ -59,6 +61,8 @@ const maintenanceEvents = {
     notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_UPDATED', actorId),
   completed: (ticketId: string, actorId: string) =>
     notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_COMPLETED', actorId),
+  providerRatedLow: (providerId: string, lowRatings: number) =>
+    notificationEvents.maintenanceProviderLowRatings(providerId, lowRatings),
 }
 
 const maintenanceReviewSources = [new MaintenanceReviewSource(maintenanceTicketRepository)]
@@ -85,7 +89,18 @@ const maintenanceProviderReviews: MaintenanceProviderReviews = {
       actor,
       subject: { type: 'MAINTENANCE_PROVIDER', id: providerId },
     }),
+  averages: (tenantId, providerId) =>
+    reviewsContainer.listSubjectReviewAveragesUseCase.execute({
+      tenantId,
+      subject: { type: 'MAINTENANCE_PROVIDER', id: providerId },
+    }),
 }
+
+const providerLowRatingAlerts = new ProviderLowRatingAlerts(
+  maintenanceProviderReviews,
+  maintenanceEvents,
+  failureReporter,
+)
 
 export const maintenanceContainer = {
   prepareMaintenanceAttachmentUploadUseCase: new PrepareMaintenanceAttachmentUploadUseCase(
@@ -141,10 +156,12 @@ export const maintenanceContainer = {
   rateMaintenanceTicketUseCase: new RateMaintenanceTicketUseCase(
     maintenanceTicketRepository,
     maintenanceTicketReviews,
+    providerLowRatingAlerts,
   ),
   updateMaintenanceTicketReviewUseCase: new UpdateMaintenanceTicketReviewUseCase(
     maintenanceTicketRepository,
     maintenanceTicketReviews,
+    providerLowRatingAlerts,
   ),
   updateMaintenanceTicketUseCase: new UpdateMaintenanceTicketUseCase(
     maintenanceTicketRepository,

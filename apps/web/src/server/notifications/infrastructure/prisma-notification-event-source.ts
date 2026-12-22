@@ -3,6 +3,7 @@ import { prisma } from '@server/db/prisma'
 import type {
   ContractEventData,
   MaintenanceEventData,
+  MaintenanceProviderEventData,
   NotificationEventSource,
   ProposalEventData,
 } from '../application/ports/notification-event-source.port'
@@ -77,5 +78,13 @@ export class PrismaNotificationEventSource implements NotificationEventSource {
         party.userId ? [party.userId] : [],
       ),
     }
+  }
+
+  async maintenanceProvider(id: string): Promise<MaintenanceProviderEventData | null> {
+    const row = await prisma.maintenanceProvider.findUnique({
+      where: { id },
+      select: { tenantId: true, name: true },
+    })
+    return row ? { tenantId: row.tenantId, providerName: row.name } : null
   }
 }
