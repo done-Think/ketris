@@ -1,5 +1,7 @@
 import type {
+  CriterionRating,
   ReviewActor,
+  ReviewCommentView,
   ReviewCriterion,
   ReviewParticipation,
   ReviewScoreInput,
@@ -9,10 +11,13 @@ import type {
 } from '@server/reviews/public/reviews-container'
 
 import type { MaintenanceProviderRecord } from './maintenance-provider'
+import type { MaintenanceActor } from './maintenance-ticket'
 import type { MaintenanceTicketInput } from './use-case-inputs'
 
 export type {
+  CriterionRating,
   ReviewActor,
+  ReviewCommentView,
   ReviewCriterion,
   ReviewParticipation,
   ReviewScoreInput,
@@ -42,6 +47,16 @@ export interface MaintenanceProviderListPage {
 export interface MaintenanceProviderCandidate {
   id: string
   name: string
+}
+
+export interface GetMaintenanceProviderReviewsInput extends MaintenanceActor {
+  providerId: string
+}
+
+export interface MaintenanceProviderReviewsView {
+  rating: MaintenanceProviderRating
+  criteria: CriterionRating[]
+  comments: ReviewCommentView[]
 }
 
 export interface MaintenanceTicketRatingInput extends MaintenanceTicketInput {

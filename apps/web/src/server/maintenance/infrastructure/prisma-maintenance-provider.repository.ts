@@ -135,6 +135,11 @@ export class PrismaMaintenanceProviderRepository implements MaintenanceProviderR
     return rows.map(toMaintenanceProvider)
   }
 
+  async find(tenantId: string, id: string) {
+    const row = await prisma.maintenanceProvider.findFirst({ where: { id, tenantId } })
+    return row ? toMaintenanceProvider(row) : null
+  }
+
   create(actor: MaintenanceActor, tenantId: string, provider: MaintenanceProvider) {
     return prisma.$transaction((tx) => resolveMaintenanceProvider(tx, actor, tenantId, provider))
   }

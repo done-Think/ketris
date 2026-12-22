@@ -1,6 +1,7 @@
 import { prisma } from '@server/db/prisma'
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { GET as providerReviews } from '../../providers/[id]/reviews/route'
 import { GET as listProviders } from '../../providers/route'
 import { POST as rate } from '../../tickets/[id]/review/route'
 import { setupMaintenanceIntegration } from '../fixtures/maintenance-api'
@@ -88,5 +89,47 @@ describe('/api/maintenance provider ratings (database integration)', () => {
         name.replace(`${prefix} `, ''),
       ),
     ).toEqual(['Beto', 'Caio', 'Ana', 'Duda'])
+  })
+
+  it('shows the provider detail without author names to the agency team only', async () => {
+    const { ana } = await catalog()
+    const read = (token: string, id = ana.id) =>
+      providerReviews(request(`providers/${id}/reviews`, 'GET', token), context(id))
+
+    const response = await read(env.fixture.agent.token)
+    expect(response.status).toBe(200)
+    const detail = await response.json()
+    expect(detail).toMatchObject({
+      rating: { average: 4, reviewCount: 2, reviewedTicketCount: 1 },
+      criteria: [
+        { criterion: 'QUALITY', average: 3, count: 1 },
+        { criterion: 'DEADLINE', average: 3, count: 1 },
+        { criterion: 'PRICE', average: 3, count: 1 },
+        { criterion: 'SERVICE', average: 5, count: 1 },
+        { criterion: 'RESOLUTION', average: 5, count: 1 },
+      ],
+    })
+    expect(detail.comments).toEqual([
+      expect.objectContaining({ comment: 'Muito educado.', authorRole: 'RENTER', score: 5 }),
+      expect.objectContaining({ comment: 'Demorou, mas resolveu.', authorRole: 'OWNER', score: 3 }),
+    ])
+    expect(JSON.stringify(detail)).not.toContain(env.fixture.renter.email)
+    expect(Object.keys(detail.comments[0]).sort()).toEqual([
+      'authorRole',
+      'comment',
+      'createdAt',
+      'id',
+      'score',
+    ])
+
+    for (const token of [env.fixture.owner.token, env.fixture.renter.token])
+      expect((await read(token)).status).toBe(403)
+    for (const response of [
+      await read(env.other.admin.token),
+      await read(env.fixture.admin.token, 'missing'),
+    ]) {
+      expect(response.status).toBe(404)
+      expect((await response.json()).error.code).toBe('MAINTENANCE_PROVIDER_NOT_FOUND')
+    }
   })
 })

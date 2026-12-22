@@ -3403,6 +3403,17 @@
         },
         "required": ["upload", "token"]
       },
+      "MaintenanceProviderRating": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "average": { "type": "number", "nullable": true },
+          "reviewCount": { "type": "integer" },
+          "reviewedTicketCount": { "type": "integer" },
+          "lowRatingAlert": { "type": "boolean" }
+        },
+        "required": ["average", "reviewCount", "reviewedTicketCount", "lowRatingAlert"]
+      },
       "MaintenanceProviderRecord": {
         "type": "object",
         "properties": {
@@ -3418,17 +3429,6 @@
         "required": ["name", "id", "active", "createdAt", "updatedAt"],
         "additionalProperties": false
       },
-      "MaintenanceProviderRating": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "average": { "type": "number", "nullable": true },
-          "reviewCount": { "type": "integer" },
-          "reviewedTicketCount": { "type": "integer" },
-          "lowRatingAlert": { "type": "boolean" }
-        },
-        "required": ["average", "reviewCount", "reviewedTicketCount", "lowRatingAlert"]
-      },
       "MaintenanceProviderListItem": {
         "allOf": [
           { "$ref": "#/components/schemas/MaintenanceProviderRecord" },
@@ -3441,6 +3441,43 @@
             "additionalProperties": false
           }
         ]
+      },
+      "ReviewCriterion": {
+        "type": "string",
+        "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+      },
+      "MaintenanceProviderReviewsResponse": {
+        "type": "object",
+        "properties": {
+          "rating": { "$ref": "#/components/schemas/MaintenanceProviderRating" },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion": { "$ref": "#/components/schemas/ReviewCriterion" },
+                "average": { "type": "number", "nullable": true },
+                "count": { "type": "integer" }
+              },
+              "required": ["criterion", "average", "count"]
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "comment": { "type": "string" },
+                "authorRole": { "type": "string", "enum": ["OWNER", "RENTER"] },
+                "score": { "type": "number", "nullable": true },
+                "createdAt": { "type": "string" }
+              },
+              "required": ["id", "comment", "authorRole", "score", "createdAt"]
+            }
+          }
+        },
+        "required": ["rating", "criteria", "comments"]
       },
       "MaintenanceProvidersResponse": {
         "type": "object",
@@ -3712,6 +3749,93 @@
         ]
       },
       "MaintenanceTicketPriority": { "type": "string", "enum": ["NORMAL", "HIGH", "URGENT"] },
+      "ReviewScore": {
+        "type": "object",
+        "properties": {
+          "criterion": { "$ref": "#/components/schemas/ReviewCriterion" },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 }
+        },
+        "required": ["criterion", "score"],
+        "additionalProperties": false
+      },
+      "MaintenanceTicketReview": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["MAINTENANCE_PROVIDER"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["MAINTENANCE_TICKET"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "status": { "type": "string", "enum": ["PUBLISHED", "HIDDEN"] },
+          "score": { "type": "number", "nullable": true },
+          "scores": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewScore" } },
+          "comment": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "editableUntil": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "subject",
+          "source",
+          "status",
+          "score",
+          "scores",
+          "comment",
+          "createdAt",
+          "updatedAt",
+          "editableUntil"
+        ]
+      },
+      "MaintenanceTicketReviewRequest": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewScore" },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "comment": { "type": "string", "nullable": true }
+        },
+        "required": ["scores"],
+        "additionalProperties": false
+      },
+      "MaintenanceTicketReviewResponse": {
+        "type": "object",
+        "properties": { "review": { "$ref": "#/components/schemas/MaintenanceTicketReview" } },
+        "required": ["review"]
+      },
+      "MaintenanceTicketReviewStatus": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewCriterion" }
+          },
+          "reviewableUntil": { "type": "string", "nullable": true },
+          "canReview": { "type": "boolean" },
+          "review": {
+            "allOf": [
+              { "$ref": "#/components/schemas/MaintenanceTicketReview" },
+              { "nullable": true }
+            ]
+          }
+        },
+        "required": ["criteria", "reviewableUntil", "canReview", "review"]
+      },
       "MaintenanceTicketsResponse": {
         "type": "object",
         "properties": {
@@ -6579,93 +6703,6 @@
         "type": "object",
         "properties": { "token": { "type": "string", "minLength": 1, "maxLength": 10000 } },
         "required": ["token"],
-        "additionalProperties": false
-      },
-      "ReviewCriterion": {
-        "type": "string",
-        "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
-      },
-      "ReviewScore": {
-        "type": "object",
-        "properties": {
-          "criterion": { "$ref": "#/components/schemas/ReviewCriterion" },
-          "score": { "type": "integer", "minimum": 1, "maximum": 5 }
-        },
-        "required": ["criterion", "score"],
-        "additionalProperties": false
-      },
-      "MaintenanceTicketReview": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": { "type": "string" },
-          "subject": {
-            "type": "object",
-            "properties": {
-              "type": { "type": "string", "enum": ["MAINTENANCE_PROVIDER"] },
-              "id": { "type": "string" }
-            },
-            "required": ["type", "id"]
-          },
-          "source": {
-            "type": "object",
-            "properties": {
-              "type": { "type": "string", "enum": ["MAINTENANCE_TICKET"] },
-              "id": { "type": "string" }
-            },
-            "required": ["type", "id"]
-          },
-          "status": { "type": "string", "enum": ["PUBLISHED", "HIDDEN"] },
-          "score": { "type": "number", "nullable": true },
-          "scores": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewScore" } },
-          "comment": { "type": "string", "nullable": true },
-          "createdAt": { "type": "string" },
-          "updatedAt": { "type": "string" },
-          "editableUntil": { "type": "string" }
-        },
-        "required": [
-          "id",
-          "subject",
-          "source",
-          "status",
-          "score",
-          "scores",
-          "comment",
-          "createdAt",
-          "updatedAt",
-          "editableUntil"
-        ]
-      },
-      "MaintenanceTicketReviewStatus": {
-        "type": "object",
-        "properties": {
-          "criteria": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/ReviewCriterion" }
-          },
-          "reviewableUntil": { "type": "string", "nullable": true },
-          "canReview": { "type": "boolean" },
-          "review": { "$ref": "#/components/schemas/MaintenanceTicketReview" }
-        },
-        "required": ["criteria", "reviewableUntil", "canReview", "review"]
-      },
-      "MaintenanceTicketReviewResponse": {
-        "type": "object",
-        "properties": { "review": { "$ref": "#/components/schemas/MaintenanceTicketReview" } },
-        "required": ["review"]
-      },
-      "MaintenanceTicketReviewRequest": {
-        "type": "object",
-        "properties": {
-          "scores": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/ReviewScore" },
-            "minItems": 1,
-            "maxItems": 5
-          },
-          "comment": { "type": "string", "nullable": true }
-        },
-        "required": ["scores"],
         "additionalProperties": false
       },
       "MaintenanceAttachmentUpload": {
@@ -18588,6 +18625,64 @@
           "503": { "description": "Storage indisponível." }
         },
         "operationId": "getMaintenanceMediaByKey"
+      }
+    },
+    "/maintenance/providers/{id}/reviews": {
+      "get": {
+        "tags": ["Maintenance"],
+        "summary": "Mostra a nota do prestador, a nota por critério e os últimos comentários",
+        "description": "Só para a gestão e os corretores do tenant do prestador, inclusive prestador inativo. Conta só avaliações publicadas e não removidas do próprio tenant. Os comentários (até 5, mais recentes primeiro) trazem só o papel de quem avaliou, nunca o nome.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avaliações do prestador.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaintenanceProviderReviewsResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Papel sem acesso às notas da imobiliária.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Prestador inexistente ou de outra imobiliária (MAINTENANCE_PROVIDER_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getMaintenanceProvidersByIdReviews"
       }
     },
     "/maintenance/tickets/{id}/review": {

@@ -10,6 +10,8 @@ import {
   reviewCommentLength,
 } from '@shared/contracts/reviews/review-limits'
 
+import { maintenanceProviderRatingSchema } from './maintenance-provider.schema'
+
 export const reviewCriterionSchema = z.enum(REVIEW_CRITERIA).openapi('ReviewCriterion')
 
 const reviewScoreSchema = z
@@ -62,3 +64,25 @@ export const maintenanceTicketReviewStatusSchema = z
     review: maintenanceTicketReviewSchema.nullable(),
   })
   .openapi('MaintenanceTicketReviewStatus')
+
+export const maintenanceProviderReviewsResponseSchema = z
+  .object({
+    rating: maintenanceProviderRatingSchema,
+    criteria: z.array(
+      z.object({
+        criterion: reviewCriterionSchema,
+        average: z.number().nullable(),
+        count: z.number().int(),
+      }),
+    ),
+    comments: z.array(
+      z.object({
+        id: z.string(),
+        comment: z.string(),
+        authorRole: z.enum(['OWNER', 'RENTER']),
+        score: z.number().nullable(),
+        createdAt: z.string(),
+      }),
+    ),
+  })
+  .openapi('MaintenanceProviderReviewsResponse')

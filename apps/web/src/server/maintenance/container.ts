@@ -11,6 +11,7 @@ import { CreateMaintenanceProviderUseCase } from './application/use-cases/create
 import { CreateMaintenanceTicketUseCase } from './application/use-cases/create-maintenance-ticket.use-case'
 import { DeleteMaintenanceTicketUseCase } from './application/use-cases/delete-maintenance-ticket.use-case'
 import { GetMaintenanceAttachmentUseCase } from './application/use-cases/get-maintenance-attachment.use-case'
+import { GetMaintenanceProviderReviewsUseCase } from './application/use-cases/get-maintenance-provider-reviews.use-case'
 import { GetMaintenanceTicketUseCase } from './application/use-cases/get-maintenance-ticket.use-case'
 import { GetMaintenanceTicketReviewUseCase } from './application/use-cases/get-maintenance-ticket-review.use-case'
 import { ListMaintenanceOptionsUseCase } from './application/use-cases/list-maintenance-options.use-case'
@@ -79,6 +80,11 @@ const maintenanceProviderReviews: MaintenanceProviderReviews = {
       subjectType: 'MAINTENANCE_PROVIDER',
       subjectIds: [...providerIds],
     }),
+  comments: (actor, providerId) =>
+    reviewsContainer.listReviewCommentsUseCase.execute({
+      actor,
+      subject: { type: 'MAINTENANCE_PROVIDER', id: providerId },
+    }),
 }
 
 export const maintenanceContainer = {
@@ -97,6 +103,10 @@ export const maintenanceContainer = {
   listMaintenanceProvidersUseCase: new ListMaintenanceProvidersUseCase(
     maintenanceProviderRepository,
     maintenanceTicketRepository,
+    maintenanceProviderReviews,
+  ),
+  getMaintenanceProviderReviewsUseCase: new GetMaintenanceProviderReviewsUseCase(
+    maintenanceProviderRepository,
     maintenanceProviderReviews,
   ),
   createMaintenanceProviderUseCase: new CreateMaintenanceProviderUseCase(
