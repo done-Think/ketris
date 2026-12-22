@@ -3,6 +3,8 @@ export type PublicBrokerListingSummary = components['schemas']['BrokerListingSum
 
 export type PublicBrokerProfile = components['schemas']['PublicBrokerProfile']
 
+export type RatedPublicBrokerProfile = components['schemas']['RatedBrokerProfile']
+
 export type ListBrokerProfilesResponse = components['schemas']['ListBrokersResponse']
 
 export type BrokerProfileResponse = components['schemas']['GetBrokerProfileResponse']

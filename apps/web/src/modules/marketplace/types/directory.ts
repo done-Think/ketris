@@ -1,11 +1,16 @@
 import type { ReactNode, RefObject } from 'react'
 
+import type { DirectorySort } from '@shared/contracts/marketplace/directory'
+
+import type { DirectoryRatingFilters } from './review-rating'
 import type { ViewMode } from './search'
 
 export type DirectoryQuery = {
   q?: string
   page: number
   pageSize: number
+  sort?: DirectorySort
+  minRating?: number
 }
 
 export type DirectoryPage<TItem> = {
@@ -15,7 +20,7 @@ export type DirectoryPage<TItem> = {
   pageSize: number
 }
 
-export type DirectoryListFilters = {
+export type DirectoryListFilters = DirectoryRatingFilters & {
   q: string
   pageSize: number
 }
@@ -25,6 +30,7 @@ export type UseDirectoryListParams<TApi, TItem> = {
   fetchPage: (query: DirectoryQuery) => Promise<DirectoryPage<TApi>>
   toItem: (item: TApi) => TItem
   pageSize: number
+  ratingFilters: DirectoryRatingFilters
 }
 
 export type UseDirectoryListResult<TItem> = {

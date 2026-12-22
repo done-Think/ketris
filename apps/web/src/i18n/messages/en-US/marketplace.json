@@ -196,6 +196,15 @@
       "title": "Represented listings",
       "viewAriaLabel": "View property {title}",
       "viewProperty": "View property"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "outOf": "out of {max}",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "distributionLabel": "Reviews by rating",
+      "rowLabel": "{stars} stars: {count}",
+      "note": "Ratings given by clients after visits with {name}.",
+      "empty": "No public rating yet. It shows up from 3 client reviews after visits."
     }
   },
   "propertyDetail": {
@@ -599,6 +608,18 @@
     "errors": {
       "searchQueryTooLong": "Search is too long",
       "visibleCountInvalid": "Invalid item count"
+    },
+    "rating": {
+      "sortLabel": "Sort by",
+      "sorts": {
+        "recent": "Most recent",
+        "rating": "Best rating",
+        "reviews": "Most reviewed"
+      },
+      "minRating": "{rating}★ or more",
+      "value": "{average} ({count})",
+      "noRating": "No rating yet",
+      "noRatingShort": "No rating"
     }
   },
   "mediaUpload": {

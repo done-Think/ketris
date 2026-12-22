@@ -105,6 +105,19 @@ describe.each([
     })
   })
 
+  it('sends the chosen order and the minimum rating, and leaves the default order out', async () => {
+    http.get.mockResolvedValue({ [listKey]: [], totalCount: 0, page: 1, pageSize: 12 })
+    const service = new Service(client())
+
+    await service.list({ page: 1, pageSize: 12, sort: 'rating', minRating: 4 })
+    expect(http.get).toHaveBeenLastCalledWith(publicPath, {
+      params: { page: 1, pageSize: 12, sort: 'rating', minRating: 4 },
+    })
+
+    await service.list({ page: 1, pageSize: 12, sort: 'recent' })
+    expect(http.get).toHaveBeenLastCalledWith(publicPath, { params: { page: 1, pageSize: 12 } })
+  })
+
   it('reads one public profile and the own profile, and saves and publishes the own one', async () => {
     const service = new Service(client())
     const profile = { id: 'x1' }

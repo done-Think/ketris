@@ -1,5 +1,6 @@
 'use client'
 
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { Box, Container } from '@mui/material'
 import { useTranslations } from 'next-intl'
 
@@ -14,6 +15,8 @@ import { MarketplaceHeader } from './MarketplaceHeader'
 import { BrokerProfileHero } from './profile/BrokerProfileHero'
 import { PublicProfileListings } from './profile/PublicProfileListings'
 import { PublicProfileMetrics } from './profile/PublicProfileMetrics'
+import { PublicProfileReviews } from './profile/PublicProfileReviews'
+import { useRatingText } from '../hooks/use-rating-text'
 import { PublicProfileSidebar } from './profile/PublicProfileSidebar'
 import { styles } from '../styles/public-profile-page.styles'
 
@@ -24,6 +27,7 @@ export function BrokerPublicProfilePage({
 }: BrokerPublicProfilePageProps) {
   const t = useTranslations('marketplace')
   const { footerColumns, legalLinks } = useMarketplaceNavigation()
+  const ratingText = useRatingText()
   const accentColor = broker.primaryColor ?? brand.magenta[500]
   const representedListings = buildProfileListings(broker.highlightedListings)
 
@@ -47,7 +51,17 @@ export function BrokerPublicProfilePage({
               metrics={[
                 { label: t('publicProfile.metrics.active'), value: broker.activeListings },
                 { label: t('publicProfile.metrics.closed'), value: broker.dealsClosed },
+                {
+                  label: t('publicProfile.metrics.rating'),
+                  value: ratingText(broker.rating, 'noRatingShort'),
+                  icon: StarRoundedIcon,
+                },
               ]}
+            />
+            <PublicProfileReviews
+              accentColor={accentColor}
+              summary={broker.reviewSummary}
+              subjectName={broker.name}
             />
           </Box>
 

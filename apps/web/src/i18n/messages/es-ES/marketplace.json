@@ -196,6 +196,15 @@
       "title": "Inmuebles representados",
       "viewAriaLabel": "Ver inmueble {title}",
       "viewProperty": "Ver inmueble"
+    },
+    "reviews": {
+      "title": "Valoraciones",
+      "outOf": "de {max}",
+      "count": "{count, plural, one {# valoración} other {# valoraciones}}",
+      "distributionLabel": "Valoraciones por nota",
+      "rowLabel": "{stars} estrellas: {count}",
+      "note": "Notas dadas por clientes después de visitas con {name}.",
+      "empty": "Todavía sin nota pública. Aparece a partir de 3 valoraciones de clientes después de visitas."
     }
   },
   "propertyDetail": {
@@ -599,6 +608,18 @@
     "errors": {
       "searchQueryTooLong": "La búsqueda es demasiado larga",
       "visibleCountInvalid": "Cantidad de elementos inválida"
+    },
+    "rating": {
+      "sortLabel": "Ordenar por",
+      "sorts": {
+        "recent": "Más recientes",
+        "rating": "Mejor nota",
+        "reviews": "Más valoradas"
+      },
+      "minRating": "{rating}★ o más",
+      "value": "{average} ({count})",
+      "noRating": "Sin nota todavía",
+      "noRatingShort": "Sin nota"
     }
   },
   "mediaUpload": {

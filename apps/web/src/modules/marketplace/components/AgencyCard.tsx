@@ -5,6 +5,7 @@ import { Box, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/m
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/navigation'
@@ -13,6 +14,7 @@ import type { AgencyCardProps } from '../types/agency'
 import { buildPublicProfileHref } from '../utils/property-links'
 import { AgencyAdaptiveBrandHeader } from './AgencyAdaptiveBrandHeader'
 import { DirectoryCardMetrics } from './directory/DirectoryCardMetrics'
+import { useRatingText } from '../hooks/use-rating-text'
 import {
   styles,
   getCardContentStyles,
@@ -24,6 +26,7 @@ import {
 
 export function AgencyCard(agency: AgencyCardProps) {
   const t = useTranslations('marketplace.directory.cards')
+  const ratingText = useRatingText()
   const profileLinkRef = useRef<HTMLAnchorElement | null>(null)
   const isListView = agency.viewMode === 'list'
 
@@ -72,8 +75,8 @@ export function AgencyCard(agency: AgencyCardProps) {
             <DirectoryCardMetrics
               gridTemplateColumns={
                 isListView
-                  ? { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, minmax(160px, 0.28fr))' }
-                  : 'repeat(2, minmax(0, 1fr))'
+                  ? { xs: 'repeat(3, minmax(0, 1fr))', md: 'repeat(3, minmax(140px, 0.24fr))' }
+                  : 'repeat(3, minmax(0, 1fr))'
               }
               labelFontWeight={700}
               metrics={[
@@ -83,6 +86,11 @@ export function AgencyCard(agency: AgencyCardProps) {
                   icon: ApartmentOutlinedIcon,
                 },
                 { label: t('team'), value: agency.brokersCount, icon: GroupsOutlinedIcon },
+                {
+                  label: t('rating'),
+                  value: ratingText(agency.rating, 'noRatingShort'),
+                  icon: StarRoundedIcon,
+                },
               ]}
               valueFontWeight={700}
             />

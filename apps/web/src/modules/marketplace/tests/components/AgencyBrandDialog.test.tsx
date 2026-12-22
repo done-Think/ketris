@@ -54,6 +54,7 @@ function buildAgency(values: AgencyBrandFormValues): AgencyProfile {
     responseTime: null,
     yearsInMarket: null,
     rating: null,
+    reviewSummary: null,
     phone: null,
     email: null,
     summary: null,

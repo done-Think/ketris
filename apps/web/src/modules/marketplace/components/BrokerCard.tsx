@@ -3,6 +3,7 @@
 import { type MouseEvent, useRef } from 'react'
 import { Avatar, Box, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/navigation'
@@ -10,6 +11,7 @@ import { Link } from '@/i18n/navigation'
 import type { BrokerCardProps } from '../types/broker'
 import { buildPublicProfileHref } from '../utils/property-links'
 import { DirectoryCardMetrics } from './directory/DirectoryCardMetrics'
+import { useRatingText } from '../hooks/use-rating-text'
 import {
   styles,
   getCardContentStyles,
@@ -19,6 +21,7 @@ import {
 
 export function BrokerCard(brokerCardProps: BrokerCardProps) {
   const t = useTranslations('marketplace.directory.cards')
+  const ratingText = useRatingText()
   const profileLinkRef = useRef<HTMLAnchorElement | null>(null)
   const isListView = brokerCardProps.viewMode === 'list'
 
@@ -81,6 +84,11 @@ export function BrokerCard(brokerCardProps: BrokerCardProps) {
               {
                 label: t('properties'),
                 value: t('activeProperties', { count: brokerCardProps.activeListings }),
+              },
+              {
+                label: t('rating'),
+                value: ratingText(brokerCardProps.rating, 'noRatingShort'),
+                icon: StarRoundedIcon,
               },
             ]}
             valueFontWeight={900}

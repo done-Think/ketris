@@ -4,9 +4,11 @@ import { Box, Container } from '@mui/material'
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined'
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { useTranslations } from 'next-intl'
 
 import { SiteFooter } from '@shared/components/layout'
+import { brand } from '@shared/theme/tokens'
 
 import { useMarketplaceNavigation } from '../hooks/use-marketplace-navigation'
 import type { AgencyPublicProfilePageProps } from '../types/agency'
@@ -17,6 +19,8 @@ import { AgencyHighlightedTeam } from './profile/AgencyHighlightedTeam'
 import { AgencyProfileHero } from './profile/AgencyProfileHero'
 import { PublicProfileListings } from './profile/PublicProfileListings'
 import { PublicProfileMetrics } from './profile/PublicProfileMetrics'
+import { PublicProfileReviews } from './profile/PublicProfileReviews'
+import { useRatingText } from '../hooks/use-rating-text'
 import { PublicProfileSidebar } from './profile/PublicProfileSidebar'
 import { styles } from '../styles/public-profile-page.styles'
 
@@ -27,6 +31,7 @@ export function AgencyPublicProfilePage({
 }: AgencyPublicProfilePageProps) {
   const t = useTranslations('marketplace')
   const { footerColumns, legalLinks } = useMarketplaceNavigation()
+  const ratingText = useRatingText()
   const representedListings = buildProfileListings(agency.featuredListings)
 
   return (
@@ -66,7 +71,17 @@ export function AgencyPublicProfilePage({
                       },
                     ]
                   : []),
+                {
+                  label: t('publicProfile.metrics.rating'),
+                  value: ratingText(agency.rating, 'noRatingShort'),
+                  icon: StarRoundedIcon,
+                },
               ]}
+            />
+            <PublicProfileReviews
+              accentColor={agency.brand.primaryColor ?? brand.magenta[500]}
+              summary={agency.reviewSummary}
+              subjectName={agency.name}
             />
             <AgencyHighlightedTeam brand={agency.brand} team={agency.teamHighlights} />
           </Box>
