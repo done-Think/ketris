@@ -2,6 +2,7 @@ import 'server-only'
 
 import { notificationEvents } from '@server/notifications/public/notify'
 import { contractsContainer } from '@server/contracts/public/contracts-container'
+import { reviewsContainer } from '@server/reviews/public/reviews-container'
 import { randomUUID } from 'node:crypto'
 import { ActOnMaintenanceTicketUseCase } from './application/use-cases/act-on-maintenance-ticket.use-case'
 import { AddMaintenanceTicketNoteUseCase } from './application/use-cases/add-maintenance-ticket-note.use-case'
@@ -11,16 +12,21 @@ import { CreateMaintenanceTicketUseCase } from './application/use-cases/create-m
 import { DeleteMaintenanceTicketUseCase } from './application/use-cases/delete-maintenance-ticket.use-case'
 import { GetMaintenanceAttachmentUseCase } from './application/use-cases/get-maintenance-attachment.use-case'
 import { GetMaintenanceTicketUseCase } from './application/use-cases/get-maintenance-ticket.use-case'
+import { GetMaintenanceTicketReviewUseCase } from './application/use-cases/get-maintenance-ticket-review.use-case'
 import { ListMaintenanceOptionsUseCase } from './application/use-cases/list-maintenance-options.use-case'
 import { ListMaintenanceProvidersUseCase } from './application/use-cases/list-maintenance-providers.use-case'
 import { ListMaintenanceTicketActivitiesUseCase } from './application/use-cases/list-maintenance-ticket-activities.use-case'
 import { ListMaintenanceTicketsUseCase } from './application/use-cases/list-maintenance-tickets.use-case'
 import { PrepareMaintenanceAttachmentUploadUseCase } from './application/use-cases/prepare-maintenance-attachment-upload.use-case'
+import { RateMaintenanceTicketUseCase } from './application/use-cases/rate-maintenance-ticket.use-case'
 import { RegularizeMaintenanceLinksUseCase } from './application/use-cases/regularize-maintenance-links.use-case'
 import { ResolveMaintenanceTicketUseCase } from './application/use-cases/resolve-maintenance-ticket.use-case'
 import { UpdateMaintenanceProviderUseCase } from './application/use-cases/update-maintenance-provider.use-case'
 import { UpdateMaintenanceTicketUseCase } from './application/use-cases/update-maintenance-ticket.use-case'
+import { UpdateMaintenanceTicketReviewUseCase } from './application/use-cases/update-maintenance-ticket-review.use-case'
 import { UploadMaintenanceTicketAttachmentUseCase } from './application/use-cases/upload-maintenance-ticket-attachment.use-case'
+import type { MaintenanceTicketReviews } from './application/ports/maintenance-ticket-reviews.port'
+import { MaintenanceReviewSource } from './application/maintenance-review-source'
 import { JoseMaintenanceUploadTickets } from './infrastructure/jose-maintenance-upload-tickets'
 import { PrismaMaintenanceProviderRepository } from './infrastructure/prisma-maintenance-provider.repository'
 import { PrismaMaintenanceTicketRepository } from './infrastructure/prisma-maintenance-ticket.repository'
@@ -51,6 +57,18 @@ const maintenanceEvents = {
     notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_UPDATED', actorId),
   completed: (ticketId: string, actorId: string) =>
     notificationEvents.maintenanceChanged(ticketId, 'MAINTENANCE_COMPLETED', actorId),
+}
+
+const maintenanceReviewSources = [new MaintenanceReviewSource(maintenanceTicketRepository)]
+const getTicketReview = reviewsContainer.getSourceReviewUseCase(maintenanceReviewSources)
+const createTicketReview = reviewsContainer.createReviewUseCase(maintenanceReviewSources)
+
+const maintenanceTicketReviews: MaintenanceTicketReviews = {
+  find: (actor, ticketId) =>
+    getTicketReview.execute({ actor, source: { type: 'MAINTENANCE_TICKET', id: ticketId } }),
+  create: ({ ticketId, ...review }) =>
+    createTicketReview.execute({ ...review, source: { type: 'MAINTENANCE_TICKET', id: ticketId } }),
+  update: (change) => reviewsContainer.updateReviewUseCase.execute(change),
 }
 
 export const maintenanceContainer = {
@@ -95,6 +113,18 @@ export const maintenanceContainer = {
   ),
   listMaintenanceTicketsUseCase: new ListMaintenanceTicketsUseCase(maintenanceTicketRepository),
   getMaintenanceTicketUseCase: new GetMaintenanceTicketUseCase(maintenanceTicketRepository),
+  getMaintenanceTicketReviewUseCase: new GetMaintenanceTicketReviewUseCase(
+    maintenanceTicketRepository,
+    maintenanceTicketReviews,
+  ),
+  rateMaintenanceTicketUseCase: new RateMaintenanceTicketUseCase(
+    maintenanceTicketRepository,
+    maintenanceTicketReviews,
+  ),
+  updateMaintenanceTicketReviewUseCase: new UpdateMaintenanceTicketReviewUseCase(
+    maintenanceTicketRepository,
+    maintenanceTicketReviews,
+  ),
   updateMaintenanceTicketUseCase: new UpdateMaintenanceTicketUseCase(
     maintenanceTicketRepository,
     maintenanceEvents,

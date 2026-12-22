@@ -5,6 +5,8 @@ import type { ReviewRepository } from '../application/ports/review-repository.po
 import { ReviewAlreadyExistsError } from '../domain/errors'
 import type {
   AuthoredReviewQuery,
+  AuthoredSourceReview,
+  AuthoredSourceReviewQuery,
   NewReview,
   ReviewChanges,
   ReviewComment,
@@ -58,6 +60,21 @@ export class PrismaReviewRepository implements ReviewRepository {
       include: reviewInclude,
     })
     return row ? toReviewRecord(row) : null
+  }
+
+  async findAuthoredBySource(
+    query: AuthoredSourceReviewQuery,
+  ): Promise<AuthoredSourceReview | null> {
+    const row = await prisma.review.findFirst({
+      where: {
+        ...sourceColumns(query.source),
+        subjectType: query.subjectType,
+        authorUserId: query.authorUserId,
+        ...(query.tenantId === null ? {} : { tenantId: query.tenantId }),
+      },
+      include: reviewInclude,
+    })
+    return row ? { record: toReviewRecord(row), removed: row.deletedAt !== null } : null
   }
 
   async update(changes: ReviewChanges): Promise<ReviewRecord | null> {

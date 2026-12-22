@@ -3,7 +3,8 @@ export type {
   ReviewActor,
   ReviewParticipation,
   ReviewView,
+  SourceReviewView,
   SubjectRating,
 } from '../types/review-application'
-export type { ReviewCriterion } from '../types/review'
+export type { ReviewCriterion, ReviewScoreInput } from '../types/review'
 export { reviewsContainer } from '../container'

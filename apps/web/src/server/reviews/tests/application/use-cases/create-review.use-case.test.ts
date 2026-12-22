@@ -99,6 +99,7 @@ describe('CreateReviewUseCase', () => {
   it.each([
     ['o chamado ainda não foi concluído', participation({ completedAt: null })],
     ['o papel não tem critério para avaliar', participation({ criteria: [] })],
+    ['o chamado não tem avaliado definido', participation({ subject: null })],
   ])('recusa quando %s', async (_, result) => {
     const { useCase, repository } = setup({ source: createTicketSource(result) })
 
