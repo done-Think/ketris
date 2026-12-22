@@ -17,7 +17,7 @@ import {
 const previewUrl = 'http://localhost/api/imports/contacts/preview'
 const commitUrl = 'http://localhost/api/imports/contacts'
 
-describe('/api/imports/contacts (integração)', () => {
+describe('/api/imports/contacts (integration)', () => {
   let tenantId: string
   let otherTenantId: string
   let ownerId: string

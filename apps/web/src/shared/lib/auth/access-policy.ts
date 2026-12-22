@@ -20,8 +20,10 @@ export type DashboardFeature =
   | 'agencyPublicProfile'
   | 'agenda'
   | 'maintenance'
+  | 'ownerStatement'
   | 'finance'
   | 'charges'
+  | 'dataImport'
   | 'plan'
 
 /**
@@ -42,8 +44,10 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agencyPublicProfile',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'finance',
     'charges',
+    'dataImport',
     'plan',
   ],
   SOLO_BROKER: [
@@ -58,7 +62,9 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'publicProfile',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'charges',
+    'dataImport',
     'plan',
   ],
   INDIVIDUAL_OWNER: [
@@ -71,7 +77,9 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'faceCheckMyVerifications',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'charges',
+    'dataImport',
     'plan',
   ],
   // The overview of a team broker is filled with their own leads and visits, not the agency's.
@@ -92,6 +100,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'properties',
     'contracts',
     'charges',
+    'ownerStatement',
     'maintenance',
     'agenda',
     'faceCheckMyVerifications',
@@ -136,8 +145,10 @@ export const dashboardFeatureHrefs = {
   agencyPublicProfile: '/dashboard/public-profile/agency',
   agenda: '/dashboard/agenda',
   maintenance: '/dashboard/maintenance',
+  ownerStatement: '/dashboard/owner-statement',
   finance: '/dashboard/finance',
   charges: '/dashboard/finance/charges',
+  dataImport: '/dashboard/import',
   plan: '/dashboard/plan',
 } as const satisfies Record<DashboardFeature, string>
 

@@ -6,7 +6,7 @@ import { enUS, esES, ptBR } from '@mui/x-data-grid/locales'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
-import { importPreviewPageSizes } from '../config/import-steps'
+import { importPreviewPageSizes, importRowStatusColors } from '../config/import-steps'
 import { styles } from '../styles/import-preview-grid.styles'
 import type { ImportPreviewGridProps, ImportPreviewGridRow } from '../types/data-import'
 
@@ -18,15 +18,11 @@ export function ImportPreviewGrid({ rows }: ImportPreviewGridProps) {
     () => [
       { field: 'rowNumber', headerName: t('rowNumber'), width: 90, type: 'number' },
       {
-        field: 'ready',
+        field: 'status',
         headerName: t('status'),
-        width: 130,
+        width: 140,
         renderCell: ({ row }) => (
-          <Chip
-            size="small"
-            color={row.ready ? 'success' : 'error'}
-            label={t(row.ready ? 'ready' : 'invalid')}
-          />
+          <Chip size="small" color={importRowStatusColors[row.status]} label={t(row.status)} />
         ),
       },
       {

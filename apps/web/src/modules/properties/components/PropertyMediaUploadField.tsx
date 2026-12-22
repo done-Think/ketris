@@ -1,4 +1,5 @@
-import { styles, getDropzoneStyles } from '../styles/property-media-upload-field.styles'
+import { dropzonePromptStyles, getDropzoneStyles } from '@shared/styles/dropzone.styles'
+import { styles } from '../styles/property-media-upload-field.styles'
 import { useCallback } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
 import { Box, Button, CircularProgress, IconButton, Stack, Typography } from '@mui/material'
@@ -143,16 +144,20 @@ function MediaDropzone({
           {isUploading ? (
             <CircularProgress size={iconSize.xl} />
           ) : (
-            <CloudUploadOutlinedIcon sx={styles.cloudUploadOutlinedIcon} />
+            <CloudUploadOutlinedIcon sx={dropzonePromptStyles.icon} />
           )}
-          <Typography sx={isDragReject ? styles.rejectTypography : styles.typography}>
+          <Typography
+            sx={isDragReject ? dropzonePromptStyles.rejectText : dropzonePromptStyles.text}
+          >
             {isUploading
               ? t('mediaUploading')
               : isDragReject
                 ? t('mediaDropzoneReject')
                 : t('mediaDropzone')}
           </Typography>
-          <Typography sx={isDragReject ? styles.rejectHint : styles.hint}>
+          <Typography
+            sx={isDragReject ? dropzonePromptStyles.rejectHint : dropzonePromptStyles.hint}
+          >
             {t('mediaDropzoneHint', { max: propertyMediaMaxSizeMb })}
           </Typography>
         </Stack>

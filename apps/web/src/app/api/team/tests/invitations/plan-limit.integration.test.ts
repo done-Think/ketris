@@ -12,7 +12,7 @@ import { POST as inviteBroker } from '../../invitations/route'
 
 const updatedAt = new Date('2026-12-01T00:00:00.000Z')
 
-describe('POST /api/team/invitations com o limite do plano (integração)', () => {
+describe('POST /api/team/invitations with the plan limit (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
   let extraUnitPrice = 0
@@ -86,7 +86,7 @@ describe('POST /api/team/invitations com o limite do plano (integração)', () =
     await prisma.$disconnect()
   })
 
-  it('recusa o convite quando a imobiliária já usa todos os corretores do plano', async () => {
+  it('refuses the invitation when the agency already uses all the brokers of the plan', async () => {
     extraUnitPrice = 0
     const full = await seedAgency(2)
 
@@ -100,7 +100,7 @@ describe('POST /api/team/invitations com o limite do plano (integração)', () =
     expect(await countBrokers(full.tenantId)).toBe(3)
   })
 
-  it('convida na outra imobiliária com vaga e para quando ela enche', async () => {
+  it('invites in the other agency while it has room and stops when it is full', async () => {
     extraUnitPrice = 0
     await seedAgency(2)
     const other = await seedAgency(1)
@@ -110,7 +110,7 @@ describe('POST /api/team/invitations com o limite do plano (integração)', () =
     expect(await countBrokers(other.tenantId)).toBe(3)
   })
 
-  it('não deixa pedidos de vínculo pendentes ocuparem a vaga do convite', async () => {
+  it('does not let pending membership requests take the invitation slot', async () => {
     extraUnitPrice = 0
     const agency = await seedAgency(1, 2)
 
@@ -118,7 +118,7 @@ describe('POST /api/team/invitations com o limite do plano (integração)', () =
     expect((await invite(agency.ownerToken)).status).toBe(409)
   })
 
-  it('convida além do incluído quando o plano cobra o corretor extra', async () => {
+  it('invites beyond the included brokers when the plan charges for the extra broker', async () => {
     extraUnitPrice = 19.99
     const full = await seedAgency(2)
 

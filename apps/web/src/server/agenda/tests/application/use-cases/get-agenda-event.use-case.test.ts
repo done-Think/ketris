@@ -24,7 +24,7 @@ function createDeps(overrides?: { findByScopeAndId?: AgendaEventRepository['find
 }
 
 describe('GetAgendaEventUseCase', () => {
-  it('consulta pelo escopo do tenant quando o ator é da equipe', async () => {
+  it('reads by the tenant scope when the actor is a team member', async () => {
     const deps = createDeps()
     const useCase = new GetAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -42,7 +42,7 @@ describe('GetAgendaEventUseCase', () => {
     )
   })
 
-  it('consulta pelo vínculo com o próprio usuário quando o ator é RENTER', async () => {
+  it('reads by the link to the actor user when the actor is a RENTER', async () => {
     const deps = createDeps()
     const useCase = new GetAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -61,9 +61,12 @@ describe('GetAgendaEventUseCase', () => {
   })
 
   it.each([
-    { actorRole: 'AGENT' as const, reason: 'evento inexistente ou de outro tenant' },
-    { actorRole: 'RENTER' as const, reason: 'evento sem vínculo com o locatário' },
-  ])('lança AgendaEventNotFoundError (404) para $actorPapel: $reason', async ({ actorRole }) => {
+    {
+      actorRole: 'AGENT' as const,
+      reason: 'an event that does not exist or belongs to another tenant',
+    },
+    { actorRole: 'RENTER' as const, reason: 'an event not linked to the renter' },
+  ])('throws AgendaEventNotFoundError (404) for $actorRole: $reason', async ({ actorRole }) => {
     const deps = createDeps({ findByScopeAndId: vi.fn().mockResolvedValue(null) })
     const useCase = new GetAgendaEventUseCase(deps.agendaEventRepository)
 

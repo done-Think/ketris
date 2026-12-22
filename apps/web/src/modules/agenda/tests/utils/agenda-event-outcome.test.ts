@@ -18,7 +18,7 @@ const agent = { role: 'AGENT' as const, userId: 'agent-1' }
 const owner = { role: 'OWNER' as const, userId: 'owner-1' }
 
 describe('canRecordAgendaEventOutcome', () => {
-  it('libera a equipe a partir do início do evento', () => {
+  it('lets the team record the outcome from the start of the event', () => {
     const event = agendaEventFixture()
 
     expect(canRecordAgendaEventOutcome(agent, event, startedAt)).toBe(true)
@@ -26,19 +26,19 @@ describe('canRecordAgendaEventOutcome', () => {
     expect(canRecordAgendaEventOutcome(agent, event, beforeStart)).toBe(false)
   })
 
-  it.each(['RENTER', 'PROPERTY_OWNER'] as const)('não libera %s', (role) => {
+  it.each(['RENTER', 'PROPERTY_OWNER'] as const)('does not let %s record the outcome', (role) => {
     const event = agendaEventFixture({ createdById: 'user-1', responsibleId: 'user-1' })
 
     expect(canRecordAgendaEventOutcome({ role, userId: 'user-1' }, event, startedAt)).toBe(false)
   })
 
-  it('segue a regra de edição: corretor não registra evento direcionado a outro', () => {
+  it('follows the edit rule: a broker cannot record the outcome of an event assigned to another broker', () => {
     const event = agendaEventFixture({ audience: 'ASSIGNED_AGENT', responsibleId: 'agent-2' })
 
     expect(canRecordAgendaEventOutcome(agent, event, startedAt)).toBe(false)
   })
 
-  it('só o gestor corrige um resultado já registrado, e evento cancelado nunca recebe', () => {
+  it('only the manager corrects a recorded outcome, and a cancelled event never gets one', () => {
     const closed = agendaEventFixture({ status: 'COMPLETED' })
 
     expect(canRecordAgendaEventOutcome(agent, closed, startedAt)).toBe(false)
@@ -50,8 +50,8 @@ describe('canRecordAgendaEventOutcome', () => {
   })
 })
 
-describe('status exibido', () => {
-  it('marca como aguardando resultado só depois do fim e enquanto não houver resultado', () => {
+describe('displayed status', () => {
+  it('marks the event as awaiting outcome only after it ends and while it has no outcome', () => {
     const event = agendaEventFixture()
 
     expect(isAgendaEventAwaitingOutcome(event, startedAt)).toBe(false)
@@ -67,7 +67,7 @@ describe('status exibido', () => {
 })
 
 describe('toRecordAgendaEventOutcomePayload', () => {
-  it('envia interesse só em visita realizada e omite anotações em branco', () => {
+  it('sends the interest only for a completed visit and omits blank notes', () => {
     const visit = agendaEventFixture({ apiKind: 'VISIT' })
 
     expect(
@@ -92,7 +92,7 @@ describe('toRecordAgendaEventOutcomePayload', () => {
 })
 
 describe('buildFollowUpFormValues', () => {
-  it('reaproveita cliente, telefone e imóvel cadastrado como follow-up', () => {
+  it('reuses the client, phone and registered property as a follow-up', () => {
     const event = agendaEventFixture({ propertyId: 'property-1', property: 'Studio' })
 
     expect(buildFollowUpFormValues(event, 'Retorno: Reunião', false)).toEqual({
@@ -105,7 +105,7 @@ describe('buildFollowUpFormValues', () => {
     })
   })
 
-  it('usa a referência livre quando não há imóvel cadastrado e mantém o destinatário para o gestor', () => {
+  it('uses the free-text reference when there is no registered property and keeps the recipient for the manager', () => {
     const event = agendaEventFixture({
       propertyId: null,
       property: 'Sítio da estrada velha',
@@ -124,7 +124,7 @@ describe('buildFollowUpFormValues', () => {
 })
 
 describe('getAgendaEventPresentation', () => {
-  it('troca o tom só quando o status exibido difere do status salvo', () => {
+  it('changes the tone only when the displayed status differs from the saved status', () => {
     const event = agendaEventFixture({ tone: 'primary' })
 
     expect(getAgendaEventPresentation(event, startedAt)).toMatchObject({

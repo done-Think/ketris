@@ -122,6 +122,31 @@ export const financialSummaryQuerySchema = z
   .strict()
   .openapi('FinancialSummaryQuery')
 
+export const ownerStatementQuerySchema = z
+  .object({ month: monthSchema.optional() })
+  .strict()
+  .openapi('OwnerStatementQuery')
+
+export const exportOwnerStatementQuerySchema = z
+  .object({
+    month: monthSchema,
+    format: z.enum(['csv', 'pdf']),
+    locale: z.enum(['pt-BR', 'en-US', 'es-ES']).default('pt-BR'),
+  })
+  .strict()
+  .openapi('ExportOwnerStatementQuery')
+
+export const ownerIncomeReportQuerySchema = z
+  .object({
+    year: z
+      .string()
+      .regex(/^\d{4}$/)
+      .transform(Number),
+    locale: z.enum(['pt-BR', 'en-US', 'es-ES']).default('pt-BR'),
+  })
+  .strict()
+  .openapi('OwnerIncomeReportQuery')
+
 export const exportChargesQuerySchema = z
   .object({ month: monthSchema, locale: z.enum(['pt-BR', 'en-US', 'es-ES']).default('pt-BR') })
   .strict()
