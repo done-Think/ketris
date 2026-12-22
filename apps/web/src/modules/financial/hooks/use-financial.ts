@@ -96,6 +96,18 @@ export function useFinancialSummary(month?: string) {
   })
 }
 
+export function useOwnerStatement(month: string) {
+  const { tenantId, scope, enabled } = useFinancialScope()
+
+  return useQuery({
+    queryKey: financialQueryKeys.ownerStatement(tenantId, scope, month),
+    queryFn: () => financialService.getOwnerStatement(month),
+    enabled,
+    meta: { scope },
+    placeholderData: keepPreviousInScope(scope),
+  })
+}
+
 export function useLateFeeSettings() {
   const { tenantId, enabled } = useFinancialScope()
 

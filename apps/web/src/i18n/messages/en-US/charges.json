@@ -298,5 +298,40 @@
       "reasonRequired": "Enter the reason (at least 3 characters)",
       "reasonTooLong": "Use up to 500 characters"
     }
+  },
+  "ownerStatement": {
+    "metadata": {
+      "metadataTitle": "Ketris | Owner statement",
+      "metadataDescription": "See what your properties earned in the month."
+    },
+    "title": "Owner statement",
+    "subtitle": "What your properties earned in the month, by payment date.",
+    "kpis": {
+      "received": "Received in the month",
+      "lateFees": "Late fees and interest received",
+      "open": "Open in the month"
+    },
+    "managedBy": "Managed by {agency}",
+    "contract": "Contract {code}",
+    "seeTickets": "See maintenance requests",
+    "receivedTitle": "Received",
+    "openTitle": "Open",
+    "noReceived": "No payments in this month.",
+    "noOpen": "Nothing open in this month.",
+    "columns": {
+      "code": "Charge",
+      "dueDate": "Due date",
+      "paidAt": "Payment",
+      "rent": "Rent",
+      "lateFees": "Late fees and interest",
+      "received": "Received",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "propertyTotal": "Total received for the property",
+    "emptyTitle": "No properties in this month",
+    "emptyDescription": "This page lists the properties you own: the ones the agency registered in your name and the contracts in which the agency linked your account as the landlord.",
+    "loadFailed": "We could not load the statement. Please try again.",
+    "retry": "Try again"
   }
 }

@@ -20,6 +20,7 @@ export type DashboardFeature =
   | 'agencyPublicProfile'
   | 'agenda'
   | 'maintenance'
+  | 'ownerStatement'
   | 'finance'
   | 'charges'
   | 'dataImport'
@@ -43,6 +44,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'agencyPublicProfile',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'finance',
     'charges',
     'dataImport',
@@ -60,6 +62,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'publicProfile',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'charges',
     'dataImport',
     'plan',
@@ -74,6 +77,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'faceCheckMyVerifications',
     'agenda',
     'maintenance',
+    'ownerStatement',
     'charges',
     'dataImport',
     'plan',
@@ -96,6 +100,7 @@ export const dashboardFeaturesByProfile: Record<AccessProfile, readonly Dashboar
     'properties',
     'contracts',
     'charges',
+    'ownerStatement',
     'maintenance',
     'agenda',
     'faceCheckMyVerifications',
@@ -140,6 +145,7 @@ export const dashboardFeatureHrefs = {
   agencyPublicProfile: '/dashboard/public-profile/agency',
   agenda: '/dashboard/agenda',
   maintenance: '/dashboard/maintenance',
+  ownerStatement: '/dashboard/owner-statement',
   finance: '/dashboard/finance',
   charges: '/dashboard/finance/charges',
   dataImport: '/dashboard/import',

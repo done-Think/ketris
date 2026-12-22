@@ -15,6 +15,7 @@ import type {
   ChargeResponse,
   CreateChargePayload,
   ApiLateFeeSettings,
+  ApiOwnerStatement,
   FinancialSummary,
   ListChargesResponse,
   RegisterChargePaymentPayload,
@@ -131,6 +132,10 @@ export class FinancialService extends BaseService {
     return this.http.get<FinancialSummary>(`${this.path}/summary`, {
       params: month ? { month } : undefined,
     })
+  }
+
+  getOwnerStatement(month: string): Promise<ApiOwnerStatement> {
+    return this.http.get<ApiOwnerStatement>(`${this.path}/owner-statement`, { params: { month } })
   }
 
   getLateFeeSettings(): Promise<ApiLateFeeSettings> {

@@ -47,6 +47,10 @@ export type FinancialUpcomingCharge = components['schemas']['FinancialUpcomingCh
 
 export type FinancialSummary = components['schemas']['FinancialSummary']
 
+export type ApiOwnerStatement = components['schemas']['OwnerStatement']
+
+export type ApiOwnerStatementProperty = components['schemas']['OwnerStatementProperty']
+
 export type ApiLateFeeSettings = components['schemas']['LateFeeSettings']
 
 export type UpdateLateFeeSettingsPayload = components['schemas']['UpdateLateFeeSettingsRequest']
