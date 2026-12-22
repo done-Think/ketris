@@ -4,7 +4,8 @@ export type {
   ReviewParticipation,
   ReviewView,
   SourceReviewView,
+  SubjectReviewSummary,
   SubjectRating,
 } from '../types/review-application'
-export type { ReviewCriterion, ReviewScoreInput } from '../types/review'
+export type { ReviewCriterion, ReviewRating, ReviewScoreInput } from '../types/review'
 export { reviewsContainer } from '../container'

@@ -126,6 +126,37 @@ export interface SubjectScores {
   reviewScores: number[][]
 }
 
+export interface PublishedReview {
+  id: string
+  sourceId: string
+  scores: ReviewScoreInput[]
+  createdAt: Date
+}
+
+export interface SubjectReviews {
+  subjectId: string
+  reviews: PublishedReview[]
+}
+
+export interface CriterionRating {
+  criterion: ReviewCriterion
+  average: number | null
+  count: number
+}
+
+export interface SubjectReviewSummary {
+  subjectId: string
+  rating: ReviewRating
+  sourceCount: number
+  criteria: CriterionRating[]
+  reviewAverages: number[]
+}
+
+export interface ReviewAverage {
+  reviewId: string
+  average: number
+}
+
 export interface SubjectScoresQuery {
   tenantId: string
   subjectType: ReviewSubjectType
