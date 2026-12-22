@@ -96,6 +96,8 @@ function createUseCase({
           }
         },
       ),
+    summarizeOpenInvoicesDueBefore: vi.fn(),
+    findInvoicesByTenant: vi.fn(),
   }
   const useCase = new MarkPlatformInvoicePaidUseCase(tenants, subscriptions, () => now)
 
