@@ -51,7 +51,7 @@ const receiptSelect = {
   createdAt: true,
 } as const
 
-const chargeInclude = {
+export const chargeInclude = {
   currentReceipt: { select: receiptSelect },
   contract: {
     include: {
@@ -77,7 +77,7 @@ const fieldColumns: Record<ChargeEditableField, string> = {
   dueDate: 'dueDate',
 }
 
-function buildPropertyAddress(
+export function buildPropertyAddress(
   address: { street: string; neighborhood: string; city: string } | null,
 ): string | null {
   if (!address) return null
@@ -87,7 +87,7 @@ function buildPropertyAddress(
   return parts.length > 0 ? parts.join(', ') : null
 }
 
-function toStoredCharge(charge: ChargeWithRelations): StoredCharge {
+export function toStoredCharge(charge: ChargeWithRelations): StoredCharge {
   const payer = charge.contract?.parties[0] ?? null
   const receipt = charge.currentReceipt
 

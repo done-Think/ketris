@@ -14,7 +14,7 @@ afterEach(async () => {
   tenantId = undefined
 })
 
-it('reserva o responsável atomicamente em duas criações simultâneas', async () => {
+it('reserves the responsible user atomically in two concurrent creations', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2031-03-01T08:00:00Z'))
   const data = await createAgendaFixture()
@@ -61,7 +61,7 @@ it('reserva o responsável atomicamente em duas criações simultâneas', async 
   expect(await prisma.agendaEvent.count({ where: { tenantId } })).toBe(1)
 })
 
-it('impede duas edições simultâneas de mover eventos distintos para o mesmo horário', async () => {
+it('prevents two concurrent edits from moving different events to the same time', async () => {
   const data = await createAgendaFixture()
   tenantId = data.tenantId
   const repository = new PrismaAgendaEventRepository()

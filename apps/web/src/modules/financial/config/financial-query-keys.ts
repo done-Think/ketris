@@ -27,6 +27,8 @@ export const financialQueryKeys = {
     [...financialQueryKeys.charges(tenantId), 'history', ...scope, chargeId] as const,
   summary: (tenantId: string, scope: QueryScope, month: string | null) =>
     [...financialQueryKeys.tenant(tenantId), 'summary', ...scope, month] as const,
+  ownerStatement: (tenantId: string, scope: QueryScope, month: string) =>
+    [...financialQueryKeys.tenant(tenantId), 'ownerStatement', ...scope, month] as const,
   lateFeeSettings: (tenantId: string) =>
     [...financialQueryKeys.tenant(tenantId), 'lateFeeSettings'] as const,
 }

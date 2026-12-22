@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { calendarDate, monthDate, monthKey, recentMonths } from '../../utils/month'
+import { calendarDate, monthDate, monthKey, recentMonths, recentYears } from '../../utils/month'
 
 describe('month utils', () => {
   it('builds the month key in São Paulo, whatever the UTC day is', () => {
@@ -13,6 +13,10 @@ describe('month utils', () => {
     expect(recentMonths('2026-02', 4)).toEqual(['2026-02', '2026-01', '2025-12', '2025-11'])
     expect(recentMonths('2026-12', 12)).toHaveLength(12)
     expect(recentMonths('2026-12', 12).at(-1)).toBe('2026-01')
+  })
+
+  it('lists recent calendar years, newest first', () => {
+    expect(recentYears('2027-01', 3)).toEqual([2027, 2026, 2025])
   })
 
   it('parses month and calendar dates at noon UTC to avoid day shifts', () => {

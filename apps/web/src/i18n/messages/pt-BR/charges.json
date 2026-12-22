@@ -65,6 +65,8 @@
     "reverseFailed": "Não foi possível estornar o pagamento.",
     "downloadFailed": "Não foi possível baixar o comprovante.",
     "exportFailed": "Não foi possível exportar as cobranças.",
+    "statementExportFailed": "Não foi possível baixar o extrato.",
+    "incomeReportFailed": "Não foi possível baixar o informe de rendimentos.",
     "notFound": "Cobrança não encontrada.",
     "contractNotFound": "Contrato não encontrado.",
     "alreadySettled": "Esta cobrança já foi paga ou cancelada.",
@@ -298,5 +300,44 @@
       "reasonRequired": "Informe o motivo (mínimo de 3 caracteres)",
       "reasonTooLong": "Use até 500 caracteres"
     }
+  },
+  "ownerStatement": {
+    "metadata": {
+      "metadataTitle": "Ketris | Extrato do proprietário",
+      "metadataDescription": "Acompanhe o que seus imóveis renderam no mês."
+    },
+    "title": "Extrato do proprietário",
+    "subtitle": "O que seus imóveis renderam no mês, pela data do pagamento.",
+    "kpis": {
+      "received": "Recebido no mês",
+      "lateFees": "Multa e juros recebidos",
+      "open": "Em aberto no mês"
+    },
+    "managedBy": "Administrado por {agency}",
+    "contract": "Contrato {code}",
+    "seeTickets": "Ver chamados",
+    "downloadCsv": "Baixar CSV",
+    "downloadPdf": "Baixar PDF",
+    "incomeReport": "Informe de rendimentos",
+    "incomeReportYear": "Ano-calendário {year}",
+    "receivedTitle": "Recebido",
+    "openTitle": "Em aberto",
+    "noReceived": "Nenhum pagamento neste mês.",
+    "noOpen": "Nada em aberto neste mês.",
+    "columns": {
+      "code": "Cobrança",
+      "dueDate": "Vencimento",
+      "paidAt": "Pagamento",
+      "rent": "Aluguel",
+      "lateFees": "Multa e juros",
+      "received": "Recebido",
+      "amount": "Valor",
+      "status": "Situação"
+    },
+    "propertyTotal": "Total recebido no imóvel",
+    "emptyTitle": "Nenhum imóvel neste mês",
+    "emptyDescription": "Aqui aparecem os imóveis em que você é o proprietário: os cadastrados em seu nome pela imobiliária e os contratos em que a imobiliária vinculou a sua conta como locador.",
+    "loadFailed": "Não foi possível carregar o extrato. Tente novamente.",
+    "retry": "Tentar novamente"
   }
 }
