@@ -6678,6 +6678,104 @@
         "required": ["lateFeeRate", "monthlyInterestRate"],
         "additionalProperties": false
       },
+      "OwnerStatementReceivedCharge": {
+        "type": "object",
+        "properties": {
+          "chargeId": { "type": "string" },
+          "code": { "type": "string" },
+          "contractCode": { "type": "string", "nullable": true },
+          "dueDate": { "type": "string" },
+          "paidAt": { "type": "string" },
+          "rent": { "type": "number" },
+          "lateFees": { "type": "number" },
+          "received": { "type": "number" }
+        },
+        "required": [
+          "chargeId",
+          "code",
+          "contractCode",
+          "dueDate",
+          "paidAt",
+          "rent",
+          "lateFees",
+          "received"
+        ]
+      },
+      "OwnerStatementOpenCharge": {
+        "type": "object",
+        "properties": {
+          "chargeId": { "type": "string" },
+          "code": { "type": "string" },
+          "contractCode": { "type": "string", "nullable": true },
+          "dueDate": { "type": "string" },
+          "amount": { "type": "number" },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "PAID", "OVERDUE", "SCHEDULED", "CANCELED"],
+            "description": "OVERDUE não é gravada: é calculada para PENDING ou SCHEDULED com vencimento antes de hoje (America/Sao_Paulo)."
+          }
+        },
+        "required": ["chargeId", "code", "contractCode", "dueDate", "amount", "status"]
+      },
+      "OwnerStatementTotals": {
+        "type": "object",
+        "properties": {
+          "rent": { "type": "number" },
+          "lateFees": { "type": "number" },
+          "received": { "type": "number" },
+          "open": { "type": "number" }
+        },
+        "required": ["rent", "lateFees", "received", "open"],
+        "description": "rent: aluguel das cobranças pagas no mês; lateFees: multa e juros recebidos nelas; received: total recebido; open: cobranças em aberto que vencem no mês. Valores em BRL."
+      },
+      "OwnerStatementProperty": {
+        "type": "object",
+        "properties": {
+          "propertyId": { "type": "string" },
+          "propertyTitle": { "type": "string" },
+          "propertyAddress": { "type": "string", "nullable": true },
+          "agencyName": { "type": "string" },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "id": { "type": "string" }, "code": { "type": "string" } },
+              "required": ["id", "code"]
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OwnerStatementReceivedCharge" }
+          },
+          "open": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OwnerStatementOpenCharge" }
+          },
+          "totals": { "$ref": "#/components/schemas/OwnerStatementTotals" }
+        },
+        "required": [
+          "propertyId",
+          "propertyTitle",
+          "propertyAddress",
+          "agencyName",
+          "contracts",
+          "received",
+          "open",
+          "totals"
+        ]
+      },
+      "OwnerStatement": {
+        "type": "object",
+        "properties": {
+          "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+          "properties": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OwnerStatementProperty" }
+          },
+          "totals": { "$ref": "#/components/schemas/OwnerStatementTotals" }
+        },
+        "required": ["month", "properties", "totals"]
+      },
       "MaintenanceProviderResponse": {
         "type": "object",
         "properties": { "provider": { "$ref": "#/components/schemas/MaintenanceProviderRecord" } },
@@ -17568,6 +17666,205 @@
             "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
           }
         ]
+      }
+    },
+    "/financial/owner-statement": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Extrato do mês do proprietário, por imóvel e no total",
+        "description": "Para PROPERTY_OWNER (imóveis da própria conta em que é o dono e contratos em que está vinculado como Locador) e para OWNER (contratos de outras contas em que está vinculado como Locador). Considera só cobranças a receber: as pagas no mês (pela data do pagamento) e as em aberto que vencem no mês (America/Sao_Paulo). Imóveis com contrato ativo aparecem mesmo sem movimento. Datas no formato AAAA-MM-DD e valores em BRL.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Mês no formato AAAA-MM.",
+              "example": "2026-10"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Extrato.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OwnerStatement" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialOwnerStatement"
+      }
+    },
+    "/financial/owner-statement/export": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Baixa o extrato do mês do proprietário em CSV ou PDF",
+        "description": "Mesmo conteúdo e mesmo acesso de GET /financial/owner-statement. CSV com uma linha por cobrança, separador \";\", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8. PDF A4 com os totais do mês e um bloco por imóvel. O locale muda cabeçalhos e rótulos.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Mês no formato AAAA-MM.",
+              "example": "2026-10"
+            },
+            "required": true,
+            "name": "month",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "string", "enum": ["csv", "pdf"] },
+            "required": true,
+            "name": "format",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "default": "pt-BR" },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arquivo do extrato.",
+            "content": {
+              "text/csv": { "schema": { "type": "string" } },
+              "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialOwnerStatementExport"
+      }
+    },
+    "/financial/owner-statement/income-report": {
+      "get": {
+        "tags": ["Financial"],
+        "summary": "Baixa em PDF o informe anual de rendimentos de aluguel do proprietário",
+        "description": "Mesmo acesso do extrato. Soma as cobranças a receber pagas no ano (pela data do pagamento, com multa e juros recebidos), por imóvel e por contrato, mês a mês. Mostra o nome do locatário com o CPF mascarado, como na tela do contrato. A taxa de administração sai zerada até a imobiliária passar a registrá-la. O locale muda os rótulos.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^\\d{4}$" },
+            "required": true,
+            "name": "year",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "default": "pt-BR" },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Informe em PDF.",
+            "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "400": {
+            "description": "Corpo, parâmetros ou query inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o informe.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Não foi possível acessar a proteção dos dados do contrato.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getFinancialOwnerStatementIncomeReport"
       }
     },
     "/contracts/{id}/inspections": {

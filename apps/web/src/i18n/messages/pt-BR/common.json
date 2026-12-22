@@ -52,6 +52,7 @@
     "agenda": "Agenda",
     "proposals": "Propostas",
     "maintenance": "Chamados",
+    "ownerStatement": "Extrato do proprietário",
     "finance": "Financeiro",
     "editProfile": "Editar perfil",
     "collapseMenu": "Recolher menu",
@@ -78,6 +79,7 @@
     "faceCheckSessions": "Sessões",
     "faceCheckSettings": "Configurações",
     "faceCheckMyVerifications": "Minhas verificações",
+    "dataImport": "Importar dados",
     "expandNavigationSection": "Expandir opções de {section}",
     "collapseNavigationSection": "Recolher opções de {section}"
   },

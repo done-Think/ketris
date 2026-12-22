@@ -28,7 +28,7 @@ const RENTER_VIEW_KEYS = [
 
 const PERIOD = 'from=2031-03-01T00:00:00.000Z&to=2031-03-08T00:00:00.000Z'
 
-describe('/api/agenda/events — leitura do RENTER por vínculo explícito (integração)', () => {
+describe('/api/agenda/events — RENTER read access by explicit link (integration)', () => {
   const tokenService = new JoseTokenService()
   const suffix = randomUUID()
   const tenantIds: string[] = []
@@ -236,8 +236,8 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
     await prisma.$disconnect()
   })
 
-  describe('listagem (GET /agenda/events)', () => {
-    it('dono lista somente o seu evento, na visão reduzida', async () => {
+  describe('list (GET /agenda/events)', () => {
+    it('the owner lists only their own event, in the reduced view', async () => {
       const { status, json } = await listAs(renterOwnerToken)
 
       expect(status).toBe(200)
@@ -246,21 +246,21 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(json.events[0].responsibleName).toBe(staff.name)
     })
 
-    it('participante lista somente o evento em que participa', async () => {
+    it('a participant lists only the event they take part in', async () => {
       const { status, json } = await listAs(renterParticipantToken)
 
       expect(status).toBe(200)
       expect(json.events.map((event: { id: string }) => event.id)).toEqual([participatedEventId])
     })
 
-    it('eventos de terceiros do mesmo tenant e de outro tenant não aparecem para o RENTER', async () => {
+    it('third-party events of the same tenant and of another tenant do not appear for the RENTER', async () => {
       const { status, json } = await listAs(renterOutsiderToken)
 
       expect(status).toBe(200)
       expect(json.events).toEqual([])
     })
 
-    it('a resposta do RENTER não expõe notas, contato do participante, e-mails nem IDs internos', async () => {
+    it('the RENTER response does not expose notes, participant contact, emails or internal IDs', async () => {
       const { json } = await listAs(renterOwnerToken)
       const serialized = JSON.stringify(json)
 
@@ -272,7 +272,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(serialized).not.toContain(agencyTenantId)
     })
 
-    it('mantém os filtros de período e responsável para o RENTER', async () => {
+    it('keeps the period and responsible user filters for the RENTER', async () => {
       const otherResponsible = await listAs(
         renterOwnerToken,
         `${PERIOD}&responsibleId=${otherStaffSameTenant.id}`,
@@ -290,7 +290,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(outsidePeriod.json.events).toEqual([])
     })
 
-    it('equipe continua vendo toda a agenda do próprio tenant, e só dele, na visão completa', async () => {
+    it('the team still sees the whole agenda of its own tenant, and only of it, in the full view', async () => {
       const { status, json } = await listAs(staffToken)
       const ids = json.events.map((event: { id: string }) => event.id)
 
@@ -306,8 +306,8 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
     })
   })
 
-  describe('consulta por ID (GET /agenda/events/{id})', () => {
-    it('dono e participante consultam o próprio evento', async () => {
+  describe('read by ID (GET /agenda/events/{id})', () => {
+    it('the owner and the participant read their own event', async () => {
       const owner = await getAs(renterOwnerToken, ownedEventId)
       const participant = await getAs(renterParticipantToken, participatedEventId)
 
@@ -318,11 +318,11 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
     })
 
     it.each([
-      ['evento de terceiros do mesmo tenant', () => thirdPartyEventId],
-      ['evento em que outro locatário participa', () => participatedEventId],
-      ['evento de outro tenant', () => otherTenantEventId],
-      ['ID inexistente', () => 'evento-inexistente'],
-    ])('retorna 404 para o RENTER em %s', async (_, eventId) => {
+      ['a third-party event of the same tenant', () => thirdPartyEventId],
+      ['an event another renter takes part in', () => participatedEventId],
+      ['an event of another tenant', () => otherTenantEventId],
+      ['an ID that does not exist', () => 'evento-inexistente'],
+    ])('returns 404 to the RENTER for %s', async (_, eventId) => {
       const { status, json } = await getAs(renterOwnerToken, eventId())
 
       expect(status).toBe(404)
@@ -330,13 +330,13 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(json.event).toBeUndefined()
     })
 
-    it('equipe de outro tenant não consulta evento desta imobiliária', async () => {
+    it('the team of another tenant cannot read an event of this agency', async () => {
       const { status } = await getAs(otherTenantStaffToken, ownedEventId)
 
       expect(status).toBe(404)
     })
 
-    it('equipe de outro tenant não edita nem altera vínculos de evento desta imobiliária', async () => {
+    it('the team of another tenant cannot edit an event of this agency or change its links', async () => {
       const { status } = await patchAs(otherTenantStaffToken, ownedEventId, {
         ownerEmail: renterOutsider.email,
         participantEmails: [renterOutsider.email],
@@ -354,8 +354,8 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
     })
   })
 
-  describe('gerenciamento pelo RENTER', () => {
-    it('RENTER não altera evento criado pela equipe, mesmo sendo o dono vinculado', async () => {
+  describe('management by the RENTER', () => {
+    it('the RENTER cannot change an event created by the team, even as the linked owner', async () => {
       const update = await patchAs(renterOwnerToken, ownedEventId, { title: 'Alterado' })
       const reschedule = await RESCHEDULE(
         request(
@@ -383,7 +383,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(stored.start.toISOString()).toBe('2031-03-03T13:00:00.000Z')
     })
 
-    it('RENTER não cria evento com imóvel avulso, só com o imóvel do contrato', async () => {
+    it('the RENTER cannot create an event with a free-text property, only with the contract property', async () => {
       const create = await createAs(renterOwnerToken, {
         title: 'Tentativa do locatário',
         start: '2031-03-06T13:00:00.000Z',
@@ -392,7 +392,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(create.status).toBe(409)
     })
 
-    it('RENTER cria evento no imóvel que aluga, na agenda da imobiliária, e edita o que criou', async () => {
+    it('the RENTER creates an event for the property they rent, in the agency agenda, and edits what they created', async () => {
       const property = await prisma.property.create({
         data: {
           tenantId: agencyTenantId,
@@ -463,8 +463,8 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
     })
   })
 
-  describe('vínculos por e-mail', () => {
-    it('equipe vincula dono RENTER do tenant compartilhado e participantes ao criar', async () => {
+  describe('links by email', () => {
+    it('the team links a RENTER owner of the shared tenant and participants on creation', async () => {
       const { status, json } = await createAs(staffToken, {
         title: 'Vistoria de entrada vinculada',
         start: '2031-03-06T13:00:00.000Z',
@@ -486,7 +486,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(asParticipant.status).toBe(200)
     })
 
-    it('rejeita tenantId forjado como campo desconhecido no corpo', async () => {
+    it('rejects a forged tenantId as an unknown body field', async () => {
       const { status, json } = await createAs(staffToken, {
         title: 'Evento com tenant forjado',
         start: '2031-03-06T15:00:00.000Z',
@@ -500,7 +500,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       ).toBe(0)
     })
 
-    it('rejeita com a MESMA resposta e-mail inexistente, usuário inativo e equipe de outro tenant', async () => {
+    it('rejects with the SAME response an unknown email, an inactive user and a team member of another tenant', async () => {
       const unknownEmail = `inexistente-${suffix}@ketris.dev`
       const cases = [unknownEmail, inactiveRenter.email, otherTenantStaff.email]
       const responses = []
@@ -530,7 +530,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(created).toBe(0)
     })
 
-    it('na edição: omitido mantém, e-mail troca o dono, null remove o dono', async () => {
+    it('on edit: omitted keeps, an email changes the owner, null removes the owner', async () => {
       const { json } = await createAs(staffToken, {
         title: 'Evento para editar dono',
         start: '2031-03-07T13:00:00.000Z',
@@ -555,7 +555,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect(remove.json.event.participants).toHaveLength(1)
     })
 
-    it('na edição: lista substitui os participantes e [] remove todos', async () => {
+    it('on edit: a list replaces the participants and [] removes all of them', async () => {
       const { json } = await createAs(staffToken, {
         title: 'Evento para editar participantes',
         start: '2031-03-07T15:00:00.000Z',
@@ -576,7 +576,7 @@ describe('/api/agenda/events — leitura do RENTER por vínculo explícito (inte
       expect((await getAs(renterOutsiderToken, eventId)).status).toBe(404)
     })
 
-    it('na edição, um vínculo inválido desfaz toda a alteração (atomicidade)', async () => {
+    it('on edit, an invalid link rolls back the whole change (atomicity)', async () => {
       const { json } = await createAs(staffToken, {
         title: 'Evento atômico',
         start: '2031-03-07T17:00:00.000Z',

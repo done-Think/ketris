@@ -191,7 +191,7 @@ describe('CreateUserUseCase', () => {
   })
 
   it.each(['AGENT', 'OWNER'] as const)(
-    'não cria %s quando a imobiliária atingiu o limite de corretores do plano',
+    'does not create %s when the agency reached the plan broker limit',
     async (role) => {
       const deps = createDeps()
       const planCapacity = createMembershipPlanCapacity(
@@ -214,7 +214,7 @@ describe('CreateUserUseCase', () => {
     },
   )
 
-  it('cria o proprietário de imóvel sem consultar o limite de corretores', async () => {
+  it('creates the property owner without checking the broker limit', async () => {
     const deps = createDeps()
 
     await new CreateUserUseCase(

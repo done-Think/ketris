@@ -26,7 +26,7 @@ describe('TenantPlanPage', () => {
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
   })
 
-  it('mostra o plano, o uso e o aviso de limite da conta', async () => {
+  it('shows the plan, the usage and the account limit warning', async () => {
     renderWithProviders(<TenantPlanPage />)
 
     expect(await screen.findByText('Pessoa física')).toBeInTheDocument()
@@ -42,7 +42,7 @@ describe('TenantPlanPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('mostra o preço da unidade extra quando o plano cobra excedente', async () => {
+  it('shows the extra unit price when the plan charges overage', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
       plan: {
         ...apiTenantPlan,
@@ -66,7 +66,7 @@ describe('TenantPlanPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('avisa quando o plano não carrega', async () => {
+  it('warns when the plan does not load', async () => {
     vi.mocked(dashboardService.getTenantPlan).mockRejectedValue(new Error('falhou'))
     renderWithProviders(<TenantPlanPage />)
 

@@ -5,7 +5,7 @@ import { AgendaEventOutcomeSummary } from '../../components/AgendaEventOutcomeSu
 import { AgendaEventStatusChip } from '../../components/AgendaEventStatusChip'
 import { agendaEventFixture } from '../fixtures/agenda-event'
 
-it('resume a visita realizada com autor, interesse e anotações', () => {
+it('summarizes the completed visit with author, interest and notes', () => {
   render(
     <AgendaEventOutcomeSummary
       event={agendaEventFixture({
@@ -24,7 +24,7 @@ it('resume a visita realizada com autor, interesse e anotações', () => {
   expect(screen.getByText('Quer proposta.')).toBeVisible()
 })
 
-it('mostra a ausência do cliente sem campos vazios', () => {
+it('shows the client absence without empty fields', () => {
   render(<AgendaEventOutcomeSummary event={agendaEventFixture({ status: 'NO_SHOW' })} />)
 
   expect(screen.getByText('Cliente não compareceu')).toBeVisible()
@@ -32,7 +32,7 @@ it('mostra a ausência do cliente sem campos vazios', () => {
   expect(screen.queryByText('Anotações')).not.toBeInTheDocument()
 })
 
-it('não mostra nada enquanto o evento não tem resultado', () => {
+it('shows nothing while the event has no outcome', () => {
   const { container } = render(<AgendaEventOutcomeSummary event={agendaEventFixture()} />)
 
   expect(container).toBeEmptyDOMElement()
@@ -43,7 +43,7 @@ it.each([
   ['AWAITING_OUTCOME', 'Aguardando resultado'],
   ['COMPLETED', 'Realizado'],
   ['NO_SHOW', 'Cliente não compareceu'],
-] as const)('rotula o status %s como "%s"', (status, label) => {
+] as const)('labels the status %s as "%s"', (status, label) => {
   render(<AgendaEventStatusChip status={status} />)
 
   expect(screen.getByText(label)).toBeVisible()

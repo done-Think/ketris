@@ -21,6 +21,8 @@ export type AppShellNavHref =
   | '/dashboard/face_check/settings'
   | '/dashboard/face_check/my-verifications'
   | '/dashboard/maintenance'
+  | '/dashboard/import'
+  | '/dashboard/owner-statement'
   | '/dashboard/plan'
 
 export type AppShellNavItem = {

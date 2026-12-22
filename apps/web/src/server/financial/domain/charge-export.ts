@@ -47,7 +47,7 @@ const types: Record<ChargeExportLocale, Record<ChargeType, string>> = {
   'es-ES': { RECEIVABLE: 'A cobrar', PAYABLE: 'A pagar' },
 }
 
-const statuses: Record<ChargeExportLocale, Record<ChargeStatus, string>> = {
+export const statuses: Record<ChargeExportLocale, Record<ChargeStatus, string>> = {
   'pt-BR': {
     PENDING: 'Pendente',
     OVERDUE: 'Atrasada',
@@ -71,20 +71,20 @@ const statuses: Record<ChargeExportLocale, Record<ChargeStatus, string>> = {
   },
 }
 
-function cell(value: string | null): string {
+export function cell(value: string | null): string {
   const text = value ?? ''
   const safe = startsLikeSpreadsheetFormula(text) ? `'${text}` : text
   return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
-function date(value: Date | null): string {
+export function date(value: Date | null): string {
   if (!value) return ''
   const day = String(value.getUTCDate()).padStart(2, '0')
   const month = String(value.getUTCMonth() + 1).padStart(2, '0')
   return `${day}/${month}/${value.getUTCFullYear()}`
 }
 
-function amount(value: number): string {
+export function amount(value: number): string {
   return value.toFixed(2).replace('.', ',')
 }
 

@@ -2024,6 +2024,66 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/financial/owner-statement': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Extrato do mês do proprietário, por imóvel e no total
+     * @description Para PROPERTY_OWNER (imóveis da própria conta em que é o dono e contratos em que está vinculado como Locador) e para OWNER (contratos de outras contas em que está vinculado como Locador). Considera só cobranças a receber: as pagas no mês (pela data do pagamento) e as em aberto que vencem no mês (America/Sao_Paulo). Imóveis com contrato ativo aparecem mesmo sem movimento. Datas no formato AAAA-MM-DD e valores em BRL.
+     */
+    get: operations['getFinancialOwnerStatement']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/financial/owner-statement/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Baixa o extrato do mês do proprietário em CSV ou PDF
+     * @description Mesmo conteúdo e mesmo acesso de GET /financial/owner-statement. CSV com uma linha por cobrança, separador ";", decimal com vírgula, datas DD/MM/AAAA e BOM UTF-8. PDF A4 com os totais do mês e um bloco por imóvel. O locale muda cabeçalhos e rótulos.
+     */
+    get: operations['getFinancialOwnerStatementExport']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/financial/owner-statement/income-report': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Baixa em PDF o informe anual de rendimentos de aluguel do proprietário
+     * @description Mesmo acesso do extrato. Soma as cobranças a receber pagas no ano (pela data do pagamento, com multa e juros recebidos), por imóvel e por contrato, mês a mês. Mostra o nome do locatário com o CPF mascarado, como na tela do contrato. A taxa de administração sai zerada até a imobiliária passar a registrá-la. O locale muda os rótulos.
+     */
+    get: operations['getFinancialOwnerStatementIncomeReport']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/financial/summary': {
     parameters: {
       query?: never
@@ -6588,6 +6648,53 @@ export interface components {
     }
     OwnBrokerProfileResponse: {
       profile: components['schemas']['PublicBrokerProfile']
+    }
+    OwnerStatement: {
+      month: string
+      properties: components['schemas']['OwnerStatementProperty'][]
+      totals: components['schemas']['OwnerStatementTotals']
+    }
+    OwnerStatementOpenCharge: {
+      amount: number
+      chargeId: string
+      code: string
+      contractCode: string | null
+      dueDate: string
+      /**
+       * @description OVERDUE não é gravada: é calculada para PENDING ou SCHEDULED com vencimento antes de hoje (America/Sao_Paulo).
+       * @enum {string}
+       */
+      status: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
+    }
+    OwnerStatementProperty: {
+      agencyName: string
+      contracts: {
+        code: string
+        id: string
+      }[]
+      open: components['schemas']['OwnerStatementOpenCharge'][]
+      propertyAddress: string | null
+      propertyId: string
+      propertyTitle: string
+      received: components['schemas']['OwnerStatementReceivedCharge'][]
+      totals: components['schemas']['OwnerStatementTotals']
+    }
+    OwnerStatementReceivedCharge: {
+      chargeId: string
+      code: string
+      contractCode: string | null
+      dueDate: string
+      lateFees: number
+      paidAt: string
+      received: number
+      rent: number
+    }
+    /** @description rent: aluguel das cobranças pagas no mês; lateFees: multa e juros recebidos nelas; received: total recebido; open: cobranças em aberto que vencem no mês. Valores em BRL. */
+    OwnerStatementTotals: {
+      lateFees: number
+      open: number
+      received: number
+      rent: number
     }
     OwnPublicProfileAddress: {
       handle: string | null
@@ -18071,6 +18178,202 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialOwnerStatement: {
+    parameters: {
+      query?: {
+        month?: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Extrato. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnerStatement']
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) vê o extrato. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialOwnerStatementExport: {
+    parameters: {
+      query: {
+        format: 'csv' | 'pdf'
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        month: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Arquivo do extrato. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/pdf': string
+          'text/csv': string
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o extrato. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getFinancialOwnerStatementIncomeReport: {
+    parameters: {
+      query: {
+        locale?: 'pt-BR' | 'en-US' | 'es-ES'
+        year: string
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Informe em PDF. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/pdf': string
+        }
+      }
+      /** @description Corpo, parâmetros ou query inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o proprietário (PROPERTY_OWNER ou OWNER vinculado como Locador) baixa o informe. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Não foi possível acessar a proteção dos dados do contrato. */
+      503: {
         headers: {
           [name: string]: unknown
         }
