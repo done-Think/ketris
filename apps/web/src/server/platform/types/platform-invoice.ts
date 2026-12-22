@@ -29,6 +29,10 @@ export interface PlatformInvoice extends NewPlatformInvoice {
   createdAt: Date
 }
 
+export interface PlatformInvoiceResponse extends PlatformInvoice {
+  overdue: boolean
+}
+
 export interface InvoicePayment {
   paidAt: Date
   paidById: string
