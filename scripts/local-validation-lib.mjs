@@ -219,6 +219,7 @@ export function buildChecks({ scope = 'fast', e2e = false, engine = false } = {}
         'scripts/tests/face-check-retention.test.mjs',
         'scripts/tests/face-check-invitation-emails.test.mjs',
         'scripts/tests/face-check-analysis.test.mjs',
+        'scripts/tests/platform-billing.test.mjs',
       ],
     },
     { id: 'api', label: 'Contrato OpenAPI e tipos', cmd: 'npm', args: ['run', 'api:check'] },
