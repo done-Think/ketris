@@ -77,3 +77,12 @@ export class ReviewRateLimitedError extends AppError {
     })
   }
 }
+
+export class ReviewInvitationNotFoundError extends AppError {
+  constructor() {
+    super('Convite de avaliação não encontrado.', {
+      status: 404,
+      code: 'REVIEW_INVITATION_NOT_FOUND',
+    })
+  }
+}

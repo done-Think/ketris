@@ -135,6 +135,23 @@ export class NotificationEvents {
     })
   }
 
+  async reviewInvitation(invitationId: string, token: string): Promise<void> {
+    const data = await this.guard(() => this.source.reviewInvitation(invitationId))
+    if (!data?.email) return
+    await this.service.notify({
+      tenantId: data.tenantId,
+      kind: 'REVIEW_INVITATION',
+      recipientIds: data.recipientUserId ? [data.recipientUserId] : [],
+      externalRecipients: data.recipientUserId
+        ? []
+        : [{ name: data.recipientName, email: data.email }],
+      params: { broker: data.brokerName, agency: data.agencyName },
+      href: `/visit-review/${encodeURIComponent(token)}`,
+      actorId: null,
+      ratingInvite: true,
+    })
+  }
+
   private async guard<T>(read: () => Promise<T>): Promise<T | null> {
     try {
       return await read()

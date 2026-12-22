@@ -41,3 +41,61 @@ describe('NotificationEvents.maintenanceProviderLowRatings', () => {
     expect(service.notify).not.toHaveBeenCalled()
   })
 })
+
+describe('NotificationEvents.reviewInvitation', () => {
+  const invitation = {
+    tenantId: 't1',
+    recipientUserId: null as string | null,
+    recipientName: 'Lia Souza',
+    email: 'lia@mail.com' as string | null,
+    brokerName: 'Rafael Lima',
+    agencyName: 'Morada Prime',
+  }
+
+  function setupInvitation(data: typeof invitation | null) {
+    const source = {
+      reviewInvitation: vi.fn().mockResolvedValue(data),
+    } as unknown as NotificationEventSource
+    const service = { notify: vi.fn(), reportFailure: vi.fn() } as unknown as NotificationService
+    const events = new NotificationEvents(source, {} as NotificationRepository, service)
+    return { events, service }
+  }
+
+  it('manda só o e-mail, com as estrelas, para quem não tem conta', async () => {
+    const { events, service } = setupInvitation(invitation)
+
+    await events.reviewInvitation('invitation-1', 'tok_en-1')
+
+    expect(service.notify).toHaveBeenCalledWith({
+      tenantId: 't1',
+      kind: 'REVIEW_INVITATION',
+      recipientIds: [],
+      externalRecipients: [{ name: 'Lia Souza', email: 'lia@mail.com' }],
+      params: { broker: 'Rafael Lima', agency: 'Morada Prime' },
+      href: '/visit-review/tok_en-1',
+      actorId: null,
+      ratingInvite: true,
+    })
+  })
+
+  it('avisa no sino e por e-mail quem já tem conta', async () => {
+    const { events, service } = setupInvitation({ ...invitation, recipientUserId: 'renter-1' })
+
+    await events.reviewInvitation('invitation-1', 'tok_en-1')
+
+    expect(service.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ recipientIds: ['renter-1'], externalRecipients: [] }),
+    )
+  })
+
+  it('não manda nada sem e-mail ou quando o convite sumiu', async () => {
+    const withoutEmail = setupInvitation({ ...invitation, email: null })
+    const missing = setupInvitation(null)
+
+    await withoutEmail.events.reviewInvitation('invitation-1', 'tok_en-1')
+    await missing.events.reviewInvitation('invitation-1', 'tok_en-1')
+
+    expect(withoutEmail.service.notify).not.toHaveBeenCalled()
+    expect(missing.service.notify).not.toHaveBeenCalled()
+  })
+})

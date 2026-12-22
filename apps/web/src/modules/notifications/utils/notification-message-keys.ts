@@ -10,4 +10,5 @@ export const notificationMessageKeys = {
   MAINTENANCE_UPDATED: 'maintenanceUpdated',
   MAINTENANCE_COMPLETED: 'maintenanceCompleted',
   MAINTENANCE_PROVIDER_LOW_RATINGS: 'maintenanceProviderLowRatings',
+  REVIEW_INVITATION: 'reviewInvitation',
 } as const satisfies Record<NotificationKindApi, string>

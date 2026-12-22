@@ -8,6 +8,7 @@ export const notificationKinds = [
   'MAINTENANCE_UPDATED',
   'MAINTENANCE_COMPLETED',
   'MAINTENANCE_PROVIDER_LOW_RATINGS',
+  'REVIEW_INVITATION',
 ] as const
 
 export type NotificationKindApi = (typeof notificationKinds)[number]

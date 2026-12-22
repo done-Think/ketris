@@ -6,6 +6,7 @@ import type {
   MaintenanceProviderEventData,
   NotificationEventSource,
   ProposalEventData,
+  ReviewInvitationEventData,
 } from '../application/ports/notification-event-source.port'
 
 export class PrismaNotificationEventSource implements NotificationEventSource {
@@ -86,5 +87,28 @@ export class PrismaNotificationEventSource implements NotificationEventSource {
       select: { tenantId: true, name: true },
     })
     return row ? { tenantId: row.tenantId, providerName: row.name } : null
+  }
+
+  async reviewInvitation(id: string): Promise<ReviewInvitationEventData | null> {
+    const row = await prisma.reviewInvitation.findUnique({
+      where: { id },
+      select: {
+        tenantId: true,
+        recipientUserId: true,
+        recipientName: true,
+        email: true,
+        broker: { select: { name: true } },
+        tenant: { select: { name: true } },
+      },
+    })
+    if (!row) return null
+    return {
+      tenantId: row.tenantId,
+      recipientUserId: row.recipientUserId,
+      recipientName: row.recipientName,
+      email: row.email,
+      brokerName: row.broker.name,
+      agencyName: row.tenant.name,
+    }
   }
 }
