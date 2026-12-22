@@ -12,12 +12,14 @@ import type {
   ReviewComment,
   ReviewCommentsQuery,
   ReviewRecord,
+  SubjectReviews,
   SubjectScores,
   SubjectScoresQuery,
 } from '../types/review-application'
 import {
   reviewInclude,
   sourceColumns,
+  sourceIdOf,
   subjectColumns,
   subjectFilter,
   subjectIdOf,
@@ -135,6 +137,46 @@ export class PrismaReviewRepository implements ReviewRepository {
     }
 
     return [...bySubject].map(([subjectId, reviewScores]) => ({ subjectId, reviewScores }))
+  }
+
+  async listPublishedReviews(query: SubjectScoresQuery): Promise<SubjectReviews[]> {
+    if (query.subjectType === 'AGENCY' && !query.subjectIds.includes(query.tenantId)) return []
+
+    const rows = await prisma.review.findMany({
+      where: {
+        tenantId: query.tenantId,
+        ...visibleReview,
+        ...subjectFilter(query.subjectType, query.subjectIds),
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        tenantId: true,
+        subjectType: true,
+        subjectBrokerId: true,
+        subjectProviderId: true,
+        sourceType: true,
+        sourceVisitId: true,
+        sourceContractId: true,
+        sourceMaintenanceTicketId: true,
+        createdAt: true,
+        scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
+      },
+    })
+    const bySubject = new Map<string, SubjectReviews['reviews']>()
+    for (const row of rows) {
+      const subjectId = subjectIdOf(row)
+      const reviews = bySubject.get(subjectId) ?? []
+      reviews.push({
+        id: row.id,
+        sourceId: sourceIdOf(row),
+        scores: row.scores,
+        createdAt: row.createdAt,
+      })
+      bySubject.set(subjectId, reviews)
+    }
+
+    return [...bySubject].map(([subjectId, reviews]) => ({ subjectId, reviews }))
   }
 
   async listRecentComments(query: ReviewCommentsQuery): Promise<ReviewComment[]> {

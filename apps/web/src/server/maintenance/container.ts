@@ -25,6 +25,7 @@ import { UpdateMaintenanceProviderUseCase } from './application/use-cases/update
 import { UpdateMaintenanceTicketUseCase } from './application/use-cases/update-maintenance-ticket.use-case'
 import { UpdateMaintenanceTicketReviewUseCase } from './application/use-cases/update-maintenance-ticket-review.use-case'
 import { UploadMaintenanceTicketAttachmentUseCase } from './application/use-cases/upload-maintenance-ticket-attachment.use-case'
+import type { MaintenanceProviderReviews } from './application/ports/maintenance-provider-reviews.port'
 import type { MaintenanceTicketReviews } from './application/ports/maintenance-ticket-reviews.port'
 import { MaintenanceReviewSource } from './application/maintenance-review-source'
 import { JoseMaintenanceUploadTickets } from './infrastructure/jose-maintenance-upload-tickets'
@@ -71,6 +72,15 @@ const maintenanceTicketReviews: MaintenanceTicketReviews = {
   update: (change) => reviewsContainer.updateReviewUseCase.execute(change),
 }
 
+const maintenanceProviderReviews: MaintenanceProviderReviews = {
+  summaries: (actor, providerIds) =>
+    reviewsContainer.getTenantReviewSummariesUseCase.execute({
+      actor,
+      subjectType: 'MAINTENANCE_PROVIDER',
+      subjectIds: [...providerIds],
+    }),
+}
+
 export const maintenanceContainer = {
   prepareMaintenanceAttachmentUploadUseCase: new PrepareMaintenanceAttachmentUploadUseCase(
     maintenanceTicketRepository,
@@ -87,6 +97,7 @@ export const maintenanceContainer = {
   listMaintenanceProvidersUseCase: new ListMaintenanceProvidersUseCase(
     maintenanceProviderRepository,
     maintenanceTicketRepository,
+    maintenanceProviderReviews,
   ),
   createMaintenanceProviderUseCase: new CreateMaintenanceProviderUseCase(
     maintenanceProviderRepository,
