@@ -7,6 +7,7 @@ import type {
   CreateMaintenanceProviderPayload,
   MaintenanceProviderFilters,
   MaintenanceProviderOption,
+  MaintenanceProviderReviews,
   MaintenanceProvidersResponse,
   UpdateMaintenanceProviderPayload,
 } from '../types/maintenance-provider'
@@ -16,6 +17,12 @@ import type {
   MaintenanceUserLinkInput,
 } from '../types/service'
 import { maintenanceFileSha256, validateMaintenanceFile } from '../utils/maintenance-file'
+import type {
+  MaintenanceTicketReview,
+  MaintenanceTicketReviewPayload,
+  MaintenanceTicketReviewResponse,
+  MaintenanceTicketReviewStatus,
+} from '../types/maintenance-review'
 
 import type {
   ApiMaintenanceActivity,
@@ -138,6 +145,10 @@ export class MaintenanceService extends BaseService {
       .then((data) => data.ticket)
   }
 
+  getProviderReviews(providerId: string): Promise<MaintenanceProviderReviews> {
+    return this.http.get<MaintenanceProviderReviews>(`/maintenance/providers/${providerId}/reviews`)
+  }
+
   listProviders(filters: MaintenanceProviderFilters = {}): Promise<MaintenanceProvidersResponse> {
     const params = {
       ...filters,
@@ -160,6 +171,28 @@ export class MaintenanceService extends BaseService {
     return this.http
       .patch<{ provider: MaintenanceProviderOption }>(`/maintenance/providers/${id}`, payload)
       .then((data) => data.provider)
+  }
+
+  getReview(ticketId: string): Promise<MaintenanceTicketReviewStatus> {
+    return this.http.get<MaintenanceTicketReviewStatus>(`${this.path}/${ticketId}/review`)
+  }
+
+  rateTicket(
+    ticketId: string,
+    payload: MaintenanceTicketReviewPayload,
+  ): Promise<MaintenanceTicketReview> {
+    return this.http
+      .post<MaintenanceTicketReviewResponse>(`${this.path}/${ticketId}/review`, payload)
+      .then((data) => data.review)
+  }
+
+  updateReview(
+    ticketId: string,
+    payload: MaintenanceTicketReviewPayload,
+  ): Promise<MaintenanceTicketReview> {
+    return this.http
+      .patch<MaintenanceTicketReviewResponse>(`${this.path}/${ticketId}/review`, payload)
+      .then((data) => data.review)
   }
 
   linkUsers(input: MaintenanceUserLinkInput): Promise<void> {

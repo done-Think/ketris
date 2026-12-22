@@ -535,7 +535,8 @@
       "previousPage": "Página anterior",
       "nextPage": "Próxima página",
       "firstPage": "Primeira página",
-      "lastPage": "Última página"
+      "lastPage": "Última página",
+      "viewReviews": "Ver avaliações"
     },
     "categories": {
       "plumbing": "Hidráulica",
@@ -558,7 +559,13 @@
       "replacementSameProvider": "Escolha um prestador diferente do atual para aprovar a troca.",
       "storageUnavailable": "O serviço de anexos está indisponível. Tente novamente mais tarde.",
       "uploadExpired": "A autorização de envio expirou. Envie o arquivo novamente.",
-      "uploadInvalid": "Não foi possível confirmar este envio. Envie o arquivo novamente."
+      "uploadInvalid": "Não foi possível confirmar este envio. Envie o arquivo novamente.",
+      "reviewNotEligible": "Você não pode avaliar este chamado.",
+      "reviewWindowClosed": "O prazo para avaliar este chamado terminou.",
+      "reviewEditWindowClosed": "O prazo para editar esta avaliação terminou.",
+      "reviewAlreadyExists": "Você já avaliou este chamado. Atualize a página para ver sua avaliação.",
+      "reviewNotFound": "Avaliação não encontrada. Atualize a página.",
+      "reviewRateLimited": "Muitas tentativas em pouco tempo. Tente de novo mais tarde."
     },
     "listLoading": "Carregando chamados…",
     "listError": "Não foi possível carregar os chamados.",
@@ -592,6 +599,107 @@
       "openAll": "Ver todos os chamados",
       "empty": "Nenhum chamado aberto para este contrato.",
       "meta": "{category} · aberto em {date} por {name}"
+    },
+    "review": {
+      "providerFallback": "o prestador",
+      "open": {
+        "title": "Como foi o serviço de {provider}?",
+        "description": "Toque nas estrelas para começar. Você tem até {date}.",
+        "daysLeft": "{count, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}"
+      },
+      "reviewed": {
+        "title": "Você avaliou {provider}",
+        "editableUntil": "Dá para editar a avaliação até {date}.",
+        "locked": "O prazo para editar esta avaliação terminou."
+      },
+      "closed": {
+        "title": "Avaliação de {provider}",
+        "description": "A avaliação deste serviço não está mais disponível."
+      },
+      "edit": "Editar avaliação",
+      "averageLabel": "Nota média {score}",
+      "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+      "startLabel": "Começar a avaliação com {count, plural, one {# estrela} other {# estrelas}}",
+      "criterionScore": "{criterion} {score}",
+      "quotedComment": "“{comment}”",
+      "scoreLabels": {
+        "1": "Ruim",
+        "2": "Regular",
+        "3": "Bom",
+        "4": "Muito bom",
+        "5": "Excelente"
+      },
+      "created": "Avaliação enviada.",
+      "updated": "Avaliação atualizada.",
+      "saveError": "Não foi possível salvar a avaliação.",
+      "dialog": {
+        "title": "Avaliar {provider}",
+        "subtitle": "Chamado \"{ticket}\"",
+        "comment": "Comentário (opcional)",
+        "commentPlaceholder": "Conte o que deu certo ou o que pode melhorar.",
+        "commentCount": "{count}/{maximum}",
+        "createInfo": "Você pode avaliar até {date}. Depois de enviar, ainda dá para editar por 7 dias. Seu nome não aparece para o prestador nem para outras imobiliárias.",
+        "updateInfo": "Você pode editar esta avaliação até {date}.",
+        "cancel": "Cancelar",
+        "createSubmit": "Enviar avaliação",
+        "updateSubmit": "Salvar alterações"
+      },
+      "validation": {
+        "scoreRequired": "Dê uma nota de 1 a 5.",
+        "commentTooLong": "Use até {maximum} caracteres."
+      },
+      "criteria": {
+        "QUALITY": {
+          "label": "Qualidade",
+          "help": "O serviço ficou bem feito?"
+        },
+        "DEADLINE": {
+          "label": "Prazo",
+          "help": "Cumpriu o combinado?"
+        },
+        "PRICE": {
+          "label": "Preço",
+          "help": "O valor foi justo?"
+        },
+        "SERVICE": {
+          "label": "Atendimento",
+          "help": "Foi educado e pontual?"
+        },
+        "RESOLUTION": {
+          "label": "Resolução",
+          "help": "O problema foi resolvido?"
+        }
+      }
+    },
+    "providerRatings": {
+      "unrated": "Sem nota",
+      "averageLabel": "Nota média {average}",
+      "ticketCount": "{tickets, plural, one {# chamado avaliado} other {# chamados avaliados}}",
+      "bestRated": "Melhor nota",
+      "lowRatingBadge": "Notas baixas seguidas",
+      "title": "Avaliações de {provider}",
+      "loading": "Carregando avaliações…",
+      "retry": "Tentar novamente",
+      "loadError": "Não foi possível carregar as avaliações.",
+      "empty": "Este prestador ainda não tem avaliações.",
+      "counts": "{tickets, plural, one {# chamado avaliado} other {# chamados avaliados}} · {reviews, plural, one {# avaliação} other {# avaliações}}",
+      "lowRatingAlert": "As 2 últimas avaliações foram baixas (nota média até 2). Vale conversar com o prestador antes do próximo chamado.",
+      "byCriterion": "Por critério",
+      "latestComments": "Últimos comentários",
+      "noComments": "Nenhum comentário ainda.",
+      "noScore": "—",
+      "close": "Fechar",
+      "authors": {
+        "OWNER": "Imobiliária",
+        "RENTER": "Inquilino"
+      },
+      "audiences": {
+        "QUALITY": "imobiliária",
+        "DEADLINE": "imobiliária",
+        "PRICE": "imobiliária",
+        "SERVICE": "inquilino",
+        "RESOLUTION": "inquilino"
+      }
     }
   },
   "finance": {

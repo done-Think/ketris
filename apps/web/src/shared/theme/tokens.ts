@@ -382,4 +382,10 @@ export const maintenanceColor = {
   errorBackground: '#FDE8EB',
   errorText: '#B42338',
   priorityHigh: '#F59E0B',
+  ratingStar: '#B77900',
+  ratingStarEmpty: '#BCC2CB',
+  ratingSoft: '#FFF4D6',
+  ratingText: '#6E4A00',
+  ratingDoneBorder: '#F2D58A',
+  ratingDoneBackground: '#FFFCF2',
 } as const
