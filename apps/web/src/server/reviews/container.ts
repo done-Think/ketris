@@ -14,8 +14,11 @@ import { ListSubjectReviewAveragesUseCase } from './application/use-cases/list-s
 import { ListReviewCommentsUseCase } from './application/use-cases/list-review-comments.use-case'
 import { UpdateReviewUseCase } from './application/use-cases/update-review.use-case'
 import { CancelVisitReviewInvitationUseCase } from './application/use-cases/cancel-visit-review-invitation.use-case'
+import { GetInvitationReviewUseCase } from './application/use-cases/get-invitation-review.use-case'
 import { GetVisitReviewInvitationUseCase } from './application/use-cases/get-visit-review-invitation.use-case'
 import { IssueVisitReviewInvitationUseCase } from './application/use-cases/issue-visit-review-invitation.use-case'
+import { SubmitInvitationReviewUseCase } from './application/use-cases/submit-invitation-review.use-case'
+import { UpdateInvitationReviewUseCase } from './application/use-cases/update-invitation-review.use-case'
 import type { ReviewInvitationNotifier } from './application/ports/review-invitation-notifier.port'
 import { HmacReviewInvitationTokens } from './infrastructure/hmac-review-invitation-tokens'
 import { PrismaReviewInvitationRepository } from './infrastructure/prisma-review-invitation.repository'
@@ -51,5 +54,16 @@ export const reviewsContainer = {
   getVisitReviewInvitationUseCase: new GetVisitReviewInvitationUseCase(
     invitations,
     invitationTokens,
+  ),
+  getInvitationReviewUseCase: new GetInvitationReviewUseCase(invitations, invitationTokens),
+  submitInvitationReviewUseCase: new SubmitInvitationReviewUseCase(
+    invitations,
+    invitationTokens,
+    limiter,
+  ),
+  updateInvitationReviewUseCase: new UpdateInvitationReviewUseCase(
+    invitations,
+    invitationTokens,
+    limiter,
   ),
 }

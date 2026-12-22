@@ -3806,6 +3806,34 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/reviews/invitations/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita, aberto pelo link enviado ao interessado
+     * @description Rota pública, sem login: o token do link identifica o convite e a imobiliária. Traz o corretor, a imobiliária, o imóvel e a data da visita, o prazo e, depois de avaliar, as notas e o comentário dados. Estado OPEN: dá para avaliar até reviewableUntil (fim do 30º dia em São Paulo depois de a visita ser marcada como realizada). REVIEWED: já avaliado; canEdit diz se ainda dá para editar (7 dias). CLOSED: prazo encerrado ou visita que deixou de constar como realizada (as notas deixam de aparecer).
+     */
+    get: operations['getReviewsInvitationsByToken']
+    put?: never
+    /**
+     * Avalia o corretor e a imobiliária da visita
+     * @description Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.
+     */
+    post: operations['postReviewsInvitationsByToken']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a avaliação da visita dentro de 7 dias
+     * @description Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.
+     */
+    patch: operations['patchReviewsInvitationsByToken']
+    trace?: never
+  }
   '/session/logout': {
     parameters: {
       query?: never
@@ -5733,6 +5761,34 @@ export interface components {
         | 'FAILED'
         | 'BLOCKED'
         | 'CANCELLED'
+    }
+    InvitationReview: {
+      agency: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      broker: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      canEdit: boolean
+      comment: string | null
+      criteria: {
+        agency: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+        broker: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+      }
+      editableUntil: string | null
+      propertyLabel: string | null
+      recipientName: string
+      reviewableUntil: string
+      /** @enum {string} */
+      state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+      visitAt: string
+    }
+    InvitationReviewRequest: {
+      agency: components['schemas']['VisitReviewScore'][]
+      broker: components['schemas']['VisitReviewScore'][]
+      comment?: string | null
     }
     InviteBrokerRequest: {
       /**
@@ -8246,6 +8302,11 @@ export interface components {
             slug: string
           }[]
         }
+    VisitReviewScore: {
+      /** @enum {string} */
+      criterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+      score: number
+    }
     WaiveChargeLateFeesRequest: {
       reason: string
       /** @description Dispensa os juros por atraso. */
@@ -25204,6 +25265,188 @@ export interface operations {
       }
       /** @description Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite e, se houver, a avaliação feita. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Token em formato inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite já usado (REVIEW_ALREADY_EXISTS) ou prazo encerrado (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente ou convite ainda sem avaliação (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
         headers: {
           [name: string]: unknown
         }

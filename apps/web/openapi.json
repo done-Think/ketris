@@ -6047,6 +6047,108 @@
         "required": ["file", "target"],
         "additionalProperties": false
       },
+      "VisitReviewScore": {
+        "type": "object",
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+          },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 }
+        },
+        "required": ["criterion", "score"],
+        "additionalProperties": false
+      },
+      "InvitationReview": {
+        "type": "object",
+        "properties": {
+          "state": { "type": "string", "enum": ["OPEN", "REVIEWED", "CLOSED"] },
+          "recipientName": { "type": "string" },
+          "propertyLabel": { "type": "string", "nullable": true },
+          "visitAt": { "type": "string" },
+          "reviewableUntil": { "type": "string" },
+          "editableUntil": { "type": "string", "nullable": true },
+          "canEdit": { "type": "boolean" },
+          "criteria": {
+            "type": "object",
+            "properties": {
+              "broker": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+                }
+              },
+              "agency": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["QUALITY", "DEADLINE", "PRICE", "SERVICE", "RESOLUTION"]
+                }
+              }
+            },
+            "required": ["broker", "agency"]
+          },
+          "broker": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "reviewScores": {
+                "type": "array",
+                "nullable": true,
+                "items": { "$ref": "#/components/schemas/VisitReviewScore" }
+              }
+            },
+            "required": ["name", "reviewScores"]
+          },
+          "agency": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "reviewScores": {
+                "type": "array",
+                "nullable": true,
+                "items": { "$ref": "#/components/schemas/VisitReviewScore" }
+              }
+            },
+            "required": ["name", "reviewScores"]
+          },
+          "comment": { "type": "string", "nullable": true }
+        },
+        "required": [
+          "state",
+          "recipientName",
+          "propertyLabel",
+          "visitAt",
+          "reviewableUntil",
+          "editableUntil",
+          "canEdit",
+          "criteria",
+          "broker",
+          "agency",
+          "comment"
+        ]
+      },
+      "InvitationReviewRequest": {
+        "type": "object",
+        "properties": {
+          "broker": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VisitReviewScore" },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "agency": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VisitReviewScore" },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "comment": { "type": "string", "nullable": true }
+        },
+        "required": ["broker", "agency"],
+        "additionalProperties": false
+      },
       "PropertyHistoryResponse": {
         "type": "object",
         "properties": { "event": { "$ref": "#/components/schemas/PropertyHistoryEvent" } },
@@ -11446,6 +11548,180 @@
           "404": { "description": "Imagem inexistente ou chave fora do escopo permitido." }
         },
         "operationId": "getMarketplaceMediaByKey"
+      }
+    },
+    "/reviews/invitations/{token}": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Mostra o convite de avaliação de uma visita, aberto pelo link enviado ao interessado",
+        "description": "Rota pública, sem login: o token do link identifica o convite e a imobiliária. Traz o corretor, a imobiliária, o imóvel e a data da visita, o prazo e, depois de avaliar, as notas e o comentário dados. Estado OPEN: dá para avaliar até reviewableUntil (fim do 30º dia em São Paulo depois de a visita ser marcada como realizada). REVIEWED: já avaliado; canEdit diz se ainda dá para editar (7 dias). CLOSED: prazo encerrado ou visita que deixou de constar como realizada (as notas deixam de aparecer).",
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Convite e, se houver, a avaliação feita.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvitationReview" } }
+            }
+          },
+          "400": {
+            "description": "Token em formato inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Token inexistente (REVIEW_INVITATION_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getReviewsInvitationsByToken",
+        "security": []
+      },
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Avalia o corretor e a imobiliária da visita",
+        "description": "Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InvitationReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Avaliação gravada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvitationReview" } }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Token inexistente (REVIEW_INVITATION_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Convite já usado (REVIEW_ALREADY_EXISTS) ou prazo encerrado (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postReviewsInvitationsByToken",
+        "security": []
+      },
+      "patch": {
+        "tags": ["Reviews"],
+        "summary": "Edita a avaliação da visita dentro de 7 dias",
+        "description": "Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InvitationReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avaliação atualizada.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvitationReview" } }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Token inexistente ou convite ainda sem avaliação (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchReviewsInvitationsByToken",
+        "security": []
       }
     },
     "/properties/{id}/history": {
@@ -25226,6 +25502,10 @@
     {
       "name": "Marketplace",
       "description": "Vitrine pública, perfis públicos, favoritos e propostas."
+    },
+    {
+      "name": "Reviews",
+      "description": "Avaliação pública de visitas, autenticada pelo token do convite."
     },
     { "name": "Properties", "description": "Carteira de imóveis do tenant, mídia e histórico." },
     { "name": "CRM", "description": "Contatos, leads, oportunidades e interações." },
