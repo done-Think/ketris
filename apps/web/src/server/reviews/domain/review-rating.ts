@@ -26,6 +26,17 @@ export function rateReviews(reviewScores: readonly (readonly number[])[]): Revie
   return { average: tenths / 10, count: rated.length }
 }
 
+export function reviewScoreDistribution(reviewScores: readonly (readonly number[])[]): number[] {
+  const distribution = [0, 0, 0, 0, 0]
+  for (const scores of reviewScores) {
+    const { average } = rateReviews([scores])
+    if (average === null) continue
+    const rounded = Math.min(Math.max(Math.floor(average + 0.5), 1), 5)
+    distribution[5 - rounded] += 1
+  }
+  return distribution
+}
+
 export function publicReviewRating(rating: ReviewRating): ReviewRating | null {
   return rating.count >= PUBLIC_RATING_MINIMUM_REVIEWS ? rating : null
 }

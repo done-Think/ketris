@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
 
 import type { BrokerProfileRepository } from '../application/ports/broker-profile-repository.port'
-import type { DirectoryPage, DirectoryQuery } from '../types/directory'
+import type { DirectoryEntryKey, DirectoryPage, DirectoryQuery } from '../types/directory'
 import { normalizedDirectoryTerm, normalizedSearchText } from './directory-search-sql'
 import { publicBrokerEligibility, publishedBrokerSql } from './public-profile-visibility'
 import type {
@@ -13,6 +13,18 @@ import type {
 } from '../types/broker-profile'
 import type { UserWithProfileRow } from '../types/prisma-broker-profile-repository'
 import type { PublicProfileStatus } from '../types/public-profile-status'
+
+function brokerDirectoryWhere(q: string | undefined): Prisma.Sql {
+  const term = normalizedDirectoryTerm(q)
+  const text = normalizedSearchText([
+    Prisma.sql`p."displayName"`,
+    Prisma.sql`p.creci`,
+    Prisma.sql`p.region`,
+    Prisma.sql`array_to_string(p.neighborhoods, ' ')`,
+    Prisma.sql`array_to_string(p.specialties, ' ')`,
+  ])
+  return term ? Prisma.sql`${publishedBrokerSql} AND ${text} LIKE ${term}` : publishedBrokerSql
+}
 
 const userWithProfileInclude = {
   tenant: { select: { name: true } },
@@ -115,17 +127,7 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
     page,
     pageSize,
   }: DirectoryQuery): Promise<DirectoryPage<BrokerProfile>> {
-    const term = normalizedDirectoryTerm(q)
-    const text = normalizedSearchText([
-      Prisma.sql`p."displayName"`,
-      Prisma.sql`p.creci`,
-      Prisma.sql`p.region`,
-      Prisma.sql`array_to_string(p.neighborhoods, ' ')`,
-      Prisma.sql`array_to_string(p.specialties, ' ')`,
-    ])
-    const where = term
-      ? Prisma.sql`${publishedBrokerSql} AND ${text} LIKE ${term}`
-      : publishedBrokerSql
+    const where = brokerDirectoryWhere(q)
     const [rows, counts] = await Promise.all([
       prisma.$queryRaw<{ id: string }[]>`
         SELECT p."userId" AS id FROM broker_public_profiles p
@@ -137,23 +139,36 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
         SELECT count(*) AS total FROM broker_public_profiles p
         JOIN users u ON u.id = p."userId" JOIN tenants t ON t.id = u."tenantId" WHERE ${where}`,
     ])
+    const items = await this.findPublishedByIds(rows.map((row) => row.id))
+
+    return { items, totalCount: Number(counts[0]?.total ?? 0), page, pageSize }
+  }
+
+  listPublishedKeys(q: string | undefined): Promise<DirectoryEntryKey[]> {
+    return prisma.$queryRaw<DirectoryEntryKey[]>`
+      SELECT p."userId" AS id, u."tenantId" AS "tenantId", p."publishedAt" AS "publishedAt"
+      FROM broker_public_profiles p
+      JOIN users u ON u.id = p."userId" JOIN tenants t ON t.id = u."tenantId"
+      WHERE ${brokerDirectoryWhere(q)}`
+  }
+
+  async findPublishedByIds(ids: string[]): Promise<BrokerProfile[]> {
+    if (ids.length === 0) return []
     const users = await prisma.user.findMany({
       where: {
-        id: { in: rows.map((row) => row.id) },
+        id: { in: ids },
         ...publicBrokerEligibility,
         publicProfile: { status: 'PUBLISHED' },
       },
       include: userWithProfileInclude,
     })
     const byId = new Map(users.map((user) => [user.id, user]))
-    const items = await Promise.all(
-      rows.flatMap((row) => {
-        const user = byId.get(row.id)
+    return Promise.all(
+      ids.flatMap((id) => {
+        const user = byId.get(id)
         return user ? [toBrokerProfile(user)] : []
       }),
     )
-
-    return { items, totalCount: Number(counts[0]?.total ?? 0), page, pageSize }
   }
 
   async save(userId: string, draft: BrokerProfileDraft): Promise<BrokerProfile> {

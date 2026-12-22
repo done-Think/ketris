@@ -5,7 +5,7 @@ import { prisma } from '@server/db/prisma'
 import { buildCreciNumberSlug, buildPublicProfileSlug } from '@shared/utils/public-profile-slug'
 
 import type { AgencyProfileRepository } from '../application/ports/agency-profile-repository.port'
-import type { DirectoryPage, DirectoryQuery } from '../types/directory'
+import type { DirectoryEntryKey, DirectoryPage, DirectoryQuery } from '../types/directory'
 import { normalizedDirectoryTerm, normalizedSearchText } from './directory-search-sql'
 import {
   publicBrokerEligibility,
@@ -20,6 +20,18 @@ import type {
 } from '../types/agency-profile'
 import type { TenantWithProfileRow } from '../types/prisma-agency-profile-repository'
 import type { PublicProfileStatus } from '../types/public-profile-status'
+
+function agencyDirectoryWhere(q: string | undefined): Prisma.Sql {
+  const term = normalizedDirectoryTerm(q)
+  const text = normalizedSearchText([
+    Prisma.sql`p."displayName"`,
+    Prisma.sql`p."legalCreci"`,
+    Prisma.sql`p.headquarters`,
+    Prisma.sql`array_to_string(p.coverage, ' ')`,
+    Prisma.sql`array_to_string(p.segments, ' ')`,
+  ])
+  return term ? Prisma.sql`${publishedAgencySql} AND ${text} LIKE ${term}` : publishedAgencySql
+}
 
 const tenantWithProfileInclude = {
   publicProfile: {
@@ -193,17 +205,7 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
     page,
     pageSize,
   }: DirectoryQuery): Promise<DirectoryPage<AgencyProfile>> {
-    const term = normalizedDirectoryTerm(q)
-    const text = normalizedSearchText([
-      Prisma.sql`p."displayName"`,
-      Prisma.sql`p."legalCreci"`,
-      Prisma.sql`p.headquarters`,
-      Prisma.sql`array_to_string(p.coverage, ' ')`,
-      Prisma.sql`array_to_string(p.segments, ' ')`,
-    ])
-    const where = term
-      ? Prisma.sql`${publishedAgencySql} AND ${text} LIKE ${term}`
-      : publishedAgencySql
+    const where = agencyDirectoryWhere(q)
     const [rows, counts] = await Promise.all([
       prisma.$queryRaw<{ id: string }[]>`
         SELECT p."tenantId" AS id FROM agency_public_profiles p
@@ -215,23 +217,36 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
         SELECT count(*) AS total FROM agency_public_profiles p
         JOIN tenants t ON t.id = p."tenantId" WHERE ${where}`,
     ])
+    const items = await this.findPublishedByIds(rows.map((row) => row.id))
+
+    return { items, totalCount: Number(counts[0]?.total ?? 0), page, pageSize }
+  }
+
+  listPublishedKeys(q: string | undefined): Promise<DirectoryEntryKey[]> {
+    return prisma.$queryRaw<DirectoryEntryKey[]>`
+      SELECT p."tenantId" AS id, p."tenantId" AS "tenantId", p."publishedAt" AS "publishedAt"
+      FROM agency_public_profiles p
+      JOIN tenants t ON t.id = p."tenantId"
+      WHERE ${agencyDirectoryWhere(q)}`
+  }
+
+  async findPublishedByIds(ids: string[]): Promise<AgencyProfile[]> {
+    if (ids.length === 0) return []
     const tenants = await prisma.tenant.findMany({
       where: {
-        id: { in: rows.map((row) => row.id) },
+        id: { in: ids },
         ...publicTenantEligibility,
         publicProfile: { status: 'PUBLISHED' },
       },
       include: publishedTenantWithProfileInclude,
     })
     const byId = new Map(tenants.map((tenant) => [tenant.id, tenant]))
-    const items = await Promise.all(
-      rows.flatMap((row) => {
-        const tenant = byId.get(row.id)
+    return Promise.all(
+      ids.flatMap((id) => {
+        const tenant = byId.get(id)
         return tenant ? [toAgencyProfile(tenant)] : []
       }),
     )
-
-    return { items, totalCount: Number(counts[0]?.total ?? 0), page, pageSize }
   }
 
   async save(

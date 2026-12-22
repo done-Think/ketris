@@ -2884,7 +2884,7 @@ export interface paths {
     }
     /**
      * Lista imobiliárias com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceAgencies']
     put?: never
@@ -2904,7 +2904,7 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de uma imobiliária
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceAgenciesById']
     put?: never
@@ -2924,7 +2924,7 @@ export interface paths {
     }
     /**
      * Lista corretores com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceBrokers']
     put?: never
@@ -2944,7 +2944,7 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de um corretor
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceBrokersById']
     put?: never
@@ -5660,10 +5660,14 @@ export interface components {
       status: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
     }
     GetAgencyProfileResponse: {
-      agency: components['schemas']['PublicAgencyProfile']
+      agency: components['schemas']['RatedAgencyProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetBrokerProfileResponse: {
-      broker: components['schemas']['PublicBrokerProfile']
+      broker: components['schemas']['RatedBrokerProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetOwnAgencyProfileResponse: {
       profile: components['schemas']['PublicAgencyProfile'] & unknown
@@ -5912,7 +5916,7 @@ export interface components {
           contact: components['schemas']['CreateContactRequest']
         }
     ListAgenciesResponse: {
-      agencies: components['schemas']['PublicAgencyProfile'][]
+      agencies: components['schemas']['RatedAgencyProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -5923,7 +5927,7 @@ export interface components {
       to: string | null
     }
     ListBrokersResponse: {
-      brokers: components['schemas']['PublicBrokerProfile'][]
+      brokers: components['schemas']['RatedBrokerProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -7466,6 +7470,23 @@ export interface components {
       purpose: 'RENT' | 'SALE' | 'BOTH'
       rentalPrice?: number | null
       title: string
+    }
+    /** @description Média e quantidade de avaliações; null com menos de 3 avaliações. */
+    PublicRating: {
+      average: number
+      count: number
+    } | null
+    PublicReviewSummary: {
+      average: number
+      count: number
+      /** @description Quantidade de avaliações por nota, de 5 a 1 estrelas. */
+      distribution: number[]
+    } | null
+    RatedAgencyProfile: components['schemas']['PublicAgencyProfile'] & {
+      rating: components['schemas']['PublicRating']
+    }
+    RatedBrokerProfile: components['schemas']['PublicBrokerProfile'] & {
+      rating: components['schemas']['PublicRating']
     }
     RecordAgendaEventOutcomeRequest: {
       notes?: string
@@ -22024,9 +22045,11 @@ export interface operations {
   getMarketplaceAgencies: {
     parameters: {
       query?: {
+        minRating?: number
         page?: number
         pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -22103,9 +22126,11 @@ export interface operations {
   getMarketplaceBrokers: {
     parameters: {
       query?: {
+        minRating?: number
         page?: number
         pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */

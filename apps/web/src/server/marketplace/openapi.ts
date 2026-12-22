@@ -174,7 +174,9 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     summary: 'Lista imobiliárias com perfil público publicado',
     description:
       'Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de ' +
-      'todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).',
+      'todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). ' +
+      'Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); ' +
+      'sort e minRating ordenam e filtram pela nota.',
     request: { query: directoryQuerySchema },
     responses: {
       200: {
@@ -191,7 +193,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     summary: 'Consulta o perfil público de uma imobiliária',
     description:
       'Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não ' +
-      'estiver publicado.',
+      'estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 ' +
+      'avaliações ou mais; os comentários não são públicos.',
     request: { params: agencyIdParamsSchema },
     responses: {
       200: {
@@ -212,7 +215,9 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     summary: 'Lista corretores com perfil público publicado',
     description:
       'Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de ' +
-      'todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).',
+      'todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). ' +
+      'Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); ' +
+      'sort e minRating ordenam e filtram pela nota.',
     request: { query: directoryQuerySchema },
     responses: {
       200: {
@@ -229,7 +234,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     summary: 'Consulta o perfil público de um corretor',
     description:
       'Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não ' +
-      'estiver publicado.',
+      'estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 ' +
+      'avaliações ou mais; os comentários não são públicos.',
     request: { params: brokerIdParamsSchema },
     responses: {
       200: {

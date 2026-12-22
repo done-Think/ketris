@@ -15,6 +15,8 @@ import { ListReviewCommentsUseCase } from './application/use-cases/list-review-c
 import { UpdateReviewUseCase } from './application/use-cases/update-review.use-case'
 import { CancelVisitReviewInvitationUseCase } from './application/use-cases/cancel-visit-review-invitation.use-case'
 import { GetInvitationReviewUseCase } from './application/use-cases/get-invitation-review.use-case'
+import { GetMarketplaceRatingsUseCase } from './application/use-cases/get-marketplace-ratings.use-case'
+import { GetPublicReviewSummaryUseCase } from './application/use-cases/get-public-review-summary.use-case'
 import { GetVisitReviewInvitationUseCase } from './application/use-cases/get-visit-review-invitation.use-case'
 import { IssueVisitReviewInvitationUseCase } from './application/use-cases/issue-visit-review-invitation.use-case'
 import { SubmitInvitationReviewUseCase } from './application/use-cases/submit-invitation-review.use-case'
@@ -44,6 +46,8 @@ export const reviewsContainer = {
   getPublicReviewRatingsUseCase: new GetPublicReviewRatingsUseCase(repository),
   listReviewCommentsUseCase: new ListReviewCommentsUseCase(repository),
   listSubjectReviewAveragesUseCase: new ListSubjectReviewAveragesUseCase(repository),
+  getMarketplaceRatingsUseCase: new GetMarketplaceRatingsUseCase(repository),
+  getPublicReviewSummaryUseCase: new GetPublicReviewSummaryUseCase(repository),
   issueVisitReviewInvitationUseCase: new IssueVisitReviewInvitationUseCase(
     invitations,
     invitationTokens,

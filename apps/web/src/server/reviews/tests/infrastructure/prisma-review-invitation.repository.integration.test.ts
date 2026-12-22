@@ -9,6 +9,7 @@ import { SubmitInvitationReviewUseCase } from '../../application/use-cases/submi
 import { ReviewAlreadyExistsError } from '../../domain/errors'
 import { HmacReviewInvitationTokens } from '../../infrastructure/hmac-review-invitation-tokens'
 import { PrismaReviewInvitationRepository } from '../../infrastructure/prisma-review-invitation.repository'
+import { PrismaReviewRepository } from '../../infrastructure/prisma-review.repository'
 import { RateLimitReviewAttemptLimiter } from '../../infrastructure/rate-limit-review-attempt-limiter'
 import type {
   InvitationReviewInput,
@@ -16,6 +17,7 @@ import type {
 } from '../../types/review-invitation'
 
 const repository = new PrismaReviewInvitationRepository()
+const reviews = new PrismaReviewRepository()
 const tokens = new HmacReviewInvitationTokens(() => 'integration-secret')
 const slug = 'review-invitation-' + randomUUID()
 const tenantIds: string[] = []
@@ -226,6 +228,21 @@ describe('PrismaReviewInvitationRepository', () => {
     await expect(repository.findByVisit(ids.agency, input.visitId)).resolves.toMatchObject({
       canceledAt: null,
     })
+  })
+
+  it('a nota pública da imobiliária e do corretor conta as respostas do convite', async () => {
+    const broker = await createUser(ids.agency, 'AGENT')
+    for (const score of [5, 4, 4]) {
+      const invitation = await issueUseCase().execute(await request({ brokerId: broker }))
+      await submitUseCase().execute(answer(tokens.issue(invitation!.id).token, score, score))
+    }
+
+    const scores = await reviews.listPublicSubjectScores({
+      subjectType: 'BROKER',
+      subjects: [{ id: broker, tenantId: ids.agency }],
+    })
+
+    expect(scores).toEqual([{ subjectId: broker, reviewScores: [[5], [4], [4]] }])
   })
 
   it('o banco recusa convite que vence antes da visita e nota de convite fora de visita', async () => {

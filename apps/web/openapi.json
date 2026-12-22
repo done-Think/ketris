@@ -5840,6 +5840,16 @@
         },
         "required": ["id", "title", "purpose", "price", "neighborhood", "city", "coverUrl"]
       },
+      "PublicRating": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "average": { "type": "number" },
+          "count": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["average", "count"],
+        "description": "Média e quantidade de avaliações; null com menos de 3 avaliações."
+      },
       "PublicAgencyProfile": {
         "type": "object",
         "properties": {
@@ -5905,12 +5915,22 @@
           "featuredListings"
         ]
       },
+      "RatedAgencyProfile": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PublicAgencyProfile" },
+          {
+            "type": "object",
+            "properties": { "rating": { "$ref": "#/components/schemas/PublicRating" } },
+            "required": ["rating"]
+          }
+        ]
+      },
       "ListAgenciesResponse": {
         "type": "object",
         "properties": {
           "agencies": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/PublicAgencyProfile" }
+            "items": { "$ref": "#/components/schemas/RatedAgencyProfile" }
           },
           "totalCount": { "type": "integer", "minimum": 0 },
           "page": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
@@ -5918,9 +5938,36 @@
         },
         "required": ["agencies", "totalCount", "page", "pageSize"]
       },
+      "PublicReviewSummary": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "average": { "type": "number" },
+          "count": { "type": "integer", "minimum": 0 },
+          "distribution": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 },
+            "description": "Quantidade de avaliações por nota, de 5 a 1 estrelas."
+          }
+        },
+        "required": ["average", "count", "distribution"]
+      },
       "GetAgencyProfileResponse": {
         "type": "object",
-        "properties": { "agency": { "$ref": "#/components/schemas/PublicAgencyProfile" } },
+        "properties": {
+          "agency": {
+            "allOf": [
+              { "$ref": "#/components/schemas/RatedAgencyProfile" },
+              {
+                "type": "object",
+                "properties": {
+                  "reviewSummary": { "$ref": "#/components/schemas/PublicReviewSummary" }
+                },
+                "required": ["reviewSummary"]
+              }
+            ]
+          }
+        },
         "required": ["agency"]
       },
       "BrokerListingSummary": {
@@ -5995,12 +6042,22 @@
           "recentListings"
         ]
       },
+      "RatedBrokerProfile": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PublicBrokerProfile" },
+          {
+            "type": "object",
+            "properties": { "rating": { "$ref": "#/components/schemas/PublicRating" } },
+            "required": ["rating"]
+          }
+        ]
+      },
       "ListBrokersResponse": {
         "type": "object",
         "properties": {
           "brokers": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/PublicBrokerProfile" }
+            "items": { "$ref": "#/components/schemas/RatedBrokerProfile" }
           },
           "totalCount": { "type": "integer", "minimum": 0 },
           "page": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
@@ -6010,7 +6067,20 @@
       },
       "GetBrokerProfileResponse": {
         "type": "object",
-        "properties": { "broker": { "$ref": "#/components/schemas/PublicBrokerProfile" } },
+        "properties": {
+          "broker": {
+            "allOf": [
+              { "$ref": "#/components/schemas/RatedBrokerProfile" },
+              {
+                "type": "object",
+                "properties": {
+                  "reviewSummary": { "$ref": "#/components/schemas/PublicReviewSummary" }
+                },
+                "required": ["reviewSummary"]
+              }
+            ]
+          }
+        },
         "required": ["broker"]
       },
       "GetOwnAgencyProfileResponse": {
@@ -10862,7 +10932,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Lista imobiliárias com perfil público publicado",
-        "description": "Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).",
+        "description": "Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.",
         "parameters": [
           {
             "schema": { "type": "string", "maxLength": 80 },
@@ -10880,6 +10950,28 @@
             "schema": { "type": "integer", "minimum": 1, "maximum": 48, "default": 12 },
             "required": false,
             "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["recent", "rating", "reviews"],
+              "default": "recent",
+              "description": "recent: publicação mais recente primeiro. rating: maior nota primeiro (empate: mais avaliações). reviews: mais avaliações primeiro. Quem ainda não tem nota pública (menos de 3 avaliações) vai para o fim."
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Só quem tem nota pública igual ou maior que este valor."
+            },
+            "required": false,
+            "name": "minRating",
             "in": "query"
           },
           {
@@ -10914,7 +11006,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Consulta o perfil público de uma imobiliária",
-        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.",
+        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.",
         "parameters": [
           {
             "schema": {
@@ -10964,7 +11056,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Lista corretores com perfil público publicado",
-        "description": "Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).",
+        "description": "Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.",
         "parameters": [
           {
             "schema": { "type": "string", "maxLength": 80 },
@@ -10982,6 +11074,28 @@
             "schema": { "type": "integer", "minimum": 1, "maximum": 48, "default": 12 },
             "required": false,
             "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["recent", "rating", "reviews"],
+              "default": "recent",
+              "description": "recent: publicação mais recente primeiro. rating: maior nota primeiro (empate: mais avaliações). reviews: mais avaliações primeiro. Quem ainda não tem nota pública (menos de 3 avaliações) vai para o fim."
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Só quem tem nota pública igual ou maior que este valor."
+            },
+            "required": false,
+            "name": "minRating",
             "in": "query"
           },
           {
@@ -11016,7 +11130,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Consulta o perfil público de um corretor",
-        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.",
+        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.",
         "parameters": [
           {
             "schema": {
