@@ -75,6 +75,10 @@
       "reviewInvitation": {
         "title": "¿Cómo fue tu visita?",
         "message": "Cuéntanos cómo fue la atención de {broker}, de {agency}. Lleva menos de 1 minuto."
+      },
+      "contractReviewOpen": {
+        "title": "Es hora de evaluar a {agency}",
+        "message": "{moment, select, closing {Tu contrato de {property} terminó. Cuéntanos cómo fue la administración de principio a fin.} other {Tu contrato de {property} cumplió 6 meses más. Cuéntanos cómo va la administración.}}"
       }
     },
     "email": {
@@ -102,7 +106,8 @@
         "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
         "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida",
         "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas",
-        "REVIEW_INVITATION": "Invitación para evaluar una visita"
+        "REVIEW_INVITATION": "Invitación para evaluar una visita",
+        "CONTRACT_REVIEW_OPEN": "Invitación para evaluar a la inmobiliaria del contrato"
       }
     }
   },

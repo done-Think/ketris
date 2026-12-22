@@ -6852,6 +6852,7 @@ export interface components {
       | 'MAINTENANCE_COMPLETED'
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
       | 'REVIEW_INVITATION'
+      | 'CONTRACT_REVIEW_OPEN'
     NotificationPreference: {
       email: boolean
       inApp: boolean

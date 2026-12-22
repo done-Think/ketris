@@ -33,4 +33,25 @@ describe('buildNotificationEmail', () => {
 
     expect(email.html).not.toContain('score=')
   })
+
+  it('o convite para avaliar a imobiliária fala do semestre ou do encerramento', async () => {
+    const periodic = await buildNotificationEmail({
+      locale: 'pt-BR',
+      kind: 'CONTRACT_REVIEW_OPEN',
+      params: { agency: 'Morada Prime', property: 'Studio', moment: 'periodic' },
+      recipientName: 'João',
+      link: 'https://app.ketris.com.br/pt/dashboard/contracts/c1',
+    })
+    const closing = await buildNotificationEmail({
+      locale: 'pt-BR',
+      kind: 'CONTRACT_REVIEW_OPEN',
+      params: { agency: 'Morada Prime', property: 'Studio', moment: 'closing' },
+      recipientName: 'Carla',
+      link: 'https://app.ketris.com.br/pt/dashboard/contracts/c2',
+    })
+
+    expect(periodic.subject).toBe('Hora de avaliar a Morada Prime')
+    expect(periodic.text).not.toEqual(closing.text)
+    expect(closing.text).toContain('https://app.ketris.com.br/pt/dashboard/contracts/c2')
+  })
 })

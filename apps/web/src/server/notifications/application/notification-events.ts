@@ -1,4 +1,5 @@
 import type { NotificationKind } from '../domain/notification-kind'
+import type { ContractReviewOpenEvent } from './ports/notification-event-source.port'
 import type { NotificationEventSource } from './ports/notification-event-source.port'
 import type { NotificationRepository } from './ports/notification-repository.port'
 import type { NotificationService } from './notification-service'
@@ -91,6 +92,23 @@ export class NotificationEvents {
       ],
       params: { property: data.propertyTitle, days: String(daysLeft) },
       href: `/dashboard/contracts/${encodeURIComponent(contractId)}`,
+      actorId: null,
+    })
+  }
+
+  async contractReviewOpen(event: ContractReviewOpenEvent): Promise<void> {
+    const data = await this.guard(() => this.source.contract(event.contractId))
+    if (!data) return
+    await this.service.notify({
+      tenantId: event.userTenantId,
+      kind: 'CONTRACT_REVIEW_OPEN',
+      recipientIds: [event.userId],
+      params: {
+        agency: data.agencyName,
+        property: data.propertyTitle,
+        moment: event.moment === 'CLOSING' ? 'closing' : 'periodic',
+      },
+      href: `/dashboard/contracts/${encodeURIComponent(event.contractId)}`,
       actorId: null,
     })
   }

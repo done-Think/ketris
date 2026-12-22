@@ -99,3 +99,52 @@ describe('NotificationEvents.reviewInvitation', () => {
     expect(missing.service.notify).not.toHaveBeenCalled()
   })
 })
+
+describe('NotificationEvents.contractReviewOpen', () => {
+  function setupContract(data: unknown) {
+    const source = {
+      contract: vi.fn().mockResolvedValue(data),
+    } as unknown as NotificationEventSource
+    const service = { notify: vi.fn(), reportFailure: vi.fn() } as unknown as NotificationService
+    const events = new NotificationEvents(source, {} as NotificationRepository, service)
+    return { events, service }
+  }
+
+  const notice = {
+    contractId: 'contract/1',
+    userId: 'renter-1',
+    userTenantId: 'renter-home',
+    moment: 'CLOSING' as const,
+  }
+
+  it('avisa só a pessoa do convite, no tenant dela, com a imobiliária, o imóvel e o momento', async () => {
+    const { events, service } = setupContract({
+      tenantId: 't1',
+      agencyName: 'Morada Prime',
+      propertyId: 'p1',
+      propertyTitle: 'Studio em Pinheiros',
+      responsibleId: 'agent-1',
+      ownerId: null,
+      partyUserIds: ['renter-1', 'renter-2'],
+    })
+
+    await events.contractReviewOpen(notice)
+
+    expect(service.notify).toHaveBeenCalledWith({
+      tenantId: 'renter-home',
+      kind: 'CONTRACT_REVIEW_OPEN',
+      recipientIds: ['renter-1'],
+      params: { agency: 'Morada Prime', property: 'Studio em Pinheiros', moment: 'closing' },
+      href: '/dashboard/contracts/contract%2F1',
+      actorId: null,
+    })
+  })
+
+  it('não avisa quando o contrato sumiu', async () => {
+    const { events, service } = setupContract(null)
+
+    await events.contractReviewOpen({ ...notice, moment: 'PERIODIC' })
+
+    expect(service.notify).not.toHaveBeenCalled()
+  })
+})

@@ -46,6 +46,7 @@ import { ContractReviewSource } from './application/contract-review-source'
 import type { ContractReviews } from './application/ports/contract-reviews.port'
 import { GetContractReviewUseCase } from './application/use-cases/get-contract-review.use-case'
 import { ListContractReviewPromptsUseCase } from './application/use-cases/list-contract-review-prompts.use-case'
+import { NotifyContractReviewPeriodsUseCase } from './application/use-cases/notify-contract-review-periods.use-case'
 import { RateContractUseCase } from './application/use-cases/rate-contract.use-case'
 import { UpdateContractReviewUseCase } from './application/use-cases/update-contract-review.use-case'
 import { PrismaContractReviewRepository } from './infrastructure/prisma-contract-review.repository'
@@ -122,6 +123,11 @@ export const contractsContainer = {
     workflowRepository,
     { expiring: (contractId, days) => notificationEvents.contractExpiring(contractId, days) },
     failureReporter,
+    new NotifyContractReviewPeriodsUseCase(
+      contractReviewRepository,
+      { reviewOpen: (notice) => notificationEvents.contractReviewOpen(notice) },
+      failureReporter,
+    ),
   ),
   getContractReviewUseCase: new GetContractReviewUseCase(contractRepository, contractReviews),
   rateContractUseCase: new RateContractUseCase(contractRepository, contractReviews),

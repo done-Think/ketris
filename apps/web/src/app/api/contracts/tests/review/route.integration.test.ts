@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { PrismaContractReviewRepository } from '@server/contracts/infrastructure/prisma-contract-review.repository'
 import { prisma } from '@server/db/prisma'
+import { notificationEvents } from '@server/notifications/container'
 import {
   landlordRequest,
   removeLandlordTenants,
@@ -305,5 +306,20 @@ describe('/api/contracts/{id}/review (database integration)', () => {
       repository.claimNotice(notice),
     ])
     expect(claims.sort()).toEqual([false, true])
+  })
+
+  it('the bell notice reaches a renter whose account lives in another tenant', async () => {
+    await notificationEvents.contractReviewOpen({
+      contractId: s.active,
+      userId: s.renter.id,
+      userTenantId: s.renter.tenantId,
+      moment: 'PERIODIC',
+    })
+
+    const rows = await prisma.userNotification.findMany({
+      where: { userId: s.renter.id, kind: 'CONTRACT_REVIEW_OPEN' },
+      select: { tenantId: true },
+    })
+    expect(rows).toEqual([{ tenantId: s.renter.tenantId }])
   })
 })
