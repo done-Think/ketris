@@ -35,6 +35,7 @@ describe('trial expired screen modes', () => {
     ['/dashboard/properties/prop-1/edit', 'readOnly'],
     ['/dashboard/finance/charges', 'readOnly'],
     ['/dashboard/import', 'readOnly'],
+    ['/dashboard/owner-statement', 'readOnly'],
     ['/dashboard/face_check/my-verifications/ver-1', 'readOnly'],
     ['/dashboard/face_check', 'blocked'],
     ['/dashboard/face_check/sessions/ses-1', 'blocked'],

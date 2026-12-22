@@ -14,6 +14,7 @@ import FormatListBulletedRoundedIcon from '@mui/icons-material/FormatListBullete
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 
 import type { AppShellNavItem } from '@shared/types/app-shell'
 
@@ -83,6 +84,11 @@ export const appShellNavigationItems: readonly AppShellNavItem[] = [
     labelKey: 'maintenance',
     href: '/dashboard/maintenance',
     icon: BuildOutlinedIcon,
+  },
+  {
+    labelKey: 'ownerStatement',
+    href: '/dashboard/owner-statement',
+    icon: AccountBalanceWalletOutlinedIcon,
   },
   {
     labelKey: 'finance',

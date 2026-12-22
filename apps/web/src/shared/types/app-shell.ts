@@ -22,6 +22,7 @@ export type AppShellNavHref =
   | '/dashboard/face_check/my-verifications'
   | '/dashboard/maintenance'
   | '/dashboard/import'
+  | '/dashboard/owner-statement'
 
 export type AppShellNavItem = {
   labelKey: TranslationKey<'common.appShell'>

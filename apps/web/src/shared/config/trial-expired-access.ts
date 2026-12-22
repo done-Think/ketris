@@ -17,6 +17,7 @@ export const trialExpiredFeatureModes = {
   agencyPublicProfile: 'readOnly',
   agenda: 'readOnly',
   maintenance: 'readOnly',
+  ownerStatement: 'readOnly',
   finance: 'readOnly',
   charges: 'readOnly',
   dataImport: 'readOnly',

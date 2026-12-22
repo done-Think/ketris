@@ -4,3 +4,8 @@ export interface ReviewScoreInput {
   criterion: ReviewCriterion
   score: number
 }
+
+export interface ReviewRating {
+  average: number | null
+  count: number
+}
