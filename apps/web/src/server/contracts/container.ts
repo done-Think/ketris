@@ -41,9 +41,28 @@ import {
 } from './application/use-cases/contract-inspection-gateway.use-cases'
 import { ListContractOpportunitiesUseCase } from './application/use-cases/list-contract-opportunities.use-case'
 import { ImportActiveContractUseCase } from './application/use-cases/import-active-contract.use-case'
+import { reviewsContainer } from '@server/reviews/public/reviews-container'
+import { ContractReviewSource } from './application/contract-review-source'
+import type { ContractReviews } from './application/ports/contract-reviews.port'
+import { GetContractReviewUseCase } from './application/use-cases/get-contract-review.use-case'
+import { ListContractReviewPromptsUseCase } from './application/use-cases/list-contract-review-prompts.use-case'
+import { RateContractUseCase } from './application/use-cases/rate-contract.use-case'
+import { UpdateContractReviewUseCase } from './application/use-cases/update-contract-review.use-case'
+import { PrismaContractReviewRepository } from './infrastructure/prisma-contract-review.repository'
 import { PrismaImportedContractRepository } from './infrastructure/prisma-imported-contract.repository'
 
 const contractRepository = new PrismaContractRepository(new AesContractDataProtector())
+const contractReviewRepository = new PrismaContractReviewRepository()
+const contractReviewSources = [new ContractReviewSource(contractRepository)]
+const findContractReview = reviewsContainer.getSourceReviewUseCase(contractReviewSources)
+const createContractReview = reviewsContainer.createReviewUseCase(contractReviewSources)
+const contractReviews: ContractReviews = {
+  find: (actor, contractId) =>
+    findContractReview.execute({ actor, source: { type: 'CONTRACT', id: contractId } }),
+  create: ({ contractId, ...review }) =>
+    createContractReview.execute({ ...review, source: { type: 'CONTRACT', id: contractId } }),
+  update: (change) => reviewsContainer.updateReviewUseCase.execute(change),
+}
 const workflowRepository = new PrismaContractWorkflowRepository(new AesContractDataProtector())
 
 const documentRepository = new PrismaContractDocumentRepository()
@@ -103,6 +122,14 @@ export const contractsContainer = {
     workflowRepository,
     { expiring: (contractId, days) => notificationEvents.contractExpiring(contractId, days) },
     failureReporter,
+  ),
+  getContractReviewUseCase: new GetContractReviewUseCase(contractRepository, contractReviews),
+  rateContractUseCase: new RateContractUseCase(contractRepository, contractReviews),
+  updateContractReviewUseCase: new UpdateContractReviewUseCase(contractRepository, contractReviews),
+  listContractReviewPromptsUseCase: new ListContractReviewPromptsUseCase(
+    contractRepository,
+    contractReviewRepository,
+    contractReviews,
   ),
   listContractHistoryUseCase: new ListContractHistoryUseCase(workflowRepository),
   createContractPartyLinkUseCase: (tx: Prisma.TransactionClient) =>
