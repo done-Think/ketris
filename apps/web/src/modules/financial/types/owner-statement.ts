@@ -1,6 +1,12 @@
+import type { ReactNode } from 'react'
+
 import type { ApiOwnerStatement, ApiOwnerStatementProperty } from './service'
 
 export type OwnerStatementExportFormat = 'csv' | 'pdf'
+
+export interface OwnerStatementPageProps {
+  notice?: ReactNode
+}
 
 export interface OwnerStatementExportRequest {
   month: string

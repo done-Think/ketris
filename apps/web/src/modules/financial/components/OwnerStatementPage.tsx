@@ -18,13 +18,13 @@ import {
 } from '../hooks/use-financial'
 import { useFinancialError } from '../hooks/use-financial-error'
 import { styles } from '../styles/owner-statement.styles'
-import type { OwnerStatementExportFormat } from '../types/owner-statement'
+import type { OwnerStatementExportFormat, OwnerStatementPageProps } from '../types/owner-statement'
 import { recentMonths, recentYears } from '../utils/month'
 import { OwnerStatementHeaderActions } from './OwnerStatementHeaderActions'
 import { OwnerStatementKpis } from './OwnerStatementKpis'
 import { OwnerStatementPropertyCard } from './OwnerStatementPropertyCard'
 
-export function OwnerStatementPage() {
+export function OwnerStatementPage({ notice }: OwnerStatementPageProps) {
   const t = useTranslations('charges.ownerStatement')
   const currentMonth = useCurrentMonth()
   const monthOptions = useMemo(() => recentMonths(currentMonth, 12), [currentMonth])
@@ -74,6 +74,7 @@ export function OwnerStatementPage() {
             />
           }
         />
+        {notice}
         {statement.isError && !statement.data ? (
           <Box role="alert" sx={styles.error}>
             <Typography>{t('loadFailed')}</Typography>
