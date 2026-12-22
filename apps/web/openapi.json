@@ -1413,6 +1413,166 @@
         "properties": { "contract": { "$ref": "#/components/schemas/Contract" } },
         "required": ["contract"]
       },
+      "ContractReview": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["AGENCY"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["CONTRACT"] },
+              "id": { "type": "string" }
+            },
+            "required": ["type", "id"]
+          },
+          "status": { "type": "string", "enum": ["PUBLISHED", "HIDDEN"] },
+          "score": { "type": "number", "nullable": true },
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "enum": ["OVERALL", "SERVICE", "MAINTENANCE_SPEED", "BILLING_CLARITY"]
+                },
+                "score": { "type": "integer" }
+              },
+              "required": ["criterion", "score"]
+            }
+          },
+          "comment": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "editableUntil": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "subject",
+          "source",
+          "status",
+          "score",
+          "scores",
+          "comment",
+          "createdAt",
+          "updatedAt",
+          "editableUntil"
+        ]
+      },
+      "ContractReviewPromptsResponse": {
+        "type": "object",
+        "properties": {
+          "prompts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "contractId": { "type": "string" },
+                "contractCode": { "type": "string" },
+                "propertyTitle": { "type": "string" },
+                "agencyName": { "type": "string" },
+                "period": { "type": "string" },
+                "moment": { "type": "string", "enum": ["PERIODIC", "CLOSING"] },
+                "reviewableUntil": { "type": "string" }
+              },
+              "required": [
+                "contractId",
+                "contractCode",
+                "propertyTitle",
+                "agencyName",
+                "period",
+                "moment",
+                "reviewableUntil"
+              ]
+            }
+          }
+        },
+        "required": ["prompts"]
+      },
+      "ContractReviewRequest": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "enum": ["OVERALL", "SERVICE", "MAINTENANCE_SPEED", "BILLING_CLARITY"]
+                },
+                "score": { "type": "integer", "minimum": 1, "maximum": 5 }
+              },
+              "required": ["criterion", "score"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "comment": { "type": "string", "nullable": true }
+        },
+        "required": ["scores"],
+        "additionalProperties": false
+      },
+      "ContractReviewResponse": {
+        "type": "object",
+        "properties": { "review": { "$ref": "#/components/schemas/ContractReview" } },
+        "required": ["review"]
+      },
+      "ContractReviewStatus": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["OVERALL", "SERVICE", "MAINTENANCE_SPEED", "BILLING_CLARITY"]
+            }
+          },
+          "optionalCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["OVERALL", "SERVICE", "MAINTENANCE_SPEED", "BILLING_CLARITY"]
+            }
+          },
+          "reviewableUntil": { "type": "string", "nullable": true },
+          "canReview": { "type": "boolean" },
+          "period": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "S1, S2… para cada 6 meses do contrato, ou END no encerramento."
+              },
+              "moment": { "type": "string", "enum": ["PERIODIC", "CLOSING"] }
+            },
+            "required": ["key", "moment"]
+          },
+          "reviewerType": { "type": "string", "nullable": true, "enum": ["RENTER", "LANDLORD"] },
+          "review": {
+            "allOf": [{ "$ref": "#/components/schemas/ContractReview" }, { "nullable": true }]
+          }
+        },
+        "required": [
+          "criteria",
+          "optionalCriteria",
+          "reviewableUntil",
+          "canReview",
+          "period",
+          "reviewerType",
+          "review"
+        ]
+      },
       "ContractsResponse": {
         "type": "object",
         "properties": {
@@ -16077,6 +16237,229 @@
           }
         },
         "operationId": "getAgendaEventsByIdReviewInvitation"
+      }
+    },
+    "/contracts/review-prompts": {
+      "get": {
+        "tags": ["Contracts"],
+        "summary": "Lista as avaliações da imobiliária que quem pede pode fazer agora",
+        "description": "Só para o inquilino (RENTER) e o proprietário (PROPERTY_OWNER) vinculados como locatário ou locador do contrato; os outros papéis recebem a lista vazia. Um item por contrato com período aberto e ainda não avaliado pela pessoa: a cada 6 meses do início do contrato ativo (S1, S2…) ou no encerramento (END). reviewableUntil é o fim do 30º dia depois da abertura do período, no fuso de São Paulo.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Convites abertos.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractReviewPromptsResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getContractsReviewPrompts",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/contracts/{id}/review": {
+      "get": {
+        "tags": ["Contracts"],
+        "summary": "Mostra a avaliação da imobiliária que quem pede pode fazer ou já fez no período atual",
+        "description": "O período abre aos 6, 12, 18… meses do início do contrato ativo e no encerramento, que substitui o semestre aberto. Só o locatário e o locador com conta (RENTER ou PROPERTY_OWNER da imobiliária) avaliam: a equipe da imobiliária vinculada como parte recebe criteria vazio. criteria é a nota geral obrigatória (OVERALL); optionalCriteria são atendimento, agilidade na manutenção e clareza na cobrança e no repasse. canReview só é verdadeiro com o período aberto, sem avaliação da pessoa nele e até reviewableUntil.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Situação da avaliação de quem pede.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractReviewStatus" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getContractsByIdReview"
+      },
+      "post": {
+        "tags": ["Contracts"],
+        "summary": "Avalia a imobiliária no período aberto do contrato",
+        "description": "Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota como de inquilino ou de proprietário, sem o nome.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ContractReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Avaliação gravada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractReviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, nota fora de 1 a 5 (REVIEW_INVALID_SCORE), sem a nota geral ou com critério repetido (REVIEW_CRITERIA_MISMATCH) ou comentário longo (REVIEW_COMMENT_TOO_LONG).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Sem período aberto ou quem pede não é locatário nem locador com conta fora da equipe (REVIEW_NOT_ELIGIBLE).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postContractsByIdReview"
+      },
+      "patch": {
+        "tags": ["Contracts"],
+        "summary": "Edita a própria avaliação da imobiliária no período atual",
+        "description": "Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ContractReviewRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avaliação editada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ContractReviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, nota fora de 1 a 5, sem a nota geral ou comentário longo.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Contrato fora do acesso (CONTRACT_NOT_FOUND) ou a pessoa ainda não avaliou o período atual (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchContractsByIdReview"
       }
     },
     "/contracts/{id}/documents/uploads": {
