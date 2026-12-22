@@ -43,7 +43,7 @@ function contractData(code: string, propertyCode: string) {
   }
 }
 
-describe('/api/imports/contracts (integração)', () => {
+describe('/api/imports/contracts (integration)', () => {
   let tenantId: string
   let otherTenantId: string
   let ownerId: string

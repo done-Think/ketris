@@ -58,7 +58,7 @@ describe('CancelAgendaEventDialog', () => {
   })
 })
 
-it('exige motivo antes de confirmar um novo cancelamento', async () => {
+it('requires a reason before confirming a new cancellation', async () => {
   const onConfirm = vi.fn()
   render(
     <CancelAgendaEventDialog

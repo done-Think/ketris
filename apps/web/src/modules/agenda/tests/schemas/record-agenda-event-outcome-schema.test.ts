@@ -5,7 +5,7 @@ import { buildRecordAgendaEventOutcomeSchema } from '../../schemas/record-agenda
 const t = (key: string) => key
 
 describe('buildRecordAgendaEventOutcomeSchema', () => {
-  it('exige o interesse em visita realizada', () => {
+  it('requires the interest for a completed visit', () => {
     const result = buildRecordAgendaEventOutcomeSchema(t, 'VISIT').safeParse({
       outcome: 'COMPLETED',
       visitInterest: null,
@@ -19,7 +19,7 @@ describe('buildRecordAgendaEventOutcomeSchema', () => {
     })
   })
 
-  it('não exige interesse quando o cliente faltou ou o evento não é visita', () => {
+  it('does not require the interest when the client did not show up or the event is not a visit', () => {
     expect(
       buildRecordAgendaEventOutcomeSchema(t, 'VISIT').safeParse({
         outcome: 'NO_SHOW',
@@ -36,7 +36,7 @@ describe('buildRecordAgendaEventOutcomeSchema', () => {
     ).toBe(true)
   })
 
-  it('limita o tamanho das anotações', () => {
+  it('limits the length of the notes', () => {
     const result = buildRecordAgendaEventOutcomeSchema(t, 'MEETING').safeParse({
       outcome: 'COMPLETED',
       visitInterest: null,

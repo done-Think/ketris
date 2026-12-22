@@ -62,11 +62,31 @@ describe('dashboard access matrix', () => {
     expect(withTeam).toEqual(['AGENCY_MANAGER'])
   })
 
+  it('opens the data import only to the owner of the account', () => {
+    expect(
+      Object.entries(dashboardFeaturesByProfile)
+        .filter(([, features]) => features.includes('dataImport'))
+        .map(([profile]) => profile),
+    ).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
+  })
+
   it('shows the plan only to the account owner of a billable account', () => {
     const withPlan = Object.entries(dashboardFeaturesByProfile)
       .filter(([, features]) => features.includes('plan'))
       .map(([profile]) => profile)
     expect(withPlan).toEqual(['AGENCY_MANAGER', 'SOLO_BROKER', 'INDIVIDUAL_OWNER'])
+  })
+
+  it('shows the owner statement to property owners and to account owners linked as landlords', () => {
+    const withStatement = Object.entries(dashboardFeaturesByProfile)
+      .filter(([, features]) => features.includes('ownerStatement'))
+      .map(([profile]) => profile)
+    expect(withStatement).toEqual([
+      'AGENCY_MANAGER',
+      'SOLO_BROKER',
+      'INDIVIDUAL_OWNER',
+      'PROPERTY_OWNER',
+    ])
   })
 
   it('never grants a feature to a missing profile', () => {

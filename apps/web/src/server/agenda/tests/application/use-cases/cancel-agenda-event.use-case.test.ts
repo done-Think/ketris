@@ -24,7 +24,7 @@ function createDeps(overrides?: { cancel?: AgendaEventRepository['cancel'] }) {
 }
 
 describe('CancelAgendaEventUseCase', () => {
-  it('cancela o evento', async () => {
+  it('cancels the event', async () => {
     const deps = createDeps()
     const useCase = new CancelAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -42,7 +42,7 @@ describe('CancelAgendaEventUseCase', () => {
     })
   })
 
-  it('o RENTER cancela o evento que criou, na agenda da imobiliária', async () => {
+  it('the RENTER cancels the event they created, in the agency agenda', async () => {
     const deps = createDeps()
     vi.mocked(deps.agendaEventRepository.findByScopeAndId).mockResolvedValue({
       ...cancelledEvent,
@@ -69,7 +69,7 @@ describe('CancelAgendaEventUseCase', () => {
     })
   })
 
-  it('o RENTER não cancela evento criado por outra pessoa', async () => {
+  it('the RENTER cannot cancel an event created by another person', async () => {
     const deps = createDeps()
     vi.mocked(deps.agendaEventRepository.findByScopeAndId).mockResolvedValue({
       ...cancelledEvent,
@@ -91,7 +91,7 @@ describe('CancelAgendaEventUseCase', () => {
     expect(deps.agendaEventRepository.cancel).not.toHaveBeenCalled()
   })
 
-  it('lança AgendaEventNotFoundError quando o evento não existe no tenant', async () => {
+  it('throws AgendaEventNotFoundError when the event does not exist in the tenant', async () => {
     const deps = createDeps({ cancel: vi.fn().mockResolvedValue(null) })
     const useCase = new CancelAgendaEventUseCase(deps.agendaEventRepository)
 
@@ -106,7 +106,7 @@ describe('CancelAgendaEventUseCase', () => {
   })
 
   it.each(['COMPLETED', 'NO_SHOW'] as const)(
-    'não cancela evento com resultado %s registrado',
+    'does not cancel an event with a recorded %s outcome',
     async (status) => {
       const deps = createDeps()
       vi.mocked(deps.agendaEventRepository.findByTenantAndId).mockResolvedValue({
