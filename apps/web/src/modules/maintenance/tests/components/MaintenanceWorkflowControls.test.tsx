@@ -121,7 +121,7 @@ describe('MaintenanceWorkflowControls', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Abrir opções' }))
 
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'Elétrica Central',
+      'ECElétrica Central',
     ])
   })
 
