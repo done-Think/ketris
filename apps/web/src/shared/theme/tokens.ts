@@ -372,6 +372,11 @@ export const gradients = {
     'radial-gradient(ellipse at center, #000 38%, rgba(0,0,0,0.68) 52%, rgba(0,0,0,0.18) 66%, transparent 78%)',
 } as const
 
+export const reviewColor = {
+  star: '#FFC107',
+  starEmpty: '#BCC2CB',
+} as const
+
 export const maintenanceColor = {
   warningBackground: '#FFF2CC',
   warningText: '#8A5A00',
@@ -382,8 +387,8 @@ export const maintenanceColor = {
   errorBackground: '#FDE8EB',
   errorText: '#B42338',
   priorityHigh: '#F59E0B',
-  ratingStar: '#B77900',
-  ratingStarEmpty: '#BCC2CB',
+  ratingStar: reviewColor.star,
+  ratingStarEmpty: reviewColor.starEmpty,
   ratingSoft: '#FFF4D6',
   ratingText: '#6E4A00',
   ratingDoneBorder: '#F2D58A',

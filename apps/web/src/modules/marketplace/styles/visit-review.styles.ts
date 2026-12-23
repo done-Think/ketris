@@ -1,5 +1,13 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, iconSize, radius, supportColor, surface } from '@shared/theme/tokens'
+import {
+  alpha,
+  brand,
+  iconSize,
+  radius,
+  reviewColor,
+  supportColor,
+  surface,
+} from '@shared/theme/tokens'
 
 export const styles = {
   page: { minHeight: '100vh', bgcolor: surface.app, display: 'flex', flexDirection: 'column' },
@@ -40,8 +48,8 @@ export const styles = {
   stars: {
     fontSize: { xs: 44, sm: 48 },
     gap: { xs: 0.5, sm: 1 },
-    '& .MuiRating-iconFilled': { color: brand.semantic.warning },
-    '& .MuiRating-iconHover': { color: brand.semantic.warning },
+    '& .MuiRating-iconFilled': { color: reviewColor.star },
+    '& .MuiRating-iconHover': { color: reviewColor.star },
   },
   scoreHint: { color: brand.neutral[600], fontSize: 14, fontWeight: 700, minHeight: 21, mt: 0.6 },
   scoreError: { mx: 0, mt: 0.6 },
@@ -78,7 +86,7 @@ export const styles = {
     flexWrap: 'wrap',
   },
   summaryName: { color: surface.darkText, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere' },
-  summaryStars: { '& .MuiRating-iconFilled': { color: brand.semantic.warning } },
+  summaryStars: { '& .MuiRating-iconFilled': { color: reviewColor.star } },
   summaryIcon: { fontSize: iconSize.lg },
   editNote: { color: brand.neutral[500], fontSize: 13, mb: 1.5 },
 } satisfies Record<string, SxProps<Theme>>

@@ -75,6 +75,7 @@ export function AgencyPublicProfilePage({
                   label: t('publicProfile.metrics.rating'),
                   value: ratingText(agency.rating, 'noRatingShort'),
                   icon: StarRoundedIcon,
+                  rating: true,
                 },
               ]}
             />

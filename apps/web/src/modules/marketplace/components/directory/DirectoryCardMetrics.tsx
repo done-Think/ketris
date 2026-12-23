@@ -16,7 +16,7 @@ export function DirectoryCardMetrics({
 }: DirectoryCardMetricsProps) {
   return (
     <Box sx={getBoxStyles({ gridTemplateColumns })}>
-      {metrics.map(({ icon: Icon, label, showTooltip, value }) => (
+      {metrics.map(({ icon: Icon, label, rating, showTooltip, value }) => (
         <Tooltip
           key={label}
           title={showTooltip ? value : ''}
@@ -26,7 +26,7 @@ export function DirectoryCardMetrics({
           <Box sx={styles.box}>
             {Icon ? (
               <Stack direction="row" alignItems="center" spacing={0.45}>
-                <Icon sx={styles.icon} />
+                <Icon sx={rating ? styles.ratingIcon : styles.icon} />
                 <Typography sx={getTypographyStyles({ labelFontWeight })}>{label}</Typography>
               </Stack>
             ) : (

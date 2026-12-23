@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, iconSize, radius, surface } from '@shared/theme/tokens'
+import { alpha, brand, iconSize, radius, reviewColor, surface } from '@shared/theme/tokens'
 
 export const styles = {
   root: {
@@ -30,6 +30,6 @@ export const styles = {
     bgcolor: active ? alpha.magenta[10] : surface.paper,
     color: active ? brand.magenta[600] : brand.graphite[500],
     '&:hover': { bgcolor: active ? alpha.magenta[14] : alpha.magenta[6] },
-    '& .MuiChip-icon': { color: brand.semantic.warning, fontSize: iconSize.lg },
+    '& .MuiChip-icon': { color: reviewColor.star, fontSize: iconSize.lg },
   }),
 } satisfies Record<string, SxProps<Theme> | ((active: boolean) => SxProps<Theme>)>

@@ -55,6 +55,7 @@ export function BrokerPublicProfilePage({
                   label: t('publicProfile.metrics.rating'),
                   value: ratingText(broker.rating, 'noRatingShort'),
                   icon: StarRoundedIcon,
+                  rating: true,
                 },
               ]}
             />
