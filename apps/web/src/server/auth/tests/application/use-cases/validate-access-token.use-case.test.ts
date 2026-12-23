@@ -15,6 +15,7 @@ const user: User = {
   active: true,
   membershipApprovedAt: new Date(),
   tenantStatus: 'ACTIVE',
+  tenantAccessUntil: new Date('2026-12-31T00:00:00.000Z'),
   emailVerifiedAt: new Date(),
   sessionVersion: 2,
 }
@@ -75,6 +76,37 @@ describe('ValidateAccessTokenUseCase', () => {
     )
 
     expect(result.tenantSuspended).toBe(true)
+  })
+
+  it('flags an active tenant whose access expired', async () => {
+    const result = await buildUseCase({
+      ...user,
+      tenantStatus: 'ACTIVE',
+      tenantAccessUntil: new Date('2026-12-20T00:00:00.000Z'),
+    }).execute('signed-token')
+
+    expect(result.tenantSuspended).toBe(true)
+  })
+
+  it('does not flag an exempt active tenant whose access expired', async () => {
+    const result = await buildUseCase({
+      ...user,
+      tenantStatus: 'ACTIVE',
+      tenantAccessUntil: null,
+      tenantBillingExempt: true,
+    }).execute('signed-token')
+
+    expect(result.tenantSuspended).toBe(false)
+  })
+
+  it('does not flag an active tenant on the due day', async () => {
+    const result = await buildUseCase({
+      ...user,
+      tenantStatus: 'ACTIVE',
+      tenantAccessUntil: new Date('2026-12-21T00:00:00.000Z'),
+    }).execute('signed-token')
+
+    expect(result.tenantSuspended).toBe(false)
   })
 
   it('does not flag an active tenant', async () => {

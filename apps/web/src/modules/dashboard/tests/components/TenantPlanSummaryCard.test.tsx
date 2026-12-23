@@ -41,7 +41,9 @@ describe('TenantPlanSummaryCard', () => {
       })
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
-      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })
+      .mockResolvedValue({
+        access: { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null },
+      })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
       .mockResolvedValue({
@@ -90,7 +92,7 @@ describe('TenantPlanSummaryCard', () => {
 
   it('shows the overdue chip for an overdue account', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
-      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+      access: { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null },
     })
     renderWithProviders(<TenantPlanSummaryCard />)
 

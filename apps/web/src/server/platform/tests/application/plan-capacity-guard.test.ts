@@ -46,7 +46,12 @@ function createGuard(
   found: PlatformTenant | null,
   plans: PlatformPlan[],
   usage: TenantUsage = { properties: 2, brokers: 2 },
-  trial: TenantTrial | null = { status: 'ACTIVE', trialEndsAt: null, billingExempt: false },
+  trial: TenantTrial | null = {
+    status: 'ACTIVE',
+    trialEndsAt: null,
+    accessUntil: null,
+    billingExempt: false,
+  },
 ) {
   const tenants: PlatformTenantRepository = {
     findMany: vi.fn(),
@@ -116,7 +121,12 @@ describe('PlanCapacityGuard', () => {
       { ...tenant('INDIVIDUAL'), billingExempt: true },
       [plan('INDIVIDUAL')],
       { properties: 2, brokers: 0 },
-      { status: 'TRIAL', trialEndsAt: new Date('2026-12-01T00:00:00.000Z'), billingExempt: true },
+      {
+        status: 'TRIAL',
+        trialEndsAt: new Date('2026-12-01T00:00:00.000Z'),
+        accessUntil: null,
+        billingExempt: true,
+      },
     )
 
     await expect(guard.read('t1')).resolves.toBeNull()
@@ -128,7 +138,12 @@ describe('PlanCapacityGuard', () => {
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],
       { properties: 0, brokers: 0 },
-      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T11:59:00.000Z'), billingExempt: false },
+      {
+        status: 'TRIAL',
+        trialEndsAt: new Date('2026-12-18T11:59:00.000Z'),
+        accessUntil: null,
+        billingExempt: false,
+      },
     )
 
     await expect(guard.assertAllows('t1', 'PROPERTIES', 1)).rejects.toBeInstanceOf(
@@ -141,7 +156,12 @@ describe('PlanCapacityGuard', () => {
       tenant('AGENCY'),
       [plan('AGENCY', 19.99)],
       { properties: 0, brokers: 0 },
-      { status: 'TRIAL', trialEndsAt: new Date('2026-12-18T12:01:00.000Z'), billingExempt: false },
+      {
+        status: 'TRIAL',
+        trialEndsAt: new Date('2026-12-18T12:01:00.000Z'),
+        accessUntil: null,
+        billingExempt: false,
+      },
     )
 
     await expect(guard.assertAllows('t1', 'BROKERS', 1)).resolves.toBeUndefined()

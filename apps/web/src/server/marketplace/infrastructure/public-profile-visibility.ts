@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
 
+import { platformToday } from '@server/platform/public/paid-access'
+
 const visibleTenantStatuses = ['TRIAL', 'ACTIVE'] as const
 
 export const publicTenantEligibility = {
@@ -10,10 +12,14 @@ function publicListingTenantEligibility(now: Date) {
   return {
     ...publicTenantEligibility,
     OR: [
-      { status: 'ACTIVE' },
-      { billingExempt: true },
-      { trialEndsAt: null },
-      { trialEndsAt: { gt: now } },
+      {
+        status: 'ACTIVE',
+        OR: [{ billingExempt: true }, { accessUntil: { gte: platformToday(now) } }],
+      },
+      {
+        status: 'TRIAL',
+        OR: [{ billingExempt: true }, { trialEndsAt: null }, { trialEndsAt: { gt: now } }],
+      },
     ],
   } satisfies Prisma.TenantWhereInput
 }
@@ -52,7 +58,10 @@ export const publishedBrokerSql = Prisma.sql`
 export function publishedPropertySql(now: Date) {
   return Prisma.sql`p.status = 'PUBLISHED' AND EXISTS (
     SELECT 1 FROM tenants t WHERE t.id = p."tenantId" AND ${publicTenantSql}
-    AND (t.status = 'ACTIVE' OR t."billingExempt" OR t."trialEndsAt" IS NULL OR t."trialEndsAt" > ${now})
+    AND (
+      (t.status = 'ACTIVE' AND (t."billingExempt" OR t."accessUntil" >= ${platformToday(now)}::date))
+      OR (t.status = 'TRIAL' AND (t."billingExempt" OR t."trialEndsAt" IS NULL OR t."trialEndsAt" > ${now}))
+    )
   )`
 }
 

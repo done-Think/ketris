@@ -35,7 +35,7 @@ async function expectNoDialog() {
   await expect(screen.findByRole('dialog', {}, { timeout: 300 })).rejects.toThrow()
 }
 
-const overdueAccess = { trialEndsAt: null, trialExpired: false, suspended: true }
+const overdueAccess = { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null }
 
 describe('OverdueAccountDialog', () => {
   beforeEach(() => {
@@ -136,8 +136,16 @@ describe('OverdueAccountDialog', () => {
   })
 
   it.each([
-    ['active', { trialEndsAt: null, trialExpired: false, suspended: false }],
-    ['trial', { trialEndsAt: '2026-12-25T15:00:00.000Z', trialExpired: false, suspended: false }],
+    ['active', { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null }],
+    [
+      'trial',
+      {
+        trialEndsAt: '2026-12-25T15:00:00.000Z',
+        trialExpired: false,
+        suspended: false,
+        accessUntil: null,
+      },
+    ],
   ])('does not appear for an %s account', async (_label, access) => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access })
     renderWithProviders(<OverdueAccountDialog />)

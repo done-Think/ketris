@@ -11,7 +11,7 @@ describe('tenantPlanState', () => {
   it('returns OVERDUE for a suspended account even with an old active subscription', () => {
     const state = stateOf({
       subscription: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
-      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+      access: { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null },
     })
 
     expect(state).toBe('OVERDUE')
@@ -22,7 +22,7 @@ describe('tenantPlanState', () => {
     expect(
       stateOf({
         billingExempt: true,
-        access: { trialEndsAt: null, trialExpired: false, suspended: true },
+        access: { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null },
       }),
     ).toBe('EXEMPT')
   })
@@ -62,9 +62,11 @@ describe('tenantPlanState', () => {
 
   it('asks for the subscription when the account has no trial', () => {
     expect(stateOf()).toBe('REQUIRED')
-    expect(stateOf({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })).toBe(
-      'REQUIRED',
-    )
+    expect(
+      stateOf({
+        access: { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null },
+      }),
+    ).toBe('REQUIRED')
   })
 })
 

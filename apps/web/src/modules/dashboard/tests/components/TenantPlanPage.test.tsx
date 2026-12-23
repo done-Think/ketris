@@ -53,7 +53,9 @@ describe('TenantPlanPage', () => {
     searchParams.current = new URLSearchParams()
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
-      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })
+      .mockResolvedValue({
+        access: { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null },
+      })
   })
 
   it('warns that the free trial ended and the plan must be activated', async () => {
@@ -70,7 +72,7 @@ describe('TenantPlanPage', () => {
 
   it('shows the overdue state and the payment buttons for an overdue account', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
-      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+      access: { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null },
     })
     renderWithProviders(<TenantPlanPage />)
 

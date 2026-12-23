@@ -8012,7 +8012,9 @@ export interface components {
     }
     TenantAccessResponse: {
       access: {
-        /** @description true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só acessam o plano até o pagamento ser confirmado. */
+        /** @description YYYY-MM-DD: último dia de acesso pago; null sem data. */
+        accessUntil: string | null
+        /** @description true quando a conta não tem acesso pago (SUSPENDED ou data de acesso vencida): dono e corretores só acessam o plano até o pagamento ser confirmado. */
         suspended: boolean
         /** @description ISO 8601: fim do teste grátis; null fora do teste. */
         trialEndsAt: string | null

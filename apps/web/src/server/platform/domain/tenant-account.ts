@@ -1,5 +1,6 @@
 import { trialEndsAtFrom } from '@shared/contracts/platform/subscription'
 
+import { hasPaidAccess, platformToday } from './prepaid-access'
 import type { TenantAccount, TenantStatus } from '../types/tenant-account'
 import type { TenantTrial } from '../types/tenant-trial'
 
@@ -38,7 +39,6 @@ export function hasExpiredTrial(trial: TenantTrial, now: Date): boolean {
 }
 
 export function canPublishWithAccount(account: TenantTrial, now: Date): boolean {
-  return (
-    account.status === 'ACTIVE' || (account.status === 'TRIAL' && !hasExpiredTrial(account, now))
-  )
+  if (account.status === 'ACTIVE') return hasPaidAccess(account, platformToday(now))
+  return account.status === 'TRIAL' && !hasExpiredTrial(account, now)
 }
