@@ -8,8 +8,9 @@ import { DashboardPanel } from '@shared/components/ui/DashboardPanel'
 
 import { styles } from '../styles/tenant-plan-page.styles'
 import type { TenantPlanOverviewProps } from '../types/tenant-plan'
+import { planReferenceDay } from '../utils/calendar-day'
 import { chargedPlanPrice } from '../utils/charged-plan-price'
-import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
+import { needsPlanPayment, overdueReason, tenantPlanState } from '../utils/tenant-plan-state'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
@@ -18,17 +19,19 @@ export function TenantPlanOverview({
   subscription,
   access,
   returnPropertyId,
-  isSubscribing,
-  onSubscribe,
+  onPay,
 }: TenantPlanOverviewProps) {
   const t = useTranslations('dashboard.plan')
   const state = tenantPlanState({ billingExempt: plan.billingExempt, subscription, access })
-  const paymentDisabled = !subscription.paymentAvailable || isSubscribing
 
   return (
     <DashboardPanel>
       <Box sx={styles.overview}>
-        <TenantPlanHero state={state} trialEndsAt={access?.trialEndsAt} />
+        <TenantPlanHero
+          state={state}
+          day={planReferenceDay(subscription, access)}
+          reason={overdueReason({ accessUntil: subscription.accessUntil, access })}
+        />
         <Box sx={styles.side}>
           <TrialExpiredPlanSummary plan={plan} chargedPrice={chargedPlanPrice(subscription)} />
           {needsPlanPayment(state) ? (
@@ -41,19 +44,11 @@ export function TenantPlanOverview({
               <Box sx={styles.actions}>
                 <Button
                   variant="contained"
-                  disabled={paymentDisabled}
-                  onClick={() => onSubscribe('PIX')}
+                  disabled={!subscription.paymentAvailable}
+                  onClick={onPay}
                   sx={styles.mainAction}
                 >
-                  {t('options.payWithPix')}
-                </Button>
-                <Button
-                  variant="outlined"
-                  disabled={paymentDisabled}
-                  onClick={() => onSubscribe('CREDIT_CARD')}
-                  sx={styles.mainAction}
-                >
-                  {t('options.payWithCard')}
+                  {t('payOneMonth')}
                 </Button>
               </Box>
             </>

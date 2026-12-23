@@ -18,6 +18,7 @@ import type { DashboardRecentLead, DashboardUpcomingActivity } from '../types/da
 import { shouldShowAgencyOnboarding } from '../utils/agency-onboarding'
 import { buildDashboardMetrics } from '../utils/build-dashboard-metrics'
 import { formatDashboardDate } from '../utils/format-dashboard-date'
+import { AccessExpiryAlert } from './AccessExpiryAlert'
 import { ActivityDetailModal } from './ActivityDetailModal'
 import { AgencyOnboardingChecklist } from './AgencyOnboardingChecklist'
 import { AgencyOverviewKpiGrid } from './AgencyOverviewKpiGrid'
@@ -77,6 +78,7 @@ export function DashboardOverviewPage() {
           }
         />
 
+        <AccessExpiryAlert />
         {tenantPlan ? <PlanUsageAlert capacity={tenantPlan.capacity} /> : null}
         {onboarding && shouldShowAgencyOnboarding(onboarding) ? (
           <AgencyOnboardingChecklist

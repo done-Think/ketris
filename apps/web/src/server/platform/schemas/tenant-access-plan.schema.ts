@@ -88,7 +88,13 @@ export const accessPaymentWebhookEventSchema = z
   .object({
     event: z.string().min(1),
     payment: z
-      .object({ id: z.string().min(1), billingType: z.string().nullish() })
+      .object({
+        id: z.string().min(1),
+        billingType: z.string().nullish(),
+        clientPaymentDate: z.string().nullish().openapi({ example: '2027-03-08' }),
+        paymentDate: z.string().nullish().openapi({ example: '2027-03-08' }),
+        confirmedDate: z.string().nullish().openapi({ example: '2027-03-08' }),
+      })
       .passthrough()
       .nullish(),
   })

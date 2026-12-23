@@ -107,7 +107,11 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
 
   async findPublishedById(userId: string): Promise<BrokerProfile | null> {
     const user = await prisma.user.findFirst({
-      where: { id: userId, ...publicBrokerEligibility, publicProfile: { status: 'PUBLISHED' } },
+      where: {
+        id: userId,
+        ...publicBrokerEligibility(new Date()),
+        publicProfile: { status: 'PUBLISHED' },
+      },
       include: userWithProfileInclude,
     })
 
@@ -129,9 +133,10 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
       Prisma.sql`array_to_string(p.neighborhoods, ' ')`,
       Prisma.sql`array_to_string(p.specialties, ' ')`,
     ])
+    const now = new Date()
     const where = term
-      ? Prisma.sql`${publishedBrokerSql} AND ${text} LIKE ${term}`
-      : publishedBrokerSql
+      ? Prisma.sql`${publishedBrokerSql(now)} AND ${text} LIKE ${term}`
+      : publishedBrokerSql(now)
     const [rows, counts] = await Promise.all([
       prisma.$queryRaw<{ id: string }[]>`
         SELECT p."userId" AS id FROM broker_public_profiles p
@@ -146,7 +151,7 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
     const users = await prisma.user.findMany({
       where: {
         id: { in: rows.map((row) => row.id) },
-        ...publicBrokerEligibility,
+        ...publicBrokerEligibility(now),
         publicProfile: { status: 'PUBLISHED' },
       },
       include: userWithProfileInclude,

@@ -1,6 +1,6 @@
-import { ConflictError } from '@server/shared/errors'
-
 import {
+  AccessPaymentChangedError,
+  AccessPaymentInAnalysisError,
   PaymentGatewayUnavailableError,
   SubscriptionBillingExemptError,
   SubscriptionPayerIncompleteError,
@@ -36,19 +36,25 @@ export class StartAccessPaymentUseCase {
     if (!this.paymentAvailable()) throw new PaymentGatewayUnavailableError()
 
     const pending = await this.payments.findPending(tenant.id)
+    const status = pending ? await this.gateway.paymentState(pending.gatewayPaymentId) : null
+    const state = status?.state ?? 'CLOSED'
+    if (pending && status?.state === 'PAID') {
+      await this.payments.markPaid({
+        gatewayPaymentId: pending.gatewayPaymentId,
+        paidAt: status.paidAt ?? this.now(),
+        paymentMethod: status.paymentMethod,
+      })
+      return { pix: null, cardCheckout: null }
+    }
+    if (state === 'IN_ANALYSIS') throw new AccessPaymentInAnalysisError()
     const paymentId =
-      pending && (await this.isReusable(pending, plan.monthlyPrice))
+      pending && state === 'OPEN' && pending.value === plan.monthlyPrice
         ? pending.gatewayPaymentId
         : await this.createPayment(tenant, plan.monthlyPrice, pending)
 
     return input.paymentMethod === 'CREDIT_CARD'
       ? { pix: null, cardCheckout: await this.gateway.getCheckout(paymentId) }
       : { pix: await this.gateway.getPix(paymentId), cardCheckout: null }
-  }
-
-  private async isReusable(pending: StoredAccessPayment, value: number): Promise<boolean> {
-    if (pending.value !== value) return false
-    return this.gateway.isPaymentOpen(pending.gatewayPaymentId)
   }
 
   private async createPayment(
@@ -84,8 +90,7 @@ export class StartAccessPaymentUseCase {
 
     await this.gateway.cancelPayment(created.paymentId)
     const winner = await this.payments.findPending(tenant.id)
-    if (!winner)
-      throw new ConflictError('A cobrança de 1 mês mudou ao mesmo tempo. Tente pagar de novo.')
+    if (!winner) throw new AccessPaymentChangedError()
     return winner.gatewayPaymentId
   }
 }

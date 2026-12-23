@@ -41,7 +41,15 @@ export interface StartedAccessPayment {
   cardCheckout: AccessPaymentCheckout | null
 }
 
+export interface AccessPaymentEventPayment {
+  id: string
+  billingType?: string | null
+  clientPaymentDate?: string | null
+  paymentDate?: string | null
+  confirmedDate?: string | null
+}
+
 export interface AccessPaymentEvent {
   event: string
-  payment?: { id: string; billingType?: string | null } | null
+  payment?: AccessPaymentEventPayment | null
 }

@@ -1,5 +1,5 @@
 export { DashboardOverviewPage } from './components/DashboardOverviewPage'
-export { SubscriptionActivationDialog } from './components/SubscriptionActivationDialog'
+export { AccessPaymentDialog } from './components/AccessPaymentDialog'
 export { TenantPlanPage } from './components/TenantPlanPage'
 export { TenantPlanSummaryCard } from './components/TenantPlanSummaryCard'
 export { HiddenWhileOverdue } from './components/HiddenWhileOverdue'

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SubscriptionActivationDialog } from '../../components/SubscriptionActivationDialog'
+import { AccessPaymentDialog } from '../../components/AccessPaymentDialog'
 import { dashboardService } from '../../services/dashboard-service'
 import {
   apiSubscriptionCardCheckout,
@@ -23,11 +23,11 @@ vi.mock('../../services/dashboard-service', () => ({
 }))
 
 function renderDialog(onClose = vi.fn()) {
-  renderWithProviders(<SubscriptionActivationDialog open onClose={onClose} />)
+  renderWithProviders(<AccessPaymentDialog open onClose={onClose} />)
   return { onClose }
 }
 
-describe('SubscriptionActivationDialog', () => {
+describe('AccessPaymentDialog', () => {
   beforeEach(() => {
     vi.mocked(useSession).mockReturnValue({
       data: { tenantId: 'tenant-1', role: 'OWNER', accountType: 'BROKER', user: { id: 'user-1' } },
@@ -50,7 +50,7 @@ describe('SubscriptionActivationDialog', () => {
     })
     renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
     expect(await within(dialog).findByText('Corretor')).toBeVisible()
     expect(within(dialog).getByText(/99,99 por mês/)).toBeVisible()
     expect(within(dialog).getByText(/para publicar imóveis depois do teste grátis/)).toBeVisible()
@@ -74,7 +74,7 @@ describe('SubscriptionActivationDialog', () => {
       })
     renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
     await userEvent.click(await within(dialog).findByRole('button', { name: 'Pagar com cartão' }))
 
     const link = await within(dialog).findByRole('link', { name: /Abrir página de pagamento/ })
@@ -92,15 +92,36 @@ describe('SubscriptionActivationDialog', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('says publishing is free once the subscription is active', async () => {
+  it('shows the access date and keeps the payment buttons while access is valid', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-04-10' },
     })
     renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
-    expect(await within(dialog).findByText(/Assinatura ativa/)).toBeVisible()
-    expect(within(dialog).queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
+    expect(await within(dialog).findByText('Acesso até 10/04/2027')).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+    expect(within(dialog).getByRole('button', { name: 'Pagar com cartão' })).toBeEnabled()
+  })
+
+  it('removes the Pix panel once the payment moves the access date', async () => {
+    vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
+      pix: apiSubscriptionPix,
+      cardCheckout: null,
+    })
+    renderDialog()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
+    const payWithPix = await within(dialog).findByRole('button', { name: 'Pagar com Pix' })
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-04-10' },
+    })
+    await userEvent.click(payWithPix)
+
+    expect(await within(dialog).findByText('Acesso até 10/04/2027')).toBeVisible()
+    await waitFor(() =>
+      expect(within(dialog).queryByRole('img', { name: 'QR Code do Pix' })).not.toBeInTheDocument(),
+    )
   })
 
   it('warns that the payment is unavailable and offers no payment', async () => {
@@ -109,7 +130,7 @@ describe('SubscriptionActivationDialog', () => {
     })
     renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
     expect(await within(dialog).findByText(/pagamento está indisponível/)).toBeVisible()
     expect(within(dialog).queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
   })
@@ -121,7 +142,7 @@ describe('SubscriptionActivationDialog', () => {
     })
     renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
     await userEvent.click(await within(dialog).findByRole('button', { name: 'Pagar com Pix' }))
 
     expect(await within(dialog).findByText(/cadastre o CPF ou o CNPJ/)).toBeVisible()
@@ -130,7 +151,7 @@ describe('SubscriptionActivationDialog', () => {
   it('closes from the close button', async () => {
     const { onClose } = renderDialog()
 
-    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    const dialog = await screen.findByRole('dialog', { name: 'Pagar 1 mês' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())

@@ -27,27 +27,30 @@ export function addMonthOnAnchor(from: Date, anchorDay: number): Date {
   return new Date(Date.UTC(year, month, Math.min(anchorDay, lastDay)))
 }
 
-function currentAccessBase(input: AccessExtensionInput): Date | null {
-  if (input.status === 'TRIAL' && input.trialEndsAt) {
-    const trialDay = platformToday(input.trialEndsAt)
-    if (trialDay >= input.today) return trialDay
-  }
-  return input.accessUntil
+interface AccessBase {
+  date: Date
+  fromTrial: boolean
+}
+
+function currentAccessBase(input: AccessExtensionInput): AccessBase | null {
+  const trialDay =
+    input.status === 'TRIAL' && input.trialEndsAt ? platformToday(input.trialEndsAt) : null
+  const openTrialDay = trialDay && trialDay >= input.today ? trialDay : null
+  if (openTrialDay && (!input.accessUntil || openTrialDay > input.accessUntil))
+    return { date: openTrialDay, fromTrial: true }
+  return input.accessUntil ? { date: input.accessUntil, fromTrial: false } : null
 }
 
 export function extendPaidAccess(input: AccessExtensionInput): PaidAccessPeriod {
   const current = currentAccessBase(input)
-  const isCurrent = current !== null && current >= input.today
-  const base = isCurrent ? current : input.today
-  const anchorDay = isCurrent
-    ? (input.accessAnchorDay ?? base.getUTCDate())
-    : input.today.getUTCDate()
-  const isTrialBase = isCurrent && current !== input.accessUntil
-  const effectiveAnchor = isTrialBase ? base.getUTCDate() : anchorDay
-  return {
-    accessUntil: addMonthOnAnchor(base, effectiveAnchor),
-    accessAnchorDay: effectiveAnchor,
+  if (!current || current.date < input.today) {
+    const anchorDay = input.today.getUTCDate()
+    return { accessUntil: addMonthOnAnchor(input.today, anchorDay), accessAnchorDay: anchorDay }
   }
+  const anchorDay = current.fromTrial
+    ? current.date.getUTCDate()
+    : (input.accessAnchorDay ?? current.date.getUTCDate())
+  return { accessUntil: addMonthOnAnchor(current.date, anchorDay), accessAnchorDay: anchorDay }
 }
 
 export function hasPaidAccess(

@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useTenantAccess } from '../../hooks/use-tenant-access'
-import { useTenantSubscription } from '../../hooks/use-tenant-subscription'
+import { useTenantAccessPlan } from '../../hooks/use-tenant-access-plan'
 import { dashboardService } from '../../services/dashboard-service'
 import { apiExpiredTrialAccess, apiTrialSubscription } from '../fixtures/dashboard'
 import { TestProviders } from '@/test/render'
@@ -15,11 +15,11 @@ vi.mock('../../services/dashboard-service', () => ({
 }))
 
 const renderBoth = () =>
-  renderHook(() => ({ access: useTenantAccess(true), subscription: useTenantSubscription() }), {
+  renderHook(() => ({ access: useTenantAccess(true), subscription: useTenantAccessPlan(true) }), {
     wrapper: TestProviders,
   })
 
-describe('useTenantSubscription', () => {
+describe('useTenantAccessPlan', () => {
   beforeEach(() => {
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
@@ -39,7 +39,7 @@ describe('useTenantSubscription', () => {
       access: { ...apiExpiredTrialAccess, trialExpired: false },
     })
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-04-10' },
     })
     await result.current.subscription.refetch()
 

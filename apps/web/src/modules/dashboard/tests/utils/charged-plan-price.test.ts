@@ -8,7 +8,9 @@ describe('chargedPlanPrice', () => {
     expect(chargedPlanPrice({ ...apiTrialSubscription, monthlyPrice: 39.99 })).toBe(39.99)
   })
 
-  it('leaves the estimated charge to an account with paid access', () => {
-    expect(chargedPlanPrice({ ...apiTrialSubscription, accessUntil: '2027-01-17' })).toBeUndefined()
+  it('charges the same price while access is still valid', () => {
+    expect(
+      chargedPlanPrice({ ...apiTrialSubscription, accessUntil: '2027-04-10', monthlyPrice: 39.99 }),
+    ).toBe(39.99)
   })
 })

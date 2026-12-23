@@ -4,12 +4,14 @@ import type {
   AccessPaymentCheckout,
   AccessPaymentGateway,
   AccessPaymentPix,
+  AccessPaymentState,
+  AccessPaymentStatus,
   CreatedAccessPayment,
   NewAccessPayment,
 } from '../application/ports/access-payment-gateway.port'
 import type { AccessPayer } from '../application/ports/tenant-access-payment-repository.port'
 import { PaymentGatewayError } from '../domain/errors'
-import { ACCESS_PAYMENT_DESCRIPTION } from '../domain/tenant-access-payment'
+import { ACCESS_PAYMENT_DESCRIPTION, gatewayPaymentDate } from '../domain/tenant-access-payment'
 import {
   asaasCustomerListSchema,
   asaasPaymentSchema,
@@ -18,7 +20,15 @@ import {
 } from '../schemas/asaas-response.schema'
 import type { AsaasConfig, AsaasRequestOptions } from '../types/asaas'
 
-const OPEN_PAYMENT_STATUS = 'PENDING'
+const PAYMENT_STATES: Record<string, AccessPaymentState> = {
+  PENDING: 'OPEN',
+  RECEIVED: 'PAID',
+  CONFIRMED: 'PAID',
+  RECEIVED_IN_CASH: 'PAID',
+  AWAITING_RISK_ANALYSIS: 'IN_ANALYSIS',
+}
+
+const CLOSED_PAYMENT: AccessPaymentStatus = { state: 'CLOSED', paidAt: null, paymentMethod: null }
 
 export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
   constructor(
@@ -57,11 +67,16 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
     return this.toCheckout(payment)
   }
 
-  async isPaymentOpen(paymentId: string): Promise<boolean> {
+  async paymentState(paymentId: string): Promise<AccessPaymentStatus> {
     const response = await this.send(this.paymentPath(paymentId))
-    if (response.status === 404) return false
+    if (response.status === 404) return CLOSED_PAYMENT
     const payment = await this.parse(response, asaasPaymentSchema)
-    return payment.status === OPEN_PAYMENT_STATUS
+    if (payment.deleted) return CLOSED_PAYMENT
+    return {
+      state: PAYMENT_STATES[payment.status] ?? 'CLOSED',
+      paidAt: gatewayPaymentDate(payment),
+      paymentMethod: payment.billingType ?? null,
+    }
   }
 
   async getPix(paymentId: string): Promise<AccessPaymentPix> {

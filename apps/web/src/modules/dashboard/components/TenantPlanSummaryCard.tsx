@@ -2,7 +2,7 @@
 
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import { useSession } from 'next-auth/react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Link } from '@/i18n/navigation'
@@ -11,24 +11,26 @@ import { canAccessFeature, resolveAccessProfile } from '@shared/lib/auth/access-
 
 import { tenantPlanStateColors } from '../config/tenant-plan-state'
 import { useTenantAccess } from '../hooks/use-tenant-access'
+import { useTenantAccessPlan } from '../hooks/use-tenant-access-plan'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
-import { useTenantSubscription } from '../hooks/use-tenant-subscription'
 import { styles } from '../styles/tenant-plan-summary-card.styles'
+import { formatCalendarDay, planReferenceDay } from '../utils/calendar-day'
 import { chargedPlanPrice } from '../utils/charged-plan-price'
-import { needsPlanPayment, tenantPlanState } from '../utils/tenant-plan-state'
-import { SubscriptionActivationDialog } from './SubscriptionActivationDialog'
+import { needsPlanPayment, overdueReason, tenantPlanState } from '../utils/tenant-plan-state'
+import { AccessPaymentDialog } from './AccessPaymentDialog'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
 export function TenantPlanSummaryCard() {
   const t = useTranslations('dashboard.plan')
+  const format = useFormatter()
   const { data: session } = useSession()
   const visible = canAccessFeature(
     resolveAccessProfile(session?.role, session?.accountType),
     'plan',
   )
   const plan = useTenantPlan(visible).data
-  const subscription = useTenantSubscription(visible).data
+  const subscription = useTenantAccessPlan(visible).data
   const accessQuery = useTenantAccess(visible)
   const [activationOpen, setActivationOpen] = useState(false)
 
@@ -39,11 +41,14 @@ export function TenantPlanSummaryCard() {
     access: accessQuery.data,
   })
   const needsPayment = needsPlanPayment(state)
+  const day = planReferenceDay(subscription, accessQuery.data)
+  const reason = overdueReason({ accessUntil: subscription.accessUntil, access: accessQuery.data })
+  const statusKey = state === 'OVERDUE' && reason === 'MANUAL' ? 'OVERDUE_NO_DATE' : state
 
   return (
     <DashboardPanel>
       <Box component="section" aria-labelledby="tenant-plan-summary-title" sx={styles.card}>
-        <TenantPlanHero state={state} trialEndsAt={accessQuery.data?.trialEndsAt} />
+        <TenantPlanHero state={state} day={day} reason={reason} />
         <Box sx={styles.side}>
           <Stack direction="row" sx={styles.header}>
             <Typography id="tenant-plan-summary-title" component="h2" sx={styles.title}>
@@ -52,7 +57,9 @@ export function TenantPlanSummaryCard() {
             <Chip
               size="small"
               color={tenantPlanStateColors[state]}
-              label={t(`summary.statuses.${state}`)}
+              label={t(`summary.statuses.${statusKey}`, {
+                date: day ? formatCalendarDay(format, day) : '',
+              })}
             />
           </Stack>
           <TrialExpiredPlanSummary
@@ -67,7 +74,7 @@ export function TenantPlanSummaryCard() {
                 onClick={() => setActivationOpen(true)}
                 sx={styles.mainAction}
               >
-                {t('summary.activate')}
+                {t('payOneMonth')}
               </Button>
             ) : null}
             <Button
@@ -81,10 +88,7 @@ export function TenantPlanSummaryCard() {
           </Box>
         </Box>
       </Box>
-      <SubscriptionActivationDialog
-        open={activationOpen}
-        onClose={() => setActivationOpen(false)}
-      />
+      <AccessPaymentDialog open={activationOpen} onClose={() => setActivationOpen(false)} />
     </DashboardPanel>
   )
 }

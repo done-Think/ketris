@@ -142,6 +142,7 @@
       "accountType": "Account type",
       "status": "Status",
       "monthlyFee": "Monthly fee",
+      "accessUntil": "Access until",
       "usage": "Plan usage",
       "usageProperties": "{usage} of {included} properties",
       "usageBrokers": "{usage} of {included} brokers",

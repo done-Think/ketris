@@ -1,7 +1,11 @@
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]', '::1']
-const TEMP_DATABASE_NAME = /^ketris_prepush_[0-9a-f]+$/
 
-export function assertTemporaryDatabaseUrl(url: string | undefined): string {
+export const DISPOSABLE_DATABASE_FLAG = 'KETRIS_DISPOSABLE_TEST_DB'
+
+export function assertTemporaryDatabaseUrl(
+  url: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): string {
   if (!url) throw new Error('DATABASE_URL is required to prepare the integration test database.')
   let parsed: URL
   try {
@@ -9,10 +13,11 @@ export function assertTemporaryDatabaseUrl(url: string | undefined): string {
   } catch {
     throw new Error('DATABASE_URL is not a valid URL.')
   }
-  const name = decodeURIComponent(parsed.pathname.replace(/^\//, ''))
-  if (!LOCAL_HOSTS.includes(parsed.hostname) || !TEMP_DATABASE_NAME.test(name))
+  if (!LOCAL_HOSTS.includes(parsed.hostname))
+    throw new Error('Integration global setup only runs on a local PostgreSQL server.')
+  if (env[DISPOSABLE_DATABASE_FLAG] !== '1')
     throw new Error(
-      'Integration global setup only runs on a local temporary database created by scripts/run-with-temp-db.mjs.',
+      `Integration global setup changes the database schema. Set ${DISPOSABLE_DATABASE_FLAG}=1 only for a disposable database (scripts/run-with-temp-db.mjs, scripts/test-face-check-integration.mjs and CI do this).`,
     )
   return url
 }

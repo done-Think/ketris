@@ -4188,7 +4188,13 @@ export interface components {
       event: string
       payment?: {
         billingType?: string | null
+        /** @example 2027-03-08 */
+        clientPaymentDate?: string | null
+        /** @example 2027-03-08 */
+        confirmedDate?: string | null
         id: string
+        /** @example 2027-03-08 */
+        paymentDate?: string | null
       } | null
     }
     AccessPaymentWebhookResponse: {
@@ -7066,6 +7072,11 @@ export interface components {
       propertiesCount: number
     }
     PlatformTenant: {
+      /**
+       * @description YYYY-MM-DD. Último dia de acesso pago; null quando não há data.
+       * @example 2027-04-10
+       */
+      accessUntil: string | null
       /**
        * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
        * @example AGENCY
@@ -26801,7 +26812,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Ou o pagamento de 1 mês está em análise no Asaas (ACCESS_PAYMENT_IN_ANALYSIS). Ou a cobrança pendente mudou ao mesmo tempo por outra requisição (ACCESS_PAYMENT_CHANGED); tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

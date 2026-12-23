@@ -743,7 +743,8 @@
     "alerts": {
       "nearLimit": "Your account is close to the plan limit: {remaining, plural, =0 {no slots} one {# slot} other {# slots}} left for {unit, select, PROPERTIES {properties} other {brokers}}.",
       "limitBlocked": "The account has reached the {unit, select, PROPERTIES {property} other {broker}} limit of its plan. New records are blocked.",
-      "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee."
+      "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee.",
+      "accessExpiring": "{days, plural, =0 {Your access ends today} one {Your access ends in # day} other {Your access ends in # days}}"
     },
     "options": {
       "title": "Ketris plans",
@@ -756,14 +757,16 @@
       "loadError": "Could not load the plans."
     },
     "subscription": {
-      "active": "Subscription active. You can now publish your properties.",
+      "active": "Access until {date}",
       "paymentUnavailable": "Payment is unavailable right now. Your drafts stay saved. Try again later.",
-      "pending": "Subscription waiting for the payment.",
-      "required": "Subscribe to the plan of your account type to publish properties after the free trial. Your drafts stay saved.",
+      "pending": "Payment waiting for confirmation.",
+      "required": "Pay 1 month to publish properties after the free trial. Your drafts stay saved.",
       "backToProperty": "Back to the property",
-      "startError": "Could not start the subscription. Try again.",
+      "startError": "Could not start the payment. Try again.",
       "gatewayFailed": "The payment provider did not answer. Try again in a few minutes.",
-      "payerIncomplete": "To subscribe, add the CPF or CNPJ and the email of the account owner."
+      "payerIncomplete": "To pay, add the CPF or CNPJ and the email of the account owner.",
+      "paymentInAnalysis": "Your payment is under review. Wait for the confirmation.",
+      "paymentChanged": "The charge was updated. Try to pay again."
     },
     "card": {
       "title": "Monthly fee by card: {value}",
@@ -783,20 +786,18 @@
     },
     "summary": {
       "title": "My plan",
-      "activate": "Activate",
       "change": "Change",
       "statuses": {
         "EXEMPT": "Exempt",
-        "ACTIVE": "Active",
-        "OVERDUE": "Overdue",
-        "PENDING": "Pending",
         "TRIAL": "On trial",
-        "EXPIRED": "Offline",
-        "REQUIRED": "Offline"
+        "ACTIVE": "Active until {date}",
+        "EXPIRING": "Active until {date}",
+        "OVERDUE": "Expired on {date}",
+        "OVERDUE_NO_DATE": "Expired"
       }
     },
     "activation": {
-      "title": "Activate plan",
+      "title": "Pay 1 month",
       "close": "Close"
     },
     "hero": {
@@ -804,31 +805,32 @@
         "title": "Billing-exempt account",
         "message": "This account is billing-exempt: it gets no invoices, is never blocked and has no plan limit."
       },
-      "ACTIVE": {
-        "title": "Your plan is active",
-        "message": "Your subscription is up to date. You can publish your properties."
-      },
-      "OVERDUE": {
-        "title": "Your payment is overdue",
-        "message": "Pay the monthly fee to use Ketris again. As soon as the payment is confirmed, the account is released."
-      },
-      "PENDING": {
-        "title": "Only the payment is left",
-        "message": "As soon as the payment is confirmed, your plan becomes active. This page updates by itself."
-      },
       "TRIAL": {
         "title": "You are on the free trial",
-        "message": "The trial runs until {date}. Activate the plan before that date to keep using Ketris."
+        "message": "The trial runs until {date}. Pay 1 month before that date to keep using Ketris."
       },
-      "EXPIRED": {
+      "ACTIVE": {
+        "title": "Your plan is active",
+        "message": "Access until {date}. You can pay 1 month at any time: the paid month is added to your access."
+      },
+      "EXPIRING": {
+        "title": "Your access is about to end",
+        "message": "Access until {date}. Pay 1 month to keep using Ketris without interruption."
+      },
+      "OVERDUE": {
+        "title": "Your access has ended",
+        "message": "Pay 1 month to use Ketris again. As soon as the payment is confirmed, the account is released."
+      },
+      "OVERDUE_EXPIRED": {
+        "title": "Your access has ended",
+        "message": "Your access ended on {date}. Pay 1 month to use Ketris again. As soon as the payment is confirmed, the account is released."
+      },
+      "TRIAL_ENDED": {
         "title": "Your free trial has ended",
-        "message": "The trial ended on {date}. Activate the plan to use Ketris again."
-      },
-      "REQUIRED": {
-        "title": "Activate your plan",
-        "message": "Subscribe to the plan of your account type to publish properties on Ketris."
+        "message": "Your free trial ended on {date}. Pay 1 month to start using Ketris. As soon as the payment is confirmed, the account is released."
       }
-    }
+    },
+    "payOneMonth": "Pay 1 month"
   },
   "team": {
     "title": "Broker Team",
@@ -1038,15 +1040,15 @@
     "other": "Other"
   },
   "overdueAccount": {
-    "title": "Payment overdue",
+    "title": "Access expired",
     "ownerMessage": "Your account payment is overdue. Your data is kept and comes back as soon as the payment is confirmed.",
-    "memberMessage": "The account payment is pending. Talk to the account owner to settle it.",
+    "expiredMessage": "Your access ended on {date}. Your data is kept and comes back as soon as the payment is confirmed.",
+    "memberMessage": "The account access has expired. Talk to the account owner to restore it.",
     "dataSafe": "Your properties, contacts and contracts are still saved.",
     "memberTitle": "Who can pay",
     "memberHint": "Only the account owner can pay the monthly fee. As soon as the payment is confirmed, you can use Ketris normally again.",
     "profile": "My profile",
-    "exemptHint": "This account is exempt from billing. Contact the Ketris team to restore access.",
-    "payNow": "Pay now",
+    "payNow": "Pay 1 month",
     "signOut": "Sign out"
   },
   "trialExpired": {

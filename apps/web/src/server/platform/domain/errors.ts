@@ -148,6 +148,27 @@ export class SubscriptionBillingExemptError extends AppError {
   }
 }
 
+export class AccessPaymentInAnalysisError extends AppError {
+  constructor() {
+    super(
+      'O pagamento de 1 mês está em análise no Asaas. Aguarde a confirmação antes de pagar de novo.',
+      {
+        status: 409,
+        code: 'ACCESS_PAYMENT_IN_ANALYSIS',
+      },
+    )
+  }
+}
+
+export class AccessPaymentChangedError extends AppError {
+  constructor() {
+    super('A cobrança de 1 mês foi atualizada. Tente pagar de novo.', {
+      status: 409,
+      code: 'ACCESS_PAYMENT_CHANGED',
+    })
+  }
+}
+
 export class SubscriptionPayerIncompleteError extends AppError {
   constructor() {
     super('Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta.', {

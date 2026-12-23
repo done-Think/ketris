@@ -194,7 +194,10 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT).',
+        description:
+          'A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Ou o pagamento de 1 mês ' +
+          'está em análise no Asaas (ACCESS_PAYMENT_IN_ANALYSIS). Ou a cobrança pendente mudou ' +
+          'ao mesmo tempo por outra requisição (ACCESS_PAYMENT_CHANGED); tente de novo.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       422: {

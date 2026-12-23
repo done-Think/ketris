@@ -142,19 +142,73 @@ describe('AsaasAccessPaymentGateway', () => {
   })
 
   it.each([
-    ['PENDING', true],
-    ['RECEIVED', false],
-    ['DELETED', false],
-  ])('isPaymentOpen for %s is %s', async (status, open) => {
+    ['PENDING', 'OPEN'],
+    ['RECEIVED', 'PAID'],
+    ['CONFIRMED', 'PAID'],
+    ['RECEIVED_IN_CASH', 'PAID'],
+    ['AWAITING_RISK_ANALYSIS', 'IN_ANALYSIS'],
+    ['OVERDUE', 'CLOSED'],
+    ['REFUNDED', 'CLOSED'],
+  ])('paymentState for %s is %s', async (status, state) => {
     const { gateway } = createGateway([json(payment({ status }))])
 
-    await expect(gateway.isPaymentOpen('pay_1')).resolves.toBe(open)
+    await expect(gateway.paymentState('pay_1')).resolves.toEqual(expect.objectContaining({ state }))
   })
 
-  it('isPaymentOpen is false for an unknown payment', async () => {
+  it('paymentState returns the Asaas payment date and billing type of a paid charge', async () => {
+    const { gateway } = createGateway([
+      json(
+        payment({
+          status: 'RECEIVED',
+          billingType: 'PIX',
+          clientPaymentDate: null,
+          paymentDate: '2027-03-08',
+          confirmedDate: '2027-03-09',
+        }),
+      ),
+    ])
+
+    await expect(gateway.paymentState('pay_1')).resolves.toEqual({
+      state: 'PAID',
+      paidAt: new Date('2027-03-08T12:00:00.000Z'),
+      paymentMethod: 'PIX',
+    })
+  })
+
+  it('paymentState has no payment date for an open charge', async () => {
+    const { gateway } = createGateway([json(payment({ billingType: 'UNDEFINED' }))])
+
+    await expect(gateway.paymentState('pay_1')).resolves.toEqual({
+      state: 'OPEN',
+      paidAt: null,
+      paymentMethod: 'UNDEFINED',
+    })
+  })
+
+  it('paymentState is CLOSED for a deleted payment', async () => {
+    const { gateway } = createGateway([json(payment({ deleted: true }))])
+
+    await expect(gateway.paymentState('pay_1')).resolves.toEqual({
+      state: 'CLOSED',
+      paidAt: null,
+      paymentMethod: null,
+    })
+  })
+
+  it('paymentState is CLOSED for an unknown payment', async () => {
     const { gateway } = createGateway([json({ errors: [] }, 404)])
 
-    await expect(gateway.isPaymentOpen('pay_1')).resolves.toBe(false)
+    await expect(gateway.paymentState('pay_1')).resolves.toEqual({
+      state: 'CLOSED',
+      paidAt: null,
+      paymentMethod: null,
+    })
+  })
+
+  it('paymentState fails when Asaas answers with an error', async () => {
+    const { gateway } = createGateway([json({ errors: [] }, 500)])
+
+    await expect(gateway.paymentState('pay_1')).rejects.toThrow(PaymentGatewayError)
   })
 
   it('cancelPayment calls DELETE', async () => {

@@ -38,8 +38,7 @@ export type TenantPlanOverviewProps = {
   subscription: ApiTenantSubscription
   access?: ApiTenantAccess
   returnPropertyId: string | null
-  isSubscribing: boolean
-  onSubscribe: (paymentMethod: SubscriptionPaymentMethod) => void
+  onPay: () => void
 }
 
 export type TenantSubscriptionStatusProps = {
@@ -59,21 +58,30 @@ export type SubscriptionPaymentPanelProps = {
   started: ApiStartTenantSubscriptionResponse
 }
 
-export type TenantPlanState =
-  'EXEMPT' | 'ACTIVE' | 'OVERDUE' | 'PENDING' | 'TRIAL' | 'EXPIRED' | 'REQUIRED'
+export type TenantPlanState = 'EXEMPT' | 'TRIAL' | 'ACTIVE' | 'EXPIRING' | 'OVERDUE'
 
 export type TenantPlanStateParams = {
   billingExempt: boolean
   subscription: ApiTenantSubscription
   access?: ApiTenantAccess
+  now?: Date
+}
+
+export type OverdueReason = 'EXPIRED' | 'TRIAL_ENDED' | 'MANUAL'
+
+export type OverdueReasonParams = {
+  accessUntil: string | null
+  access?: ApiTenantAccess
+  now?: Date
 }
 
 export type TenantPlanHeroProps = {
   state: TenantPlanState
-  trialEndsAt?: string | null
+  day: string | null
+  reason?: OverdueReason
 }
 
-export type SubscriptionActivationDialogProps = {
+export type AccessPaymentDialogProps = {
   open: boolean
   onClose: () => void
 }

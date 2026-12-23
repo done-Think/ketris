@@ -72,7 +72,7 @@ async function main() {
     const result = runCheck({
       cmd: command,
       args,
-      env: { ...ciLikeEnv, DATABASE_URL: databaseUrl },
+      env: { ...ciLikeEnv, DATABASE_URL: databaseUrl, KETRIS_DISPOSABLE_TEST_DB: '1' },
     })
     return result.status ?? 1
   })

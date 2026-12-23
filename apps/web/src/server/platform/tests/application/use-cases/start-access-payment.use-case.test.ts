@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ConflictError } from '@server/shared/errors'
-
 import { StartAccessPaymentUseCase } from '../../../application/use-cases/start-access-payment.use-case'
 import {
+  AccessPaymentChangedError,
+  AccessPaymentInAnalysisError,
   PaymentGatewayError,
   PaymentGatewayUnavailableError,
   SubscriptionBillingExemptError,
@@ -14,6 +14,7 @@ import type { PlatformTenant } from '../../../types/platform-tenant'
 import {
   accessCheckout,
   accessPayer,
+  accessPaymentStatus,
   accessPix,
   accessTenant,
   createAccessGateway,
@@ -105,7 +106,7 @@ describe('StartAccessPaymentUseCase', () => {
 
     const result = await useCase.execute(ownerWithCard)
 
-    expect(gateway.isPaymentOpen).toHaveBeenCalledWith('pay_7')
+    expect(gateway.paymentState).toHaveBeenCalledWith('pay_7')
     expect(gateway.createPayment).not.toHaveBeenCalled()
     expect(gateway.cancelPayment).not.toHaveBeenCalled()
     expect(payments.create).not.toHaveBeenCalled()
@@ -144,7 +145,7 @@ describe('StartAccessPaymentUseCase', () => {
       payments: createAccessPayments({ create: vi.fn().mockResolvedValue('ALREADY_PENDING') }),
     })
 
-    await expect(useCase.execute(owner)).rejects.toThrow(ConflictError)
+    await expect(useCase.execute(owner)).rejects.toThrow(AccessPaymentChangedError)
     expect(gateway.cancelPayment).toHaveBeenCalledWith('pay_1')
     expect(gateway.getPix).not.toHaveBeenCalled()
   })
@@ -173,7 +174,7 @@ describe('StartAccessPaymentUseCase', () => {
 
     await useCase.execute(owner)
 
-    expect(gateway.isPaymentOpen).not.toHaveBeenCalled()
+    expect(gateway.paymentState).toHaveBeenCalledWith('pay_old')
     expect(gateway.cancelPayment).toHaveBeenCalledWith('pay_old')
     expect(payments.cancel).toHaveBeenCalledWith('pay_old')
     expect(calls).toEqual(['cancelPayment', 'cancel', 'createPayment'])
@@ -187,7 +188,9 @@ describe('StartAccessPaymentUseCase', () => {
           .fn()
           .mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_old' })),
       }),
-      gateway: createAccessGateway({ isPaymentOpen: vi.fn().mockResolvedValue(false) }),
+      gateway: createAccessGateway({
+        paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('CLOSED')),
+      }),
     })
 
     await useCase.execute(owner)
@@ -197,13 +200,78 @@ describe('StartAccessPaymentUseCase', () => {
     expect(gateway.createPayment).toHaveBeenCalled()
   })
 
+  it('marks the pending charge paid when Asaas already received it', async () => {
+    const { useCase, gateway, payments } = startUseCase({
+      payments: createAccessPayments({
+        findPending: vi.fn().mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_7' })),
+      }),
+      gateway: createAccessGateway({
+        paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('PAID')),
+      }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(payments.markPaid).toHaveBeenCalledWith({
+      gatewayPaymentId: 'pay_7',
+      paidAt: now(),
+      paymentMethod: null,
+    })
+    expect(gateway.cancelPayment).not.toHaveBeenCalled()
+    expect(payments.cancel).not.toHaveBeenCalled()
+    expect(gateway.createPayment).not.toHaveBeenCalled()
+    expect(gateway.getPix).not.toHaveBeenCalled()
+    expect(result).toEqual({ pix: null, cardCheckout: null })
+  })
+
+  it('uses the Asaas payment date when the charge is already paid', async () => {
+    const { useCase, payments } = startUseCase({
+      tenant: accessTenant({ status: 'ACTIVE', accessUntil: new Date('2027-03-10T00:00:00.000Z') }),
+      payments: createAccessPayments({
+        findPending: vi.fn().mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_7' })),
+      }),
+      gateway: createAccessGateway({
+        paymentState: vi.fn().mockResolvedValue({
+          state: 'PAID',
+          paidAt: new Date('2027-03-08T12:00:00.000Z'),
+          paymentMethod: 'PIX',
+        }),
+      }),
+    })
+
+    await useCase.execute(owner)
+
+    expect(payments.markPaid).toHaveBeenCalledWith({
+      gatewayPaymentId: 'pay_7',
+      paidAt: new Date('2027-03-08T12:00:00.000Z'),
+      paymentMethod: 'PIX',
+    })
+  })
+
+  it('does not cancel a charge in risk analysis', async () => {
+    const { useCase, gateway, payments } = startUseCase({
+      payments: createAccessPayments({
+        findPending: vi.fn().mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_7' })),
+      }),
+      gateway: createAccessGateway({
+        paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('IN_ANALYSIS')),
+      }),
+    })
+
+    await expect(useCase.execute(owner)).rejects.toThrow(AccessPaymentInAnalysisError)
+    expect(gateway.cancelPayment).not.toHaveBeenCalled()
+    expect(payments.cancel).not.toHaveBeenCalled()
+    expect(payments.markPaid).not.toHaveBeenCalled()
+    expect(gateway.createPayment).not.toHaveBeenCalled()
+  })
+
   it('keeps the pending charge when the gateway cannot check it', async () => {
     const { useCase, gateway, payments } = startUseCase({
       payments: createAccessPayments({
         findPending: vi.fn().mockResolvedValue(pendingAccessPayment()),
       }),
       gateway: createAccessGateway({
-        isPaymentOpen: vi.fn().mockRejectedValue(new PaymentGatewayError()),
+        paymentState: vi.fn().mockRejectedValue(new PaymentGatewayError()),
       }),
     })
 
@@ -219,7 +287,7 @@ describe('StartAccessPaymentUseCase', () => {
         findPending: vi.fn().mockResolvedValue(pendingAccessPayment()),
       }),
       gateway: createAccessGateway({
-        isPaymentOpen: vi.fn().mockResolvedValue(false),
+        paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('CLOSED')),
         cancelPayment: vi.fn().mockRejectedValue(new PaymentGatewayError()),
       }),
     })

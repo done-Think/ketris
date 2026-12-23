@@ -4,7 +4,7 @@ import { useContext } from 'react'
 import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded'
 import { Alert, Box, Button, Dialog, Typography } from '@mui/material'
 import { useSession } from 'next-auth/react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 
 import { Link, usePathname } from '@/i18n/navigation'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
@@ -15,22 +15,34 @@ import { isTrialRestrictedRole } from '@shared/lib/auth/trial-expired-access'
 import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
 import { styles } from '../styles/overdue-account-dialog.styles'
+import { formatCalendarDay } from '../utils/calendar-day'
+import { overdueReason } from '../utils/tenant-plan-state'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
 export function OverdueAccountDialog() {
   const t = useTranslations('dashboard.overdueAccount')
   const planT = useTranslations('dashboard.plan')
+  const format = useFormatter()
   const pathname = usePathname()
   const logout = useContext(LogoutToMarketplaceContext)
   const { data: session } = useSession()
   const role = session?.scope === 'tenant' ? session.role : undefined
   const isRestrictedRole = isTrialRestrictedRole(role)
   const isOwner = role === 'OWNER'
-  const suspended = useTenantAccess(isRestrictedRole).data?.suspended === true
+  const access = useTenantAccess(isRestrictedRole).data
+  const suspended = access?.suspended === true
   const planQuery = useTenantPlan(isOwner && suspended)
   const plan = planQuery.data
 
   if (!suspended || isOverdueOpenPage(pathname, role)) return null
+
+  const expiredDay =
+    overdueReason({ accessUntil: access.accessUntil, access }) === 'EXPIRED'
+      ? access.accessUntil
+      : null
+  const ownerMessage = expiredDay
+    ? t('expiredMessage', { date: formatCalendarDay(format, expiredDay) })
+    : t('ownerMessage')
 
   return (
     <Dialog
@@ -50,7 +62,7 @@ export function OverdueAccountDialog() {
             {t('title')}
           </Typography>
           <Typography sx={styles.heroMessage}>
-            {isOwner ? t('ownerMessage') : t('memberMessage')}
+            {isOwner ? ownerMessage : t('memberMessage')}
           </Typography>
           <Typography sx={styles.dataSafe}>{t('dataSafe')}</Typography>
         </Box>
@@ -67,11 +79,8 @@ export function OverdueAccountDialog() {
               <Typography sx={styles.memberHint}>{t('memberHint')}</Typography>
             </>
           )}
-          {plan?.billingExempt ? (
-            <Typography sx={styles.memberHint}>{t('exemptHint')}</Typography>
-          ) : null}
           <Box sx={styles.actions}>
-            {isOwner && !plan?.billingExempt ? (
+            {isOwner ? (
               <Button
                 variant="contained"
                 component={Link}

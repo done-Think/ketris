@@ -1,4 +1,4 @@
-import { paidPaymentId } from '../../domain/tenant-access-payment'
+import { gatewayPaymentDate, paidPaymentId } from '../../domain/tenant-access-payment'
 import type { AccessPaymentEvent } from '../../types/tenant-access-plan'
 import type { TenantAccessPaymentRepository } from '../ports/tenant-access-payment-repository.port'
 
@@ -16,7 +16,7 @@ export class ReceiveAccessPaymentWebhookUseCase {
 
     await this.payments.markPaid({
       gatewayPaymentId,
-      paidAt: this.now(),
+      paidAt: (event.payment && gatewayPaymentDate(event.payment)) ?? this.now(),
       paymentMethod: event.payment?.billingType ?? null,
     })
   }

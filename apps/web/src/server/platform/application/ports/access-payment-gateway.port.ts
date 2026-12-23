@@ -30,10 +30,18 @@ export interface NewAccessPayment {
   tenantId: string
 }
 
+export type AccessPaymentState = 'OPEN' | 'PAID' | 'IN_ANALYSIS' | 'CLOSED'
+
+export interface AccessPaymentStatus {
+  state: AccessPaymentState
+  paidAt: Date | null
+  paymentMethod: string | null
+}
+
 export interface AccessPaymentGateway {
   findOrCreateCustomer(payer: AccessPayer): Promise<string>
   createPayment(input: NewAccessPayment): Promise<CreatedAccessPayment>
-  isPaymentOpen(paymentId: string): Promise<boolean>
+  paymentState(paymentId: string): Promise<AccessPaymentStatus>
   getPix(paymentId: string): Promise<AccessPaymentPix>
   getCheckout(paymentId: string): Promise<AccessPaymentCheckout>
   cancelPayment(paymentId: string): Promise<void>

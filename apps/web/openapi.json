@@ -136,6 +136,12 @@
             "nullable": true,
             "description": "ISO 8601. Preenchido quando a situação passa a CANCELED."
           },
+          "accessUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD. Último dia de acesso pago; null quando não há data.",
+            "example": "2027-04-10"
+          },
           "billingExempt": {
             "type": "boolean",
             "description": "true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).",
@@ -155,6 +161,7 @@
           "accountType",
           "status",
           "canceledAt",
+          "accessUntil",
           "billingExempt",
           "createdAt"
         ]
@@ -5310,7 +5317,10 @@
             "nullable": true,
             "properties": {
               "id": { "type": "string", "minLength": 1 },
-              "billingType": { "type": "string", "nullable": true }
+              "billingType": { "type": "string", "nullable": true },
+              "clientPaymentDate": { "type": "string", "nullable": true, "example": "2027-03-08" },
+              "paymentDate": { "type": "string", "nullable": true, "example": "2027-03-08" },
+              "confirmedDate": { "type": "string", "nullable": true, "example": "2027-03-08" }
             },
             "required": ["id"]
           }
@@ -9447,7 +9457,7 @@
             }
           },
           "409": {
-            "description": "A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Ou o pagamento de 1 mês está em análise no Asaas (ACCESS_PAYMENT_IN_ANALYSIS). Ou a cobrança pendente mudou ao mesmo tempo por outra requisição (ACCESS_PAYMENT_CHANGED); tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

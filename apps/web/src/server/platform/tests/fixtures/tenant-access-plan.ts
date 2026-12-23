@@ -1,6 +1,10 @@
 import { vi } from 'vitest'
 
-import type { AccessPaymentGateway } from '../../application/ports/access-payment-gateway.port'
+import type {
+  AccessPaymentGateway,
+  AccessPaymentState,
+  AccessPaymentStatus,
+} from '../../application/ports/access-payment-gateway.port'
 import type { PlatformPlanRepository } from '../../application/ports/platform-plan-repository.port'
 import type { PlatformTenantRepository } from '../../application/ports/platform-tenant-repository.port'
 import type {
@@ -114,13 +118,17 @@ export function createAccessPayments(
   }
 }
 
+export function accessPaymentStatus(state: AccessPaymentState): AccessPaymentStatus {
+  return { state, paidAt: null, paymentMethod: null }
+}
+
 export function createAccessGateway(
   overrides: Partial<AccessPaymentGateway> = {},
 ): AccessPaymentGateway {
   return {
     findOrCreateCustomer: vi.fn().mockResolvedValue('cus_1'),
     createPayment: vi.fn().mockResolvedValue(accessCheckout),
-    isPaymentOpen: vi.fn().mockResolvedValue(true),
+    paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('OPEN')),
     getPix: vi.fn().mockResolvedValue(accessPix),
     getCheckout: vi.fn().mockResolvedValue(accessCheckout),
     cancelPayment: vi.fn().mockResolvedValue(undefined),

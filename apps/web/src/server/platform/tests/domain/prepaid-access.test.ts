@@ -101,6 +101,56 @@ describe('extendPaidAccess', () => {
       }),
     ).toEqual({ accessUntil: day('2027-04-12'), accessAnchorDay: 12 })
   })
+
+  it('TRIAL with a later accessUntil extends from accessUntil', () => {
+    expect(
+      extendPaidAccess({
+        ...base,
+        status: 'TRIAL',
+        today: day('2027-03-12'),
+        accessUntil: day('2027-04-20'),
+        accessAnchorDay: 20,
+        trialEndsAt: new Date('2027-03-15T14:00:00.000Z'),
+      }),
+    ).toEqual({ accessUntil: day('2027-05-20'), accessAnchorDay: 20 })
+  })
+
+  it('TRIAL with an earlier accessUntil extends from the trial end', () => {
+    expect(
+      extendPaidAccess({
+        ...base,
+        status: 'TRIAL',
+        today: day('2027-03-12'),
+        accessUntil: day('2027-03-13'),
+        accessAnchorDay: 13,
+        trialEndsAt: new Date('2027-03-15T14:00:00.000Z'),
+      }),
+    ).toEqual({ accessUntil: day('2027-04-15'), accessAnchorDay: 15 })
+  })
+
+  it('trialEndsAt at 02:30Z counts as the previous Brasília day', () => {
+    expect(
+      extendPaidAccess({
+        ...base,
+        status: 'TRIAL',
+        today: day('2027-03-12'),
+        accessUntil: null,
+        accessAnchorDay: null,
+        trialEndsAt: new Date('2027-03-16T02:30:00.000Z'),
+      }),
+    ).toEqual({ accessUntil: day('2027-04-15'), accessAnchorDay: 15 })
+  })
+
+  it('December to January rollover', () => {
+    expect(
+      extendPaidAccess({
+        ...base,
+        today: day('2026-12-18'),
+        accessUntil: day('2026-12-20'),
+        accessAnchorDay: 20,
+      }),
+    ).toEqual({ accessUntil: day('2027-01-20'), accessAnchorDay: 20 })
+  })
 })
 
 describe('hasPaidAccess', () => {

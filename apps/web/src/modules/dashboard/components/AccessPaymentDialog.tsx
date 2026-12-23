@@ -10,28 +10,32 @@ import {
   Typography,
 } from '@mui/material'
 import { useFormatter, useTranslations } from 'next-intl'
+import { useEffect } from 'react'
 
 import { formatCurrency } from '@shared/lib/utils/format'
 
+import { useStartAccessPayment, useTenantAccessPlan } from '../hooks/use-tenant-access-plan'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
-import { useStartTenantSubscription, useTenantSubscription } from '../hooks/use-tenant-subscription'
-import { styles } from '../styles/subscription-activation-dialog.styles'
-import type { SubscriptionActivationDialogProps } from '../types/tenant-plan'
+import { styles } from '../styles/access-payment-dialog.styles'
+import type { AccessPaymentDialogProps } from '../types/tenant-plan'
 import { SubscriptionPaymentPanel } from './SubscriptionPaymentPanel'
 import { SubscriptionStartError } from './SubscriptionStartError'
-import { isAccessPaid } from '../utils/tenant-plan-state'
 import { TenantSubscriptionStatus } from './TenantSubscriptionStatus'
 
-export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActivationDialogProps) {
+export function AccessPaymentDialog({ open, onClose }: AccessPaymentDialogProps) {
   const t = useTranslations('dashboard.plan')
   const format = useFormatter()
   const plan = useTenantPlan(open).data
-  const subscription = useTenantSubscription(open).data
-  const startSubscription = useStartTenantSubscription()
-  const started = startSubscription.data
-  const canPay = Boolean(
-    subscription && !isAccessPaid(subscription) && subscription.paymentAvailable,
-  )
+  const subscription = useTenantAccessPlan(open).data
+  const startPayment = useStartAccessPayment()
+  const { reset } = startPayment
+  const started = startPayment.data
+  const accessUntil = subscription?.accessUntil
+  const canPay = Boolean(subscription?.paymentAvailable)
+
+  useEffect(() => {
+    reset()
+  }, [accessUntil, reset])
 
   return (
     <Dialog
@@ -39,9 +43,9 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      aria-labelledby="subscription-activation-title"
+      aria-labelledby="access-payment-title"
     >
-      <DialogTitle id="subscription-activation-title">{t('activation.title')}</DialogTitle>
+      <DialogTitle id="access-payment-title">{t('activation.title')}</DialogTitle>
       <DialogContent sx={styles.content}>
         {plan ? (
           <Box>
@@ -59,14 +63,9 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
           </Box>
         ) : null}
         {subscription ? <TenantSubscriptionStatus subscription={subscription} /> : null}
-        {startSubscription.isError ? (
-          <SubscriptionStartError error={startSubscription.error} />
-        ) : null}
-        {startSubscription.data && !(subscription && isAccessPaid(subscription)) ? (
-          <SubscriptionPaymentPanel
-            paymentMethod={startSubscription.variables}
-            started={startSubscription.data}
-          />
+        {startPayment.isError ? <SubscriptionStartError error={startPayment.error} /> : null}
+        {started ? (
+          <SubscriptionPaymentPanel paymentMethod={startPayment.variables} started={started} />
         ) : null}
       </DialogContent>
       <DialogActions>
@@ -74,8 +73,8 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
         {canPay && !started?.cardCheckout ? (
           <Button
             variant="outlined"
-            disabled={startSubscription.isPending}
-            onClick={() => startSubscription.mutate('CREDIT_CARD')}
+            disabled={startPayment.isPending}
+            onClick={() => startPayment.mutate('CREDIT_CARD')}
           >
             {t('options.payWithCard')}
           </Button>
@@ -83,8 +82,8 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
         {canPay && !started?.pix ? (
           <Button
             variant="contained"
-            disabled={startSubscription.isPending}
-            onClick={() => startSubscription.mutate('PIX')}
+            disabled={startPayment.isPending}
+            onClick={() => startPayment.mutate('PIX')}
           >
             {t('options.payWithPix')}
           </Button>

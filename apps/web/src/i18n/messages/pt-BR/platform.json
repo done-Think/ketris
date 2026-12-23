@@ -142,6 +142,7 @@
       "accountType": "Tipo de conta",
       "status": "Situação",
       "monthlyFee": "Mensalidade",
+      "accessUntil": "Acesso até",
       "usage": "Uso do plano",
       "usageProperties": "{usage} de {included} imóveis",
       "usageBrokers": "{usage} de {included} corretores",

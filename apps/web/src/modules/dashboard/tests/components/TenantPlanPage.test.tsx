@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TenantPlanPage } from '../../components/TenantPlanPage'
 import { dashboardService } from '../../services/dashboard-service'
@@ -42,6 +42,8 @@ function fieldValue(label: string) {
 
 describe('TenantPlanPage', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-03-20T15:00:00.000Z'))
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
     vi.mocked(dashboardService.getTenantPlanOptions)
       .mockReset()
@@ -58,6 +60,10 @@ describe('TenantPlanPage', () => {
       })
   })
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('warns that the free trial ended and the plan must be activated', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: apiExpiredTrialAccess })
     renderWithProviders(<TenantPlanPage />)
@@ -65,9 +71,9 @@ describe('TenantPlanPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Seu teste grátis terminou' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/O teste terminou em 10\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Seu teste grátis terminou em 10\/12\/2026/)).toBeInTheDocument()
     expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
   })
 
   it('shows the overdue state and the payment buttons for an overdue account', async () => {
@@ -76,12 +82,9 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
-    expect(
-      await screen.findByRole('heading', { name: 'Seu pagamento está atrasado' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Seu acesso venceu' })).toBeInTheDocument()
     expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Pagar com cartão' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
   })
 
   it('shows until when the free trial is valid', async () => {
@@ -117,7 +120,7 @@ describe('TenantPlanPage', () => {
     renderWithProviders(<TenantPlanPage />)
 
     expect(await screen.findByText(/Esta conta é isenta de cobrança/)).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pagar 1 mês' })).not.toBeInTheDocument()
     expect(screen.queryByText(/atingiu o limite de imóveis/)).not.toBeInTheDocument()
   })
 
@@ -167,7 +170,7 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
-    await screen.findByRole('button', { name: 'Pagar com Pix' })
+    await screen.findByRole('button', { name: 'Pagar 1 mês' })
     expect(screen.queryByText(/119,97/)).not.toBeInTheDocument()
     expect(screen.queryByText('Extras este mês')).not.toBeInTheDocument()
   })
@@ -202,6 +205,7 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar 1 mês' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Pagar com Pix' }))
 
     expect(await screen.findByRole('img', { name: 'QR Code do Pix' })).toHaveAttribute(
@@ -219,6 +223,7 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar 1 mês' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Pagar com cartão' }))
 
     expect(await screen.findByRole('link', { name: /Abrir página de pagamento/ })).toHaveAttribute(
@@ -235,7 +240,7 @@ describe('TenantPlanPage', () => {
     renderWithProviders(<TenantPlanPage />)
 
     expect(await screen.findByText(/O pagamento está indisponível no momento/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeDisabled()
   })
 
   it('asks for the owner document when the account lacks it', async () => {
@@ -245,19 +250,33 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar 1 mês' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Pagar com Pix' }))
 
     expect(await screen.findByText(/cadastre o CPF ou o CNPJ/)).toBeInTheDocument()
   })
 
-  it('shows the active subscription without the subscribe button', async () => {
+  it('shows until when the access is paid and keeps the pay button enabled', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-04-10' },
     })
     renderWithProviders(<TenantPlanPage />)
 
     expect(await screen.findByRole('heading', { name: 'Seu plano está ativo' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Acesso até 10\/04\/2027/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
+  })
+
+  it('warns that the access is about to end', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-03-25' },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu acesso está perto de vencer' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
   })
 
   it('keeps the return path to the property that required the subscription', async () => {

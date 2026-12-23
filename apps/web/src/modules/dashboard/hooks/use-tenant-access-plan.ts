@@ -7,7 +7,6 @@ import { useEffect } from 'react'
 import { dashboardQueryKeys } from '../config/dashboard-query-keys'
 import { dashboardService } from '../services/dashboard-service'
 import type { SubscriptionPaymentMethod } from '../types/tenant-plan'
-import { isAccessPaid } from '../utils/tenant-plan-state'
 
 const PENDING_PAYMENT_REFRESH_MS = 5000
 
@@ -23,7 +22,7 @@ export function useTenantPlanOptions() {
   })
 }
 
-export function useTenantSubscription(enabled = true) {
+export function useTenantAccessPlan(enabled: boolean) {
   const { data: session } = useSession()
   const queryClient = useQueryClient()
   const tenantId = session?.tenantId
@@ -34,24 +33,20 @@ export function useTenantSubscription(enabled = true) {
     select: (response) => response.accessPlan,
     enabled: enabled && Boolean(tenantId),
     staleTime: 0,
-    refetchInterval: (query) => {
-      const subscription = query.state.data?.accessPlan
-      return subscription && subscription.pendingPaymentId !== null && !isAccessPaid(subscription)
-        ? PENDING_PAYMENT_REFRESH_MS
-        : false
-    },
+    refetchInterval: (query) =>
+      query.state.data?.accessPlan.pendingPaymentId ? PENDING_PAYMENT_REFRESH_MS : false,
   })
-  const active = query.data ? isAccessPaid(query.data) : false
+  const accessUntil = query.data?.accessUntil ?? null
 
   useEffect(() => {
-    if (!active || !tenantId) return
+    if (!accessUntil || !tenantId) return
     void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.tenantAccess(tenantId) })
-  }, [active, queryClient, tenantId])
+  }, [accessUntil, queryClient, tenantId])
 
   return query
 }
 
-export function useStartTenantSubscription() {
+export function useStartAccessPayment() {
   const { data: session } = useSession()
   const queryClient = useQueryClient()
   const tenantId = session?.tenantId ?? ''

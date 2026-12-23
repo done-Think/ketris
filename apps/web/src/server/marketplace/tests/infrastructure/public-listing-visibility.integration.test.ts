@@ -233,14 +233,14 @@ describe('public listing visibility by account billing state', () => {
     },
   )
 
-  it('hides properties of an active tenant whose access expired', async () => {
+  it('hides the properties and the profiles of an active tenant whose access expired', async () => {
     await setAccount({ status: 'ACTIVE', accessUntil: new Date(Date.now() - 2 * day) })
 
     expect(await readPublicViews()).toMatchObject({
       searchTotal: 0,
       detailFound: false,
-      agencyListings: 0,
-      brokerListings: 0,
+      agencyListings: null,
+      brokerListings: null,
       favoriteAvailable: false,
       homeHasCity: false,
       sitemap: false,

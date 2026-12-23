@@ -2,20 +2,25 @@ import { Prisma } from '@prisma/client'
 
 import { platformToday } from '@server/platform/public/paid-access'
 
-const visibleTenantStatuses = ['TRIAL', 'ACTIVE'] as const
+const memberTenantStatuses = ['TRIAL', 'ACTIVE'] as const
 
-export const publicTenantEligibility = {
-  status: { in: [...visibleTenantStatuses] },
-} satisfies Prisma.TenantWhereInput
+function paidActiveTenant(now: Date) {
+  return {
+    status: 'ACTIVE',
+    OR: [{ billingExempt: true }, { accessUntil: { gte: platformToday(now) } }],
+  } satisfies Prisma.TenantWhereInput
+}
+
+export function publicTenantEligibility(now: Date) {
+  return {
+    OR: [paidActiveTenant(now), { status: 'TRIAL' }],
+  } satisfies Prisma.TenantWhereInput
+}
 
 function publicListingTenantEligibility(now: Date) {
   return {
-    ...publicTenantEligibility,
     OR: [
-      {
-        status: 'ACTIVE',
-        OR: [{ billingExempt: true }, { accessUntil: { gte: platformToday(now) } }],
-      },
+      paidActiveTenant(now),
       {
         status: 'TRIAL',
         OR: [{ billingExempt: true }, { trialEndsAt: null }, { trialEndsAt: { gt: now } }],
@@ -31,38 +36,68 @@ export function publishedPropertyEligibility(now: Date) {
   } satisfies Prisma.PropertyWhereInput
 }
 
-export const publicBrokerEligibility = {
+const brokerMemberEligibility = {
   active: true,
   role: { in: ['OWNER', 'AGENT'] },
   membershipApprovedAt: { not: null },
   NOT: { teamInvitation: { is: { acceptedAt: null } } },
-  tenant: publicTenantEligibility,
 } satisfies Prisma.UserWhereInput
 
-export const publishedBrokerEligibility = {
-  status: 'PUBLISHED',
-  user: publicBrokerEligibility,
-} satisfies Prisma.BrokerPublicProfileWhereInput
+export const teamMemberEligibility = {
+  ...brokerMemberEligibility,
+  tenant: { status: { in: [...memberTenantStatuses] } },
+} satisfies Prisma.UserWhereInput
 
-export const publicTenantSql = Prisma.sql`t.status IN (${Prisma.join(visibleTenantStatuses)})`
+export function publicBrokerEligibility(now: Date) {
+  return {
+    ...brokerMemberEligibility,
+    tenant: publicTenantEligibility(now),
+  } satisfies Prisma.UserWhereInput
+}
 
-export const publishedBrokerSql = Prisma.sql`
+export function publishedBrokerEligibility(now: Date) {
+  return {
+    status: 'PUBLISHED',
+    user: publicBrokerEligibility(now),
+  } satisfies Prisma.BrokerPublicProfileWhereInput
+}
+
+export function publishedAgencyEligibility(now: Date) {
+  return {
+    status: 'PUBLISHED',
+    tenant: publicTenantEligibility(now),
+  } satisfies Prisma.AgencyPublicProfileWhereInput
+}
+
+function paidActiveTenantSql(now: Date) {
+  return Prisma.sql`(t.status = 'ACTIVE' AND (t."billingExempt" OR t."accessUntil" >= ${platformToday(now)}::date))`
+}
+
+export function publicTenantSql(now: Date) {
+  return Prisma.sql`(${paidActiveTenantSql(now)} OR t.status = 'TRIAL')`
+}
+
+export function publishedBrokerSql(now: Date) {
+  return Prisma.sql`
   p.status = 'PUBLISHED' AND u.active = true AND u."membershipApprovedAt" IS NOT NULL
   AND u.role IN ('OWNER', 'AGENT')
   AND NOT EXISTS (
     SELECT 1 FROM team_invitations ti WHERE ti."userId" = u.id AND ti."acceptedAt" IS NULL
   )
-  AND ${publicTenantSql}
+  AND ${publicTenantSql(now)}
 `
+}
 
 export function publishedPropertySql(now: Date) {
   return Prisma.sql`p.status = 'PUBLISHED' AND EXISTS (
-    SELECT 1 FROM tenants t WHERE t.id = p."tenantId" AND ${publicTenantSql}
+    SELECT 1 FROM tenants t WHERE t.id = p."tenantId"
     AND (
-      (t.status = 'ACTIVE' AND (t."billingExempt" OR t."accessUntil" >= ${platformToday(now)}::date))
+      ${paidActiveTenantSql(now)}
       OR (t.status = 'TRIAL' AND (t."billingExempt" OR t."trialEndsAt" IS NULL OR t."trialEndsAt" > ${now}))
     )
   )`
 }
 
-export const publishedAgencySql = Prisma.sql`p.status = 'PUBLISHED' AND ${publicTenantSql}`
+export function publishedAgencySql(now: Date) {
+  return Prisma.sql`p.status = 'PUBLISHED' AND ${publicTenantSql(now)}`
+}

@@ -29,6 +29,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt: '2026-09-01T12:00:00Z',
     monthlyCharge: {
@@ -48,6 +49,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'BROKER',
     status: 'TRIAL',
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt: '2026-10-02T12:00:00Z',
     monthlyCharge: {

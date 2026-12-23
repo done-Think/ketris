@@ -166,7 +166,11 @@ describe('Ketris prepaid monthly access (integration)', () => {
         url: cardCheckout.url,
       }),
     )
-    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'isPaymentOpen').mockResolvedValue(true)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'paymentState').mockResolvedValue({
+      state: 'OPEN',
+      paidAt: null,
+      paymentMethod: null,
+    })
     vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getPix').mockResolvedValue(pix)
     vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getCheckout').mockResolvedValue(cardCheckout)
     vi.spyOn(AsaasAccessPaymentGateway.prototype, 'cancelPayment').mockResolvedValue()
@@ -358,6 +362,37 @@ describe('Ketris prepaid monthly access (integration)', () => {
     await webhook({ event: 'PAYMENT_RECEIVED', payment: { id: second.gatewayPaymentId } })
 
     expect((await tenantOf(account.tenantId)).accessUntil).toEqual(dayAfterMonths(2))
+  })
+
+  it('keeps the contract day when the charge was paid on time but the webhook is late', async () => {
+    enableAsaas()
+    const account = await seedAccount('ACTIVE')
+    const today = platformToday(new Date())
+    const accessUntil = new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000)
+    const paidAt = new Date(today.getTime() - 4 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000)
+    await prisma.tenant.update({
+      where: { id: account.tenantId },
+      data: { accessUntil, accessAnchorDay: accessUntil.getUTCDate() },
+    })
+    await subscribe(account.ownerToken)
+    vi.mocked(AsaasAccessPaymentGateway.prototype.paymentState).mockResolvedValue({
+      state: 'PAID',
+      paidAt,
+      paymentMethod: 'PIX',
+    })
+
+    const response = await subscribe(account.ownerToken)
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ pix: null, cardCheckout: null })
+    expect(await storedPayment(account.tenantId)).toMatchObject({
+      status: 'PAID',
+      paidAt,
+      paymentMethod: 'PIX',
+    })
+    expect((await tenantOf(account.tenantId)).accessUntil).toEqual(
+      addMonthOnAnchor(accessUntil, accessUntil.getUTCDate()),
+    )
   })
 
   it('keeps one pending charge when the owner clicks twice at the same time', async () => {
