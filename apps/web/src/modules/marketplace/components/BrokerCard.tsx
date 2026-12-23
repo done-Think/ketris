@@ -89,6 +89,7 @@ export function BrokerCard(brokerCardProps: BrokerCardProps) {
                 label: t('rating'),
                 value: ratingText(brokerCardProps.rating, 'noRatingShort'),
                 icon: StarRoundedIcon,
+                rating: true,
               },
             ]}
             valueFontWeight={900}

@@ -1,5 +1,12 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, maintenanceColor, supportColor, surface } from '@shared/theme/tokens'
+import {
+  alpha,
+  brand,
+  maintenanceColor,
+  reviewColor,
+  supportColor,
+  surface,
+} from '@shared/theme/tokens'
 import type { ReviewCardIconTone } from '@shared/types/review-rating'
 
 export const reviewInviteSurfaceSx = {
@@ -50,9 +57,9 @@ export const reviewDaysLeftChipSx: SxProps<Theme> = {
 }
 
 export const reviewRatingSx: SxProps<Theme> = {
-  '& .MuiRating-iconFilled': { color: maintenanceColor.ratingStar },
-  '& .MuiRating-iconEmpty': { color: maintenanceColor.ratingStarEmpty },
-  '& .MuiRating-iconHover': { color: maintenanceColor.ratingStar },
+  '& .MuiRating-iconFilled': { color: reviewColor.star },
+  '& .MuiRating-iconEmpty': { color: reviewColor.starEmpty },
+  '& .MuiRating-iconHover': { color: reviewColor.star },
 }
 
 export const reviewScoreChipsSx: SxProps<Theme> = {
@@ -66,7 +73,7 @@ export const reviewScoreChipSx: SxProps<Theme> = {
   bgcolor: maintenanceColor.ratingSoft,
   color: maintenanceColor.ratingText,
   fontWeight: 700,
-  '& .MuiChip-icon': { color: maintenanceColor.ratingStar },
+  '& .MuiChip-icon': { color: reviewColor.star },
 }
 
 export const reviewCommentSx: SxProps<Theme> = {

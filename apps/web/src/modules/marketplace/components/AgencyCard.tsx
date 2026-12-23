@@ -90,6 +90,7 @@ export function AgencyCard(agency: AgencyCardProps) {
                   label: t('rating'),
                   value: ratingText(agency.rating, 'noRatingShort'),
                   icon: StarRoundedIcon,
+                  rating: true,
                 },
               ]}
               valueFontWeight={700}

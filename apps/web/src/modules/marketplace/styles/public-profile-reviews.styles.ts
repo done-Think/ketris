@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, iconSize, radius, surface } from '@shared/theme/tokens'
+import { alpha, brand, iconSize, radius, reviewColor, surface } from '@shared/theme/tokens'
 
 export const styles = {
   section: {
@@ -45,7 +45,7 @@ export const styles = {
     fontSize: 13,
     fontWeight: 700,
   },
-  rowStar: { color: brand.semantic.warning, fontSize: iconSize.sm },
+  rowStar: { color: reviewColor.star, fontSize: iconSize.sm },
   rowCount: { color: 'text.secondary', fontSize: 13, fontWeight: 600, textAlign: 'right' },
   bar: {
     height: 8,
@@ -86,7 +86,7 @@ export const styles = {
   typeLabel: { color: 'text.secondary', fontSize: 13 },
   typeScore: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.8 },
   typeAverage: { color: surface.darkText, fontSize: 20, fontWeight: 800, lineHeight: 1.2 },
-  typeStar: { color: brand.semantic.warning, fontSize: iconSize.sm },
+  typeStar: { color: reviewColor.star, fontSize: iconSize.sm },
   typeCount: { color: 'text.secondary', fontSize: 13 },
   typePending: { color: 'text.secondary', fontSize: 13, fontWeight: 600 },
   criteriaRow: {
