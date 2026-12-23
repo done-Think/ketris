@@ -28,13 +28,14 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
     return tenant.id
   }
 
-  const createPending = async (id = tenantId) => {
+  const createPending = async (id = tenantId, dueDate: Date | null = null) => {
     const gatewayPaymentId = newPayment()
     await repository.create({
       gatewayPaymentId,
       tenantId: id,
       gatewayCustomerId: 'cus_1',
       value: 99.9,
+      dueDate,
     })
     return gatewayPaymentId
   }
@@ -73,6 +74,7 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
       tenantId,
       gatewayCustomerId: 'cus_1',
       value: 99.9,
+      dueDate: null,
     })
 
     expect(second).toBe('ALREADY_PENDING')
@@ -86,6 +88,7 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
         tenantId,
         gatewayCustomerId: 'cus_1',
         value: 99.9,
+        dueDate: null,
       }),
     ).toBe('CREATED')
   })
@@ -95,7 +98,13 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
     await repository.cancel(gatewayPaymentId)
 
     await expect(
-      repository.create({ gatewayPaymentId, tenantId, gatewayCustomerId: 'cus_1', value: 99.9 }),
+      repository.create({
+        gatewayPaymentId,
+        tenantId,
+        gatewayCustomerId: 'cus_1',
+        value: 99.9,
+        dueDate: null,
+      }),
     ).rejects.toThrow()
   })
 
@@ -153,17 +162,40 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
     expect(tenant.accessUntil).toEqual(new Date('2027-04-15T00:00:00.000Z'))
   })
 
-  it('markPaid returns null for a canceled payment', async () => {
+  it('grants the month when a canceled charge is paid', async () => {
     const gatewayPaymentId = await createPending()
     await repository.cancel(gatewayPaymentId)
 
+    const period = await repository.markPaid({ gatewayPaymentId, paidAt, paymentMethod: 'PIX' })
+
+    expect(period).toEqual({
+      accessUntil: new Date('2027-04-15T00:00:00.000Z'),
+      accessAnchorDay: 15,
+    })
+    const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })
+    expect(tenant.accessUntil).toEqual(new Date('2027-04-15T00:00:00.000Z'))
+    expect(
+      await prisma.tenantAccessPayment.findUniqueOrThrow({ where: { gatewayPaymentId } }),
+    ).toMatchObject({ status: 'PAID', paidAt })
+  })
+
+  it('does not grant twice a canceled charge that was paid', async () => {
+    const gatewayPaymentId = await createPending()
+    await repository.cancel(gatewayPaymentId)
+    await repository.markPaid({ gatewayPaymentId, paidAt, paymentMethod: 'PIX' })
+
     expect(await repository.markPaid({ gatewayPaymentId, paidAt, paymentMethod: 'PIX' })).toBeNull()
     const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })
-    expect(tenant.accessUntil).toBeNull()
+    expect(tenant.accessUntil).toEqual(new Date('2027-04-15T00:00:00.000Z'))
   })
 
   const createOwner = async (
-    data: { email?: string; cpf?: string | null; cnpj?: string | null } = {},
+    data: {
+      email?: string
+      cpf?: string | null
+      cnpj?: string | null
+      locale?: string | null
+    } = {},
     id = tenantId,
   ) => {
     await prisma.user.create({
@@ -175,6 +207,7 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
         role: 'OWNER',
         cpf: data.cpf ?? null,
         cnpj: data.cnpj ?? null,
+        locale: data.locale ?? null,
       },
     })
   }
@@ -191,6 +224,7 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
       name: 'Conta',
       email: 'dono@conta.test',
       cpfCnpj: '11222333000181',
+      locale: null,
     })
   })
 
@@ -216,7 +250,14 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
       name: 'Conta',
       email: null,
       cpfCnpj: '52998224725',
+      locale: null,
     })
+  })
+
+  it('findPayer returns the stored locale of the owner', async () => {
+    await createOwner({ cpf: '529.982.247-25', locale: 'es-ES' })
+
+    expect(await repository.findPayer(tenantId)).toMatchObject({ locale: 'es-ES' })
   })
 
   it('findPayer returns null without a tenant or an owner', async () => {
@@ -233,5 +274,79 @@ describe('PrismaTenantAccessPaymentRepository (integration)', () => {
     expect(await prisma.tenantStatusChange.findMany({ where: { tenantId } })).toEqual([
       expect.objectContaining({ fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedAt: paidAt }),
     ])
+  })
+  const day = (value: string) => new Date(`${value}T00:00:00.000Z`)
+
+  it('stores the due date of the charge', async () => {
+    const gatewayPaymentId = await createPending(tenantId, day('2027-04-10'))
+
+    expect(await repository.findPending(tenantId)).toMatchObject({
+      gatewayPaymentId,
+      dueDate: day('2027-04-10'),
+    })
+  })
+
+  it('findExpiredPending returns only pending charges due before the day', async () => {
+    const expired = await createPending(tenantId, day('2027-04-04'))
+    const dueToday = await createPending(await createTenant('ACTIVE'), day('2027-04-05'))
+    const canceledTenant = await createTenant('ACTIVE')
+    const canceled = await createPending(canceledTenant, day('2027-04-01'))
+    await repository.cancel(canceled)
+    const legacy = await createPending(await createTenant('ACTIVE'))
+
+    const found = (await repository.findExpiredPending(day('2027-04-05')))
+      .filter((payment) => tenantIds.includes(payment.tenantId))
+      .map((payment) => payment.gatewayPaymentId)
+
+    expect(found).toContain(expired)
+    expect(found).toContain(legacy)
+    expect(found).not.toContain(dueToday)
+    expect(found).not.toContain(canceled)
+  })
+
+  it('findChargeCandidates returns active and trial tenants with their dates', async () => {
+    const trialEndsAt = new Date('2027-04-10T15:00:00.000Z')
+    const created = await Promise.all(
+      (
+        [
+          ['ACTIVE', day('2027-04-10'), null],
+          ['TRIAL', null, trialEndsAt],
+          ['SUSPENDED', day('2027-04-10'), null],
+          ['BLOCKED', day('2027-04-10'), null],
+          ['CANCELED', day('2027-04-10'), null],
+        ] as const
+      ).map(([status, accessUntil, trialEnd]) =>
+        prisma.tenant.create({
+          data: {
+            name: `Conta ${status}`,
+            slug: `access-charge-candidate-${randomUUID()}`,
+            accountType: 'AGENCY',
+            status,
+            accessUntil,
+            trialEndsAt: trialEnd,
+          },
+        }),
+      ),
+    )
+    tenantIds.push(...created.map((tenant) => tenant.id))
+    const [active, trial] = created
+
+    const candidates = (await repository.findChargeCandidates()).filter((candidate) =>
+      created.some((tenant) => tenant.id === candidate.id),
+    )
+
+    expect(candidates).toHaveLength(2)
+    expect(candidates).toContainEqual({
+      id: active.id,
+      slug: active.slug,
+      accountType: 'AGENCY',
+      status: 'ACTIVE',
+      accessUntil: day('2027-04-10'),
+      trialEndsAt: null,
+      billingExempt: false,
+    })
+    expect(candidates).toContainEqual(
+      expect.objectContaining({ id: trial.id, status: 'TRIAL', trialEndsAt }),
+    )
   })
 })

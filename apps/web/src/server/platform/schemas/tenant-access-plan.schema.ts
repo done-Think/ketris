@@ -42,6 +42,16 @@ export const tenantAccessPlanSchema = z
     pendingPaymentId: z.string().nullable().openapi({
       description: 'Id no Asaas da cobrança de 1 mês criada e ainda não paga.',
     }),
+    pendingValue: z.number().nullable().openapi({
+      example: 99.9,
+      description: 'Valor da cobrança pendente. null sem cobrança pendente.',
+    }),
+    pendingDueDate: z.string().nullable().openapi({
+      format: 'date',
+      example: '2027-04-10',
+      description:
+        'Vencimento da cobrança pendente (dia de Brasília). null sem cobrança pendente ou sem data.',
+    }),
   })
   .openapi('TenantAccessPlan')
 

@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 
 import { dashboardQueryKeys } from '../config/dashboard-query-keys'
 import { dashboardService } from '../services/dashboard-service'
-import type { SubscriptionPaymentMethod } from '../types/tenant-plan'
+import type { AccessPlanQueryOptions, SubscriptionPaymentMethod } from '../types/tenant-plan'
 
 const PENDING_PAYMENT_REFRESH_MS = 5000
 
@@ -22,7 +22,10 @@ export function useTenantPlanOptions() {
   })
 }
 
-export function useTenantAccessPlan(enabled: boolean) {
+export function useTenantAccessPlan(
+  enabled: boolean,
+  { pollPendingPayment = false }: AccessPlanQueryOptions = {},
+) {
   const { data: session } = useSession()
   const queryClient = useQueryClient()
   const tenantId = session?.tenantId
@@ -34,7 +37,9 @@ export function useTenantAccessPlan(enabled: boolean) {
     enabled: enabled && Boolean(tenantId),
     staleTime: 0,
     refetchInterval: (query) =>
-      query.state.data?.accessPlan.pendingPaymentId ? PENDING_PAYMENT_REFRESH_MS : false,
+      pollPendingPayment && query.state.data?.accessPlan.pendingPaymentId
+        ? PENDING_PAYMENT_REFRESH_MS
+        : false,
   })
   const accessUntil = query.data?.accessUntil ?? null
 

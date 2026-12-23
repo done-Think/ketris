@@ -87,6 +87,33 @@ describe('TenantPlanPage', () => {
     expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
   })
 
+  it('plan page shows "Seu plano: R$ 99,90, vence em 10/04/2027" with the pay button when a charge is pending', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      accessPlan: {
+        ...apiTrialSubscription,
+        accessUntil: '2027-04-10',
+        monthlyPrice: 99.9,
+        pendingPaymentId: 'pay_1',
+        pendingValue: 99.9,
+        pendingDueDate: '2027-04-10',
+      },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByText('Seu plano: R$ 99,90, vence em 10/04/2027')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeEnabled()
+  })
+
+  it('does not show the pending charge line without a pending charge', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-04-10' },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await screen.findByText('Mensalidade do plano')
+    expect(screen.queryByText(/Seu plano:/)).not.toBeInTheDocument()
+  })
+
   it('shows until when the free trial is valid', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
       access: { ...apiExpiredTrialAccess, trialExpired: false },

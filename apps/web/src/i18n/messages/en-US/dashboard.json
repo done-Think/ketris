@@ -768,6 +768,21 @@
       "paymentInAnalysis": "Your payment is under review. Wait for the confirmation.",
       "paymentChanged": "The charge was updated. Try to pay again."
     },
+    "pendingCharge": "Your plan: {value}, due on {date}",
+    "trialLastDay": {
+      "title": "Your free trial ends today",
+      "message": "Pay 1 month to keep using Ketris without interruption. You can close this window and keep using Ketris until the trial ends.",
+      "keepUsing": "Keep using the trial"
+    },
+    "chargeEmail": {
+      "title": "Your Ketris monthly fee",
+      "greeting": "Hello, {name}.",
+      "summary": "Your plan: {value}, due on {date}",
+      "instructions": "Open your plan in Ketris and pay with Pix or card by the due date to keep using Ketris without interruption.",
+      "payNow": "Pay now",
+      "noDebt": "If the payment is not made, the charge is canceled the day after the due date and access is paused until you pay 1 month. No debt is kept.",
+      "team": "The Ketris team"
+    },
     "card": {
       "title": "Monthly fee by card: {value}",
       "description": "Enter the card on the secure Asaas page, which opens in another tab. Ketris does not receive the card data. If the card is refused, try another one or pay with Pix.",

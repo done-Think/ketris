@@ -768,6 +768,21 @@
       "paymentInAnalysis": "Seu pagamento está em análise. Aguarde a confirmação.",
       "paymentChanged": "A cobrança foi atualizada. Tente pagar de novo."
     },
+    "pendingCharge": "Seu plano: {value}, vence em {date}",
+    "trialLastDay": {
+      "title": "Seu teste grátis termina hoje",
+      "message": "Pague 1 mês para continuar usando o Ketris sem interrupção. Você pode fechar esta janela e seguir usando o Ketris até o fim do teste.",
+      "keepUsing": "Continuar no teste"
+    },
+    "chargeEmail": {
+      "title": "Sua mensalidade do Ketris",
+      "greeting": "Olá, {name}.",
+      "summary": "Seu plano: {value}, vence em {date}",
+      "instructions": "Abra o seu plano no Ketris e pague com Pix ou cartão até o vencimento para continuar usando o Ketris sem interrupção.",
+      "payNow": "Pagar agora",
+      "noDebt": "Se o pagamento não for feito, a cobrança é cancelada no dia seguinte ao vencimento e o acesso fica pausado até você pagar 1 mês. Não fica dívida.",
+      "team": "Equipe Ketris"
+    },
     "card": {
       "title": "Mensalidade no cartão: {value}",
       "description": "Digite o cartão na página segura do Asaas, que abre em outra aba. O Ketris não recebe os dados do cartão. Se o cartão for recusado, tente outro ou pague com Pix.",

@@ -15,7 +15,13 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
   })
 
   return NextResponse.json(
-    { accessPlan: { ...plan, accessUntil: plan.accessUntil?.toISOString().slice(0, 10) ?? null } },
+    {
+      accessPlan: {
+        ...plan,
+        accessUntil: plan.accessUntil?.toISOString().slice(0, 10) ?? null,
+        pendingDueDate: plan.pendingDueDate?.toISOString().slice(0, 10) ?? null,
+      },
+    },
     { status: 200 },
   )
 })

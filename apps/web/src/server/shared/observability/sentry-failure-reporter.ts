@@ -7,11 +7,11 @@ import { FailureThrottle } from './failure-throttle'
 export class SentryFailureReporter implements FailureReporter {
   private readonly throttle = new FailureThrottle()
 
-  report({ module, operation, error, details = {} }: FailureReport): void {
+  report({ module, operation, error, level = 'error', details = {} }: FailureReport): void {
     const { name, code } = describeFailure(error)
     if (!this.throttle.allows(`${module}:${operation}:${name}:${code}`)) return
 
-    const message = `${module}.${operation}_failed`
+    const message = level === 'warning' ? `${module}.${operation}` : `${module}.${operation}_failed`
     try {
       Sentry.withScope((scope) => {
         // Strict allowlist: recipients, tokens, error messages and request data never leave.
@@ -19,7 +19,7 @@ export class SentryFailureReporter implements FailureReporter {
           event_id: event.event_id,
           timestamp: event.timestamp,
           platform: 'node',
-          level: 'error',
+          level,
           message,
           fingerprint: [module, operation, name, code],
           tags: {
@@ -32,7 +32,7 @@ export class SentryFailureReporter implements FailureReporter {
             errorCode: code,
           },
         }))
-        Sentry.captureMessage(message, 'error')
+        Sentry.captureMessage(message, level)
       })
     } catch {
       console.error(`[${module}] Failure report could not be sent.`)

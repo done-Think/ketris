@@ -14,10 +14,6 @@ function subscriptions(
 ): PlatformSubscriptionRepository {
   return {
     findTrialsEndingBetween: vi.fn().mockResolvedValue(trials),
-    findBilledTenantIds: vi.fn(),
-    createInvoices: vi.fn(),
-    findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
-    suspendForNonpayment: vi.fn(),
     findInvoice: vi.fn(),
     markInvoicePaid: vi.fn(),
     summarizeOpenInvoicesDueBefore: vi.fn().mockResolvedValue(delinquency),

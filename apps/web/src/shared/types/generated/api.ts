@@ -353,6 +353,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/auth/me/locale': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Guarda o idioma ativo do próprio usuário autenticado
+     * @description Chamada quando a pessoa troca o idioma do app. O idioma guardado é usado nos e-mails enviados pela plataforma, como o aviso da mensalidade. O login também guarda o idioma ativo.
+     */
+    put: operations['putAuthMeLocale']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/auth/me/password': {
     parameters: {
       query?: never
@@ -6226,10 +6246,7 @@ export interface components {
        * @example admin@ketris.dev
        */
       email: string
-      /**
-       * @default pt-BR
-       * @enum {string}
-       */
+      /** @enum {string} */
       locale?: 'pt-BR' | 'en-US' | 'es-ES'
       /** @example trocar-em-desenvolvimento */
       password: string
@@ -7787,6 +7804,13 @@ export interface components {
       /** @description Quando o imóvel foi salvo (ISO 8601). */
       savedAt: string
     }
+    SaveOwnLocaleRequest: {
+      /**
+       * @example pt-BR
+       * @enum {string}
+       */
+      locale: 'pt-BR' | 'en-US' | 'es-ES'
+    }
     SavePublicProfileAddress: {
       handle: string
     }
@@ -8015,8 +8039,19 @@ export interface components {
       monthlyPrice: number
       /** @description false quando o pagamento está desligado ou sem configuração. */
       paymentAvailable: boolean
+      /**
+       * Format: date
+       * @description Vencimento da cobrança pendente (dia de Brasília). null sem cobrança pendente ou sem data.
+       * @example 2027-04-10
+       */
+      pendingDueDate: string | null
       /** @description Id no Asaas da cobrança de 1 mês criada e ainda não paga. */
       pendingPaymentId: string | null
+      /**
+       * @description Valor da cobrança pendente. null sem cobrança pendente.
+       * @example 99.9
+       */
+      pendingValue: number | null
     }
     TenantAccessPlanResponse: {
       accessPlan: components['schemas']['TenantAccessPlan']
@@ -9794,6 +9829,58 @@ export interface operations {
       }
       /** @description Orçamento cumulativo de tentativas por e-mail esgotado. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  putAuthMeLocale: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SaveOwnLocaleRequest']
+      }
+    }
+    responses: {
+      /** @description Idioma guardado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Corpo da requisição inválido ou idioma não suportado (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
         headers: {
           [name: string]: unknown
         }

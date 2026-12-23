@@ -46,6 +46,8 @@ describe('GetTenantAccessPlanUseCase', () => {
       monthlyPrice: 99.99,
       paymentAvailable: true,
       pendingPaymentId: null,
+      pendingValue: null,
+      pendingDueDate: null,
     })
   })
 
@@ -68,15 +70,25 @@ describe('GetTenantAccessPlanUseCase', () => {
     expect(plan).toMatchObject({ hasAccess: true, billingExempt: true, accessUntil: null })
   })
 
-  it('returns the pending payment id', async () => {
+  it('returns the pending payment id, value and due date', async () => {
+    const dueDate = new Date('2027-04-10T00:00:00.000Z')
     const payments = createAccessPayments({
-      findPending: vi.fn().mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_7' })),
+      findPending: vi
+        .fn()
+        .mockResolvedValue(
+          pendingAccessPayment({ gatewayPaymentId: 'pay_7', value: 99.9, dueDate }),
+        ),
     })
 
     const plan = await getUseCase({ payments, paymentAvailable: false }).execute(owner)
 
     expect(payments.findPending).toHaveBeenCalledWith('t1')
-    expect(plan).toMatchObject({ pendingPaymentId: 'pay_7', paymentAvailable: false })
+    expect(plan).toMatchObject({
+      pendingPaymentId: 'pay_7',
+      pendingValue: 99.9,
+      pendingDueDate: dueDate,
+      paymentAvailable: false,
+    })
   })
 
   it('rejects an unknown tenant', async () => {

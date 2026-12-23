@@ -212,6 +212,8 @@ export const apiTrialSubscription: ApiTenantSubscription = {
   monthlyPrice: 49.99,
   paymentAvailable: true,
   pendingPaymentId: null,
+  pendingValue: null,
+  pendingDueDate: null,
 }
 
 export const apiSubscriptionCardCheckout: ApiSubscriptionCardCheckout = {

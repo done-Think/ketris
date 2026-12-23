@@ -28,10 +28,9 @@ import { PlanCapacityGuard } from './application/plan-capacity-guard'
 import { SubscriptionAccessGuard } from './application/subscription-access-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
 import { GetTenantAccessUseCase } from './application/use-cases/get-tenant-access.use-case'
-import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
+import { RunAccessBillingUseCase } from './application/use-cases/run-access-billing.use-case'
 import { MarkPlatformInvoicePaidUseCase } from './application/use-cases/mark-platform-invoice-paid.use-case'
 import { ListTenantInvoicesUseCase } from './application/use-cases/list-tenant-invoices.use-case'
-import { platformAutoSuspensionEnabled } from './config'
 import { JosePlatformTokenService } from './infrastructure/jose-platform-token.service'
 import { PrismaDatabaseHealthProbe } from './infrastructure/prisma-database-health.probe'
 import { PrismaPlatformAdminRepository } from './infrastructure/prisma-platform-admin.repository'
@@ -44,6 +43,8 @@ import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repositor
 import { PrismaTenantTrialRepository } from './infrastructure/prisma-tenant-trial.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
+import { SesMailer } from '@server/shared/email/ses-mailer'
+import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 import { asaasPaymentAvailable, getAsaasConfig } from './config/asaas'
 import { GetTenantAccessPlanUseCase } from './application/use-cases/get-tenant-access-plan.use-case'
 import { ListTenantPlanOptionsUseCase } from './application/use-cases/list-tenant-plan-options.use-case'
@@ -64,6 +65,7 @@ const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
 const tenantAccessPaymentRepository = new PrismaTenantAccessPaymentRepository()
 const platformSubscriptionRepository = new PrismaPlatformSubscriptionRepository()
+const accessPaymentGateway = new AsaasAccessPaymentGateway(getAsaasConfig, failureReporter)
 
 export const platformContainer = {
   tokenService,
@@ -131,18 +133,21 @@ export const platformContainer = {
     platformTenantRepository,
     platformPlanRepository,
     tenantAccessPaymentRepository,
-    new AsaasAccessPaymentGateway(getAsaasConfig),
+    accessPaymentGateway,
     asaasPaymentAvailable,
   ),
   receiveAccessPaymentWebhookUseCase: new ReceiveAccessPaymentWebhookUseCase(
     tenantAccessPaymentRepository,
+    failureReporter,
   ),
   getTenantPlanUseCase: new GetTenantPlanUseCase(platformTenantRepository, platformPlanRepository),
-  runPlatformBillingUseCase: new RunPlatformBillingUseCase(
-    platformTenantRepository,
+  runAccessBillingUseCase: new RunAccessBillingUseCase(
     platformPlanRepository,
-    platformSubscriptionRepository,
-    platformAutoSuspensionEnabled,
+    tenantAccessPaymentRepository,
+    accessPaymentGateway,
+    new SesMailer(),
+    failureReporter,
+    asaasPaymentAvailable,
   ),
   markPlatformInvoicePaidUseCase: new MarkPlatformInvoicePaidUseCase(
     platformTenantRepository,

@@ -3,12 +3,11 @@ import {
   AccessPaymentInAnalysisError,
   PaymentGatewayUnavailableError,
   SubscriptionBillingExemptError,
-  SubscriptionPayerIncompleteError,
-  TenantNotFoundError,
 } from '../../domain/errors'
 import { platformToday } from '../../domain/prepaid-access'
 import type { PlatformTenant } from '../../types/platform-tenant'
 import type { StartAccessPaymentInput, StartedAccessPayment } from '../../types/tenant-access-plan'
+import { createAccessCharge, requireAccessPayer } from '../access-charge'
 import { assertSubscriptionManager } from '../assert-subscription-manager'
 import { loadTenantAccess } from '../load-tenant-access'
 import type { AccessPaymentGateway } from '../ports/access-payment-gateway.port'
@@ -52,9 +51,12 @@ export class StartAccessPaymentUseCase {
         ? pending.gatewayPaymentId
         : await this.createPayment(tenant, plan.monthlyPrice, pending)
 
-    return input.paymentMethod === 'CREDIT_CARD'
-      ? { pix: null, cardCheckout: await this.gateway.getCheckout(paymentId) }
-      : { pix: await this.gateway.getPix(paymentId), cardCheckout: null }
+    if (input.paymentMethod === 'CREDIT_CARD')
+      return {
+        pix: null,
+        cardCheckout: await this.gateway.setBillingType(paymentId, 'CREDIT_CARD'),
+      }
+    return { pix: await this.gateway.switchToPix(paymentId), cardCheckout: null }
   }
 
   private async createPayment(
@@ -62,33 +64,21 @@ export class StartAccessPaymentUseCase {
     value: number,
     replaced: StoredAccessPayment | null,
   ): Promise<string> {
-    const payer = await this.payments.findPayer(tenant.id)
-    if (!payer) throw new TenantNotFoundError()
-    if (!payer.email || !payer.cpfCnpj) throw new SubscriptionPayerIncompleteError()
+    const payer = await requireAccessPayer(this.payments, tenant.id)
 
     if (replaced) {
       await this.gateway.cancelPayment(replaced.gatewayPaymentId)
       await this.payments.cancel(replaced.gatewayPaymentId)
     }
 
-    const customerId =
-      (await this.payments.findCustomerId(tenant.id)) ??
-      (await this.gateway.findOrCreateCustomer(payer))
-    const created = await this.gateway.createPayment({
-      customerId,
-      value,
-      dueDate: platformToday(this.now()).toISOString().slice(0, 10),
+    const charge = await createAccessCharge(this.payments, this.gateway, {
       tenantId: tenant.id,
-    })
-    const creation = await this.payments.create({
-      gatewayPaymentId: created.paymentId,
-      tenantId: tenant.id,
-      gatewayCustomerId: customerId,
+      payer,
       value,
+      dueDate: platformToday(this.now()),
     })
-    if (creation === 'CREATED') return created.paymentId
+    if (charge.creation === 'CREATED') return charge.paymentId
 
-    await this.gateway.cancelPayment(created.paymentId)
     const winner = await this.payments.findPending(tenant.id)
     if (!winner) throw new AccessPaymentChangedError()
     return winner.gatewayPaymentId

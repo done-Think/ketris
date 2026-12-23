@@ -149,6 +149,22 @@ describe('TenantPlanSummaryCard', () => {
     expect(await screen.findByText('Vencido')).toBeInTheDocument()
   })
 
+  it('shows the pending charge with its value and due date next to the pay button', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      accessPlan: {
+        ...apiTrialSubscription,
+        accessUntil: '2027-03-25',
+        pendingPaymentId: 'pay_1',
+        pendingValue: 99.9,
+        pendingDueDate: '2027-03-25',
+      },
+    })
+    renderWithProviders(<TenantPlanSummaryCard />)
+
+    expect(await screen.findByText('Seu plano: R$ 99,90, vence em 25/03/2027')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar 1 mês' })).toBeInTheDocument()
+  })
+
   it('offers to pay 1 month while the access is valid', async () => {
     renderWithProviders(<TenantPlanSummaryCard />)
 

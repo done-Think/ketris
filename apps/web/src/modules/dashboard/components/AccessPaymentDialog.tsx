@@ -26,7 +26,7 @@ export function AccessPaymentDialog({ open, onClose }: AccessPaymentDialogProps)
   const t = useTranslations('dashboard.plan')
   const format = useFormatter()
   const plan = useTenantPlan(open).data
-  const subscription = useTenantAccessPlan(open).data
+  const subscription = useTenantAccessPlan(open, { pollPendingPayment: open }).data
   const startPayment = useStartAccessPayment()
   const { reset } = startPayment
   const started = startPayment.data

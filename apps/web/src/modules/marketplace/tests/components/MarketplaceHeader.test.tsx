@@ -10,6 +10,12 @@ import { LogoutToMarketplaceContext } from '@shared/lib/auth/logout-to-marketpla
 
 import { MarketplaceHeader } from '../../components/MarketplaceHeader'
 
+const { saveUserLocale } = vi.hoisted(() => ({
+  saveUserLocale: vi.fn().mockResolvedValue(undefined),
+}))
+
+vi.mock('@shared/lib/api/save-user-locale', () => ({ saveUserLocale }))
+
 const routerMock = {
   replace: vi.fn(),
   refresh: vi.fn(),
@@ -255,4 +261,33 @@ describe('MarketplaceHeader', () => {
     expect(routerMock.replace).toHaveBeenCalledWith('/')
     expect(routerMock.refresh).toHaveBeenCalledOnce()
   })
+
+  it.each([
+    ['tenant', true],
+    ['platform', false],
+  ] as const)(
+    'saves the language picked in the profile of a %s session: %s',
+    async (scope, saved) => {
+      vi.mocked(useSession).mockReturnValue({
+        data: {
+          user: { id: 'user-1', name: 'Maria Silva', email: 'maria@example.com' },
+          scope,
+          tenantId: 'tenant',
+          role: 'OWNER',
+          expires: '2099-01-01T00:00:00Z',
+        },
+        status: 'authenticated',
+        update: vi.fn(),
+      })
+      renderMarketplaceHeader()
+      const user = setupUser()
+
+      await user.click(screen.getByRole('button', { name: 'Abrir perfil' }))
+      await user.click(screen.getByRole('button', { name: /idioma/i }))
+      await user.click(screen.getByRole('menuitem', { name: 'Espanhol' }))
+
+      if (saved) expect(saveUserLocale).toHaveBeenCalledWith('es-ES')
+      else expect(saveUserLocale).not.toHaveBeenCalled()
+    },
+  )
 })

@@ -216,3 +216,10 @@ export class TrialExpiredError extends AppError {
     })
   }
 }
+
+export class CanceledAccessChargePaidError extends Error {
+  constructor() {
+    super('A canceled access charge was paid.')
+    this.name = 'CanceledAccessChargePaidError'
+  }
+}

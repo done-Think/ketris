@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const execute = vi.hoisted(() => vi.fn())
 vi.mock('@server/platform/container', () => ({
-  platformContainer: { runPlatformBillingUseCase: { execute } },
+  platformContainer: { runAccessBillingUseCase: { execute } },
 }))
 import { GET } from '../../../../app/api/internal/platform/billing/route'
 
@@ -17,7 +17,7 @@ function request(authorization?: string) {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('PLATFORM_BILLING_SECRET', secret)
-  execute.mockResolvedValue({ invoicesCreated: 2, suspended: 0 })
+  execute.mockResolvedValue({ chargesCreated: 2, chargesCanceled: 1, emailsSent: 2 })
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -35,5 +35,5 @@ it('returns only the counts, without cache', async () => {
   const response = await GET(request(`Bearer ${secret}`))
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toContain('no-store')
-  expect(await response.json()).toEqual({ invoicesCreated: 2, suspended: 0 })
+  expect(await response.json()).toEqual({ chargesCreated: 2, chargesCanceled: 1, emailsSent: 2 })
 })

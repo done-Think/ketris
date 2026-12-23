@@ -7,6 +7,7 @@ import { digitsOnly } from '@shared/lib/utils/digits'
 import { extendPaidAccess, platformToday, type PaidAccessPeriod } from '../domain/prepaid-access'
 
 import type {
+  AccessChargeCandidate,
   AccessPaymentCreation,
   AccessPayer,
   StoredAccessPayment,
@@ -22,6 +23,7 @@ function toStoredPayment(row: PrismaTenantAccessPayment): StoredAccessPayment {
     gatewayCustomerId: row.gatewayCustomerId,
     value: row.value.toNumber(),
     status: row.status,
+    dueDate: row.dueDate,
     createdAt: row.createdAt,
   }
 }
@@ -54,7 +56,7 @@ export class PrismaTenantAccessPaymentRepository implements TenantAccessPaymentR
           where: { role: 'OWNER', active: true },
           orderBy: { createdAt: 'asc' },
           take: 1,
-          select: { email: true, cpf: true, cnpj: true },
+          select: { email: true, cpf: true, cnpj: true, locale: true },
         },
       },
     })
@@ -66,7 +68,12 @@ export class PrismaTenantAccessPaymentRepository implements TenantAccessPaymentR
       .map((value) => (value ? digitsOnly(value) : ''))
       .find((value) => value.length > 0)
 
-    return { name: tenant.name, email: owner.email || null, cpfCnpj: document ?? null }
+    return {
+      name: tenant.name,
+      email: owner.email || null,
+      cpfCnpj: document ?? null,
+      locale: owner.locale,
+    }
   }
 
   async findCustomerId(tenantId: string): Promise<string | null> {
@@ -97,6 +104,33 @@ export class PrismaTenantAccessPaymentRepository implements TenantAccessPaymentR
     })
   }
 
+  async findChargeCandidates(): Promise<AccessChargeCandidate[]> {
+    return prisma.tenant.findMany({
+      where: { status: { in: ['ACTIVE', 'TRIAL'] } },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        accountType: true,
+        status: true,
+        accessUntil: true,
+        trialEndsAt: true,
+        billingExempt: true,
+      },
+    })
+  }
+
+  async findExpiredPending(today: Date): Promise<StoredAccessPayment[]> {
+    const rows = await prisma.tenantAccessPayment.findMany({
+      where: {
+        status: 'PENDING',
+        OR: [{ dueDate: { lt: today } }, { dueDate: null, createdAt: { lt: today } }],
+      },
+      orderBy: { createdAt: 'asc' },
+    })
+    return rows.map(toStoredPayment)
+  }
+
   async markPaid(input: {
     gatewayPaymentId: string
     paidAt: Date
@@ -112,7 +146,10 @@ export class PrismaTenantAccessPaymentRepository implements TenantAccessPaymentR
       await transaction.$queryRaw`SELECT id FROM tenants WHERE id = ${payment.tenantId} FOR UPDATE`
 
       const claimed = await transaction.tenantAccessPayment.updateMany({
-        where: { gatewayPaymentId: input.gatewayPaymentId, status: 'PENDING' },
+        where: {
+          gatewayPaymentId: input.gatewayPaymentId,
+          status: { in: ['PENDING', 'CANCELED'] },
+        },
         data: { status: 'PAID', paidAt: input.paidAt, paymentMethod: input.paymentMethod },
       })
       if (claimed.count === 0) return null

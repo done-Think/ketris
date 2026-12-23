@@ -18,6 +18,7 @@ import { formatCalendarDay, planReferenceDay } from '../utils/calendar-day'
 import { chargedPlanPrice } from '../utils/charged-plan-price'
 import { needsPlanPayment, overdueReason, tenantPlanState } from '../utils/tenant-plan-state'
 import { AccessPaymentDialog } from './AccessPaymentDialog'
+import { PendingChargeNotice } from './PendingChargeNotice'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
@@ -67,6 +68,7 @@ export function TenantPlanSummaryCard() {
             chargedPrice={chargedPlanPrice(subscription)}
             hideTitle
           />
+          <PendingChargeNotice subscription={subscription} />
           <Box sx={styles.actions}>
             {needsPayment ? (
               <Button

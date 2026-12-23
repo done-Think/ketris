@@ -1,9 +1,14 @@
+import type { AppLocale } from '@/i18n/types/locale.types'
 import type { UserRole } from '@server/auth/domain/user.entity'
 
 import type {
   AccessPaymentCheckout,
   AccessPaymentPix,
 } from '../application/ports/access-payment-gateway.port'
+import type {
+  AccessPayer,
+  AccessPaymentCreation,
+} from '../application/ports/tenant-access-payment-repository.port'
 import type { TenantAccountType } from './tenant-account'
 import type { PlanUsageUnit } from './platform-plan'
 
@@ -34,6 +39,8 @@ export interface TenantAccessPlan {
   monthlyPrice: number
   paymentAvailable: boolean
   pendingPaymentId: string | null
+  pendingValue: number | null
+  pendingDueDate: Date | null
 }
 
 export interface StartedAccessPayment {
@@ -52,4 +59,36 @@ export interface AccessPaymentEventPayment {
 export interface AccessPaymentEvent {
   event: string
   payment?: AccessPaymentEventPayment | null
+}
+
+export interface CompleteAccessPayer extends AccessPayer {
+  email: string
+  cpfCnpj: string
+}
+
+export interface AccessChargeRequest {
+  tenantId: string
+  payer: CompleteAccessPayer
+  value: number
+  dueDate: Date
+}
+
+export interface CreatedAccessCharge {
+  paymentId: string
+  url: string
+  creation: AccessPaymentCreation
+}
+
+export interface AccessBillingRunResult {
+  chargesCreated: number
+  chargesCanceled: number
+  emailsSent: number
+}
+
+export interface AccessChargeEmailInput {
+  locale: AppLocale
+  name: string
+  value: number
+  dueDate: Date
+  planUrl: string
 }

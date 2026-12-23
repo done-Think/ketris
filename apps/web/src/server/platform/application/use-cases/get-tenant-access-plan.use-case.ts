@@ -29,6 +29,8 @@ export class GetTenantAccessPlanUseCase {
       monthlyPrice: plan.monthlyPrice,
       paymentAvailable: this.paymentAvailable(),
       pendingPaymentId: pending?.gatewayPaymentId ?? null,
+      pendingValue: pending?.value ?? null,
+      pendingDueDate: pending?.dueDate ?? null,
     }
   }
 }

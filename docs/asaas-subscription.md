@@ -1,7 +1,7 @@
 # Acesso pré-pago do Ketris no Asaas
 
 O acesso é pré-pago: a conta paga 1 mês por vez, com uma cobrança avulsa no Asaas. Não há assinatura
-recorrente e não há renovação automática. O pagamento de aluguel e de compra de imóvel não faz parte
+recorrente nem débito automático: o Ketris cria a cobrança do mês, e o dono paga quando quiser. O pagamento de aluguel e de compra de imóvel não faz parte
 desta integração.
 
 ## Regra
@@ -40,9 +40,16 @@ desta integração.
 
 ## Telas
 
-- Página do plano: botão "Pagar 1 mês" e "Acesso até {data}".
+- Página do plano: botão "Pagar 1 mês" e "Acesso até {data}". Com uma cobrança pendente, mostra
+  "Seu plano: R$ X, vence em dd/mm/aaaa" (`pendingValue` e `pendingDueDate` de
+  `GET /api/tenants/current/subscription`).
 - Aviso "Seu acesso vence em {dias} dias" 5 dias antes da data. Depois da data, "Seu acesso venceu em
   {data}".
+- Teste grátis: só no último dia do teste (dia de Brasília de `trialEndsAt`), o dono vê a janela "Seu
+  teste grátis termina hoje", com o preço do plano e "Pagar 1 mês". Ele pode fechar a janela e seguir
+  usando o Ketris até o fim do teste. O fechamento vale só para aquele dia (chave
+  `ketris.dashboard.trialLastDay.<conta>.<dia>` no `localStorage`). "Pagar 1 mês" esconde a janela só
+  na página aberta: ao recarregar, ela volta enquanto o pagamento não entrou.
 - Perfil e selo: "Ativo até {data}" ou "Vencido em {data}".
 - Detalhe da conta no admin: "Acesso até".
 
@@ -58,12 +65,19 @@ desta integração.
    cartão.
 2. `POST /api/tenants/current/subscription` com `paymentMethod` `PIX` ou `CREDIT_CARD`:
    - cria ou reaproveita o cliente no Asaas (CNPJ da empresa, senão CPF ou CNPJ do dono);
-   - cria uma cobrança avulsa `POST /v3/payments` com `billingType: 'UNDEFINED'`,
+   - cria ou reaproveita o cliente e desliga as notificações dele no Asaas
+     (`PUT /v3/customers/{id}` com `notificationDisabled: true`). Se esse `PUT` falhar, a cobrança
+     continua e a falha vai para o Sentry (`platform.asaas_disable_notifications`);
+   - cria uma cobrança avulsa `POST /v3/payments` com `billingType: 'PIX'`,
      `externalReference` = id da conta e vencimento hoje (Brasília). O id fica em
-     `tenant_access_payments`;
-   - no Pix, busca o QR Code e o copia e cola em `/pixQrCode`;
-   - no cartão, devolve a página do Asaas (`invoiceUrl`) em outra aba. Os dados do cartão não passam
-     pelo Ketris.
+     `tenant_access_payments`. Não existe boleto;
+   - no Pix, garante que a cobrança está como Pix (`PUT /v3/payments/{id}` com `billingType: 'PIX'`,
+     `value` e `dueDate` da própria cobrança, só quando ela está como cartão), depois busca o QR Code e
+     o copia e cola em `/pixQrCode`. A mesma leitura da cobrança serve para as duas etapas;
+   - no Pix e no cartão, se a leitura mostra que a cobrança não está mais `PENDING`, a troca para e a
+     API responde 409 `ACCESS_PAYMENT_CHANGED`;
+   - no cartão, muda a mesma cobrança para `CREDIT_CARD` (`PUT /v3/payments/{id}`) e devolve a página
+     do Asaas (`invoiceUrl`) em outra aba. Os dados do cartão não passam pelo Ketris.
 3. Existe no máximo 1 cobrança `PENDING` por conta (índice único parcial). Uma cobrança pendente com o
    mesmo valor é reaproveitada, e Pix ↔ cartão usa a mesma cobrança. Antes, o Ketris consulta a
    cobrança no Asaas:
@@ -73,16 +87,59 @@ desta integração.
    - `AWAITING_RISK_ANALYSIS`: responde `409` e não cancela a cobrança.
    - Outro status, cobrança apagada ou valor diferente: cancela a cobrança no Asaas, marca `CANCELED`
      e cria outra.
-4. A tela consulta `GET /api/tenants/current/subscription` a cada 5 segundos.
+4. Só com a janela de pagamento aberta e uma cobrança pendente, a tela consulta
+   `GET /api/tenants/current/subscription` a cada 5 segundos. Os outros pontos do painel não repetem
+   a consulta.
 5. O Asaas chama `POST /api/platform/webhooks/asaas` (header `asaas-access-token` =
    `ASAAS_WEBHOOK_TOKEN`). Só `PAYMENT_RECEIVED` e `PAYMENT_CONFIRMED` de um id guardado como
    `PENDING` contam. Numa transação, a cobrança vira paga uma vez só e a conta recebe a nova data.
    O dia do pagamento é o `clientPaymentDate` do evento, senão `paymentDate`, senão `confirmedDate`
    (dia de Brasília), senão a hora em que o webhook chegou. Um webhook atrasado não muda o mês pago.
    Evento repetido, `RECEIVED` seguido de `CONFIRMED` e qualquer outro id ou evento respondem `200`
-   sem efeito.
+   sem efeito. Se o pagamento chega para uma cobrança da conta já `CANCELED` (por exemplo, paga na
+   página do Asaas depois de cancelada), a conta recebe o mês mesmo assim, uma vez só, e o Sentry
+   recebe o aviso `platform.canceled_access_charge_paid` (nível `warning`).
 6. O primeiro pagamento de uma conta em teste grava a mudança `TRIAL` → `ACTIVE` no histórico. O
    pagamento não reativa uma conta `SUSPENDED`: só o super admin muda esse status.
+
+## Cobrança mensal automática
+
+A rotina diária `GET /api/internal/platform/billing` (`PLATFORM_BILLING_SECRET`, chamada pelo
+workflow `platform-billing.yml`) roda `RunAccessBillingUseCase`:
+
+1. Cobranças `PENDING` vencidas (`dueDate` antes de hoje; sem `dueDate`, criadas antes de hoje):
+   consulta o Asaas. Paga → marca como paga com a data do Asaas e dá o mês. Em análise → mantém.
+   Outro status → cancela no Asaas e marca `CANCELED`. Não fica dívida.
+2. Contas `ACTIVE` e `TRIAL`, sem isenção e fora da conta `locatarios`: o vencimento é `accessUntil`
+   (ativa) ou o dia de Brasília de `trialEndsAt` (teste). Conta ativa: de 5 dias antes até o dia do
+   vencimento. Conta em teste: só no último dia do teste. Se não existe cobrança `PENDING`, cria a
+   cobrança Pix de 1 mês com esse vencimento e guarda `dueDate`. Conta sem dono ativo, ou dono sem
+   CPF/CNPJ ou e-mail: a rotina pula a conta, sem erro no Sentry.
+3. Só quando a cobrança é criada (`CREATED`), envia o e-mail do Ketris (SES) ao dono:
+   "Seu plano: R$ X, vence em dd/mm/aaaa" e o botão "Pagar agora", que abre a página do plano no
+   Ketris (o e-mail não tem link do Asaas). Idioma: o idioma guardado do dono (`User.locale`), se for
+   pt-BR, en-US ou es-ES; senão pt-BR. Uma falha no e-mail vai para o Sentry e não para a rotina.
+4. Rodar duas vezes no mesmo dia não cria outra cobrança nem outro e-mail.
+
+A rotina não emite fatura interna e não muda o status da conta. Sem pagamento, a conta perde o
+acesso no dia seguinte ao vencimento pela data (`accessUntil`), com o mesmo bloqueio da conta
+vencida; o status continua `ACTIVE`, e o pagamento libera na hora. As faturas internas antigas
+(DTK-389) ficam como histórico na tela de finanças.
+
+O cliente é criado no Asaas com `notificationDisabled: true`: o Asaas não manda e-mail próprio. Um
+cliente reaproveitado (o id guardado na conta ou o mesmo CPF/CNPJ no Asaas) recebe
+`PUT /v3/customers/{id}` com `notificationDisabled: true` antes de cada cobrança.
+
+## Idioma do usuário
+
+`User.locale` (texto, nulo) guarda o idioma ativo do app. O login (`POST /api/auth/login`, campo
+`locale`) grava o idioma da tela. Ao trocar o idioma no menu do perfil, o app chama
+`PUT /api/auth/me/locale` (`{ "locale": "pt-BR" | "en-US" | "es-ES" }`, 204). O e-mail da cobrança
+mensal e os e-mails de notificação usam esse idioma; sem idioma guardado, pt-BR. Um login sem
+`locale` não muda o idioma guardado. Se a gravação do idioma falhar, o login continua e a falha vai
+para o Sentry (`auth.save_login_locale`).
+
+A resposta da rotina tem `chargesCreated`, `chargesCanceled` e `emailsSent`.
 
 Com `ASAAS_ENABLED=false` ou sem configuração, a tela mostra que o pagamento está indisponível e o
 botão fica desligado.
@@ -106,11 +163,10 @@ com o mesmo token e só os eventos `PAYMENT_RECEIVED` e `PAYMENT_CONFIRMED`. Loc
   conta como isenta. Não há backfill, por decisão.
 - As tabelas antigas `tenant_subscriptions` e `tenant_subscription_payments` ficam sem uso, porque a
   ferramenta de release do staging recusa `DROP`. Remova-as depois, numa release de manutenção.
-- A rotina de faturas internas (DTK-389) ainda emite faturas e pode suspender a conta. Isso espera a
-  confirmação do André e é outra tarefa.
-- Mantenha `PLATFORM_AUTO_SUSPENSION_ENABLED=false` em todos os ambientes até a rotina de faturas
-  internas (DTK-389) parar de suspender contas. Uma conta suspensa por ela não volta com o pagamento
-  de 1 mês.
+- A rotina diária não emite mais faturas internas nem suspende contas. A variável
+  `PLATFORM_AUTO_SUSPENSION_ENABLED` não é mais lida: remova-a dos ambientes.
+- A migração `20261223120000_access_payment_due_date` cria a coluna `dueDate`. As cobranças
+  pendentes antigas ficam com `dueDate` nulo e a rotina as trata pela data de criação.
 
 ## Testar sem cobrança real
 

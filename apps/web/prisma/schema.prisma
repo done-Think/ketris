@@ -205,6 +205,7 @@ model TenantAccessPayment {
   status            TenantAccessPaymentStatus @default(PENDING)
   paymentMethod     String?
   accessUntil       DateTime?                 @db.Date
+  dueDate           DateTime?                 @db.Date
   createdAt         DateTime                  @default(now())
   paidAt            DateTime?
 
@@ -324,6 +325,7 @@ model User {
   role                    UserRole                  @default(AGENT)
   active                  Boolean                   @default(true)
   membershipApprovedAt    DateTime?                 @default(now())
+  locale                  String?
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
 

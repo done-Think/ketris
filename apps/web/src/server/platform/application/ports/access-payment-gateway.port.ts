@@ -30,6 +30,8 @@ export interface NewAccessPayment {
   tenantId: string
 }
 
+export type AccessBillingType = 'PIX' | 'CREDIT_CARD'
+
 export type AccessPaymentState = 'OPEN' | 'PAID' | 'IN_ANALYSIS' | 'CLOSED'
 
 export interface AccessPaymentStatus {
@@ -39,10 +41,10 @@ export interface AccessPaymentStatus {
 }
 
 export interface AccessPaymentGateway {
-  findOrCreateCustomer(payer: AccessPayer): Promise<string>
+  findOrCreateCustomer(payer: AccessPayer, knownCustomerId?: string | null): Promise<string>
   createPayment(input: NewAccessPayment): Promise<CreatedAccessPayment>
   paymentState(paymentId: string): Promise<AccessPaymentStatus>
-  getPix(paymentId: string): Promise<AccessPaymentPix>
-  getCheckout(paymentId: string): Promise<AccessPaymentCheckout>
+  switchToPix(paymentId: string): Promise<AccessPaymentPix>
+  setBillingType(paymentId: string, billingType: AccessBillingType): Promise<AccessPaymentCheckout>
   cancelPayment(paymentId: string): Promise<void>
 }

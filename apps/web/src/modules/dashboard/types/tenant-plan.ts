@@ -45,6 +45,10 @@ export type TenantSubscriptionStatusProps = {
   subscription: ApiTenantSubscription
 }
 
+export type PendingChargeNoticeProps = {
+  subscription: ApiTenantSubscription
+}
+
 export type SubscriptionPixPanelProps = {
   pix: ApiSubscriptionPix | null
 }
@@ -94,4 +98,8 @@ export type TrialExpiredPlanSummaryProps = {
   plan: ApiTenantPlan
   hideTitle?: boolean
   chargedPrice?: number
+}
+
+export type AccessPlanQueryOptions = {
+  pollPendingPayment?: boolean
 }

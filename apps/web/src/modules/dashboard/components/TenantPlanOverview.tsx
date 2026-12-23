@@ -11,6 +11,7 @@ import type { TenantPlanOverviewProps } from '../types/tenant-plan'
 import { planReferenceDay } from '../utils/calendar-day'
 import { chargedPlanPrice } from '../utils/charged-plan-price'
 import { needsPlanPayment, overdueReason, tenantPlanState } from '../utils/tenant-plan-state'
+import { PendingChargeNotice } from './PendingChargeNotice'
 import { TenantPlanHero } from './TenantPlanHero'
 import { TrialExpiredPlanSummary } from './TrialExpiredPlanSummary'
 
@@ -34,6 +35,7 @@ export function TenantPlanOverview({
         />
         <Box sx={styles.side}>
           <TrialExpiredPlanSummary plan={plan} chargedPrice={chargedPlanPrice(subscription)} />
+          <PendingChargeNotice subscription={subscription} />
           {needsPlanPayment(state) ? (
             <>
               {subscription.paymentAvailable ? null : (

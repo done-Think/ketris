@@ -24,6 +24,13 @@ export function isBillableTenant(
   return tenant.slug !== RENTER_TENANT_SLUG && !tenant.billingExempt
 }
 
+export function planForAccountType(
+  plans: PlatformPlan[],
+  accountType: TenantAccountType,
+): PlatformPlan | undefined {
+  return plans.find((plan) => plan.accountType === accountType)
+}
+
 const toCents = (value: number) => Math.round(value * 100)
 const fromCents = (cents: number) => cents / 100
 

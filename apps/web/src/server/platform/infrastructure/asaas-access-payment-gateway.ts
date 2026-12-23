@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 
 import type {
+  AccessBillingType,
   AccessPaymentCheckout,
   AccessPaymentGateway,
   AccessPaymentPix,
@@ -9,8 +10,10 @@ import type {
   CreatedAccessPayment,
   NewAccessPayment,
 } from '../application/ports/access-payment-gateway.port'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
+
 import type { AccessPayer } from '../application/ports/tenant-access-payment-repository.port'
-import { PaymentGatewayError } from '../domain/errors'
+import { AccessPaymentChangedError, PaymentGatewayError } from '../domain/errors'
 import { ACCESS_PAYMENT_DESCRIPTION, gatewayPaymentDate } from '../domain/tenant-access-payment'
 import {
   asaasCustomerListSchema,
@@ -33,10 +36,15 @@ const CLOSED_PAYMENT: AccessPaymentStatus = { state: 'CLOSED', paidAt: null, pay
 export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
   constructor(
     private readonly config: () => AsaasConfig,
+    private readonly failures: FailureReporter,
     private readonly fetcher: typeof fetch = fetch,
   ) {}
 
-  async findOrCreateCustomer(payer: AccessPayer): Promise<string> {
+  async findOrCreateCustomer(
+    payer: AccessPayer,
+    knownCustomerId: string | null = null,
+  ): Promise<string> {
+    if (knownCustomerId) return this.disableNotifications(knownCustomerId)
     if (!payer.cpfCnpj)
       throw new PaymentGatewayError({ reason: 'The payer has no CPF or CNPJ to create a charge.' })
     const found = await this.request(
@@ -44,10 +52,15 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
       asaasCustomerListSchema,
     )
     const existing = found.data[0]
-    if (existing) return existing.id
+    if (existing) return this.disableNotifications(existing.id)
     const created = await this.request('/v3/customers', asaasResourceSchema, {
       method: 'POST',
-      body: { name: payer.name, email: payer.email, cpfCnpj: payer.cpfCnpj },
+      body: {
+        name: payer.name,
+        email: payer.email,
+        cpfCnpj: payer.cpfCnpj,
+        notificationDisabled: true,
+      },
     })
     return created.id
   }
@@ -57,7 +70,7 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
       method: 'POST',
       body: {
         customer: input.customerId,
-        billingType: 'UNDEFINED',
+        billingType: 'PIX',
         value: input.value,
         dueDate: input.dueDate,
         description: ACCESS_PAYMENT_DESCRIPTION,
@@ -79,8 +92,8 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
     }
   }
 
-  async getPix(paymentId: string): Promise<AccessPaymentPix> {
-    const payment = await this.fetchPayment(paymentId)
+  async switchToPix(paymentId: string): Promise<AccessPaymentPix> {
+    const payment = await this.withBillingType(paymentId, 'PIX')
     const qrCode = await this.request(
       `${this.paymentPath(paymentId)}/pixQrCode`,
       asaasPixQrCodeSchema,
@@ -88,8 +101,11 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
     return { paymentId: payment.id, value: payment.value, dueDate: payment.dueDate, ...qrCode }
   }
 
-  async getCheckout(paymentId: string): Promise<AccessPaymentCheckout> {
-    return this.toCheckout(await this.fetchPayment(paymentId))
+  async setBillingType(
+    paymentId: string,
+    billingType: AccessBillingType,
+  ): Promise<AccessPaymentCheckout> {
+    return this.toCheckout(await this.withBillingType(paymentId, billingType))
   }
 
   async cancelPayment(paymentId: string): Promise<void> {
@@ -98,12 +114,47 @@ export class AsaasAccessPaymentGateway implements AccessPaymentGateway {
     await this.parse(response, asaasResourceSchema)
   }
 
-  private paymentPath(paymentId: string) {
-    return `/v3/payments/${encodeURIComponent(paymentId)}`
+  private async withBillingType(
+    paymentId: string,
+    billingType: AccessBillingType,
+  ): Promise<z.infer<typeof asaasPaymentSchema>> {
+    const payment = await this.pendingPayment(this.paymentPath(paymentId))
+    if (payment.deleted || payment.status !== 'PENDING') throw new AccessPaymentChangedError()
+    if (payment.billingType === billingType) return payment
+    return this.pendingPayment(this.paymentPath(paymentId), {
+      method: 'PUT',
+      body: { billingType, value: payment.value, dueDate: payment.dueDate },
+    })
   }
 
-  private fetchPayment(paymentId: string) {
-    return this.request(this.paymentPath(paymentId), asaasPaymentSchema)
+  private async pendingPayment(
+    path: string,
+    options: AsaasRequestOptions = {},
+  ): Promise<z.infer<typeof asaasPaymentSchema>> {
+    const response = await this.send(path, options)
+    if (response.status === 404) throw new AccessPaymentChangedError()
+    return this.parse(response, asaasPaymentSchema)
+  }
+
+  private async disableNotifications(customerId: string): Promise<string> {
+    try {
+      await this.request(`/v3/customers/${encodeURIComponent(customerId)}`, asaasResourceSchema, {
+        method: 'PUT',
+        body: { notificationDisabled: true },
+      })
+    } catch (error) {
+      this.failures.report({
+        module: 'platform',
+        operation: 'asaas_disable_notifications',
+        level: 'warning',
+        error,
+      })
+    }
+    return customerId
+  }
+
+  private paymentPath(paymentId: string) {
+    return `/v3/payments/${encodeURIComponent(paymentId)}`
   }
 
   private toCheckout(payment: z.infer<typeof asaasPaymentSchema>): AccessPaymentCheckout {

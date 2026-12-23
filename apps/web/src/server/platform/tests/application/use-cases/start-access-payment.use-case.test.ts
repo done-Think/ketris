@@ -55,7 +55,7 @@ describe('StartAccessPaymentUseCase', () => {
 
     const result = await useCase.execute(owner)
 
-    expect(gateway.findOrCreateCustomer).toHaveBeenCalledWith(accessPayer)
+    expect(gateway.findOrCreateCustomer).toHaveBeenCalledWith(accessPayer, null)
     expect(gateway.createPayment).toHaveBeenCalledWith({
       customerId: 'cus_1',
       value: 99.99,
@@ -67,28 +67,49 @@ describe('StartAccessPaymentUseCase', () => {
       tenantId: 't1',
       gatewayCustomerId: 'cus_1',
       value: 99.99,
+      dueDate: new Date('2026-12-17T00:00:00.000Z'),
     })
-    expect(gateway.getPix).toHaveBeenCalledWith('pay_1')
+    expect(gateway.switchToPix).toHaveBeenCalledWith('pay_1')
+    expect(gateway.setBillingType).not.toHaveBeenCalled()
     expect(result).toEqual({ pix: accessPix, cardCheckout: null })
   })
 
-  it('returns the card checkout url', async () => {
+  it('changes the same charge to card and returns the checkout url', async () => {
     const { useCase, gateway } = startUseCase()
 
     const result = await useCase.execute(ownerWithCard)
 
-    expect(gateway.getPix).not.toHaveBeenCalled()
+    expect(gateway.setBillingType).toHaveBeenCalledWith('pay_1', 'CREDIT_CARD')
+    expect(gateway.createPayment).toHaveBeenCalledTimes(1)
+    expect(gateway.switchToPix).not.toHaveBeenCalled()
     expect(result).toEqual({ pix: null, cardCheckout: accessCheckout })
+  })
+
+  it('switches the pending charge to Pix when the owner picks Pix', async () => {
+    const { useCase, gateway } = startUseCase({
+      payments: createAccessPayments({
+        findPending: vi.fn().mockResolvedValue(pendingAccessPayment({ gatewayPaymentId: 'pay_7' })),
+      }),
+    })
+
+    const result = await useCase.execute(owner)
+
+    expect(gateway.createPayment).not.toHaveBeenCalled()
+    expect(gateway.switchToPix).toHaveBeenCalledTimes(1)
+    expect(gateway.switchToPix).toHaveBeenCalledWith('pay_7')
+    expect(gateway.setBillingType).not.toHaveBeenCalled()
+    expect(result).toEqual({ pix: accessPix, cardCheckout: null })
   })
 
   it('reuses the stored customer of the tenant', async () => {
     const { useCase, gateway, payments } = startUseCase({
       payments: createAccessPayments({ findCustomerId: vi.fn().mockResolvedValue('cus_9') }),
+      gateway: createAccessGateway({ findOrCreateCustomer: vi.fn().mockResolvedValue('cus_9') }),
     })
 
     await useCase.execute(owner)
 
-    expect(gateway.findOrCreateCustomer).not.toHaveBeenCalled()
+    expect(gateway.findOrCreateCustomer).toHaveBeenCalledWith(accessPayer, 'cus_9')
     expect(gateway.createPayment).toHaveBeenCalledWith(
       expect.objectContaining({ customerId: 'cus_9' }),
     )
@@ -110,8 +131,23 @@ describe('StartAccessPaymentUseCase', () => {
     expect(gateway.createPayment).not.toHaveBeenCalled()
     expect(gateway.cancelPayment).not.toHaveBeenCalled()
     expect(payments.create).not.toHaveBeenCalled()
-    expect(gateway.getCheckout).toHaveBeenCalledWith('pay_7')
+    expect(gateway.setBillingType).toHaveBeenCalledWith('pay_7', 'CREDIT_CARD')
     expect(result).toEqual({ pix: null, cardCheckout: accessCheckout })
+  })
+
+  it('reuses the charge scheduled by the monthly run', async () => {
+    const scheduled = pendingAccessPayment({
+      gatewayPaymentId: 'pay_scheduled',
+      dueDate: new Date('2026-12-20T00:00:00.000Z'),
+    })
+    const { useCase, gateway } = startUseCase({
+      payments: createAccessPayments({ findPending: vi.fn().mockResolvedValue(scheduled) }),
+    })
+
+    await useCase.execute(owner)
+
+    expect(gateway.createPayment).not.toHaveBeenCalled()
+    expect(gateway.switchToPix).toHaveBeenCalledWith('pay_scheduled')
   })
 
   it('returns the pending charge when another request created it first', async () => {
@@ -135,8 +171,8 @@ describe('StartAccessPaymentUseCase', () => {
     )
     expect(gateway.cancelPayment).toHaveBeenCalledWith('pay_new')
     expect(payments.findPending).toHaveBeenCalledTimes(2)
-    expect(gateway.getPix).toHaveBeenCalledWith('pay_winner')
-    expect(gateway.getPix).not.toHaveBeenCalledWith('pay_new')
+    expect(gateway.switchToPix).toHaveBeenCalledWith('pay_winner')
+    expect(gateway.switchToPix).not.toHaveBeenCalledWith('pay_new')
     expect(result).toEqual({ pix: accessPix, cardCheckout: null })
   })
 
@@ -147,7 +183,7 @@ describe('StartAccessPaymentUseCase', () => {
 
     await expect(useCase.execute(owner)).rejects.toThrow(AccessPaymentChangedError)
     expect(gateway.cancelPayment).toHaveBeenCalledWith('pay_1')
-    expect(gateway.getPix).not.toHaveBeenCalled()
+    expect(gateway.switchToPix).not.toHaveBeenCalled()
   })
 
   it('replaces the pending charge when the price changed', async () => {
@@ -220,7 +256,7 @@ describe('StartAccessPaymentUseCase', () => {
     expect(gateway.cancelPayment).not.toHaveBeenCalled()
     expect(payments.cancel).not.toHaveBeenCalled()
     expect(gateway.createPayment).not.toHaveBeenCalled()
-    expect(gateway.getPix).not.toHaveBeenCalled()
+    expect(gateway.switchToPix).not.toHaveBeenCalled()
     expect(result).toEqual({ pix: null, cardCheckout: null })
   })
 

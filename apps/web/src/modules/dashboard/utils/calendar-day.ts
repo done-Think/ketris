@@ -38,3 +38,14 @@ export function planReferenceDay(
 ): string | null {
   return subscription.accessUntil ?? trialEndDay(access)
 }
+
+export function isTrialLastDay(
+  access: ApiTenantAccess | undefined,
+  subscription: ApiTenantSubscription | undefined,
+  now: Date,
+): boolean {
+  if (!access || !subscription) return false
+  if (subscription.billingExempt || subscription.accessUntil) return false
+  if (access.suspended || access.trialExpired) return false
+  return trialEndDay(access) === calendarDateInTimeZone(now).toISOString().slice(0, 10)
+}

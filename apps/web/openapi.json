@@ -3040,7 +3040,7 @@
           },
           "password": { "type": "string", "minLength": 1, "example": "trocar-em-desenvolvimento" },
           "tenantId": { "type": "string", "minLength": 1 },
-          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "default": "pt-BR" }
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"] }
         },
         "required": ["email", "password"],
         "additionalProperties": false
@@ -5115,6 +5115,14 @@
         },
         "required": ["accessToken", "refreshToken"]
       },
+      "SaveOwnLocaleRequest": {
+        "type": "object",
+        "properties": {
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "example": "pt-BR" }
+        },
+        "required": ["locale"],
+        "additionalProperties": false
+      },
       "PlanCapacity": {
         "type": "object",
         "properties": {
@@ -5244,6 +5252,19 @@
             "type": "string",
             "nullable": true,
             "description": "Id no Asaas da cobrança de 1 mês criada e ainda não paga."
+          },
+          "pendingValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "Valor da cobrança pendente. null sem cobrança pendente.",
+            "example": 99.9
+          },
+          "pendingDueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Vencimento da cobrança pendente (dia de Brasília). null sem cobrança pendente ou sem data.",
+            "example": "2027-04-10"
           }
         },
         "required": [
@@ -5252,7 +5273,9 @@
           "billingExempt",
           "monthlyPrice",
           "paymentAvailable",
-          "pendingPaymentId"
+          "pendingPaymentId",
+          "pendingValue",
+          "pendingDueDate"
         ]
       },
       "TenantAccessPlanResponse": {
@@ -8886,6 +8909,52 @@
           }
         },
         "operationId": "postAuthMePassword",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/auth/me/locale": {
+      "put": {
+        "tags": ["Auth"],
+        "summary": "Guarda o idioma ativo do próprio usuário autenticado",
+        "description": "Chamada quando a pessoa troca o idioma do app. O idioma guardado é usado nos e-mails enviados pela plataforma, como o aviso da mensalidade. O login também guarda o idioma ativo.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SaveOwnLocaleRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Idioma guardado." },
+          "400": {
+            "description": "Corpo da requisição inválido ou idioma não suportado (falha de validação Zod).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "putAuthMeLocale",
         "parameters": [
           {
             "in": "header",

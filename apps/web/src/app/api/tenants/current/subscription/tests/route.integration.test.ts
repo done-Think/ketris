@@ -171,8 +171,8 @@ describe('Ketris prepaid monthly access (integration)', () => {
       paidAt: null,
       paymentMethod: null,
     })
-    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getPix').mockResolvedValue(pix)
-    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getCheckout').mockResolvedValue(cardCheckout)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'switchToPix').mockResolvedValue(pix)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'setBillingType').mockResolvedValue(cardCheckout)
     vi.spyOn(AsaasAccessPaymentGateway.prototype, 'cancelPayment').mockResolvedValue()
   })
 
@@ -265,6 +265,8 @@ describe('Ketris prepaid monthly access (integration)', () => {
       monthlyPrice: 99.99,
       paymentAvailable: false,
       pendingPaymentId: null,
+      pendingValue: null,
+      pendingDueDate: null,
     })
     expect(started.status).toBe(503)
     expect((await started.json()).error.code).toBe('PAYMENT_GATEWAY_UNAVAILABLE')
@@ -300,9 +302,15 @@ describe('Ketris prepaid monthly access (integration)', () => {
       tenantId: account.tenantId,
     })
     const stored = await storedPayment(account.tenantId)
-    expect(stored).toMatchObject({ status: 'PENDING', gatewayCustomerId: 'cus_1' })
+    expect(stored).toMatchObject({
+      status: 'PENDING',
+      gatewayCustomerId: 'cus_1',
+      dueDate: platformToday(new Date()),
+    })
     expect((await (await readSubscription(account.ownerToken)).json()).accessPlan).toMatchObject({
       pendingPaymentId: stored.gatewayPaymentId,
+      pendingValue: 99.99,
+      pendingDueDate: platformToday(new Date()).toISOString().slice(0, 10),
       paymentAvailable: true,
     })
 
@@ -427,8 +435,9 @@ describe('Ketris prepaid monthly access (integration)', () => {
     expect(await response.json()).toEqual({ pix: null, cardCheckout })
     const stored = await storedPayment(account.tenantId)
     expect(AsaasAccessPaymentGateway.prototype.createPayment).toHaveBeenCalledTimes(1)
-    expect(AsaasAccessPaymentGateway.prototype.getCheckout).toHaveBeenCalledWith(
+    expect(AsaasAccessPaymentGateway.prototype.setBillingType).toHaveBeenLastCalledWith(
       stored.gatewayPaymentId,
+      'CREDIT_CARD',
     )
   })
 

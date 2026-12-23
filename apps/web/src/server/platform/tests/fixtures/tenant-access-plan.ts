@@ -55,6 +55,7 @@ export const accessPayer: AccessPayer = {
   name: 'Conta A',
   email: 'dono@conta-a.com',
   cpfCnpj: '52998224725',
+  locale: null,
 }
 
 export function pendingAccessPayment(
@@ -66,6 +67,7 @@ export function pendingAccessPayment(
     gatewayCustomerId: 'cus_1',
     value: 99.99,
     status: 'PENDING',
+    dueDate: null,
     createdAt,
     ...overrides,
   }
@@ -114,6 +116,8 @@ export function createAccessPayments(
     create: vi.fn().mockResolvedValue('CREATED'),
     cancel: vi.fn().mockResolvedValue(undefined),
     markPaid: vi.fn().mockResolvedValue(null),
+    findChargeCandidates: vi.fn().mockResolvedValue([]),
+    findExpiredPending: vi.fn().mockResolvedValue([]),
     ...overrides,
   }
 }
@@ -129,8 +133,8 @@ export function createAccessGateway(
     findOrCreateCustomer: vi.fn().mockResolvedValue('cus_1'),
     createPayment: vi.fn().mockResolvedValue(accessCheckout),
     paymentState: vi.fn().mockResolvedValue(accessPaymentStatus('OPEN')),
-    getPix: vi.fn().mockResolvedValue(accessPix),
-    getCheckout: vi.fn().mockResolvedValue(accessCheckout),
+    switchToPix: vi.fn().mockResolvedValue(accessPix),
+    setBillingType: vi.fn().mockResolvedValue(accessCheckout),
     cancelPayment: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
