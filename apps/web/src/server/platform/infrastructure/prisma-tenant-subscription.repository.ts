@@ -63,6 +63,14 @@ export class PrismaTenantSubscriptionRepository implements TenantSubscriptionRep
     }
   }
 
+  async findSubscribedTenantIds(): Promise<Set<string>> {
+    const rows = await prisma.tenantSubscription.findMany({
+      where: { status: 'ACTIVE' },
+      select: { tenantId: true },
+    })
+    return new Set(rows.map((row) => row.tenantId))
+  }
+
   async create(subscription: NewTenantSubscription): Promise<StoredTenantSubscription | null> {
     try {
       const row = await prisma.tenantSubscription.create({ data: subscription })

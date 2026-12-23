@@ -153,11 +153,39 @@ describe('PrismaTenantSubscriptionRepository (integration)', () => {
       new PrismaPlatformTenantRepository(),
       new PrismaPlatformPlanRepository(),
       new PrismaPlatformSubscriptionRepository(),
+      repository,
       () => true,
       () => paidAt,
     ).execute()
 
     expect(await tenantStatus()).toBe('ACTIVE')
+  })
+
+  it('lists the account as subscribed only after the first Asaas payment', async () => {
+    expect((await repository.findSubscribedTenantIds()).has(tenantId)).toBe(false)
+
+    await repository.activate(tenantId, paidAt, newPayment())
+
+    expect((await repository.findSubscribedTenantIds()).has(tenantId)).toBe(true)
+  })
+
+  it('does not invoice the account that pays by the Asaas subscription', async () => {
+    await prisma.tenant.update({
+      where: { id: tenantId },
+      data: { status: 'ACTIVE', createdAt: new Date('2026-10-01T12:00:00.000Z') },
+    })
+    await repository.activate(tenantId, new Date('2026-11-05T12:00:00.000Z'), newPayment())
+
+    await new RunPlatformBillingUseCase(
+      new PrismaPlatformTenantRepository(),
+      new PrismaPlatformPlanRepository(),
+      new PrismaPlatformSubscriptionRepository(),
+      repository,
+      () => true,
+      () => paidAt,
+    ).execute()
+
+    expect(await prisma.platformInvoice.count({ where: { tenantId } })).toBe(0)
   })
 
   it('replaces the stored subscription and waits for its payment', async () => {

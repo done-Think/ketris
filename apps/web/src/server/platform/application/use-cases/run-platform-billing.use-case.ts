@@ -12,20 +12,27 @@ import type { PlatformTenant } from '../../types/platform-tenant'
 import type { PlatformPlanRepository } from '../ports/platform-plan-repository.port'
 import type { PlatformSubscriptionRepository } from '../ports/platform-subscription-repository.port'
 import type { PlatformTenantRepository } from '../ports/platform-tenant-repository.port'
+import type { TenantSubscriptionRepository } from '../ports/tenant-subscription-repository.port'
 
 export class RunPlatformBillingUseCase {
   constructor(
     private readonly tenants: PlatformTenantRepository,
     private readonly plans: PlatformPlanRepository,
     private readonly subscriptions: PlatformSubscriptionRepository,
+    private readonly tenantSubscriptions: TenantSubscriptionRepository,
     private readonly autoSuspensionEnabled: () => boolean,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
   async execute(): Promise<PlatformBillingRunResult> {
     const now = this.now()
-    const billable = (await this.tenants.findMany()).filter(
-      (tenant) => tenant.status === 'ACTIVE' && isBillableTenant(tenant),
+    const [tenants, subscribed] = await Promise.all([
+      this.tenants.findMany(),
+      this.tenantSubscriptions.findSubscribedTenantIds(),
+    ])
+    const billable = tenants.filter(
+      (tenant) =>
+        tenant.status === 'ACTIVE' && isBillableTenant(tenant) && !subscribed.has(tenant.id),
     )
     const invoicesCreated = await this.issueInvoices(billable, now)
     const suspended = this.autoSuspensionEnabled() ? await this.suspendOverdue(billable, now) : 0

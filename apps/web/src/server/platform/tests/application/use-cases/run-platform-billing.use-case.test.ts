@@ -5,6 +5,7 @@ import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 import type { PlatformPlanRepository } from '../../../application/ports/platform-plan-repository.port'
 import type { PlatformSubscriptionRepository } from '../../../application/ports/platform-subscription-repository.port'
 import type { PlatformTenantRepository } from '../../../application/ports/platform-tenant-repository.port'
+import { createSubscriptions as createTenantSubscriptions } from '../../fixtures/tenant-subscription'
 import { RunPlatformBillingUseCase } from '../../../application/use-cases/run-platform-billing.use-case'
 import type { PlatformPlan } from '../../../types/platform-plan'
 import type { TrialTenant } from '../../../types/platform-invoice'
@@ -53,6 +54,7 @@ function createUseCase({
   billed = [] as string[],
   statusChanges = [] as TenantStatusChange[],
   overdue = [] as string[],
+  subscribed = [] as string[],
   autoSuspension = false,
   updateResult = (id: string): PlatformTenant | null => tenant(id, 'ACTIVE'),
 } = {}) {
@@ -80,10 +82,14 @@ function createUseCase({
     summarizeOpenInvoicesDueBefore: vi.fn(),
     findInvoicesByTenant: vi.fn(),
   }
+  const tenantSubscriptions = createTenantSubscriptions({
+    findSubscribedTenantIds: vi.fn().mockResolvedValue(new Set(subscribed)),
+  })
   const useCase = new RunPlatformBillingUseCase(
     tenantRepository,
     plans,
     subscriptions,
+    tenantSubscriptions,
     () => autoSuspension,
     () => now,
   )
@@ -144,6 +150,22 @@ describe('RunPlatformBillingUseCase', () => {
     })
 
     expect(await useCase.execute()).toEqual({ invoicesCreated: 0, suspended: 0 })
+    expect(subscriptions.suspendForNonpayment).not.toHaveBeenCalled()
+  })
+
+  it('does not invoice or suspend an account that pays by the Asaas subscription', async () => {
+    const { useCase, tenantRepository, subscriptions } = createUseCase({
+      tenants: [tenant('a1', 'ACTIVE'), tenant('sub', 'ACTIVE')],
+      overdue: ['sub'],
+      subscribed: ['sub'],
+      autoSuspension: true,
+    })
+
+    expect(await useCase.execute()).toEqual({ invoicesCreated: 1, suspended: 0 })
+    expect(tenantRepository.countUsage).toHaveBeenCalledWith(['a1'])
+    expect(subscriptions.createInvoices).toHaveBeenCalledWith([
+      expect.objectContaining({ tenantId: 'a1' }),
+    ])
     expect(subscriptions.suspendForNonpayment).not.toHaveBeenCalled()
   })
 

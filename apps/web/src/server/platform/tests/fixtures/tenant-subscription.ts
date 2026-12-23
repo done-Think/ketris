@@ -110,6 +110,7 @@ export function createSubscriptions(
     findByTenant: vi.fn().mockResolvedValue(null),
     findByGatewaySubscriptionId: vi.fn().mockResolvedValue(null),
     findPayer: vi.fn().mockResolvedValue(payer),
+    findSubscribedTenantIds: vi.fn().mockResolvedValue(new Set()),
     create: vi.fn().mockImplementation(async (subscription) => ({
       ...subscription,
       status: 'PENDING',

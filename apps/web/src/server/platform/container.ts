@@ -141,6 +141,7 @@ export const platformContainer = {
     platformTenantRepository,
     platformPlanRepository,
     platformSubscriptionRepository,
+    tenantSubscriptionRepository,
     platformAutoSuspensionEnabled,
   ),
   markPlatformInvoicePaidUseCase: new MarkPlatformInvoicePaidUseCase(
