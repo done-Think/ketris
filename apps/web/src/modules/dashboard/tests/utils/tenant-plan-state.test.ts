@@ -10,7 +10,7 @@ const stateOf = (params: Partial<TenantPlanStateParams> = {}) =>
 describe('tenantPlanState', () => {
   it('returns OVERDUE for a suspended account even with an old active subscription', () => {
     const state = stateOf({
-      subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+      subscription: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
       access: { trialEndsAt: null, trialExpired: false, suspended: true },
     })
 
@@ -31,7 +31,7 @@ describe('tenantPlanState', () => {
     expect(
       stateOf({
         billingExempt: true,
-        subscription: { ...apiTrialSubscription, status: 'PENDING' },
+        subscription: { ...apiTrialSubscription, pendingPaymentId: 'pay_1' },
         access: apiExpiredTrialAccess,
       }),
     ).toBe('EXEMPT')
@@ -40,7 +40,7 @@ describe('tenantPlanState', () => {
   it('puts an active subscription before the trial', () => {
     expect(
       stateOf({
-        subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+        subscription: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
         access: apiExpiredTrialAccess,
       }),
     ).toBe('ACTIVE')
@@ -49,7 +49,7 @@ describe('tenantPlanState', () => {
   it('puts a pending payment before the trial', () => {
     expect(
       stateOf({
-        subscription: { ...apiTrialSubscription, status: 'PENDING' },
+        subscription: { ...apiTrialSubscription, pendingPaymentId: 'pay_1' },
         access: apiExpiredTrialAccess,
       }),
     ).toBe('PENDING')

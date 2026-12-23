@@ -57,7 +57,7 @@ export function TenantPlanSummaryCard() {
           </Stack>
           <TrialExpiredPlanSummary
             plan={plan}
-            chargedPrice={chargedPlanPrice(plan, subscription)}
+            chargedPrice={chargedPlanPrice(subscription)}
             hideTitle
           />
           <Box sx={styles.actions}>

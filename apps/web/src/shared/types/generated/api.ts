@@ -3631,8 +3631,8 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Webhook do Asaas para a assinatura do Ketris
-     * @description Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Uma conta atrasada (SUSPENDED) volta a ACTIVE e as faturas internas vencidas ficam pagas. Outros eventos, pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.
+     * Webhook do Asaas para o acesso pago do Ketris
+     * @description Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma cobrança pendente de 1 mês do Ketris aumenta o acesso da conta em 1 mês e passa a conta de TRIAL para ACTIVE. Uma conta SUSPENDED ou CANCELED ganha o mês, mas não muda de situação. Outros eventos, cobranças que não são do Ketris e reenvios respondem 200 sem mudar nada.
      */
     post: operations['postPlatformWebhooksAsaas']
     delete?: never
@@ -4119,12 +4119,12 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Situação da assinatura do Ketris da própria conta (só OWNER) */
+    /** Acesso pago do Ketris da própria conta (só OWNER) */
     get: operations['getTenantsCurrentSubscription']
     put?: never
     /**
-     * Assina o plano do tipo de conta com Pix ou cartão (só OWNER)
-     * @description Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta só fica ativa quando o webhook do Asaas confirma o pagamento.
+     * Paga 1 mês de acesso com Pix ou cartão (só OWNER)
+     * @description Cria uma cobrança avulsa no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a cobrança pendente com o mesmo valor, também ao trocar Pix e cartão. Se o preço mudou ou a cobrança não está mais aberta, ela é cancelada e outra é criada. Pagar com o acesso ainda válido é permitido. O acesso só aumenta quando o webhook do Asaas confirma o pagamento.
      */
     post: operations['postTenantsCurrentSubscription']
     delete?: never
@@ -4162,6 +4162,38 @@ export interface components {
       document: string
       password: string
       token: string
+    }
+    /** @description null no Pix. */
+    AccessPaymentCheckout: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      paymentId: string
+      /** @description Página do Asaas onde a pessoa digita o cartão. Os dados não passam pelo Ketris. */
+      url: string
+      value: number
+    } | null
+    /** @description null no cartão. */
+    AccessPaymentPix: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      /** @description Imagem PNG do QR Code em base64. */
+      encodedImage: string
+      expirationDate: string
+      /** @description Pix copia e cola. */
+      payload: string
+      paymentId: string
+      value: number
+    } | null
+    AccessPaymentWebhookEvent: {
+      event: string
+      payment?: {
+        billingType?: string | null
+        id: string
+      } | null
+    }
+    AccessPaymentWebhookResponse: {
+      /** @enum {boolean} */
+      received: true
     }
     AcknowledgeInspectionRequest: {
       agreed: boolean
@@ -7810,19 +7842,18 @@ export interface components {
        */
       file: string
     }
+    StartAccessPaymentRequest: {
+      /** @enum {string} */
+      paymentMethod: 'PIX' | 'CREDIT_CARD'
+    }
+    StartAccessPaymentResponse: {
+      cardCheckout: components['schemas']['AccessPaymentCheckout']
+      pix: components['schemas']['AccessPaymentPix']
+    }
     StartCrmInteractionRequest: {
       channel: components['schemas']['CrmInteractionChannel']
       /** Format: uuid */
       requestId: string
-    }
-    StartTenantSubscriptionRequest: {
-      /** @enum {string} */
-      paymentMethod: 'PIX' | 'CREDIT_CARD'
-    }
-    StartTenantSubscriptionResponse: {
-      cardCheckout: components['schemas']['SubscriptionCardCheckout']
-      pix: components['schemas']['SubscriptionPix']
-      subscription: components['schemas']['TenantSubscription']
     }
     SubmitInquiryRequest: {
       /**
@@ -7847,38 +7878,6 @@ export interface components {
         /** @enum {string} */
         status: 'SENT'
       }
-    }
-    /** @description null no Pix ou enquanto o Asaas ainda não gerou a mensalidade. */
-    SubscriptionCardCheckout: {
-      /** @example 2026-12-17 */
-      dueDate: string
-      paymentId: string
-      /** @description Página do Asaas onde a pessoa digita o cartão. Os dados não passam pelo Ketris. */
-      url: string
-      value: number
-    } | null
-    /** @description null no cartão ou enquanto o Asaas ainda não gerou a mensalidade. */
-    SubscriptionPix: {
-      /** @example 2026-12-17 */
-      dueDate: string
-      /** @description Imagem PNG do QR Code em base64. */
-      encodedImage: string
-      expirationDate: string
-      /** @description Pix copia e cola. */
-      payload: string
-      paymentId: string
-      value: number
-    } | null
-    SubscriptionWebhookEvent: {
-      event: string
-      payment?: {
-        id: string
-        subscription?: string | null
-      } | null
-    }
-    SubscriptionWebhookResponse: {
-      /** @enum {boolean} */
-      received: true
     }
     SystemHealthResponse: {
       /** @description ISO 8601 */
@@ -7988,6 +7987,29 @@ export interface components {
       opportunities: number
       properties: number
     }
+    TenantAccessPlan: {
+      /**
+       * Format: date
+       * @description Último dia de acesso pago (dia de Brasília). null antes do primeiro pagamento.
+       * @example 2027-01-17
+       */
+      accessUntil: string | null
+      billingExempt: boolean
+      /** @description false quando a conta está SUSPENDED ou quando está ACTIVE com o acesso vencido e não é isenta. */
+      hasAccess: boolean
+      /**
+       * @description Preço de 1 mês de acesso no plano do tipo de conta.
+       * @example 99.99
+       */
+      monthlyPrice: number
+      /** @description false quando o pagamento está desligado ou sem configuração. */
+      paymentAvailable: boolean
+      /** @description Id no Asaas da cobrança de 1 mês criada e ainda não paga. */
+      pendingPaymentId: string | null
+    }
+    TenantAccessPlanResponse: {
+      accessPlan: components['schemas']['TenantAccessPlan']
+    }
     TenantAccessResponse: {
       access: {
         /** @description true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só acessam o plano até o pagamento ser confirmado. */
@@ -8005,7 +8027,7 @@ export interface components {
        * @enum {string}
        */
       accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
-      /** @description true no plano do tipo de conta do tenant: é o único que ele pode assinar. */
+      /** @description true no plano do tipo de conta do tenant: é o único que ele pode pagar. */
       current: boolean
       /** @example 9.99 */
       extraUnitPrice: number
@@ -8173,21 +8195,6 @@ export interface components {
     TenantSearchResult: {
       id: string
       name: string
-    }
-    TenantSubscription: {
-      /** @description true quando a conta pode publicar imóveis (conta ACTIVE). */
-      active: boolean
-      monthlyPrice: number | null
-      /** @description false quando o pagamento está desligado ou sem configuração. */
-      paymentAvailable: boolean
-      /**
-       * @description NONE: nunca assinou. PENDING: assinatura criada, ainda não paga.
-       * @enum {string}
-       */
-      status: 'NONE' | 'PENDING' | 'ACTIVE'
-    }
-    TenantSubscriptionResponse: {
-      subscription: components['schemas']['TenantSubscription']
     }
     TenantSummary: {
       /**
@@ -24716,7 +24723,7 @@ export interface operations {
     }
     requestBody?: {
       content: {
-        'application/json': components['schemas']['SubscriptionWebhookEvent']
+        'application/json': components['schemas']['AccessPaymentWebhookEvent']
       }
     }
     responses: {
@@ -24726,7 +24733,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['SubscriptionWebhookResponse']
+          'application/json': components['schemas']['AccessPaymentWebhookResponse']
         }
       }
       /** @description Corpo inválido. */
@@ -26634,7 +26641,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Os planos da plataforma. Só o plano com `current: true` pode ser assinado. */
+      /** @description Os planos da plataforma. Só o plano com `current: true` pode ser pago. */
       200: {
         headers: {
           [name: string]: unknown
@@ -26684,13 +26691,13 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Se a conta pode publicar e se o pagamento está disponível. */
+      /** @description Até quando a conta tem acesso pago, o preço de 1 mês, a cobrança pendente e se o pagamento está disponível. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['TenantSubscriptionResponse']
+          'application/json': components['schemas']['TenantAccessPlanResponse']
         }
       }
       /** @description Access token ausente, inválido ou expirado. */
@@ -26702,8 +26709,17 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Só o dono da conta (OWNER) vê a assinatura. */
+      /** @description Só o dono da conta (OWNER) vê o acesso pago. */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND). */
+      404: {
         headers: {
           [name: string]: unknown
         }
@@ -26734,17 +26750,17 @@ export interface operations {
     }
     requestBody?: {
       content: {
-        'application/json': components['schemas']['StartTenantSubscriptionRequest']
+        'application/json': components['schemas']['StartAccessPaymentRequest']
       }
     }
     responses: {
-      /** @description Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade. */
+      /** @description O Pix ou a página do cartão da cobrança de 1 mês. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['StartTenantSubscriptionResponse']
+          'application/json': components['schemas']['StartAccessPaymentResponse']
         }
       }
       /** @description Forma de pagamento ausente ou desconhecida. */
@@ -26765,7 +26781,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Só o dono da conta (OWNER) assina. */
+      /** @description Só o dono da conta (OWNER) paga. */
       403: {
         headers: {
           [name: string]: unknown
@@ -26783,7 +26799,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

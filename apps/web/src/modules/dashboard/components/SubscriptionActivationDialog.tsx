@@ -19,6 +19,7 @@ import { styles } from '../styles/subscription-activation-dialog.styles'
 import type { SubscriptionActivationDialogProps } from '../types/tenant-plan'
 import { SubscriptionPaymentPanel } from './SubscriptionPaymentPanel'
 import { SubscriptionStartError } from './SubscriptionStartError'
+import { isAccessPaid } from '../utils/tenant-plan-state'
 import { TenantSubscriptionStatus } from './TenantSubscriptionStatus'
 
 export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActivationDialogProps) {
@@ -28,7 +29,9 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
   const subscription = useTenantSubscription(open).data
   const startSubscription = useStartTenantSubscription()
   const started = startSubscription.data
-  const canPay = Boolean(subscription && !subscription.active && subscription.paymentAvailable)
+  const canPay = Boolean(
+    subscription && !isAccessPaid(subscription) && subscription.paymentAvailable,
+  )
 
   return (
     <Dialog
@@ -59,7 +62,7 @@ export function SubscriptionActivationDialog({ open, onClose }: SubscriptionActi
         {startSubscription.isError ? (
           <SubscriptionStartError error={startSubscription.error} />
         ) : null}
-        {startSubscription.data && !subscription?.active ? (
+        {startSubscription.data && !(subscription && isAccessPaid(subscription)) ? (
           <SubscriptionPaymentPanel
             paymentMethod={startSubscription.variables}
             started={startSubscription.data}

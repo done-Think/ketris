@@ -32,6 +32,8 @@ model Tenant {
   status         TenantStatus      @default(ACTIVE)
   canceledAt     DateTime?
   trialEndsAt    DateTime?
+  accessUntil    DateTime?         @db.Date
+  accessAnchorDay Int?
   billingExempt  Boolean           @default(false)
   billingExemptChangedAt   DateTime?
   billingExemptChangedById String?
@@ -63,6 +65,7 @@ model Tenant {
   statusChanges                 TenantStatusChange[]
   subscription                  TenantSubscription?
   subscriptionPayments          TenantSubscriptionPayment[]
+  accessPayments                TenantAccessPayment[]
   platformInvoices              PlatformInvoice[]
 
   crmAuditEvents          CrmAuditEvent[]
@@ -191,6 +194,31 @@ model TenantSubscriptionPayment {
 
   @@index([tenantId])
   @@map("tenant_subscription_payments")
+}
+
+model TenantAccessPayment {
+  id                String                    @id @default(cuid())
+  tenantId          String
+  gatewayPaymentId  String                    @unique
+  gatewayCustomerId String
+  value             Decimal                   @db.Decimal(10, 2)
+  status            TenantAccessPaymentStatus @default(PENDING)
+  paymentMethod     String?
+  accessUntil       DateTime?                 @db.Date
+  createdAt         DateTime                  @default(now())
+  paidAt            DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId], map: "tenant_access_payments_one_pending", where: raw("status = 'PENDING'"))
+  @@index([tenantId, status])
+  @@map("tenant_access_payments")
+}
+
+enum TenantAccessPaymentStatus {
+  PENDING
+  PAID
+  CANCELED
 }
 
 enum TenantSubscriptionStatus {

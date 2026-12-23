@@ -39,13 +39,12 @@ describe('SubscriptionActivationDialog', () => {
       .mockResolvedValue({ plan: { ...apiTenantPlan, accountType: 'BROKER', monthlyPrice: 99.99 } })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
-      .mockResolvedValue({ subscription: apiTrialSubscription })
+      .mockResolvedValue({ accessPlan: { ...apiTrialSubscription, monthlyPrice: 99.99 } })
     vi.mocked(dashboardService.startTenantSubscription).mockReset()
   })
 
   it('shows the plan of the account type and pays it with Pix', async () => {
     vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 99.99 },
       pix: apiSubscriptionPix,
       cardCheckout: null,
     })
@@ -64,15 +63,12 @@ describe('SubscriptionActivationDialog', () => {
   })
 
   it('offers the card page in a new tab and lets the person go back to Pix', async () => {
-    const pending = { ...apiTrialSubscription, status: 'PENDING' as const, monthlyPrice: 99.99 }
     vi.mocked(dashboardService.startTenantSubscription)
       .mockResolvedValueOnce({
-        subscription: pending,
         pix: null,
         cardCheckout: apiSubscriptionCardCheckout,
       })
       .mockResolvedValueOnce({
-        subscription: pending,
         pix: apiSubscriptionPix,
         cardCheckout: null,
       })
@@ -98,7 +94,7 @@ describe('SubscriptionActivationDialog', () => {
 
   it('says publishing is free once the subscription is active', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
     })
     renderDialog()
 
@@ -109,7 +105,7 @@ describe('SubscriptionActivationDialog', () => {
 
   it('warns that the payment is unavailable and offers no payment', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, paymentAvailable: false },
+      accessPlan: { ...apiTrialSubscription, paymentAvailable: false },
     })
     renderDialog()
 

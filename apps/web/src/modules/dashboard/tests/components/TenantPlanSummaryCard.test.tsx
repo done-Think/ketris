@@ -45,7 +45,7 @@ describe('TenantPlanSummaryCard', () => {
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
       .mockResolvedValue({
-        subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+        accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
       })
   })
 
@@ -60,11 +60,11 @@ describe('TenantPlanSummaryCard', () => {
   })
 
   it.each([
-    [{ active: false, status: 'PENDING' as const }, 'Pendente'],
-    [{ active: false, status: 'NONE' as const }, 'Offline'],
+    [{ pendingPaymentId: 'pay_1' }, 'Pendente'],
+    [{ pendingPaymentId: null }, 'Offline'],
   ])('shows the status of the subscription %o', async (state, label) => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, ...state },
+      accessPlan: { ...apiTrialSubscription, ...state },
     })
 
     renderWithProviders(<TenantPlanSummaryCard />)
@@ -77,7 +77,7 @@ describe('TenantPlanSummaryCard', () => {
     [true, 'Offline', 'Seu teste grátis terminou'],
   ])('shows the free trial with trialExpired=%s', async (trialExpired, label, heading) => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: apiTrialSubscription,
+      accessPlan: apiTrialSubscription,
     })
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
       access: { ...apiExpiredTrialAccess, trialExpired },
@@ -109,7 +109,7 @@ describe('TenantPlanSummaryCard', () => {
       plan: { ...apiTenantPlan, billingExempt: true },
     })
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: apiTrialSubscription,
+      accessPlan: apiTrialSubscription,
     })
     renderWithProviders(<TenantPlanSummaryCard />)
 
@@ -119,7 +119,7 @@ describe('TenantPlanSummaryCard', () => {
 
   it('opens the activation window when the plan is not active', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: apiTrialSubscription,
+      accessPlan: apiTrialSubscription,
     })
     renderWithProviders(<TenantPlanSummaryCard />)
 

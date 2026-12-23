@@ -199,6 +199,7 @@ describe('GetPlatformFinanceUseCase', () => {
       accountType: 'BROKER' as const,
       status: 'TRIAL' as const,
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       trialEndsAt: new Date('2026-12-18T12:00:00.000Z'),

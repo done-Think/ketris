@@ -28,6 +28,7 @@ function tenant(
     accountType,
     status,
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt,
   }

@@ -139,15 +139,6 @@ export class SubscriptionRequiredError extends AppError {
   }
 }
 
-export class SubscriptionAlreadyActiveError extends AppError {
-  constructor() {
-    super('A assinatura desta conta já está ativa.', {
-      status: 409,
-      code: 'SUBSCRIPTION_ALREADY_ACTIVE',
-    })
-  }
-}
-
 export class SubscriptionBillingExemptError extends AppError {
   constructor() {
     super('Esta conta é isenta de cobrança e não precisa de assinatura.', {

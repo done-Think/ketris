@@ -26,20 +26,20 @@ describe('useTenantSubscription', () => {
       .mockResolvedValue({ access: apiExpiredTrialAccess })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
-      .mockResolvedValue({ subscription: apiTrialSubscription })
+      .mockResolvedValue({ accessPlan: apiTrialSubscription })
   })
 
   it('reads the access again when the payment activates the account', async () => {
     const { result } = renderBoth()
     await waitFor(() => expect(result.current.access.data?.trialExpired).toBe(true))
-    await waitFor(() => expect(result.current.subscription.data?.active).toBe(false))
+    await waitFor(() => expect(result.current.subscription.data?.accessUntil).toBeNull())
     expect(dashboardService.getTenantAccess).toHaveBeenCalledOnce()
 
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
       access: { ...apiExpiredTrialAccess, trialExpired: false },
     })
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
     })
     await result.current.subscription.refetch()
 

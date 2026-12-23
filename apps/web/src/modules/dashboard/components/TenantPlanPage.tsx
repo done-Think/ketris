@@ -16,6 +16,7 @@ import {
 } from '../hooks/use-tenant-subscription'
 import { styles } from '../styles/tenant-plan-page.styles'
 import { returnPropertyIdFrom } from '../utils/return-property-id'
+import { isAccessPaid } from '../utils/tenant-plan-state'
 import { PlanUsageAlert } from './PlanUsageAlert'
 import { SubscriptionPaymentPanel } from './SubscriptionPaymentPanel'
 import { SubscriptionStartError } from './SubscriptionStartError'
@@ -56,7 +57,9 @@ export function TenantPlanPage() {
         {startSubscription.isError ? (
           <SubscriptionStartError error={startSubscription.error} />
         ) : null}
-        {startSubscription.data && !subscription?.active && !plan?.billingExempt ? (
+        {startSubscription.data &&
+        !(subscription && isAccessPaid(subscription)) &&
+        !plan?.billingExempt ? (
           <SubscriptionPaymentPanel
             paymentMethod={startSubscription.variables}
             started={startSubscription.data}

@@ -6,7 +6,8 @@ import { useEffect } from 'react'
 
 import { dashboardQueryKeys } from '../config/dashboard-query-keys'
 import { dashboardService } from '../services/dashboard-service'
-import type { ApiTenantSubscriptionResponse, SubscriptionPaymentMethod } from '../types/tenant-plan'
+import type { SubscriptionPaymentMethod } from '../types/tenant-plan'
+import { isAccessPaid } from '../utils/tenant-plan-state'
 
 const PENDING_PAYMENT_REFRESH_MS = 5000
 
@@ -30,17 +31,17 @@ export function useTenantSubscription(enabled = true) {
   const query = useQuery({
     queryKey: dashboardQueryKeys.tenantSubscription(tenantId ?? ''),
     queryFn: () => dashboardService.getTenantSubscription(),
-    select: (response) => response.subscription,
+    select: (response) => response.accessPlan,
     enabled: enabled && Boolean(tenantId),
     staleTime: 0,
     refetchInterval: (query) => {
-      const subscription = query.state.data?.subscription
-      return subscription?.status === 'PENDING' && !subscription.active
+      const subscription = query.state.data?.accessPlan
+      return subscription && subscription.pendingPaymentId !== null && !isAccessPaid(subscription)
         ? PENDING_PAYMENT_REFRESH_MS
         : false
     },
   })
-  const active = query.data?.active === true
+  const active = query.data ? isAccessPaid(query.data) : false
 
   useEffect(() => {
     if (!active || !tenantId) return
@@ -58,11 +59,10 @@ export function useStartTenantSubscription() {
   return useMutation({
     mutationFn: (paymentMethod: SubscriptionPaymentMethod) =>
       dashboardService.startTenantSubscription(paymentMethod),
-    onSuccess: ({ subscription }) => {
-      queryClient.setQueryData<ApiTenantSubscriptionResponse>(
-        dashboardQueryKeys.tenantSubscription(tenantId),
-        { subscription },
-      )
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: dashboardQueryKeys.tenantSubscription(tenantId),
+      })
     },
   })
 }

@@ -18,6 +18,7 @@ function tenant(id: string, total: number | null): ChargedPlatformTenant {
     accountType: 'BROKER',
     status: 'ACTIVE',
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt,
     monthlyCharge:

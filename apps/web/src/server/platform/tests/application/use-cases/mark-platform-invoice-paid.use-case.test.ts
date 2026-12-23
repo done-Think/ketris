@@ -27,6 +27,7 @@ function tenant(status: TenantStatus): PlatformTenant {
     accountType: 'AGENCY',
     status,
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt,
   }

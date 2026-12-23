@@ -205,10 +205,12 @@ export const apiTenantPlanOptions: ApiTenantPlanOption[] = [
 ]
 
 export const apiTrialSubscription: ApiTenantSubscription = {
-  active: false,
-  status: 'NONE',
-  monthlyPrice: null,
+  accessUntil: null,
+  hasAccess: true,
+  billingExempt: false,
+  monthlyPrice: 49.99,
   paymentAvailable: true,
+  pendingPaymentId: null,
 }
 
 export const apiSubscriptionCardCheckout: ApiSubscriptionCardCheckout = {

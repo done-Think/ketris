@@ -24,6 +24,7 @@ function tenant(accountType: TenantAccountType, slug = 'conta-a'): PlatformTenan
     accountType,
     status: 'ACTIVE',
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt,
   }

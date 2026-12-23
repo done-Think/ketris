@@ -16,19 +16,18 @@ export type ApiTenantPlanOptionsResponse = components['schemas']['TenantPlanOpti
 
 export type ApiTenantPlanOption = ApiTenantPlanOptionsResponse['plans'][number]
 
-export type ApiTenantSubscriptionResponse = components['schemas']['TenantSubscriptionResponse']
+export type ApiTenantSubscriptionResponse = components['schemas']['TenantAccessPlanResponse']
 
-export type ApiTenantSubscription = ApiTenantSubscriptionResponse['subscription']
+export type ApiTenantSubscription = ApiTenantSubscriptionResponse['accessPlan']
 
-export type ApiStartTenantSubscriptionResponse =
-  components['schemas']['StartTenantSubscriptionResponse']
+export type ApiStartTenantSubscriptionResponse = components['schemas']['StartAccessPaymentResponse']
 
-export type ApiSubscriptionPix = components['schemas']['SubscriptionPix']
+export type ApiSubscriptionPix = components['schemas']['AccessPaymentPix']
 
-export type ApiSubscriptionCardCheckout = components['schemas']['SubscriptionCardCheckout']
+export type ApiSubscriptionCardCheckout = components['schemas']['AccessPaymentCheckout']
 
 export type SubscriptionPaymentMethod =
-  components['schemas']['StartTenantSubscriptionRequest']['paymentMethod']
+  components['schemas']['StartAccessPaymentRequest']['paymentMethod']
 
 export type TenantPlanOptionsProps = {
   plans: ApiTenantPlanOption[]

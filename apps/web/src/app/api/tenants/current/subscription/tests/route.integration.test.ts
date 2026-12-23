@@ -6,7 +6,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 import { JoseTokenService } from '@server/auth/infrastructure/jose-token.service'
 import { prisma } from '@server/db/prisma'
-import { AsaasSubscriptionGateway } from '@server/platform/infrastructure/asaas-subscription-gateway'
+import { addMonthOnAnchor, platformToday } from '@server/platform/domain/prepaid-access'
+import { AsaasAccessPaymentGateway } from '@server/platform/infrastructure/asaas-access-payment-gateway'
 
 import { POST as receiveWebhook } from '../../../../platform/webhooks/asaas/route'
 import { POST as publish } from '../../../../properties/[id]/publish/route'
@@ -15,7 +16,7 @@ import { GET, POST } from '../route'
 
 const webhookToken = 'test-webhook-token'
 const pix = {
-  paymentId: 'pay_1',
+  paymentId: 'pay_pix',
   value: 99.99,
   dueDate: '2026-12-17',
   encodedImage: 'img',
@@ -24,13 +25,13 @@ const pix = {
 }
 
 const cardCheckout = {
-  paymentId: 'pay_1',
+  paymentId: 'pay_card',
   value: 99.99,
   dueDate: '2026-12-17',
   url: 'https://sandbox.asaas.com/i/pay_1',
 }
 
-describe('Ketris subscription (integration)', () => {
+describe('Ketris prepaid monthly access (integration)', () => {
   const tokenService = new JoseTokenService()
   const tenantIds: string[] = []
 
@@ -141,19 +142,34 @@ describe('Ketris subscription (integration)', () => {
   const statusOf = async (propertyId: string) =>
     (await prisma.property.findUniqueOrThrow({ where: { id: propertyId } })).status
 
-  let paymentId: string
+  const storedPayment = (tenantId: string) =>
+    prisma.tenantAccessPayment.findFirstOrThrow({ where: { tenantId } })
+
+  const tenantOf = (tenantId: string) =>
+    prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })
+
+  const dayAfterMonths = (months: number) => {
+    const today = platformToday(new Date())
+    return addMonthOnAnchor(
+      months === 1 ? today : addMonthOnAnchor(today, today.getUTCDate()),
+      today.getUTCDate(),
+    )
+  }
 
   beforeEach(() => {
-    paymentId = `pay_${randomUUID()}`
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'createMonthlySubscription').mockImplementation(
-      async () => ({ customerId: 'cus_1', subscriptionId: `sub_${randomUUID()}` }),
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'findOrCreateCustomer').mockResolvedValue('cus_1')
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'createPayment').mockImplementation(
+      async ({ value, dueDate }) => ({
+        paymentId: `pay_${randomUUID()}`,
+        value,
+        dueDate,
+        url: cardCheckout.url,
+      }),
     )
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'findOpenPix').mockResolvedValue(pix)
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'isSubscriptionOpen').mockResolvedValue(true)
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'updateSubscription').mockResolvedValue()
-    vi.spyOn(AsaasSubscriptionGateway.prototype, 'findOpenCardCheckout').mockResolvedValue(
-      cardCheckout,
-    )
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'isPaymentOpen').mockResolvedValue(true)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getPix').mockResolvedValue(pix)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'getCheckout').mockResolvedValue(cardCheckout)
+    vi.spyOn(AsaasAccessPaymentGateway.prototype, 'cancelPayment').mockResolvedValue()
   })
 
   afterEach(() => {
@@ -166,7 +182,7 @@ describe('Ketris subscription (integration)', () => {
     await prisma.$disconnect()
   })
 
-  it('publishes during the free trial without a subscription', async () => {
+  it('publishes during the free trial without a payment', async () => {
     const account = await seedAccount('TRIAL', undefined, new Date(Date.now() + 60 * 60 * 1000))
 
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
@@ -184,12 +200,10 @@ describe('Ketris subscription (integration)', () => {
     expect(await statusOf(account.draftId)).toBe('DRAFT')
 
     expect((await subscribe(account.ownerToken)).status).toBe(200)
-    const stored = await prisma.tenantSubscription.findUniqueOrThrow({
-      where: { tenantId: account.tenantId },
-    })
+    const stored = await storedPayment(account.tenantId)
     await webhook({
       event: 'PAYMENT_RECEIVED',
-      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
+      payment: { id: stored.gatewayPaymentId, billingType: 'PIX' },
     })
 
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
@@ -204,7 +218,7 @@ describe('Ketris subscription (integration)', () => {
 
     expect(started.status).toBe(409)
     expect((await started.json()).error.code).toBe('SUBSCRIPTION_BILLING_EXEMPT')
-    expect(AsaasSubscriptionGateway.prototype.createMonthlySubscription).not.toHaveBeenCalled()
+    expect(AsaasAccessPaymentGateway.prototype.createPayment).not.toHaveBeenCalled()
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
     expect(await statusOf(account.draftId)).toBe('PUBLISHED')
   })
@@ -236,20 +250,35 @@ describe('Ketris subscription (integration)', () => {
   it('reports the payment as unavailable while Asaas is off', async () => {
     const account = await seedAccount()
 
-    const state = await (await readSubscription(account.ownerToken)).json()
+    const response = await readSubscription(account.ownerToken)
     const started = await subscribe(account.ownerToken)
 
-    expect(state.subscription).toEqual({
-      active: false,
-      status: 'NONE',
-      monthlyPrice: null,
+    expect(response.status).toBe(200)
+    expect((await response.json()).accessPlan).toEqual({
+      accessUntil: null,
+      hasAccess: true,
+      billingExempt: false,
+      monthlyPrice: 99.99,
       paymentAvailable: false,
+      pendingPaymentId: null,
     })
     expect(started.status).toBe(503)
     expect((await started.json()).error.code).toBe('PAYMENT_GATEWAY_UNAVAILABLE')
   })
 
-  it('subscribes, activates by webhook and then publishes the same draft', async () => {
+  it('shows no access for an active account whose access expired', async () => {
+    const account = await seedAccount('ACTIVE')
+    await prisma.tenant.update({
+      where: { id: account.tenantId },
+      data: { accessUntil: new Date('2026-01-10T00:00:00.000Z') },
+    })
+
+    const { accessPlan } = await (await readSubscription(account.ownerToken)).json()
+
+    expect(accessPlan).toMatchObject({ accessUntil: '2026-01-10', hasAccess: false })
+  })
+
+  it('pays one month, extends the access by webhook and then publishes the same draft', async () => {
     enableAsaas()
     const account = await seedAccount()
 
@@ -257,54 +286,102 @@ describe('Ketris subscription (integration)', () => {
     const again = await subscribe(account.ownerToken)
 
     expect(first.status).toBe(200)
-    const started = await first.json()
-    expect(started).toEqual({
-      subscription: {
-        active: false,
-        status: 'PENDING',
-        monthlyPrice: 99.99,
-        paymentAvailable: true,
-      },
-      pix,
-      cardCheckout: null,
-    })
+    expect(await first.json()).toEqual({ pix, cardCheckout: null })
     expect(again.status).toBe(200)
-    expect(AsaasSubscriptionGateway.prototype.createMonthlySubscription).toHaveBeenCalledTimes(1)
-    const stored = await prisma.tenantSubscription.findUniqueOrThrow({
-      where: { tenantId: account.tenantId },
+    expect(AsaasAccessPaymentGateway.prototype.createPayment).toHaveBeenCalledTimes(1)
+    expect(AsaasAccessPaymentGateway.prototype.createPayment).toHaveBeenCalledWith({
+      customerId: 'cus_1',
+      value: 99.99,
+      dueDate: platformToday(new Date()).toISOString().slice(0, 10),
+      tenantId: account.tenantId,
+    })
+    const stored = await storedPayment(account.tenantId)
+    expect(stored).toMatchObject({ status: 'PENDING', gatewayCustomerId: 'cus_1' })
+    expect((await (await readSubscription(account.ownerToken)).json()).accessPlan).toMatchObject({
+      pendingPaymentId: stored.gatewayPaymentId,
+      paymentAvailable: true,
     })
 
     const paid = await webhook({
       id: 'evt_1',
       event: 'PAYMENT_RECEIVED',
-      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
+      payment: { id: stored.gatewayPaymentId, billingType: 'PIX' },
     })
 
     expect(paid.status).toBe(200)
-    expect(
-      await prisma.tenant.findUniqueOrThrow({ where: { id: account.tenantId } }),
-    ).toMatchObject({ status: 'ACTIVE' })
+    const accessUntil = dayAfterMonths(1)
+    expect(await tenantOf(account.tenantId)).toMatchObject({ status: 'ACTIVE', accessUntil })
+    expect(await storedPayment(account.tenantId)).toMatchObject({
+      status: 'PAID',
+      paymentMethod: 'PIX',
+    })
     expect(
       await prisma.tenantStatusChange.findMany({ where: { tenantId: account.tenantId } }),
     ).toEqual([expect.objectContaining({ fromStatus: 'TRIAL', toStatus: 'ACTIVE' })])
-    expect((await (await readSubscription(account.ownerToken)).json()).subscription).toMatchObject({
-      active: true,
-      status: 'ACTIVE',
+    expect((await (await readSubscription(account.ownerToken)).json()).accessPlan).toMatchObject({
+      accessUntil: accessUntil.toISOString().slice(0, 10),
+      hasAccess: true,
+      pendingPaymentId: null,
     })
     expect(await statusOf(account.draftId)).toBe('DRAFT')
     expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
     expect(await statusOf(account.draftId)).toBe('PUBLISHED')
+  })
 
-    const resent = await webhook({
-      id: 'evt_1',
-      event: 'PAYMENT_RECEIVED',
-      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
-    })
+  it('extends the access by one month only when the payment is delivered again', async () => {
+    enableAsaas()
+    const account = await seedAccount()
+    await subscribe(account.ownerToken)
+    const { gatewayPaymentId } = await storedPayment(account.tenantId)
+
+    await webhook({ event: 'PAYMENT_CONFIRMED', payment: { id: gatewayPaymentId } })
+    const resent = await webhook({ event: 'PAYMENT_CONFIRMED', payment: { id: gatewayPaymentId } })
+    const received = await webhook({ event: 'PAYMENT_RECEIVED', payment: { id: gatewayPaymentId } })
+
     expect(resent.status).toBe(200)
+    expect(received.status).toBe(200)
+    expect((await tenantOf(account.tenantId)).accessUntil).toEqual(dayAfterMonths(1))
     expect(await prisma.tenantStatusChange.count({ where: { tenantId: account.tenantId } })).toBe(1)
   })
 
-  it('switches a pending Pix to the card page and activates when the card is confirmed', async () => {
+  it('adds a second month when the owner pays again while access is valid', async () => {
+    enableAsaas()
+    const account = await seedAccount()
+    await subscribe(account.ownerToken)
+    const first = await storedPayment(account.tenantId)
+    await webhook({ event: 'PAYMENT_RECEIVED', payment: { id: first.gatewayPaymentId } })
+
+    expect((await subscribe(account.ownerToken)).status).toBe(200)
+    const second = await prisma.tenantAccessPayment.findFirstOrThrow({
+      where: { tenantId: account.tenantId, status: 'PENDING' },
+    })
+    await webhook({ event: 'PAYMENT_RECEIVED', payment: { id: second.gatewayPaymentId } })
+
+    expect((await tenantOf(account.tenantId)).accessUntil).toEqual(dayAfterMonths(2))
+  })
+
+  it('keeps one pending charge when the owner clicks twice at the same time', async () => {
+    enableAsaas()
+    const account = await seedAccount()
+
+    const responses = await Promise.all([
+      subscribe(account.ownerToken),
+      subscribe(account.ownerToken),
+    ])
+
+    expect(responses.map((response) => response.status)).toEqual([200, 200])
+    expect(
+      await prisma.tenantAccessPayment.count({
+        where: { tenantId: account.tenantId, status: 'PENDING' },
+      }),
+    ).toBe(1)
+    const created = vi.mocked(AsaasAccessPaymentGateway.prototype.createPayment).mock.calls.length
+    expect(vi.mocked(AsaasAccessPaymentGateway.prototype.cancelPayment).mock.calls.length).toBe(
+      created - 1,
+    )
+  })
+
+  it('switches a pending Pix to the card page with the same charge', async () => {
     enableAsaas()
     const account = await seedAccount()
     await subscribe(account.ownerToken)
@@ -312,19 +389,35 @@ describe('Ketris subscription (integration)', () => {
     const response = await subscribe(account.ownerToken, { paymentMethod: 'CREDIT_CARD' })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ pix: null, cardCheckout })
-    const stored = await prisma.tenantSubscription.findUniqueOrThrow({
-      where: { tenantId: account.tenantId },
-    })
-    expect(AsaasSubscriptionGateway.prototype.updateSubscription).toHaveBeenCalledWith(
-      stored.gatewaySubscriptionId,
-      { paymentMethod: 'CREDIT_CARD', value: 99.99 },
+    expect(await response.json()).toEqual({ pix: null, cardCheckout })
+    const stored = await storedPayment(account.tenantId)
+    expect(AsaasAccessPaymentGateway.prototype.createPayment).toHaveBeenCalledTimes(1)
+    expect(AsaasAccessPaymentGateway.prototype.getCheckout).toHaveBeenCalledWith(
+      stored.gatewayPaymentId,
     )
-    await webhook({
-      event: 'PAYMENT_CONFIRMED',
-      payment: { id: paymentId, subscription: stored.gatewaySubscriptionId },
+  })
+
+  it('replaces the pending charge when the plan price changed', async () => {
+    enableAsaas()
+    const account = await seedAccount()
+    await subscribe(account.ownerToken)
+    const old = await storedPayment(account.tenantId)
+    await prisma.tenantAccessPayment.update({
+      where: { gatewayPaymentId: old.gatewayPaymentId },
+      data: { value: 79.99 },
     })
-    expect((await publishDraft(account.ownerToken, account.draftId)).status).toBe(200)
+
+    expect((await subscribe(account.ownerToken)).status).toBe(200)
+
+    expect(AsaasAccessPaymentGateway.prototype.cancelPayment).toHaveBeenCalledWith(
+      old.gatewayPaymentId,
+    )
+    const payments = await prisma.tenantAccessPayment.findMany({
+      where: { tenantId: account.tenantId },
+      orderBy: { createdAt: 'asc' },
+    })
+    expect(payments.map((payment) => payment.status)).toEqual(['CANCELED', 'PENDING'])
+    expect(payments[1]?.value.toNumber()).toBe(99.99)
   })
 
   it.each([{}, { paymentMethod: 'BOLETO' }])(
@@ -334,7 +427,7 @@ describe('Ketris subscription (integration)', () => {
       const account = await seedAccount()
 
       expect((await subscribe(account.ownerToken, body)).status).toBe(400)
-      expect(AsaasSubscriptionGateway.prototype.createMonthlySubscription).not.toHaveBeenCalled()
+      expect(AsaasAccessPaymentGateway.prototype.createPayment).not.toHaveBeenCalled()
     },
   )
 
@@ -346,10 +439,11 @@ describe('Ketris subscription (integration)', () => {
 
     expect(response.status).toBe(422)
     expect((await response.json()).error.code).toBe('SUBSCRIPTION_PAYER_INCOMPLETE')
-    expect(AsaasSubscriptionGateway.prototype.createMonthlySubscription).not.toHaveBeenCalled()
+    expect(AsaasAccessPaymentGateway.prototype.findOrCreateCustomer).not.toHaveBeenCalled()
+    expect(AsaasAccessPaymentGateway.prototype.createPayment).not.toHaveBeenCalled()
   })
 
-  it('lets only the owner see and start the subscription', async () => {
+  it('lets only the owner see and start the payment', async () => {
     enableAsaas()
     const account = await seedAccount()
     const agent = await account.token('AGENT')
@@ -368,10 +462,26 @@ describe('Ketris subscription (integration)', () => {
 
   it('accepts a contract charge payment without changing any account', async () => {
     enableAsaas()
+    const account = await seedAccount()
+    await subscribe(account.ownerToken)
 
     const response = await webhook({ event: 'PAYMENT_RECEIVED', payment: { id: 'pay_contract' } })
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ received: true })
+    expect(await tenantOf(account.tenantId)).toMatchObject({ status: 'TRIAL', accessUntil: null })
+    expect(await storedPayment(account.tenantId)).toMatchObject({ status: 'PENDING' })
+  })
+
+  it('ignores other events for a stored charge', async () => {
+    enableAsaas()
+    const account = await seedAccount()
+    await subscribe(account.ownerToken)
+    const { gatewayPaymentId } = await storedPayment(account.tenantId)
+
+    const response = await webhook({ event: 'PAYMENT_OVERDUE', payment: { id: gatewayPaymentId } })
+
+    expect(response.status).toBe(200)
+    expect(await tenantOf(account.tenantId)).toMatchObject({ status: 'TRIAL', accessUntil: null })
   })
 })

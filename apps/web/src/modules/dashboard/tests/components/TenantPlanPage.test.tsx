@@ -48,7 +48,7 @@ describe('TenantPlanPage', () => {
       .mockResolvedValue({ plans: apiTenantPlanOptions })
     vi.mocked(dashboardService.getTenantSubscription)
       .mockReset()
-      .mockResolvedValue({ subscription: apiTrialSubscription })
+      .mockResolvedValue({ accessPlan: apiTrialSubscription })
     vi.mocked(dashboardService.startTenantSubscription).mockReset()
     searchParams.current = new URLSearchParams()
     vi.mocked(dashboardService.getTenantAccess)
@@ -195,7 +195,6 @@ describe('TenantPlanPage', () => {
 
   it('shows the monthly fee Pix after subscribing', async () => {
     vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 49.99 },
       pix: apiSubscriptionPix,
       cardCheckout: null,
     })
@@ -213,7 +212,6 @@ describe('TenantPlanPage', () => {
 
   it('shows the card page after choosing the card', async () => {
     vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 49.99 },
       pix: null,
       cardCheckout: apiSubscriptionCardCheckout,
     })
@@ -230,7 +228,7 @@ describe('TenantPlanPage', () => {
 
   it('makes it clear when payment is unavailable', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, paymentAvailable: false },
+      accessPlan: { ...apiTrialSubscription, paymentAvailable: false },
     })
     renderWithProviders(<TenantPlanPage />)
 
@@ -252,7 +250,7 @@ describe('TenantPlanPage', () => {
 
   it('shows the active subscription without the subscribe button', async () => {
     vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
-      subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+      accessPlan: { ...apiTrialSubscription, accessUntil: '2027-01-17' },
     })
     renderWithProviders(<TenantPlanPage />)
 

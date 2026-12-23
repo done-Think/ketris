@@ -1,9 +1,6 @@
-import type { ApiTenantPlan, ApiTenantSubscription } from '../types/tenant-plan'
+import type { ApiTenantSubscription } from '../types/tenant-plan'
+import { isAccessPaid } from './tenant-plan-state'
 
-export function chargedPlanPrice(
-  plan: ApiTenantPlan,
-  subscription: ApiTenantSubscription,
-): number | undefined {
-  if (subscription.monthlyPrice !== null) return subscription.monthlyPrice
-  return subscription.active ? undefined : plan.monthlyPrice
+export function chargedPlanPrice(subscription: ApiTenantSubscription): number | undefined {
+  return isAccessPaid(subscription) ? undefined : subscription.monthlyPrice
 }

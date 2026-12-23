@@ -30,10 +30,7 @@ export function TenantPlanOverview({
       <Box sx={styles.overview}>
         <TenantPlanHero state={state} trialEndsAt={access?.trialEndsAt} />
         <Box sx={styles.side}>
-          <TrialExpiredPlanSummary
-            plan={plan}
-            chargedPrice={chargedPlanPrice(plan, subscription)}
-          />
+          <TrialExpiredPlanSummary plan={plan} chargedPrice={chargedPlanPrice(subscription)} />
           {needsPlanPayment(state) ? (
             <>
               {subscription.paymentAvailable ? null : (
