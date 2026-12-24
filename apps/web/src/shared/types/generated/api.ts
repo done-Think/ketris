@@ -12289,7 +12289,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12363,7 +12363,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12437,7 +12437,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12694,7 +12694,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
