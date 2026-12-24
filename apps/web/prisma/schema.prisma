@@ -854,6 +854,9 @@ enum NotificationKind {
   MAINTENANCE_PROVIDER_LOW_RATINGS
   REVIEW_INVITATION
   CONTRACT_REVIEW_OPEN
+  REVIEW_RECEIVED
+  REVIEW_DISPUTE_DECIDED
+  REVIEW_MODERATED
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,

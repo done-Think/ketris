@@ -4,6 +4,11 @@ export type ReviewInvitationRow = Prisma.ReviewInvitationGetPayload<{
   include: {
     broker: { select: { name: true } }
     tenant: { select: { name: true } }
-    reviews: { include: { scores: { select: { criterion: true; score: true } } } }
+    reviews: {
+      include: {
+        scores: { select: { criterion: true; score: true } }
+        dispute: { select: { decidedAt: true } }
+      }
+    }
   }
 }>

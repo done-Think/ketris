@@ -38,6 +38,8 @@ function invitation(overrides: Partial<InvitationReview> = {}): InvitationReview
     broker: { name: 'Rafael Lima', reviewScores: null },
     agency: { name: 'Morada Prime', reviewScores: null },
     comment: null,
+    commentPublic: true,
+    moderationStatus: null,
     ...overrides,
   }
 }

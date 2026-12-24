@@ -1,4 +1,5 @@
-import type { ReviewRating } from '../types/review'
+import type { ReviewRating, ReviewScoreInput } from '../types/review'
+import { reviewHeadlineScores } from './review-headline'
 
 export const PUBLIC_RATING_MINIMUM_REVIEWS = 3
 
@@ -39,4 +40,8 @@ export function reviewScoreDistribution(reviewScores: readonly (readonly number[
 
 export function publicReviewRating(rating: ReviewRating): ReviewRating | null {
   return rating.count >= PUBLIC_RATING_MINIMUM_REVIEWS ? rating : null
+}
+
+export function singleReviewScore(scores: readonly ReviewScoreInput[]): number | null {
+  return rateReviews([reviewHeadlineScores(scores)]).average
 }

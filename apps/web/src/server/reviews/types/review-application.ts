@@ -2,6 +2,13 @@ import type { UserRole } from '@server/auth/domain/user.entity'
 
 import type { ContractReviewPeriod, ReviewerType } from './contract-review'
 import type { ReviewCriterion, ReviewRating, ReviewScoreInput } from './review'
+import type {
+  ReviewCommentVisibility,
+  ReviewContentFlag,
+  ReviewModerationChange,
+  ReviewModerationFields,
+  ReviewModerationStatus,
+} from './review-moderation'
 
 export type ReviewSubjectType = 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
 export type ReviewSourceType = 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
@@ -69,6 +76,12 @@ export interface ReviewRecord {
   status: ReviewStatus
   comment: string | null
   scores: ReviewScoreInput[]
+  moderationStatus: ReviewModerationStatus
+  commentVisibility: ReviewCommentVisibility
+  contentFlags: ReviewContentFlag[]
+  moderatedAt: Date | null
+  receivedNoticeAt: Date | null
+  openDispute: boolean
   createdAt: Date
   updatedAt: Date
 }
@@ -83,6 +96,7 @@ export interface NewReview {
   contractPeriod: string | null
   scores: ReviewScoreInput[]
   comment: string | null
+  moderation: ReviewModerationFields
 }
 
 export interface ReviewChanges {
@@ -92,6 +106,7 @@ export interface ReviewChanges {
   scores: ReviewScoreInput[]
   comment: string | null
   changedFields: ReviewChangedField[]
+  moderation: ReviewModerationChange
 }
 
 export interface ReviewView {
@@ -102,9 +117,12 @@ export interface ReviewView {
   score: number | null
   scores: ReviewScoreInput[]
   comment: string | null
+  commentPublic: boolean
+  moderationStatus: ReviewModerationStatus
   createdAt: Date
   updatedAt: Date
   editableUntil: Date
+  canEdit: boolean
 }
 
 export interface CreateReviewInput {

@@ -883,7 +883,7 @@ export interface paths {
     put?: never
     /**
      * Avalia a imobiliária no período aberto do contrato
-     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota como de inquilino ou de proprietário, sem o nome.
+     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota e o comentário como de inquilino ou de proprietário, sem o nome. Comentário com telefone, e-mail, CPF, link ou palavrão deixa a avaliação inteira aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.
      */
     post: operations['postContractsByIdReview']
     delete?: never
@@ -891,7 +891,7 @@ export interface paths {
     head?: never
     /**
      * Edita a própria avaliação da imobiliária no período atual
-     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo.
+     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo, enquanto a moderação não tiver decidido sobre ela e sem contestação aberta. canEdit diz se a edição ainda é possível. O comentário editado passa de novo pelo filtro.
      */
     patch: operations['patchContractsByIdReview']
     trace?: never
@@ -4987,10 +4987,14 @@ export interface components {
       contract: components['schemas']['Contract']
     }
     ContractReview: {
+      canEdit: boolean
       comment: string | null
+      commentPublic: boolean
       createdAt: string
       editableUntil: string
       id: string
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
       score: number | null
       scores: {
         /** @enum {string} */
@@ -5925,6 +5929,7 @@ export interface components {
       }
       canEdit: boolean
       comment: string | null
+      commentPublic: boolean
       criteria: {
         agency: (
           | 'QUALITY'
@@ -5948,6 +5953,8 @@ export interface components {
         )[]
       }
       editableUntil: string | null
+      /** @enum {string|null} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED' | null
       propertyLabel: string | null
       recipientName: string
       reviewableUntil: string
@@ -6853,6 +6860,9 @@ export interface components {
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
       | 'REVIEW_INVITATION'
       | 'CONTRACT_REVIEW_OPEN'
+      | 'REVIEW_RECEIVED'
+      | 'REVIEW_DISPUTE_DECIDED'
+      | 'REVIEW_MODERATED'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -12141,7 +12151,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED), a moderação já decidiu sobre a avaliação ou há contestação aberta sobre ela (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown

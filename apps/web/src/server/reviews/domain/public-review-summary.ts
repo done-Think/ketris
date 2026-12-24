@@ -13,7 +13,9 @@ import type {
 import { reviewHeadlineScores } from './review-headline'
 import { publicReviewRating, rateReviews } from './review-rating'
 
-export function reviewerTypeOf(review: PublicSubjectReview): ReviewerType | null {
+export function reviewerTypeOf(
+  review: Pick<PublicSubjectReview, 'reviewerType' | 'sourceType'>,
+): ReviewerType | null {
   if (review.reviewerType) return review.reviewerType
   return review.sourceType === 'VISIT' ? 'VISITOR' : null
 }

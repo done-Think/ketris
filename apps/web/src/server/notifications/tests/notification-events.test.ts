@@ -148,3 +148,149 @@ describe('NotificationEvents.contractReviewOpen', () => {
     expect(service.notify).not.toHaveBeenCalled()
   })
 })
+
+describe('NotificationEvents review moderation notices', () => {
+  const review = {
+    tenantId: 't1',
+    subjectType: 'AGENCY' as 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER',
+    subjectBrokerId: null as string | null,
+    subjectName: 'Morada Prime',
+    reviewerType: 'VISITOR' as string | null,
+    sourceContractId: null as string | null,
+    authorUserId: null as string | null,
+    authorTenantId: null as string | null,
+    invitationRecipientName: 'Lia Souza' as string | null,
+    invitationEmail: 'lia@mail.com' as string | null,
+    disputeRequestedById: null as string | null,
+  }
+
+  function setupReview(data: typeof review | null) {
+    const source = { review: vi.fn().mockResolvedValue(data) } as unknown as NotificationEventSource
+    const repository = {
+      findOwnerIds: vi.fn().mockResolvedValue(['owner-1', 'owner-2']),
+    } as unknown as NotificationRepository
+    const service = { notify: vi.fn(), reportFailure: vi.fn() } as unknown as NotificationService
+    return { events: new NotificationEvents(source, repository, service), repository, service }
+  }
+
+  it('warns the agency managers about a new agency review', async () => {
+    const { events, repository, service } = setupReview(review)
+
+    await events.reviewReceived({ reviewId: 'review-1', score: 4.5 })
+
+    expect(repository.findOwnerIds).toHaveBeenCalledWith('t1')
+    expect(service.notify).toHaveBeenCalledWith({
+      tenantId: 't1',
+      kind: 'REVIEW_RECEIVED',
+      recipientIds: ['owner-1', 'owner-2'],
+      params: { score: '4.5', reviewerType: 'visitor', subject: 'agency' },
+      href: '/dashboard/public-profile/agency',
+      actorId: null,
+    })
+  })
+
+  it('warns only the broker about a broker review', async () => {
+    const { events, repository, service } = setupReview({
+      ...review,
+      subjectType: 'BROKER',
+      subjectBrokerId: 'broker-1',
+      reviewerType: null,
+    })
+
+    await events.reviewReceived({ reviewId: 'review-1', score: 5 })
+
+    expect(repository.findOwnerIds).not.toHaveBeenCalled()
+    expect(service.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientIds: ['broker-1'],
+        params: { score: '5', reviewerType: 'other', subject: 'broker' },
+        href: '/dashboard/public-profile',
+      }),
+    )
+  })
+
+  it('never warns about maintenance reviews or reviews that are gone', async () => {
+    const maintenance = setupReview({ ...review, subjectType: 'MAINTENANCE_PROVIDER' })
+    const gone = setupReview(null)
+
+    await maintenance.events.reviewReceived({ reviewId: 'review-1', score: 3 })
+    await gone.events.reviewReceived({ reviewId: 'review-1', score: 3 })
+
+    expect(maintenance.service.notify).not.toHaveBeenCalled()
+    expect(gone.service.notify).not.toHaveBeenCalled()
+  })
+
+  it('tells who asked for the removal what was decided', async () => {
+    const { events, service } = setupReview({ ...review, disputeRequestedById: 'owner-1' })
+
+    await events.reviewDisputeDecided({ reviewId: 'review-1', outcome: 'ACCEPTED' })
+
+    expect(service.notify).toHaveBeenCalledWith({
+      tenantId: 't1',
+      kind: 'REVIEW_DISPUTE_DECIDED',
+      recipientIds: ['owner-1'],
+      params: { outcome: 'accepted', subject: 'agency' },
+      href: '/dashboard/public-profile/agency?reviews=disputed',
+      actorId: null,
+    })
+  })
+
+  it('opens the disputed reviews of the panel where the person who asked sees the review', async () => {
+    const brokerReview = { ...review, subjectType: 'BROKER' as const, subjectBrokerId: 'broker-1' }
+    const byBroker = setupReview({ ...brokerReview, disputeRequestedById: 'broker-1' })
+    const byOwner = setupReview({ ...brokerReview, disputeRequestedById: 'owner-1' })
+
+    await byBroker.events.reviewDisputeDecided({ reviewId: 'review-1', outcome: 'REJECTED' })
+    await byOwner.events.reviewDisputeDecided({ reviewId: 'review-1', outcome: 'REJECTED' })
+
+    expect(byBroker.service.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientIds: ['broker-1'],
+        href: '/dashboard/public-profile?reviews=disputed',
+      }),
+    )
+    expect(byOwner.service.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientIds: ['owner-1'],
+        href: '/dashboard/public-profile/agency?reviews=disputed',
+      }),
+    )
+  })
+
+  it('emails the visitor without an account about the moderation outcome', async () => {
+    const { events, service } = setupReview(review)
+
+    await events.reviewModerated({ reviewId: 'review-1', outcome: 'removed' })
+
+    expect(service.notify).toHaveBeenCalledWith({
+      tenantId: 't1',
+      kind: 'REVIEW_MODERATED',
+      recipientIds: [],
+      externalRecipients: [{ name: 'Lia Souza', email: 'lia@mail.com' }],
+      params: { outcome: 'removed', subject: 'agency', target: 'Morada Prime' },
+      href: null,
+      actorId: null,
+    })
+  })
+
+  it('warns the tenant account of a renter in its own tenant, with the contract link', async () => {
+    const { events, service } = setupReview({
+      ...review,
+      authorUserId: 'renter-1',
+      authorTenantId: 'system-renters',
+      sourceContractId: 'contract-1',
+      invitationEmail: null,
+    })
+
+    await events.reviewModerated({ reviewId: 'review-1', outcome: 'commentHidden' })
+
+    expect(service.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: 'system-renters',
+        recipientIds: ['renter-1'],
+        externalRecipients: [],
+        href: '/dashboard/contracts/contract-1',
+      }),
+    )
+  })
+})

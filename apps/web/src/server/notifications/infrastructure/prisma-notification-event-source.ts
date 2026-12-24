@@ -6,6 +6,7 @@ import type {
   MaintenanceProviderEventData,
   NotificationEventSource,
   ProposalEventData,
+  ReviewEventData,
   ReviewInvitationEventData,
 } from '../application/ports/notification-event-source.port'
 
@@ -111,6 +112,39 @@ export class PrismaNotificationEventSource implements NotificationEventSource {
       email: row.email,
       brokerName: row.broker.name,
       agencyName: row.tenant.name,
+    }
+  }
+
+  async review(id: string): Promise<ReviewEventData | null> {
+    const row = await prisma.review.findUnique({
+      where: { id },
+      select: {
+        tenantId: true,
+        subjectType: true,
+        subjectBrokerId: true,
+        reviewerType: true,
+        sourceContractId: true,
+        authorUserId: true,
+        tenant: { select: { name: true } },
+        subjectBroker: { select: { name: true } },
+        author: { select: { tenantId: true } },
+        invitation: { select: { recipientName: true, email: true } },
+        dispute: { select: { requestedById: true } },
+      },
+    })
+    if (!row) return null
+    return {
+      tenantId: row.tenantId,
+      subjectType: row.subjectType,
+      subjectBrokerId: row.subjectBrokerId,
+      subjectName: row.subjectBroker?.name ?? row.tenant.name,
+      reviewerType: row.reviewerType,
+      sourceContractId: row.sourceContractId,
+      authorUserId: row.authorUserId,
+      authorTenantId: row.author?.tenantId ?? null,
+      invitationRecipientName: row.invitation?.recipientName ?? null,
+      invitationEmail: row.invitation?.email ?? null,
+      disputeRequestedById: row.dispute?.requestedById ?? null,
     }
   }
 }

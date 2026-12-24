@@ -22,6 +22,7 @@ import { IssueVisitReviewInvitationUseCase } from './application/use-cases/issue
 import { SubmitInvitationReviewUseCase } from './application/use-cases/submit-invitation-review.use-case'
 import { UpdateInvitationReviewUseCase } from './application/use-cases/update-invitation-review.use-case'
 import type { ReviewInvitationNotifier } from './application/ports/review-invitation-notifier.port'
+import type { ReviewModerationNotifier } from './application/ports/review-moderation-notifier.port'
 import { HmacReviewInvitationTokens } from './infrastructure/hmac-review-invitation-tokens'
 import { PrismaReviewInvitationRepository } from './infrastructure/prisma-review-invitation.repository'
 import { PrismaReviewRepository } from './infrastructure/prisma-review.repository'
@@ -34,13 +35,18 @@ const invitationTokens = new HmacReviewInvitationTokens()
 const invitationNotifier: ReviewInvitationNotifier = {
   invited: (invitationId, token) => notificationEvents.reviewInvitation(invitationId, token),
 }
+const moderationNotifier: ReviewModerationNotifier = {
+  reviewReceived: (event) => notificationEvents.reviewReceived(event),
+  disputeDecided: (event) => notificationEvents.reviewDisputeDecided(event),
+  reviewModerated: (event) => notificationEvents.reviewModerated(event),
+}
 
 export const reviewsContainer = {
   createReviewUseCase: (sources: readonly ReviewSourceGateway[]) =>
-    new CreateReviewUseCase(repository, sources, limiter),
+    new CreateReviewUseCase(repository, sources, limiter, moderationNotifier),
   getSourceReviewUseCase: (sources: readonly ReviewSourceGateway[]) =>
     new GetSourceReviewUseCase(repository, sources),
-  updateReviewUseCase: new UpdateReviewUseCase(repository, limiter),
+  updateReviewUseCase: new UpdateReviewUseCase(repository, limiter, moderationNotifier),
   getTenantReviewRatingsUseCase: new GetTenantReviewRatingsUseCase(repository),
   getTenantReviewSummariesUseCase: new GetTenantReviewSummariesUseCase(repository),
   getPublicReviewRatingsUseCase: new GetPublicReviewRatingsUseCase(repository),
@@ -64,10 +70,12 @@ export const reviewsContainer = {
     invitations,
     invitationTokens,
     limiter,
+    moderationNotifier,
   ),
   updateInvitationReviewUseCase: new UpdateInvitationReviewUseCase(
     invitations,
     invitationTokens,
     limiter,
+    moderationNotifier,
   ),
 }

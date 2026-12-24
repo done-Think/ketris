@@ -20,9 +20,12 @@ const review: ReviewView = {
     { criterion: 'RESOLUTION', score: 4 },
   ],
   comment: null,
+  commentPublic: false,
+  moderationStatus: 'APPROVED',
   createdAt: new Date('2026-12-02T12:00:00.000Z'),
   updatedAt: new Date('2026-12-02T12:00:00.000Z'),
   editableUntil: new Date('2026-12-10T03:00:00.000Z'),
+  canEdit: true,
 }
 const reviewed: SourceReviewView = {
   criteria: ['SERVICE', 'RESOLUTION'],

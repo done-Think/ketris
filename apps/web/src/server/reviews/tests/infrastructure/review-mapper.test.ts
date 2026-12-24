@@ -36,6 +36,7 @@ const row: ReviewRow = {
   deletedAt: null,
   deletedById: null,
   scores: [{ criterion: 'SERVICE', score: 4 }],
+  dispute: null,
 }
 
 describe('review mapper', () => {
@@ -71,6 +72,12 @@ describe('review mapper', () => {
       subject: { type: 'BROKER', id: 'broker-1' },
       source: { type: 'VISIT', id: 'visit-1' },
       authorUserId: null,
+      moderationStatus: 'PENDING',
+      commentVisibility: 'PUBLIC',
+      contentFlags: ['PHONE'],
+      moderatedAt: null,
+      receivedNoticeAt: null,
+      openDispute: false,
     })
     expect(
       toReviewRecord({
@@ -85,6 +92,14 @@ describe('review mapper', () => {
       subject: { type: 'AGENCY', id: 'tenant-1' },
       source: { type: 'CONTRACT', id: 'contract-1' },
     })
+  })
+
+  it('locks the review while its dispute waits for a decision', () => {
+    expect(toReviewRecord({ ...row, dispute: { decidedAt: null } }).openDispute).toBe(true)
+    expect(
+      toReviewRecord({ ...row, dispute: { decidedAt: new Date('2026-12-02T12:00:00.000Z') } })
+        .openDispute,
+    ).toBe(false)
   })
 
   it('falha alto quando a linha não tem a coluna do tipo', () => {

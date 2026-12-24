@@ -66,7 +66,9 @@ export function invitationReview(
     subject: { type: subjectType, id: subjectType === 'BROKER' ? 'broker-1' : 'tenant-1' },
     source: { type: 'VISIT', id: 'visit-1' },
     comment: 'Atendimento atencioso.',
+    commentVisibility: 'PUBLIC',
     scores: [{ criterion: 'SERVICE', score: subjectType === 'BROKER' ? 5 : 4 }],
+    receivedNoticeAt: new Date('2026-12-11T12:00:00.000Z'),
     createdAt: new Date('2026-12-11T12:00:00.000Z'),
     updatedAt: new Date('2026-12-11T12:00:00.000Z'),
     ...overrides,
@@ -96,15 +98,19 @@ export function createInvitationRepository(
     cancel: vi.fn().mockResolvedValue(true),
     restore: vi.fn().mockResolvedValue(true),
     createReviews: vi.fn<ReviewInvitationRepository['createReviews']>(
-      async ({ reviews, comment }) =>
+      async ({ reviews, comment, moderation }) =>
         reviews.map(({ subjectType, scores }) =>
-          invitationReview(subjectType, { scores, comment, createdAt: issuedAt }),
+          invitationReview(subjectType, { scores, comment, ...moderation, createdAt: issuedAt }),
         ),
     ),
     updateReviews: vi.fn<ReviewInvitationRepository['updateReviews']>(
       async ({ reviews, comment }) =>
-        reviews.map(({ id, scores }) =>
-          invitationReview(id === 'review-broker' ? 'BROKER' : 'AGENCY', { scores, comment }),
+        reviews.map(({ id, scores, moderation }) =>
+          invitationReview(id === 'review-broker' ? 'BROKER' : 'AGENCY', {
+            scores,
+            comment,
+            ...moderation,
+          }),
         ),
     ),
     ...overrides,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { CreateReviewUseCase } from '../../../application/use-cases/create-review.use-case'
 import {
@@ -14,6 +14,7 @@ import type { CreateReviewInput } from '../../../types/review-application'
 import {
   agencyOwner,
   createLimiter,
+  createModerationNotifier,
   createReviewRepository,
   createTicketSource,
   now,
@@ -37,9 +38,10 @@ function setup({
   repository = createReviewRepository(),
   limiter = createLimiter(),
   at = now,
+  notifier = createModerationNotifier(),
 } = {}) {
-  const useCase = new CreateReviewUseCase(repository, [source], limiter, () => at)
-  return { useCase, repository, source, limiter }
+  const useCase = new CreateReviewUseCase(repository, [source], limiter, notifier, () => at)
+  return { useCase, repository, source, limiter, notifier }
 }
 
 describe('CreateReviewUseCase', () => {
@@ -63,6 +65,12 @@ describe('CreateReviewUseCase', () => {
         { criterion: 'PRICE', score: 3 },
       ],
       comment: 'Resolveu no mesmo dia.',
+      moderation: {
+        commentVisibility: 'TENANT_ONLY',
+        contentFlags: [],
+        moderationStatus: 'APPROVED',
+        receivedNoticeAt: null,
+      },
     })
     expect(review).toMatchObject({ id: 'review-new', score: 4, status: 'PUBLISHED' })
     expect(review.editableUntil).toEqual(new Date('2026-12-16T03:00:00.000Z'))
@@ -151,5 +159,77 @@ describe('CreateReviewUseCase', () => {
     const { useCase } = setup({ repository })
 
     await expect(useCase.execute(input)).rejects.toBeInstanceOf(ReviewAlreadyExistsError)
+  })
+})
+
+describe('CreateReviewUseCase moderation filter', () => {
+  const contractSource = (subject = { type: 'AGENCY' as const, id: 'tenant-1' }) => ({
+    type: 'CONTRACT' as const,
+    findParticipation: vi
+      .fn()
+      .mockResolvedValue(participation({ subject, criteria: ['SERVICE', 'RESOLUTION'] })),
+  })
+  const contractInput: CreateReviewInput = {
+    actor: renter,
+    source: { type: 'CONTRACT', id: 'contract-1' },
+    scores: [
+      { criterion: 'SERVICE', score: 4 },
+      { criterion: 'RESOLUTION', score: 5 },
+    ],
+  }
+
+  it('publishes a clean comment about the agency and warns the agency', async () => {
+    const { useCase, repository, notifier } = setup({ source: contractSource() })
+
+    await useCase.execute({ ...contractInput, comment: 'Equipe atenciosa.' })
+
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: {
+          commentVisibility: 'PUBLIC',
+          contentFlags: [],
+          moderationStatus: 'APPROVED',
+          receivedNoticeAt: now,
+        },
+      }),
+    )
+    expect(notifier.reviewReceived).toHaveBeenCalledWith({ reviewId: 'review-new', score: 4.5 })
+  })
+
+  it('holds a comment with a phone number and does not warn anyone yet', async () => {
+    const { useCase, repository, notifier } = setup({ source: contractSource() })
+
+    const review = await useCase.execute({ ...contractInput, comment: 'Me liga: 11 98888-7777' })
+
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: {
+          commentVisibility: 'PUBLIC',
+          contentFlags: ['PHONE'],
+          moderationStatus: 'PENDING',
+          receivedNoticeAt: null,
+        },
+      }),
+    )
+    expect(review.moderationStatus).toBe('PENDING')
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('keeps maintenance reviews inside the agency without the filter and without the notice', async () => {
+    const { useCase, repository, notifier } = setup()
+
+    await useCase.execute({ ...input, comment: 'Me liga: 11 98888-7777' })
+
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: {
+          commentVisibility: 'TENANT_ONLY',
+          contentFlags: [],
+          moderationStatus: 'APPROVED',
+          receivedNoticeAt: null,
+        },
+      }),
+    )
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
   })
 })

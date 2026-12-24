@@ -9,6 +9,7 @@ import {
   REVIEW_SCORE_MIN,
   reviewCommentLength,
 } from '@shared/contracts/reviews/review-limits'
+import { REVIEW_MODERATION_STATUSES } from '@shared/contracts/reviews/review-moderation'
 
 export const REVIEW_INVITATION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
@@ -64,5 +65,7 @@ export const invitationReviewResponseSchema = z
     broker: invitationPartySchema,
     agency: invitationPartySchema,
     comment: z.string().nullable(),
+    commentPublic: z.boolean(),
+    moderationStatus: z.enum(REVIEW_MODERATION_STATUSES).nullable(),
   })
   .openapi('InvitationReview')

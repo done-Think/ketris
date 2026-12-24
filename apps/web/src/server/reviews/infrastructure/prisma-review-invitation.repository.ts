@@ -4,7 +4,7 @@ import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 
 import type { ReviewInvitationRepository } from '../application/ports/review-invitation-repository.port'
-import { ReviewAlreadyExistsError } from '../domain/errors'
+import { ReviewAlreadyExistsError, ReviewLockedByModerationError } from '../domain/errors'
 import { changedReviewFields } from '../domain/review-changes'
 import type { ReviewRecord } from '../types/review-application'
 import type {
@@ -18,6 +18,7 @@ import type {
 } from '../types/review-invitation'
 import type { ReviewInvitationRow } from '../types/review-invitation-persistence'
 import { reviewInclude, sourceColumns, subjectColumns, toReviewRecord } from './review-mapper'
+import { editableByAuthorWhere } from './review-visibility-filters'
 
 const invitationInclude = {
   broker: { select: { name: true } },
@@ -197,6 +198,7 @@ export class PrismaReviewInvitationRepository implements ReviewInvitationReposit
               ...sourceColumns({ type: 'VISIT', id: invitation.visitId }),
               reviewerType: 'VISITOR',
               comment: creation.comment,
+              ...creation.moderation,
               scores: { create: review.scores },
               auditEvents: {
                 create: { actorUserId: invitation.recipientUserId, action: 'CREATED' },
@@ -228,15 +230,16 @@ export class PrismaReviewInvitationRepository implements ReviewInvitationReposit
         })
         if (changedFields.length === 0) continue
 
-        await tx.review.updateMany({
+        const { count } = await tx.review.updateMany({
           where: {
             id: review.id,
             tenantId: invitation.tenantId,
             invitationId: invitation.id,
-            deletedAt: null,
+            ...editableByAuthorWhere,
           },
-          data: { comment: change.comment, updatedById: actorUserId },
+          data: { comment: change.comment, ...review.moderation, updatedById: actorUserId },
         })
+        if (count === 0) throw new ReviewLockedByModerationError()
         for (const { criterion, score } of review.scores)
           await tx.reviewScore.updateMany({
             where: { reviewId: review.id, tenantId: invitation.tenantId, criterion },

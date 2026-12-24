@@ -214,6 +214,7 @@ describe('/api/contracts/{id}/review (database integration)', () => {
     })
     expect(edited.status).toBe(200)
     expect((await edited.json()).review).toMatchObject({
+      canEdit: true,
       score: 2,
       scores: [
         { criterion: 'OVERALL', score: 2 },
@@ -258,6 +259,83 @@ describe('/api/contracts/{id}/review (database integration)', () => {
     expect(withoutOverall.status).toBe(400)
     expect(await code(withoutOverall)).toBe('REVIEW_CRITERIA_MISMATCH')
     expect((await rate(s.closed, s.renter.token, overall(5))).status).toBe(201)
+  })
+
+  it('a comment with personal data waits for the moderation and a decided review is locked', async () => {
+    const renter = await user(s.renter.tenantId, 'RENTER')
+    const id = await contract(s.agencyId, s.agent.id, null, 'ACTIVE', [
+      { role: 'RENTER', userId: renter.id },
+    ])
+    const noticesBefore = await prisma.userNotification.count({
+      where: { userId: s.admin.id, kind: 'REVIEW_RECEIVED' },
+    })
+
+    const created = await rate(id, renter.token, {
+      ...overall(4),
+      comment: 'Me liga no 11 98888-7777',
+    })
+
+    expect(created.status).toBe(201)
+    expect((await created.json()).review).toMatchObject({
+      moderationStatus: 'PENDING',
+      commentPublic: true,
+    })
+    const stored = await prisma.review.findFirstOrThrow({
+      where: { sourceContractId: id, authorUserId: renter.id },
+    })
+    expect(stored).toMatchObject({ commentVisibility: 'PUBLIC', contentFlags: ['PHONE'] })
+    expect(
+      await prisma.userNotification.count({
+        where: { userId: s.admin.id, kind: 'REVIEW_RECEIVED' },
+      }),
+    ).toBe(noticesBefore)
+
+    await prisma.review.update({
+      where: { id: stored.id },
+      data: { moderationStatus: 'REMOVED', moderatedAt: new Date() },
+    })
+    const locked = await edit(id, renter.token, { ...overall(5), comment: 'Outro texto' })
+    expect(locked.status).toBe(409)
+    expect(await code(locked)).toBe('REVIEW_LOCKED_BY_MODERATION')
+    expect((await (await read(id, renter.token)).json()).review).toMatchObject({ canEdit: false })
+  })
+
+  it('an open dispute locks the edit until the moderation decides it', async () => {
+    const renter = await user(s.renter.tenantId, 'RENTER')
+    const id = await contract(s.agencyId, s.agent.id, null, 'ACTIVE', [
+      { role: 'RENTER', userId: renter.id },
+    ])
+    expect(
+      (await rate(id, renter.token, { ...overall(2), comment: 'Demora no repasse.' })).status,
+    ).toBe(201)
+    const stored = await prisma.review.findFirstOrThrow({
+      where: { sourceContractId: id, authorUserId: renter.id },
+    })
+    expect((await (await read(id, renter.token)).json()).review).toMatchObject({ canEdit: true })
+    const dispute = await prisma.reviewDispute.create({
+      data: {
+        tenantId: s.agencyId,
+        reviewId: stored.id,
+        requestedById: s.admin.id,
+        reason: 'FAKE',
+        details: 'O repasse sempre saiu no prazo combinado.',
+      },
+    })
+
+    const locked = await edit(id, renter.token, { ...overall(5), comment: 'Outro texto' })
+
+    expect(locked.status).toBe(409)
+    expect(await code(locked)).toBe('REVIEW_LOCKED_BY_MODERATION')
+    expect((await (await read(id, renter.token)).json()).review).toMatchObject({ canEdit: false })
+    expect((await prisma.review.findUniqueOrThrow({ where: { id: stored.id } })).comment).toBe(
+      'Demora no repasse.',
+    )
+
+    await prisma.reviewDispute.update({
+      where: { id: dispute.id },
+      data: { outcome: 'REJECTED', decidedAt: new Date() },
+    })
+    expect((await edit(id, renter.token, { ...overall(3), comment: null })).status).toBe(200)
   })
 
   it('the agency staff linked as a party cannot rate their own agency', async () => {

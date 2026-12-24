@@ -7,6 +7,7 @@ import {
   CONTRACT_REVIEW_OPTIONAL_CRITERIA,
   CONTRACT_REVIEW_REQUIRED_CRITERIA,
 } from '@shared/contracts/reviews/contract-review'
+import { REVIEW_MODERATION_STATUSES } from '@shared/contracts/reviews/review-moderation'
 import {
   REVIEW_COMMENT_MAX_LENGTH,
   REVIEW_SCORE_MAX,
@@ -55,9 +56,12 @@ export const contractReviewSchema = z
     score: z.number().nullable(),
     scores: z.array(reviewScoreSchema),
     comment: z.string().nullable(),
+    commentPublic: z.boolean(),
+    moderationStatus: z.enum(REVIEW_MODERATION_STATUSES),
     createdAt: z.string(),
     updatedAt: z.string(),
     editableUntil: z.string(),
+    canEdit: z.boolean(),
   })
   .openapi('ContractReview')
 
