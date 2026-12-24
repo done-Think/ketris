@@ -538,12 +538,116 @@
       "PRICE": "Price",
       "RESOLUTION": "Resolution"
     },
+    "actions": {
+      "APPROVE": {
+        "label": "Publish",
+        "hint": "the comment appears on the profile and the rating counts in the average"
+      },
+      "KEEP": {
+        "label": "Keep it live",
+        "hint": "the dispute and the reports are rejected"
+      },
+      "HIDE_COMMENT": {
+        "label": "Hide only the comment",
+        "hint": "the rating still counts in the average"
+      },
+      "REMOVE": {
+        "label": "Remove the review",
+        "hint": "it leaves the page and the average"
+      },
+      "APPROVE_REPLY": {
+        "label": "Publish the reply",
+        "hint": "the reviewed party's reply appears on the profile"
+      },
+      "REMOVE_REPLY": {
+        "label": "Remove the reply",
+        "hint": "the review stays live, without the reply"
+      }
+    },
+    "replyActionFor": {
+      "APPROVE_REPLY": "Publish the reply from {subject}",
+      "REMOVE_REPLY": "Remove the reply from {subject}"
+    },
     "moderationReasons": {
       "NO_VIOLATION": "No violation",
       "OFFENSIVE": "Insult",
       "PERSONAL_DATA": "Third-party personal data",
       "FAKE": "Fake review",
       "OFF_TOPIC": "Off topic"
+    },
+    "detail": {
+      "quote": "“{text}”",
+      "privateComment": "Internal comment: only the reviewed party sees it.",
+      "filterLabel": "The filter found:",
+      "sourceLabel": "Source:",
+      "sourceTypes": {
+        "VISIT": "Visit",
+        "CONTRACT": "Lease",
+        "MAINTENANCE_TICKET": "Maintenance ticket"
+      },
+      "sourceStatus": "status: {status}",
+      "sourceStatuses": {
+        "CONFIRMED": "confirmed",
+        "PENDING": "pending",
+        "RESCHEDULE": "to be rescheduled",
+        "CANCELLED": "canceled",
+        "COMPLETED": "completed",
+        "NO_SHOW": "client did not show up",
+        "DRAFT": "draft",
+        "IN_REVIEW": "in review",
+        "AWAITING_SIGNATURE": "awaiting signature",
+        "SIGNED": "signed",
+        "ACTIVE": "active",
+        "CLOSED": "closed",
+        "CANCELED": "canceled"
+      },
+      "scoresLabel": "Ratings:",
+      "score": "{criterion} {score}",
+      "disputeLabel": "Dispute from the reviewed party:",
+      "dispute": "{reason} · “{details}”",
+      "replyLabel": "Reply from the reviewed party ({status}):",
+      "replyStatuses": {
+        "APPROVED": "live",
+        "PENDING": "held",
+        "REMOVED": "removed"
+      },
+      "replyFlags": "the filter found {flags}",
+      "reportsLabel": "Reports ({pending, plural, =0 {all resolved} one {# undecided} other {# undecided}}):",
+      "reportCount": "{reason} ×{count}",
+      "historyLabel": "History",
+      "historyItem": "{date} · {moderator}: {action} ({reason})",
+      "historyNote": "note: {note}",
+      "groupNotice": "This decision applies to the {count} reviews of this visit: {subjects}. Each profile’s reply is decided separately.",
+      "nothingElse": "No dispute, report or reply."
+    },
+    "dialog": {
+      "title": "Review the rating",
+      "loading": "Loading the review",
+      "close": "Close",
+      "cancel": "Cancel",
+      "submit": "Confirm decision",
+      "reviewerWithName": "{reviewer} ({name}, visible only to moderators)",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "actionLabel": "Decision",
+      "reasonLabel": "Reason",
+      "noteLabel": "Internal note",
+      "noteHint": "(optional)",
+      "counter": "{count}/{maximum}",
+      "notice": "The agency and the author receive the decision and the reason. Who decided and when is recorded.",
+      "nothingToDecide": "There is nothing to decide on this review right now.",
+      "success": "Decision recorded.",
+      "errors": {
+        "actionRequired": "Choose the decision",
+        "reasonRequired": "Choose the reason",
+        "reasonMismatch": "Choose a reason that matches the decision.",
+        "noteTooLong": "Use at most {maximum} characters",
+        "load": "We couldn't load the review.",
+        "generic": "We couldn't record the decision right now. Try again in a moment.",
+        "conflict": "Another moderator decided this review first. The queue was refreshed.",
+        "nothingToModerate": "This decision no longer applies to this review. The queue was refreshed.",
+        "notFound": "This review no longer exists.",
+        "forbidden": "Only administrators with access to personal data moderate reviews."
+      }
     }
   }
 }

@@ -538,12 +538,116 @@
       "PRICE": "Preço",
       "RESOLUTION": "Solução"
     },
+    "actions": {
+      "APPROVE": {
+        "label": "Publicar",
+        "hint": "o comentário passa a aparecer no perfil e a nota conta na média"
+      },
+      "KEEP": {
+        "label": "Manter no ar",
+        "hint": "a contestação e as denúncias são recusadas"
+      },
+      "HIDE_COMMENT": {
+        "label": "Ocultar só o comentário",
+        "hint": "a nota continua contando na média"
+      },
+      "REMOVE": {
+        "label": "Remover a avaliação",
+        "hint": "sai da página e da média"
+      },
+      "APPROVE_REPLY": {
+        "label": "Publicar a resposta",
+        "hint": "a resposta do avaliado passa a aparecer no perfil"
+      },
+      "REMOVE_REPLY": {
+        "label": "Remover a resposta",
+        "hint": "a avaliação continua no ar, sem a resposta"
+      }
+    },
+    "replyActionFor": {
+      "APPROVE_REPLY": "Publicar a resposta de {subject}",
+      "REMOVE_REPLY": "Remover a resposta de {subject}"
+    },
     "moderationReasons": {
       "NO_VIOLATION": "Sem violação",
       "OFFENSIVE": "Ofensa",
       "PERSONAL_DATA": "Dado pessoal de terceiro",
       "FAKE": "Avaliação falsa",
       "OFF_TOPIC": "Fora de contexto"
+    },
+    "detail": {
+      "quote": "“{text}”",
+      "privateComment": "Comentário interno: só o avaliado vê.",
+      "filterLabel": "O filtro encontrou:",
+      "sourceLabel": "Origem:",
+      "sourceTypes": {
+        "VISIT": "Visita",
+        "CONTRACT": "Contrato",
+        "MAINTENANCE_TICKET": "Chamado de manutenção"
+      },
+      "sourceStatus": "situação: {status}",
+      "sourceStatuses": {
+        "CONFIRMED": "confirmada",
+        "PENDING": "pendente",
+        "RESCHEDULE": "a remarcar",
+        "CANCELLED": "cancelada",
+        "COMPLETED": "realizada",
+        "NO_SHOW": "cliente não compareceu",
+        "DRAFT": "rascunho",
+        "IN_REVIEW": "em revisão",
+        "AWAITING_SIGNATURE": "aguardando assinatura",
+        "SIGNED": "assinado",
+        "ACTIVE": "ativo",
+        "CLOSED": "encerrado",
+        "CANCELED": "cancelado"
+      },
+      "scoresLabel": "Notas:",
+      "score": "{criterion} {score}",
+      "disputeLabel": "Contestação do avaliado:",
+      "dispute": "{reason} · “{details}”",
+      "replyLabel": "Resposta do avaliado ({status}):",
+      "replyStatuses": {
+        "APPROVED": "no ar",
+        "PENDING": "segurada",
+        "REMOVED": "removida"
+      },
+      "replyFlags": "o filtro encontrou {flags}",
+      "reportsLabel": "Denúncias ({pending, plural, =0 {todas resolvidas} one {# sem decisão} other {# sem decisão}}):",
+      "reportCount": "{reason} ×{count}",
+      "historyLabel": "Histórico",
+      "historyItem": "{date} · {moderator}: {action} ({reason})",
+      "historyNote": "nota: {note}",
+      "groupNotice": "Esta decisão vale para as {count} avaliações desta visita: {subjects}. A resposta de cada perfil é decidida separadamente.",
+      "nothingElse": "Sem contestação, denúncia ou resposta."
+    },
+    "dialog": {
+      "title": "Analisar avaliação",
+      "loading": "Carregando a avaliação",
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "submit": "Confirmar decisão",
+      "reviewerWithName": "{reviewer} ({name}, só a moderação vê)",
+      "stars": "{count, plural, one {# estrela} other {# estrelas}}",
+      "actionLabel": "Decisão",
+      "reasonLabel": "Motivo",
+      "noteLabel": "Nota interna",
+      "noteHint": "(opcional)",
+      "counter": "{count}/{maximum}",
+      "notice": "A imobiliária e quem avaliou recebem a decisão e o motivo. Fica registrado quem decidiu e quando.",
+      "nothingToDecide": "Não há nada para decidir nesta avaliação agora.",
+      "success": "Decisão registrada.",
+      "errors": {
+        "actionRequired": "Escolha a decisão",
+        "reasonRequired": "Escolha o motivo",
+        "reasonMismatch": "Escolha um motivo compatível com a decisão.",
+        "noteTooLong": "Use no máximo {maximum} caracteres",
+        "load": "Não foi possível carregar a avaliação.",
+        "generic": "Não foi possível registrar a decisão agora. Tente de novo em instantes.",
+        "conflict": "Outra pessoa da moderação decidiu esta avaliação antes. A fila foi atualizada.",
+        "nothingToModerate": "Esta decisão não vale mais para esta avaliação. A fila foi atualizada.",
+        "notFound": "Esta avaliação não existe mais.",
+        "forbidden": "Só administradores com acesso a dados pessoais moderam avaliações."
+      }
     }
   }
 }
