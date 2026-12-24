@@ -22,6 +22,12 @@ import { UploadProfileMediaUseCase } from './application/use-cases/upload-profil
 import { PrismaAgencyProfileRepository } from './infrastructure/prisma-agency-profile.repository'
 import { PrismaBrokerProfileRepository } from './infrastructure/prisma-broker-profile.repository'
 import { ReviewsPublicRatings } from './infrastructure/reviews-public-ratings'
+import { ReviewsPublicComments } from './infrastructure/reviews-public-comments'
+import {
+  ListAgencyReviewCommentsUseCase,
+  ListBrokerReviewCommentsUseCase,
+  ReportReviewCommentUseCase,
+} from './application/use-cases/review-comments.use-case'
 import { PrismaInquiryRepository } from './infrastructure/prisma-inquiry.repository'
 import { PrismaMarketplaceStatsReader } from './infrastructure/prisma-marketplace-stats.reader'
 import { PrismaPublicPropertyRepository } from './infrastructure/prisma-public-property.repository'
@@ -46,6 +52,7 @@ const inquiryRepository = new PrismaInquiryRepository()
 const brokerProfileRepository = new PrismaBrokerProfileRepository()
 const agencyProfileRepository = new PrismaAgencyProfileRepository()
 const publicRatings = new ReviewsPublicRatings()
+const publicReviewComments = new ReviewsPublicComments()
 const profileMediaStorage = shouldUseLocalUploadsStorage()
   ? new LocalProfileMediaStorage()
   : new S3ProfileMediaStorage()
@@ -88,4 +95,18 @@ export const marketplaceContainer = {
     new SharpImageSanitizer(),
   ),
   getProfileMediaUseCase: new GetProfileMediaUseCase(profileMediaStorage),
+
+  listAgencyReviewCommentsUseCase: new ListAgencyReviewCommentsUseCase(
+    agencyProfileRepository,
+    publicReviewComments,
+  ),
+  listBrokerReviewCommentsUseCase: new ListBrokerReviewCommentsUseCase(
+    brokerProfileRepository,
+    publicReviewComments,
+  ),
+  reportReviewCommentUseCase: new ReportReviewCommentUseCase(
+    agencyProfileRepository,
+    brokerProfileRepository,
+    publicReviewComments,
+  ),
 }

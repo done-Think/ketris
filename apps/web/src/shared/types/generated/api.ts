@@ -2952,9 +2952,29 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de uma imobiliária
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/agencies/{id}/reviews.
      */
     get: operations['getMarketplaceAgenciesById']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/marketplace/agencies/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Comentários públicos das avaliações de uma imobiliária
+     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
+     */
+    get: operations['getMarketplaceAgenciesByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -2992,9 +3012,29 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de um corretor
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/brokers/{id}/reviews.
      */
     get: operations['getMarketplaceBrokersById']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/marketplace/brokers/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Comentários públicos das avaliações de um corretor
+     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
+     */
+    get: operations['getMarketplaceBrokersByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -3280,6 +3320,26 @@ export interface paths {
      * @description Rota pública, sem autenticação (o interessado não precisa ter conta). Cria uma oportunidade (lead) no CRM do tenant dono do imóvel, com status SENT, vinculada ao imóvel e aos dados de contato do interessado. Quando o valor proposto é omitido, assume o valor anunciado do imóvel.
      */
     post: operations['postMarketplacePropertiesByIdInquiries']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/marketplace/reviews/{id}/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Denuncia um comentário público
+     * @description Rota pública, sem login. A denúncia entra na fila de moderação e não tira o comentário do ar. Guarda só um hash do endereço de quem denunciou: a mesma pessoa denunciando de novo a mesma avaliação recebe 202 e não conta outra vez. Limite de 5 denúncias por hora por endereço.
+     */
+    post: operations['postMarketplaceReviewsByIdReports']
     delete?: never
     options?: never
     head?: never
@@ -7680,6 +7740,29 @@ export interface components {
       average: number
       count: number
     } | null
+    PublicReviewComment: {
+      comment: string
+      createdAt: string
+      edited: boolean
+      id: string
+      reply: {
+        /** @enum {string} */
+        author: 'AGENCY' | 'BROKER'
+        body: string
+        createdAt: string
+      } | null
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      score: number | null
+      /** @enum {string} */
+      sourceType: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
+    }
+    PublicReviewCommentsPage: {
+      items: components['schemas']['PublicReviewComment'][]
+      page: number
+      pageSize: number
+      total: number
+    }
     PublicReviewSummary: {
       average: number
       count: number
@@ -7984,6 +8067,11 @@ export interface components {
     }
     ReviewReplyResponse: {
       reply: components['schemas']['ReviewReply']
+    }
+    ReviewReportRequest: {
+      details?: string | null
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
     }
     ReviewScore: {
       criterion: components['schemas']['ReviewCriterion']
@@ -22673,6 +22761,61 @@ export interface operations {
       }
     }
   }
+  getMarketplaceAgenciesByIdReviews: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de comentários públicos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicReviewCommentsPage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil inexistente ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getMarketplaceBrokers: {
     parameters: {
       query?: {
@@ -22735,6 +22878,61 @@ export interface operations {
         }
       }
       /** @description Perfil não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceBrokersByIdReviews: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de comentários públicos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicReviewCommentsPage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil inexistente ou não publicado. */
       404: {
         headers: {
           [name: string]: unknown
@@ -23872,6 +24070,69 @@ export interface operations {
       }
       /** @description Contador compartilhado temporariamente indisponível; nenhuma proposta é aceita sem a verificação. */
       503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postMarketplaceReviewsByIdReports: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewReportRequest']
+      }
+    }
+    responses: {
+      /** @description Denúncia recebida. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Motivo inválido ou detalhe acima de 500 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Comentário inexistente, que não está público ou de um avaliado sem perfil publicado (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 5 denúncias na última hora (REVIEW_REPORT_RATE_LIMITED). */
+      429: {
         headers: {
           [name: string]: unknown
         }

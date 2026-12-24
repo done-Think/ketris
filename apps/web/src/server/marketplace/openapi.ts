@@ -2,6 +2,7 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 import { z } from 'zod'
 import { registerProfileAddressOpenApi } from './profile-address-openapi'
 import { registerFavoritePropertyOpenApi } from './favorite-property-openapi'
+import { registerReviewCommentsOpenApi } from './review-comments-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 import { sanitizedImageUploadDescription } from '@server/shared/config/uploaded-images'
@@ -61,6 +62,7 @@ const brokerIdParamsSchema = z.object({
 export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
   registerProfileAddressOpenApi(registry)
   registerFavoritePropertyOpenApi(registry)
+  registerReviewCommentsOpenApi(registry)
   registry.registerPath({
     method: 'get',
     path: '/marketplace/stats',
@@ -194,7 +196,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não ' +
       'estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 ' +
-      'avaliações ou mais; os comentários não são públicos.',
+      'avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. ' +
+      'Os comentários públicos ficam em GET /marketplace/agencies/{id}/reviews.',
     request: { params: agencyIdParamsSchema },
     responses: {
       200: {
@@ -235,7 +238,8 @@ export function registerMarketplaceOpenApi(registry: OpenAPIRegistry): void {
     description:
       'Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não ' +
       'estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 ' +
-      'avaliações ou mais; os comentários não são públicos.',
+      'avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. ' +
+      'Os comentários públicos ficam em GET /marketplace/brokers/{id}/reviews.',
     request: { params: brokerIdParamsSchema },
     responses: {
       200: {

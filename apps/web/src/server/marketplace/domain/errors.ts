@@ -43,6 +43,12 @@ export class BrokerProfileNotFoundError extends AppError {
   }
 }
 
+export class ReviewCommentNotFoundError extends AppError {
+  constructor() {
+    super('Avaliação não encontrada.', { status: 404, code: 'REVIEW_NOT_FOUND' })
+  }
+}
+
 export class AgencyProfileNotFoundError extends AppError {
   constructor() {
     super('Perfil de imobiliária não encontrado ou não está publicado.', {

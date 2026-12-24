@@ -5889,6 +5889,67 @@
         },
         "required": ["favorites", "limit"]
       },
+      "PublicReviewComment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "reviewerType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["VISITOR", "RENTER", "LANDLORD"]
+          },
+          "sourceType": { "type": "string", "enum": ["VISIT", "CONTRACT", "MAINTENANCE_TICKET"] },
+          "score": { "type": "number", "nullable": true },
+          "comment": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "edited": { "type": "boolean" },
+          "reply": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "body": { "type": "string" },
+              "createdAt": { "type": "string" },
+              "author": { "type": "string", "enum": ["AGENCY", "BROKER"] }
+            },
+            "required": ["body", "createdAt", "author"]
+          }
+        },
+        "required": [
+          "id",
+          "reviewerType",
+          "sourceType",
+          "score",
+          "comment",
+          "createdAt",
+          "edited",
+          "reply"
+        ]
+      },
+      "PublicReviewCommentsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PublicReviewComment" }
+          },
+          "total": { "type": "integer" },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "ReviewReportRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "details": { "type": "string", "nullable": true }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      },
       "MarketplaceStatsResponse": {
         "type": "object",
         "properties": {
@@ -11001,6 +11062,191 @@
         "operationId": "deleteMarketplaceFavoritesByPropertyId"
       }
     },
+    "/marketplace/agencies/{id}/reviews": {
+      "get": {
+        "tags": ["Marketplace"],
+        "summary": "Comentários públicos das avaliações de uma imobiliária",
+        "description": "Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "default": 1 },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 5 },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de comentários públicos.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicReviewCommentsPage" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente ou não publicado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getMarketplaceAgenciesByIdReviews",
+        "security": []
+      }
+    },
+    "/marketplace/brokers/{id}/reviews": {
+      "get": {
+        "tags": ["Marketplace"],
+        "summary": "Comentários públicos das avaliações de um corretor",
+        "description": "Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "default": 1 },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 5 },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de comentários públicos.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicReviewCommentsPage" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente ou não publicado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getMarketplaceBrokersByIdReviews",
+        "security": []
+      }
+    },
+    "/marketplace/reviews/{id}/reports": {
+      "post": {
+        "tags": ["Marketplace"],
+        "summary": "Denuncia um comentário público",
+        "description": "Rota pública, sem login. A denúncia entra na fila de moderação e não tira o comentário do ar. Guarda só um hash do endereço de quem denunciou: a mesma pessoa denunciando de novo a mesma avaliação recebe 202 e não conta outra vez. Limite de 5 denúncias por hora por endereço.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewReportRequest" } }
+          }
+        },
+        "responses": {
+          "202": { "description": "Denúncia recebida." },
+          "400": {
+            "description": "Motivo inválido ou detalhe acima de 500 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Comentário inexistente, que não está público ou de um avaliado sem perfil publicado (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "Mais de 5 denúncias na última hora (REVIEW_REPORT_RATE_LIMITED).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postMarketplaceReviewsByIdReports",
+        "security": []
+      }
+    },
     "/marketplace/stats": {
       "get": {
         "tags": ["Marketplace"],
@@ -11371,7 +11617,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Consulta o perfil público de uma imobiliária",
-        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.",
+        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/agencies/{id}/reviews.",
         "parameters": [
           {
             "schema": {
@@ -11495,7 +11741,7 @@
       "get": {
         "tags": ["Marketplace"],
         "summary": "Consulta o perfil público de um corretor",
-        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.",
+        "description": "Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/brokers/{id}/reviews.",
         "parameters": [
           {
             "schema": {
