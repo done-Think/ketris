@@ -6,7 +6,8 @@ export const tenantStatusChipColor: Record<
 > = {
   ACTIVE: 'success',
   TRIAL: 'warning',
-  SUSPENDED: 'error',
+  SUSPENDED: 'warning',
+  BLOCKED: 'error',
   CANCELED: 'default',
 }
 

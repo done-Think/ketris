@@ -171,7 +171,7 @@
       "status": "{state, select, PAID {Paid} OVERDUE {Overdue} other {Open}}",
       "markPaid": "Mark as paid",
       "confirmTitle": "Mark the {month} invoice as paid?",
-      "confirmDescription": "The payment is recorded with today's date and your name. If the account is suspended for nonpayment, it becomes active again.",
+      "confirmDescription": "The payment is recorded with today's date and your name. If the account is overdue for nonpayment, it becomes active again.",
       "confirm": "Confirm payment",
       "cancel": "Cancel",
       "paidSuccess": "Payment recorded.",
@@ -333,6 +333,10 @@
       "status": "Status",
       "statusHelper": "Only active accounts are charged.",
       "canceledHelper": "The cancellation date is recorded and counts toward this month’s churn.",
+      "blockedHelper": "Nobody on the account can sign in. The person can only write to the team, once a day.",
+      "billingExempt": "Billing-exempt account",
+      "billingExemptHelper": "For internal test accounts: no invoices, no blocking at the end of the trial or for late payment, no plan limit, and not counted in MRR.",
+      "exemptStatusLock": "An exempt account cannot be Overdue or Blocked.",
       "monthlyCharge": "Monthly fee"
     },
     "accountTypes": {
@@ -343,9 +347,11 @@
     "statuses": {
       "TRIAL": "Trial",
       "ACTIVE": "Active",
-      "SUSPENDED": "Suspended",
+      "SUSPENDED": "Overdue",
+      "BLOCKED": "Blocked",
       "CANCELED": "Canceled"
     },
+    "billingExemptChip": "Exempt",
     "errors": {
       "forbidden": "Only platform admins with the Admin role can change accounts.",
       "changedConcurrently": "This account was changed by someone else. Reload and try again.",
@@ -403,7 +409,7 @@
       "mrr": "MRR",
       "payingAccounts": "Paying accounts",
       "trialAccounts": "On trial",
-      "suspendedAccounts": "{count, plural, =0 {None suspended} one {# suspended} other {# suspended}}",
+      "suspendedAccounts": "{count, plural, =0 {None overdue} one {# overdue} other {# overdue}}",
       "churn": "Monthly churn",
       "churnNoBase": "No base at the start of the month",
       "canceledThisMonth": "{count, plural, =0 {No cancellations} one {# cancellation} other {# cancellations}}"
@@ -431,9 +437,10 @@
       "accounts": "{count, plural, =0 {No account with an overdue invoice} one {# account with an overdue invoice} other {# accounts with an overdue invoice}}"
     },
     "trialsEndingSoon": {
-      "title": "Trials ending in 7 days",
-      "empty": "No trial ends in the next 7 days.",
-      "endsOn": "Ends on {date}"
+      "title": "Expired or ending trials",
+      "empty": "No trial expired in the last 30 days or ends in the next 3 days.",
+      "endsOn": "Ends on {date}",
+      "expiredOn": "Expired on {date}"
     }
   },
   "createAccount": {

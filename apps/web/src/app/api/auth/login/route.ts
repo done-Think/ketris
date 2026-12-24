@@ -7,6 +7,7 @@ import { loginRequestSchema } from '@server/auth/schemas/login.schema'
 import { parseJsonBody, withErrorHandling } from '@server/shared/http'
 import {
   EmailNotVerifiedError,
+  TenantBlockedError,
   TenantSelectionRequiredError,
   TooManyLoginAttemptsError,
 } from '@server/auth/domain/errors'
@@ -29,6 +30,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
           authContainer.requestSignupVerificationUseCase,
         ),
       )
+    }
+    if (error instanceof TenantBlockedError) {
+      const contactToken = await authContainer.blockedContactTokenService.issue(error.userId)
+      return NextResponse.json({ outcome: 'ACCOUNT_BLOCKED', contactToken })
     }
     if (error instanceof TenantSelectionRequiredError) {
       return NextResponse.json({ outcome: 'SELECT_TENANT', tenants: error.tenants })

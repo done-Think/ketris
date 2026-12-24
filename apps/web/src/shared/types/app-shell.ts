@@ -23,7 +23,6 @@ export type AppShellNavHref =
   | '/dashboard/maintenance'
   | '/dashboard/import'
   | '/dashboard/owner-statement'
-  | '/dashboard/plan'
 
 export type AppShellNavItem = {
   labelKey: TranslationKey<'common.appShell'>

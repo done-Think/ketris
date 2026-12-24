@@ -28,7 +28,7 @@ function createUseCase(found: boolean) {
     countUsage: vi.fn(),
   }
   const subscriptions: PlatformSubscriptionRepository = {
-    findTrialsEndingBy: vi.fn(),
+    findTrialsEndingBetween: vi.fn(),
     findBilledTenantIds: vi.fn(),
     createInvoices: vi.fn(),
     findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
@@ -43,14 +43,14 @@ function createUseCase(found: boolean) {
 }
 
 describe('ListTenantInvoicesUseCase', () => {
-  it('lista só as faturas do tenant pedido', async () => {
+  it('lists only the invoices of the requested tenant', async () => {
     const { useCase, subscriptions } = createUseCase(true)
 
     await expect(useCase.execute('t1')).resolves.toEqual([])
     expect(subscriptions.findInvoicesByTenant).toHaveBeenCalledWith('t1')
   })
 
-  it('responde 404 para tenant inexistente', async () => {
+  it('responds 404 for a missing tenant', async () => {
     const { useCase, subscriptions } = createUseCase(false)
 
     await expect(useCase.execute('t1')).rejects.toBeInstanceOf(TenantNotFoundError)

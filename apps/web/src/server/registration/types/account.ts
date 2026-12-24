@@ -1,5 +1,5 @@
 export type RegistrationAccountType = 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
-export type RegistrationTenantStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+export type RegistrationTenantStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
 export type TenantOwnerProfile = 'owner' | 'broker' | 'agency' | 'developer' | 'condoManager'
 
 export interface RegistrationTenant {

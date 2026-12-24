@@ -24,6 +24,11 @@ export const tenantPlanResponseSchema = z
     plan: z.object({
       accountType: tenantAccountTypeSchema,
       status: tenantStatusSchema,
+      billingExempt: z.boolean().openapi({
+        description:
+          'true para conta interna isenta: sem cobrança, sem bloqueio e sem limite do plano.',
+        example: false,
+      }),
       monthlyPrice: z.number().openapi({ example: 99.99 }),
       extraUnitPrice: z.number().openapi({ example: 9.99 }),
       capacity: planCapacitySchema,

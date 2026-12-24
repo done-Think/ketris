@@ -2,13 +2,17 @@ import { prisma } from '@server/db/prisma'
 
 import type { PublicSitemapRecord, SitemapKind } from '../types/sitemap'
 import { sitemapPageSize } from '../types/sitemap'
-import { publicTenantEligibility, publishedBrokerEligibility } from './public-profile-visibility'
+import {
+  publicTenantEligibility,
+  publishedBrokerEligibility,
+  publishedPropertyEligibility,
+} from './public-profile-visibility'
 
 const agencyEligibility = { status: 'PUBLISHED', tenant: publicTenantEligibility } as const
 
 export async function countPublicSitemapRecords(): Promise<Record<SitemapKind, number>> {
   const [properties, brokers, agencies] = await Promise.all([
-    prisma.property.count({ where: { status: 'PUBLISHED' } }),
+    prisma.property.count({ where: publishedPropertyEligibility(new Date()) }),
     prisma.brokerPublicProfile.count({ where: publishedBrokerEligibility }),
     prisma.agencyPublicProfile.count({ where: agencyEligibility }),
   ])
@@ -25,7 +29,7 @@ export async function listPublicSitemapRecords(
   const pagination = { take: sitemapPageSize, skip: page * sitemapPageSize }
   if (kind === 'properties') {
     return prisma.property.findMany({
-      where: { status: 'PUBLISHED' },
+      where: publishedPropertyEligibility(new Date()),
       ...pagination,
       orderBy: { id: 'asc' },
       select: { id: true, updatedAt: true },

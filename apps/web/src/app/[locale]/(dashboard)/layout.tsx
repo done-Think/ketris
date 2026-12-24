@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 
 import { getPathname } from '@/i18n/navigation'
 import { ScopedMessages } from '@/i18n/scoped-messages'
-import { dashboardMessageNamespaces } from '@/i18n/message-selection'
+import { dashboardMessageNamespaces, trialExpiredMessageNamespaces } from '@/i18n/message-selection'
 import { privateMetadata } from '@/i18n/seo'
 
 import { resolveLocale } from '@/i18n/routing'
@@ -30,7 +30,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <ScopedMessages namespaces={dashboardMessageNamespaces}>
+    <ScopedMessages namespaces={[...dashboardMessageNamespaces, ...trialExpiredMessageNamespaces]}>
       <Box sx={{ minHeight: '100vh' }}>{children}</Box>
     </ScopedMessages>
   )

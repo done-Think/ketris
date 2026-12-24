@@ -111,7 +111,7 @@ describe('AppShell access rules', () => {
   )
 })
 
-describe('AppShell navigation per papel', () => {
+describe('AppShell navigation per role', () => {
   it.each([
     '/dashboard/agenda',
     '/dashboard/contracts',
@@ -179,7 +179,7 @@ describe('AppShell navigation per papel', () => {
     vi.mocked(usePathname).mockReturnValue('/crm')
   })
 
-  it('OWNER vê Dashboard, Perfil da Imobiliária e Financeiro, mas não o Perfil Público do corretor', () => {
+  it('OWNER sees Dashboard, Agency Profile and Finance, but not the broker Public Profile', () => {
     mockSession({ role: 'OWNER' })
 
     renderShell()
@@ -190,20 +190,37 @@ describe('AppShell navigation per papel', () => {
     expect(screen.queryAllByText('Perfil Público')).toHaveLength(0)
   })
 
-  it.each(['OWNER'] as const)('não exibe Visão Geral Imob. na navegação para %s', (role) => {
-    mockSession({ role })
+  it.each(['OWNER'] as const)(
+    'does not show the Agency Overview in the navigation for %s',
+    (role) => {
+      mockSession({ role })
 
-    renderShell()
+      renderShell()
 
-    expect(screen.queryAllByText('Visão Geral Imob.')).toHaveLength(0)
-    expect(
-      screen
-        .getAllByRole('link')
-        .some((link) => link.getAttribute('href') === '/dashboard/agency-overview'),
-    ).toBe(false)
-  })
+      expect(screen.queryAllByText('Visão Geral Imob.')).toHaveLength(0)
+      expect(
+        screen
+          .getAllByRole('link')
+          .some((link) => link.getAttribute('href') === '/dashboard/agency-overview'),
+      ).toBe(false)
+    },
+  )
 
-  it('OWNER também vê Dashboard, Perfil da Imobiliária e Financeiro', () => {
+  it.each(['INDIVIDUAL', 'BROKER', 'AGENCY'] as const)(
+    'moves the plan of a %s account out of the menu and into the profile',
+    (accountType) => {
+      mockSession({ role: 'OWNER', accountType })
+
+      renderShell()
+
+      expect(screen.queryAllByText('Meu plano')).toHaveLength(0)
+      expect(
+        screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/dashboard/plan'),
+      ).toBe(false)
+    },
+  )
+
+  it('OWNER also sees Dashboard, Agency Profile and Finance', () => {
     mockSession({ role: 'OWNER' })
 
     renderShell()
@@ -213,7 +230,7 @@ describe('AppShell navigation per papel', () => {
     expect(screen.getAllByText('Financeiro').length).toBeGreaterThan(0)
   })
 
-  it('AGENT vê o próprio Dashboard, mas não o Perfil da Imobiliária nem o Financeiro, e vê Perfil Público, Pipeline e Contatos', () => {
+  it('AGENT sees the own Dashboard, but not Agency Profile or Finance, and sees Public Profile, Pipeline and Contacts', () => {
     mockSession({ role: 'AGENT' })
 
     renderShell()
@@ -246,7 +263,7 @@ describe('AppShell active nav item', () => {
     return [...new Set(labels)]
   }
 
-  it('marca só o Dashboard como ativo em /dashboard', () => {
+  it('marks only Dashboard as active on /dashboard', () => {
     vi.mocked(usePathname).mockReturnValue('/dashboard')
 
     renderShell()
@@ -254,7 +271,7 @@ describe('AppShell active nav item', () => {
     expect(activeLabels()).toEqual(['Dashboard'])
   })
 
-  it('marca só o Financeiro como ativo em /dashboard/finance, não o Dashboard', () => {
+  it('marks only Finance as active on /dashboard/finance, not Dashboard', () => {
     vi.mocked(usePathname).mockReturnValue('/dashboard/finance')
 
     renderShell()
@@ -262,7 +279,7 @@ describe('AppShell active nav item', () => {
     expect(activeLabels()).toEqual(['Financeiro'])
   })
 
-  it('marca só o Pipeline como ativo em /crm/opportunities/[id]', () => {
+  it('marks only Pipeline as active on /crm/opportunities/[id]', () => {
     vi.mocked(usePathname).mockReturnValue('/crm/opportunities/[id]')
 
     renderShell()
@@ -270,7 +287,7 @@ describe('AppShell active nav item', () => {
     expect(activeLabels()).toEqual(['Pipeline'])
   })
 
-  it('marca só o Contatos como ativo em /crm/contacts, não o Pipeline', () => {
+  it('marks only Contacts as active on /crm/contacts, not Pipeline', () => {
     vi.mocked(usePathname).mockReturnValue('/crm/contacts')
 
     renderShell()
@@ -281,7 +298,7 @@ describe('AppShell active nav item', () => {
   it.each([
     ['/dashboard/team' as const, 'Equipe'],
     ['/dashboard/public-profile/agency' as const, 'Perfil da Imobiliária'],
-  ])('marca somente %s na navegação correspondente', (pathname, label) => {
+  ])('marks only %s in the matching navigation', (pathname, label) => {
     vi.mocked(usePathname).mockReturnValue(pathname)
 
     renderShell()
@@ -293,7 +310,7 @@ describe('AppShell active nav item', () => {
   })
 
   it.each([false, true])(
-    'ativa só o bloco do usuário no perfil pessoal (recolhida: %s)',
+    'activates only the user block on the personal profile (collapsed: %s)',
     (collapsed) => {
       useSidebarPreferencesStore.getState().setCollapsed(collapsed)
       vi.mocked(usePathname).mockReturnValue('/dashboard/profile')
@@ -309,7 +326,7 @@ describe('AppShell active nav item', () => {
     },
   )
 
-  it('remove o destaque do perfil ao voltar para o Dashboard', () => {
+  it('removes the profile highlight when going back to Dashboard', () => {
     vi.mocked(usePathname).mockReturnValue('/dashboard/profile')
     const { rerender } = renderShell()
 

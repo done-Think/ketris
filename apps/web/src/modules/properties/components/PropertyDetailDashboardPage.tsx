@@ -23,20 +23,23 @@ import type {
   DashboardPropertyDetailTab,
   PropertyDetailDashboardPageProps,
 } from '../types/dashboard-property'
-import { extractErrorMessage } from '@shared/utils/error-message'
+import { extractErrorMessage, getApiErrorCode } from '@shared/utils/error-message'
 import { isPropertyNotFound } from '../utils/is-property-not-found'
 import { hasUnmappedAddress } from '../utils/property-adapter'
 import { PropertyQueryFeedback } from './PropertyQueryFeedback'
 import { toDashboardProperty } from '../utils/map-dashboard-property'
 import { DeletePropertyDialog } from './DeletePropertyDialog'
+import { SubscriptionRequiredDialog } from './SubscriptionRequiredDialog'
 import { PropertyDetailHeader } from './PropertyDetailHeader'
 import { PropertyDetailMainPanel } from './PropertyDetailMainPanel'
 import { PropertyDetailSidebar } from './PropertyDetailSidebar'
 import { PropertyDetailTabs } from './PropertyDetailTabs'
+import { isSubscriptionRequired } from '../utils/is-subscription-required'
 
 export function PropertyDetailDashboardPage({
   propertyId,
   renderInstagramPanel,
+  renderSubscriptionActivation,
 }: PropertyDetailDashboardPageProps) {
   const t = useTranslations('properties.detail')
   const renterT = useTranslations('properties.dashboard.renter')
@@ -50,6 +53,7 @@ export function PropertyDetailDashboardPage({
   const isRestrictedViewer = Boolean(restrictedAccess)
   const isReadOnlyViewer = isRestrictedViewer && !restrictedAccess?.canManageProperties
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [subscriptionPropertyId, setSubscriptionPropertyId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<DashboardPropertyDetailTab>('data')
   const propertyQuery = useProperty(propertyId)
   const publishProperty = usePublishProperty()
@@ -86,6 +90,10 @@ export function PropertyDetailDashboardPage({
       await publishProperty.mutateAsync(propertyId)
       enqueueSnackbar(t('publishSuccess'), { variant: 'success' })
     } catch (error) {
+      if (isSubscriptionRequired(getApiErrorCode(error))) {
+        setSubscriptionPropertyId(propertyId)
+        return
+      }
       enqueueSnackbar(
         extractErrorMessage(error, t('publishError'), {
           PLAN_LIMIT_REACHED: createT('planLimitReached'),
@@ -188,6 +196,11 @@ export function PropertyDetailDashboardPage({
           onConfirm={handleDeleteConfirm}
         />
       )}
+      <SubscriptionRequiredDialog
+        propertyId={subscriptionPropertyId}
+        onClose={() => setSubscriptionPropertyId(null)}
+        renderSubscriptionActivation={renderSubscriptionActivation}
+      />
     </Box>
   )
 }

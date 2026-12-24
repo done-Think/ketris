@@ -26,14 +26,19 @@ model Tenant {
   primaryColor   String?
   secondaryColor String?
   // Tipo de conta define o plano cobrado pela plataforma (ver PlatformPlan); a situação define se
-  // a conta entra no MRR. Não há gateway de pagamento: os dois são mantidos pelo super admin.
+  // a conta entra no MRR. O super admin mantém os dois; o pagamento da assinatura no Asaas também
+  // passa a conta de TRIAL para ACTIVE.
   accountType    TenantAccountType @default(AGENCY)
   status         TenantStatus      @default(ACTIVE)
   canceledAt     DateTime?
   trialEndsAt    DateTime?
+  billingExempt  Boolean           @default(false)
+  billingExemptChangedAt   DateTime?
+  billingExemptChangedById String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
+  billingExemptChangedBy        PlatformAdmin?                @relation("TenantBillingExemptChangedBy", fields: [billingExemptChangedById], references: [id], onDelete: SetNull)
   users                         User[]
   properties                    Property[]
   propertyAuditEvents           PropertyAuditEvent[]
@@ -56,6 +61,8 @@ model Tenant {
   faceCheckSettings             FaceCheckSettings?
   faceCheckRateLimits           FaceCheckRateLimit[]
   statusChanges                 TenantStatusChange[]
+  subscription                  TenantSubscription?
+  subscriptionPayments          TenantSubscriptionPayment[]
   platformInvoices              PlatformInvoice[]
 
   crmAuditEvents          CrmAuditEvent[]
@@ -76,6 +83,7 @@ model Tenant {
   reviewReports           ReviewReport[]
   reviewModerations       ReviewModerationDecision[]
 
+  @@index([billingExemptChangedById])
   @@map("tenants")
 }
 
@@ -89,6 +97,7 @@ enum TenantStatus {
   TRIAL
   ACTIVE
   SUSPENDED
+  BLOCKED
   CANCELED
 }
 
@@ -157,6 +166,41 @@ model PlatformPlanChange {
   @@index([accountType, changedAt])
   @@index([changedById])
   @@map("platform_plan_changes")
+}
+
+// Assinatura mensal do Ketris (cobrança da plataforma, não das imobiliárias). Uma por conta.
+// O valor é o monthlyPrice do PlatformPlan no momento da contratação. O webhook do Asaas passa
+// a assinatura para ACTIVE e a conta de TRIAL para ACTIVE, que é o que libera a publicação.
+model TenantSubscription {
+  tenantId              String                   @id
+  accountType           TenantAccountType
+  monthlyPrice          Decimal                  @db.Decimal(12, 2)
+  gatewayCustomerId     String
+  gatewaySubscriptionId String                   @unique
+  status                TenantSubscriptionStatus @default(PENDING)
+  activatedAt           DateTime?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_subscriptions")
+}
+
+model TenantSubscriptionPayment {
+  gatewayPaymentId String   @id
+  tenantId         String
+  receivedAt       DateTime
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("tenant_subscription_payments")
+}
+
+enum TenantSubscriptionStatus {
+  PENDING
+  ACTIVE
 }
 
 enum PlatformInvoiceStatus {
@@ -480,6 +524,7 @@ model PlatformAdmin {
   reviewModerations   ReviewModerationDecision[]
   planChanges         PlatformPlanChange[]
   paidInvoices        PlatformInvoice[]
+  billingExemptTenants Tenant[]                   @relation("TenantBillingExemptChangedBy")
 
   @@map("platform_admins")
 }

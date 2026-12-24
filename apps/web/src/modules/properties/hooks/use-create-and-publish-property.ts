@@ -8,6 +8,7 @@ import type {
   CreateAndPublishPropertyResult,
 } from '../types/dashboard-property'
 import type { SavedProperty } from '../types/property'
+import { getApiErrorCode } from '@shared/utils/error-message'
 import { isRetryableRequestError } from '../utils/is-retryable-request-error'
 import type {
   PropertyInstagramPublicationStatus,
@@ -44,8 +45,13 @@ export function useCreateAndPublishProperty(
       try {
         await publishProperty.mutateAsync(property.id)
         state.websitePublished = true
-      } catch {
-        return { property, website: 'failed', instagram: 'skipped' }
+      } catch (error) {
+        return {
+          property,
+          website: 'failed',
+          websiteErrorCode: getApiErrorCode(error),
+          instagram: 'skipped',
+        }
       }
     }
     if (!instagram || !queueInstagramPublication)

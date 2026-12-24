@@ -18,6 +18,7 @@ function tenant(id: string, total: number | null): ChargedPlatformTenant {
     accountType: 'BROKER',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
     monthlyCharge:
       total === null
@@ -41,7 +42,7 @@ describe('invoicePeriod', () => {
     ['2026-12-10T12:00:00.000Z', '2026-12-01', '2027-01-10'],
     ['2026-12-20T12:00:00.000Z', '2026-12-01', '2027-01-10'],
     ['2026-12-01T02:00:00.000Z', '2026-11-01', '2026-12-10'],
-  ])('emitida em %s fica no mês %s e vence em %s', (issuedAt, referenceMonth, dueDate) => {
+  ])('issued on %s belongs to month %s and is due on %s', (issuedAt, referenceMonth, dueDate) => {
     expect(invoicePeriod(new Date(issuedAt))).toEqual({
       referenceMonth: new Date(`${referenceMonth}T00:00:00.000Z`),
       dueDate: new Date(`${dueDate}T00:00:00.000Z`),
@@ -50,7 +51,7 @@ describe('invoicePeriod', () => {
 })
 
 describe('draftInvoices', () => {
-  it('copia a mensalidade calculada e pula a conta sem plano', () => {
+  it('copies the calculated monthly fee and skips the account without a plan', () => {
     const period = invoicePeriod(new Date('2026-12-01T12:00:00.000Z'))
 
     expect(draftInvoices([tenant('a', 119.97), tenant('b', null)], period)).toEqual([
@@ -70,12 +71,12 @@ describe('draftInvoices', () => {
 })
 
 describe('suspensionCutoff', () => {
-  it('suspende só o que venceu há mais de 10 dias no fuso de São Paulo', () => {
+  it('suspends only what is overdue for more than 3 days in the São Paulo time zone', () => {
     expect(suspensionCutoff(new Date('2026-12-21T12:00:00.000Z'))).toEqual(
-      new Date('2026-12-11T00:00:00.000Z'),
+      new Date('2026-12-18T00:00:00.000Z'),
     )
     expect(suspensionCutoff(new Date('2026-12-21T02:00:00.000Z'))).toEqual(
-      new Date('2026-12-10T00:00:00.000Z'),
+      new Date('2026-12-17T00:00:00.000Z'),
     )
   })
 })
@@ -96,7 +97,7 @@ describe('toPlatformInvoiceResponse', () => {
     ['2026-12-10T12:00:00.000Z', 'OPEN', false],
     ['2026-12-11T12:00:00.000Z', 'OPEN', true],
     ['2026-12-11T12:00:00.000Z', 'PAID', false],
-  ] as const)('em %s, fatura %s fica vencida = %s', (now, status, overdue) => {
+  ] as const)('on %s, invoice %s is overdue = %s', (now, status, overdue) => {
     expect(toPlatformInvoiceResponse({ ...invoice, status }, new Date(now)).overdue).toBe(overdue)
   })
 })

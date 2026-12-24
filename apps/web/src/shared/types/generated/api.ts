@@ -199,6 +199,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/auth/blocked-contact': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Envia uma mensagem de uma conta bloqueada para a equipe Ketris
+     * @description Aceita uma mensagem por usuário a cada 24 horas. O e-mail vai para SUPPORT_EMAIL com o e-mail do usuário como resposta. Se o provedor de e-mail falhar (502), a cota volta e a pessoa pode tentar de novo.
+     */
+    post: operations['postAuthBlockedContact']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/auth/email-change/verify': {
     parameters: {
       query?: never
@@ -270,7 +290,7 @@ export interface paths {
     put?: never
     /**
      * Autentica um usuário por e-mail e senha
-     * @description Após validar a senha, retorna os dados do usuário e tokens, ou as contas disponíveis quando é necessário selecionar tenantId. O fluxo de e-mail pendente exige confirmação antes do acesso. Mensagem de erro deliberadamente genérica para não permitir enumeração de e-mails cadastrados.
+     * @description Após validar a senha, retorna os dados do usuário e tokens, ou as contas disponíveis quando é necessário selecionar tenantId. O fluxo de e-mail pendente exige confirmação antes do acesso. Uma conta bloqueada pela equipe responde ACCOUNT_BLOCKED com um contactToken para POST /auth/blocked-contact, sem tokens de sessão. Mensagem de erro deliberadamente genérica para não permitir enumeração de e-mails cadastrados.
      */
     post: operations['postAuthLogin']
     delete?: never
@@ -883,7 +903,7 @@ export interface paths {
     put?: never
     /**
      * Avalia a imobiliária no período aberto do contrato
-     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota e o comentário como de inquilino ou de proprietário, sem o nome. Comentário com telefone, e-mail, CPF, link ou palavrão deixa a avaliação inteira aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.
+     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota como de inquilino ou de proprietário, sem o nome.
      */
     post: operations['postContractsByIdReview']
     delete?: never
@@ -891,7 +911,7 @@ export interface paths {
     head?: never
     /**
      * Edita a própria avaliação da imobiliária no período atual
-     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo, enquanto a moderação não tiver decidido sobre ela e sem contestação aberta. canEdit diz se a edição ainda é possível. O comentário editado passa de novo pelo filtro.
+     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo.
      */
     patch: operations['patchContractsByIdReview']
     trace?: never
@@ -2952,29 +2972,9 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de uma imobiliária
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/agencies/{id}/reviews.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceAgenciesById']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/marketplace/agencies/{id}/reviews': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Comentários públicos das avaliações de uma imobiliária
-     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
-     */
-    get: operations['getMarketplaceAgenciesByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -3012,29 +3012,9 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de um corretor
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/brokers/{id}/reviews.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceBrokersById']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/marketplace/brokers/{id}/reviews': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Comentários públicos das avaliações de um corretor
-     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
-     */
-    get: operations['getMarketplaceBrokersByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -3326,26 +3306,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/marketplace/reviews/{id}/reports': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Denuncia um comentário público
-     * @description Rota pública, sem login. A denúncia entra na fila de moderação e não tira o comentário do ar. Guarda só um hash do endereço de quem denunciou: a mesma pessoa denunciando de novo a mesma avaliação recebe 202 e não conta outra vez. Limite de 5 denúncias por hora por endereço.
-     */
-    post: operations['postMarketplaceReviewsByIdReports']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/marketplace/stats': {
     parameters: {
       query?: never
@@ -3594,86 +3554,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/platform/review-moderation': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Fila de moderação das avaliações
-     * @description Admins da plataforma ADMIN e ADMIN_AGENT. status=pending: avaliações seguradas pelo filtro, respostas seguradas de avaliações aprovadas, contestações abertas e denúncias não resolvidas, uma linha por visita (a avaliação da imobiliária e a do corretor feitas pelo mesmo convite juntas; avaliação de contrato sozinha), das mais antigas para as mais novas. reviewId é o da avaliação da imobiliária; subjects lista cada avaliado do grupo e reasons junta os motivos de todos. status=decided: grupos com decisão, da decisão mais nova para a mais antiga. Só avaliações publicadas; lista todas as imobiliárias.
-     */
-    get: operations['getPlatformReviewModeration']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/platform/review-moderation/{reviewId}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Detalhe de uma avaliação para a moderação
-     * @description Aceita o id de qualquer avaliação do grupo e devolve o grupo da visita a partir da avaliação da imobiliária. Traz o nome de quem avaliou (só a moderação vê), o comentário inteiro com os motivos do filtro, a origem (visita ou contrato, com a situação dela em source.status), a resposta, a contestação, as denúncias agrupadas por motivo e o histórico de decisões da avaliação principal, e as ações possíveis para o grupo. group traz cada avaliação do grupo com a própria resposta, contestação, denúncias, decisões e as ações sobre a resposta dela.
-     */
-    get: operations['getPlatformReviewModerationByReviewId']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/platform/review-moderation/{reviewId}/decisions': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Registra a decisão da moderação
-     * @description APPROVE publica uma avaliação segurada; KEEP mantém no ar e recusa a contestação e as denúncias; HIDE_COMMENT oculta só o comentário (a nota continua na média); REMOVE tira a avaliação do perfil e da média; APPROVE_REPLY e REMOVE_REPLY decidem a resposta segurada. APPROVE, KEEP e APPROVE_REPLY exigem o motivo NO_VIOLATION; as demais, um motivo de violação. APPROVE, KEEP, HIDE_COMMENT e REMOVE valem para o grupo da visita inteiro (imobiliária e corretor); HIDE_COMMENT e REMOVE também tiram a resposta que aguardava moderação. APPROVE_REPLY e REMOVE_REPLY valem só para a resposta da avaliação do reviewId. Na mesma transação: grava uma decisão por avaliação com o moderador e a data, muda o estado, fecha as contestações e resolve as denúncias; se qualquer avaliação do grupo mudou desde a leitura, nada é gravado. Depois avisa quem avaliou uma vez, cada avaliado que passa a ver a avaliação pela primeira vez e quem contestou.
-     */
-    post: operations['postPlatformReviewModerationByReviewIdDecisions']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/platform/review-moderation/summary': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Quantas avaliações aguardam moderação
-     * @description Total da fila pendente, usado no item "Moderação" do menu da plataforma.
-     */
-    get: operations['getPlatformReviewModerationSummary']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/platform/system/health': {
     parameters: {
       query?: never
@@ -3803,6 +3683,26 @@ export interface paths {
     get: operations['getPlatformTenantsByIdUsers']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/webhooks/asaas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Webhook do Asaas para a assinatura do Ketris
+     * @description Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Uma conta atrasada (SUSPENDED) volta a ACTIVE e as faturas internas vencidas ficam pagas. Outros eventos, pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.
+     */
+    post: operations['postPlatformWebhooksAsaas']
     delete?: never
     options?: never
     head?: never
@@ -4014,50 +3914,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/reviews/{id}/dispute': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Pede à Ketris a remoção de uma avaliação recebida (contestação)
-     * @description Uma contestação por avaliação. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor ou o gestor. A avaliação continua publicada até a decisão da moderação e, enquanto a contestação está aberta, quem avaliou não consegue editá-la. Quem contestou recebe a decisão no sino e por e-mail.
-     */
-    post: operations['postReviewsByIdDispute']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/reviews/{id}/reply': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Responde em público uma avaliação recebida
-     * @description Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.
-     */
-    post: operations['postReviewsByIdReply']
-    delete?: never
-    options?: never
-    head?: never
-    /**
-     * Edita a resposta pública dentro de 7 dias
-     * @description Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.
-     */
-    patch: operations['patchReviewsByIdReply']
-    trace?: never
-  }
   '/reviews/invitations/{token}': {
     parameters: {
       query?: never
@@ -4073,7 +3929,7 @@ export interface paths {
     put?: never
     /**
      * Avalia o corretor e a imobiliária da visita
-     * @description Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário aparece no perfil público da imobiliária e do corretor, sem o nome de quem avaliou. Com telefone, e-mail, CPF, link ou palavrão, as duas avaliações (nota e comentário) ficam aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.
+     * @description Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.
      */
     post: operations['postReviewsInvitationsByToken']
     delete?: never
@@ -4081,29 +3937,9 @@ export interface paths {
     head?: never
     /**
      * Edita a avaliação da visita dentro de 7 dias
-     * @description Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio e enquanto a moderação não tiver decidido sobre elas e nenhuma tiver contestação aberta. O comentário editado passa de novo pelo filtro.
+     * @description Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.
      */
     patch: operations['patchReviewsInvitationsByToken']
-    trace?: never
-  }
-  '/reviews/received': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Lista as avaliações recebidas pela imobiliária ou pelo corretor logado
-     * @description subject=agency: só o gestor (OWNER), com as avaliações da imobiliária e as de todos os corretores dela (subjectType e subjectName dizem quem foi avaliado). subject=broker: só as avaliações do próprio usuário. permissions diz, em cada linha, o que quem pede pode fazer: o gestor contesta qualquer uma e responde a de corretor só quando o corretor está inativo; a resposta só é editada por quem a escreveu. Mostra só as avaliações que contam na nota (aprovadas ou com o comentário ocultado pela moderação); as que aguardam moderação ou foram removidas não aparecem. filter=unanswered traz os comentários publicados ainda sem resposta; filter=disputed, as contestadas. Mais novas primeiro, paginadas.
-     */
-    get: operations['getReviewsReceived']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
     trace?: never
   }
   '/session/logout': {
@@ -4321,6 +4157,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/tenants/current/access': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Situação do teste grátis da própria conta (qualquer usuário da conta) */
+    get: operations['getTenantsCurrentAccess']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/tenants/current/plan': {
     parameters: {
       query?: never
@@ -4332,6 +4185,44 @@ export interface paths {
     get: operations['getTenantsCurrentPlan']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tenants/current/plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Planos cadastrados para comparar; marca o plano do tipo de conta (só OWNER) */
+    get: operations['getTenantsCurrentPlans']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tenants/current/subscription': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Situação da assinatura do Ketris da própria conta (só OWNER) */
+    get: operations['getTenantsCurrentSubscription']
+    put?: never
+    /**
+     * Assina o plano do tipo de conta com Pix ou cartão (só OWNER)
+     * @description Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta só fica ativa quando o webhook do Asaas confirma o pagamento.
+     */
+    post: operations['postTenantsCurrentSubscription']
     delete?: never
     options?: never
     head?: never
@@ -4649,6 +4540,16 @@ export interface components {
         contentType: 'image/jpeg' | 'image/webp'
         url: string
       }
+    }
+    BlockedContactRequest: {
+      /** @description contactToken devolvido pelo login com outcome ACCOUNT_BLOCKED (vale 15 minutos). */
+      contactToken: string
+      message: string
+      subject: string
+    }
+    BlockedContactResponse: {
+      /** @enum {boolean} */
+      sent: true
     }
     BrokerListingSummary: {
       city: string | null
@@ -5191,14 +5092,10 @@ export interface components {
       contract: components['schemas']['Contract']
     }
     ContractReview: {
-      canEdit: boolean
       comment: string | null
-      commentPublic: boolean
       createdAt: string
       editableUntil: string
       id: string
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
       score: number | null
       scores: {
         /** @enum {string} */
@@ -6133,7 +6030,6 @@ export interface components {
       }
       canEdit: boolean
       comment: string | null
-      commentPublic: boolean
       criteria: {
         agency: (
           | 'QUALITY'
@@ -6157,8 +6053,6 @@ export interface components {
         )[]
       }
       editableUntil: string | null
-      /** @enum {string|null} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED' | null
       propertyLabel: string | null
       recipientName: string
       reviewableUntil: string
@@ -6478,6 +6372,7 @@ export interface components {
       /** @description Totais por situação, com a busca e o tipo aplicados. */
       statusCounts: {
         ACTIVE: number
+        BLOCKED: number
         CANCELED: number
         SUSPENDED: number
         TRIAL: number
@@ -6546,6 +6441,12 @@ export interface components {
           }[]
         }
       | components['schemas']['PendingEmailVerificationResponse']
+      | {
+          /** @description Token de 15 minutos para POST /auth/blocked-contact. */
+          contactToken: string
+          /** @enum {string} */
+          outcome: 'ACCOUNT_BLOCKED'
+        }
     LogoutRequest: {
       refreshToken: string
     }
@@ -7022,7 +6923,7 @@ export interface components {
       invoice: components['schemas']['PlatformInvoice']
       tenant: components['schemas']['PlatformTenant']
     }
-    /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários. */
+    /** @description Mensalidade calculada pelo plano do tipo de conta e pelo uso atual (só na listagem). null para o tenant de sistema dos locatários e para conta isenta. */
     MonthlyCharge: {
       basePrice: number
       extraAmount: number
@@ -7064,9 +6965,6 @@ export interface components {
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
       | 'REVIEW_INVITATION'
       | 'CONTRACT_REVIEW_OPEN'
-      | 'REVIEW_RECEIVED'
-      | 'REVIEW_DISPUTE_DECIDED'
-      | 'REVIEW_MODERATED'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -7272,7 +7170,7 @@ export interface components {
       referenceDate: string
       suspendedAccounts: number
       trialAccounts: number
-      /** @description Contas em teste que terminam nos próximos 7 dias. */
+      /** @description Contas em teste vencidas nos últimos 30 dias, que continuam em teste, e as que terminam nos próximos 3 dias, da data de fim mais antiga para a mais nova. */
       trialsEndingSoon: components['schemas']['TrialTenant'][]
     }
     PlatformGrowthMonth: {
@@ -7370,6 +7268,11 @@ export interface components {
        * @enum {string}
        */
       accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      /**
+       * @description true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).
+       * @example false
+       */
+      billingExempt: boolean
       /** @description ISO 8601. Preenchido quando a situação passa a CANCELED. */
       canceledAt: string | null
       /**
@@ -7386,7 +7289,7 @@ export interface components {
        * @example ACTIVE
        * @enum {string}
        */
-      status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+      status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
     }
     /** @enum {string} */
     ProfileMediaTarget: 'broker-avatar' | 'broker-banner' | 'agency-logo' | 'agency-banner'
@@ -7820,29 +7723,6 @@ export interface components {
       average: number
       count: number
     } | null
-    PublicReviewComment: {
-      comment: string
-      createdAt: string
-      edited: boolean
-      id: string
-      reply: {
-        /** @enum {string} */
-        author: 'AGENCY' | 'BROKER'
-        body: string
-        createdAt: string
-      } | null
-      /** @enum {string|null} */
-      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
-      score: number | null
-      /** @enum {string} */
-      sourceType: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
-    }
-    PublicReviewCommentsPage: {
-      items: components['schemas']['PublicReviewComment'][]
-      page: number
-      pageSize: number
-      total: number
-    }
     PublicReviewSummary: {
       average: number
       count: number
@@ -7868,34 +7748,6 @@ export interface components {
     }
     RatedBrokerProfile: components['schemas']['PublicBrokerProfile'] & {
       rating: components['schemas']['PublicRating']
-    }
-    ReceivedReview: {
-      comment: string | null
-      commentHidden: boolean
-      commentPublic: boolean
-      createdAt: string
-      dispute: components['schemas']['ReviewDispute']
-      id: string
-      permissions: {
-        dispute: boolean
-        editReply: boolean
-        reply: boolean
-      }
-      reply: components['schemas']['ReviewReply']
-      /** @enum {string|null} */
-      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
-      score: number | null
-      /** @enum {string} */
-      sourceType: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
-      subjectName: string
-      /** @enum {string} */
-      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
-    }
-    ReceivedReviewsPage: {
-      items: components['schemas']['ReceivedReview'][]
-      page: number
-      pageSize: number
-      total: number
     }
     RecordAgendaEventOutcomeRequest: {
       notes?: string
@@ -8102,200 +7954,6 @@ export interface components {
     }
     /** @enum {string} */
     ReviewCriterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
-    ReviewDispute: {
-      createdAt: string
-      decidedAt: string | null
-      details: string
-      /** @enum {string|null} */
-      outcome: 'ACCEPTED' | 'REJECTED' | null
-      /** @enum {string} */
-      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    } | null
-    ReviewDisputeRequest: {
-      details: string
-      /** @enum {string} */
-      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    }
-    ReviewDisputeResponse: {
-      dispute: components['schemas']['ReviewDispute']
-    }
-    ReviewModerationDecision: {
-      /** @enum {string} */
-      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
-      createdAt: string
-      id: string
-      moderatorName: string
-      note: string | null
-      /** @enum {string} */
-      previousStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
-      /** @enum {string} */
-      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    } | null
-    ReviewModerationDecisionRequest: {
-      /** @enum {string} */
-      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
-      note?: string | null
-      /** @enum {string} */
-      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    }
-    ReviewModerationDecisionResult: {
-      decision: components['schemas']['ReviewModerationDecision']
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
-    }
-    ReviewModerationDetail: {
-      allowedActions: (
-        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
-      )[]
-      authorName: string | null
-      comment: string | null
-      /** @enum {string} */
-      commentVisibility: 'TENANT_ONLY' | 'PUBLIC'
-      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
-      createdAt: string
-      decisions: components['schemas']['ReviewModerationDecision'][]
-      dispute: components['schemas']['ReviewDispute']
-      group: components['schemas']['ReviewModerationGroupMember'][]
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
-      pendingReports: number
-      reply: components['schemas']['ReviewModerationReply']
-      reports: components['schemas']['ReviewModerationReportGroup'][]
-      /** @enum {string|null} */
-      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
-      reviewId: string
-      score: number | null
-      scores: {
-        criterion: string
-        score: number
-      }[]
-      source: {
-        label: string | null
-        occurredAt: string | null
-        status: components['schemas']['ReviewModerationSourceStatus'] & unknown
-        /** @enum {string} */
-        type: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
-      }
-      subjectName: string
-      /** @enum {string} */
-      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
-      tenantName: string
-      updatedAt: string
-    }
-    ReviewModerationGroupMember: components['schemas']['ReviewModerationSubject'] & {
-      allowedActions: (
-        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
-      )[]
-      decisions: components['schemas']['ReviewModerationDecision'][]
-      dispute: components['schemas']['ReviewDispute']
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
-      pendingReports: number
-      reply: components['schemas']['ReviewModerationReply']
-      reports: components['schemas']['ReviewModerationReportGroup'][]
-    }
-    ReviewModerationQueueItem: {
-      excerpt: string | null
-      lastDecision: components['schemas']['ReviewModerationDecision']
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
-      reasons: (
-        | {
-            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
-            /** @enum {string} */
-            kind: 'FILTER'
-          }
-        | {
-            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
-            /** @enum {string} */
-            kind: 'REPLY_FILTER'
-          }
-        | {
-            /** @enum {string} */
-            kind: 'DISPUTE'
-            /** @enum {string} */
-            reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-          }
-        | {
-            count: number
-            /** @enum {string} */
-            kind: 'REPORTS'
-            reasons: ('OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC')[]
-          }
-      )[]
-      /** @enum {string|null} */
-      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
-      reviewId: string
-      score: number | null
-      since: string
-      subjectName: string
-      subjects: components['schemas']['ReviewModerationSubject'][]
-      /** @enum {string} */
-      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
-      tenantName: string
-    }
-    ReviewModerationQueuePage: {
-      items: components['schemas']['ReviewModerationQueueItem'][]
-      page: number
-      pageSize: number
-      total: number
-    }
-    ReviewModerationReply: {
-      body: string
-      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'REMOVED'
-      updatedAt: string
-    } | null
-    ReviewModerationReportGroup: {
-      count: number
-      details: string[]
-      /** @enum {string} */
-      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    }
-    /** @enum {string} */
-    ReviewModerationSourceStatus:
-      | 'CONFIRMED'
-      | 'PENDING'
-      | 'RESCHEDULE'
-      | 'CANCELLED'
-      | 'COMPLETED'
-      | 'NO_SHOW'
-      | 'DRAFT'
-      | 'IN_REVIEW'
-      | 'AWAITING_SIGNATURE'
-      | 'SIGNED'
-      | 'ACTIVE'
-      | 'CLOSED'
-      | 'CANCELED'
-    ReviewModerationSubject: {
-      reviewId: string
-      subjectName: string
-      /** @enum {string} */
-      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
-    }
-    ReviewModerationSummary: {
-      pending: number
-    }
-    ReviewReply: {
-      body: string
-      createdAt: string
-      editableUntil: string
-      /** @enum {string} */
-      moderationStatus: 'APPROVED' | 'PENDING' | 'REMOVED'
-      updatedAt: string
-    } | null
-    ReviewReplyRequest: {
-      body: string
-    }
-    ReviewReplyResponse: {
-      reply: components['schemas']['ReviewReply']
-    }
-    ReviewReportRequest: {
-      details?: string | null
-      /** @enum {string} */
-      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
-    }
     ReviewScore: {
       criterion: components['schemas']['ReviewCriterion']
       score: number
@@ -8421,6 +8079,15 @@ export interface components {
       /** Format: uuid */
       requestId: string
     }
+    StartTenantSubscriptionRequest: {
+      /** @enum {string} */
+      paymentMethod: 'PIX' | 'CREDIT_CARD'
+    }
+    StartTenantSubscriptionResponse: {
+      cardCheckout: components['schemas']['SubscriptionCardCheckout']
+      pix: components['schemas']['SubscriptionPix']
+      subscription: components['schemas']['TenantSubscription']
+    }
     SubmitInquiryRequest: {
       /**
        * Format: email
@@ -8444,6 +8111,38 @@ export interface components {
         /** @enum {string} */
         status: 'SENT'
       }
+    }
+    /** @description null no Pix ou enquanto o Asaas ainda não gerou a mensalidade. */
+    SubscriptionCardCheckout: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      paymentId: string
+      /** @description Página do Asaas onde a pessoa digita o cartão. Os dados não passam pelo Ketris. */
+      url: string
+      value: number
+    } | null
+    /** @description null no cartão ou enquanto o Asaas ainda não gerou a mensalidade. */
+    SubscriptionPix: {
+      /** @example 2026-12-17 */
+      dueDate: string
+      /** @description Imagem PNG do QR Code em base64. */
+      encodedImage: string
+      expirationDate: string
+      /** @description Pix copia e cola. */
+      payload: string
+      paymentId: string
+      value: number
+    } | null
+    SubscriptionWebhookEvent: {
+      event: string
+      payment?: {
+        id: string
+        subscription?: string | null
+      } | null
+    }
+    SubscriptionWebhookResponse: {
+      /** @enum {boolean} */
+      received: true
     }
     SystemHealthResponse: {
       /** @description ISO 8601 */
@@ -8553,6 +8252,36 @@ export interface components {
       opportunities: number
       properties: number
     }
+    TenantAccessResponse: {
+      access: {
+        /** @description true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só acessam o plano até o pagamento ser confirmado. */
+        suspended: boolean
+        /** @description ISO 8601: fim do teste grátis; null fora do teste. */
+        trialEndsAt: string | null
+        /** @description true quando a conta continua em teste e a data de fim já passou: o uso fica bloqueado até o plano ser ativado. */
+        trialExpired: boolean
+      }
+    }
+    TenantPlanOption: {
+      /**
+       * @description Tipo de conta: define o plano cobrado (pessoa física, corretor ou imobiliária).
+       * @example AGENCY
+       * @enum {string}
+       */
+      accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+      /** @description true no plano do tipo de conta do tenant: é o único que ele pode assinar. */
+      current: boolean
+      /** @example 9.99 */
+      extraUnitPrice: number
+      includedUnits: number
+      /** @example 99.99 */
+      monthlyPrice: number
+      /** @enum {string} */
+      usageUnit: 'PROPERTIES' | 'BROKERS'
+    }
+    TenantPlanOptionsResponse: {
+      plans: components['schemas']['TenantPlanOption'][]
+    }
     TenantPlanResponse: {
       plan: {
         /**
@@ -8561,6 +8290,11 @@ export interface components {
          * @enum {string}
          */
         accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
+        /**
+         * @description true para conta interna isenta: sem cobrança, sem bloqueio e sem limite do plano.
+         * @example false
+         */
+        billingExempt: boolean
         capacity: components['schemas']['PlanCapacity']
         /** @example 9.99 */
         extraUnitPrice: number
@@ -8572,7 +8306,7 @@ export interface components {
          * @example ACTIVE
          * @enum {string}
          */
-        status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+        status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
       }
     }
     TenantPropertiesResponse: {
@@ -8704,6 +8438,21 @@ export interface components {
       id: string
       name: string
     }
+    TenantSubscription: {
+      /** @description true quando a conta pode publicar imóveis (conta ACTIVE). */
+      active: boolean
+      monthlyPrice: number | null
+      /** @description false quando o pagamento está desligado ou sem configuração. */
+      paymentAvailable: boolean
+      /**
+       * @description NONE: nunca assinou. PENDING: assinatura criada, ainda não paga.
+       * @enum {string}
+       */
+      status: 'NONE' | 'PENDING' | 'ACTIVE'
+    }
+    TenantSubscriptionResponse: {
+      subscription: components['schemas']['TenantSubscription']
+    }
     TenantSummary: {
       /**
        * @description ISO 8601
@@ -8736,6 +8485,8 @@ export interface components {
       reason: string
     }
     TrialTenant: components['schemas']['PlatformTenant'] & {
+      /** @description true quando o teste já venceu e a conta continua em teste. */
+      expired: boolean
       /** @description ISO 8601: fim do teste grátis. */
       trialEndsAt: string
     }
@@ -8887,11 +8638,16 @@ export interface components {
        */
       accountType: 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
       /**
+       * @description Conta interna isenta: sem fatura, sem bloqueio no fim do teste ou por atraso, fora do MRR e sem limite do plano. Omitido mantém o valor atual.
+       * @example false
+       */
+      billingExempt?: boolean
+      /**
        * @description Situação da conta na plataforma. Só ACTIVE é cobrada.
        * @example ACTIVE
        * @enum {string}
        */
-      status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+      status: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
     }
     UpdateTenantAccountResponse: {
       tenant: components['schemas']['PlatformTenant']
@@ -9041,7 +8797,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9091,7 +8847,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9141,7 +8897,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9195,7 +8951,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9267,7 +9023,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O responsável já tem outro evento agendado nesse horário. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O responsável já tem outro evento agendado nesse horário. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9319,7 +9075,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9393,7 +9149,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9467,7 +9223,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9541,7 +9297,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado (AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER (AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9615,7 +9371,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9676,7 +9432,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -9730,8 +9486,89 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postAuthBlockedContact: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['BlockedContactRequest']
+      }
+    }
+    responses: {
+      /** @description Mensagem enviada. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BlockedContactResponse']
+        }
+      }
+      /** @description Corpo da requisição inválido (falha de validação Zod). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description contactToken inválido ou expirado (`BLOCKED_CONTACT_TOKEN_INVALID`). */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não está mais bloqueada (`ACCOUNT_NOT_BLOCKED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Uma mensagem já foi enviada nas últimas 24 horas (`BLOCKED_CONTACT_LIMIT_REACHED`) ou limite por endereço (`RATE_LIMIT_EXCEEDED`). Retry-After indica quando tentar de novo. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O provedor de e-mail falhou (`EMAIL_DELIVERY_FAILED`). */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contato com a equipe não configurado (`SUPPORT_CONTACT_NOT_CONFIGURED`) ou limite indisponível (`AUTH_RATE_LIMIT_UNAVAILABLE`). */
+      503: {
         headers: {
           [name: string]: unknown
         }
@@ -10628,7 +10465,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10691,7 +10528,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10761,7 +10598,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10831,7 +10668,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10905,7 +10742,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -10975,7 +10812,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11047,7 +10884,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail já utilizado no tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11118,7 +10955,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11190,7 +11027,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Oportunidade não aceita ou já tem contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Oportunidade não aceita ou já tem contrato. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11242,7 +11079,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11316,7 +11153,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11390,7 +11227,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11464,7 +11301,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11538,7 +11375,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11612,7 +11449,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11694,7 +11531,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11773,7 +11610,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11856,7 +11693,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Autorização expirada ou dados do contrato alterados após o início do envio. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -11938,7 +11775,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12008,7 +11845,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12093,7 +11930,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12177,7 +12014,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail diferente da parte, vínculo com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12252,7 +12089,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Esta parte já assinou o contrato, ou a última assinatura ativaria um segundo contrato no imóvel (`CONTRACT_PROPERTY_HAS_ACTIVE_CONTRACT`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12326,7 +12163,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12400,7 +12237,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12452,7 +12289,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12526,7 +12363,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12600,7 +12437,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED), a moderação já decidiu sobre a avaliação ou há contestação aberta sobre ela (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12683,7 +12520,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12753,7 +12590,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado do contrato ou assinaturas impedem a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12816,7 +12653,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12857,7 +12694,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12907,7 +12744,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12961,7 +12798,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe um contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe um contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13013,7 +12850,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13065,7 +12902,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13130,7 +12967,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Já existe outro contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Já existe outro contato com este e-mail neste tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13203,7 +13040,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13277,7 +13114,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13360,7 +13197,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Outcome already recorded. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Outcome already recorded. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13409,7 +13246,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13472,7 +13309,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13524,7 +13361,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13589,7 +13426,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13663,7 +13500,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Conflicting link or duplicate contact email. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Conflicting link or duplicate contact email. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13737,7 +13574,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O lead já foi convertido em oportunidade. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O lead já foi convertido em oportunidade. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13810,7 +13647,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13884,7 +13721,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Request identifier conflict. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13955,7 +13792,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14027,7 +13864,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14079,7 +13916,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14140,7 +13977,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14205,7 +14042,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Transição de status inválida para o funil (INVALID_STATUS_TRANSITION) ou o status mudou depois de lido, por outra edição ao mesmo tempo (OPPORTUNITY_STATUS_CHANGED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14257,7 +14094,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14322,7 +14159,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14395,7 +14232,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14460,7 +14297,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: INVALID_STATUS_TRANSITION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A oportunidade não está num status respondível (DRAFT ou ACCEPTED: OPPORTUNITY_NOT_ANSWERABLE) ou a ação levaria a uma transição inválida (ex.: ACCEPT ou REJECT numa REJECTED: INVALID_STATUS_TRANSITION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14534,7 +14371,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14615,7 +14452,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14706,7 +14543,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14756,7 +14593,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14806,7 +14643,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -14881,7 +14718,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -16770,7 +16607,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -16908,7 +16745,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17024,7 +16861,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17141,7 +16978,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17265,7 +17102,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17402,7 +17239,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17519,7 +17356,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17647,7 +17484,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17764,7 +17601,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17881,7 +17718,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -17998,7 +17835,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18111,7 +17948,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18233,7 +18070,7 @@ export interface operations {
           'application/json': components['schemas']['FaceCheckError']
         }
       }
-      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Validation, authorization, expired evidence, busy operation or unavailable dependency. Errors contain no biometric data. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18345,7 +18182,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18417,7 +18254,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18478,7 +18315,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18537,7 +18374,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_HAS_MOVEMENT ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18611,7 +18448,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_LOCKED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18685,7 +18522,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_ALREADY_SETTLED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18746,7 +18583,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18820,7 +18657,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_ALREADY_SETTLED, CHARGE_NOTHING_TO_WAIVE ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18894,7 +18731,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_ALREADY_SETTLED, CHARGE_RECEIPT_UPLOAD_EXPIRED ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -18977,7 +18814,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_NOT_PAID ou CHARGE_CONCURRENT_CHANGE. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19051,7 +18888,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CHARGE_ALREADY_SETTLED. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CHARGE_ALREADY_SETTLED. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19122,7 +18959,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19202,7 +19039,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19252,7 +19089,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19315,7 +19152,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19376,7 +19213,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19440,7 +19277,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19502,7 +19339,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19563,7 +19400,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19626,7 +19463,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19689,7 +19526,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19788,7 +19625,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19851,7 +19688,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -19950,7 +19787,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20013,7 +19850,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20121,7 +19958,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20202,7 +20039,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20281,7 +20118,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20364,7 +20201,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20442,7 +20279,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20524,7 +20361,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20611,7 +20448,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20699,7 +20536,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O estado da vistoria ou do contrato impede a operação. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20758,7 +20595,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -20811,7 +20648,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21093,7 +20930,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21165,7 +21002,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21263,7 +21100,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21352,7 +21189,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description INSTAGRAM_RETRY_UNAVAILABLE: o estado atual não permite nova tentativa segura. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description INSTAGRAM_RETRY_UNAVAILABLE: o estado atual não permite nova tentativa segura. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21436,7 +21273,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail divergente, vínculo existente com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail divergente, vínculo existente com outro usuário ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21476,6 +21313,13 @@ export interface operations {
       }
       /** @description Arquivo não encontrado ou fora do escopo. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
         headers: {
           [name: string]: unknown
         }
@@ -21543,7 +21387,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21608,7 +21452,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21680,7 +21524,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Prestador idêntico está inativo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Prestador idêntico está inativo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21754,7 +21598,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Dados duplicados ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Dados duplicados ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21815,7 +21659,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21874,7 +21718,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21937,7 +21781,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -21989,7 +21833,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22039,7 +21883,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22104,7 +21948,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22270,7 +22114,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Estado invalido ou alteracao concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Estado invalido ou alteracao concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22322,7 +22166,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22387,7 +22231,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Chamado encerrado, arquivado ou alterado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Chamado encerrado, arquivado ou alterado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22479,7 +22323,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Autorização expirada, chamado encerrado ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Autorização expirada, chamado encerrado ou alteração concorrente. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22553,7 +22397,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Chamado não permite anexos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Chamado não permite anexos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22627,7 +22471,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22683,7 +22527,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Chamado já está resolvido ou fechado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Chamado já está resolvido ou fechado. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22735,7 +22579,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22809,7 +22653,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A pessoa já avaliou este chamado (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A pessoa já avaliou este chamado (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22883,7 +22727,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22984,61 +22828,6 @@ export interface operations {
       }
     }
   }
-  getMarketplaceAgenciesByIdReviews: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-      }
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Página de comentários públicos. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PublicReviewCommentsPage']
-        }
-      }
-      /** @description Parâmetros inválidos. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Perfil inexistente ou não publicado. */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
   getMarketplaceBrokers: {
     parameters: {
       query?: {
@@ -23120,61 +22909,6 @@ export interface operations {
       }
     }
   }
-  getMarketplaceBrokersByIdReviews: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-      }
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Página de comentários públicos. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PublicReviewCommentsPage']
-        }
-      }
-      /** @description Parâmetros inválidos. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Perfil inexistente ou não publicado. */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
   getMarketplaceFavorites: {
     parameters: {
       query?: never
@@ -23205,7 +22939,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23266,7 +23000,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23325,7 +23059,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23418,7 +23152,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23483,7 +23217,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description The handle is already assigned or the profile is not published. The previous address remains unchanged. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description The handle is already assigned or the profile is not published. The previous address remains unchanged. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23546,7 +23280,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Publish the profile before checking or editing its address. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Publish the profile before checking or editing its address. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23596,7 +23330,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23659,7 +23393,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23718,7 +23452,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23786,7 +23520,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23836,7 +23570,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23899,7 +23633,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -23958,7 +23692,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24026,7 +23760,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24089,7 +23823,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24302,69 +24036,6 @@ export interface operations {
       }
     }
   }
-  postMarketplaceReviewsByIdReports: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReviewReportRequest']
-      }
-    }
-    responses: {
-      /** @description Denúncia recebida. */
-      202: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Motivo inválido ou detalhe acima de 500 caracteres. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Comentário inexistente, que não está público ou de um avaliado sem perfil publicado (REVIEW_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Mais de 5 denúncias na última hora (REVIEW_REPORT_RATE_LIMITED). */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
   getMarketplaceStats: {
     parameters: {
       query?: never
@@ -24427,7 +24098,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24468,7 +24139,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24522,7 +24193,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -24574,7 +24245,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -25179,263 +24850,6 @@ export interface operations {
       }
     }
   }
-  getPlatformReviewModeration: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-        status?: 'pending' | 'decided'
-      }
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Página da fila. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewModerationQueuePage']
-        }
-      }
-      /** @description Parâmetros inválidos. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  getPlatformReviewModerationByReviewId: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        reviewId: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Detalhe da avaliação. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewModerationDetail']
-        }
-      }
-      /** @description Identificador inválido. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  postPlatformReviewModerationByReviewIdDecisions: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        reviewId: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReviewModerationDecisionRequest']
-      }
-    }
-    responses: {
-      /** @description Decisão registrada. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewModerationDecisionResult']
-        }
-      }
-      /** @description Corpo inválido ou motivo incompatível com a ação (reviewModerationReasonMismatch). */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Ação que não vale no estado atual do grupo (REVIEW_NOTHING_TO_MODERATE) ou outro moderador mudou alguma avaliação do grupo antes (REVIEW_MODERATION_CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  getPlatformReviewModerationSummary: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Total pendente. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewModerationSummary']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
   getPlatformSystemHealth: {
     parameters: {
       query?: never
@@ -25472,7 +24886,7 @@ export interface operations {
         page?: number
         pageSize?: number
         q?: string
-        status?: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELED'
+        status?: 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -25699,7 +25113,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O tipo de conta ou a situação do tenant foi alterado por outra requisição desde a leitura (TENANT_ACCOUNT_CHANGED_CONCURRENTLY); recarregue e tente de novo. Ou a conta isenta de cobrança iria para SUSPENDED ou BLOCKED (TENANT_BILLING_EXEMPT_STATUS_CONFLICT); tire a isenção na mesma alteração. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -25888,6 +25302,59 @@ export interface operations {
       }
     }
   }
+  postPlatformWebhooksAsaas: {
+    parameters: {
+      query?: never
+      header: {
+        'asaas-access-token': string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SubscriptionWebhookEvent']
+      }
+    }
+    responses: {
+      /** @description Evento recebido. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubscriptionWebhookResponse']
+        }
+      }
+      /** @description Corpo inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token do webhook ausente ou inválido. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE). */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getProperties: {
     parameters: {
       query?: {
@@ -25927,7 +25394,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -25981,7 +25448,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A conta atingiu o limite de imóveis de um plano sem excedente (`PLAN_LIMIT_REACHED`) ou o teste grátis venceu (`TRIAL_EXPIRED`). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26033,7 +25500,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26083,7 +25550,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26148,7 +25615,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26212,7 +25679,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26274,7 +25741,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26326,6 +25793,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
+      /** @description A conta não está ativa nem em teste grátis (`SUBSCRIPTION_REQUIRED`). O imóvel continua em rascunho. Só é checado depois das permissões e dos campos obrigatórios. */
+      402: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
       /** @description Imóvel não encontrado neste tenant. */
       404: {
         headers: {
@@ -26335,7 +25811,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Só imóveis em rascunho ou inativos podem ser publicados (`PROPERTY_PUBLISH_STATUS_NOT_ALLOWED`): alugado, vendido ou já publicado não muda de status por aqui. Republicar um imóvel inativo com a conta no limite de imóveis de um plano sem excedente devolve `PLAN_LIMIT_REACHED`; com o teste grátis vencido, publicar qualquer imóvel devolve `TRIAL_EXPIRED`. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26387,7 +25863,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26440,7 +25916,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26503,7 +25979,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26624,7 +26100,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -26688,228 +26164,6 @@ export interface operations {
         }
       }
       /** @description Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  postReviewsByIdDispute: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReviewDisputeRequest']
-      }
-    }
-    responses: {
-      /** @description Contestação registrada. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewDisputeResponse']
-        }
-      }
-      /** @description Motivo inválido ou explicação fora de 20 a 1000 caracteres. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Quem chama não pode contestar esta avaliação. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description A avaliação já foi contestada (REVIEW_DISPUTE_EXISTS). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  postReviewsByIdReply: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReviewReplyRequest']
-      }
-    }
-    responses: {
-      /** @description Resposta gravada. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewReplyResponse']
-        }
-      }
-      /** @description Corpo inválido ou resposta acima de 1000 caracteres. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Quem chama não pode responder esta avaliação. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description A avaliação já tem resposta (REVIEW_REPLY_EXISTS) ou o comentário não é público (REVIEW_REPLY_NOT_ALLOWED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  patchReviewsByIdReply: {
-    parameters: {
-      query?: never
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReviewReplyRequest']
-      }
-    }
-    responses: {
-      /** @description Resposta atualizada. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReviewReplyResponse']
-        }
-      }
-      /** @description Corpo inválido ou resposta acima de 1000 caracteres. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Quem chama não pode editar esta resposta: só quem a escreveu edita (FORBIDDEN). */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Avaliação não encontrada (REVIEW_NOT_FOUND) ou sem resposta (REVIEW_REPLY_NOT_FOUND). */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description O comentário deixou de ser público (REVIEW_REPLY_NOT_ALLOWED), prazo de edição encerrado (REVIEW_REPLY_EDIT_WINDOW_CLOSED) ou resposta removida pela moderação (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27082,7 +26336,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED), avaliação já decidida pela moderação ou com contestação aberta (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27093,70 +26347,6 @@ export interface operations {
       }
       /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
       429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
-  getReviewsReceived: {
-    parameters: {
-      query: {
-        filter?: 'all' | 'unanswered' | 'disputed'
-        page?: number
-        pageSize?: number
-        subject: 'agency' | 'broker'
-      }
-      header: {
-        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
-        'X-Ketris-Api-Version': '3'
-      }
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Página de avaliações recebidas. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReceivedReviewsPage']
-        }
-      }
-      /** @description Parâmetros inválidos. */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Sem sessão válida. */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description subject=agency pedido por quem não é gestor, ou subject=broker por quem não é da equipe (OWNER ou AGENT). */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
-      409: {
         headers: {
           [name: string]: unknown
         }
@@ -27235,7 +26425,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27298,7 +26488,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description E-mail já usado nesta imobiliária, limite de corretores do plano ou teste grátis vencido (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED / TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27366,7 +26556,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O convidado já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O convidado já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27442,7 +26632,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27629,7 +26819,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27705,7 +26895,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27786,7 +26976,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27862,7 +27052,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -27938,7 +27128,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -28023,7 +27213,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -28100,7 +27290,48 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description O corretor já tem imóveis, leads ou eventos. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentAccess: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Fim do teste e se ele já venceu, para a tela bloquear o uso. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantAccessResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
         headers: {
           [name: string]: unknown
@@ -28161,6 +27392,205 @@ export interface operations {
       }
       /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentPlans: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Os planos da plataforma. Só o plano com `current: true` pode ser assinado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantPlanOptionsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) vê os planos. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getTenantsCurrentSubscription: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Se a conta pode publicar e se o pagamento está disponível. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TenantSubscriptionResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) vê a assinatura. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postTenantsCurrentSubscription: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['StartTenantSubscriptionRequest']
+      }
+    }
+    responses: {
+      /** @description Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StartTenantSubscriptionResponse']
+        }
+      }
+      /** @description Forma de pagamento ausente ou desconhecida. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Só o dono da conta (OWNER) assina. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Falta CPF ou CNPJ, ou o e-mail do responsável pela conta (SUBSCRIPTION_PAYER_INCOMPLETE). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O Asaas respondeu com erro (PAYMENT_GATEWAY_FAILED). */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Pagamento desligado ou sem configuração (PAYMENT_GATEWAY_UNAVAILABLE). */
+      503: {
         headers: {
           [name: string]: unknown
         }

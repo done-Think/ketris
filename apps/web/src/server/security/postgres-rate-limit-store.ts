@@ -3,15 +3,15 @@ import { rateLimitPrisma } from '@server/db/rate-limit-prisma'
 import type {
   RateLimitDatabase,
   RateLimitInput,
-  RateLimitCounterStore,
   RateLimitPeek,
+  RateLimitReleaseStore,
   RateLimitReservation,
   RateLimitReservationInput,
   RateLimitResult,
   StoredRateLimitBucket,
 } from './types/rate-limit.types'
 
-export class PostgresRateLimitStore implements RateLimitCounterStore {
+export class PostgresRateLimitStore implements RateLimitReleaseStore {
   private nextCleanupAt = 0
 
   constructor(private readonly database: RateLimitDatabase = rateLimitPrisma) {}
@@ -92,6 +92,17 @@ export class PostgresRateLimitStore implements RateLimitCounterStore {
         1,
       ),
     }
+  }
+
+  async release(input: Omit<RateLimitInput, 'now'>): Promise<void> {
+    const key = `${input.policy.name}:${input.key}`
+    await this.database.$executeRaw`
+      UPDATE "auth_rate_limit_buckets"
+      SET "count" = GREATEST(LEAST("count", ${input.policy.limit}::integer) - 1, 0),
+        "updatedAt" = date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+      WHERE "key" = ${key}
+        AND "resetAt" > date_trunc('milliseconds', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+    `
   }
 
   async cleanupExpired(): Promise<number> {

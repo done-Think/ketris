@@ -1,4 +1,4 @@
-export type TenantAccessStatus = 'ACTIVE' | 'TRIAL' | 'SUSPENDED' | 'CANCELED'
+export type TenantAccessStatus = 'ACTIVE' | 'TRIAL' | 'SUSPENDED' | 'BLOCKED' | 'CANCELED'
 
 export type TenantAccountType = 'INDIVIDUAL' | 'BROKER' | 'AGENCY'
 
@@ -9,6 +9,8 @@ export interface UserAccessState {
   tenantName?: string
   tenantSlug?: string
   tenantStatus?: TenantAccessStatus
+  tenantTrialEndsAt?: Date | null
+  tenantBillingExempt?: boolean
   emailVerifiedAt?: Date | null
   sessionVersion?: number
 }

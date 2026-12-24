@@ -34,7 +34,7 @@ describe('RequestSignupVerificationUseCase', () => {
     null,
     account(),
     account({ emailVerifiedAt: null, active: false }),
-    account({ emailVerifiedAt: null, tenantStatus: 'SUSPENDED' }),
+    account({ emailVerifiedAt: null, tenantStatus: 'BLOCKED' }),
     account({ emailVerifiedAt: null, tenantStatus: 'CANCELED' }),
   ])('neither reveals nor sends to an ineligible account', async (user) => {
     const d = setup()
@@ -42,6 +42,14 @@ describe('RequestSignupVerificationUseCase', () => {
     await expect(d.useCase.execute(input)).resolves.toBeUndefined()
     expect(d.codes.replace).not.toHaveBeenCalled()
     expect(d.mailer.send).not.toHaveBeenCalled()
+  })
+  it('sends the code to an unverified user of an overdue account', async () => {
+    const d = setup()
+    vi.mocked(d.users.findByEmail).mockResolvedValue(
+      account({ emailVerifiedAt: null, tenantStatus: 'SUSPENDED' }),
+    )
+    await d.useCase.execute(input)
+    expect(d.mailer.send).toHaveBeenCalledOnce()
   })
   it('respects the resend interval and does not send when the proof was not created', async () => {
     const d = setup()

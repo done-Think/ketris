@@ -77,9 +77,74 @@ export class TenantSelectionRequiredError extends AppError {
 
 export class TenantAccessBlockedError extends AppError {
   constructor() {
-    super('O acesso desta conta está suspenso ou cancelado.', {
+    super('O acesso desta conta foi cancelado.', {
       status: 403,
       code: 'TENANT_ACCESS_BLOCKED',
+    })
+  }
+}
+
+export class TenantBlockedError extends AppError {
+  constructor(readonly userId: string) {
+    super('Esta conta foi bloqueada pela equipe Ketris.', {
+      status: 403,
+      code: 'TENANT_BLOCKED',
+    })
+  }
+}
+
+export class InvalidBlockedContactTokenError extends AppError {
+  constructor() {
+    super('Sessão de contato inválida ou expirada. Entre novamente.', {
+      status: 401,
+      code: 'BLOCKED_CONTACT_TOKEN_INVALID',
+    })
+  }
+}
+
+export class AccountNotBlockedError extends AppError {
+  constructor() {
+    super('Esta conta não está mais bloqueada. Entre novamente.', {
+      status: 409,
+      code: 'ACCOUNT_NOT_BLOCKED',
+    })
+  }
+}
+
+export class BlockedContactLimitReachedError extends AppError {
+  constructor(readonly retryAfter: number) {
+    super('Você já enviou uma mensagem nas últimas 24 horas. Aguarde a resposta da equipe.', {
+      status: 429,
+      code: 'BLOCKED_CONTACT_LIMIT_REACHED',
+    })
+  }
+}
+
+export class BlockedContactLimitUnavailableError extends AppError {
+  constructor(cause?: unknown) {
+    super('Serviço temporariamente indisponível.', {
+      status: 503,
+      code: 'AUTH_RATE_LIMIT_UNAVAILABLE',
+      cause,
+    })
+  }
+}
+
+export class SupportContactNotConfiguredError extends AppError {
+  constructor() {
+    super('O contato com a equipe não está disponível agora.', {
+      status: 503,
+      code: 'SUPPORT_CONTACT_NOT_CONFIGURED',
+    })
+  }
+}
+
+export class BlockedContactDeliveryFailedError extends AppError {
+  constructor(cause?: unknown) {
+    super('Não foi possível enviar a mensagem. Tente novamente em alguns minutos.', {
+      status: 502,
+      code: 'EMAIL_DELIVERY_FAILED',
+      cause,
     })
   }
 }

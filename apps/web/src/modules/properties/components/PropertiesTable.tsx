@@ -105,6 +105,7 @@ export function PropertiesTable({
   onPaginationChange,
   onCreateProperty,
   onPropertySelect,
+  renderSubscriptionActivation,
 }: PropertiesTableProps) {
   const t = useTranslations('properties.dashboard.table')
   const filterT = useTranslations('properties.dashboard.filters')
@@ -191,14 +192,18 @@ export function PropertiesTable({
         headerAlign: 'center',
         resizable: false,
         renderCell: ({ row }) => (
-          <PropertyRowActions property={row} onView={() => onPropertySelect(row.id)} />
+          <PropertyRowActions
+            property={row}
+            onView={() => onPropertySelect(row.id)}
+            renderSubscriptionActivation={renderSubscriptionActivation}
+          />
         ),
       },
     ]
     return readOnly
       ? allColumns.filter((column) => READ_ONLY_FIELDS.includes(column.field))
       : allColumns
-  }, [t, filterT, onPropertySelect, readOnly])
+  }, [t, filterT, onPropertySelect, readOnly, renderSubscriptionActivation])
 
   return (
     <Box sx={styles.box5}>

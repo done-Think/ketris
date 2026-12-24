@@ -1,6 +1,7 @@
 import { isPropertyNegotiationCondition } from '@shared/config/property-negotiation'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@server/db/prisma'
+import { publishedPropertyEligibility } from './public-profile-visibility'
 import { publicPropertySearchPage } from './public-property-search-page'
 
 import type { PublicPropertyRepository } from '../application/ports/public-property-repository.port'
@@ -134,7 +135,7 @@ export class PrismaPublicPropertyRepository implements PublicPropertyRepository 
 
   async findPublishedById(id: string): Promise<PublishedPropertyDetail | null> {
     const property = await prisma.property.findFirst({
-      where: { id, status: 'PUBLISHED' },
+      where: { id, ...publishedPropertyEligibility(new Date()) },
       include: {
         address: true,
         responsible: { select: { name: true, avatarUrl: true } },

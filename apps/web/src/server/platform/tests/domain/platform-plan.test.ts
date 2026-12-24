@@ -83,7 +83,11 @@ describe('usageUnitFor', () => {
 
 describe('isBillableTenant', () => {
   it('does not charge the renters system tenant', () => {
-    expect(isBillableTenant('locatarios')).toBe(false)
-    expect(isBillableTenant('imobiliaria-horizonte')).toBe(true)
+    expect(isBillableTenant({ slug: 'locatarios', billingExempt: false })).toBe(false)
+    expect(isBillableTenant({ slug: 'imobiliaria-horizonte', billingExempt: false })).toBe(true)
+  })
+
+  it('does not charge an account marked as billing exempt', () => {
+    expect(isBillableTenant({ slug: 'conta-interna', billingExempt: true })).toBe(false)
   })
 })

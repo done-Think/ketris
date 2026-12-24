@@ -33,6 +33,10 @@ export interface RateLimitCounterStore extends RateLimitStore {
   peek(input: Omit<RateLimitInput, 'now'>): RateLimitPeek | Promise<RateLimitPeek>
 }
 
+export interface RateLimitReleaseStore extends RateLimitCounterStore {
+  release(input: Omit<RateLimitInput, 'now'>): Promise<void>
+}
+
 export interface RateLimitReservationInput extends RateLimitInput {
   tokens: number
 }

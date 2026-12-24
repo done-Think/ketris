@@ -54,7 +54,7 @@ function toOpenApiPath(file: string): string {
 
 const normalize = (operation: string) => operation.replace(/\{[^}]+\}/g, '{}')
 
-describe('cobertura do OpenAPI', () => {
+describe('OpenAPI coverage', () => {
   const document = generateOpenApiDocument()
   const documented = new Set(
     Object.entries(document.paths).flatMap(([pathname, item]) =>
@@ -67,7 +67,7 @@ describe('cobertura do OpenAPI', () => {
     exportedMethods(readFileSync(file, 'utf8')).map((method) => `${method} ${toOpenApiPath(file)}`),
   )
 
-  it('documenta cada método HTTP implementado, exceto as exceções justificadas', () => {
+  it('documents every implemented HTTP method, except the justified exceptions', () => {
     const missing = implemented.filter(
       (operation) =>
         !(operation in INTENTIONALLY_UNDOCUMENTED) && !documented.has(normalize(operation)),
@@ -75,7 +75,7 @@ describe('cobertura do OpenAPI', () => {
     expect(missing).toEqual([])
   })
 
-  it('não documenta rotas inexistentes nem mantém exceções obsoletas', () => {
+  it('does not document missing routes or keep obsolete exceptions', () => {
     const implementedSet = new Set(implemented.map(normalize))
     expect([...documented].filter((operation) => !implementedSet.has(operation))).toEqual([])
     expect(
@@ -85,7 +85,7 @@ describe('cobertura do OpenAPI', () => {
     ).toEqual([])
   })
 
-  it('padroniza operationId, segurança e respostas de erro', () => {
+  it('standardizes operationId, security and error responses', () => {
     const ids = new Set<string>()
     for (const [pathname, item] of Object.entries(document.paths))
       for (const method of METHODS) {

@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 
 import type { PlatformTenantRepository } from '../application/ports/platform-tenant-repository.port'
 import type {
+  BillingExemptChange,
   NewTenantStatusChange,
   TenantAccountUpdate,
 } from '../types/platform-tenant-repository'
@@ -21,6 +22,7 @@ export function toDomainPlatformTenant(tenant: Tenant): PlatformTenant {
     accountType: tenant.accountType,
     status: tenant.status,
     canceledAt: tenant.canceledAt,
+    billingExempt: tenant.billingExempt,
     createdAt: tenant.createdAt,
   }
 }
@@ -49,14 +51,27 @@ function tenantWhere({
 export async function applyTenantAccountUpdate(
   transaction: Prisma.TransactionClient,
   tenantId: string,
-  { expected, account, statusChange }: TenantAccountUpdate,
+  { expected, account, statusChange, billingExemptChange }: TenantAccountUpdate,
 ): Promise<PlatformTenant | null> {
   const { count } = await transaction.tenant.updateMany({
-    where: { id: tenantId, accountType: expected.accountType, status: expected.status },
+    where: {
+      id: tenantId,
+      accountType: expected.accountType,
+      status: expected.status,
+      billingExempt: expected.billingExempt,
+    },
     data: {
       accountType: account.accountType,
       status: account.status,
       canceledAt: account.canceledAt,
+      trialEndsAt: account.trialEndsAt,
+      billingExempt: account.billingExempt,
+      ...(billingExemptChange
+        ? {
+            billingExemptChangedAt: billingExemptChange.changedAt,
+            billingExemptChangedById: billingExemptChange.changedById,
+          }
+        : {}),
     },
   })
 
@@ -97,7 +112,13 @@ export class PrismaPlatformTenantRepository implements PlatformTenantRepository 
       where: tenantWhere(query),
       _count: { _all: true },
     })
-    const counts: TenantStatusCounts = { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, CANCELED: 0 }
+    const counts: TenantStatusCounts = {
+      TRIAL: 0,
+      ACTIVE: 0,
+      SUSPENDED: 0,
+      BLOCKED: 0,
+      CANCELED: 0,
+    }
     for (const row of rows) counts[row.status] = row._count._all
 
     return counts
@@ -117,12 +138,18 @@ export class PrismaPlatformTenantRepository implements PlatformTenantRepository 
 
   async updateAccount(
     tenantId: string,
-    expected: Pick<TenantAccount, 'accountType' | 'status'>,
+    expected: Pick<TenantAccount, 'accountType' | 'status' | 'billingExempt'>,
     account: TenantAccount,
     statusChange: NewTenantStatusChange | null,
+    billingExemptChange: BillingExemptChange | null,
   ): Promise<PlatformTenant | null> {
     return prisma.$transaction((transaction) =>
-      applyTenantAccountUpdate(transaction, tenantId, { expected, account, statusChange }),
+      applyTenantAccountUpdate(transaction, tenantId, {
+        expected,
+        account,
+        statusChange,
+        billingExemptChange,
+      }),
     )
   }
 

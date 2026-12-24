@@ -1,5 +1,6 @@
 import { createOwnerDirectory } from '../../fixtures/property-owner-directory'
 import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
+import { createSubscriptionAccess } from '../../fixtures/property-subscription-access'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ForbiddenError } from '@server/shared/errors'
@@ -107,7 +108,11 @@ describe('property owner (PROPERTY_OWNER)', () => {
     })
 
     await expect(
-      new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
+      new PublishPropertyUseCase(
+        repository,
+        createPlanCapacity(),
+        createSubscriptionAccess(),
+      ).execute({
         ...propertyOwner,
         id: 'property-1',
       }),

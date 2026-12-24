@@ -10,10 +10,16 @@ export interface NewTenantStatusChange {
   reason?: TenantStatusChangeReason
 }
 
+export interface BillingExemptChange {
+  changedAt: Date
+  changedById: string | null
+}
+
 export interface TenantAccountUpdate {
-  expected: Pick<TenantAccount, 'accountType' | 'status'>
+  expected: Pick<TenantAccount, 'accountType' | 'status' | 'billingExempt'>
   account: TenantAccount
   statusChange: NewTenantStatusChange | null
+  billingExemptChange: BillingExemptChange | null
 }
 
 export interface LatestTenantStatusChange {
