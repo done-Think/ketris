@@ -29,6 +29,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt: '2026-09-01T12:00:00Z',
     monthlyCharge: {
       usageUnit: 'BROKERS',
@@ -47,6 +48,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'BROKER',
     status: 'TRIAL',
     canceledAt: null,
+    billingExempt: false,
     createdAt: '2026-10-02T12:00:00Z',
     monthlyCharge: {
       usageUnit: 'PROPERTIES',
@@ -67,7 +69,7 @@ function serverPage(source: PlatformTenant[]) {
         (!q || tenant.name.toLowerCase().includes(q) || tenant.slug.includes(q)) &&
         (!accountType || tenant.accountType === accountType),
     )
-    const statusCounts = { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, CANCELED: 0 }
+    const statusCounts = { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, BLOCKED: 0, CANCELED: 0 }
     for (const tenant of matches) statusCounts[tenant.status] += 1
     const visible = matches.filter((tenant) => !status || tenant.status === status)
 
@@ -141,6 +143,16 @@ describe('PlatformTenantsPage', () => {
     expect(await screen.findByText(/R\$\s*99,99 \+ 2 imóveis extras \(R\$\s*19,98\)/)).toBeVisible()
   })
 
+  it('marks the exempt account in the monthly fee column instead of a fee', () => {
+    vi.mocked(useTenantsPage).mockImplementation(
+      serverPage([{ ...tenants[0], billingExempt: true, monthlyCharge: null }]),
+    )
+    renderPage()
+
+    const row = screen.getByRole('row', { name: new RegExp(tenants[0].name) })
+    expect(within(row).getByText('Isenta')).toBeVisible()
+  })
+
   it('counts the accounts by status in the tabs and filters by them', async () => {
     const user = setupUser()
     renderPage()
@@ -148,6 +160,8 @@ describe('PlatformTenantsPage', () => {
     expect(screen.getByRole('tab', { name: /Todas\s*2/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: /Ativa\s*1/ })).toBeVisible()
     expect(screen.getByRole('tab', { name: /Canceladas?\s*0/ })).toBeVisible()
+    expect(screen.getByRole('tab', { name: /Atrasadas?\s*0/ })).toBeVisible()
+    expect(screen.getByRole('tab', { name: /Bloqueadas?\s*0/ })).toBeVisible()
 
     await user.click(screen.getByRole('tab', { name: /Em teste\s*1/ }))
 
@@ -221,6 +235,7 @@ describe('PlatformTenantsPage', () => {
       tenantId: 'roberto',
       accountType: 'INDIVIDUAL',
       status: 'CANCELED',
+      billingExempt: false,
     })
     expect(enqueueSnackbar).toHaveBeenCalledWith('Conta atualizada.', { variant: 'success' })
   })

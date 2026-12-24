@@ -4,6 +4,7 @@ import { prisma } from '@server/db/prisma'
 import { currencyOptions } from '@shared/config/currency'
 import { PostgresRateLimitStore } from '@server/security/postgres-rate-limit-store'
 import { inquiryContactRateLimitKey, inquiryContactRateLimitPolicy } from './inquiry-rate-limit'
+import { publishedPropertyEligibility } from './public-profile-visibility'
 import {
   InquiryQuotaExceededError,
   InquiryRateLimitUnavailableError,
@@ -39,7 +40,11 @@ export class PrismaInquiryRepository implements InquiryRepository {
     const key = inquiryContactRateLimitKey(inquiry.propertyId, inquiry.leadEmail)
     return prisma.$transaction(async (tx) => {
       const property = await tx.property.findFirst({
-        where: { id: inquiry.propertyId, tenantId: inquiry.tenantId, status: 'PUBLISHED' },
+        where: {
+          id: inquiry.propertyId,
+          tenantId: inquiry.tenantId,
+          ...publishedPropertyEligibility(new Date()),
+        },
         select: { responsibleId: true, title: true },
       })
       if (!property) throw new PropertyNotFoundError()

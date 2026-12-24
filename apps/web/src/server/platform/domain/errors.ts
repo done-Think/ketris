@@ -101,6 +101,15 @@ export class TenantAccountChangedConcurrentlyError extends AppError {
   }
 }
 
+export class BillingExemptStatusConflictError extends AppError {
+  constructor() {
+    super('Uma conta isenta de cobrança não pode ficar atrasada nem bloqueada.', {
+      status: 409,
+      code: 'TENANT_BILLING_EXEMPT_STATUS_CONFLICT',
+    })
+  }
+}
+
 export class SystemTenantProtectedError extends AppError {
   constructor() {
     super('Este tenant é do sistema e não pode ser alterado por esta ação.', {
@@ -118,5 +127,80 @@ const planLimitMessages: Record<PlanUsageUnit, string> = {
 export class PlanLimitReachedError extends AppError {
   constructor(readonly usageUnit: PlanUsageUnit) {
     super(planLimitMessages[usageUnit], { status: 409, code: 'PLAN_LIMIT_REACHED' })
+  }
+}
+
+export class SubscriptionRequiredError extends AppError {
+  constructor() {
+    super('Para publicar, a conta precisa de uma assinatura ativa. O rascunho continua salvo.', {
+      status: 402,
+      code: 'SUBSCRIPTION_REQUIRED',
+    })
+  }
+}
+
+export class SubscriptionAlreadyActiveError extends AppError {
+  constructor() {
+    super('A assinatura desta conta já está ativa.', {
+      status: 409,
+      code: 'SUBSCRIPTION_ALREADY_ACTIVE',
+    })
+  }
+}
+
+export class SubscriptionBillingExemptError extends AppError {
+  constructor() {
+    super('Esta conta é isenta de cobrança e não precisa de assinatura.', {
+      status: 409,
+      code: 'SUBSCRIPTION_BILLING_EXEMPT',
+    })
+  }
+}
+
+export class SubscriptionPayerIncompleteError extends AppError {
+  constructor() {
+    super('Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta.', {
+      status: 422,
+      code: 'SUBSCRIPTION_PAYER_INCOMPLETE',
+    })
+  }
+}
+
+export class PaymentGatewayUnavailableError extends AppError {
+  constructor() {
+    super('O pagamento está indisponível no momento.', {
+      status: 503,
+      code: 'PAYMENT_GATEWAY_UNAVAILABLE',
+    })
+  }
+}
+
+export class PaymentGatewayError extends AppError {
+  constructor(cause?: unknown) {
+    super('O provedor de pagamento não respondeu como esperado.', {
+      status: 502,
+      code: 'PAYMENT_GATEWAY_FAILED',
+      cause,
+    })
+  }
+}
+
+export class SubscriptionOverdueError extends AppError {
+  constructor(
+    message = 'O pagamento da conta está atrasado. Regularize o pagamento para continuar.',
+  ) {
+    super(message, {
+      status: 409,
+      code: 'SUBSCRIPTION_OVERDUE',
+    })
+  }
+}
+
+export class TrialExpiredError extends AppError {
+  constructor(message = 'O teste grátis terminou. Ative o plano para continuar.') {
+    super(message, {
+      status: 409,
+      code: 'TRIAL_EXPIRED',
+    })
   }
 }

@@ -5,4 +5,5 @@ export interface NewTenant {
   slug: string
   accountType?: TenantAccountType
   status?: 'TRIAL' | 'ACTIVE'
+  trialEndsAt?: Date
 }

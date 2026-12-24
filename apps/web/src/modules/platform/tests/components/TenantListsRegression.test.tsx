@@ -63,7 +63,7 @@ describe('existing Platform list behavior', () => {
         totalCount: 1,
         page: 1,
         pageSize: 20,
-        statusCounts: { TRIAL: 0, ACTIVE: 1, SUSPENDED: 0, CANCELED: 0 },
+        statusCounts: { TRIAL: 0, ACTIVE: 1, SUSPENDED: 0, BLOCKED: 0, CANCELED: 0 },
       },
       isPending: false,
       isError: false,

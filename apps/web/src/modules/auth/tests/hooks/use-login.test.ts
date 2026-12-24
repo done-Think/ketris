@@ -145,6 +145,26 @@ describe('useLogin', () => {
     expect(signIn).not.toHaveBeenCalled()
   })
 
+  it('exposes the blocked account outcome with its contact token', async () => {
+    vi.mocked(authService.login).mockResolvedValue({
+      outcome: 'ACCOUNT_BLOCKED',
+      contactToken: 'contact-token',
+    })
+    const { result } = renderLogin()
+
+    let authenticatedNow = true
+    await act(async () => {
+      authenticatedNow = await result.current.login(credentials)
+    })
+
+    expect(authenticatedNow).toBe(false)
+    await waitFor(() =>
+      expect(result.current.blockedAccount).toEqual({ contactToken: 'contact-token' }),
+    )
+    expect(signIn).not.toHaveBeenCalled()
+    expect(routerMock.replace).not.toHaveBeenCalled()
+  })
+
   it('reports network failures without navigating', async () => {
     vi.mocked(authService.login).mockRejectedValue(new Error('network failed'))
     const { result } = renderLogin()

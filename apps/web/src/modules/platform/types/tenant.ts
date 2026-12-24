@@ -15,7 +15,7 @@ export type TenantSummary = components['schemas']['TenantSummary']
 export const TENANT_ACCOUNT_TYPES = ['INDIVIDUAL', 'BROKER', 'AGENCY'] as const
 export type TenantAccountType = components['schemas']['PlatformTenant']['accountType']
 
-export const TENANT_STATUSES = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'CANCELED'] as const
+export const TENANT_STATUSES = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'BLOCKED', 'CANCELED'] as const
 export type TenantStatus = components['schemas']['PlatformTenant']['status']
 
 export type PlatformTenant = components['schemas']['PlatformTenant']

@@ -174,14 +174,22 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
     expect(await history(tenantId)).toEqual([
       { fromStatus: 'ACTIVE', toStatus: 'TRIAL', changedById: actorId },
     ])
+    const { trialEndsAt } = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })
+    const days = ((trialEndsAt?.getTime() ?? 0) - Date.now()) / (24 * 60 * 60 * 1000)
+    expect(days).toBeGreaterThan(6.9)
+    expect(days).toBeLessThanOrEqual(7)
   })
 
   it('changing only the account type does not record a status change', async () => {
     const before = await history(tenantId)
+    const trialEnds = async () =>
+      (await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } })).trialEndsAt
+    const trialEndsBefore = await trialEnds()
     const response = await patch({ accountType: 'AGENCY', status: 'TRIAL' })
 
     expect(response.status).toBe(200)
     expect(await history(tenantId)).toEqual(before)
+    expect(await trialEnds()).toEqual(trialEndsBefore)
   })
 
   it('cancelling, reactivating and cancelling again stores the three changes', async () => {
@@ -246,9 +254,10 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
 
     const result = await repository.updateAccount(
       tenant.id,
-      { accountType: 'AGENCY', status: 'TRIAL' },
-      { accountType: 'BROKER', status: 'CANCELED', canceledAt: new Date() },
+      { accountType: 'AGENCY', status: 'TRIAL', billingExempt: false },
+      { accountType: 'BROKER', status: 'CANCELED', canceledAt: new Date(), billingExempt: false },
       { fromStatus: 'TRIAL', toStatus: 'CANCELED', changedAt: new Date(), changedById: actorId },
+      null,
     )
 
     expect(result).toBeNull()
@@ -260,14 +269,36 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
     expect(await history(tenant.id)).toEqual([])
   })
 
+  it('saves nothing when the exemption changed after the read (conflict)', async () => {
+    const tenant = await createTenant()
+    await prisma.tenant.update({ where: { id: tenant.id }, data: { billingExempt: true } })
+    const repository = new PrismaPlatformTenantRepository()
+
+    const result = await repository.updateAccount(
+      tenant.id,
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: false },
+      { accountType: 'AGENCY', status: 'SUSPENDED', canceledAt: null, billingExempt: false },
+      { fromStatus: 'ACTIVE', toStatus: 'SUSPENDED', changedAt: new Date(), changedById: actorId },
+      null,
+    )
+
+    expect(result).toBeNull()
+    expect(await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })).toMatchObject({
+      status: 'ACTIVE',
+      billingExempt: true,
+    })
+    expect(await history(tenant.id)).toEqual([])
+  })
+
   it('saves nothing when the read account type has already changed (conflict)', async () => {
     const tenant = await createTenant()
     const repository = new PrismaPlatformTenantRepository()
 
     const result = await repository.updateAccount(
       tenant.id,
-      { accountType: 'BROKER', status: 'ACTIVE' },
-      { accountType: 'INDIVIDUAL', status: 'ACTIVE', canceledAt: null },
+      { accountType: 'BROKER', status: 'ACTIVE', billingExempt: false },
+      { accountType: 'INDIVIDUAL', status: 'ACTIVE', canceledAt: null, billingExempt: false },
+      null,
       null,
     )
 
@@ -330,6 +361,66 @@ describe('PATCH /api/platform/tenants/[id]/account (integration)', () => {
 
     await prisma.tenant.delete({ where: { id: tenant.id } })
     expect(await prisma.tenantStatusChange.count({ where: { tenantId: tenant.id } })).toBe(0)
+  })
+
+  it('marks an account as billing exempt, records who did it and keeps it when the field is left out', async () => {
+    const tenant = await createTenant()
+
+    const response = await patch(
+      { accountType: 'AGENCY', status: 'ACTIVE', billingExempt: true },
+      { id: tenant.id },
+    )
+    const json = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(json.tenant).toMatchObject({ id: tenant.id, billingExempt: true })
+    const marked = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })
+    expect(marked).toMatchObject({ billingExempt: true, billingExemptChangedById: actorId })
+    expect(marked.billingExemptChangedAt).toBeInstanceOf(Date)
+    expect(await history(tenant.id)).toEqual([])
+
+    const kept = await patch({ accountType: 'BROKER', status: 'ACTIVE' }, { id: tenant.id })
+
+    expect(kept.status).toBe(200)
+    expect(await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })).toMatchObject({
+      accountType: 'BROKER',
+      billingExempt: true,
+      billingExemptChangedAt: marked.billingExemptChangedAt,
+    })
+  })
+
+  it.each(['SUSPENDED', 'BLOCKED'] as const)(
+    'refuses to set an exempt account to %s and saves nothing',
+    async (status) => {
+      const tenant = await createTenant()
+      await prisma.tenant.update({ where: { id: tenant.id }, data: { billingExempt: true } })
+
+      const response = await patch({ accountType: 'AGENCY', status }, { id: tenant.id })
+
+      expect(response.status).toBe(409)
+      expect((await response.json()).error.code).toBe('TENANT_BILLING_EXEMPT_STATUS_CONFLICT')
+      expect(await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } })).toMatchObject({
+        status: 'ACTIVE',
+        billingExempt: true,
+      })
+      expect(await history(tenant.id)).toEqual([])
+    },
+  )
+
+  it('does not calculate a monthly fee for an exempt account', async () => {
+    const tenant = await createTenant()
+    await prisma.tenant.update({ where: { id: tenant.id }, data: { billingExempt: true } })
+
+    const response = await listTenants(
+      new NextRequest(`http://localhost/api/platform/tenants?q=${tenant.slug}`, {
+        headers: { authorization: `Bearer ${actorToken}` },
+      }),
+    )
+    const json = await response.json()
+
+    expect(json.tenants).toEqual([
+      expect.objectContaining({ id: tenant.id, billingExempt: true, monthlyCharge: null }),
+    ])
   })
 })
 

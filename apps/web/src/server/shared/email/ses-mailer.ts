@@ -11,6 +11,7 @@ export class SesMailer implements Mailer {
       new SendEmailCommand({
         Source: getSesFromAddress(),
         Destination: { ToAddresses: [input.to] },
+        ...(input.replyTo ? { ReplyToAddresses: [input.replyTo] } : {}),
         Message: {
           Subject: { Data: input.subject, Charset: 'UTF-8' },
           Body: {

@@ -22,11 +22,17 @@ import {
   useUnpublishProperty,
 } from '../hooks/use-properties'
 import type { PropertyRowActionsProps } from '../types/dashboard-property'
-import { extractErrorMessage } from '@shared/utils/error-message'
+import { extractErrorMessage, getApiErrorCode } from '@shared/utils/error-message'
 import { canPublishStatus } from '../utils/property-publication'
 import { DeletePropertyDialog } from './DeletePropertyDialog'
+import { SubscriptionRequiredDialog } from './SubscriptionRequiredDialog'
+import { isSubscriptionRequired } from '../utils/is-subscription-required'
 
-export function PropertyRowActions({ property, onView }: PropertyRowActionsProps) {
+export function PropertyRowActions({
+  property,
+  onView,
+  renderSubscriptionActivation,
+}: PropertyRowActionsProps) {
   const t = useTranslations('properties.dashboard.table')
   const detailT = useTranslations('properties.detail')
   const createT = useTranslations('properties.create')
@@ -35,6 +41,7 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
   const { data: session } = useSession()
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [subscriptionPropertyId, setSubscriptionPropertyId] = useState<string | null>(null)
   const publishProperty = usePublishProperty()
   const unpublishProperty = useUnpublishProperty()
   const deleteProperty = useDeleteProperty()
@@ -77,6 +84,10 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
         enqueueSnackbar(detailT('publishSuccess'), { variant: 'success' })
       }
     } catch (error) {
+      if (!isPublished && isSubscriptionRequired(getApiErrorCode(error))) {
+        setSubscriptionPropertyId(property.id)
+        return
+      }
       enqueueSnackbar(
         extractErrorMessage(
           error,
@@ -170,6 +181,11 @@ export function PropertyRowActions({ property, onView }: PropertyRowActionsProps
         title={property.title}
         onClose={() => setIsDeleteDialogOpen(false)}
         onConfirm={handleDeleteConfirm}
+      />
+      <SubscriptionRequiredDialog
+        propertyId={subscriptionPropertyId}
+        onClose={() => setSubscriptionPropertyId(null)}
+        renderSubscriptionActivation={renderSubscriptionActivation}
       />
     </Stack>
   )

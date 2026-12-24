@@ -1,5 +1,9 @@
 import type { z } from 'zod'
 
+import type {
+  blockedContactRequestSchema,
+  blockedContactResponseSchema,
+} from '../schemas/blocked-contact.schema'
 import type { changeOwnPasswordRequestSchema } from '../schemas/change-own-password.schema'
 import type { createUserRequestSchema } from '../schemas/create-user.schema'
 import type {
@@ -21,6 +25,8 @@ import type { refreshTokenRequestSchema } from '../schemas/refresh-token.schema'
 import type { resetPasswordRequestSchema } from '../schemas/reset-password.schema'
 import type { updateUserRequestSchema } from '../schemas/update-user.schema'
 
+export type BlockedContactRequestDTO = z.infer<typeof blockedContactRequestSchema>
+export type BlockedContactResponseDTO = z.infer<typeof blockedContactResponseSchema>
 export type ChangeOwnPasswordRequestDTO = z.infer<typeof changeOwnPasswordRequestSchema>
 export type CreateUserRequestDTO = z.infer<typeof createUserRequestSchema>
 export type LoginRequestDTO = z.infer<typeof loginRequestSchema>

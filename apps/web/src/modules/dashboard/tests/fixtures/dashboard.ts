@@ -3,7 +3,14 @@ import type { ApiAgencyOverview } from '../../types/agency-service'
 import type { AgencyActivity, AgencyTopBroker } from '../../types/agency-overview'
 import type { DashboardRecentLead, DashboardUpcomingActivity } from '../../types/dashboard-overview'
 import type { ApiDashboardOverview } from '../../types/service'
-import type { ApiTenantPlan } from '../../types/tenant-plan'
+import type { ApiTenantAccess } from '../../types/tenant-access'
+import type {
+  ApiSubscriptionCardCheckout,
+  ApiSubscriptionPix,
+  ApiTenantPlan,
+  ApiTenantPlanOption,
+  ApiTenantSubscription,
+} from '../../types/tenant-plan'
 
 export const apiDashboardOverview: ApiDashboardOverview = {
   metrics: {
@@ -132,6 +139,7 @@ export const topBroker: AgencyTopBroker = {
 export const apiTenantPlan: ApiTenantPlan = {
   accountType: 'INDIVIDUAL',
   status: 'ACTIVE',
+  billingExempt: false,
   monthlyPrice: 49.99,
   extraUnitPrice: 0,
   capacity: {
@@ -153,6 +161,12 @@ export const apiTenantPlan: ApiTenantPlan = {
   },
 }
 
+export const apiExpiredTrialAccess: ApiTenantAccess = {
+  trialEndsAt: '2026-12-10T15:00:00.000Z',
+  trialExpired: true,
+  suspended: false,
+}
+
 export const apiAgencyOnboarding: ApiAgencyOnboarding = {
   steps: [
     { key: 'PUBLISH_PROFILE', completed: true },
@@ -161,4 +175,54 @@ export const apiAgencyOnboarding: ApiAgencyOnboarding = {
     { key: 'CREATE_CONTRACT', completed: false },
   ],
   dismissed: false,
+}
+
+export const apiTenantPlanOptions: ApiTenantPlanOption[] = [
+  {
+    accountType: 'INDIVIDUAL',
+    usageUnit: 'PROPERTIES',
+    monthlyPrice: 49.99,
+    includedUnits: 10,
+    extraUnitPrice: 9.99,
+    current: true,
+  },
+  {
+    accountType: 'BROKER',
+    usageUnit: 'PROPERTIES',
+    monthlyPrice: 99.99,
+    includedUnits: 10,
+    extraUnitPrice: 9.99,
+    current: false,
+  },
+  {
+    accountType: 'AGENCY',
+    usageUnit: 'BROKERS',
+    monthlyPrice: 199.99,
+    includedUnits: 10,
+    extraUnitPrice: 19.99,
+    current: false,
+  },
+]
+
+export const apiTrialSubscription: ApiTenantSubscription = {
+  active: false,
+  status: 'NONE',
+  monthlyPrice: null,
+  paymentAvailable: true,
+}
+
+export const apiSubscriptionCardCheckout: ApiSubscriptionCardCheckout = {
+  paymentId: 'pay_1',
+  value: 49.99,
+  dueDate: '2026-12-17',
+  url: 'https://sandbox.asaas.com/i/pay_1',
+}
+
+export const apiSubscriptionPix: ApiSubscriptionPix = {
+  paymentId: 'pay_1',
+  value: 49.99,
+  dueDate: '2026-12-17',
+  encodedImage: 'aW1hZ2Vt',
+  payload: '00020126580014br.gov.bcb.pix',
+  expirationDate: '2026-12-18 23:59:59',
 }

@@ -1,4 +1,5 @@
 import { resolveRequestLocale } from '@server/shared/http/request-locale'
+import { validationMessage } from '@server/shared/http/validation-messages'
 
 const messages = {
   UNAUTHORIZED: [
@@ -175,6 +176,11 @@ const messages = {
     'O volume de verificações excede o limite desta consulta. Entre em contato com o suporte.',
     'The verification volume exceeds this query limit. Contact support.',
     'El volumen de verificaciones supera el límite de esta consulta. Contacta con soporte.',
+  ],
+  TRIAL_EXPIRED: [
+    validationMessage('pt-BR', 'trialExpired'),
+    validationMessage('en-US', 'trialExpired'),
+    validationMessage('es-ES', 'trialExpired'),
   ],
   INTERNAL_ERROR: [
     'Não foi possível concluir a solicitação.',

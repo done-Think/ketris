@@ -148,7 +148,9 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
       responses: {
         204: { description: 'Reativado.' },
         404: error('Corretor não encontrado.'),
-        409: error('A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).'),
+        409: error(
+          'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
+        ),
       },
     }),
   )
@@ -162,7 +164,7 @@ export function registerTeamOpenApi(registry: OpenAPIRegistry): void {
         201: { description: 'Convite criado.', ...json(inviteBrokerResponseSchema) },
         400: error('Corpo inválido.'),
         409: error(
-          'E-mail já usado nesta imobiliária ou limite de corretores do plano (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED).',
+          'E-mail já usado nesta imobiliária, limite de corretores do plano ou teste grátis vencido (EMAIL_ALREADY_IN_USE / PLAN_LIMIT_REACHED / TRIAL_EXPIRED).',
         ),
       },
     }),

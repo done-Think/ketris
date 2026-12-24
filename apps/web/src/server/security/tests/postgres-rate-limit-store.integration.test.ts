@@ -28,6 +28,42 @@ describe('Postgres shared rate limit', () => {
     }
   })
 
+  it('gives one unit back to an active counter and never goes below zero', async () => {
+    const key = `release-${randomUUID()}`
+    const policy = createRateLimitPolicy('blocked-account-contact', 1, 24 * 60 * 60_000)
+    const store = new PostgresRateLimitStore()
+    try {
+      await store.release({ key, policy })
+      expect(await store.peek({ key, policy })).toEqual({ count: 0, retryAfter: 0 })
+
+      expect((await store.consume({ key, policy })).allowed).toBe(true)
+      expect((await store.consume({ key, policy })).allowed).toBe(false)
+      await store.release({ key, policy })
+      await store.release({ key, policy })
+      await store.release({ key, policy })
+
+      expect((await store.peek({ key, policy })).count).toBe(0)
+      expect((await store.consume({ key, policy })).allowed).toBe(true)
+    } finally {
+      await prisma.$executeRaw`DELETE FROM "auth_rate_limit_buckets" WHERE "key" = ${`${policy.name}:${key}`}`
+    }
+  })
+
+  it('frees the slot after a refused attempt pushed the counter past the limit', async () => {
+    const key = `release-refused-${randomUUID()}`
+    const policy = createRateLimitPolicy('blocked-account-contact', 1, 24 * 60 * 60_000)
+    const store = new PostgresRateLimitStore()
+    try {
+      expect((await store.consume({ key, policy })).allowed).toBe(true)
+      expect((await store.consume({ key, policy })).allowed).toBe(false)
+      await store.release({ key, policy })
+
+      expect((await store.consume({ key, policy })).allowed).toBe(true)
+    } finally {
+      await prisma.$executeRaw`DELETE FROM "auth_rate_limit_buckets" WHERE "key" = ${`${policy.name}:${key}`}`
+    }
+  })
+
   it('cleans 500 expired counters while preserving active counters', async () => {
     const prefix = `cleanup-${randomUUID()}:`
     const activeKey = `${prefix}active`

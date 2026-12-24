@@ -43,8 +43,11 @@ export interface TrialTenant extends PlatformTenant {
   trialEndsAt: Date
 }
 
+export interface FinanceTrialTenant extends TrialTenant {
+  expired: boolean
+}
+
 export interface PlatformBillingRunResult {
-  trialsEnded: number
   invoicesCreated: number
   suspended: number
 }
@@ -56,6 +59,7 @@ export interface Delinquency {
 
 export interface TrialTenantResponse extends PlatformTenantResponse {
   trialEndsAt: Date
+  expired: boolean
 }
 
 export interface MarkPlatformInvoicePaidInput {

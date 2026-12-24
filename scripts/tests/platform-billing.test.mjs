@@ -58,12 +58,12 @@ test("sends the Bearer only to the billing worker and reports the counts", () =>
       assert.equal(String(url), 'https://staging.example.test/api/internal/platform/billing');
       assert.equal(init.headers.Authorization, ${JSON.stringify(`Bearer ${secret}`)});
       assert.equal(init.redirect, 'error');
-      return Response.json({ trialsEnded: 1, invoicesCreated: 3 });
+      return Response.json({ invoicesCreated: 3, suspended: 0 });
     };
   `,
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /trialsEnded=1, invoicesCreated=3/);
+  assert.match(result.stdout, /invoicesCreated=3, suspended=0/);
   assert.ok(!result.stdout.includes(secret));
 });
 

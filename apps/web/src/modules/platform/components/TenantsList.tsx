@@ -107,6 +107,7 @@ export function TenantsList({ filters }: TenantsListProps) {
     TRIAL: data?.statusCounts.TRIAL ?? 0,
     ACTIVE: data?.statusCounts.ACTIVE ?? 0,
     SUSPENDED: data?.statusCounts.SUSPENDED ?? 0,
+    BLOCKED: data?.statusCounts.BLOCKED ?? 0,
     CANCELED: data?.statusCounts.CANCELED ?? 0,
   }
 
@@ -194,6 +195,9 @@ export function TenantsList({ filters }: TenantsListProps) {
                     variant={tenant.status === 'CANCELED' ? 'outlined' : 'filled'}
                     label={accountT(`statuses.${tenant.status}`)}
                   />
+                  {tenant.billingExempt ? (
+                    <Chip size="small" color="info" label={accountT('billingExemptChip')} />
+                  ) : null}
                 </Stack>
                 {tenant.monthlyCharge ? (
                   <Typography sx={styles.typography4}>
@@ -271,6 +275,8 @@ export function TenantsList({ filters }: TenantsListProps) {
                           {formatPrice(tenant.monthlyCharge.total)}
                         </Box>
                       </Tooltip>
+                    ) : tenant.billingExempt ? (
+                      <Chip size="small" color="info" label={accountT('billingExemptChip')} />
                     ) : (
                       '—'
                     )}

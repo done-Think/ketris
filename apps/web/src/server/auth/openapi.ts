@@ -20,6 +20,10 @@ import {
   listUsersQuerySchema,
 } from './schemas/list-users.schema'
 import { loginRequestSchema, loginResponseSchema } from './schemas/login.schema'
+import {
+  blockedContactRequestSchema,
+  blockedContactResponseSchema,
+} from './schemas/blocked-contact.schema'
 import { logoutRequestSchema } from './schemas/logout.schema'
 import {
   refreshTokenRequestSchema,
@@ -108,12 +112,61 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
   })
   registry.registerPath({
     method: 'post',
+    path: '/auth/blocked-contact',
+    tags: ['Auth'],
+    summary: 'Envia uma mensagem de uma conta bloqueada para a equipe Ketris',
+    description:
+      'Aceita uma mensagem por usuário a cada 24 horas. O e-mail vai para SUPPORT_EMAIL com o ' +
+      'e-mail do usuário como resposta. Se o provedor de e-mail falhar (502), a cota volta e a ' +
+      'pessoa pode tentar de novo.',
+    request: {
+      body: { content: { 'application/json': { schema: blockedContactRequestSchema } } },
+    },
+    responses: {
+      202: {
+        description: 'Mensagem enviada.',
+        content: { 'application/json': { schema: blockedContactResponseSchema } },
+      },
+      400: {
+        description: 'Corpo da requisição inválido (falha de validação Zod).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      401: {
+        description: 'contactToken inválido ou expirado (`BLOCKED_CONTACT_TOKEN_INVALID`).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      409: {
+        description: 'A conta não está mais bloqueada (`ACCOUNT_NOT_BLOCKED`).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      429: {
+        description:
+          'Uma mensagem já foi enviada nas últimas 24 horas (`BLOCKED_CONTACT_LIMIT_REACHED`) ou ' +
+          'limite por endereço (`RATE_LIMIT_EXCEEDED`). Retry-After indica quando tentar de novo.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      502: {
+        description: 'O provedor de e-mail falhou (`EMAIL_DELIVERY_FAILED`).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      503: {
+        description:
+          'Contato com a equipe não configurado (`SUPPORT_CONTACT_NOT_CONFIGURED`) ou limite ' +
+          'indisponível (`AUTH_RATE_LIMIT_UNAVAILABLE`).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+  registry.registerPath({
+    method: 'post',
     path: '/auth/login',
     tags: ['Auth'],
     summary: 'Autentica um usuário por e-mail e senha',
     description:
       'Após validar a senha, retorna os dados do usuário e tokens, ou as contas disponíveis quando ' +
       'é necessário selecionar tenantId. O fluxo de e-mail pendente exige confirmação antes do acesso. ' +
+      'Uma conta bloqueada pela equipe responde ACCOUNT_BLOCKED com um contactToken para ' +
+      'POST /auth/blocked-contact, sem tokens de sessão. ' +
       'Mensagem de erro deliberadamente genérica para não permitir enumeração de e-mails cadastrados.',
     request: {
       body: {
@@ -213,7 +266,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
-          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -316,7 +369,7 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       409: {
         description:
           'Já existe um usuário com este e-mail neste tenant (EMAIL_ALREADY_IN_USE) ou a imobiliária ' +
-          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+          'atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -390,7 +443,8 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       409: {
-        description: 'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED).',
+        description:
+          'A imobiliária atingiu o limite de corretores do plano (PLAN_LIMIT_REACHED) ou o teste grátis venceu (TRIAL_EXPIRED).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

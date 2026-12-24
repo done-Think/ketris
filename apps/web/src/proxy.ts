@@ -78,6 +78,7 @@ const refreshPaths = new Set(['/api/auth/refresh', '/api/platform/refresh'])
 
 const authPaths = new Set([
   '/api/auth/login',
+  '/api/auth/blocked-contact',
   '/api/platform/login',
   '/api/register',
   '/api/auth/email-verification-codes',

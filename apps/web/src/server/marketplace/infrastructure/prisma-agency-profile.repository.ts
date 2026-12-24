@@ -11,6 +11,7 @@ import {
   publicBrokerEligibility,
   publicTenantEligibility,
   publishedAgencySql,
+  publishedPropertyEligibility,
 } from './public-profile-visibility'
 import type {
   AgencyListingSummary,
@@ -57,7 +58,7 @@ const publishedTenantWithProfileInclude = {
 
 async function buildStats(tenantId: string) {
   const [activeListings, brokersCount, dealsClosed] = await Promise.all([
-    prisma.property.count({ where: { tenantId, status: 'PUBLISHED' } }),
+    prisma.property.count({ where: { tenantId, ...publishedPropertyEligibility(new Date()) } }),
     prisma.user.count({ where: { tenantId, ...publicBrokerEligibility } }),
     prisma.contract.count({ where: { tenantId, status: 'ACTIVE' } }),
   ])
@@ -67,7 +68,7 @@ async function buildStats(tenantId: string) {
 
 async function buildFeaturedListings(tenantId: string): Promise<AgencyListingSummary[]> {
   const properties = await prisma.property.findMany({
-    where: { tenantId, status: 'PUBLISHED' },
+    where: { tenantId, ...publishedPropertyEligibility(new Date()) },
     orderBy: { publishedAt: 'desc' },
     take: 4,
     select: {

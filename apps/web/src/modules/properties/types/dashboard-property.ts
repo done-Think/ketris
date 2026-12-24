@@ -10,6 +10,7 @@ import type {
   RenderPropertyInstagramPanel,
   RenderPropertyInstagramReview,
 } from './instagram'
+import type { RenderSubscriptionActivation } from './subscription'
 import type { GridSortModel, GridPaginationModel, GridRenderCellParams } from '@mui/x-data-grid'
 import type { FormEventHandler, ReactNode } from 'react'
 import type {
@@ -21,6 +22,7 @@ import type {
   UseFormSetValue,
 } from 'react-hook-form'
 import type { z } from 'zod'
+import type { ApiErrorCode } from '@shared/types/api-error'
 
 import type { createDashboardPropertySchema } from '../schemas/create-dashboard-property-schema'
 import type { PropertyStatus as ApiPropertyStatus } from './property'
@@ -120,11 +122,17 @@ export type DashboardProperty = {
 export type PropertyDetailDashboardPageProps = {
   propertyId: string
   renderInstagramPanel?: RenderPropertyInstagramPanel
+  renderSubscriptionActivation?: RenderSubscriptionActivation
 }
 
 export type CreatePropertyDashboardPageProps = {
   renderInstagramReview?: RenderPropertyInstagramReview
   queueInstagramPublication?: QueuePropertyInstagramPublication
+  renderSubscriptionActivation?: RenderSubscriptionActivation
+}
+
+export type PropertiesDashboardPageProps = {
+  renderSubscriptionActivation?: RenderSubscriptionActivation
 }
 
 export type EditPropertyDashboardPageProps = CreatePropertyDashboardPageProps & {
@@ -158,6 +166,7 @@ export type PropertiesTableProps = {
   totalCount: number
   onPropertySelect: PropertyNavigationHandler
   onCreateProperty: () => void
+  renderSubscriptionActivation?: RenderSubscriptionActivation
 }
 
 export type CreatePropertyStepsNavProps = {
@@ -333,6 +342,12 @@ export type PropertyDetailPanelProps = {
   children: ReactNode
 }
 
+export type SubscriptionRequiredDialogProps = {
+  propertyId: string | null
+  onClose: () => void
+  renderSubscriptionActivation?: RenderSubscriptionActivation
+}
+
 export type DeletePropertyDialogProps = {
   open: boolean
   isPending: boolean
@@ -344,6 +359,7 @@ export type DeletePropertyDialogProps = {
 export type PropertyRowActionsProps = {
   property: DashboardProperty
   onView: () => void
+  renderSubscriptionActivation?: RenderSubscriptionActivation
 }
 
 export interface PropertyFormLayoutProps {
@@ -427,6 +443,7 @@ export type CreateAndPublishPropertyInput = {
 export type CreateAndPublishPropertyResult = {
   property: SavedProperty
   website: 'draft' | 'published' | 'failed'
+  websiteErrorCode?: ApiErrorCode
   instagram: PropertyInstagramQueueResult
 }
 export type CreateAndPublishPropertyProgress = {

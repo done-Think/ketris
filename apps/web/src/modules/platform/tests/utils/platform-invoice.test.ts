@@ -23,15 +23,15 @@ const invoice = (status: ApiPlatformInvoice['status'], overdue: boolean): ApiPla
 })
 
 describe('invoiceState', () => {
-  it('mostra a fatura paga como paga, mesmo que a API marque atraso', () => {
+  it('shows a paid invoice as paid, even if the API marks it overdue', () => {
     expect(invoiceState(invoice('PAID', true))).toBe('PAID')
   })
 
-  it('mostra a fatura em aberto e vencida como vencida', () => {
+  it('shows an open past-due invoice as overdue', () => {
     expect(invoiceState(invoice('OPEN', true))).toBe('OVERDUE')
   })
 
-  it('mostra a fatura em aberto dentro do prazo como em aberto', () => {
+  it('shows an open invoice within the due date as open', () => {
     expect(invoiceState(invoice('OPEN', false))).toBe('OPEN')
   })
 })

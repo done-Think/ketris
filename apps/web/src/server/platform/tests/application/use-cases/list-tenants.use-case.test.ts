@@ -15,6 +15,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   },
   {
@@ -24,6 +25,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'BROKER',
     status: 'TRIAL',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   },
   {
@@ -33,6 +35,7 @@ const tenants: PlatformTenant[] = [
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   },
 ]
@@ -66,7 +69,7 @@ const plans: PlatformPlan[] = [
   },
 ]
 
-const statusCounts = { TRIAL: 1, ACTIVE: 2, SUSPENDED: 0, CANCELED: 0 }
+const statusCounts = { TRIAL: 1, ACTIVE: 2, SUSPENDED: 0, BLOCKED: 1, CANCELED: 0 }
 
 function createRepositories() {
   const tenantRepository: PlatformTenantRepository = {

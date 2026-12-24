@@ -6,6 +6,7 @@ import {
   TooManyLoginAttemptsError,
   MembershipPendingApprovalError,
   TenantAccessBlockedError,
+  TenantBlockedError,
 } from '../../../domain/errors'
 import type { User } from '../../../domain/user.entity'
 import type { CodeAttemptLimiter } from '../../../application/ports/code-attempt-limiter.port'
@@ -201,16 +202,27 @@ describe('LoginUseCase', () => {
     expect(deps.tokenService.sign).not.toHaveBeenCalled()
   })
 
-  it.each(['SUSPENDED', 'CANCELED'] as const)(
+  it.each([
+    ['CANCELED', TenantAccessBlockedError],
+    ['BLOCKED', TenantBlockedError],
+  ] as const)(
     'does not create a session for a tenant with status %s',
-    async (tenantStatus) => {
+    async (tenantStatus, error) => {
       const deps = createDeps({ findByEmail: vi.fn().mockResolvedValue({ ...user, tenantStatus }) })
       await expect(
         buildUseCase(deps).execute({ email: user.email, password: 'correct' }),
-      ).rejects.toThrow(TenantAccessBlockedError)
+      ).rejects.toThrow(error)
       expect(deps.tokenService.sign).not.toHaveBeenCalled()
     },
   )
+
+  it('creates a session for an overdue (SUSPENDED) tenant', async () => {
+    const deps = createDeps({
+      findByEmail: vi.fn().mockResolvedValue({ ...user, tenantStatus: 'SUSPENDED' }),
+    })
+    const result = await buildUseCase(deps).execute({ email: user.email, password: 'correct' })
+    expect(result.accessToken).toBe('jwt-fake')
+  })
 
   it('returns the authenticated user (without senhaHash), access token and refresh token for valid credentials', async () => {
     const deps = createDeps()
