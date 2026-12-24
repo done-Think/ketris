@@ -7847,6 +7847,21 @@ export interface components {
     }
     /** @enum {string} */
     ReviewCriterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+    /** @enum {string} */
+    ReviewModerationSourceStatus:
+      | 'CONFIRMED'
+      | 'PENDING'
+      | 'RESCHEDULE'
+      | 'CANCELLED'
+      | 'COMPLETED'
+      | 'NO_SHOW'
+      | 'DRAFT'
+      | 'IN_REVIEW'
+      | 'AWAITING_SIGNATURE'
+      | 'SIGNED'
+      | 'ACTIVE'
+      | 'CLOSED'
+      | 'CANCELED'
     ReviewScore: {
       criterion: components['schemas']['ReviewCriterion']
       score: number

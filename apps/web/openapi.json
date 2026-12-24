@@ -4810,6 +4810,24 @@
         },
         "required": ["opportunity", "activity"]
       },
+      "ReviewModerationSourceStatus": {
+        "type": "string",
+        "enum": [
+          "CONFIRMED",
+          "PENDING",
+          "RESCHEDULE",
+          "CANCELLED",
+          "COMPLETED",
+          "NO_SHOW",
+          "DRAFT",
+          "IN_REVIEW",
+          "AWAITING_SIGNATURE",
+          "SIGNED",
+          "ACTIVE",
+          "CLOSED",
+          "CANCELED"
+        ]
+      },
       "SaveAgencyProfileTeamMember": {
         "type": "object",
         "properties": {
