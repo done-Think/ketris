@@ -100,6 +100,7 @@
     "spreadsheetRentalPriceOnlyForBoth": "Preencha o aluguel só quando a finalidade for venda e aluguel.",
     "spreadsheetContractEnded": "O contrato já terminou: a data de término é anterior a hoje.",
     "spreadsheetGuarantorRequired": "Preencha o fiador quando a garantia for fiador.",
-    "lateFeeWaiverChoiceRequired": "Escolha a multa, os juros ou os dois."
+    "lateFeeWaiverChoiceRequired": "Escolha a multa, os juros ou os dois.",
+    "reviewModerationReasonMismatch": "Escolha um motivo compatível com a decisão."
   }
 }

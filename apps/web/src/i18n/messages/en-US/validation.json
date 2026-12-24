@@ -100,6 +100,7 @@
     "spreadsheetRentalPriceOnlyForBoth": "Fill in the rent only when the purpose is sale and rent.",
     "spreadsheetContractEnded": "The contract has already ended: the end date is before today.",
     "spreadsheetGuarantorRequired": "Fill in the guarantor when the guarantee is a guarantor.",
-    "lateFeeWaiverChoiceRequired": "Choose the late fee, the interest or both."
+    "lateFeeWaiverChoiceRequired": "Choose the late fee, the interest or both.",
+    "reviewModerationReasonMismatch": "Choose a reason that matches the decision."
   }
 }
