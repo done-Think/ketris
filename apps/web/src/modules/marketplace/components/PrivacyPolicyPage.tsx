@@ -4,6 +4,7 @@ import { Box, Container, Typography } from '@mui/material'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { SiteFooter } from '@shared/components/layout'
+import { REVIEW_RULES_SECTION_ID } from '@shared/config/review-rules'
 
 import { instagramDataDeletionPath, privacyPolicyUpdatedAt } from '../config/privacy-policy'
 import { useMarketplaceNavigation } from '../hooks/use-marketplace-navigation'
@@ -99,6 +100,25 @@ export function PrivacyPolicyPage({ siteOrigin, contactEmail }: PrivacyPolicyPag
                 {contactEmail
                   ? t('sections.deletion.email', { email: contactEmail })
                   : t('sections.deletion.emailFallback')}
+              </Typography>
+            </Box>
+
+            <Box
+              component="section"
+              id={REVIEW_RULES_SECTION_ID}
+              aria-labelledby="privacy-reviews-title"
+              sx={[styles.section, styles.anchoredSection]}
+            >
+              <Typography id="privacy-reviews-title" component="h2" variant="h5">
+                {t('sections.reviews.title')}
+              </Typography>
+              <Typography>{t('sections.reviews.published')}</Typography>
+              <Typography>{t('sections.reviews.moderation')}</Typography>
+              <Typography>{t('sections.reviews.reports')}</Typography>
+              <Typography>
+                {contactEmail
+                  ? t('sections.reviews.deletion', { email: contactEmail })
+                  : t('sections.reviews.deletionFallback')}
               </Typography>
             </Box>
 

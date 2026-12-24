@@ -231,6 +231,61 @@
           "BILLING_CLARITY": "Clareza na cobrança e no repasse"
         }
       }
+    },
+    "comments": {
+      "title": "O que dizem os clientes",
+      "count": "{count, plural, one {# comentário} other {# comentários}}",
+      "reviewerTypes": {
+        "VISITOR": "Visitante",
+        "RENTER": "Inquilino",
+        "LANDLORD": "Proprietário",
+        "CLIENT": "Cliente"
+      },
+      "verified": "cliente verificado",
+      "edited": "editado",
+      "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+      "reportShort": "Denunciar",
+      "report": "Denunciar o comentário de {reviewer}",
+      "replyFrom": "Resposta de {name}",
+      "replyFromAgency": "Resposta da imobiliária",
+      "loadMore": "Ver mais comentários",
+      "rules": "Comentários passam por um filtro e podem ser moderados. <link>Regras das avaliações</link>",
+      "reportDialog": {
+        "title": "Denunciar comentário",
+        "subtitle": "A equipe da Ketris analisa e decide. Quem escreveu não fica sabendo quem denunciou.",
+        "reasonLabel": "Motivo",
+        "reasons": {
+          "OFFENSIVE": {
+            "label": "Ofensa ou discurso de ódio",
+            "hint": "xingamento, preconceito ou ameaça"
+          },
+          "PERSONAL_DATA": {
+            "label": "Tem dado pessoal",
+            "hint": "telefone, e-mail, CPF ou endereço"
+          },
+          "FAKE": {
+            "label": "Parece falsa",
+            "hint": "a pessoa não foi cliente"
+          },
+          "OFF_TOPIC": {
+            "label": "Fora de contexto",
+            "hint": "não fala do atendimento"
+          }
+        },
+        "detailsLabel": "Conte o que viu",
+        "optional": "(opcional)",
+        "counter": "{count}/{maximum}",
+        "cancel": "Cancelar",
+        "submit": "Enviar denúncia",
+        "success": "Denúncia enviada. A equipe da Ketris vai analisar.",
+        "errors": {
+          "reasonRequired": "Escolha um motivo",
+          "detailsTooLong": "Use no máximo {maximum} caracteres",
+          "generic": "Não foi possível enviar a denúncia agora. Tente de novo em instantes.",
+          "notFound": "Este comentário não está mais disponível.",
+          "rateLimited": "Você enviou muitas denúncias na última hora. Tente de novo mais tarde."
+        }
+      }
     }
   },
   "propertyDetail": {
@@ -684,7 +739,7 @@
   "privacy": {
     "title": "Política de Privacidade",
     "updatedAt": "Atualizada em {date}",
-    "intro": "Esta página explica como o Ketris trata os dados da integração com o Instagram. Ela vale para quem conecta uma conta profissional do Instagram ao Ketris para publicar imóveis.",
+    "intro": "Esta página explica como o Ketris trata os dados da integração com o Instagram e das avaliações de imobiliárias e corretores. A parte do Instagram vale para quem conecta uma conta profissional do Instagram ao Ketris para publicar imóveis.",
     "sections": {
       "access": {
         "title": "Dados do Instagram que o Ketris acessa",
@@ -718,6 +773,14 @@
       "changes": {
         "title": "Mudanças nesta política",
         "body": "Se esta política mudar, a data de atualização no topo desta página muda também."
+      },
+      "reviews": {
+        "title": "Avaliações e comentários",
+        "published": "Quando você avalia uma imobiliária ou um corretor, publicamos a nota, o comentário e o tipo de relação (visitante, inquilino ou proprietário), sem o seu nome. Comentários enviados antes desta regra continuam visíveis só para o avaliado.",
+        "moderation": "Comentários com dado pessoal, link ou ofensa ficam retidos até a revisão da equipe Ketris. O avaliado pode responder uma vez e pedir a remoção; qualquer pessoa pode denunciar. Toda remoção fica registrada com o motivo e a data.",
+        "reports": "Quem denuncia um comentário não é identificado: guardamos só um código gerado a partir do endereço de rede, nunca o endereço.",
+        "deletion": "Você pode pedir a exclusão da sua avaliação pelo e-mail {email}.",
+        "deletionFallback": "Você pode pedir a exclusão da sua avaliação à imobiliária avaliada, que encaminha o pedido ao Ketris."
       }
     }
   },

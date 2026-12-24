@@ -68,6 +68,9 @@ vi.mock('next-auth/react', () => ({
 vi.mock('../../components/public-profile-editor/PublicProfileAddressPanel', () => ({
   PublicProfileAddressPanel: () => null,
 }))
+vi.mock('../../hooks/use-public-review-comments', () => ({
+  usePublicReviewComments: () => ({ data: undefined, hasNextPage: false }),
+}))
 
 const addressMocks = vi.hoisted(() => {
   const handles: Record<'broker' | 'agency', string | null> = { broker: null, agency: null }

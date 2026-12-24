@@ -231,6 +231,61 @@
           "BILLING_CLARITY": "Billing and payout clarity"
         }
       }
+    },
+    "comments": {
+      "title": "What clients say",
+      "count": "{count, plural, one {# comment} other {# comments}}",
+      "reviewerTypes": {
+        "VISITOR": "Visitor",
+        "RENTER": "Tenant",
+        "LANDLORD": "Landlord",
+        "CLIENT": "Client"
+      },
+      "verified": "verified client",
+      "edited": "edited",
+      "starLabel": "{count, plural, one {# star} other {# stars}}",
+      "reportShort": "Report",
+      "report": "Report the comment from {reviewer}",
+      "replyFrom": "Reply from {name}",
+      "replyFromAgency": "Reply from the agency",
+      "loadMore": "See more comments",
+      "rules": "Comments go through a filter and may be moderated. <link>Review rules</link>",
+      "reportDialog": {
+        "title": "Report comment",
+        "subtitle": "The Ketris team reviews it and decides. The author is not told who reported it.",
+        "reasonLabel": "Reason",
+        "reasons": {
+          "OFFENSIVE": {
+            "label": "Insult or hate speech",
+            "hint": "swearing, prejudice or threats"
+          },
+          "PERSONAL_DATA": {
+            "label": "Contains personal data",
+            "hint": "phone, email, CPF or address"
+          },
+          "FAKE": {
+            "label": "Looks fake",
+            "hint": "the person was not a client"
+          },
+          "OFF_TOPIC": {
+            "label": "Off topic",
+            "hint": "it is not about the service"
+          }
+        },
+        "detailsLabel": "Tell us what you saw",
+        "optional": "(optional)",
+        "counter": "{count}/{maximum}",
+        "cancel": "Cancel",
+        "submit": "Send report",
+        "success": "Report sent. The Ketris team will review it.",
+        "errors": {
+          "reasonRequired": "Choose a reason",
+          "detailsTooLong": "Use at most {maximum} characters",
+          "generic": "We couldn't send the report right now. Try again in a moment.",
+          "notFound": "This comment is no longer available.",
+          "rateLimited": "You sent too many reports in the last hour. Try again later."
+        }
+      }
     }
   },
   "propertyDetail": {
@@ -684,7 +739,7 @@
   "privacy": {
     "title": "Privacy Policy",
     "updatedAt": "Updated on {date}",
-    "intro": "This page explains how Ketris handles data from the Instagram integration. It applies to anyone who connects a professional Instagram account to Ketris to publish properties.",
+    "intro": "This page explains how Ketris handles the data from the Instagram integration and from reviews of agencies and brokers. The Instagram part applies to anyone who connects an Instagram professional account to Ketris to publish properties.",
     "sections": {
       "access": {
         "title": "Instagram data Ketris accesses",
@@ -718,6 +773,14 @@
       "changes": {
         "title": "Changes to this policy",
         "body": "If this policy changes, the update date at the top of this page changes too."
+      },
+      "reviews": {
+        "title": "Reviews and comments",
+        "published": "When you review an agency or a broker, we publish the rating, the comment and the type of relationship (visitor, tenant or landlord), without your name. Comments sent before this rule stay visible only to the reviewed party.",
+        "moderation": "Comments with personal data, links or insults are held until the Ketris team reviews them. The reviewed party can reply once and ask for removal; anyone can report a comment. Every removal is recorded with the reason and the date.",
+        "reports": "People who report a comment are not identified: we keep only a code derived from the network address, never the address itself.",
+        "deletion": "You can ask for your review to be deleted by email at {email}.",
+        "deletionFallback": "You can ask the reviewed agency to delete your review; it forwards the request to Ketris."
       }
     }
   },

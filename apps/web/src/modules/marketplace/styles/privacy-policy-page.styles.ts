@@ -20,6 +20,7 @@ export const styles = {
   },
   header: { display: 'flex', flexDirection: 'column', gap: 1 },
   section: { display: 'flex', flexDirection: 'column', gap: 1.5 },
+  anchoredSection: { scrollMarginTop: { xs: 88, md: 104 } },
   list: { m: 0, pl: 3, display: 'flex', flexDirection: 'column', gap: 1 },
   // Long addresses must wrap on phones instead of widening the page.
   breakable: { overflowWrap: 'anywhere' },
