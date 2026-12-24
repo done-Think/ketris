@@ -3594,6 +3594,86 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/platform/review-moderation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Fila de moderação das avaliações
+     * @description Admins da plataforma ADMIN e ADMIN_AGENT. status=pending: avaliações seguradas pelo filtro, respostas seguradas de avaliações aprovadas, contestações abertas e denúncias não resolvidas, uma linha por visita (a avaliação da imobiliária e a do corretor feitas pelo mesmo convite juntas; avaliação de contrato sozinha), das mais antigas para as mais novas. reviewId é o da avaliação da imobiliária; subjects lista cada avaliado do grupo e reasons junta os motivos de todos. status=decided: grupos com decisão, da decisão mais nova para a mais antiga. Só avaliações publicadas; lista todas as imobiliárias.
+     */
+    get: operations['getPlatformReviewModeration']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/{reviewId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Detalhe de uma avaliação para a moderação
+     * @description Aceita o id de qualquer avaliação do grupo e devolve o grupo da visita a partir da avaliação da imobiliária. Traz o nome de quem avaliou (só a moderação vê), o comentário inteiro com os motivos do filtro, a origem (visita ou contrato, com a situação dela em source.status), a resposta, a contestação, as denúncias agrupadas por motivo e o histórico de decisões da avaliação principal, e as ações possíveis para o grupo. group traz cada avaliação do grupo com a própria resposta, contestação, denúncias, decisões e as ações sobre a resposta dela.
+     */
+    get: operations['getPlatformReviewModerationByReviewId']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/{reviewId}/decisions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra a decisão da moderação
+     * @description APPROVE publica uma avaliação segurada; KEEP mantém no ar e recusa a contestação e as denúncias; HIDE_COMMENT oculta só o comentário (a nota continua na média); REMOVE tira a avaliação do perfil e da média; APPROVE_REPLY e REMOVE_REPLY decidem a resposta segurada. APPROVE, KEEP e APPROVE_REPLY exigem o motivo NO_VIOLATION; as demais, um motivo de violação. APPROVE, KEEP, HIDE_COMMENT e REMOVE valem para o grupo da visita inteiro (imobiliária e corretor); HIDE_COMMENT e REMOVE também tiram a resposta que aguardava moderação. APPROVE_REPLY e REMOVE_REPLY valem só para a resposta da avaliação do reviewId. Na mesma transação: grava uma decisão por avaliação com o moderador e a data, muda o estado, fecha as contestações e resolve as denúncias; se qualquer avaliação do grupo mudou desde a leitura, nada é gravado. Depois avisa quem avaliou uma vez, cada avaliado que passa a ver a avaliação pela primeira vez e quem contestou.
+     */
+    post: operations['postPlatformReviewModerationByReviewIdDecisions']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Quantas avaliações aguardam moderação
+     * @description Total da fila pendente, usado no item "Moderação" do menu da plataforma.
+     */
+    get: operations['getPlatformReviewModerationSummary']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/platform/system/health': {
     parameters: {
       query?: never
@@ -8039,6 +8119,140 @@ export interface components {
     ReviewDisputeResponse: {
       dispute: components['schemas']['ReviewDispute']
     }
+    ReviewModerationDecision: {
+      /** @enum {string} */
+      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      createdAt: string
+      id: string
+      moderatorName: string
+      note: string | null
+      /** @enum {string} */
+      previousStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      /** @enum {string} */
+      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    } | null
+    ReviewModerationDecisionRequest: {
+      /** @enum {string} */
+      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      note?: string | null
+      /** @enum {string} */
+      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
+    ReviewModerationDecisionResult: {
+      decision: components['schemas']['ReviewModerationDecision']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+    }
+    ReviewModerationDetail: {
+      allowedActions: (
+        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      )[]
+      authorName: string | null
+      comment: string | null
+      /** @enum {string} */
+      commentVisibility: 'TENANT_ONLY' | 'PUBLIC'
+      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+      createdAt: string
+      decisions: components['schemas']['ReviewModerationDecision'][]
+      dispute: components['schemas']['ReviewDispute']
+      group: components['schemas']['ReviewModerationGroupMember'][]
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      pendingReports: number
+      reply: components['schemas']['ReviewModerationReply']
+      reports: components['schemas']['ReviewModerationReportGroup'][]
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      reviewId: string
+      score: number | null
+      scores: {
+        criterion: string
+        score: number
+      }[]
+      source: {
+        label: string | null
+        occurredAt: string | null
+        status: components['schemas']['ReviewModerationSourceStatus'] & unknown
+        /** @enum {string} */
+        type: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
+      }
+      subjectName: string
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+      tenantName: string
+      updatedAt: string
+    }
+    ReviewModerationGroupMember: components['schemas']['ReviewModerationSubject'] & {
+      allowedActions: (
+        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      )[]
+      decisions: components['schemas']['ReviewModerationDecision'][]
+      dispute: components['schemas']['ReviewDispute']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      pendingReports: number
+      reply: components['schemas']['ReviewModerationReply']
+      reports: components['schemas']['ReviewModerationReportGroup'][]
+    }
+    ReviewModerationQueueItem: {
+      excerpt: string | null
+      lastDecision: components['schemas']['ReviewModerationDecision']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      reasons: (
+        | {
+            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+            /** @enum {string} */
+            kind: 'FILTER'
+          }
+        | {
+            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+            /** @enum {string} */
+            kind: 'REPLY_FILTER'
+          }
+        | {
+            /** @enum {string} */
+            kind: 'DISPUTE'
+            /** @enum {string} */
+            reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+          }
+        | {
+            count: number
+            /** @enum {string} */
+            kind: 'REPORTS'
+            reasons: ('OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC')[]
+          }
+      )[]
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      reviewId: string
+      score: number | null
+      since: string
+      subjectName: string
+      subjects: components['schemas']['ReviewModerationSubject'][]
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+      tenantName: string
+    }
+    ReviewModerationQueuePage: {
+      items: components['schemas']['ReviewModerationQueueItem'][]
+      page: number
+      pageSize: number
+      total: number
+    }
+    ReviewModerationReply: {
+      body: string
+      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'REMOVED'
+      updatedAt: string
+    } | null
+    ReviewModerationReportGroup: {
+      count: number
+      details: string[]
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
     /** @enum {string} */
     ReviewModerationSourceStatus:
       | 'CONFIRMED'
@@ -8054,6 +8268,15 @@ export interface components {
       | 'ACTIVE'
       | 'CLOSED'
       | 'CANCELED'
+    ReviewModerationSubject: {
+      reviewId: string
+      subjectName: string
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+    }
+    ReviewModerationSummary: {
+      pending: number
+    }
     ReviewReply: {
       body: string
       createdAt: string
@@ -24938,6 +25161,263 @@ export interface operations {
       }
       /** @description Refresh token inválido, expirado, revogado ou de um platform admin inexistente. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModeration: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        status?: 'pending' | 'decided'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página da fila. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationQueuePage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModerationByReviewId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        reviewId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Detalhe da avaliação. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationDetail']
+        }
+      }
+      /** @description Identificador inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformReviewModerationByReviewIdDecisions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        reviewId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewModerationDecisionRequest']
+      }
+    }
+    responses: {
+      /** @description Decisão registrada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationDecisionResult']
+        }
+      }
+      /** @description Corpo inválido ou motivo incompatível com a ação (reviewModerationReasonMismatch). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ação que não vale no estado atual do grupo (REVIEW_NOTHING_TO_MODERATE) ou outro moderador mudou alguma avaliação do grupo antes (REVIEW_MODERATION_CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModerationSummary: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Total pendente. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationSummary']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
         headers: {
           [name: string]: unknown
         }

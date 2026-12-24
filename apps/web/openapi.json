@@ -6526,6 +6526,363 @@
         "required": ["reason", "details"],
         "additionalProperties": false
       },
+      "ReviewModerationSubject": {
+        "type": "object",
+        "properties": {
+          "reviewId": { "type": "string" },
+          "subjectType": { "type": "string", "enum": ["AGENCY", "BROKER", "MAINTENANCE_PROVIDER"] },
+          "subjectName": { "type": "string" }
+        },
+        "required": ["reviewId", "subjectType", "subjectName"]
+      },
+      "ReviewModerationDecision": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string" },
+          "moderatorName": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["APPROVE", "KEEP", "HIDE_COMMENT", "REMOVE", "APPROVE_REPLY", "REMOVE_REPLY"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["NO_VIOLATION", "OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "note": { "type": "string", "nullable": true },
+          "previousStatus": {
+            "type": "string",
+            "enum": ["APPROVED", "PENDING", "COMMENT_HIDDEN", "REMOVED"]
+          },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "moderatorName",
+          "action",
+          "reason",
+          "note",
+          "previousStatus",
+          "createdAt"
+        ]
+      },
+      "ReviewModerationQueueItem": {
+        "type": "object",
+        "properties": {
+          "reviewId": { "type": "string" },
+          "tenantName": { "type": "string" },
+          "subjectType": { "type": "string", "enum": ["AGENCY", "BROKER", "MAINTENANCE_PROVIDER"] },
+          "subjectName": { "type": "string" },
+          "subjects": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewModerationSubject" }
+          },
+          "reviewerType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["VISITOR", "RENTER", "LANDLORD"]
+          },
+          "score": { "type": "number", "nullable": true },
+          "excerpt": { "type": "string", "nullable": true },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["FILTER"] },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["PROFANITY", "PHONE", "EMAIL", "CPF", "LINK"]
+                      }
+                    }
+                  },
+                  "required": ["kind", "flags"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["REPLY_FILTER"] },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["PROFANITY", "PHONE", "EMAIL", "CPF", "LINK"]
+                      }
+                    }
+                  },
+                  "required": ["kind", "flags"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["DISPUTE"] },
+                    "reason": {
+                      "type": "string",
+                      "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+                    }
+                  },
+                  "required": ["kind", "reason"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["REPORTS"] },
+                    "count": { "type": "integer" },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+                      }
+                    }
+                  },
+                  "required": ["kind", "count", "reasons"]
+                }
+              ]
+            }
+          },
+          "since": { "type": "string" },
+          "moderationStatus": {
+            "type": "string",
+            "enum": ["APPROVED", "PENDING", "COMMENT_HIDDEN", "REMOVED"]
+          },
+          "lastDecision": { "$ref": "#/components/schemas/ReviewModerationDecision" }
+        },
+        "required": [
+          "reviewId",
+          "tenantName",
+          "subjectType",
+          "subjectName",
+          "subjects",
+          "reviewerType",
+          "score",
+          "excerpt",
+          "reasons",
+          "since",
+          "moderationStatus",
+          "lastDecision"
+        ]
+      },
+      "ReviewModerationQueuePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewModerationQueueItem" }
+          },
+          "total": { "type": "integer" },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "ReviewModerationSummary": {
+        "type": "object",
+        "properties": { "pending": { "type": "integer" } },
+        "required": ["pending"]
+      },
+      "ReviewModerationReply": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "body": { "type": "string" },
+          "contentFlags": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["PROFANITY", "PHONE", "EMAIL", "CPF", "LINK"] }
+          },
+          "moderationStatus": { "type": "string", "enum": ["APPROVED", "PENDING", "REMOVED"] },
+          "updatedAt": { "type": "string" }
+        },
+        "required": ["body", "contentFlags", "moderationStatus", "updatedAt"]
+      },
+      "ReviewModerationReportGroup": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "count": { "type": "integer" },
+          "details": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["reason", "count", "details"]
+      },
+      "ReviewModerationGroupMember": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ReviewModerationSubject" },
+          {
+            "type": "object",
+            "properties": {
+              "moderationStatus": {
+                "type": "string",
+                "enum": ["APPROVED", "PENDING", "COMMENT_HIDDEN", "REMOVED"]
+              },
+              "reply": { "$ref": "#/components/schemas/ReviewModerationReply" },
+              "dispute": { "$ref": "#/components/schemas/ReviewDispute" },
+              "reports": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ReviewModerationReportGroup" }
+              },
+              "pendingReports": { "type": "integer" },
+              "decisions": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ReviewModerationDecision" }
+              },
+              "allowedActions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVE",
+                    "KEEP",
+                    "HIDE_COMMENT",
+                    "REMOVE",
+                    "APPROVE_REPLY",
+                    "REMOVE_REPLY"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "moderationStatus",
+              "reply",
+              "dispute",
+              "reports",
+              "pendingReports",
+              "decisions",
+              "allowedActions"
+            ]
+          }
+        ]
+      },
+      "ReviewModerationDetail": {
+        "type": "object",
+        "properties": {
+          "reviewId": { "type": "string" },
+          "tenantName": { "type": "string" },
+          "subjectType": { "type": "string", "enum": ["AGENCY", "BROKER", "MAINTENANCE_PROVIDER"] },
+          "subjectName": { "type": "string" },
+          "authorName": { "type": "string", "nullable": true },
+          "reviewerType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["VISITOR", "RENTER", "LANDLORD"]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["VISIT", "CONTRACT", "MAINTENANCE_TICKET"] },
+              "occurredAt": { "type": "string", "nullable": true },
+              "label": { "type": "string", "nullable": true },
+              "status": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ReviewModerationSourceStatus" },
+                  { "nullable": true }
+                ]
+              }
+            },
+            "required": ["type", "occurredAt", "label", "status"]
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "criterion": { "type": "string" }, "score": { "type": "integer" } },
+              "required": ["criterion", "score"]
+            }
+          },
+          "score": { "type": "number", "nullable": true },
+          "comment": { "type": "string", "nullable": true },
+          "contentFlags": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["PROFANITY", "PHONE", "EMAIL", "CPF", "LINK"] }
+          },
+          "commentVisibility": { "type": "string", "enum": ["TENANT_ONLY", "PUBLIC"] },
+          "moderationStatus": {
+            "type": "string",
+            "enum": ["APPROVED", "PENDING", "COMMENT_HIDDEN", "REMOVED"]
+          },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "reply": { "$ref": "#/components/schemas/ReviewModerationReply" },
+          "dispute": { "$ref": "#/components/schemas/ReviewDispute" },
+          "reports": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewModerationReportGroup" }
+          },
+          "pendingReports": { "type": "integer" },
+          "decisions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewModerationDecision" }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["APPROVE", "KEEP", "HIDE_COMMENT", "REMOVE", "APPROVE_REPLY", "REMOVE_REPLY"]
+            }
+          },
+          "group": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReviewModerationGroupMember" }
+          }
+        },
+        "required": [
+          "reviewId",
+          "tenantName",
+          "subjectType",
+          "subjectName",
+          "authorName",
+          "reviewerType",
+          "source",
+          "scores",
+          "score",
+          "comment",
+          "contentFlags",
+          "commentVisibility",
+          "moderationStatus",
+          "createdAt",
+          "updatedAt",
+          "reply",
+          "dispute",
+          "reports",
+          "pendingReports",
+          "decisions",
+          "allowedActions",
+          "group"
+        ]
+      },
+      "ReviewModerationDecisionResult": {
+        "type": "object",
+        "properties": {
+          "decision": { "$ref": "#/components/schemas/ReviewModerationDecision" },
+          "moderationStatus": {
+            "type": "string",
+            "enum": ["APPROVED", "PENDING", "COMMENT_HIDDEN", "REMOVED"]
+          }
+        },
+        "required": ["decision", "moderationStatus"]
+      },
+      "ReviewModerationDecisionRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["APPROVE", "KEEP", "HIDE_COMMENT", "REMOVE", "APPROVE_REPLY", "REMOVE_REPLY"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["NO_VIOLATION", "OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "note": { "type": "string", "nullable": true }
+        },
+        "required": ["action", "reason"],
+        "additionalProperties": false
+      },
       "VisitReviewScore": {
         "type": "object",
         "properties": {
@@ -12604,6 +12961,258 @@
           }
         },
         "operationId": "postReviewsByIdDispute"
+      }
+    },
+    "/platform/review-moderation": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Fila de moderação das avaliações",
+        "description": "Admins da plataforma ADMIN e ADMIN_AGENT. status=pending: avaliações seguradas pelo filtro, respostas seguradas de avaliações aprovadas, contestações abertas e denúncias não resolvidas, uma linha por visita (a avaliação da imobiliária e a do corretor feitas pelo mesmo convite juntas; avaliação de contrato sozinha), das mais antigas para as mais novas. reviewId é o da avaliação da imobiliária; subjects lista cada avaliado do grupo e reasons junta os motivos de todos. status=decided: grupos com decisão, da decisão mais nova para a mais antiga. Só avaliações publicadas; lista todas as imobiliárias.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "enum": ["pending", "decided"], "default": "pending" },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "default": 1 },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página da fila.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewModerationQueuePage" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getPlatformReviewModeration"
+      }
+    },
+    "/platform/review-moderation/summary": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Quantas avaliações aguardam moderação",
+        "description": "Total da fila pendente, usado no item \"Moderação\" do menu da plataforma.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Total pendente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewModerationSummary" }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getPlatformReviewModerationSummary",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
+    "/platform/review-moderation/{reviewId}": {
+      "get": {
+        "tags": ["Platform"],
+        "summary": "Detalhe de uma avaliação para a moderação",
+        "description": "Aceita o id de qualquer avaliação do grupo e devolve o grupo da visita a partir da avaliação da imobiliária. Traz o nome de quem avaliou (só a moderação vê), o comentário inteiro com os motivos do filtro, a origem (visita ou contrato, com a situação dela em source.status), a resposta, a contestação, as denúncias agrupadas por motivo e o histórico de decisões da avaliação principal, e as ações possíveis para o grupo. group traz cada avaliação do grupo com a própria resposta, contestação, denúncias, decisões e as ações sobre a resposta dela.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "reviewId",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhe da avaliação.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewModerationDetail" }
+              }
+            }
+          },
+          "400": {
+            "description": "Identificador inválido.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getPlatformReviewModerationByReviewId"
+      }
+    },
+    "/platform/review-moderation/{reviewId}/decisions": {
+      "post": {
+        "tags": ["Platform"],
+        "summary": "Registra a decisão da moderação",
+        "description": "APPROVE publica uma avaliação segurada; KEEP mantém no ar e recusa a contestação e as denúncias; HIDE_COMMENT oculta só o comentário (a nota continua na média); REMOVE tira a avaliação do perfil e da média; APPROVE_REPLY e REMOVE_REPLY decidem a resposta segurada. APPROVE, KEEP e APPROVE_REPLY exigem o motivo NO_VIOLATION; as demais, um motivo de violação. APPROVE, KEEP, HIDE_COMMENT e REMOVE valem para o grupo da visita inteiro (imobiliária e corretor); HIDE_COMMENT e REMOVE também tiram a resposta que aguardava moderação. APPROVE_REPLY e REMOVE_REPLY valem só para a resposta da avaliação do reviewId. Na mesma transação: grava uma decisão por avaliação com o moderador e a data, muda o estado, fecha as contestações e resolve as denúncias; se qualquer avaliação do grupo mudou desde a leitura, nada é gravado. Depois avisa quem avaliou uma vez, cada avaliado que passa a ver a avaliação pela primeira vez e quem contestou.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "reviewId",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewModerationDecisionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Decisão registrada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewModerationDecisionResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido ou motivo incompatível com a ação (reviewModerationReasonMismatch).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Ação que não vale no estado atual do grupo (REVIEW_NOTHING_TO_MODERATE) ou outro moderador mudou alguma avaliação do grupo antes (REVIEW_MODERATION_CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postPlatformReviewModerationByReviewIdDecisions"
       }
     },
     "/reviews/invitations/{token}": {

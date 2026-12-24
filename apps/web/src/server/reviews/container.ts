@@ -23,14 +23,19 @@ import { SubmitInvitationReviewUseCase } from './application/use-cases/submit-in
 import { UpdateInvitationReviewUseCase } from './application/use-cases/update-invitation-review.use-case'
 import type { ReviewInvitationNotifier } from './application/ports/review-invitation-notifier.port'
 import type { ReviewModerationNotifier } from './application/ports/review-moderation-notifier.port'
+import { DecideReviewModerationUseCase } from './application/use-cases/decide-review-moderation.use-case'
 import { DisputeReviewUseCase } from './application/use-cases/dispute-review.use-case'
 import { FindPublicCommentSubjectUseCase } from './application/use-cases/find-public-comment-subject.use-case'
+import { GetReviewModerationDetailUseCase } from './application/use-cases/get-review-moderation-detail.use-case'
+import { GetReviewModerationSummaryUseCase } from './application/use-cases/get-review-moderation-summary.use-case'
 import { ListPublicReviewCommentsUseCase } from './application/use-cases/list-public-review-comments.use-case'
 import { ListReceivedReviewsUseCase } from './application/use-cases/list-received-reviews.use-case'
+import { ListReviewModerationQueueUseCase } from './application/use-cases/list-review-moderation-queue.use-case'
 import { ReplyToReviewUseCase } from './application/use-cases/reply-to-review.use-case'
 import { ReportReviewCommentUseCase } from './application/use-cases/report-review-comment.use-case'
 import { UpdateReviewReplyUseCase } from './application/use-cases/update-review-reply.use-case'
 import { HashedReviewReporterKeys } from './infrastructure/hashed-review-reporter-keys'
+import { PrismaReviewModerationRepository } from './infrastructure/prisma-review-moderation.repository'
 import { PrismaReviewResponseRepository } from './infrastructure/prisma-review-response.repository'
 import { RateLimitReviewReportLimiter } from './infrastructure/rate-limit-review-report-limiter'
 import { HmacReviewInvitationTokens } from './infrastructure/hmac-review-invitation-tokens'
@@ -51,6 +56,7 @@ const moderationNotifier: ReviewModerationNotifier = {
   reviewModerated: (event) => notificationEvents.reviewModerated(event),
 }
 const responses = new PrismaReviewResponseRepository()
+const moderation = new PrismaReviewModerationRepository()
 
 export const reviewsContainer = {
   createReviewUseCase: (sources: readonly ReviewSourceGateway[]) =>
@@ -100,4 +106,8 @@ export const reviewsContainer = {
     new HashedReviewReporterKeys(),
     new RateLimitReviewReportLimiter(),
   ),
+  listReviewModerationQueueUseCase: new ListReviewModerationQueueUseCase(moderation),
+  getReviewModerationSummaryUseCase: new GetReviewModerationSummaryUseCase(moderation),
+  getReviewModerationDetailUseCase: new GetReviewModerationDetailUseCase(moderation),
+  decideReviewModerationUseCase: new DecideReviewModerationUseCase(moderation, moderationNotifier),
 }

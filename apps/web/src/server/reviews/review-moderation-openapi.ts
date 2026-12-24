@@ -8,6 +8,13 @@ import {
   reviewDisputeRequestSchema,
   reviewDisputeResponseSchema,
   reviewIdParamsSchema,
+  reviewModerationDecisionRequestSchema,
+  reviewModerationDecisionResponseSchema,
+  reviewModerationDetailSchema,
+  reviewModerationParamsSchema,
+  reviewModerationQueueQuerySchema,
+  reviewModerationQueueResponseSchema,
+  reviewModerationSummarySchema,
   reviewReplyRequestSchema,
   reviewReplyResponseSchema,
 } from './schemas/review-moderation.schema'
@@ -21,6 +28,10 @@ const unauthorized = { description: 'Sem sessão válida.', ...errorContent }
 const reviewNotFound = {
   description:
     'Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND).',
+  ...errorContent,
+}
+const moderatorForbidden = {
+  description: 'Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT.',
   ...errorContent,
 }
 
@@ -145,6 +156,107 @@ export function registerReviewModerationOpenApi(registry: OpenAPIRegistry): void
       404: reviewNotFound,
       409: {
         description: 'A avaliação já foi contestada (REVIEW_DISPUTE_EXISTS).',
+        ...errorContent,
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/platform/review-moderation',
+    tags: ['Platform'],
+    summary: 'Fila de moderação das avaliações',
+    description:
+      'Admins da plataforma ADMIN e ADMIN_AGENT. status=pending: avaliações seguradas pelo filtro, respostas seguradas de avaliações aprovadas, contestações abertas e denúncias não resolvidas, ' +
+      'uma linha por visita (a avaliação da imobiliária e a do corretor feitas pelo mesmo convite juntas; avaliação de contrato sozinha), das mais antigas para as mais novas. ' +
+      'reviewId é o da avaliação da imobiliária; subjects lista cada avaliado do grupo e reasons junta os motivos de todos. ' +
+      'status=decided: grupos com decisão, da decisão mais nova para a mais antiga. Só avaliações publicadas; lista todas as imobiliárias.',
+    security: [{ bearerAuth: [] }],
+    request: { query: reviewModerationQueueQuerySchema },
+    responses: {
+      200: json(reviewModerationQueueResponseSchema, 'Página da fila.'),
+      400: { description: 'Parâmetros inválidos.', ...errorContent },
+      401: unauthorized,
+      403: moderatorForbidden,
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/platform/review-moderation/summary',
+    tags: ['Platform'],
+    summary: 'Quantas avaliações aguardam moderação',
+    description: 'Total da fila pendente, usado no item "Moderação" do menu da plataforma.',
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: json(reviewModerationSummarySchema, 'Total pendente.'),
+      401: unauthorized,
+      403: moderatorForbidden,
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/platform/review-moderation/{reviewId}',
+    tags: ['Platform'],
+    summary: 'Detalhe de uma avaliação para a moderação',
+    description:
+      'Aceita o id de qualquer avaliação do grupo e devolve o grupo da visita a partir da avaliação da imobiliária. ' +
+      'Traz o nome de quem avaliou (só a moderação vê), o comentário inteiro com os motivos do filtro, a origem (visita ou contrato, com a situação dela em source.status), ' +
+      'a resposta, a contestação, as denúncias agrupadas por motivo e o histórico de decisões da avaliação principal, e as ações possíveis para o grupo. ' +
+      'group traz cada avaliação do grupo com a própria resposta, contestação, denúncias, decisões e as ações sobre a resposta dela.',
+    security: [{ bearerAuth: [] }],
+    request: { params: reviewModerationParamsSchema },
+    responses: {
+      200: json(reviewModerationDetailSchema, 'Detalhe da avaliação.'),
+      400: { description: 'Identificador inválido.', ...errorContent },
+      401: unauthorized,
+      403: moderatorForbidden,
+      404: {
+        description:
+          'Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND).',
+        ...errorContent,
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/platform/review-moderation/{reviewId}/decisions',
+    tags: ['Platform'],
+    summary: 'Registra a decisão da moderação',
+    description:
+      'APPROVE publica uma avaliação segurada; KEEP mantém no ar e recusa a contestação e as denúncias; HIDE_COMMENT oculta só o comentário (a nota continua na média); ' +
+      'REMOVE tira a avaliação do perfil e da média; APPROVE_REPLY e REMOVE_REPLY decidem a resposta segurada. APPROVE, KEEP e APPROVE_REPLY exigem o motivo NO_VIOLATION; as demais, um motivo de violação. ' +
+      'APPROVE, KEEP, HIDE_COMMENT e REMOVE valem para o grupo da visita inteiro (imobiliária e corretor); HIDE_COMMENT e REMOVE também tiram a resposta que aguardava moderação. ' +
+      'APPROVE_REPLY e REMOVE_REPLY valem só para a resposta da avaliação do reviewId. ' +
+      'Na mesma transação: grava uma decisão por avaliação com o moderador e a data, muda o estado, fecha as contestações e resolve as denúncias; se qualquer avaliação do grupo mudou desde a leitura, nada é gravado. ' +
+      'Depois avisa quem avaliou uma vez, cada avaliado que passa a ver a avaliação pela primeira vez e quem contestou.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: reviewModerationParamsSchema,
+      body: {
+        required: true,
+        content: { 'application/json': { schema: reviewModerationDecisionRequestSchema } },
+      },
+    },
+    responses: {
+      201: json(reviewModerationDecisionResponseSchema, 'Decisão registrada.'),
+      400: {
+        description:
+          'Corpo inválido ou motivo incompatível com a ação (reviewModerationReasonMismatch).',
+        ...errorContent,
+      },
+      401: unauthorized,
+      403: moderatorForbidden,
+      404: {
+        description:
+          'Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND).',
+        ...errorContent,
+      },
+      409: {
+        description:
+          'Ação que não vale no estado atual do grupo (REVIEW_NOTHING_TO_MODERATE) ou outro moderador mudou alguma avaliação do grupo antes (REVIEW_MODERATION_CONFLICT).',
         ...errorContent,
       },
     },
