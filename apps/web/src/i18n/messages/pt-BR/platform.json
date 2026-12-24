@@ -29,6 +29,9 @@
     },
     "finance": {
       "metadataTitle": "Ketris | Financeiro da Plataforma"
+    },
+    "reviews": {
+      "metadataTitle": "Ketris | Moderação de avaliações"
     }
   },
   "login": {
@@ -70,7 +73,10 @@
       "finance": "Financeiro",
       "system": "Sistema",
       "logs": "Logs",
-      "online": "Online"
+      "online": "Online",
+      "moderation": "Moderação",
+      "moderationPending": "{count, plural, one {# avaliação pendente} other {# avaliações pendentes}}",
+      "moderationWithPending": "Moderação: {count, plural, one {# avaliação pendente} other {# avaliações pendentes}}"
     },
     "metrics": {
       "tenants": {
@@ -478,6 +484,21 @@
     "lastPlatformAdmin": "Mantenha pelo menos um administrador ativo na plataforma."
   },
   "reviewModeration": {
+    "title": "Moderação de avaliações",
+    "subtitle": "Comentários segurados pelo filtro, contestações dos avaliados e denúncias. Mais antigos primeiro.",
+    "tabsLabel": "Filtrar a fila",
+    "tabs": {
+      "pending": "Pendentes",
+      "decided": "Decididas"
+    },
+    "loading": "Carregando",
+    "loadError": "Não foi possível carregar a fila de moderação.",
+    "pageEmpty": "Esta página não tem mais avaliações.",
+    "forbidden": "Só administradores com acesso a dados pessoais moderam avaliações.",
+    "empty": {
+      "pending": "Nada para moderar agora.",
+      "decided": "Nenhuma decisão registrada ainda."
+    },
     "tableLabel": "Fila de moderação de avaliações",
     "columns": {
       "reasons": "Por que está aqui",
@@ -497,6 +518,14 @@
     "analyze": "Analisar",
     "view": "Ver",
     "analyzeLabel": "Analisar a avaliação de {subject}",
+    "pagination": {
+      "page": "Ir para a página {page}",
+      "first": "Primeira página",
+      "last": "Última página",
+      "next": "Próxima página",
+      "previous": "Página anterior",
+      "ellipsis": "Mais páginas"
+    },
     "statuses": {
       "PENDING": "Segurada",
       "APPROVED": "No ar",

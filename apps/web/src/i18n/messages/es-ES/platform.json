@@ -29,6 +29,9 @@
     },
     "finance": {
       "metadataTitle": "Ketris | Finanzas de la Plataforma"
+    },
+    "reviews": {
+      "metadataTitle": "Ketris | Moderación de reseñas"
     }
   },
   "login": {
@@ -70,7 +73,10 @@
       "finance": "Finanzas",
       "system": "Sistema",
       "logs": "Logs",
-      "online": "En línea"
+      "online": "En línea",
+      "moderation": "Moderación",
+      "moderationPending": "{count, plural, one {# reseña pendiente} other {# reseñas pendientes}}",
+      "moderationWithPending": "Moderación: {count, plural, one {# reseña pendiente} other {# reseñas pendientes}}"
     },
     "metrics": {
       "tenants": {
@@ -478,6 +484,21 @@
     "lastPlatformAdmin": "Mantén al menos un administrador activo en la plataforma."
   },
   "reviewModeration": {
+    "title": "Moderación de reseñas",
+    "subtitle": "Comentarios retenidos por el filtro, impugnaciones de los evaluados y denuncias. Los más antiguos primero.",
+    "tabsLabel": "Filtrar la cola",
+    "tabs": {
+      "pending": "Pendientes",
+      "decided": "Decididas"
+    },
+    "loading": "Cargando",
+    "loadError": "No fue posible cargar la cola de moderación.",
+    "pageEmpty": "Esta página ya no tiene reseñas.",
+    "forbidden": "Solo los administradores con acceso a datos personales moderan reseñas.",
+    "empty": {
+      "pending": "Nada para moderar ahora.",
+      "decided": "Todavía no hay decisiones registradas."
+    },
     "tableLabel": "Cola de moderación de reseñas",
     "columns": {
       "reasons": "Por qué está aquí",
@@ -497,6 +518,14 @@
     "analyze": "Analizar",
     "view": "Ver",
     "analyzeLabel": "Analizar la reseña de {subject}",
+    "pagination": {
+      "page": "Ir a la página {page}",
+      "first": "Primera página",
+      "last": "Última página",
+      "next": "Página siguiente",
+      "previous": "Página anterior",
+      "ellipsis": "Más páginas"
+    },
     "statuses": {
       "PENDING": "Retenida",
       "APPROVED": "Publicada",

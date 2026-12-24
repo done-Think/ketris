@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
+import { visuallyHiddenSx } from '@shared/styles/visually-hidden.styles'
 import { alpha, brand, iconSize, radius, shadows, surface } from '@shared/theme/tokens'
 
 const sidebarExpandedWidth = 240
@@ -151,3 +152,29 @@ export function getBoxStyles2({ sidebarCollapsed }: { sidebarCollapsed: boolean 
     },
   }
 }
+
+export function getNavBadgeStyles({ collapsed }: { collapsed: boolean }): SxProps<Theme> {
+  return collapsed
+    ? {
+        position: 'absolute',
+        transform: 'translate(10px, -10px)',
+        width: 8,
+        height: 8,
+        borderRadius: radius.full,
+        bgcolor: brand.magenta[400],
+      }
+    : {
+        minWidth: 22,
+        height: 20,
+        px: 0.8,
+        borderRadius: radius.full,
+        bgcolor: brand.magenta[400],
+        color: surface.lightText,
+        fontSize: 11,
+        fontWeight: 700,
+        lineHeight: '20px',
+        textAlign: 'center',
+      }
+}
+
+export const navBadgeTextSx = visuallyHiddenSx

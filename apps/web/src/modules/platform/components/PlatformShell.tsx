@@ -10,6 +10,7 @@ import SellOutlinedIcon from '@mui/icons-material/SellOutlined'
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined'
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import { Box, Button, Drawer, IconButton, Stack, Tooltip, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -24,6 +25,8 @@ import {
 } from '@shared/stores/sidebar-preferences-store'
 import { alpha, brand, radius, surface } from '@shared/theme/tokens'
 
+import { usePlatformActor } from '../hooks/use-platform-actor'
+import { useReviewModerationSummary } from '../hooks/use-review-moderation'
 import type { NavigationItem, PlatformShellProps } from '../types/platform-shell'
 import {
   styles,
@@ -35,6 +38,8 @@ import {
   getTypographyStyles2,
   getBoxStyles,
   getBoxStyles2,
+  getNavBadgeStyles,
+  navBadgeTextSx,
 } from '../styles/platform-shell.styles'
 
 const navigationItems: readonly NavigationItem[] = [
@@ -43,6 +48,12 @@ const navigationItems: readonly NavigationItem[] = [
   { label: 'users', icon: PeopleOutlineIcon, href: '/platform/admins' },
   { label: 'plans', icon: SellOutlinedIcon, href: '/platform/plans' },
   { label: 'finance', icon: AccountBalanceWalletOutlinedIcon, href: '/platform/finance' },
+  {
+    label: 'moderation',
+    icon: ShieldOutlinedIcon,
+    href: '/platform/reviews',
+    requiresModeration: true,
+  },
   { label: 'system', icon: SettingsOutlinedIcon, href: '/platform/system' },
   { label: 'logs', icon: ShowChartOutlinedIcon },
 ]
@@ -55,6 +66,11 @@ export function PlatformShell({ children }: PlatformShellProps) {
   useRehydrateSidebarPreferences()
   const sidebarCollapsed = useSidebarPreferencesStore((state) => state.isCollapsed)
   const toggleSidebarCollapsed = useSidebarPreferencesStore((state) => state.toggleCollapsed)
+  const { canModerateReviews } = usePlatformActor()
+  const pendingReviews = useReviewModerationSummary().data?.pending ?? 0
+  const visibleItems = navigationItems.filter(
+    (item) => !item.requiresModeration || canModerateReviews,
+  )
 
   const sidebar = (collapsed = false, isMobile = false, showCollapseControl = true) => (
     <Box sx={styles.box}>
@@ -82,15 +98,29 @@ export function PlatformShell({ children }: PlatformShellProps) {
           aria-label={t('ariaLabel')}
           sx={getStackStyles2({ collapsed })}
         >
-          {navigationItems.map(({ label, icon: Icon, href }) => {
+          {visibleItems.map(({ label, icon: Icon, href }) => {
             const active =
               href === pathname ||
               (href === '/platform/tenants' && pathname.startsWith('/platform/tenants/')) ||
               (href === '/platform/admins' && pathname.startsWith('/platform/admins'))
+            const showPending = label === 'moderation' && pendingReviews > 0
+            const collapsedLabel = showPending
+              ? t('moderationWithPending', { count: pendingReviews })
+              : t(label)
             const content = (
               <>
                 <Icon sx={styles.icon} />
                 <Typography sx={getTypographyStyles({ collapsed, active })}>{t(label)}</Typography>
+                {showPending ? (
+                  <>
+                    <Box component="span" aria-hidden sx={getNavBadgeStyles({ collapsed })}>
+                      {collapsed ? null : pendingReviews}
+                    </Box>
+                    <Box component="span" sx={navBadgeTextSx}>
+                      {t('moderationPending', { count: pendingReviews })}
+                    </Box>
+                  </>
+                ) : null}
               </>
             )
 
@@ -102,7 +132,7 @@ export function PlatformShell({ children }: PlatformShellProps) {
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMobileOpen(false)}
-                  aria-label={collapsed ? t(label) : undefined}
+                  aria-label={collapsed ? collapsedLabel : undefined}
                   sx={navItemSx(active, collapsed, true)}
                 >
                   {content}
