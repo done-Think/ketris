@@ -6355,6 +6355,116 @@
         "required": ["file", "target"],
         "additionalProperties": false
       },
+      "ReviewReply": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "body": { "type": "string" },
+          "moderationStatus": { "type": "string", "enum": ["APPROVED", "PENDING", "REMOVED"] },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "editableUntil": { "type": "string" }
+        },
+        "required": ["body", "moderationStatus", "createdAt", "updatedAt", "editableUntil"]
+      },
+      "ReviewDispute": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "details": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "decidedAt": { "type": "string", "nullable": true },
+          "outcome": { "type": "string", "nullable": true, "enum": ["ACCEPTED", "REJECTED"] }
+        },
+        "required": ["reason", "details", "createdAt", "decidedAt", "outcome"]
+      },
+      "ReceivedReview": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "subjectType": { "type": "string", "enum": ["AGENCY", "BROKER", "MAINTENANCE_PROVIDER"] },
+          "subjectName": { "type": "string" },
+          "reviewerType": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["VISITOR", "RENTER", "LANDLORD"]
+          },
+          "sourceType": { "type": "string", "enum": ["VISIT", "CONTRACT", "MAINTENANCE_TICKET"] },
+          "score": { "type": "number", "nullable": true },
+          "comment": { "type": "string", "nullable": true },
+          "commentHidden": { "type": "boolean" },
+          "commentPublic": { "type": "boolean" },
+          "createdAt": { "type": "string" },
+          "reply": { "$ref": "#/components/schemas/ReviewReply" },
+          "dispute": { "$ref": "#/components/schemas/ReviewDispute" },
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "reply": { "type": "boolean" },
+              "editReply": { "type": "boolean" },
+              "dispute": { "type": "boolean" }
+            },
+            "required": ["reply", "editReply", "dispute"]
+          }
+        },
+        "required": [
+          "id",
+          "subjectType",
+          "subjectName",
+          "reviewerType",
+          "sourceType",
+          "score",
+          "comment",
+          "commentHidden",
+          "commentPublic",
+          "createdAt",
+          "reply",
+          "dispute",
+          "permissions"
+        ]
+      },
+      "ReceivedReviewsPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReceivedReview" } },
+          "total": { "type": "integer" },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "ReviewReplyResponse": {
+        "type": "object",
+        "properties": { "reply": { "$ref": "#/components/schemas/ReviewReply" } },
+        "required": ["reply"]
+      },
+      "ReviewReplyRequest": {
+        "type": "object",
+        "properties": { "body": { "type": "string" } },
+        "required": ["body"],
+        "additionalProperties": false
+      },
+      "ReviewDisputeResponse": {
+        "type": "object",
+        "properties": { "dispute": { "$ref": "#/components/schemas/ReviewDispute" } },
+        "required": ["dispute"]
+      },
+      "ReviewDisputeRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["OFFENSIVE", "PERSONAL_DATA", "FAKE", "OFF_TOPIC"]
+          },
+          "details": { "type": "string" }
+        },
+        "required": ["reason", "details"],
+        "additionalProperties": false
+      },
       "VisitReviewScore": {
         "type": "object",
         "properties": {
@@ -11960,6 +12070,296 @@
         "operationId": "getMarketplaceMediaByKey"
       }
     },
+    "/reviews/received": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Lista as avaliações recebidas pela imobiliária ou pelo corretor logado",
+        "description": "subject=agency: só o gestor (OWNER), com as avaliações da imobiliária e as de todos os corretores dela (subjectType e subjectName dizem quem foi avaliado). subject=broker: só as avaliações do próprio usuário. permissions diz, em cada linha, o que quem pede pode fazer: o gestor contesta qualquer uma e responde a de corretor só quando o corretor está inativo; a resposta só é editada por quem a escreveu. Mostra só as avaliações que contam na nota (aprovadas ou com o comentário ocultado pela moderação); as que aguardam moderação ou foram removidas não aparecem. filter=unanswered traz os comentários publicados ainda sem resposta; filter=disputed, as contestadas. Mais novas primeiro, paginadas.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "enum": ["agency", "broker"] },
+            "required": true,
+            "name": "subject",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["all", "unanswered", "disputed"],
+              "default": "all"
+            },
+            "required": false,
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "default": 1 },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de avaliações recebidas.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReceivedReviewsPage" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "subject=agency pedido por quem não é gestor, ou subject=broker por quem não é da equipe (OWNER ou AGENT).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "getReviewsReceived"
+      }
+    },
+    "/reviews/{id}/reply": {
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Responde em público uma avaliação recebida",
+        "description": "Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewReplyRequest" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resposta gravada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewReplyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido ou resposta acima de 1000 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Quem chama não pode responder esta avaliação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "A avaliação já tem resposta (REVIEW_REPLY_EXISTS) ou o comentário não é público (REVIEW_REPLY_NOT_ALLOWED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postReviewsByIdReply"
+      },
+      "patch": {
+        "tags": ["Reviews"],
+        "summary": "Edita a resposta pública dentro de 7 dias",
+        "description": "Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewReplyRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resposta atualizada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewReplyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido ou resposta acima de 1000 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Quem chama não pode editar esta resposta: só quem a escreveu edita (FORBIDDEN).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Avaliação não encontrada (REVIEW_NOT_FOUND) ou sem resposta (REVIEW_REPLY_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "O comentário deixou de ser público (REVIEW_REPLY_NOT_ALLOWED), prazo de edição encerrado (REVIEW_REPLY_EDIT_WINDOW_CLOSED) ou resposta removida pela moderação (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "patchReviewsByIdReply"
+      }
+    },
+    "/reviews/{id}/dispute": {
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Pede à Ketris a remoção de uma avaliação recebida (contestação)",
+        "description": "Uma contestação por avaliação. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor ou o gestor. A avaliação continua publicada até a decisão da moderação e, enquanto a contestação está aberta, quem avaliou não consegue editá-la. Quem contestou recebe a decisão no sino e por e-mail.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewDisputeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contestação registrada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewDisputeResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Motivo inválido ou explicação fora de 20 a 1000 caracteres.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Sem sessão válida.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Quem chama não pode contestar esta avaliação.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "A avaliação já foi contestada (REVIEW_DISPUTE_EXISTS). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "postReviewsByIdDispute"
+      }
+    },
     "/reviews/invitations/{token}": {
       "get": {
         "tags": ["Reviews"],
@@ -12012,7 +12412,7 @@
       "post": {
         "tags": ["Reviews"],
         "summary": "Avalia o corretor e a imobiliária da visita",
-        "description": "Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.",
+        "description": "Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário aparece no perfil público da imobiliária e do corretor, sem o nome de quem avaliou. Com telefone, e-mail, CPF, link ou palavrão, as duas avaliações (nota e comentário) ficam aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.",
         "parameters": [
           {
             "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
@@ -12074,7 +12474,7 @@
       "patch": {
         "tags": ["Reviews"],
         "summary": "Edita a avaliação da visita dentro de 7 dias",
-        "description": "Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.",
+        "description": "Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio e enquanto a moderação não tiver decidido sobre elas e nenhuma tiver contestação aberta. O comentário editado passa de novo pelo filtro.",
         "parameters": [
           {
             "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
@@ -12118,7 +12518,7 @@
             }
           },
           "409": {
-            "description": "Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED), avaliação já decidida pela moderação ou com contestação aberta (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

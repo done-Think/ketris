@@ -131,6 +131,35 @@ describe('/api/reviews/invitations/{token} (integration)', () => {
     })
   })
 
+  it('a dispute on one of the reviews locks the edit of both and says so', async () => {
+    const token = await openInvitation()
+    expect((await call(POST, token, 'POST', body(2, 2))).status).toBe(201)
+    const broker = await prisma.review.findFirstOrThrow({
+      where: { tenantId, subjectType: 'BROKER', invitation: { tokenHash: tokens.hash(token) } },
+    })
+    await prisma.reviewDispute.create({
+      data: {
+        tenantId,
+        reviewId: broker.id,
+        requestedById: brokerId,
+        reason: 'FAKE',
+        details: 'Não atendi esta pessoa nesta visita.',
+      },
+    })
+
+    const view = await call(GET, token)
+    const edited = await call(PATCH, token, 'PATCH', body(5, 5, 'Mudei de ideia.'))
+
+    expect(await view.json()).toMatchObject({ state: 'REVIEWED', canEdit: false })
+    expect(edited.status).toBe(409)
+    expect((await edited.json()).error.code).toBe('REVIEW_LOCKED_BY_MODERATION')
+    expect(
+      await prisma.review.count({
+        where: { tenantId, invitationId: broker.invitationId, comment: 'Mudei de ideia.' },
+      }),
+    ).toBe(0)
+  })
+
   it('answers 404 for an unknown link and 400 for a malformed one', async () => {
     expect((await call(GET, 'x'.repeat(43))).status).toBe(404)
     expect((await call(POST, 'x'.repeat(43), 'POST', body(5, 5))).status).toBe(404)
