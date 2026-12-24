@@ -9280,7 +9280,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse']
         }
       }
-      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
