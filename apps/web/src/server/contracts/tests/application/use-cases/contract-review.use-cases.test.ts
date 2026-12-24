@@ -35,9 +35,12 @@ const review: ReviewView = {
   score: 4,
   scores: [{ criterion: 'OVERALL', score: 4 }],
   comment: null,
+  commentPublic: true,
+  moderationStatus: 'APPROVED',
   createdAt: new Date('2031-07-05T12:00:00.000Z'),
   updatedAt: new Date('2031-07-05T12:00:00.000Z'),
   editableUntil: new Date('2031-07-12T12:00:00.000Z'),
+  canEdit: true,
 }
 const openView: SourceReviewView = {
   criteria: ['OVERALL'],

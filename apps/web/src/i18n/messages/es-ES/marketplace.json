@@ -231,6 +231,61 @@
           "BILLING_CLARITY": "Claridad en el cobro y la liquidación"
         }
       }
+    },
+    "comments": {
+      "title": "Lo que dicen los clientes",
+      "count": "{count, plural, one {# comentario} other {# comentarios}}",
+      "reviewerTypes": {
+        "VISITOR": "Visitante",
+        "RENTER": "Inquilino",
+        "LANDLORD": "Propietario",
+        "CLIENT": "Cliente"
+      },
+      "verified": "cliente verificado",
+      "edited": "editado",
+      "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+      "reportShort": "Denunciar",
+      "report": "Denunciar el comentario de {reviewer}",
+      "replyFrom": "Respuesta de {name}",
+      "replyFromAgency": "Respuesta de la inmobiliaria",
+      "loadMore": "Ver más comentarios",
+      "rules": "Los comentarios pasan por un filtro y pueden ser moderados. <link>Reglas de las reseñas</link>",
+      "reportDialog": {
+        "title": "Denunciar comentario",
+        "subtitle": "El equipo de Ketris lo analiza y decide. Quien escribió no sabe quién lo denunció.",
+        "reasonLabel": "Motivo",
+        "reasons": {
+          "OFFENSIVE": {
+            "label": "Ofensa o discurso de odio",
+            "hint": "insultos, prejuicios o amenazas"
+          },
+          "PERSONAL_DATA": {
+            "label": "Tiene datos personales",
+            "hint": "teléfono, correo, CPF o dirección"
+          },
+          "FAKE": {
+            "label": "Parece falsa",
+            "hint": "la persona no fue cliente"
+          },
+          "OFF_TOPIC": {
+            "label": "Fuera de contexto",
+            "hint": "no habla de la atención"
+          }
+        },
+        "detailsLabel": "Cuenta lo que viste",
+        "optional": "(opcional)",
+        "counter": "{count}/{maximum}",
+        "cancel": "Cancelar",
+        "submit": "Enviar denuncia",
+        "success": "Denuncia enviada. El equipo de Ketris la analizará.",
+        "errors": {
+          "reasonRequired": "Elige un motivo",
+          "detailsTooLong": "Usa como máximo {maximum} caracteres",
+          "generic": "No fue posible enviar la denuncia ahora. Inténtalo de nuevo en unos instantes.",
+          "notFound": "Este comentario ya no está disponible.",
+          "rateLimited": "Enviaste demasiadas denuncias en la última hora. Inténtalo más tarde."
+        }
+      }
     }
   },
   "propertyDetail": {
@@ -684,7 +739,7 @@
   "privacy": {
     "title": "Política de Privacidad",
     "updatedAt": "Actualizada el {date}",
-    "intro": "Esta página explica cómo Ketris trata los datos de la integración con Instagram. Se aplica a quien conecta una cuenta profesional de Instagram a Ketris para publicar inmuebles.",
+    "intro": "Esta página explica cómo Ketris trata los datos de la integración con Instagram y de las reseñas de inmobiliarias y corredores. La parte de Instagram vale para quien conecta una cuenta profesional de Instagram a Ketris para publicar inmuebles.",
     "sections": {
       "access": {
         "title": "Datos de Instagram a los que Ketris accede",
@@ -718,6 +773,14 @@
       "changes": {
         "title": "Cambios en esta política",
         "body": "Si esta política cambia, la fecha de actualización al inicio de esta página también cambia."
+      },
+      "reviews": {
+        "title": "Reseñas y comentarios",
+        "published": "Cuando calificas una inmobiliaria o un corredor, publicamos la nota, el comentario y el tipo de relación (visitante, inquilino o propietario), sin tu nombre. Los comentarios enviados antes de esta regla siguen visibles solo para la parte evaluada.",
+        "moderation": "Los comentarios con datos personales, enlaces u ofensas quedan retenidos hasta la revisión del equipo de Ketris. La parte evaluada puede responder una vez y pedir la eliminación; cualquier persona puede denunciar. Toda eliminación queda registrada con el motivo y la fecha.",
+        "reports": "Quien denuncia un comentario no queda identificado: guardamos solo un código generado a partir de la dirección de red, nunca la dirección.",
+        "deletion": "Puedes pedir la eliminación de tu reseña por correo a {email}.",
+        "deletionFallback": "Puedes pedir la eliminación de tu reseña a la inmobiliaria evaluada, que reenvía la solicitud a Ketris."
       }
     }
   },
@@ -804,8 +867,141 @@
       "alreadyReviewed": "Esta visita ya fue valorada con este enlace.",
       "closed": "Terminó el plazo para valorar esta visita.",
       "editClosed": "Terminó el plazo para cambiar esta valoración.",
-      "notFound": "No encontramos esta invitación."
+      "notFound": "No encontramos esta invitación.",
+      "locked": "Esta reseña pasó por la moderación de Ketris y ya no se puede cambiar."
     },
-    "noScore": "Sin nota"
+    "noScore": "Sin nota",
+    "commentHelperPublic": "Tu comentario aparece en el perfil público, sin tu nombre."
+  },
+  "receivedReviews": {
+    "title": "Reseñas recibidas",
+    "subtitle": "Responde en público una vez por reseña o pide a Ketris que la elimine.",
+    "filtersLabel": "Filtrar reseñas",
+    "filters": {
+      "all": "Todas",
+      "unanswered": "Sin respuesta",
+      "disputed": "Impugnadas"
+    },
+    "empty": {
+      "all": "Todavía no recibiste reseñas.",
+      "unanswered": "Ninguna reseña espera respuesta.",
+      "disputed": "Ninguna reseña impugnada."
+    },
+    "loadError": "No fue posible cargar las reseñas.",
+    "retry": "Intentar de nuevo",
+    "pageEmpty": "Esta página ya no tiene reseñas.",
+    "reviewerTypes": {
+      "VISITOR": "Visitante",
+      "RENTER": "Inquilino",
+      "LANDLORD": "Propietario",
+      "CLIENT": "Cliente"
+    },
+    "subjects": {
+      "agency": "Inmobiliaria",
+      "broker": "Corredor(a) {name}"
+    },
+    "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+    "statuses": {
+      "published": "Publicada",
+      "privateComment": "Comentario solo para ti",
+      "commentHidden": "Comentario oculto",
+      "replied": "Respondida",
+      "replyPending": "Respuesta en revisión",
+      "replyRemoved": "Respuesta eliminada",
+      "disputePending": "Impugnación en revisión",
+      "commentHiddenOnRequest": "Comentario ocultado a pedido",
+      "disputeRejected": "Impugnación rechazada"
+    },
+    "commentHidden": "La moderación ocultó el comentario. La nota sigue contando.",
+    "noComment": "Sin comentario.",
+    "privateCommentHint": "Comentario enviado antes de que los comentarios fueran públicos: solo tú lo ves.",
+    "disputeDetails": "Pedido de eliminación: {reason} · {details}",
+    "reasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "datos personales",
+      "FAKE": "reseña falsa",
+      "OFF_TOPIC": "fuera de contexto"
+    },
+    "yourReply": "Tu respuesta",
+    "publicReply": "Respuesta pública",
+    "actions": {
+      "reply": "Responder",
+      "editReply": "Editar respuesta",
+      "dispute": "Pedir eliminación"
+    },
+    "pagination": {
+      "page": "Ir a la página {page}",
+      "first": "Primera página",
+      "last": "Última página",
+      "next": "Página siguiente",
+      "previous": "Página anterior",
+      "ellipsis": "Más páginas"
+    },
+    "replyForm": {
+      "label": "Tu respuesta pública",
+      "counter": "{count}/{maximum}",
+      "createHint": "la respuesta pasa por el mismo filtro y se puede editar durante 7 días",
+      "editUntil": "puedes editarla hasta el {date}",
+      "cancel": "Cancelar",
+      "submit": {
+        "create": "Publicar respuesta",
+        "update": "Guardar respuesta"
+      },
+      "success": {
+        "create": "Respuesta publicada.",
+        "update": "Respuesta actualizada."
+      },
+      "pending": "Respuesta enviada. Aparece en el perfil después de la revisión de Ketris.",
+      "errors": {
+        "bodyRequired": "Escribe la respuesta",
+        "bodyTooLong": "Usa como máximo {maximum} caracteres",
+        "generic": "No fue posible guardar la respuesta ahora. Inténtalo de nuevo en unos instantes.",
+        "notFound": "Esta reseña ya no está disponible.",
+        "exists": "Esta reseña ya tiene una respuesta.",
+        "notAllowed": "Este comentario no es público, así que no se puede responder.",
+        "editClosed": "El plazo para editar esta respuesta terminó.",
+        "locked": "Esta respuesta pasó por la moderación de Ketris y ya no se puede editar.",
+        "forbidden": "No puedes responder esta reseña."
+      }
+    },
+    "disputeDialog": {
+      "title": "Pedir la eliminación de la reseña",
+      "subtitle": "{reviewer} · {score, plural, one {# estrella} other {# estrellas}} · {age}",
+      "quote": "“{comment}”",
+      "reasonLabel": "Motivo",
+      "reasons": {
+        "OFFENSIVE": {
+          "label": "Ofensa",
+          "hint": "insultos, prejuicios o amenazas"
+        },
+        "PERSONAL_DATA": {
+          "label": "Datos personales",
+          "hint": "teléfono, correo, CPF o dirección"
+        },
+        "FAKE": {
+          "label": "Reseña falsa",
+          "hint": "la persona no fue cliente"
+        },
+        "OFF_TOPIC": {
+          "label": "Fuera de contexto",
+          "hint": "no habla de la atención"
+        }
+      },
+      "detailsLabel": "Explica el caso a la moderación",
+      "counter": "{count}/{maximum}",
+      "note": "La reseña sigue publicada hasta la decisión. Cada reseña se puede impugnar una vez; recibes la decisión en la campana y por correo.",
+      "cancel": "Cancelar",
+      "submit": "Enviar impugnación",
+      "success": "Impugnación enviada. Recibes la decisión en la campana y por correo.",
+      "errors": {
+        "reasonRequired": "Elige un motivo",
+        "detailsTooShort": "Usa al menos {minimum} caracteres.",
+        "detailsTooLong": "Usa como máximo {maximum} caracteres",
+        "generic": "No fue posible enviar la impugnación ahora. Inténtalo de nuevo en unos instantes.",
+        "exists": "Esta reseña ya fue impugnada.",
+        "notFound": "Esta reseña ya no está disponible.",
+        "forbidden": "No puedes impugnar esta reseña."
+      }
+    }
   }
 }

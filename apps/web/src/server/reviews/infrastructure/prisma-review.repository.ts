@@ -2,8 +2,9 @@ import { prisma } from '@server/db/prisma'
 import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 
 import type { ReviewRepository } from '../application/ports/review-repository.port'
-import { ReviewAlreadyExistsError } from '../domain/errors'
+import { ReviewAlreadyExistsError, ReviewLockedByModerationError } from '../domain/errors'
 import { reviewHeadlineScores } from '../domain/review-headline'
+import { isLockedByModeration } from '../domain/review-visibility'
 import type {
   AuthoredReviewQuery,
   AuthoredSourceReview,
@@ -21,6 +22,11 @@ import type {
   SubjectScoresQuery,
 } from '../types/review-application'
 import {
+  commentShownToSubjectWhere,
+  editableByAuthorWhere,
+  ratedReviewWhere,
+} from './review-visibility-filters'
+import {
   reviewInclude,
   sourceColumns,
   sourceIdOf,
@@ -29,8 +35,6 @@ import {
   subjectIdOf,
   toReviewRecord,
 } from './review-mapper'
-
-const visibleReview = { status: 'PUBLISHED', deletedAt: null } as const
 
 export class PrismaReviewRepository implements ReviewRepository {
   async create(review: NewReview): Promise<ReviewRecord> {
@@ -45,6 +49,7 @@ export class PrismaReviewRepository implements ReviewRepository {
           reviewerType: review.reviewerType,
           contractPeriod: review.contractPeriod,
           comment: review.comment,
+          ...review.moderation,
           scores: { create: review.scores },
           auditEvents: { create: { actorUserId: review.authorUserId, action: 'CREATED' } },
         },
@@ -91,10 +96,18 @@ export class PrismaReviewRepository implements ReviewRepository {
 
     return prisma.$transaction(async (tx) => {
       const { count } = await tx.review.updateMany({
-        where: { id, tenantId, authorUserId, deletedAt: null },
-        data: { comment: changes.comment, updatedById: authorUserId },
+        where: { id, tenantId, authorUserId, ...editableByAuthorWhere },
+        data: { comment: changes.comment, ...changes.moderation, updatedById: authorUserId },
       })
-      if (count === 0) return null
+      if (count === 0) {
+        const current = await tx.review.findFirst({
+          where: { id, tenantId, authorUserId, deletedAt: null },
+          include: reviewInclude,
+        })
+        if (current && isLockedByModeration(toReviewRecord(current)))
+          throw new ReviewLockedByModerationError()
+        return null
+      }
 
       if (changes.changedFields.includes('scores')) {
         await tx.reviewScore.deleteMany({
@@ -133,7 +146,7 @@ export class PrismaReviewRepository implements ReviewRepository {
     const rows = await prisma.review.findMany({
       where: {
         tenantId: query.tenantId,
-        ...visibleReview,
+        ...ratedReviewWhere,
         ...subjectFilter(query.subjectType, query.subjectIds),
       },
       select: {
@@ -160,7 +173,7 @@ export class PrismaReviewRepository implements ReviewRepository {
 
     const rows = await prisma.review.findMany({
       where: {
-        ...visibleReview,
+        ...ratedReviewWhere,
         subjectType: query.subjectType,
         OR: query.subjects.map((subject) =>
           query.subjectType === 'AGENCY'
@@ -193,7 +206,7 @@ export class PrismaReviewRepository implements ReviewRepository {
     const rows = await prisma.review.findMany({
       where: {
         tenantId: query.tenantId,
-        ...visibleReview,
+        ...ratedReviewWhere,
         ...subjectFilter(query.subjectType, query.subjectIds),
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -233,7 +246,7 @@ export class PrismaReviewRepository implements ReviewRepository {
     const rows = await prisma.review.findMany({
       where: {
         tenantId: query.tenantId,
-        ...visibleReview,
+        ...commentShownToSubjectWhere,
         ...subjectFilter(query.subject.type, [query.subject.id]),
         comment: { not: null },
       },
@@ -258,7 +271,7 @@ export class PrismaReviewRepository implements ReviewRepository {
 
     return prisma.review.findMany({
       where: {
-        ...visibleReview,
+        ...ratedReviewWhere,
         subjectType: query.subjectType,
         tenantId: subject.tenantId,
         ...(query.subjectType === 'BROKER' ? { subjectBrokerId: subject.id } : {}),

@@ -68,6 +68,14 @@ vi.mock('next-auth/react', () => ({
 vi.mock('../../components/public-profile-editor/PublicProfileAddressPanel', () => ({
   PublicProfileAddressPanel: () => null,
 }))
+vi.mock('../../hooks/use-public-review-comments', () => ({
+  usePublicReviewComments: () => ({ data: undefined, hasNextPage: false }),
+}))
+vi.mock('../../components/received-reviews/ReceivedReviewsPanel', () => ({
+  ReceivedReviewsPanel: ({ subject, pathname }: { subject: string; pathname: string }) => (
+    <section aria-label={`received-${subject}`} data-pathname={pathname} />
+  ),
+}))
 
 const addressMocks = vi.hoisted(() => {
   const handles: Record<'broker' | 'agency', string | null> = { broker: null, agency: null }
@@ -213,6 +221,10 @@ describe('PublicProfileEditorPage', () => {
     renderWithTheme(<PublicProfileEditorPage />)
 
     expect(screen.getByRole('heading', { name: 'Editar Perfil' })).toBeVisible()
+    expect(screen.getByRole('region', { name: 'received-broker' })).toHaveAttribute(
+      'data-pathname',
+      '/dashboard/public-profile',
+    )
     expect(screen.getByLabelText('Nome exibido')).toBeVisible()
     expect(screen.getByLabelText('Cor principal')).toBeVisible()
     expect(screen.getByLabelText('CRECI')).toBeVisible()
@@ -233,6 +245,10 @@ describe('PublicProfileEditorPage', () => {
     renderWithTheme(<AgencyPublicProfileEditorPage />)
 
     expect(screen.getByRole('heading', { name: 'Editar Perfil da Imobiliária' })).toBeVisible()
+    expect(screen.getByRole('region', { name: 'received-agency' })).toHaveAttribute(
+      'data-pathname',
+      '/dashboard/public-profile/agency',
+    )
     expect(screen.getByRole('button', { name: 'Personalizar marca' })).toBeDisabled()
     expect(
       screen.getByText('Para publicar, falta: logotipo, fundo da marca e imagem de capa'),

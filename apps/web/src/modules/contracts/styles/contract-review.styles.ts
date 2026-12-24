@@ -33,6 +33,8 @@ export const cardSx: SxProps<Theme> = {
 
 export const inviteCardSx: SxProps<Theme> = { ...cardSx, ...reviewInviteSurfaceSx }
 
+export const pendingAlertSx: SxProps<Theme> = { mt: 1.2 }
+
 export const promptsSx: SxProps<Theme> = { display: 'grid', gap: 1.5 }
 
 export const promptCardSx: SxProps<Theme> = { ...inviteCardSx, mb: 0 }

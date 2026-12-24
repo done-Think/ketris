@@ -15,6 +15,29 @@ describe('toNotificationHref', () => {
     expect(toNotificationHref('/dashboard/maintenance')).toEqual({
       pathname: '/dashboard/maintenance',
     })
+    expect(toNotificationHref('/dashboard/public-profile')).toEqual({
+      pathname: '/dashboard/public-profile',
+    })
+    expect(toNotificationHref('/dashboard/public-profile/agency')).toEqual({
+      pathname: '/dashboard/public-profile/agency',
+    })
+  })
+
+  it('keeps only a known filter of the received reviews panel', () => {
+    expect(toNotificationHref('/dashboard/public-profile/agency?reviews=disputed')).toEqual({
+      pathname: '/dashboard/public-profile/agency',
+      query: { reviews: 'disputed' },
+    })
+    expect(toNotificationHref('/dashboard/public-profile?reviews=unanswered&x=1')).toEqual({
+      pathname: '/dashboard/public-profile',
+      query: { reviews: 'unanswered' },
+    })
+    expect(toNotificationHref('/dashboard/public-profile?reviews=all')).toEqual({
+      pathname: '/dashboard/public-profile',
+    })
+    expect(
+      toNotificationHref('/dashboard/public-profile/agency?reviews=javascript:alert(1)&next=/x'),
+    ).toEqual({ pathname: '/dashboard/public-profile/agency' })
   })
 
   it('ignores missing or unknown paths', () => {

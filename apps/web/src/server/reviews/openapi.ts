@@ -2,6 +2,8 @@ import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
 
 import { errorResponseSchema } from '@server/shared/schemas/error-response.schema'
 
+import { registerReviewModerationOpenApi } from './review-moderation-openapi'
+
 import {
   invitationReviewRequestSchema,
   invitationReviewResponseSchema,
@@ -38,6 +40,8 @@ const reviewResponse = (description: string) => ({
 })
 
 export function registerReviewsOpenApi(registry: OpenAPIRegistry) {
+  registerReviewModerationOpenApi(registry)
+
   registry.registerPath({
     method: 'get',
     path: '/reviews/invitations/{token}',
@@ -61,7 +65,7 @@ export function registerReviewsOpenApi(registry: OpenAPIRegistry) {
     tags: ['Reviews'],
     summary: 'Avalia o corretor e a imobiliária da visita',
     description:
-      'Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.',
+      'Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário aparece no perfil público da imobiliária e do corretor, sem o nome de quem avaliou. Com telefone, e-mail, CPF, link ou palavrão, as duas avaliações (nota e comentário) ficam aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.',
     request: { params: reviewInvitationTokenParamsSchema, body: reviewBody },
     responses: {
       201: reviewResponse('Avaliação gravada.'),
@@ -82,7 +86,7 @@ export function registerReviewsOpenApi(registry: OpenAPIRegistry) {
     tags: ['Reviews'],
     summary: 'Edita a avaliação da visita dentro de 7 dias',
     description:
-      'Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.',
+      'Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio e enquanto a moderação não tiver decidido sobre elas e nenhuma tiver contestação aberta. O comentário editado passa de novo pelo filtro.',
     request: { params: reviewInvitationTokenParamsSchema, body: reviewBody },
     responses: {
       200: reviewResponse('Avaliação atualizada.'),
@@ -92,7 +96,8 @@ export function registerReviewsOpenApi(registry: OpenAPIRegistry) {
         ...errorContent,
       },
       409: {
-        description: 'Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED).',
+        description:
+          'Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED), avaliação já decidida pela moderação ou com contestação aberta (REVIEW_LOCKED_BY_MODERATION).',
         ...errorContent,
       },
       429: rateLimited,

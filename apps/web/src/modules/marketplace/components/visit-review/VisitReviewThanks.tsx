@@ -5,11 +5,12 @@ import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { Box, Button, Rating, Typography } from '@mui/material'
 import { useFormatter, useTranslations } from 'next-intl'
 
+import { ReviewPendingModerationAlert } from '@shared/components/reviews'
 import { lastInstantBefore } from '@shared/contracts/time/time-zone-calendar'
 
 import { styles } from '../../styles/visit-review.styles'
 import type { VisitReviewThanksProps } from '../../types/visit-review'
-import { firstReviewScore } from '../../utils/visit-review'
+import { firstReviewScore, lockedByModeration } from '../../utils/visit-review'
 
 export function VisitReviewThanks({ review, onEdit }: VisitReviewThanksProps) {
   const t = useTranslations('marketplace.visitReview')
@@ -26,6 +27,13 @@ export function VisitReviewThanks({ review, onEdit }: VisitReviewThanksProps) {
         {t('thanksTitle', { name: review.recipientName.split(' ')[0] ?? '' })}
       </Typography>
       <Typography sx={styles.stateText}>{t('thanksText')}</Typography>
+      {review.moderationStatus === 'PENDING' ? <ReviewPendingModerationAlert /> : null}
+      {review.moderationStatus === 'COMMENT_HIDDEN' ? (
+        <ReviewPendingModerationAlert notice="commentHidden" />
+      ) : null}
+      {lockedByModeration(review, new Date()) ? (
+        <ReviewPendingModerationAlert notice="locked" />
+      ) : null}
 
       <Box component="dl" sx={styles.summary}>
         {parties.map(({ key, role, party }) => (

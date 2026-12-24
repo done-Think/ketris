@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { InvitationReview } from '../../types/visit-review'
 import {
   firstReviewScore,
+  lockedByModeration,
   parseInitialScore,
   toInvitationReviewRequest,
 } from '../../utils/visit-review'
@@ -50,5 +51,22 @@ describe('visit review utils', () => {
       { stars: 1, count: 1, share: 25 },
     ])
     expect(ratingDistributionRows([0, 0, 0, 0, 0])[0]?.share).toBe(0)
+  })
+})
+
+describe('lockedByModeration', () => {
+  const reviewed: Parameters<typeof lockedByModeration>[0] = {
+    state: 'REVIEWED',
+    canEdit: false,
+    editableUntil: '2026-12-19T03:00:00.000Z',
+    moderationStatus: 'APPROVED',
+  }
+  const now = new Date('2026-12-15T12:00:00.000Z')
+
+  it('flags a review the server locked before the deadline', () => {
+    expect(lockedByModeration(reviewed, now)).toBe(true)
+    expect(lockedByModeration({ ...reviewed, canEdit: true }, now)).toBe(false)
+    expect(lockedByModeration({ ...reviewed, moderationStatus: 'PENDING' }, now)).toBe(false)
+    expect(lockedByModeration(reviewed, new Date('2026-12-20T12:00:00.000Z'))).toBe(false)
   })
 })

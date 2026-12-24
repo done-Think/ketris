@@ -78,6 +78,10 @@ model Tenant {
   importRecords           ImportRecord[]
   reviews                 Review[]
   reviewInvitations       ReviewInvitation[]
+  reviewReplies           ReviewReply[]
+  reviewDisputes          ReviewDispute[]
+  reviewReports           ReviewReport[]
+  reviewModerations       ReviewModerationDecision[]
 
   @@index([billingExemptChangedById])
   @@map("tenants")
@@ -388,6 +392,9 @@ model User {
   reviewInvitationsCreated   ReviewInvitation[]            @relation("ReviewInvitationCreatedBy")
   reviewInvitationsCanceled  ReviewInvitation[]            @relation("ReviewInvitationCanceledBy")
   reviewAuditEvents          ReviewAuditEvent[]            @relation("ReviewAuditActor")
+  authoredReviewReplies      ReviewReply[]                 @relation("ReviewReplyAuthor")
+  updatedReviewReplies       ReviewReply[]                 @relation("ReviewReplyUpdatedBy")
+  requestedReviewDisputes    ReviewDispute[]               @relation("ReviewDisputeRequester")
 
   @@unique([tenantId, email])
   @@unique([tenantId, phoneKey])
@@ -514,6 +521,7 @@ model PlatformAdmin {
   tenantStatusChanges TenantStatusChange[]
   userAuditEvents     UserAuditEvent[]
   updatedPlans        PlatformPlan[]              @relation("PlatformPlanUpdatedBy")
+  reviewModerations   ReviewModerationDecision[]
   planChanges         PlatformPlanChange[]
   paidInvoices        PlatformInvoice[]
   billingExemptTenants Tenant[]                   @relation("TenantBillingExemptChangedBy")
@@ -891,6 +899,9 @@ enum NotificationKind {
   MAINTENANCE_PROVIDER_LOW_RATINGS
   REVIEW_INVITATION
   CONTRACT_REVIEW_OPEN
+  REVIEW_RECEIVED
+  REVIEW_DISPUTE_DECIDED
+  REVIEW_MODERATED
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,
@@ -2426,6 +2437,55 @@ enum ReviewerType {
   LANDLORD
 }
 
+enum ReviewModerationStatus {
+  APPROVED
+  PENDING
+  COMMENT_HIDDEN
+  REMOVED
+}
+
+enum ReviewCommentVisibility {
+  TENANT_ONLY
+  PUBLIC
+}
+
+enum ReviewContentFlag {
+  PROFANITY
+  PHONE
+  EMAIL
+  CPF
+  LINK
+}
+
+enum ReviewReportReason {
+  OFFENSIVE
+  PERSONAL_DATA
+  FAKE
+  OFF_TOPIC
+}
+
+enum ReviewModerationAction {
+  APPROVE
+  KEEP
+  HIDE_COMMENT
+  REMOVE
+  APPROVE_REPLY
+  REMOVE_REPLY
+}
+
+enum ReviewModerationReason {
+  NO_VIOLATION
+  OFFENSIVE
+  PERSONAL_DATA
+  FAKE
+  OFF_TOPIC
+}
+
+enum ReviewDisputeOutcome {
+  ACCEPTED
+  REJECTED
+}
+
 enum ReviewAuditAction {
   CREATED
   UPDATED
@@ -2434,7 +2494,7 @@ enum ReviewAuditAction {
 }
 
 model Review {
-  id                        String            @id @default(cuid())
+  id                        String                  @id @default(cuid())
   tenantId                  String
   authorUserId              String?
   authorRole                UserRole
@@ -2448,26 +2508,35 @@ model Review {
   invitationId              String?
   reviewerType              ReviewerType?
   contractPeriod            String?
-  status                    ReviewStatus      @default(PUBLISHED)
+  status                    ReviewStatus            @default(PUBLISHED)
   comment                   String?
-  createdAt                 DateTime          @default(now())
-  updatedAt                 DateTime          @updatedAt
+  moderationStatus          ReviewModerationStatus  @default(APPROVED)
+  commentVisibility         ReviewCommentVisibility @default(TENANT_ONLY)
+  contentFlags              ReviewContentFlag[]     @default([])
+  moderatedAt               DateTime?
+  receivedNoticeAt          DateTime?
+  createdAt                 DateTime                @default(now())
+  updatedAt                 DateTime                @updatedAt
   updatedById               String?
   deletedAt                 DateTime?
   deletedById               String?
 
-  tenant                  Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  author                  User?                @relation("ReviewAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
-  subjectBroker           User?                @relation("ReviewSubjectBroker", fields: [subjectBrokerId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  subjectProvider         MaintenanceProvider? @relation(fields: [subjectProviderId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  sourceVisit             AgendaEvent?         @relation(fields: [sourceVisitId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  sourceContract          Contract?            @relation(fields: [sourceContractId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  sourceMaintenanceTicket MaintenanceTicket?   @relation(fields: [sourceMaintenanceTicketId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  invitation              ReviewInvitation?    @relation(fields: [invitationId, tenantId], references: [id, tenantId], onDelete: NoAction)
-  updatedBy               User?                @relation("ReviewUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  deletedBy               User?                @relation("ReviewDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+  tenant                  Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  author                  User?                      @relation("ReviewAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  subjectBroker           User?                      @relation("ReviewSubjectBroker", fields: [subjectBrokerId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  subjectProvider         MaintenanceProvider?       @relation(fields: [subjectProviderId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceVisit             AgendaEvent?               @relation(fields: [sourceVisitId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceContract          Contract?                  @relation(fields: [sourceContractId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  sourceMaintenanceTicket MaintenanceTicket?         @relation(fields: [sourceMaintenanceTicketId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  invitation              ReviewInvitation?          @relation(fields: [invitationId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  updatedBy               User?                      @relation("ReviewUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  deletedBy               User?                      @relation("ReviewDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
   scores                  ReviewScore[]
   auditEvents             ReviewAuditEvent[]
+  reply                   ReviewReply?
+  dispute                 ReviewDispute?
+  reports                 ReviewReport[]
+  moderationDecisions     ReviewModerationDecision[]
 
   @@unique([id, tenantId])
   @@unique([sourceVisitId, authorUserId, subjectType], map: "reviews_one_per_visit_author_subject", where: raw("\"sourceVisitId\" IS NOT NULL"))
@@ -2480,7 +2549,97 @@ model Review {
   @@index([authorUserId])
   @@index([updatedById])
   @@index([deletedById])
+  @@index([moderationStatus, createdAt], map: "reviews_moderation_queue_idx", where: raw("\"moderationStatus\" = 'PENDING'"))
   @@map("reviews")
+}
+
+model ReviewReply {
+  id               String                 @id @default(cuid())
+  tenantId         String
+  reviewId         String
+  authorUserId     String?
+  body             String
+  contentFlags     ReviewContentFlag[]    @default([])
+  moderationStatus ReviewModerationStatus @default(APPROVED)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  updatedById      String?
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review    Review @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  author    User?  @relation("ReviewReplyAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  updatedBy User?  @relation("ReviewReplyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([id, tenantId])
+  @@unique([reviewId, tenantId])
+  @@index([authorUserId])
+  @@index([updatedById])
+  @@index([moderationStatus, updatedAt], map: "review_replies_moderation_queue_idx", where: raw("\"moderationStatus\" = 'PENDING'"))
+  @@map("review_replies")
+}
+
+model ReviewDispute {
+  id            String                @id @default(cuid())
+  tenantId      String
+  reviewId      String
+  requestedById String?
+  reason        ReviewReportReason
+  details       String
+  outcome       ReviewDisputeOutcome?
+  decidedAt     DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review      Review @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  requestedBy User?  @relation("ReviewDisputeRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+
+  @@unique([id, tenantId])
+  @@unique([reviewId, tenantId])
+  @@index([requestedById])
+  @@index([createdAt], map: "review_disputes_open_idx", where: raw("\"decidedAt\" IS NULL"))
+  @@map("review_disputes")
+}
+
+model ReviewReport {
+  id          String             @id @default(cuid())
+  tenantId    String
+  reviewId    String
+  reporterKey String
+  reason      ReviewReportReason
+  details     String?
+  resolvedAt  DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([reviewId, reporterKey])
+  @@index([reviewId, tenantId])
+  @@index([createdAt], map: "review_reports_open_idx", where: raw("\"resolvedAt\" IS NULL"))
+  @@map("review_reports")
+}
+
+model ReviewModerationDecision {
+  id             String                 @id @default(cuid())
+  tenantId       String
+  reviewId       String
+  moderatorId    String
+  action         ReviewModerationAction
+  reason         ReviewModerationReason
+  note           String?
+  previousStatus ReviewModerationStatus
+  createdAt      DateTime               @default(now())
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review    Review        @relation(fields: [reviewId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  moderator PlatformAdmin @relation(fields: [moderatorId], references: [id], onDelete: Restrict)
+
+  @@index([reviewId, tenantId, createdAt])
+  @@index([moderatorId])
+  @@index([createdAt])
+  @@map("review_moderation_decisions")
 }
 
 model ReviewInvitation {

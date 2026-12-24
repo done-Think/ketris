@@ -4,6 +4,7 @@ import { UpdateReviewUseCase } from '../../../application/use-cases/update-revie
 import {
   ReviewCriteriaMismatchError,
   ReviewEditWindowClosedError,
+  ReviewLockedByModerationError,
   ReviewNotFoundError,
   ReviewRateLimitedError,
 } from '../../../domain/errors'
@@ -11,6 +12,7 @@ import type { UpdateReviewInput } from '../../../types/review-application'
 import {
   agencyOwner,
   createLimiter,
+  createModerationNotifier,
   createReviewRepository,
   now,
   renter,
@@ -32,8 +34,14 @@ function setup({
   repository = createReviewRepository(),
   limiter = createLimiter(),
   at = now,
+  notifier = createModerationNotifier(),
 } = {}) {
-  return { useCase: new UpdateReviewUseCase(repository, limiter, () => at), repository, limiter }
+  return {
+    useCase: new UpdateReviewUseCase(repository, limiter, notifier, () => at),
+    repository,
+    limiter,
+    notifier,
+  }
 }
 
 describe('UpdateReviewUseCase', () => {
@@ -54,6 +62,7 @@ describe('UpdateReviewUseCase', () => {
       scores: input.scores,
       comment: null,
       changedFields: ['scores'],
+      moderation: { contentFlags: [], moderationStatus: 'APPROVED', receivedNoticeAt: null },
     })
     expect(review.score).toBe(3)
   })
@@ -141,5 +150,145 @@ describe('UpdateReviewUseCase', () => {
 
     await expect(useCase.execute(input)).rejects.toBeInstanceOf(ReviewRateLimitedError)
     expect(repository.findAuthored).not.toHaveBeenCalled()
+  })
+})
+
+describe('UpdateReviewUseCase moderation filter', () => {
+  const agencyReview = (overrides: Parameters<typeof storedReview>[0] = {}) =>
+    storedReview({
+      subject: { type: 'AGENCY', id: 'tenant-1' },
+      source: { type: 'CONTRACT', id: 'contract-1' },
+      scores: [{ criterion: 'OVERALL', score: 4 }],
+      commentVisibility: 'PUBLIC',
+      comment: 'Me liga: 11 98888-7777',
+      moderationStatus: 'PENDING',
+      contentFlags: ['PHONE'],
+      ...overrides,
+    })
+  const repositoryFor = (review: ReturnType<typeof storedReview>) =>
+    createReviewRepository({
+      findAuthored: vi.fn().mockResolvedValue(review),
+      update: vi.fn(async (changes) =>
+        storedReview({ ...review, comment: changes.comment, ...changes.moderation }),
+      ),
+    })
+
+  it('publishes a held review once the author cleans the comment and warns the agency', async () => {
+    const review = agencyReview()
+    const { useCase, repository, notifier } = setup({ repository: repositoryFor(review) })
+
+    const updated = await useCase.execute({
+      actor: agencyOwner,
+      reviewId: 'review-1',
+      scores: review.scores,
+      comment: 'Equipe atenciosa.',
+    })
+
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: { contentFlags: [], moderationStatus: 'APPROVED', receivedNoticeAt: now },
+      }),
+    )
+    expect(updated.moderationStatus).toBe('APPROVED')
+    expect(notifier.reviewReceived).toHaveBeenCalledWith({ reviewId: 'review-1', score: 4 })
+  })
+
+  const noticedAt = new Date('2026-12-08T12:00:00.000Z')
+
+  it('holds an approved review again when the new comment has personal data', async () => {
+    const review = agencyReview({
+      comment: 'Ok',
+      moderationStatus: 'APPROVED',
+      contentFlags: [],
+      receivedNoticeAt: noticedAt,
+    })
+    const { useCase, repository, notifier } = setup({ repository: repositoryFor(review) })
+
+    await useCase.execute({
+      actor: agencyOwner,
+      reviewId: 'review-1',
+      scores: review.scores,
+      comment: 'Escreve para lia@exemplo.com',
+    })
+
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: {
+          contentFlags: ['EMAIL'],
+          moderationStatus: 'PENDING',
+          receivedNoticeAt: noticedAt,
+        },
+      }),
+    )
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('does not warn again when an approved review is edited', async () => {
+    const review = agencyReview({
+      comment: 'Ok',
+      moderationStatus: 'APPROVED',
+      contentFlags: [],
+      receivedNoticeAt: noticedAt,
+    })
+    const { useCase, notifier } = setup({ repository: repositoryFor(review) })
+
+    await useCase.execute({
+      actor: agencyOwner,
+      reviewId: 'review-1',
+      scores: review.scores,
+      comment: 'Muito bom',
+    })
+
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('does not warn again when a review held after the notice is approved again', async () => {
+    const review = agencyReview({ receivedNoticeAt: noticedAt })
+    const { useCase, repository, notifier } = setup({ repository: repositoryFor(review) })
+
+    const updated = await useCase.execute({
+      actor: agencyOwner,
+      reviewId: 'review-1',
+      scores: review.scores,
+      comment: 'Equipe atenciosa.',
+    })
+
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: { contentFlags: [], moderationStatus: 'APPROVED', receivedNoticeAt: noticedAt },
+      }),
+    )
+    expect(updated.moderationStatus).toBe('APPROVED')
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('refuses with 409 to edit a review with an open dispute and says it cannot be edited', async () => {
+    const review = agencyReview({ moderationStatus: 'APPROVED', openDispute: true })
+    const { useCase, repository } = setup({ repository: repositoryFor(review) })
+
+    await expect(
+      useCase.execute({
+        actor: agencyOwner,
+        reviewId: 'review-1',
+        scores: review.scores,
+        comment: 'Outro texto',
+      }),
+    ).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    expect(repository.update).not.toHaveBeenCalled()
+  })
+
+  it('refuses with 409 to edit a review the moderation already decided', async () => {
+    const review = agencyReview({ moderatedAt: new Date('2026-12-09T12:00:00.000Z') })
+    const { useCase, repository } = setup({ repository: repositoryFor(review) })
+
+    await expect(
+      useCase.execute({
+        actor: agencyOwner,
+        reviewId: 'review-1',
+        scores: review.scores,
+        comment: 'Outro texto',
+      }),
+    ).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    expect(repository.update).not.toHaveBeenCalled()
   })
 })

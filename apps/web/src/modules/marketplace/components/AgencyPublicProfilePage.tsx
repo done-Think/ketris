@@ -20,6 +20,7 @@ import { AgencyProfileHero } from './profile/AgencyProfileHero'
 import { PublicProfileListings } from './profile/PublicProfileListings'
 import { PublicProfileMetrics } from './profile/PublicProfileMetrics'
 import { PublicProfileReviews } from './profile/PublicProfileReviews'
+import { PublicReviewComments } from './profile/PublicReviewComments'
 import { useRatingText } from '../hooks/use-rating-text'
 import { PublicProfileSidebar } from './profile/PublicProfileSidebar'
 import { styles } from '../styles/public-profile-page.styles'
@@ -84,7 +85,13 @@ export function AgencyPublicProfilePage({
               summary={agency.reviewSummary}
               subjectName={agency.name}
               subjectType="AGENCY"
-            />
+            >
+              <PublicReviewComments
+                profileId={agency.id}
+                subjectName={agency.name}
+                subjectType="AGENCY"
+              />
+            </PublicProfileReviews>
             <AgencyHighlightedTeam brand={agency.brand} team={agency.teamHighlights} />
           </Box>
 

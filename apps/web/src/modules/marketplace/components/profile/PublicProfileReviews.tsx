@@ -23,6 +23,7 @@ export function PublicProfileReviews({
   summary,
   subjectName,
   subjectType,
+  children,
 }: PublicProfileReviewsProps) {
   const t = useTranslations('marketplace.publicProfile.reviews')
   const locale = useLocale()
@@ -102,6 +103,7 @@ export function PublicProfileReviews({
           {t(subjectType === 'AGENCY' ? 'emptyAgency' : 'empty')}
         </Typography>
       )}
+      {children}
     </Box>
   )
 }

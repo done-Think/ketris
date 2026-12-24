@@ -54,4 +54,38 @@ describe('buildNotificationEmail', () => {
     expect(periodic.text).not.toEqual(closing.text)
     expect(closing.text).toContain('https://app.ketris.com.br/pt/dashboard/contracts/c2')
   })
+
+  it.each(['pt-BR', 'en-US', 'es-ES'] as const)(
+    'the review moderation notices are written in %s',
+    async (locale) => {
+      const received = await buildNotificationEmail({
+        locale,
+        kind: 'REVIEW_RECEIVED',
+        params: { score: '4.5', reviewerType: 'visitor', subject: 'broker' },
+        recipientName: 'Rafael',
+        link: 'https://app.ketris.com.br/pt/dashboard/public-profile',
+      })
+      const decided = await buildNotificationEmail({
+        locale,
+        kind: 'REVIEW_DISPUTE_DECIDED',
+        params: { outcome: 'rejected', subject: 'agency' },
+        recipientName: 'Ana',
+        link: 'https://app.ketris.com.br/pt/dashboard/public-profile/agency',
+      })
+      const moderated = await buildNotificationEmail({
+        locale,
+        kind: 'REVIEW_MODERATED',
+        params: { outcome: 'commentHidden', subject: 'agency', target: 'Morada Prime' },
+        recipientName: 'Lia',
+        link: 'https://app.ketris.com.br/pt/dashboard',
+      })
+
+      expect(received.text).toContain('4.5')
+      expect(moderated.text).toContain('Morada Prime')
+      for (const email of [received, decided, moderated]) {
+        expect(email.subject).not.toMatch(/[{}]/)
+        expect(email.text).not.toMatch(/[{}]/)
+      }
+    },
+  )
 })

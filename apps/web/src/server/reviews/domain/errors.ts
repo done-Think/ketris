@@ -86,3 +86,78 @@ export class ReviewInvitationNotFoundError extends AppError {
     })
   }
 }
+
+export class ReviewReplyExistsError extends AppError {
+  constructor() {
+    super('Esta avaliação já tem uma resposta.', { status: 409, code: 'REVIEW_REPLY_EXISTS' })
+  }
+}
+
+export class ReviewReplyNotAllowedError extends AppError {
+  constructor() {
+    super('Só dá para responder comentários publicados no perfil.', {
+      status: 409,
+      code: 'REVIEW_REPLY_NOT_ALLOWED',
+    })
+  }
+}
+
+export class ReviewReplyNotFoundError extends AppError {
+  constructor() {
+    super('Esta avaliação ainda não tem resposta.', {
+      status: 404,
+      code: 'REVIEW_REPLY_NOT_FOUND',
+    })
+  }
+}
+
+export class ReviewReplyEditWindowClosedError extends AppError {
+  constructor() {
+    super('O prazo para editar esta resposta terminou.', {
+      status: 409,
+      code: 'REVIEW_REPLY_EDIT_WINDOW_CLOSED',
+    })
+  }
+}
+
+export class ReviewDisputeExistsError extends AppError {
+  constructor() {
+    super('Esta avaliação já foi contestada.', { status: 409, code: 'REVIEW_DISPUTE_EXISTS' })
+  }
+}
+
+export class ReviewLockedByModerationError extends AppError {
+  constructor() {
+    super('A moderação já decidiu sobre este conteúdo e ele não pode mais ser editado.', {
+      status: 409,
+      code: 'REVIEW_LOCKED_BY_MODERATION',
+    })
+  }
+}
+
+export class ReviewNothingToModerateError extends AppError {
+  constructor() {
+    super('Esta ação não vale para o estado atual da avaliação.', {
+      status: 409,
+      code: 'REVIEW_NOTHING_TO_MODERATE',
+    })
+  }
+}
+
+export class ReviewModerationConflictError extends AppError {
+  constructor() {
+    super('Outra pessoa da moderação decidiu esta avaliação antes. Abra de novo para ver.', {
+      status: 409,
+      code: 'REVIEW_MODERATION_CONFLICT',
+    })
+  }
+}
+
+export class ReviewReportRateLimitedError extends AppError {
+  constructor() {
+    super('Muitas denúncias em pouco tempo. Tente de novo mais tarde.', {
+      status: 429,
+      code: 'REVIEW_REPORT_RATE_LIMITED',
+    })
+  }
+}

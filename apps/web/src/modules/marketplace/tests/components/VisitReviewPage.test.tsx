@@ -38,6 +38,8 @@ function invitation(overrides: Partial<InvitationReview> = {}): InvitationReview
     broker: { name: 'Rafael Lima', reviewScores: null },
     agency: { name: 'Morada Prime', reviewScores: null },
     comment: null,
+    commentPublic: true,
+    moderationStatus: null,
     ...overrides,
   }
 }
@@ -112,6 +114,104 @@ describe('VisitReviewPage', () => {
       expect.objectContaining({ mode: 'update' }),
       expect.anything(),
     )
+  })
+
+  it('tells that the comment goes public without the name and warns about personal data', async () => {
+    renderPage(4)
+
+    expect(
+      screen.getByText('Seu comentário aparece no perfil público, sem o seu nome.'),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'regras das avaliações' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+    await userEvent.type(
+      screen.getByLabelText('Quer contar mais? (opcional)'),
+      'Fale comigo em lia@exemplo.com',
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Seu comentário tem um e-mail.')
+    expect(screen.getByRole('status')).toHaveTextContent('Tire o e-mail para publicar na hora.')
+  })
+
+  it('keeps the old promise for a comment sent before comments became public', async () => {
+    mocks.query.data = invitation({
+      state: 'REVIEWED',
+      canEdit: true,
+      editableUntil: '2026-12-19T03:00:00.000Z',
+      broker: { name: 'Rafael Lima', reviewScores: [{ criterion: 'SERVICE', score: 5 }] },
+      agency: { name: 'Morada Prime', reviewScores: [{ criterion: 'SERVICE', score: 4 }] },
+      comment: 'Pontual',
+      commentPublic: false,
+    })
+    renderPage()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Alterar avaliação' }))
+
+    expect(
+      screen.getByText(
+        'Seu comentário vai para a imobiliária. No perfil público aparece só a nota.',
+      ),
+    ).toBeVisible()
+  })
+
+  it('tells the client when the review waits for the Ketris team', async () => {
+    mocks.query.data = invitation({
+      state: 'REVIEWED',
+      canEdit: true,
+      editableUntil: '2026-12-19T03:00:00.000Z',
+      broker: { name: 'Rafael Lima', reviewScores: [{ criterion: 'SERVICE', score: 5 }] },
+      agency: { name: 'Morada Prime', reviewScores: [{ criterion: 'SERVICE', score: 4 }] },
+      comment: 'Ligue 11 98765-4321',
+      moderationStatus: 'PENDING',
+    })
+    renderPage()
+
+    expect(screen.getByText(/está em análise pela equipe da Ketris/)).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Alterar avaliação' }))
+    expect(screen.getByText(/está em análise pela equipe da Ketris/)).toBeVisible()
+  })
+
+  it('explains a review locked by the moderation and hides the edit button', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T12:00:00.000Z'))
+    mocks.query.data = invitation({
+      state: 'REVIEWED',
+      canEdit: false,
+      editableUntil: '2026-12-19T03:00:00.000Z',
+      broker: { name: 'Rafael Lima', reviewScores: [{ criterion: 'SERVICE', score: 5 }] },
+      agency: { name: 'Morada Prime', reviewScores: [{ criterion: 'SERVICE', score: 4 }] },
+      comment: 'Ligue 11 98765-4321',
+      moderationStatus: 'COMMENT_HIDDEN',
+    })
+    renderPage()
+
+    expect(
+      screen.getByText('A moderação da Ketris ocultou o seu comentário. A nota continua valendo.'),
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        'Sua avaliação está em análise pela equipe da Ketris e não pode ser editada agora.',
+      ),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Alterar avaliação' })).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('explains by code that a moderated review cannot change anymore', () => {
+    mocks.mutation.error = {
+      isAxiosError: true,
+      response: { status: 409, data: { error: { code: 'REVIEW_LOCKED_BY_MODERATION' } } },
+    }
+    renderPage()
+
+    expect(
+      screen.getByText(
+        'Esta avaliação passou pela moderação da Ketris e não pode mais ser alterada.',
+      ),
+    ).toBeVisible()
   })
 
   it('shows the error by code when the link was already used', () => {

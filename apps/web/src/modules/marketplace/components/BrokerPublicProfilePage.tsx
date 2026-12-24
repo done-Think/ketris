@@ -16,6 +16,7 @@ import { BrokerProfileHero } from './profile/BrokerProfileHero'
 import { PublicProfileListings } from './profile/PublicProfileListings'
 import { PublicProfileMetrics } from './profile/PublicProfileMetrics'
 import { PublicProfileReviews } from './profile/PublicProfileReviews'
+import { PublicReviewComments } from './profile/PublicReviewComments'
 import { useRatingText } from '../hooks/use-rating-text'
 import { PublicProfileSidebar } from './profile/PublicProfileSidebar'
 import { styles } from '../styles/public-profile-page.styles'
@@ -64,7 +65,13 @@ export function BrokerPublicProfilePage({
               summary={broker.reviewSummary}
               subjectName={broker.name}
               subjectType="BROKER"
-            />
+            >
+              <PublicReviewComments
+                profileId={broker.id}
+                subjectName={broker.name}
+                subjectType="BROKER"
+              />
+            </PublicProfileReviews>
           </Box>
 
           <PublicProfileSidebar

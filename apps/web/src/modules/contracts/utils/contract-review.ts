@@ -5,6 +5,7 @@ import type {
   ContractReview,
   ContractReviewCardState,
   ContractReviewCriterion,
+  ContractReviewEditState,
   ContractReviewFormValues,
   ContractReviewPayload,
   ContractReviewStatus,
@@ -36,8 +37,16 @@ export function contractReviewDaysLeft(deadline: string, now: Date): number {
   return Math.max(0, Math.round((lastDay - Date.parse(calendarDay.format(now))) / DAY_IN_MS))
 }
 
+export function contractReviewEditState(
+  review: ContractReview,
+  now: Date,
+): ContractReviewEditState {
+  if (now >= new Date(review.editableUntil)) return 'expired'
+  return review.canEdit ? 'editable' : 'underReview'
+}
+
 export function isContractReviewEditable(review: ContractReview, now: Date): boolean {
-  return now < new Date(review.editableUntil)
+  return contractReviewEditState(review, now) === 'editable'
 }
 
 export function contractReviewDefaultValues(

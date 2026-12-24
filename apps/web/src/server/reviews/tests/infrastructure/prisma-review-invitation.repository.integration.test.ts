@@ -11,6 +11,7 @@ import { HmacReviewInvitationTokens } from '../../infrastructure/hmac-review-inv
 import { PrismaReviewInvitationRepository } from '../../infrastructure/prisma-review-invitation.repository'
 import { PrismaReviewRepository } from '../../infrastructure/prisma-review.repository'
 import { RateLimitReviewAttemptLimiter } from '../../infrastructure/rate-limit-review-attempt-limiter'
+import { createModerationNotifier } from '../fixtures/review'
 import type {
   InvitationReviewInput,
   VisitReviewInvitationRequest,
@@ -89,6 +90,7 @@ function submitUseCase() {
     repository,
     tokens,
     new RateLimitReviewAttemptLimiter(new InMemoryRateLimitStore()),
+    createModerationNotifier(),
   )
 }
 

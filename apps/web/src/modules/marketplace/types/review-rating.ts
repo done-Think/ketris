@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import type { components } from '@shared/types/generated/api'
 
 import type { DirectorySort } from '@shared/contracts/marketplace/directory'
@@ -27,6 +29,7 @@ export type PublicProfileReviewsProps = {
   summary: PublicReviewSummary
   subjectName: string
   subjectType: PublicReviewSubjectType
+  children?: ReactNode
 }
 
 export type PublicProfileReviewBreakdownProps = {

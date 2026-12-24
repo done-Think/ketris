@@ -79,6 +79,18 @@
       "contractReviewOpen": {
         "title": "Es hora de evaluar a {agency}",
         "message": "{moment, select, closing {Tu contrato de {property} terminó. Cuéntanos cómo fue la administración de principio a fin.} other {Tu contrato de {property} cumplió 6 meses más. Cuéntanos cómo va la administración.}}"
+      },
+      "reviewReceived": {
+        "title": "{subject, select, broker {Recibiste una nueva evaluación} other {La inmobiliaria recibió una nueva evaluación}}",
+        "message": "{reviewerType, select, visitor {Un visitante} renter {Un inquilino} landlord {Un propietario} other {Un cliente}} dio una nota de {score} sobre 5. Mírala y respóndela en tu perfil público."
+      },
+      "reviewDisputeDecided": {
+        "title": "Tu solicitud de retiro fue analizada",
+        "message": "{outcome, select, accepted {Ketris aceptó la solicitud: la evaluación o el comentario salió del perfil {subject, select, broker {público} other {de la inmobiliaria}}.} other {Ketris analizó la solicitud y mantuvo la evaluación en el perfil {subject, select, broker {público} other {de la inmobiliaria}}, porque sigue las reglas de las evaluaciones.}}"
+      },
+      "reviewModerated": {
+        "title": "{outcome, select, published {Tu evaluación fue publicada} commentHidden {Tu comentario fue ocultado} other {Tu evaluación fue retirada}}",
+        "message": "{outcome, select, published {Tu evaluación sobre {target} pasó la moderación y ya aparece en el perfil público.} commentHidden {La nota que le diste a {target} sigue contando, pero el comentario fue ocultado porque no sigue las reglas de las evaluaciones.} other {Tu evaluación sobre {target} fue retirada porque no sigue las reglas de las evaluaciones.}}"
       }
     },
     "email": {
@@ -107,7 +119,10 @@
         "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida",
         "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas",
         "REVIEW_INVITATION": "Invitación para evaluar una visita",
-        "CONTRACT_REVIEW_OPEN": "Invitación para evaluar a la inmobiliaria del contrato"
+        "CONTRACT_REVIEW_OPEN": "Invitación para evaluar a la inmobiliaria del contrato",
+        "REVIEW_RECEIVED": "Evaluación recibida",
+        "REVIEW_DISPUTE_DECIDED": "Resultado de la solicitud de retiro de una evaluación",
+        "REVIEW_MODERATED": "Decisión de la moderación sobre tu evaluación"
       }
     }
   },

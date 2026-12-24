@@ -2,6 +2,11 @@ import type { UserRole } from '@server/auth/domain/user.entity'
 
 import type { ReviewScoreInput } from './review'
 import type { ReviewRecord, ReviewView } from './review-application'
+import type {
+  ReviewModerationChange,
+  ReviewModerationFields,
+  ReviewModerationStatus,
+} from './review-moderation'
 
 export type ReviewInvitationState = 'OPEN' | 'REVIEWED' | 'CLOSED'
 
@@ -95,11 +100,18 @@ export interface InvitationReviewsCreation {
   invitation: ReviewInvitationRecord
   reviews: NewInvitationReview[]
   comment: string | null
+  moderation: ReviewModerationFields
+}
+
+export interface InvitationReviewChange {
+  id: string
+  scores: ReviewScoreInput[]
+  moderation: ReviewModerationChange
 }
 
 export interface InvitationReviewsChange {
   invitation: ReviewInvitationRecord
-  reviews: { id: string; scores: ReviewScoreInput[] }[]
+  reviews: InvitationReviewChange[]
   comment: string | null
 }
 
@@ -120,6 +132,8 @@ export interface InvitationReviewView {
   broker: InvitationParty
   agency: InvitationParty
   comment: string | null
+  commentPublic: boolean
+  moderationStatus: ReviewModerationStatus | null
 }
 
 export interface InvitationReviewResult {

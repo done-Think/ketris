@@ -78,6 +78,32 @@ describe('GetSourceReviewUseCase', () => {
       score: 4,
       comment: 'Chegou atrasado.',
       editableUntil: new Date('2026-12-16T03:00:00.000Z'),
+      canEdit: true,
+    })
+  })
+
+  it('says the review can no longer be edited after the window, the moderation or a dispute', async () => {
+    const viewOf = async (record: ReturnType<typeof storedReview>, at = now) =>
+      (
+        await setup({
+          at,
+          repository: createReviewRepository({
+            findAuthoredBySource: async () => ({ record, removed: false }),
+          }),
+        }).useCase.execute(input)
+      ).review
+
+    await expect(
+      viewOf(storedReview(), new Date('2026-12-16T02:59:59.999Z')),
+    ).resolves.toMatchObject({ canEdit: true })
+    await expect(
+      viewOf(storedReview(), new Date('2026-12-16T03:00:00.000Z')),
+    ).resolves.toMatchObject({ canEdit: false })
+    await expect(viewOf(storedReview({ moderatedAt: now }))).resolves.toMatchObject({
+      canEdit: false,
+    })
+    await expect(viewOf(storedReview({ openDispute: true }))).resolves.toMatchObject({
+      canEdit: false,
     })
   })
 

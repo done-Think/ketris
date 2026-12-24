@@ -4,6 +4,8 @@ import type { DirectoryListFilters } from '../types/directory'
 import type { SearchPropertiesFilters } from '../types/public-property'
 import { defaultHomePurpose } from './home'
 import type { PublicProfileKind } from '../types/profile-address'
+import type { ReceivedReviewsQuery } from '../types/received-reviews'
+import type { PublicReviewCommentsSubject } from '../types/review-comments'
 
 export const marketplaceQueryKeys = {
   all: queryDomainKeys.marketplace,
@@ -35,6 +37,13 @@ export const marketplaceQueryKeys = {
   profileMediaUpload: () => [...marketplaceQueryKeys.all, 'profile-media-upload'] as const,
   logoPalette: (logoUrl: string) => [...marketplaceQueryKeys.all, 'logo-palette', logoUrl] as const,
   visitReview: (token: string) => [...marketplaceQueryKeys.all, 'visit-review', token] as const,
+  reviewCommentsAll: () => [...marketplaceQueryKeys.all, 'review-comments'] as const,
+  reviewComments: (subject: PublicReviewCommentsSubject, profileId: string) =>
+    [...marketplaceQueryKeys.reviewCommentsAll(), subject, profileId] as const,
+  receivedReviewsAll: (actorKey: QueryScope) =>
+    [...marketplaceQueryKeys.own(actorKey), 'received-reviews'] as const,
+  receivedReviews: (actorKey: QueryScope, query: ReceivedReviewsQuery) =>
+    [...marketplaceQueryKeys.receivedReviewsAll(actorKey), query] as const,
   favoritesAll: () => [...marketplaceQueryKeys.all, 'favorites'] as const,
   favorites: (actorKey: QueryScope) =>
     [...marketplaceQueryKeys.favoritesAll(), ...actorKey] as const,

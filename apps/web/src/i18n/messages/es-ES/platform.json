@@ -29,6 +29,9 @@
     },
     "finance": {
       "metadataTitle": "Ketris | Finanzas de la Plataforma"
+    },
+    "reviews": {
+      "metadataTitle": "Ketris | Moderación de reseñas"
     }
   },
   "login": {
@@ -70,7 +73,10 @@
       "finance": "Finanzas",
       "system": "Sistema",
       "logs": "Logs",
-      "online": "En línea"
+      "online": "En línea",
+      "moderation": "Moderación",
+      "moderationPending": "{count, plural, one {# reseña pendiente} other {# reseñas pendientes}}",
+      "moderationWithPending": "Moderación: {count, plural, one {# reseña pendiente} other {# reseñas pendientes}}"
     },
     "metrics": {
       "tenants": {
@@ -483,5 +489,201 @@
   },
   "errors": {
     "lastPlatformAdmin": "Mantén al menos un administrador activo en la plataforma."
+  },
+  "reviewModeration": {
+    "title": "Moderación de reseñas",
+    "subtitle": "Comentarios retenidos por el filtro, impugnaciones de los evaluados y denuncias. Los más antiguos primero.",
+    "tabsLabel": "Filtrar la cola",
+    "tabs": {
+      "pending": "Pendientes",
+      "decided": "Decididas"
+    },
+    "loading": "Cargando",
+    "loadError": "No fue posible cargar la cola de moderación.",
+    "pageEmpty": "Esta página ya no tiene reseñas.",
+    "forbidden": "Solo los administradores con acceso a datos personales moderan reseñas.",
+    "empty": {
+      "pending": "Nada para moderar ahora.",
+      "decided": "Todavía no hay decisiones registradas."
+    },
+    "tableLabel": "Cola de moderación de reseñas",
+    "columns": {
+      "reasons": "Por qué está aquí",
+      "excerpt": "Fragmento",
+      "subject": "Evaluado",
+      "since": {
+        "pending": "Desde",
+        "decided": "Decidida"
+      },
+      "status": "Situación",
+      "actions": "Acciones"
+    },
+    "subject": {
+      "broker": "corredor(a) {name}"
+    },
+    "noComment": "Sin comentario",
+    "analyze": "Analizar",
+    "view": "Ver",
+    "analyzeLabel": "Analizar la reseña de {subject}",
+    "pagination": {
+      "page": "Ir a la página {page}",
+      "first": "Primera página",
+      "last": "Última página",
+      "next": "Página siguiente",
+      "previous": "Página anterior",
+      "ellipsis": "Más páginas"
+    },
+    "statuses": {
+      "PENDING": "Retenida",
+      "APPROVED": "Publicada",
+      "COMMENT_HIDDEN": "Comentario oculto",
+      "REMOVED": "Eliminada"
+    },
+    "queueReasons": {
+      "FILTER": "Filtro: {flags}",
+      "REPLY_FILTER": "Respuesta: {flags}",
+      "DISPUTE": "Impugnación: {reason}",
+      "REPORTS": "Denuncia ×{count}: {reasons}"
+    },
+    "flags": {
+      "PROFANITY": "ofensa",
+      "PHONE": "teléfono",
+      "EMAIL": "correo",
+      "CPF": "CPF",
+      "LINK": "enlace"
+    },
+    "reportReasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "datos personales",
+      "FAKE": "reseña falsa",
+      "OFF_TOPIC": "fuera de contexto"
+    },
+    "reviewerTypes": {
+      "VISITOR": "visitante",
+      "RENTER": "inquilino(a)",
+      "LANDLORD": "propietario(a)",
+      "CLIENT": "cliente"
+    },
+    "criteria": {
+      "OVERALL": "General",
+      "SERVICE": "Atención",
+      "MAINTENANCE_SPEED": "Agilidad en el mantenimiento",
+      "BILLING_CLARITY": "Claridad en el cobro",
+      "QUALITY": "Calidad",
+      "DEADLINE": "Plazo",
+      "PRICE": "Precio",
+      "RESOLUTION": "Solución"
+    },
+    "actions": {
+      "APPROVE": {
+        "label": "Publicar",
+        "hint": "el comentario aparece en el perfil y la nota cuenta en el promedio"
+      },
+      "KEEP": {
+        "label": "Mantener publicada",
+        "hint": "la impugnación y las denuncias se rechazan"
+      },
+      "HIDE_COMMENT": {
+        "label": "Ocultar solo el comentario",
+        "hint": "la nota sigue contando en el promedio"
+      },
+      "REMOVE": {
+        "label": "Eliminar la reseña",
+        "hint": "sale de la página y del promedio"
+      },
+      "APPROVE_REPLY": {
+        "label": "Publicar la respuesta",
+        "hint": "la respuesta del evaluado aparece en el perfil"
+      },
+      "REMOVE_REPLY": {
+        "label": "Eliminar la respuesta",
+        "hint": "la reseña sigue publicada, sin la respuesta"
+      }
+    },
+    "replyActionFor": {
+      "APPROVE_REPLY": "Publicar la respuesta de {subject}",
+      "REMOVE_REPLY": "Eliminar la respuesta de {subject}"
+    },
+    "moderationReasons": {
+      "NO_VIOLATION": "Sin infracción",
+      "OFFENSIVE": "Ofensa",
+      "PERSONAL_DATA": "Datos personales de terceros",
+      "FAKE": "Reseña falsa",
+      "OFF_TOPIC": "Fuera de contexto"
+    },
+    "detail": {
+      "quote": "“{text}”",
+      "privateComment": "Comentario interno: solo lo ve el evaluado.",
+      "filterLabel": "El filtro encontró:",
+      "sourceLabel": "Origen:",
+      "sourceTypes": {
+        "VISIT": "Visita",
+        "CONTRACT": "Contrato",
+        "MAINTENANCE_TICKET": "Solicitud de mantenimiento"
+      },
+      "sourceStatus": "situación: {status}",
+      "sourceStatuses": {
+        "CONFIRMED": "confirmada",
+        "PENDING": "pendiente",
+        "RESCHEDULE": "por reprogramar",
+        "CANCELLED": "cancelada",
+        "COMPLETED": "realizada",
+        "NO_SHOW": "el cliente no se presentó",
+        "DRAFT": "borrador",
+        "IN_REVIEW": "en revisión",
+        "AWAITING_SIGNATURE": "esperando firma",
+        "SIGNED": "firmado",
+        "ACTIVE": "activo",
+        "CLOSED": "cerrado",
+        "CANCELED": "cancelado"
+      },
+      "scoresLabel": "Notas:",
+      "score": "{criterion} {score}",
+      "disputeLabel": "Impugnación del evaluado:",
+      "dispute": "{reason} · “{details}”",
+      "replyLabel": "Respuesta del evaluado ({status}):",
+      "replyStatuses": {
+        "APPROVED": "publicada",
+        "PENDING": "retenida",
+        "REMOVED": "eliminada"
+      },
+      "replyFlags": "el filtro encontró {flags}",
+      "reportsLabel": "Denuncias ({pending, plural, =0 {todas resueltas} one {# sin decisión} other {# sin decisión}}):",
+      "reportCount": "{reason} ×{count}",
+      "historyLabel": "Historial",
+      "historyItem": "{date} · {moderator}: {action} ({reason})",
+      "historyNote": "nota: {note}",
+      "groupNotice": "Esta decisión vale para las {count} reseñas de esta visita: {subjects}. La respuesta de cada perfil se decide por separado.",
+      "nothingElse": "Sin impugnación, denuncia ni respuesta."
+    },
+    "dialog": {
+      "title": "Analizar reseña",
+      "loading": "Cargando la reseña",
+      "close": "Cerrar",
+      "cancel": "Cancelar",
+      "submit": "Confirmar decisión",
+      "reviewerWithName": "{reviewer} ({name}, solo la moderación lo ve)",
+      "stars": "{count, plural, one {# estrella} other {# estrellas}}",
+      "actionLabel": "Decisión",
+      "reasonLabel": "Motivo",
+      "noteLabel": "Nota interna",
+      "noteHint": "(opcional)",
+      "counter": "{count}/{maximum}",
+      "notice": "La inmobiliaria y quien evaluó reciben la decisión y el motivo. Queda registrado quién decidió y cuándo.",
+      "nothingToDecide": "No hay nada para decidir en esta reseña ahora.",
+      "success": "Decisión registrada.",
+      "errors": {
+        "actionRequired": "Elige la decisión",
+        "reasonRequired": "Elige el motivo",
+        "reasonMismatch": "Elige un motivo compatible con la decisión.",
+        "noteTooLong": "Usa como máximo {maximum} caracteres",
+        "load": "No fue posible cargar la reseña.",
+        "generic": "No fue posible registrar la decisión ahora. Inténtalo de nuevo en unos instantes.",
+        "conflict": "Otra persona de la moderación decidió esta reseña antes. La cola se actualizó.",
+        "nothingToModerate": "Esta decisión ya no vale para esta reseña. La cola se actualizó.",
+        "notFound": "Esta reseña ya no existe.",
+        "forbidden": "Solo los administradores con acceso a datos personales moderan reseñas."
+      }
+    }
   }
 }

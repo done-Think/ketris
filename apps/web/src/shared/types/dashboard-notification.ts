@@ -1,3 +1,5 @@
+import type { ReceivedReviewFilter } from '@shared/contracts/reviews/review-moderation'
+
 export type DashboardNotificationKind =
   'todayVisit' | 'assignedEvent' | 'faceCheckVerification' | 'event'
 
@@ -10,12 +12,15 @@ export type DashboardNotificationHref =
         | '/dashboard/maintenance'
         | '/dashboard/proposals'
         | '/dashboard/face_check/my-verifications'
+        | '/dashboard/public-profile'
+        | '/dashboard/public-profile/agency'
       query?: {
         dueId?: string
         entryId?: string
         eventId?: string
         leadId?: string
         proposalId?: string
+        reviews?: ReceivedReviewFilter
         start?: 'next'
       }
     }

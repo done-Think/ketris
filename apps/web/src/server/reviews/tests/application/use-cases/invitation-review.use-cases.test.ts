@@ -10,19 +10,29 @@ import {
   ReviewCriteriaMismatchError,
   ReviewEditWindowClosedError,
   ReviewInvitationNotFoundError,
+  ReviewLockedByModerationError,
   ReviewRateLimitedError,
   ReviewWindowClosedError,
 } from '../../../domain/errors'
 import type { InvitationReviewInput } from '../../../types/review-invitation'
-import { createLimiter } from '../../fixtures/review'
+import type { ReviewModerationChange } from '../../../types/review-moderation'
+import { createLimiter, createModerationNotifier } from '../../fixtures/review'
 import {
   createInvitationRepository,
   createInvitationTokens,
   invitationToken,
+  invitationReview,
   issuedAt,
   reviewedInvitation,
   storedInvitation,
 } from '../../fixtures/review-invitation'
+
+const noticedAt = new Date('2026-12-11T12:00:00.000Z')
+const approved: ReviewModerationChange = {
+  contentFlags: [],
+  moderationStatus: 'APPROVED',
+  receivedNoticeAt: noticedAt,
+}
 
 const input: InvitationReviewInput = {
   token: invitationToken,
@@ -96,6 +106,64 @@ describe('GetInvitationReviewUseCase', () => {
       comment: null,
     })
   })
+
+  it('says the comment is public and blocks the edit once the moderation decided', async () => {
+    const decided = reviewedInvitation({
+      reviews: [
+        invitationReview('BROKER', { moderationStatus: 'COMMENT_HIDDEN', moderatedAt: issuedAt }),
+        invitationReview('AGENCY', { moderationStatus: 'COMMENT_HIDDEN', moderatedAt: issuedAt }),
+      ],
+    })
+    const repository = createInvitationRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(decided),
+    })
+    const useCase = new GetInvitationReviewUseCase(
+      repository,
+      createInvitationTokens(),
+      () => new Date('2026-12-12T12:00:00.000Z'),
+    )
+
+    await expect(useCase.execute(invitationToken)).resolves.toMatchObject({
+      commentPublic: true,
+      moderationStatus: 'COMMENT_HIDDEN',
+      canEdit: false,
+    })
+  })
+
+  it('blocks the edit while a dispute is open on one of the reviews', async () => {
+    const disputed = reviewedInvitation({
+      reviews: [invitationReview('BROKER'), invitationReview('AGENCY', { openDispute: true })],
+    })
+    const useCase = new GetInvitationReviewUseCase(
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(disputed) }),
+      createInvitationTokens(),
+      () => new Date('2026-12-12T12:00:00.000Z'),
+    )
+
+    await expect(useCase.execute(invitationToken)).resolves.toMatchObject({
+      state: 'REVIEWED',
+      canEdit: false,
+    })
+  })
+
+  it('reports a held review while it waits for the moderation', async () => {
+    const held = reviewedInvitation({
+      reviews: [
+        invitationReview('BROKER', { moderationStatus: 'PENDING' }),
+        invitationReview('AGENCY', { moderationStatus: 'PENDING' }),
+      ],
+    })
+    const useCase = new GetInvitationReviewUseCase(
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(held) }),
+      createInvitationTokens(),
+      () => new Date('2026-12-12T12:00:00.000Z'),
+    )
+
+    await expect(useCase.execute(invitationToken)).resolves.toMatchObject({
+      moderationStatus: 'PENDING',
+      canEdit: true,
+    })
+  })
 })
 
 describe('SubmitInvitationReviewUseCase', () => {
@@ -103,15 +171,17 @@ describe('SubmitInvitationReviewUseCase', () => {
     repository = createInvitationRepository(),
     allowed = true,
     at = issuedAt,
+    notifier = createModerationNotifier(),
   } = {}) {
     const limiter = createLimiter(allowed)
     const useCase = new SubmitInvitationReviewUseCase(
       repository,
       createInvitationTokens(),
       limiter,
+      notifier,
       () => at,
     )
-    return { useCase, repository, limiter }
+    return { useCase, repository, limiter, notifier }
   }
 
   it('grava a nota do corretor e a da imobiliária com o mesmo comentário', async () => {
@@ -123,12 +193,47 @@ describe('SubmitInvitationReviewUseCase', () => {
     expect(repository.createReviews).toHaveBeenCalledWith({
       invitation: storedInvitation(),
       comment: 'Corretor pontual.',
+      moderation: {
+        commentVisibility: 'PUBLIC',
+        contentFlags: [],
+        moderationStatus: 'APPROVED',
+        receivedNoticeAt: issuedAt,
+      },
       reviews: [
         { subjectType: 'BROKER', subjectId: 'broker-1', scores: input.broker },
         { subjectType: 'AGENCY', subjectId: 'tenant-1', scores: input.agency },
       ],
     })
     expect(view).toMatchObject({ state: 'REVIEWED', canEdit: true, comment: 'Corretor pontual.' })
+  })
+
+  it('warns the broker and the agency when the comment is clean', async () => {
+    const { useCase, notifier } = setup()
+
+    await useCase.execute(input)
+
+    expect(notifier.reviewReceived).toHaveBeenCalledTimes(2)
+    expect(notifier.reviewReceived).toHaveBeenCalledWith({ reviewId: 'review-broker', score: 5 })
+    expect(notifier.reviewReceived).toHaveBeenCalledWith({ reviewId: 'review-agency', score: 3 })
+  })
+
+  it('holds both reviews when the comment has a link and warns nobody', async () => {
+    const { useCase, repository, notifier } = setup()
+
+    const view = await useCase.execute({ ...input, comment: 'Veja www.golpe.com' })
+
+    expect(repository.createReviews).toHaveBeenCalledWith(
+      expect.objectContaining({
+        moderation: {
+          commentVisibility: 'PUBLIC',
+          contentFlags: ['LINK'],
+          moderationStatus: 'PENDING',
+          receivedNoticeAt: null,
+        },
+      }),
+    )
+    expect(view).toMatchObject({ moderationStatus: 'PENDING', commentPublic: true })
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
   })
 
   it('recusa quem já avaliou por esse link', async () => {
@@ -179,14 +284,16 @@ describe('UpdateInvitationReviewUseCase', () => {
     repository = createInvitationRepository({
       findByTokenHash: vi.fn().mockResolvedValue(reviewedInvitation()),
     }),
+    notifier = createModerationNotifier(),
   ) {
     const useCase = new UpdateInvitationReviewUseCase(
       repository,
       createInvitationTokens(),
       createLimiter(),
+      notifier,
       () => at,
     )
-    return { useCase, repository }
+    return { useCase, repository, notifier }
   }
 
   it('troca as duas notas e o comentário dentro de 7 dias', async () => {
@@ -198,11 +305,95 @@ describe('UpdateInvitationReviewUseCase', () => {
       invitation: reviewedInvitation(),
       comment: null,
       reviews: [
-        { id: 'review-broker', scores: input.broker },
-        { id: 'review-agency', scores: input.agency },
+        { id: 'review-broker', scores: input.broker, moderation: approved },
+        { id: 'review-agency', scores: input.agency, moderation: approved },
       ],
     })
     expect(view).toMatchObject({ state: 'REVIEWED', comment: null })
+  })
+
+  it('runs the filter again on the edited comment', async () => {
+    const { useCase, repository, notifier } = setup(new Date('2026-12-12T12:00:00.000Z'))
+
+    await useCase.execute({ ...input, comment: 'Me liga: 11 98888-7777' })
+
+    const held: ReviewModerationChange = {
+      contentFlags: ['PHONE'],
+      moderationStatus: 'PENDING',
+      receivedNoticeAt: noticedAt,
+    }
+    expect(repository.updateReviews).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reviews: [
+          { id: 'review-broker', scores: input.broker, moderation: held },
+          { id: 'review-agency', scores: input.agency, moderation: held },
+        ],
+      }),
+    )
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('warns once the held review is cleaned by the author', async () => {
+    const held = reviewedInvitation({
+      reviews: [
+        invitationReview('BROKER', { moderationStatus: 'PENDING', receivedNoticeAt: null }),
+        invitationReview('AGENCY', { moderationStatus: 'PENDING', receivedNoticeAt: null }),
+      ],
+    })
+    const { useCase, notifier } = setup(
+      new Date('2026-12-12T12:00:00.000Z'),
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(held) }),
+    )
+
+    await useCase.execute(input)
+
+    expect(notifier.reviewReceived).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not warn again when a review held after the notice is cleaned', async () => {
+    const heldAgain = reviewedInvitation({
+      reviews: [
+        invitationReview('BROKER', { moderationStatus: 'PENDING' }),
+        invitationReview('AGENCY', { moderationStatus: 'PENDING' }),
+      ],
+    })
+    const { useCase, notifier } = setup(
+      new Date('2026-12-12T12:00:00.000Z'),
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(heldAgain) }),
+    )
+
+    await useCase.execute(input)
+
+    expect(notifier.reviewReceived).not.toHaveBeenCalled()
+  })
+
+  it('refuses with 409 while a dispute is open on one of the reviews', async () => {
+    const disputed = reviewedInvitation({
+      reviews: [invitationReview('BROKER', { openDispute: true }), invitationReview('AGENCY')],
+    })
+    const { useCase, repository } = setup(
+      new Date('2026-12-12T12:00:00.000Z'),
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(disputed) }),
+    )
+
+    await expect(useCase.execute(input)).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    expect(repository.updateReviews).not.toHaveBeenCalled()
+  })
+
+  it('refuses with 409 after the moderation decided', async () => {
+    const decided = reviewedInvitation({
+      reviews: [
+        invitationReview('BROKER', { moderatedAt: issuedAt }),
+        invitationReview('AGENCY', { moderatedAt: issuedAt }),
+      ],
+    })
+    const { useCase, repository } = setup(
+      new Date('2026-12-12T12:00:00.000Z'),
+      createInvitationRepository({ findByTokenHash: vi.fn().mockResolvedValue(decided) }),
+    )
+
+    await expect(useCase.execute(input)).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    expect(repository.updateReviews).not.toHaveBeenCalled()
   })
 
   it('recusa depois do 7º dia', async () => {

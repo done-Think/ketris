@@ -39,6 +39,7 @@ import { PublicProfileEditorLoader } from './public-profile-editor/PublicProfile
 import { PublicProfileEditorPanel } from './public-profile-editor/PublicProfileEditorPanel'
 import { PublicProfileAddressPanel } from './public-profile-editor/PublicProfileAddressPanel'
 import { PublicProfileEditorShell } from './public-profile-editor/PublicProfileEditorShell'
+import { ReceivedReviewsPanel } from './received-reviews/ReceivedReviewsPanel'
 
 const formId = 'agency-public-profile-editor-form'
 const phoneMask = [{ mask: '(00) 0000-0000' }, { mask: '(00) 00000-0000' }]
@@ -134,6 +135,9 @@ function AgencyProfileEditor({ profile }: AgencyProfileEditorProps) {
       onEdit={editor.startEditing}
       onTogglePublish={editor.togglePublish}
       onSubmit={editor.onSubmit}
+      topContent={
+        <ReceivedReviewsPanel subject="agency" pathname="/dashboard/public-profile/agency" />
+      }
       previewOpen={editor.isPreviewOpen}
       onOpenPreview={editor.openPreview}
       onClosePreview={editor.closePreview}

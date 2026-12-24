@@ -79,6 +79,18 @@
       "contractReviewOpen": {
         "title": "Time to rate {agency}",
         "message": "{moment, select, closing {Your contract for {property} has ended. Tell us how the management went from start to finish.} other {Your contract for {property} has completed another 6 months. Tell us how the management is going.}}"
+      },
+      "reviewReceived": {
+        "title": "{subject, select, broker {You received a new review} other {The agency received a new review}}",
+        "message": "{reviewerType, select, visitor {A visitor} renter {A tenant} landlord {A landlord} other {A client}} gave a {score} out of 5. See it and reply on your public profile."
+      },
+      "reviewDisputeDecided": {
+        "title": "Your removal request was reviewed",
+        "message": "{outcome, select, accepted {Ketris accepted the request: the review or its comment was taken off the {subject, select, broker {public} other {agency}} profile.} other {Ketris reviewed the request and kept the review on the {subject, select, broker {public} other {agency}} profile, because it follows the review rules.}}"
+      },
+      "reviewModerated": {
+        "title": "{outcome, select, published {Your review was published} commentHidden {Your comment was hidden} other {Your review was removed}}",
+        "message": "{outcome, select, published {Your review of {target} passed moderation and now shows on the public profile.} commentHidden {The score you gave {target} still counts, but the comment was hidden because it does not follow the review rules.} other {Your review of {target} was removed because it does not follow the review rules.}}"
       }
     },
     "email": {
@@ -107,7 +119,10 @@
         "MAINTENANCE_COMPLETED": "Maintenance ticket completed",
         "MAINTENANCE_PROVIDER_LOW_RATINGS": "Provider with low ratings in a row",
         "REVIEW_INVITATION": "Invitation to rate a visit",
-        "CONTRACT_REVIEW_OPEN": "Invitation to rate the agency of the contract"
+        "CONTRACT_REVIEW_OPEN": "Invitation to rate the agency of the contract",
+        "REVIEW_RECEIVED": "Review received",
+        "REVIEW_DISPUTE_DECIDED": "Outcome of a review removal request",
+        "REVIEW_MODERATED": "Moderation decision on your review"
       }
     }
   },

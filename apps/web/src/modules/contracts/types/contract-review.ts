@@ -31,6 +31,8 @@ export interface ContractReviewFormValues {
 
 export type ContractReviewCardState = 'open' | 'reviewed' | 'closed'
 
+export type ContractReviewEditState = 'editable' | 'expired' | 'underReview'
+
 export interface ContractReviewTarget {
   contractId: string
   contractCode: string
