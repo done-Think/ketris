@@ -888,6 +888,34 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/review': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra a avaliação da imobiliária que quem pede pode fazer ou já fez no período atual
+     * @description O período abre aos 6, 12, 18… meses do início do contrato ativo e no encerramento, que substitui o semestre aberto. Só o locatário e o locador com conta (RENTER ou PROPERTY_OWNER da imobiliária) avaliam: a equipe da imobiliária vinculada como parte recebe criteria vazio. criteria é a nota geral obrigatória (OVERALL); optionalCriteria são atendimento, agilidade na manutenção e clareza na cobrança e no repasse. canReview só é verdadeiro com o período aberto, sem avaliação da pessoa nele e até reviewableUntil.
+     */
+    get: operations['getContractsByIdReview']
+    put?: never
+    /**
+     * Avalia a imobiliária no período aberto do contrato
+     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota como de inquilino ou de proprietário, sem o nome.
+     */
+    post: operations['postContractsByIdReview']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a própria avaliação da imobiliária no período atual
+     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo.
+     */
+    patch: operations['patchContractsByIdReview']
+    trace?: never
+  }
   '/contracts/{id}/termination': {
     parameters: {
       query?: never
@@ -937,6 +965,26 @@ export interface paths {
      * @description Somente gestores e corretores. Retorna propostas aceitas, não arquivadas e ainda sem contrato. O corretor acessa somente imóveis sob sua responsabilidade. Busca, contagem e paginação aplicam o mesmo escopo. Inclui resumos do imóvel e do proprietário para revisão no cadastro.
      */
     get: operations['getContractsOpportunities']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/contracts/review-prompts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as avaliações da imobiliária que quem pede pode fazer agora
+     * @description Só para o inquilino (RENTER) e o proprietário (PROPERTY_OWNER) vinculados como locatário ou locador do contrato; os outros papéis recebem a lista vazia. Um item por contrato com período aberto e ainda não avaliado pela pessoa: a cada 6 meses do início do contrato ativo (S1, S2…) ou no encerramento (END). reviewableUntil é o fim do 30º dia depois da abertura do período, no fuso de São Paulo.
+     */
+    get: operations['getContractsReviewPrompts']
     put?: never
     post?: never
     delete?: never
@@ -5043,6 +5091,69 @@ export interface components {
     ContractResponse: {
       contract: components['schemas']['Contract']
     }
+    ContractReview: {
+      comment: string | null
+      createdAt: string
+      editableUntil: string
+      id: string
+      score: number | null
+      scores: {
+        /** @enum {string} */
+        criterion: 'OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+        score: number
+      }[]
+      source: {
+        id: string
+        /** @enum {string} */
+        type: 'CONTRACT'
+      }
+      /** @enum {string} */
+      status: 'PUBLISHED' | 'HIDDEN'
+      subject: {
+        id: string
+        /** @enum {string} */
+        type: 'AGENCY'
+      }
+      updatedAt: string
+    }
+    ContractReviewPromptsResponse: {
+      prompts: {
+        agencyName: string
+        contractCode: string
+        contractId: string
+        /** @enum {string} */
+        moment: 'PERIODIC' | 'CLOSING'
+        period: string
+        propertyTitle: string
+        reviewableUntil: string
+      }[]
+    }
+    ContractReviewRequest: {
+      comment?: string | null
+      scores: {
+        /** @enum {string} */
+        criterion: 'OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+        score: number
+      }[]
+    }
+    ContractReviewResponse: {
+      review: components['schemas']['ContractReview']
+    }
+    ContractReviewStatus: {
+      canReview: boolean
+      criteria: ('OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY')[]
+      optionalCriteria: ('OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY')[]
+      period: {
+        /** @description S1, S2… para cada 6 meses do contrato, ou END no encerramento. */
+        key: string
+        /** @enum {string} */
+        moment: 'PERIODIC' | 'CLOSING'
+      } | null
+      review: components['schemas']['ContractReview'] & unknown
+      reviewableUntil: string | null
+      /** @enum {string|null} */
+      reviewerType: 'RENTER' | 'LANDLORD' | null
+    }
     ContractsResponse: {
       items: components['schemas']['ContractListItem'][]
       summary: {
@@ -5920,8 +6031,26 @@ export interface components {
       canEdit: boolean
       comment: string | null
       criteria: {
-        agency: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
-        broker: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+        agency: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
+        broker: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
       }
       editableUntil: string | null
       propertyLabel: string | null
@@ -6835,6 +6964,7 @@ export interface components {
       | 'MAINTENANCE_COMPLETED'
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
       | 'REVIEW_INVITATION'
+      | 'CONTRACT_REVIEW_OPEN'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -7596,8 +7726,22 @@ export interface components {
     PublicReviewSummary: {
       average: number
       count: number
+      /** @description Média dos critérios opcionais das avaliações de contrato (atendimento, agilidade na manutenção e clareza na cobrança e no repasse). Só os critérios com alguma nota; average nulo com menos de 3. */
+      criteria: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        criterion: 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+      }[]
       /** @description Quantidade de avaliações por nota, de 5 a 1 estrelas. */
       distribution: number[]
+      /** @description Só no perfil da imobiliária: nota de inquilinos, proprietários e visitantes, cada avaliação valendo 1. average vem nulo com menos de 3 avaliações do tipo. No perfil do corretor vem vazio. */
+      reviewerTypes: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        type: 'RENTER' | 'LANDLORD' | 'VISITOR'
+      }[]
     } | null
     RatedAgencyProfile: components['schemas']['PublicAgencyProfile'] & {
       rating: components['schemas']['PublicRating']
@@ -8587,7 +8731,15 @@ export interface components {
         }
     VisitReviewScore: {
       /** @enum {string} */
-      criterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+      criterion:
+        | 'QUALITY'
+        | 'DEADLINE'
+        | 'PRICE'
+        | 'SERVICE'
+        | 'RESOLUTION'
+        | 'OVERALL'
+        | 'MAINTENANCE_SPEED'
+        | 'BILLING_CLARITY'
       score: number
     }
     WaiveChargeLateFeesRequest: {
@@ -12096,6 +12248,215 @@ export interface operations {
       }
     }
   }
+  getContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Situação da avaliação de quem pede. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewStatus']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5 (REVIEW_INVALID_SCORE), sem a nota geral ou com critério repetido (REVIEW_CRITERIA_MISMATCH) ou comentário longo (REVIEW_COMMENT_TOO_LONG). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem período aberto ou quem pede não é locatário nem locador com conta fora da equipe (REVIEW_NOT_ELIGIBLE). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação editada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5, sem a nota geral ou comentário longo. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato fora do acesso (CONTRACT_NOT_FOUND) ou a pessoa ainda não avaliou o período atual (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   postContractsByIdTermination: {
     parameters: {
       query?: never
@@ -12285,6 +12646,47 @@ export interface operations {
       }
       /** @description O ator não pode gerenciar contratos. */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsReviewPrompts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convites abertos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewPromptsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
         headers: {
           [name: string]: unknown
         }

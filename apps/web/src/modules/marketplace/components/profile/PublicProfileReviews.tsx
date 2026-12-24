@@ -14,6 +14,7 @@ import {
 } from '../../styles/public-profile-reviews.styles'
 import type { PublicProfileReviewsProps } from '../../types/review-rating'
 import { formatRatingAverage, ratingDistributionRows } from '../../utils/review-rating'
+import { PublicProfileReviewBreakdown } from './PublicProfileReviewBreakdown'
 
 const ringSize = 104
 
@@ -21,6 +22,7 @@ export function PublicProfileReviews({
   accentColor,
   summary,
   subjectName,
+  subjectType,
 }: PublicProfileReviewsProps) {
   const t = useTranslations('marketplace.publicProfile.reviews')
   const locale = useLocale()
@@ -84,10 +86,21 @@ export function PublicProfileReviews({
               ))}
             </Box>
           </Box>
-          <Typography sx={styles.note}>{t('note', { name: subjectName })}</Typography>
+          {summary.reviewerTypes.length > 0 && (
+            <PublicProfileReviewBreakdown
+              accentColor={accentColor}
+              reviewerTypes={summary.reviewerTypes}
+              criteria={summary.criteria}
+            />
+          )}
+          <Typography sx={styles.note}>
+            {t(subjectType === 'AGENCY' ? 'noteAgency' : 'note', { name: subjectName })}
+          </Typography>
         </>
       ) : (
-        <Typography sx={styles.empty}>{t('empty')}</Typography>
+        <Typography sx={styles.empty}>
+          {t(subjectType === 'AGENCY' ? 'emptyAgency' : 'empty')}
+        </Typography>
       )}
     </Box>
   )

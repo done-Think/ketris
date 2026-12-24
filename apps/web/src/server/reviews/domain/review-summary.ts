@@ -5,11 +5,12 @@ import type {
   ReviewAverage,
   SubjectReviewSummary,
 } from '../types/review-application'
+import { reviewHeadlineScores } from './review-headline'
 import { rateReviews } from './review-rating'
 
 export function reviewAverages(reviews: readonly PublishedReview[]): ReviewAverage[] {
   return reviews.flatMap(({ id, scores }) => {
-    const { average } = rateReviews([scores.map(({ score }) => score)])
+    const { average } = rateReviews([reviewHeadlineScores(scores)])
     return average === null ? [] : [{ reviewId: id, average }]
   })
 }
@@ -25,7 +26,7 @@ export function summarizeSubjectReviews(
 
   return {
     subjectId,
-    rating: rateReviews(reviews.map(({ scores }) => scores.map(({ score }) => score))),
+    rating: rateReviews(reviews.map(({ scores }) => reviewHeadlineScores(scores))),
     sourceCount: new Set(reviews.map(({ sourceId }) => sourceId)).size,
     criteria: REVIEW_CRITERIA.flatMap((criterion) => {
       const { average, count } = rateReviews(scoresOf(criterion))

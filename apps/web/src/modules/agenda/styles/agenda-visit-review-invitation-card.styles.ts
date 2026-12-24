@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { alpha, brand, iconSize, radius, supportColor } from '@shared/theme/tokens'
+import { alpha, brand, iconSize, radius, reviewColor, supportColor } from '@shared/theme/tokens'
 
 import type { AgendaVisitReviewInvitationState } from '../types/agenda-event'
 
@@ -23,7 +23,7 @@ export const styles = {
     gap: 1,
     mb: 0.8,
   } satisfies SxProps<Theme>,
-  icon: { color: brand.magenta[500], fontSize: iconSize.lg } satisfies SxProps<Theme>,
+  icon: { color: reviewColor.star, fontSize: iconSize.lg } satisfies SxProps<Theme>,
   title: { color: brand.graphite[500], fontSize: 15, fontWeight: 900 } satisfies SxProps<Theme>,
   state: (state: AgendaVisitReviewInvitationState): SxProps<Theme> => ({
     ...stateColors[state],

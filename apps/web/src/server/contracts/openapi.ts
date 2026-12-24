@@ -8,6 +8,7 @@ import {
   contractDocumentDownloadResponseSchema,
 } from './schemas/contract-document.schema'
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
+import { registerContractReviewsOpenApi } from './openapi-reviews'
 import {
   editContractRequestSchema,
   adjustContractRentRequestSchema,
@@ -41,6 +42,7 @@ import {
 } from './schemas/contract.schema'
 
 export function registerContractsOpenApi(registry: OpenAPIRegistry): void {
+  registerContractReviewsOpenApi(registry)
   const mutationResponses = {
     200: {
       description: 'Contrato atualizado com histórico transacional.',

@@ -2,7 +2,7 @@ import { validationRefinement } from '@server/shared/http/validation-messages'
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { REVIEW_CRITERIA } from '@shared/contracts/reviews/review-criteria'
+import { MAINTENANCE_REVIEW_CRITERIA } from '@shared/contracts/reviews/review-criteria'
 import {
   REVIEW_COMMENT_MAX_LENGTH,
   REVIEW_SCORE_MAX,
@@ -12,7 +12,7 @@ import {
 
 import { maintenanceProviderRatingSchema } from './maintenance-provider.schema'
 
-export const reviewCriterionSchema = z.enum(REVIEW_CRITERIA).openapi('ReviewCriterion')
+export const reviewCriterionSchema = z.enum(MAINTENANCE_REVIEW_CRITERIA).openapi('ReviewCriterion')
 
 const reviewScoreSchema = z
   .object({
@@ -24,7 +24,7 @@ const reviewScoreSchema = z
 
 export const maintenanceTicketReviewRequestSchema = z
   .object({
-    scores: z.array(reviewScoreSchema).min(1).max(REVIEW_CRITERIA.length),
+    scores: z.array(reviewScoreSchema).min(1).max(MAINTENANCE_REVIEW_CRITERIA.length),
     comment: z
       .string()
       .refine(

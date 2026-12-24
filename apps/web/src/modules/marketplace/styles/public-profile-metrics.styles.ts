@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { iconSize } from '@shared/theme/tokens'
+import { iconSize, reviewColor } from '@shared/theme/tokens'
 import { radius, surface } from '@shared/theme/tokens'
 
 export const styles = {
@@ -20,8 +20,18 @@ export const styles = {
   typography: { color: 'text.secondary', fontSize: 11, fontWeight: 500 },
 } satisfies Record<string, SxProps<Theme>>
 
-export function getMetricIconStyles({ accentColor }: { accentColor: string }): SxProps<Theme> {
-  return { color: accentColor, fontSize: iconSize.md, mb: 0.4 }
+export function getMetricIconStyles({
+  accentColor,
+  rating,
+}: {
+  accentColor: string
+  rating?: boolean
+}): SxProps<Theme> {
+  return {
+    color: rating ? reviewColor.star : accentColor,
+    fontSize: iconSize.md,
+    mb: 0.4,
+  }
 }
 
 export function getTypographyStyles({ accentColor }: { accentColor: string }): SxProps<Theme> {

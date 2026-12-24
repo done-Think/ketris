@@ -170,11 +170,21 @@ describe('marketplace directory ratings (integration)', () => {
 
     expect((await agency.json()).agency).toMatchObject({
       rating: { average: 3.3, count: 4 },
-      reviewSummary: { average: 3.3, count: 4, distribution: [0, 1, 3, 0, 0] },
+      reviewSummary: {
+        average: 3.3,
+        count: 4,
+        distribution: [0, 1, 3, 0, 0],
+        reviewerTypes: [
+          { type: 'RENTER', average: null, count: 0 },
+          { type: 'LANDLORD', average: null, count: 0 },
+          { type: 'VISITOR', average: 3.3, count: 4 },
+        ],
+        criteria: [],
+      },
     })
     expect((await broker.json()).broker).toMatchObject({
       rating: { average: 4.7, count: 3 },
-      reviewSummary: { distribution: [2, 1, 0, 0, 0] },
+      reviewSummary: { distribution: [2, 1, 0, 0, 0], reviewerTypes: [], criteria: [] },
     })
     expect((await withoutRating.json()).agency).toMatchObject({
       rating: null,

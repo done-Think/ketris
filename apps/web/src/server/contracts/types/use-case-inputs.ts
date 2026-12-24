@@ -38,6 +38,8 @@ export interface GetContractInput {
   contractId: string
 }
 
+export type ListContractReviewPromptsInput = Omit<GetContractInput, 'contractId'>
+
 export interface ListContractsInput extends ContractListFilters {
   actorTenantId: string
   actorId: string

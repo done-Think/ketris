@@ -41,7 +41,11 @@ export class CreateReviewUseCase {
       throw new ReviewNotEligibleError()
 
     assertReviewWindowOpen(completedAt, this.now())
-    const scores = normalizeReviewScores(input.scores, participation.criteria)
+    const scores = normalizeReviewScores(
+      input.scores,
+      participation.criteria,
+      participation.optionalCriteria,
+    )
     const comment = normalizeReviewComment(input.comment)
 
     const review = await this.repository.create({
@@ -50,6 +54,8 @@ export class CreateReviewUseCase {
       authorRole: input.actor.role,
       subject,
       source: input.source,
+      reviewerType: participation.reviewerType ?? null,
+      contractPeriod: participation.period?.key ?? null,
       scores,
       comment,
     })

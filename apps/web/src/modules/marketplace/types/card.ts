@@ -3,6 +3,7 @@ import type { SvgIconComponent } from '@mui/icons-material'
 export type DirectoryCardMetric = {
   icon?: SvgIconComponent
   label: string
+  rating?: boolean
   showTooltip?: boolean
   value: number | string
 }

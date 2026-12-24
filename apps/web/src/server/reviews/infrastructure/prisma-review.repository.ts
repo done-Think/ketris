@@ -3,11 +3,14 @@ import { uniqueViolation } from '@server/shared/prisma-unique-violation'
 
 import type { ReviewRepository } from '../application/ports/review-repository.port'
 import { ReviewAlreadyExistsError } from '../domain/errors'
+import { reviewHeadlineScores } from '../domain/review-headline'
 import type {
   AuthoredReviewQuery,
   AuthoredSourceReview,
   AuthoredSourceReviewQuery,
   NewReview,
+  PublicSubjectReview,
+  PublicSubjectReviewsQuery,
   PublicSubjectsQuery,
   ReviewChanges,
   ReviewComment,
@@ -39,6 +42,8 @@ export class PrismaReviewRepository implements ReviewRepository {
           authorRole: review.authorRole,
           ...subjectColumns(review.subject, review.tenantId),
           ...sourceColumns(review.source),
+          reviewerType: review.reviewerType,
+          contractPeriod: review.contractPeriod,
           comment: review.comment,
           scores: { create: review.scores },
           auditEvents: { create: { actorUserId: review.authorUserId, action: 'CREATED' } },
@@ -71,6 +76,7 @@ export class PrismaReviewRepository implements ReviewRepository {
     const row = await prisma.review.findFirst({
       where: {
         ...sourceColumns(query.source),
+        contractPeriod: query.contractPeriod,
         subjectType: query.subjectType,
         authorUserId: query.authorUserId,
         ...(query.tenantId === null ? {} : { tenantId: query.tenantId }),
@@ -90,12 +96,21 @@ export class PrismaReviewRepository implements ReviewRepository {
       })
       if (count === 0) return null
 
-      if (changes.changedFields.includes('scores'))
+      if (changes.changedFields.includes('scores')) {
+        await tx.reviewScore.deleteMany({
+          where: {
+            reviewId: id,
+            tenantId,
+            criterion: { notIn: changes.scores.map(({ criterion }) => criterion) },
+          },
+        })
         for (const { criterion, score } of changes.scores)
-          await tx.reviewScore.updateMany({
-            where: { reviewId: id, tenantId, criterion },
-            data: { score },
+          await tx.reviewScore.upsert({
+            where: { reviewId_criterion: { reviewId: id, criterion } },
+            create: { tenantId, reviewId: id, criterion, score },
+            update: { score },
           })
+      }
       await tx.reviewAuditEvent.create({
         data: {
           tenantId,
@@ -126,14 +141,14 @@ export class PrismaReviewRepository implements ReviewRepository {
         subjectType: true,
         subjectBrokerId: true,
         subjectProviderId: true,
-        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+        scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
       },
     })
     const bySubject = new Map<string, number[][]>()
     for (const row of rows) {
       const subjectId = subjectIdOf(row)
       const reviewScores = bySubject.get(subjectId) ?? []
-      reviewScores.push(row.scores.map(({ score }) => score))
+      reviewScores.push(reviewHeadlineScores(row.scores))
       bySubject.set(subjectId, reviewScores)
     }
 
@@ -158,14 +173,14 @@ export class PrismaReviewRepository implements ReviewRepository {
         subjectType: true,
         subjectBrokerId: true,
         subjectProviderId: true,
-        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+        scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
       },
     })
     const bySubject = new Map<string, number[][]>()
     for (const row of rows) {
       const subjectId = subjectIdOf(row)
       const reviewScores = bySubject.get(subjectId) ?? []
-      reviewScores.push(row.scores.map(({ score }) => score))
+      reviewScores.push(reviewHeadlineScores(row.scores))
       bySubject.set(subjectId, reviewScores)
     }
 
@@ -229,12 +244,30 @@ export class PrismaReviewRepository implements ReviewRepository {
         comment: true,
         authorRole: true,
         createdAt: true,
-        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+        scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
       },
     })
 
     return rows.flatMap(({ comment, scores, ...row }) =>
-      comment ? [{ ...row, comment, scores: scores.map(({ score }) => score) }] : [],
+      comment ? [{ ...row, comment, scores: reviewHeadlineScores(scores) }] : [],
     )
+  }
+
+  async listPublicSubjectReviews(query: PublicSubjectReviewsQuery): Promise<PublicSubjectReview[]> {
+    const { subject } = query
+
+    return prisma.review.findMany({
+      where: {
+        ...visibleReview,
+        subjectType: query.subjectType,
+        tenantId: subject.tenantId,
+        ...(query.subjectType === 'BROKER' ? { subjectBrokerId: subject.id } : {}),
+      },
+      select: {
+        reviewerType: true,
+        sourceType: true,
+        scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
+      },
+    })
   }
 }

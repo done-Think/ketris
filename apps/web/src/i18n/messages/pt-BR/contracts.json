@@ -442,7 +442,13 @@
     "INSPECTION_PHOTO_INVALID": "Envie uma foto JPG, PNG ou WEBP válida.",
     "INSPECTION_PHOTO_TOO_LARGE": "Foto muito grande. O limite é 8MB.",
     "INSPECTION_COMMENT_REQUIRED": "Explique o motivo da discordância.",
-    "INSPECTION_STORAGE_UNAVAILABLE": "O armazenamento de fotos está indisponível. Tente novamente."
+    "INSPECTION_STORAGE_UNAVAILABLE": "O armazenamento de fotos está indisponível. Tente novamente.",
+    "REVIEW_ALREADY_EXISTS": "Você já avaliou este período.",
+    "REVIEW_WINDOW_CLOSED": "O prazo para avaliar este período terminou.",
+    "REVIEW_EDIT_WINDOW_CLOSED": "O prazo para editar esta avaliação terminou.",
+    "REVIEW_NOT_ELIGIBLE": "Você não pode avaliar este contrato.",
+    "REVIEW_NOT_FOUND": "Avaliação não encontrada.",
+    "RATE_LIMIT_EXCEEDED": "Muitas tentativas. Espere um pouco e tente de novo."
   },
   "edit": {
     "title": "Editar contrato",
@@ -602,6 +608,77 @@
         "IMPROVED": "melhorou",
         "NEW": "item novo na saída",
         "MISSING": "item não registrado na saída"
+      }
+    }
+  },
+  "review": {
+    "invite": {
+      "title": "Como está sendo a {agency}?",
+      "periodic": "Seu contrato fez mais 6 meses. Dê uma nota para a administração do seu aluguel até {date}.",
+      "closing": "Seu contrato foi encerrado. Conte como foi a administração do aluguel até {date}.",
+      "daysLeft": "{count, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}",
+      "action": "Avaliar imobiliária"
+    },
+    "reviewed": {
+      "title": "{moment, select, CLOSING {Você avaliou o encerramento com a {agency}} other {Você avaliou a {agency} neste semestre}}",
+      "editableUntil": "Dá para editar a avaliação até {date}.",
+      "locked": "O prazo para editar esta avaliação terminou."
+    },
+    "closed": {
+      "title": "Avaliação da {agency}",
+      "description": "O prazo para avaliar o encerramento deste contrato terminou."
+    },
+    "edit": "Editar avaliação",
+    "averageLabel": "Nota geral {score}",
+    "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+    "startLabel": "Começar a avaliação com {count, plural, one {# estrela} other {# estrelas}}",
+    "criterionScore": "{criterion} {score}",
+    "quotedComment": "“{comment}”",
+    "scoreLabels": {
+      "1": "Ruim",
+      "2": "Regular",
+      "3": "Boa",
+      "4": "Muito boa",
+      "5": "Excelente"
+    },
+    "skip": "Pular",
+    "skipped": "Pulado",
+    "created": "Avaliação enviada.",
+    "updated": "Avaliação atualizada.",
+    "dialog": {
+      "title": "Avaliar a {agency}",
+      "subtitle": "Contrato {code} · {moment, select, CLOSING {avaliação do encerramento} other {avaliação dos 6 meses}}",
+      "details": "Quer detalhar?",
+      "detailsHint": "(opcional, não muda a nota geral)",
+      "comment": "Comentário (opcional)",
+      "commentPlaceholder": "Conte o que deu certo ou o que pode melhorar na administração do aluguel.",
+      "commentCount": "{count}/{maximum}",
+      "createInfo": "Você pode avaliar até {date}. Depois de enviar, dá para editar por 7 dias. No perfil público aparece só a nota, sem o seu nome.",
+      "updateInfo": "Você pode editar esta avaliação até {date}.",
+      "cancel": "Cancelar",
+      "createSubmit": "Enviar avaliação",
+      "updateSubmit": "Salvar alterações"
+    },
+    "validation": {
+      "scoreRequired": "Dê uma nota de 1 a 5.",
+      "commentTooLong": "Use até {maximum} caracteres."
+    },
+    "criteria": {
+      "OVERALL": {
+        "label": "Nota geral",
+        "help": "Como está a administração do seu aluguel?"
+      },
+      "SERVICE": {
+        "label": "Atendimento",
+        "help": "Respondeu rápido e resolveu o que você pediu?"
+      },
+      "MAINTENANCE_SPEED": {
+        "label": "Agilidade na manutenção",
+        "help": "Os chamados foram atendidos no prazo?"
+      },
+      "BILLING_CLARITY": {
+        "label": "Clareza na cobrança e no repasse",
+        "help": "Boletos, valores e repasses vieram certos e explicados?"
       }
     }
   }

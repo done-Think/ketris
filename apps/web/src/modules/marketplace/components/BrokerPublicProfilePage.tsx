@@ -55,6 +55,7 @@ export function BrokerPublicProfilePage({
                   label: t('publicProfile.metrics.rating'),
                   value: ratingText(broker.rating, 'noRatingShort'),
                   icon: StarRoundedIcon,
+                  rating: true,
                 },
               ]}
             />
@@ -62,6 +63,7 @@ export function BrokerPublicProfilePage({
               accentColor={accentColor}
               summary={broker.reviewSummary}
               subjectName={broker.name}
+              subjectType="BROKER"
             />
           </Box>
 

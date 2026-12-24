@@ -75,6 +75,7 @@ export function AgencyPublicProfilePage({
                   label: t('publicProfile.metrics.rating'),
                   value: ratingText(agency.rating, 'noRatingShort'),
                   icon: StarRoundedIcon,
+                  rating: true,
                 },
               ]}
             />
@@ -82,6 +83,7 @@ export function AgencyPublicProfilePage({
               accentColor={agency.brand.primaryColor ?? brand.magenta[500]}
               summary={agency.reviewSummary}
               subjectName={agency.name}
+              subjectType="AGENCY"
             />
             <AgencyHighlightedTeam brand={agency.brand} team={agency.teamHighlights} />
           </Box>

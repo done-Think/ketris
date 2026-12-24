@@ -55,6 +55,8 @@ describe('CreateReviewUseCase', () => {
       authorRole: 'OWNER',
       subject: { type: 'MAINTENANCE_PROVIDER', id: 'provider-1' },
       source: { type: 'MAINTENANCE_TICKET', id: 'ticket-1' },
+      reviewerType: null,
+      contractPeriod: null,
       scores: [
         { criterion: 'QUALITY', score: 5 },
         { criterion: 'DEADLINE', score: 4 },

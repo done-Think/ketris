@@ -51,4 +51,19 @@ describe('daily contract job', () => {
     expect((await useCase.execute(new Date('2031-12-02T12:00:00.000Z'))).notices).toBe(1)
     expect(failures.report).toHaveBeenCalledTimes(1)
   })
+
+  it('also sends the contract review notices when the step is wired', async () => {
+    const { repository, notifier, failures } = setup()
+    const reviewPeriods = { notifyOpenPeriods: vi.fn().mockResolvedValue(3) }
+    const now = new Date('2031-12-02T12:00:00.000Z')
+    const useCase = new RunContractLifecycleJobsUseCase(
+      repository,
+      notifier,
+      failures,
+      reviewPeriods,
+    )
+
+    expect(await useCase.execute(now)).toEqual({ closedContracts: 2, notices: 2, reviewNotices: 3 })
+    expect(reviewPeriods.notifyOpenPeriods).toHaveBeenCalledWith(now)
+  })
 })

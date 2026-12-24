@@ -1,3 +1,10 @@
+export interface ContractReviewOpenEvent {
+  contractId: string
+  userId: string
+  userTenantId: string
+  moment: 'PERIODIC' | 'CLOSING'
+}
+
 export interface ProposalEventData {
   tenantId: string
   propertyTitle: string
@@ -8,6 +15,7 @@ export interface ProposalEventData {
 
 export interface ContractEventData {
   tenantId: string
+  agencyName: string
   propertyId: string
   propertyTitle: string
   responsibleId: string

@@ -75,6 +75,10 @@
       "reviewInvitation": {
         "title": "How was your visit?",
         "message": "Tell us how {broker}, from {agency}, helped you. It takes less than a minute."
+      },
+      "contractReviewOpen": {
+        "title": "Time to rate {agency}",
+        "message": "{moment, select, closing {Your contract for {property} has ended. Tell us how the management went from start to finish.} other {Your contract for {property} has completed another 6 months. Tell us how the management is going.}}"
       }
     },
     "email": {
@@ -102,7 +106,8 @@
         "MAINTENANCE_UPDATED": "Maintenance ticket updated",
         "MAINTENANCE_COMPLETED": "Maintenance ticket completed",
         "MAINTENANCE_PROVIDER_LOW_RATINGS": "Provider with low ratings in a row",
-        "REVIEW_INVITATION": "Invitation to rate a visit"
+        "REVIEW_INVITATION": "Invitation to rate a visit",
+        "CONTRACT_REVIEW_OPEN": "Invitation to rate the agency of the contract"
       }
     }
   },

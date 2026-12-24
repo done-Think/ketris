@@ -208,7 +208,29 @@
       "distributionLabel": "Reviews by rating",
       "rowLabel": "{stars} stars: {count}",
       "note": "Ratings given by clients after visits with {name}.",
-      "empty": "No public rating yet. It shows up from 3 client reviews after visits."
+      "empty": "No public rating yet. It shows up from 3 client reviews after visits.",
+      "noteAgency": "Ratings from tenants and owners with a lease at {name} and from clients after visits.",
+      "emptyAgency": "No public rating yet. It shows up after 3 reviews from tenants, owners or clients after visits.",
+      "byType": {
+        "title": "Who rated",
+        "types": {
+          "RENTER": "Tenants",
+          "LANDLORD": "Owners",
+          "VISITOR": "Visitors"
+        },
+        "few": "Few reviews so far",
+        "none": "No reviews"
+      },
+      "criteria": {
+        "title": "Lease management",
+        "hint": "(tenants and owners)",
+        "count": "({count})",
+        "labels": {
+          "SERVICE": "Service",
+          "MAINTENANCE_SPEED": "Maintenance speed",
+          "BILLING_CLARITY": "Billing and payout clarity"
+        }
+      }
     }
   },
   "propertyDetail": {

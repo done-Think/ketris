@@ -442,7 +442,13 @@
     "INSPECTION_PHOTO_INVALID": "Envíe una foto JPG, PNG o WEBP válida.",
     "INSPECTION_PHOTO_TOO_LARGE": "Foto demasiado grande. El límite es 8MB.",
     "INSPECTION_COMMENT_REQUIRED": "Explique el motivo del desacuerdo.",
-    "INSPECTION_STORAGE_UNAVAILABLE": "El almacenamiento de fotos no está disponible. Inténtelo de nuevo."
+    "INSPECTION_STORAGE_UNAVAILABLE": "El almacenamiento de fotos no está disponible. Inténtelo de nuevo.",
+    "REVIEW_ALREADY_EXISTS": "Ya calificaste este período.",
+    "REVIEW_WINDOW_CLOSED": "El plazo para calificar este período terminó.",
+    "REVIEW_EDIT_WINDOW_CLOSED": "El plazo para editar esta reseña terminó.",
+    "REVIEW_NOT_ELIGIBLE": "No puedes calificar este contrato.",
+    "REVIEW_NOT_FOUND": "Reseña no encontrada.",
+    "RATE_LIMIT_EXCEEDED": "Demasiados intentos. Espera un poco e inténtalo de nuevo."
   },
   "edit": {
     "title": "Editar contrato",
@@ -602,6 +608,77 @@
         "IMPROVED": "mejoró",
         "NEW": "elemento nuevo en la salida",
         "MISSING": "elemento no registrado en la salida"
+      }
+    }
+  },
+  "review": {
+    "invite": {
+      "title": "¿Cómo lo está haciendo {agency}?",
+      "periodic": "Tu contrato cumplió otros 6 meses. Califica la administración de tu alquiler hasta el {date}.",
+      "closing": "Tu contrato terminó. Cuéntanos cómo fue la administración del alquiler hasta el {date}.",
+      "daysLeft": "{count, plural, =0 {último día} one {falta # día} other {faltan # días}}",
+      "action": "Calificar inmobiliaria"
+    },
+    "reviewed": {
+      "title": "{moment, select, CLOSING {Calificaste el cierre con {agency}} other {Calificaste a {agency} este semestre}}",
+      "editableUntil": "Puedes editar la reseña hasta el {date}.",
+      "locked": "El plazo para editar esta reseña terminó."
+    },
+    "closed": {
+      "title": "Reseña de {agency}",
+      "description": "El plazo para calificar el cierre de este contrato terminó."
+    },
+    "edit": "Editar reseña",
+    "averageLabel": "Nota general {score}",
+    "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+    "startLabel": "Empezar la reseña con {count, plural, one {# estrella} other {# estrellas}}",
+    "criterionScore": "{criterion} {score}",
+    "quotedComment": "“{comment}”",
+    "scoreLabels": {
+      "1": "Mala",
+      "2": "Regular",
+      "3": "Buena",
+      "4": "Muy buena",
+      "5": "Excelente"
+    },
+    "skip": "Omitir",
+    "skipped": "Omitido",
+    "created": "Reseña enviada.",
+    "updated": "Reseña actualizada.",
+    "dialog": {
+      "title": "Calificar a {agency}",
+      "subtitle": "Contrato {code} · {moment, select, CLOSING {reseña del cierre} other {reseña de los 6 meses}}",
+      "details": "¿Quieres detallar?",
+      "detailsHint": "(opcional, no cambia la nota general)",
+      "comment": "Comentario (opcional)",
+      "commentPlaceholder": "Cuenta qué salió bien o qué puede mejorar en la administración del alquiler.",
+      "commentCount": "{count}/{maximum}",
+      "createInfo": "Puedes calificar hasta el {date}. Después de enviar, puedes editar durante 7 días. En el perfil público solo aparece la nota, sin tu nombre.",
+      "updateInfo": "Puedes editar esta reseña hasta el {date}.",
+      "cancel": "Cancelar",
+      "createSubmit": "Enviar reseña",
+      "updateSubmit": "Guardar cambios"
+    },
+    "validation": {
+      "scoreRequired": "Da una nota de 1 a 5.",
+      "commentTooLong": "Usa hasta {maximum} caracteres."
+    },
+    "criteria": {
+      "OVERALL": {
+        "label": "Nota general",
+        "help": "¿Cómo está la administración de tu alquiler?"
+      },
+      "SERVICE": {
+        "label": "Atención",
+        "help": "¿Respondió rápido y resolvió lo que pediste?"
+      },
+      "MAINTENANCE_SPEED": {
+        "label": "Agilidad en el mantenimiento",
+        "help": "¿Las solicitudes se atendieron a tiempo?"
+      },
+      "BILLING_CLARITY": {
+        "label": "Claridad en el cobro y la liquidación",
+        "help": "¿Las facturas, los valores y las liquidaciones llegaron correctos y explicados?"
       }
     }
   }

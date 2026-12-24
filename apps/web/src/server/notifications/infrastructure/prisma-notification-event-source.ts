@@ -36,6 +36,7 @@ export class PrismaNotificationEventSource implements NotificationEventSource {
       where: { id },
       select: {
         tenantId: true,
+        tenant: { select: { name: true } },
         propertyId: true,
         property: { select: { title: true, responsibleId: true, ownerId: true } },
         parties: { select: { userId: true } },
@@ -44,6 +45,7 @@ export class PrismaNotificationEventSource implements NotificationEventSource {
     if (!row) return null
     return {
       tenantId: row.tenantId,
+      agencyName: row.tenant.name,
       propertyId: row.propertyId,
       propertyTitle: row.property.title,
       responsibleId: row.property.responsibleId,

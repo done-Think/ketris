@@ -26,8 +26,22 @@ export interface PublicRating {
   count: number
 }
 
+export interface PublicReviewerTypeRating {
+  type: 'RENTER' | 'LANDLORD' | 'VISITOR'
+  average: number | null
+  count: number
+}
+
+export interface PublicCriterionRating {
+  criterion: 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+  average: number | null
+  count: number
+}
+
 export interface PublicReviewSummary extends PublicRating {
   distribution: number[]
+  reviewerTypes: PublicReviewerTypeRating[]
+  criteria: PublicCriterionRating[]
 }
 
 export type DirectoryRatingSubject = 'AGENCY' | 'BROKER'

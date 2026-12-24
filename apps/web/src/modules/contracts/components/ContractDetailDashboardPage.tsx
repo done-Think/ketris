@@ -38,6 +38,7 @@ import { ContractEditDialog } from './contract-detail/ContractEditDialog'
 import { ContractHistoryPanel } from './contract-detail/ContractHistoryPanel'
 import { ContractDetailTabs } from './contract-detail/ContractDetailTabs'
 import { ContractRentCard } from './contract-detail/ContractRentCard'
+import { ContractReviewCard } from './contract-review/ContractReviewCard'
 import {
   useContract,
   useSignContractParty,
@@ -246,6 +247,9 @@ export function ContractDetailDashboardPage({
           </Alert>
         )}
         {canSeeCharges && slots.alerts && <Box sx={styles.alerts}>{slots.alerts}</Box>}
+        <ContractReviewCard
+          target={{ contractId, contractCode: data.code, agencyName: data.agencyName }}
+        />
         {uploading && <Alert severity="info">{t('uploadBusy')}</Alert>}
         {query.isError && (
           <Alert

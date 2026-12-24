@@ -442,7 +442,13 @@
     "INSPECTION_PHOTO_INVALID": "Send a valid JPG, PNG or WEBP photo.",
     "INSPECTION_PHOTO_TOO_LARGE": "Photo too large. The limit is 8MB.",
     "INSPECTION_COMMENT_REQUIRED": "Explain why you disagree.",
-    "INSPECTION_STORAGE_UNAVAILABLE": "Photo storage is unavailable. Try again."
+    "INSPECTION_STORAGE_UNAVAILABLE": "Photo storage is unavailable. Try again.",
+    "REVIEW_ALREADY_EXISTS": "You already rated this period.",
+    "REVIEW_WINDOW_CLOSED": "The time to rate this period has ended.",
+    "REVIEW_EDIT_WINDOW_CLOSED": "The time to edit this review has ended.",
+    "REVIEW_NOT_ELIGIBLE": "You cannot rate this lease.",
+    "REVIEW_NOT_FOUND": "Review not found.",
+    "RATE_LIMIT_EXCEEDED": "Too many attempts. Wait a little and try again."
   },
   "edit": {
     "title": "Edit contract",
@@ -602,6 +608,77 @@
         "IMPROVED": "improved",
         "NEW": "new item at move-out",
         "MISSING": "item not recorded at move-out"
+      }
+    }
+  },
+  "review": {
+    "invite": {
+      "title": "How is {agency} doing?",
+      "periodic": "Your lease completed another 6 months. Rate how your rental is being managed by {date}.",
+      "closing": "Your lease has ended. Tell us how the rental was managed by {date}.",
+      "daysLeft": "{count, plural, =0 {last day} one {# day left} other {# days left}}",
+      "action": "Rate agency"
+    },
+    "reviewed": {
+      "title": "{moment, select, CLOSING {You rated the end of your lease with {agency}} other {You rated {agency} this semester}}",
+      "editableUntil": "You can edit the review until {date}.",
+      "locked": "The time to edit this review has ended."
+    },
+    "closed": {
+      "title": "Review of {agency}",
+      "description": "The time to rate the end of this lease has ended."
+    },
+    "edit": "Edit review",
+    "averageLabel": "Overall rating {score}",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "startLabel": "Start the review with {count, plural, one {# star} other {# stars}}",
+    "criterionScore": "{criterion} {score}",
+    "quotedComment": "“{comment}”",
+    "scoreLabels": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    },
+    "skip": "Skip",
+    "skipped": "Skipped",
+    "created": "Review sent.",
+    "updated": "Review updated.",
+    "dialog": {
+      "title": "Rate {agency}",
+      "subtitle": "Lease {code} · {moment, select, CLOSING {end-of-lease review} other {6-month review}}",
+      "details": "Want to add detail?",
+      "detailsHint": "(optional, does not change the overall rating)",
+      "comment": "Comment (optional)",
+      "commentPlaceholder": "Tell us what went well or what could be better in how the rental is managed.",
+      "commentCount": "{count}/{maximum}",
+      "createInfo": "You can rate until {date}. After sending, you can edit it for 7 days. The public profile shows only the rating, without your name.",
+      "updateInfo": "You can edit this review until {date}.",
+      "cancel": "Cancel",
+      "createSubmit": "Send review",
+      "updateSubmit": "Save changes"
+    },
+    "validation": {
+      "scoreRequired": "Give a rating from 1 to 5.",
+      "commentTooLong": "Use up to {maximum} characters."
+    },
+    "criteria": {
+      "OVERALL": {
+        "label": "Overall rating",
+        "help": "How is your rental being managed?"
+      },
+      "SERVICE": {
+        "label": "Service",
+        "help": "Did they answer quickly and solve what you asked?"
+      },
+      "MAINTENANCE_SPEED": {
+        "label": "Maintenance speed",
+        "help": "Were tickets handled on time?"
+      },
+      "BILLING_CLARITY": {
+        "label": "Billing and payout clarity",
+        "help": "Were bills, amounts and payouts correct and explained?"
       }
     }
   }

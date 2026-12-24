@@ -1,5 +1,6 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
 
+import type { ContractReviewPeriod, ReviewerType } from './contract-review'
 import type { ReviewCriterion, ReviewRating, ReviewScoreInput } from './review'
 
 export type ReviewSubjectType = 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
@@ -35,6 +36,7 @@ export interface AuthoredReviewQuery extends ReviewAuthorScope {
 export interface AuthoredSourceReviewQuery extends ReviewAuthorScope {
   source: ReviewSource
   subjectType: ReviewSubjectType
+  contractPeriod: string | null
 }
 
 export interface AuthoredSourceReview {
@@ -47,6 +49,14 @@ export interface ReviewParticipation {
   subject: ReviewSubject | null
   criteria: ReviewCriterion[]
   completedAt: Date | null
+  optionalCriteria?: ReviewCriterion[]
+  reviewerType?: ReviewerType
+  period?: ContractReviewPeriod | null
+}
+
+export interface ReviewCriteriaRule {
+  required: ReviewCriterion[]
+  optional: ReviewCriterion[]
 }
 
 export interface ReviewRecord {
@@ -69,6 +79,8 @@ export interface NewReview {
   authorRole: UserRole
   subject: ReviewSubject
   source: ReviewSource
+  reviewerType: ReviewerType | null
+  contractPeriod: string | null
   scores: ReviewScoreInput[]
   comment: string | null
 }
@@ -190,9 +202,28 @@ export interface PublicSubjectsQuery {
   subjects: PublicSubjectRef[]
 }
 
+export interface ReviewerTypeRating {
+  type: ReviewerType
+  rating: ReviewRating | null
+  count: number
+}
+
 export interface PublicReviewSummary {
   rating: ReviewRating
   distribution: number[]
+  reviewerTypes: ReviewerTypeRating[]
+  criteria: CriterionRating[]
+}
+
+export interface PublicSubjectReview {
+  reviewerType: ReviewerType | null
+  sourceType: ReviewSourceType
+  scores: ReviewScoreInput[]
+}
+
+export interface PublicSubjectReviewsQuery {
+  subjectType: PublicSubjectsQuery['subjectType']
+  subject: PublicSubjectRef
 }
 
 export interface SubjectRating {

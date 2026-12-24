@@ -13,7 +13,7 @@ const colors = {
   title: '#212631',
   body: '#4A5568',
   muted: '#586478',
-  star: '#B77900',
+  star: '#FFC107',
 }
 
 function escapeHtml(value: string): string {

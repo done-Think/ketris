@@ -5,7 +5,13 @@ import { toBrokerProfile } from '../../utils/broker-profile-adapter'
 import { publicAgencyProfileFixture, publicBrokerProfileFixture } from '../fixtures/public-profiles'
 
 const t = (key: string) => key
-const summary = { average: 4.3, count: 13, distribution: [5, 7, 1, 0, 0] }
+const summary = {
+  average: 4.3,
+  count: 13,
+  distribution: [5, 7, 1, 0, 0],
+  reviewerTypes: [],
+  criteria: [],
+}
 
 describe('rating in the public profile adapters', () => {
   it('keeps the rating and the 5 to 1 star summary of the agency', () => {
