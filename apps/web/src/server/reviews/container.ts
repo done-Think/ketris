@@ -23,6 +23,16 @@ import { SubmitInvitationReviewUseCase } from './application/use-cases/submit-in
 import { UpdateInvitationReviewUseCase } from './application/use-cases/update-invitation-review.use-case'
 import type { ReviewInvitationNotifier } from './application/ports/review-invitation-notifier.port'
 import type { ReviewModerationNotifier } from './application/ports/review-moderation-notifier.port'
+import { DisputeReviewUseCase } from './application/use-cases/dispute-review.use-case'
+import { FindPublicCommentSubjectUseCase } from './application/use-cases/find-public-comment-subject.use-case'
+import { ListPublicReviewCommentsUseCase } from './application/use-cases/list-public-review-comments.use-case'
+import { ListReceivedReviewsUseCase } from './application/use-cases/list-received-reviews.use-case'
+import { ReplyToReviewUseCase } from './application/use-cases/reply-to-review.use-case'
+import { ReportReviewCommentUseCase } from './application/use-cases/report-review-comment.use-case'
+import { UpdateReviewReplyUseCase } from './application/use-cases/update-review-reply.use-case'
+import { HashedReviewReporterKeys } from './infrastructure/hashed-review-reporter-keys'
+import { PrismaReviewResponseRepository } from './infrastructure/prisma-review-response.repository'
+import { RateLimitReviewReportLimiter } from './infrastructure/rate-limit-review-report-limiter'
 import { HmacReviewInvitationTokens } from './infrastructure/hmac-review-invitation-tokens'
 import { PrismaReviewInvitationRepository } from './infrastructure/prisma-review-invitation.repository'
 import { PrismaReviewRepository } from './infrastructure/prisma-review.repository'
@@ -40,6 +50,7 @@ const moderationNotifier: ReviewModerationNotifier = {
   disputeDecided: (event) => notificationEvents.reviewDisputeDecided(event),
   reviewModerated: (event) => notificationEvents.reviewModerated(event),
 }
+const responses = new PrismaReviewResponseRepository()
 
 export const reviewsContainer = {
   createReviewUseCase: (sources: readonly ReviewSourceGateway[]) =>
@@ -77,5 +88,16 @@ export const reviewsContainer = {
     invitationTokens,
     limiter,
     moderationNotifier,
+  ),
+  listReceivedReviewsUseCase: new ListReceivedReviewsUseCase(responses),
+  replyToReviewUseCase: new ReplyToReviewUseCase(responses),
+  updateReviewReplyUseCase: new UpdateReviewReplyUseCase(responses),
+  disputeReviewUseCase: new DisputeReviewUseCase(responses),
+  listPublicReviewCommentsUseCase: new ListPublicReviewCommentsUseCase(responses),
+  findPublicCommentSubjectUseCase: new FindPublicCommentSubjectUseCase(responses),
+  reportReviewCommentUseCase: new ReportReviewCommentUseCase(
+    responses,
+    new HashedReviewReporterKeys(),
+    new RateLimitReviewReportLimiter(),
   ),
 }
