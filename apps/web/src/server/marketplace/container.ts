@@ -21,6 +21,7 @@ import { UnpublishBrokerProfileUseCase } from './application/use-cases/unpublish
 import { UploadProfileMediaUseCase } from './application/use-cases/upload-profile-media.use-case'
 import { PrismaAgencyProfileRepository } from './infrastructure/prisma-agency-profile.repository'
 import { PrismaBrokerProfileRepository } from './infrastructure/prisma-broker-profile.repository'
+import { ReviewsPublicRatings } from './infrastructure/reviews-public-ratings'
 import { PrismaInquiryRepository } from './infrastructure/prisma-inquiry.repository'
 import { PrismaMarketplaceStatsReader } from './infrastructure/prisma-marketplace-stats.reader'
 import { PrismaPublicPropertyRepository } from './infrastructure/prisma-public-property.repository'
@@ -44,6 +45,7 @@ const propertyLocations = new ResolvePublishedPropertyLocationsUseCase(
 const inquiryRepository = new PrismaInquiryRepository()
 const brokerProfileRepository = new PrismaBrokerProfileRepository()
 const agencyProfileRepository = new PrismaAgencyProfileRepository()
+const publicRatings = new ReviewsPublicRatings()
 const profileMediaStorage = shouldUseLocalUploadsStorage()
   ? new LocalProfileMediaStorage()
   : new S3ProfileMediaStorage()
@@ -67,15 +69,15 @@ export const marketplaceContainer = {
     propertyRepository,
   ),
 
-  getBrokerProfileUseCase: new GetBrokerProfileUseCase(brokerProfileRepository),
-  listBrokerProfilesUseCase: new ListBrokerProfilesUseCase(brokerProfileRepository),
+  getBrokerProfileUseCase: new GetBrokerProfileUseCase(brokerProfileRepository, publicRatings),
+  listBrokerProfilesUseCase: new ListBrokerProfilesUseCase(brokerProfileRepository, publicRatings),
   getOwnBrokerProfileUseCase: new GetOwnBrokerProfileUseCase(brokerProfileRepository),
   saveBrokerProfileUseCase: new SaveBrokerProfileUseCase(brokerProfileRepository),
   publishBrokerProfileUseCase: new PublishBrokerProfileUseCase(brokerProfileRepository),
   unpublishBrokerProfileUseCase: new UnpublishBrokerProfileUseCase(brokerProfileRepository),
 
-  getAgencyProfileUseCase: new GetAgencyProfileUseCase(agencyProfileRepository),
-  listAgencyProfilesUseCase: new ListAgencyProfilesUseCase(agencyProfileRepository),
+  getAgencyProfileUseCase: new GetAgencyProfileUseCase(agencyProfileRepository, publicRatings),
+  listAgencyProfilesUseCase: new ListAgencyProfilesUseCase(agencyProfileRepository, publicRatings),
   getOwnAgencyProfileUseCase: new GetOwnAgencyProfileUseCase(agencyProfileRepository),
   saveAgencyProfileUseCase: new SaveAgencyProfileUseCase(agencyProfileRepository),
   publishAgencyProfileUseCase: new PublishAgencyProfileUseCase(agencyProfileRepository),

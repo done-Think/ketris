@@ -71,12 +71,19 @@
       "maintenanceProviderLowRatings": {
         "title": "Prestador com notas baixas seguidas",
         "message": "O prestador {provider} recebeu {count} notas baixas seguidas. Veja as avaliações antes de chamá-lo de novo."
+      },
+      "reviewInvitation": {
+        "title": "Como foi a sua visita?",
+        "message": "Conte como foi o atendimento de {broker}, da {agency}. Leva menos de 1 minuto."
       }
     },
     "email": {
       "greeting": "Olá, {name}!",
       "cta": "Abrir na Ketris",
-      "footer": "Você recebe este aviso pelas suas preferências de notificação. Para desligar este tipo de aviso, abra as notificações no painel e ajuste as preferências."
+      "footer": "Você recebe este aviso pelas suas preferências de notificação. Para desligar este tipo de aviso, abra as notificações no painel e ajuste as preferências.",
+      "rateCta": "Avaliar o atendimento",
+      "scoreHint": "Toque numa estrela para começar",
+      "rateFooter": "O link vale por 30 dias e é só seu. Se você não fez essa visita, ignore este e-mail."
     },
     "preferences": {
       "open": "Preferências",
@@ -94,7 +101,8 @@
         "MAINTENANCE_OPENED": "Chamado de manutenção aberto",
         "MAINTENANCE_UPDATED": "Chamado de manutenção atualizado",
         "MAINTENANCE_COMPLETED": "Chamado de manutenção concluído",
-        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Prestador com notas baixas seguidas"
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Prestador com notas baixas seguidas",
+        "REVIEW_INVITATION": "Convite para avaliar uma visita"
       }
     }
   },

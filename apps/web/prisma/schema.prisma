@@ -77,6 +77,7 @@ model Tenant {
   instagramOAuthStates    InstagramOAuthState[]
   importRecords           ImportRecord[]
   reviews                 Review[]
+  reviewInvitations       ReviewInvitation[]
 
   @@index([billingExemptChangedById])
   @@map("tenants")
@@ -381,6 +382,10 @@ model User {
   receivedReviews            Review[]                      @relation("ReviewSubjectBroker")
   updatedReviews             Review[]                      @relation("ReviewUpdatedBy")
   deletedReviews             Review[]                      @relation("ReviewDeletedBy")
+  reviewInvitationsAsBroker  ReviewInvitation[]            @relation("ReviewInvitationBroker")
+  reviewInvitationsReceived  ReviewInvitation[]            @relation("ReviewInvitationRecipient")
+  reviewInvitationsCreated   ReviewInvitation[]            @relation("ReviewInvitationCreatedBy")
+  reviewInvitationsCanceled  ReviewInvitation[]            @relation("ReviewInvitationCanceledBy")
   reviewAuditEvents          ReviewAuditEvent[]            @relation("ReviewAuditActor")
 
   @@unique([tenantId, email])
@@ -883,6 +888,7 @@ enum NotificationKind {
   MAINTENANCE_COMPLETED
   CONTRACT_EXPIRING
   MAINTENANCE_PROVIDER_LOW_RATINGS
+  REVIEW_INVITATION
 }
 
 // Aviso mostrado no sino do painel. O texto é montado na leitura a partir de `kind` e `params`,
@@ -1495,6 +1501,7 @@ model AgendaEvent {
   end                       DateTime
   participantName           String
   participantPhone          String
+  participantEmail          String?
   notes                     String?
   canceledAt                DateTime?
   canceledById              String?
@@ -1512,10 +1519,11 @@ model AgendaEvent {
   ownerUser   User?     @relation("AgendaEventOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   property    Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
 
-  canceledBy   User?                    @relation("AgendaEventCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
-  auditEvents  AgendaEventAudit[]
-  participants AgendaEventParticipant[]
-  reviews      Review[]
+  canceledBy       User?                    @relation("AgendaEventCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
+  auditEvents      AgendaEventAudit[]
+  participants     AgendaEventParticipant[]
+  reviews          Review[]
+  reviewInvitation ReviewInvitation?
 
   outcomeRecordedBy User? @relation("AgendaEventOutcomeRecordedBy", fields: [outcomeRecordedById], references: [id], onDelete: SetNull)
 
@@ -2392,6 +2400,8 @@ enum ReviewCriterion {
 enum ReviewAuditAction {
   CREATED
   UPDATED
+  HIDDEN
+  RESTORED
 }
 
 model Review {
@@ -2406,6 +2416,7 @@ model Review {
   sourceVisitId             String?
   sourceContractId          String?
   sourceMaintenanceTicketId String?
+  invitationId              String?
   status                    ReviewStatus      @default(PUBLISHED)
   comment                   String?
   createdAt                 DateTime          @default(now())
@@ -2421,6 +2432,7 @@ model Review {
   sourceVisit             AgendaEvent?         @relation(fields: [sourceVisitId, tenantId], references: [id, tenantId], onDelete: NoAction)
   sourceContract          Contract?            @relation(fields: [sourceContractId, tenantId], references: [id, tenantId], onDelete: NoAction)
   sourceMaintenanceTicket MaintenanceTicket?   @relation(fields: [sourceMaintenanceTicketId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  invitation              ReviewInvitation?    @relation(fields: [invitationId, tenantId], references: [id, tenantId], onDelete: NoAction)
   updatedBy               User?                @relation("ReviewUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   deletedBy               User?                @relation("ReviewDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
   scores                  ReviewScore[]
@@ -2430,6 +2442,7 @@ model Review {
   @@unique([sourceVisitId, authorUserId, subjectType], map: "reviews_one_per_visit_author_subject", where: raw("\"sourceVisitId\" IS NOT NULL"))
   @@unique([sourceContractId, authorUserId, subjectType], map: "reviews_one_per_contract_author_subject", where: raw("\"sourceContractId\" IS NOT NULL"))
   @@unique([sourceMaintenanceTicketId, authorUserId, subjectType], map: "reviews_one_per_ticket_author_subject", where: raw("\"sourceMaintenanceTicketId\" IS NOT NULL"))
+  @@unique([invitationId, subjectType], map: "reviews_one_per_invitation_subject", where: raw("\"invitationId\" IS NOT NULL"))
   @@index([tenantId, subjectType])
   @@index([subjectBrokerId, tenantId])
   @@index([subjectProviderId, tenantId])
@@ -2437,6 +2450,44 @@ model Review {
   @@index([updatedById])
   @@index([deletedById])
   @@map("reviews")
+}
+
+model ReviewInvitation {
+  id              String    @id @default(cuid())
+  tenantId        String
+  visitId         String
+  brokerId        String
+  recipientUserId String?
+  recipientName   String
+  email           String?
+  phone           String
+  contactKey      String
+  propertyLabel   String?
+  tokenHash       String    @unique
+  visitAt         DateTime
+  expiresAt       DateTime
+  canceledAt      DateTime?
+  canceledById    String?
+  createdById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  visit         AgendaEvent @relation(fields: [visitId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  broker        User        @relation("ReviewInvitationBroker", fields: [brokerId, tenantId], references: [id, tenantId], onDelete: NoAction)
+  recipientUser User?       @relation("ReviewInvitationRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  createdBy     User?       @relation("ReviewInvitationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  canceledBy    User?       @relation("ReviewInvitationCanceledBy", fields: [canceledById], references: [id], onDelete: SetNull)
+  reviews       Review[]
+
+  @@unique([visitId, tenantId])
+  @@unique([id, tenantId])
+  @@index([tenantId, brokerId, contactKey, createdAt])
+  @@index([brokerId, tenantId])
+  @@index([recipientUserId])
+  @@index([createdById])
+  @@index([canceledById])
+  @@map("review_invitations")
 }
 
 model ReviewScore {

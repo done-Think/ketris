@@ -103,7 +103,9 @@
       "timeZone": "Hora de Brasilia",
       "duration": "Duración",
       "notes": "Observaciones",
-      "currentProperty": "Inmueble vinculado al evento"
+      "currentProperty": "Inmueble vinculado al evento",
+      "email": "Correo del cliente (opcional)",
+      "emailHelper": "Se usa solo para enviar la invitación de valoración después de la visita."
     },
     "cancel": "Cancelar",
     "submit": "Crear evento",
@@ -126,7 +128,9 @@
       "phoneTooLong": "Usa como máximo 32 caracteres para el teléfono",
       "propertyReferenceTooLong": "Usa como máximo 500 caracteres para la referencia",
       "notesTooLong": "Usa como máximo 10.000 caracteres para las notas",
-      "timeSlotInvalid": "Selecciona un horario con minutos 00 o 30"
+      "timeSlotInvalid": "Selecciona un horario con minutos 00 o 30",
+      "emailInvalid": "Introduce un correo válido",
+      "emailTooLong": "Usa como máximo 254 caracteres en el correo"
     },
     "outsideHoursWarning": {
       "message": "El período de este evento está fuera del horario comercial (08:00–18:00). ¿Quieres continuar?",
@@ -213,12 +217,34 @@
       "cancel": "Cancelar",
       "confirm": "Guardar resultado",
       "visitInterestRequired": "Indica el interés del cliente",
-      "notesTooLong": "Usa como máximo 10.000 caracteres en las notas"
+      "notesTooLong": "Usa como máximo 10.000 caracteres en las notas",
+      "email": "Correo del cliente (opcional)",
+      "emailHelper": "Enviamos la invitación para valorar la atención. Sin correo, envías el enlace por WhatsApp.",
+      "emailInvalid": "Introduce un correo válido",
+      "emailTooLong": "Usa como máximo 254 caracteres en el correo"
     },
     "visitInterests": {
       "LOW": "Bajo",
       "MEDIUM": "Medio",
       "HIGH": "Alto"
+    },
+    "reviewInvitation": {
+      "title": "Invitación de valoración",
+      "states": {
+        "OPEN": "Pendiente",
+        "REVIEWED": "Valorada",
+        "CLOSED": "Cerrada"
+      },
+      "sentByEmail": "Enviamos la invitación a {email}. El enlace vale hasta el {date}.",
+      "withoutEmail": "Sin correo registrado: envía el enlace por WhatsApp o cópialo y envíalo como prefieras. Vale hasta el {date}.",
+      "reviewed": "El cliente ya valoró esta visita. La nota aparece en el perfil público a partir de 3 valoraciones.",
+      "closed": "Invitación cerrada: terminó el plazo o la visita se marcó como “no asistió”.",
+      "notIssued": "Sin invitación para esta visita: el cliente ya fue invitado a valorar a este corredor en los últimos 30 días, la visita fue hace más de 30 días o el contacto es del equipo.",
+      "copyLink": "Copiar enlace",
+      "sendWhatsApp": "Enviar por WhatsApp",
+      "copied": "Enlace copiado",
+      "copyError": "No se pudo copiar el enlace",
+      "whatsAppMessage": "¡Hola, {name}! Gracias por la visita. ¿Puedes valorar la atención en menos de 1 minuto? {link}"
     }
   },
   "errors": {

@@ -1,3 +1,4 @@
+import type { components } from '@shared/types/generated/api'
 import type {
   AgendaEventResponseDTO,
   RenterAgendaEventResponseDTO,
@@ -61,6 +62,7 @@ export type AgendaEvent = {
   apiKind: AgendaEventApiKind | null
   participant: string
   phone: string
+  email: string
   notes: string
   responsibleName?: string
   status: AgendaEventStatus
@@ -250,6 +252,19 @@ export type AgendaEventStatusChipProps = {
 }
 
 export type AgendaEventOutcomeSummaryProps = {
+  event: AgendaEvent
+}
+
+export type AgendaVisitReviewInvitationResponse =
+  components['schemas']['AgendaVisitReviewInvitationResponse']
+
+export type AgendaVisitReviewInvitation = NonNullable<
+  AgendaVisitReviewInvitationResponse['invitation']
+>
+
+export type AgendaVisitReviewInvitationState = AgendaVisitReviewInvitation['state']
+
+export type AgendaVisitReviewInvitationCardProps = {
   event: AgendaEvent
 }
 

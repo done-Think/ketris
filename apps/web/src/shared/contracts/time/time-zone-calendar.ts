@@ -84,6 +84,10 @@ export function calendarMonthDateRange({ year, month }: CalendarMonth, monthOffs
   }
 }
 
+export function lastInstantBefore(exclusiveEnd: Date): Date {
+  return new Date(exclusiveEnd.getTime() - 1)
+}
+
 export function middayInTimeZone(calendarDate: Date, timeZone: string = BUSINESS_TIME_ZONE): Date {
   const start = startOfZonedDay(
     calendarDate.getUTCFullYear(),

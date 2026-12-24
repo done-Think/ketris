@@ -17,6 +17,8 @@ import type {
   AgendaEventsResponse,
   CreateAgendaEventPayload,
   CancelAgendaEventPayload,
+  AgendaVisitReviewInvitation,
+  AgendaVisitReviewInvitationResponse,
   RecordAgendaEventOutcomePayload,
   RescheduleAgendaEventPayload,
   UpdateAgendaEventPayload,
@@ -107,6 +109,12 @@ export class AgendaService extends BaseService {
     return this.http
       .post<AgendaEventResponse>(`${this.path}/${id}/outcome`, payload)
       .then((data) => data.event)
+  }
+
+  getReviewInvitation(id: string): Promise<AgendaVisitReviewInvitation | null> {
+    return this.http
+      .get<AgendaVisitReviewInvitationResponse>(`${this.path}/${id}/review-invitation`)
+      .then((data) => data.invitation)
   }
 }
 

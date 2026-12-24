@@ -29,6 +29,7 @@ const agency: AgencyCardProps = {
   yearsInMarket: 14,
   dealsClosed: 420,
   rating: null,
+  reviewSummary: null,
   phone: '(11) 3042-9000',
   email: 'parcerias@alamedaprime.com.br',
   address: 'Alameda Santos, 1320 - Jardins',
@@ -55,10 +56,10 @@ const agency: AgencyCardProps = {
   viewMode: 'list',
 }
 
-function renderAgencyCard() {
+function renderAgencyCard(overrides: Partial<AgencyCardProps> = {}) {
   render(
     <ThemeProvider theme={theme}>
-      <AgencyCard {...agency} />
+      <AgencyCard {...agency} {...overrides} />
     </ThemeProvider>,
   )
 }
@@ -81,5 +82,16 @@ describe('AgencyCard', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1)
     expect(screen.queryByText('Imóveis em destaque')).not.toBeInTheDocument()
     expect(screen.getByText('Ver página pública')).toBeVisible()
+  })
+
+  it('shows the public rating with the count, or that there is no rating yet', () => {
+    renderAgencyCard({ rating: { average: 4.7, count: 23 } })
+    expect(screen.getByText('Nota')).toBeVisible()
+    expect(screen.getByText('4,7 (23)')).toBeVisible()
+  })
+
+  it('says there is no rating yet below 3 reviews', () => {
+    renderAgencyCard()
+    expect(screen.getByText('Sem nota')).toBeVisible()
   })
 })

@@ -64,6 +64,17 @@ export function canRecordAgendaEventOutcome(
   return hasAgendaEventStarted(agendaEventStart(event).toDate(), now.toDate())
 }
 
+export function isReviewableAgendaVisit(event: AgendaEvent): boolean {
+  return event.apiKind === 'VISIT' && !event.internal
+}
+
+export function asksForReviewInvitationEmail(
+  event: AgendaEvent,
+  outcome: RecordAgendaEventOutcomeValues['outcome'],
+): boolean {
+  return outcome === 'COMPLETED' && isReviewableAgendaVisit(event)
+}
+
 export function toRecordAgendaEventOutcomePayload(
   values: RecordAgendaEventOutcomeValues,
   event: AgendaEvent,
@@ -72,6 +83,9 @@ export function toRecordAgendaEventOutcomePayload(
 
   return {
     outcome: values.outcome,
+    ...(asksForReviewInvitationEmail(event, values.outcome)
+      ? { participantEmail: values.email.trim() || null }
+      : {}),
     ...(requiresAgendaVisitInterest(values.outcome, event.apiKind) && values.visitInterest
       ? { visitInterest: values.visitInterest }
       : {}),
@@ -89,6 +103,7 @@ export function buildFollowUpFormValues(
     kind: 'FOLLOW_UP',
     participant: event.participant,
     phone: event.phone,
+    email: event.email,
     propertyId: event.propertyId ?? (event.property ? agendaOtherPropertyValue : ''),
     customProperty: event.propertyId ? '' : event.property,
     ...(keepAudience && event.audience

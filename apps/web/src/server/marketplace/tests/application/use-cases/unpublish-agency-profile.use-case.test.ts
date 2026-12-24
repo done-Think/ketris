@@ -13,6 +13,8 @@ function createDeps(setStatusResult: AgencyProfile | null) {
     findPublishedById: vi.fn(),
     findPublishedBySlug: vi.fn(),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByTenantId: vi.fn(),
     save: vi.fn(),
     setStatus: vi.fn().mockResolvedValue(setStatusResult),

@@ -71,12 +71,19 @@
       "maintenanceProviderLowRatings": {
         "title": "Provider with low ratings in a row",
         "message": "Provider {provider} got {count} low ratings in a row. Check the reviews before calling them again."
+      },
+      "reviewInvitation": {
+        "title": "How was your visit?",
+        "message": "Tell us how {broker}, from {agency}, helped you. It takes less than a minute."
       }
     },
     "email": {
       "greeting": "Hello, {name}!",
       "cta": "Open in Ketris",
-      "footer": "You get this notice because of your notification preferences. To turn this type off, open the notifications in the dashboard and adjust your preferences."
+      "footer": "You get this notice because of your notification preferences. To turn this type off, open the notifications in the dashboard and adjust your preferences.",
+      "rateCta": "Rate the service",
+      "scoreHint": "Tap a star to start",
+      "rateFooter": "The link is valid for 30 days and is only for you. If you did not make this visit, ignore this e-mail."
     },
     "preferences": {
       "open": "Preferences",
@@ -94,7 +101,8 @@
         "MAINTENANCE_OPENED": "Maintenance ticket opened",
         "MAINTENANCE_UPDATED": "Maintenance ticket updated",
         "MAINTENANCE_COMPLETED": "Maintenance ticket completed",
-        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Provider with low ratings in a row"
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Provider with low ratings in a row",
+        "REVIEW_INVITATION": "Invitation to rate a visit"
       }
     }
   },

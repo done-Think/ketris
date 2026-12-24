@@ -1,5 +1,6 @@
 import type { ResponsiveStyleValue } from '@mui/system'
 import type { ViewMode } from './search'
+import type { PublicRating, PublicReviewSummary } from './review-rating'
 
 export type AgencyProfileStatus = 'DRAFT' | 'PUBLISHED'
 
@@ -31,7 +32,8 @@ export type AgencyProfile = {
   dealsClosed: number
   responseTime: string | null
   yearsInMarket: number | null
-  rating: number | null
+  rating: PublicRating
+  reviewSummary: PublicReviewSummary
   phone: string | null
   email: string | null
   summary: string | null

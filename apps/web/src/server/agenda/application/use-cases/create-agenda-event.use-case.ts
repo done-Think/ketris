@@ -111,6 +111,7 @@ export class CreateAgendaEventUseCase {
         end,
         participantName: input.participantName,
         participantPhone: input.participantPhone,
+        participantEmail: input.participantEmail ?? null,
         notes: input.notes ?? null,
       },
       links,

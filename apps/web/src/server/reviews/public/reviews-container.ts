@@ -4,6 +4,9 @@ export type {
   ReviewActor,
   ReviewAverage,
   ReviewCommentView,
+  PublicReviewSummary,
+  PublicSubjectRating,
+  PublicSubjectRef,
   ReviewParticipation,
   ReviewView,
   SourceReviewView,
@@ -11,4 +14,8 @@ export type {
   SubjectRating,
 } from '../types/review-application'
 export type { ReviewCriterion, ReviewRating, ReviewScoreInput } from '../types/review'
+export type {
+  VisitReviewInvitationRequest,
+  VisitReviewInvitationView,
+} from '../types/review-invitation'
 export { reviewsContainer } from '../container'

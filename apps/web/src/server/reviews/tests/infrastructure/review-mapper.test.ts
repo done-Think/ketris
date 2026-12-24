@@ -20,6 +20,7 @@ const row: ReviewRow = {
   sourceVisitId: 'visit-1',
   sourceContractId: null,
   sourceMaintenanceTicketId: null,
+  invitationId: null,
   status: 'PUBLISHED',
   comment: null,
   createdAt: new Date('2026-12-01T12:00:00.000Z'),

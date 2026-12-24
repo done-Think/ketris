@@ -130,7 +130,7 @@ export interface paths {
     put?: never
     /**
      * Registra o resultado de um evento: realizado ou cliente não compareceu
-     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação.
+     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação. Em visita (kind VISIT) não interna, COMPLETED cria o convite para o interessado avaliar o corretor e a imobiliária (e-mail, se houver participantEmail, e aviso no sino de quem já tem conta) e NO_SHOW cancela o convite e oculta as avaliações feitas por ele. Uma falha no convite não desfaz o resultado.
      */
     post: operations['postAgendaEventsByIdOutcome']
     delete?: never
@@ -153,6 +153,26 @@ export interface paths {
      * @description Sem durationMinutes, mantém a duração atual do evento. Se o evento for do tipo VISIT, a duração final não pode ficar abaixo de 30 minutos. Períodos fora de 08:00–18:00 exigem outsideBusinessHoursConfirmed=true. O novo horário não pode colidir com outro evento (não cancelado) do mesmo responsável.
      */
     post: operations['postAgendaEventsByIdReschedule']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/agenda/events/{id}/review-invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita realizada
+     * @description Só a equipe da imobiliária (OWNER e AGENT) que pode ler o evento. Devolve null em evento que não é visita, em visita interna e em visita sem convite (ainda não realizada, com mais de 30 dias, sem contato, com e-mail de alguém da equipe ou com o mesmo contato convidado para o mesmo corretor nos últimos 30 dias). O e-mail vem mascarado; o token monta o link que a equipe pode copiar ou mandar pelo WhatsApp. As notas dadas nunca aparecem aqui.
+     */
+    get: operations['getAgendaEventsByIdReviewInvitation']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2884,7 +2904,7 @@ export interface paths {
     }
     /**
      * Lista imobiliárias com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceAgencies']
     put?: never
@@ -2904,7 +2924,7 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de uma imobiliária
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceAgenciesById']
     put?: never
@@ -2924,7 +2944,7 @@ export interface paths {
     }
     /**
      * Lista corretores com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceBrokers']
     put?: never
@@ -2944,7 +2964,7 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de um corretor
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais; os comentários não são públicos.
      */
     get: operations['getMarketplaceBrokersById']
     put?: never
@@ -3846,6 +3866,34 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/reviews/invitations/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita, aberto pelo link enviado ao interessado
+     * @description Rota pública, sem login: o token do link identifica o convite e a imobiliária. Traz o corretor, a imobiliária, o imóvel e a data da visita, o prazo e, depois de avaliar, as notas e o comentário dados. Estado OPEN: dá para avaliar até reviewableUntil (fim do 30º dia em São Paulo depois de a visita ser marcada como realizada). REVIEWED: já avaliado; canEdit diz se ainda dá para editar (7 dias). CLOSED: prazo encerrado ou visita que deixou de constar como realizada (as notas deixam de aparecer).
+     */
+    get: operations['getReviewsInvitationsByToken']
+    put?: never
+    /**
+     * Avalia o corretor e a imobiliária da visita
+     * @description Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário fica guardado e não é público até a moderação existir.
+     */
+    post: operations['postReviewsInvitationsByToken']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a avaliação da visita dentro de 7 dias
+     * @description Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio.
+     */
+    patch: operations['patchReviewsInvitationsByToken']
+    trace?: never
+  }
   '/session/logout': {
     parameters: {
       query?: never
@@ -4300,6 +4348,7 @@ export interface components {
       } | null
       outcomeRecordedById: string | null
       owner: components['schemas']['AgendaEventLinkedUser']
+      participantEmail: string | null
       participantName: string
       participantPhone: string
       /** @description Usuários participantes vinculados (acesso de leitura). */
@@ -4362,6 +4411,17 @@ export interface components {
      * @enum {string|null}
      */
     AgendaVisitInterest: 'LOW' | 'MEDIUM' | 'HIGH' | null
+    AgendaVisitReviewInvitationResponse: {
+      invitation: {
+        createdAt: string
+        expiresAt: string
+        maskedEmail: string | null
+        phone: string
+        /** @enum {string} */
+        state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+        token: string
+      } | null
+    }
     AmendContractRequest: {
       amount?: number | null
       documentId?: string | null
@@ -5062,6 +5122,11 @@ export interface components {
        * @description E-mail do dono explícito do evento (RENTER ativo ou membro ativo do tenant do evento), que passa a poder consultá-lo.
        */
       ownerEmail?: string
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       /** @default  */
@@ -5700,10 +5765,14 @@ export interface components {
       status: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
     }
     GetAgencyProfileResponse: {
-      agency: components['schemas']['PublicAgencyProfile']
+      agency: components['schemas']['RatedAgencyProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetBrokerProfileResponse: {
-      broker: components['schemas']['PublicBrokerProfile']
+      broker: components['schemas']['RatedBrokerProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetOwnAgencyProfileResponse: {
       profile: components['schemas']['PublicAgencyProfile'] & unknown
@@ -5839,6 +5908,34 @@ export interface components {
         | 'BLOCKED'
         | 'CANCELLED'
     }
+    InvitationReview: {
+      agency: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      broker: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      canEdit: boolean
+      comment: string | null
+      criteria: {
+        agency: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+        broker: ('QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION')[]
+      }
+      editableUntil: string | null
+      propertyLabel: string | null
+      recipientName: string
+      reviewableUntil: string
+      /** @enum {string} */
+      state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+      visitAt: string
+    }
+    InvitationReviewRequest: {
+      agency: components['schemas']['VisitReviewScore'][]
+      broker: components['schemas']['VisitReviewScore'][]
+      comment?: string | null
+    }
     InviteBrokerRequest: {
       /**
        * Format: email
@@ -5924,7 +6021,7 @@ export interface components {
           contact: components['schemas']['CreateContactRequest']
         }
     ListAgenciesResponse: {
-      agencies: components['schemas']['PublicAgencyProfile'][]
+      agencies: components['schemas']['RatedAgencyProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -5935,7 +6032,7 @@ export interface components {
       to: string | null
     }
     ListBrokersResponse: {
-      brokers: components['schemas']['PublicBrokerProfile'][]
+      brokers: components['schemas']['RatedBrokerProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -6737,6 +6834,7 @@ export interface components {
       | 'MAINTENANCE_UPDATED'
       | 'MAINTENANCE_COMPLETED'
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
+      | 'REVIEW_INVITATION'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -7490,9 +7588,31 @@ export interface components {
       rentalPrice?: number | null
       title: string
     }
+    /** @description Média e quantidade de avaliações; null com menos de 3 avaliações. */
+    PublicRating: {
+      average: number
+      count: number
+    } | null
+    PublicReviewSummary: {
+      average: number
+      count: number
+      /** @description Quantidade de avaliações por nota, de 5 a 1 estrelas. */
+      distribution: number[]
+    } | null
+    RatedAgencyProfile: components['schemas']['PublicAgencyProfile'] & {
+      rating: components['schemas']['PublicRating']
+    }
+    RatedBrokerProfile: components['schemas']['PublicBrokerProfile'] & {
+      rating: components['schemas']['PublicRating']
+    }
     RecordAgendaEventOutcomeRequest: {
       notes?: string
       outcome: components['schemas']['AgendaEventOutcome']
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       visitInterest?: components['schemas']['AgendaVisitInterest'] & unknown
     }
     RefreshPlatformTokenRequest: {
@@ -8246,6 +8366,11 @@ export interface components {
        * @description Omitido mantém o dono atual, null remove o dono e um e-mail troca o dono.
        */
       ownerEmail?: string | null
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       participantName?: string
@@ -8460,6 +8585,11 @@ export interface components {
             slug: string
           }[]
         }
+    VisitReviewScore: {
+      /** @enum {string} */
+      criterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+      score: number
+    }
     WaiveChargeLateFeesRequest: {
       reason: string
       /** @description Dispensa os juros por atraso. */
@@ -9090,6 +9220,67 @@ export interface operations {
         }
       }
       /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaEventsByIdReviewInvitation: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite da visita, ou null. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaVisitReviewInvitationResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel fora da equipe da imobiliária. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado ou fora do acesso de quem pede. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -22157,9 +22348,11 @@ export interface operations {
   getMarketplaceAgencies: {
     parameters: {
       query?: {
+        minRating?: number
         page?: number
         pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -22236,9 +22429,11 @@ export interface operations {
   getMarketplaceBrokers: {
     parameters: {
       query?: {
+        minRating?: number
         page?: number
         pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -25568,6 +25763,188 @@ export interface operations {
       }
       /** @description Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite e, se houver, a avaliação feita. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Token em formato inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite já usado (REVIEW_ALREADY_EXISTS) ou prazo encerrado (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente ou convite ainda sem avaliação (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
         headers: {
           [name: string]: unknown
         }

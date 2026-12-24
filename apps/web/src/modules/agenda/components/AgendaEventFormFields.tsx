@@ -136,6 +136,18 @@ export function AgendaEventFormFields({
         />
       </Box>
 
+      {!internal && (
+        <RhfTextField
+          control={control}
+          name="email"
+          type="email"
+          label={t('fields.email')}
+          helperText={t('fields.emailHelper')}
+          autoComplete="off"
+          fullWidth
+        />
+      )}
+
       <Box sx={styles.box2}>
         <RhfTextField
           control={control}

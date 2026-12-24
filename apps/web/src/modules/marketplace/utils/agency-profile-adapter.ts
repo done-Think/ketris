@@ -8,6 +8,7 @@ import type {
 } from '../types/public-agency-profile'
 import { formatCompactCurrency } from './search-results'
 import type { PropertyText } from '../types/property-presentation'
+import type { RatedProfileFields } from '../types/review-rating'
 
 function buildListingLocation(listing: PublicAgencyListingSummary): string {
   return [listing.neighborhood, listing.city].filter(Boolean).join(', ')
@@ -35,7 +36,7 @@ function buildLogoInitials(displayName: string): string {
 }
 
 export function toAgencyProfile(
-  profile: PublicAgencyProfile,
+  profile: PublicAgencyProfile & RatedProfileFields,
   locale: AppLocale,
   t: PropertyText,
 ): AgencyProfile {
@@ -61,7 +62,8 @@ export function toAgencyProfile(
     dealsClosed: profile.stats.dealsClosed,
     responseTime: null,
     yearsInMarket: profile.yearsInMarket,
-    rating: null,
+    rating: profile.rating ?? null,
+    reviewSummary: profile.reviewSummary ?? null,
     phone: profile.phone,
     email: profile.email,
     summary: profile.summary,

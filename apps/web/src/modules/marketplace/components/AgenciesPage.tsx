@@ -14,6 +14,8 @@ import { useViewModePreference } from '../hooks/use-view-mode-preference'
 import { AgencyCard } from './AgencyCard'
 import { DirectoryLoadMoreStatus } from './directory/DirectoryLoadMoreStatus'
 import { DirectoryPageHeader } from './directory/DirectoryPageHeader'
+import { DirectoryRatingControls } from './directory/DirectoryRatingControls'
+import { useDirectoryRatingFilters } from '../hooks/use-directory-rating-filters'
 import { DirectoryViewModeToggle } from './directory/DirectoryViewModeToggle'
 import { MarketplaceBreadcrumbs } from './MarketplaceBreadcrumbs'
 import { MarketplaceHeader } from './MarketplaceHeader'
@@ -28,11 +30,13 @@ export function AgenciesPage() {
   const directoryT = useTranslations('marketplace.directory.agencies')
   const { footerColumns, legalLinks } = useMarketplaceNavigation()
   const { setViewMode, viewMode } = useViewModePreference('agencies')
+  const ratingFilters = useDirectoryRatingFilters('/agencies')
   const directory = useDirectoryList({
     queryKey: marketplaceQueryKeys.agencies,
     fetchPage: (query) => agencyProfileService.list(query),
     toItem: (profile) => toAgencyProfile(profile, locale, tFeatures),
     pageSize: directoryPageSize,
+    ratingFilters: ratingFilters.filters,
   })
 
   return (
@@ -48,7 +52,16 @@ export function AgenciesPage() {
             ]}
           />
           <DirectoryPageHeader
-            actions={<DirectoryViewModeToggle value={viewMode} onChange={setViewMode} />}
+            actions={
+              <>
+                <DirectoryRatingControls
+                  {...ratingFilters.filters}
+                  onSortChange={(sort) => ratingFilters.setFilters({ sort })}
+                  onMinRatingChange={(minRating) => ratingFilters.setFilters({ minRating })}
+                />
+                <DirectoryViewModeToggle value={viewMode} onChange={setViewMode} />
+              </>
+            }
             placeholder={directoryT('placeholder')}
             resultCountLabel={directoryT('resultCount', {
               visible: directory.items.length,

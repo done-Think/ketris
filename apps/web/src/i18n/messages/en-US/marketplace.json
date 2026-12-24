@@ -75,6 +75,10 @@
     },
     "favorites": {
       "metadataTitle": "My favorites"
+    },
+    "visitReview": {
+      "metadataTitle": "Ketris | Review your visit",
+      "metadataDescription": "Tell us how the broker and the agency helped you."
     }
   },
   "home": {
@@ -196,6 +200,15 @@
       "title": "Represented listings",
       "viewAriaLabel": "View property {title}",
       "viewProperty": "View property"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "outOf": "out of {max}",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "distributionLabel": "Reviews by rating",
+      "rowLabel": "{stars} stars: {count}",
+      "note": "Ratings given by clients after visits with {name}.",
+      "empty": "No public rating yet. It shows up from 3 client reviews after visits."
     }
   },
   "propertyDetail": {
@@ -599,6 +612,18 @@
     "errors": {
       "searchQueryTooLong": "Search is too long",
       "visibleCountInvalid": "Invalid item count"
+    },
+    "rating": {
+      "sortLabel": "Sort by",
+      "sorts": {
+        "recent": "Most recent",
+        "rating": "Best rating",
+        "reviews": "Most reviewed"
+      },
+      "minRating": "{rating}★ or more",
+      "value": "{average} ({count})",
+      "noRating": "No rating yet",
+      "noRatingShort": "No rating"
     }
   },
   "mediaUpload": {
@@ -720,5 +745,45 @@
         "buyAction": "See properties for sale"
       }
     }
+  },
+  "visitReview": {
+    "eyebrow": "Visit review",
+    "title": "How was your visit?",
+    "subtitle": "{property} · {date}",
+    "propertyFallback": "Visited property",
+    "brokerRole": "Broker",
+    "agencyRole": "Agency",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "scoreHints": {
+      "1": "Very poor",
+      "2": "Poor",
+      "3": "Fair",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "comment": "Want to tell us more? (optional)",
+    "commentHelper": "Your comment goes to the agency. Only the rating shows on the public profile.",
+    "submit": "Send review",
+    "saveChanges": "Save changes",
+    "cancelEdit": "Cancel",
+    "edit": "Change review",
+    "privacy": "Your name does not show on the public profile.",
+    "thanksTitle": "Thank you, {name}!",
+    "thanksText": "Your review helps other people choose who to visit with.",
+    "editUntil": "You can change it until {date}.",
+    "closedTitle": "This invitation is closed",
+    "closedText": "The deadline to review this visit has passed or the agency cancelled it.",
+    "notFoundTitle": "We could not find this invitation",
+    "notFoundText": "Check that the link is complete, just as it arrived by e-mail or WhatsApp.",
+    "errors": {
+      "scoreRequired": "Choose from 1 to 5 stars",
+      "commentTooLong": "Use at most 1000 characters",
+      "generic": "Could not send it now. Try again in a moment.",
+      "alreadyReviewed": "This visit was already reviewed with this link.",
+      "closed": "The deadline to review this visit has passed.",
+      "editClosed": "The deadline to change this review has passed.",
+      "notFound": "We could not find this invitation."
+    },
+    "noScore": "No rating"
   }
 }

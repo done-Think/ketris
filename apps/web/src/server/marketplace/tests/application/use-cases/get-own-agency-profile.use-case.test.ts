@@ -11,6 +11,8 @@ function createDeps() {
     findPublishedById: vi.fn(),
     findPublishedBySlug: vi.fn(),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByTenantId: vi.fn().mockResolvedValue(null),
     save: vi.fn(),
     setStatus: vi.fn(),

@@ -71,12 +71,19 @@
       "maintenanceProviderLowRatings": {
         "title": "Proveedor con notas bajas seguidas",
         "message": "El proveedor {provider} recibió {count} notas bajas seguidas. Revisa las evaluaciones antes de llamarlo de nuevo."
+      },
+      "reviewInvitation": {
+        "title": "¿Cómo fue tu visita?",
+        "message": "Cuéntanos cómo fue la atención de {broker}, de {agency}. Lleva menos de 1 minuto."
       }
     },
     "email": {
       "greeting": "¡Hola, {name}!",
       "cta": "Abrir en Ketris",
-      "footer": "Recibes este aviso según tus preferencias de notificación. Para desactivar este tipo de aviso, abre las notificaciones en el panel y ajusta las preferencias."
+      "footer": "Recibes este aviso según tus preferencias de notificación. Para desactivar este tipo de aviso, abre las notificaciones en el panel y ajusta las preferencias.",
+      "rateCta": "Evaluar la atención",
+      "scoreHint": "Toca una estrella para empezar",
+      "rateFooter": "El enlace vale por 30 días y es solo tuyo. Si no hiciste esta visita, ignora este correo."
     },
     "preferences": {
       "open": "Preferencias",
@@ -94,7 +101,8 @@
         "MAINTENANCE_OPENED": "Solicitud de mantenimiento abierta",
         "MAINTENANCE_UPDATED": "Solicitud de mantenimiento actualizada",
         "MAINTENANCE_COMPLETED": "Solicitud de mantenimiento concluida",
-        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas"
+        "MAINTENANCE_PROVIDER_LOW_RATINGS": "Proveedor con notas bajas seguidas",
+        "REVIEW_INVITATION": "Invitación para evaluar una visita"
       }
     }
   },

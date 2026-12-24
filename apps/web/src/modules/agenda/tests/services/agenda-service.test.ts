@@ -35,6 +35,7 @@ const event: AgendaEventApi = {
   end: '2026-10-05T14:00:00.000Z',
   participantName: 'Ana',
   participantPhone: '(11) 99999-0000',
+  participantEmail: null,
   notes: null,
   createdAt: '2026-10-01T10:00:00.000Z',
   updatedAt: '2026-10-01T10:00:00.000Z',

@@ -18,6 +18,7 @@ export interface NotifyInput {
   actorId?: string | null
   /** People without an account: they get the e-mail only, since there is no bell to show. */
   externalRecipients?: { name: string; email: string }[]
+  ratingInvite?: boolean
 }
 
 export class NotificationService {
@@ -72,6 +73,7 @@ export class NotificationService {
               params: input.params,
               recipientName: recipient.name,
               link,
+              ratingInvite: input.ratingInvite,
             })
             await this.mailer.send({ to: recipient.email, ...email })
           } catch (error) {

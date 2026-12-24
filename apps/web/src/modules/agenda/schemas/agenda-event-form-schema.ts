@@ -8,6 +8,7 @@ import {
 } from '@shared/lib/utils/agenda-scheduling'
 import type { BuildAgendaEventFormSchemaOptions } from '../types/agenda-event'
 import type { SchemaMessageTranslator } from '@shared/types'
+import { VISIT_REVIEW_EMAIL_MAX_LENGTH } from '@shared/contracts/reviews/visit-review'
 import type { TranslationKey } from '@/i18n/types/messages.types'
 
 export const agendaOtherPropertyValue = 'other'
@@ -36,6 +37,12 @@ export function buildAgendaEventFormSchema(
     notes: z.string().trim().max(10000, t('notesTooLong')),
     participant: z.string().trim().max(200, t('participantTooLong')),
     phone: z.string().trim().max(32, t('phoneTooLong')),
+    email: z
+      .string()
+      .trim()
+      .max(VISIT_REVIEW_EMAIL_MAX_LENGTH, t('emailTooLong'))
+      .refine((email) => !email || z.string().email().safeParse(email).success, t('emailInvalid'))
+      .default(''),
     propertyId: z.string(),
     scheduledDate: z.string().min(1, t('dateRequired')),
     scheduledTime: z.string().min(1, t('timeRequired')),

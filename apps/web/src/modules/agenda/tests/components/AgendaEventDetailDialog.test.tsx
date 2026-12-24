@@ -37,6 +37,7 @@ const event: AgendaEvent = {
   apiKind: 'VISIT',
   participant: 'Ana Nóbrega',
   phone: '(11) 99842-2109',
+  email: '',
   notes: 'Cliente quer validar luminosidade da sala.',
   status: 'CONFIRMED',
   tone: 'primary',

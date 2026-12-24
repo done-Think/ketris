@@ -8,6 +8,7 @@ import { BrokerProfileService } from '../../services/broker-profile-service'
 import { MarketplaceService } from '../../services/marketplace-service'
 import { ProfileMediaService } from '../../services/profile-media-service'
 import { TenantAgentsService } from '../../services/tenant-agents-service'
+import { VisitReviewService } from '../../services/visit-review-service'
 
 function mockClient() {
   return { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() }
@@ -105,6 +106,19 @@ describe.each([
     })
   })
 
+  it('sends the chosen order and the minimum rating, and leaves the default order out', async () => {
+    http.get.mockResolvedValue({ [listKey]: [], totalCount: 0, page: 1, pageSize: 12 })
+    const service = new Service(client())
+
+    await service.list({ page: 1, pageSize: 12, sort: 'rating', minRating: 4 })
+    expect(http.get).toHaveBeenLastCalledWith(publicPath, {
+      params: { page: 1, pageSize: 12, sort: 'rating', minRating: 4 },
+    })
+
+    await service.list({ page: 1, pageSize: 12, sort: 'recent' })
+    expect(http.get).toHaveBeenLastCalledWith(publicPath, { params: { page: 1, pageSize: 12 } })
+  })
+
   it('reads one public profile and the own profile, and saves and publishes the own one', async () => {
     const service = new Service(client())
     const profile = { id: 'x1' }
@@ -150,5 +164,27 @@ describe('profile media and tenant agents', () => {
     expect(http.get).toHaveBeenCalledWith('/auth/users', {
       params: { pendingInvitation: 'false', pageSize: 100 },
     })
+  })
+})
+
+describe('VisitReviewService', () => {
+  it('reads, sends and changes the review through the invitation link', async () => {
+    const review = { state: 'OPEN' }
+    const payload = {
+      broker: [{ criterion: 'SERVICE' as const, score: 5 }],
+      agency: [{ criterion: 'SERVICE' as const, score: 4 }],
+      comment: null,
+    }
+    http.get.mockResolvedValue(review)
+    http.post.mockResolvedValue(review)
+    http.patch.mockResolvedValue(review)
+    const service = new VisitReviewService(client())
+
+    await expect(service.get('tok_en-1')).resolves.toBe(review)
+    await expect(service.submit('tok_en-1', payload)).resolves.toBe(review)
+    await expect(service.update('tok_en-1', payload)).resolves.toBe(review)
+    expect(http.get).toHaveBeenCalledWith('/reviews/invitations/tok_en-1')
+    expect(http.post).toHaveBeenCalledWith('/reviews/invitations/tok_en-1', payload)
+    expect(http.patch).toHaveBeenCalledWith('/reviews/invitations/tok_en-1', payload)
   })
 })

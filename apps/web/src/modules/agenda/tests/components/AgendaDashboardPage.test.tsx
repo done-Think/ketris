@@ -47,6 +47,9 @@ vi.mock('next-auth/react', () => ({
 
 vi.mock('../../hooks/use-agenda-agents', () => ({ useAgendaAgents: vi.fn() }))
 vi.mock('../../hooks/use-agenda-organization', () => ({ useAgendaOrganization: vi.fn() }))
+vi.mock('../../hooks/use-agenda-visit-review-invitation', () => ({
+  useAgendaVisitReviewInvitation: () => ({ isPending: false, isError: false, data: null }),
+}))
 
 vi.mock('../../hooks/use-agenda-events', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../hooks/use-agenda-events')>()
@@ -96,6 +99,7 @@ function makeEvent(overrides: Partial<AgendaEventApi> = {}): AgendaEventApi {
     end: dayjs(`${today}T10:00:00`).toISOString(),
     participantName: 'Ana Nóbrega',
     participantPhone: '11999990000',
+    participantEmail: null,
     notes: 'Cliente quer validar luminosidade da sala.',
     createdAt: dayjs(`${today}T00:00:00`).toISOString(),
     updatedAt: dayjs(`${today}T00:00:00`).toISOString(),
@@ -654,6 +658,7 @@ describe('AgendaDashboardPage', () => {
         id: 'event-1',
         payload: {
           outcome: 'COMPLETED',
+          participantEmail: null,
           visitInterest: 'MEDIUM',
           notes: 'Quer proposta com desconto.',
         },

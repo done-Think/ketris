@@ -180,6 +180,21 @@ export interface PublicReviewRatingsInput {
   subjectIds: string[]
 }
 
+export interface PublicSubjectRef {
+  id: string
+  tenantId: string
+}
+
+export interface PublicSubjectsQuery {
+  subjectType: Extract<ReviewSubjectType, 'AGENCY' | 'BROKER'>
+  subjects: PublicSubjectRef[]
+}
+
+export interface PublicReviewSummary {
+  rating: ReviewRating
+  distribution: number[]
+}
+
 export interface SubjectRating {
   subjectId: string
   rating: ReviewRating

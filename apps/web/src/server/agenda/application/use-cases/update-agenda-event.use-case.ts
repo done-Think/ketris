@@ -148,6 +148,7 @@ export class UpdateAgendaEventUseCase {
         freeFormPropertyReference: input.freeFormPropertyReference,
         participantName: input.participantName,
         participantPhone: input.participantPhone,
+        participantEmail: input.participantEmail,
         notes: input.notes,
       },
       normalizeAgendaEventLinks({

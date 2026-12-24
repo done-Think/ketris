@@ -53,6 +53,7 @@ export class PrismaAgendaEventRepository implements AgendaEventRepository {
           end: event.end,
           participantName: event.participantName,
           participantPhone: event.participantPhone,
+          participantEmail: event.participantEmail ?? null,
           notes: event.notes ?? null,
           participants: participantUserIds.length
             ? { create: participantUserIds.map((userId) => ({ userId })) }
@@ -190,6 +191,7 @@ export class PrismaAgendaEventRepository implements AgendaEventRepository {
           freeFormPropertyReference: changes.freeFormPropertyReference,
           participantName: changes.participantName,
           participantPhone: changes.participantPhone,
+          participantEmail: changes.participantEmail,
           notes: changes.notes,
           ownerUserId:
             links?.ownerEmail === undefined
@@ -342,6 +344,7 @@ export class PrismaAgendaEventRepository implements AgendaEventRepository {
           outcomeRecordedById: record.actorUserId,
           visitInterest: record.visitInterest,
           outcomeNotes: record.notes,
+          participantEmail: record.participantEmail,
         },
         include: agendaEventInclude,
       })
@@ -351,7 +354,12 @@ export class PrismaAgendaEventRepository implements AgendaEventRepository {
         eventId: id,
         actorUserId: record.actorUserId,
         action: record.outcome,
-        changedFields: ['status', 'visitInterest', 'outcomeNotes'],
+        changedFields: [
+          'status',
+          'visitInterest',
+          'outcomeNotes',
+          ...(record.participantEmail === undefined ? [] : ['participantEmail']),
+        ],
       })
       return mapAgendaEvent(updated)
     })
@@ -484,6 +492,7 @@ function mapAgendaEvent(event: AgendaEventWithLinks): AgendaEvent {
     end: event.end,
     participantName: event.participantName,
     participantPhone: event.participantPhone,
+    participantEmail: event.participantEmail,
     notes: event.notes,
     canceledAt: event.canceledAt,
     canceledById: event.canceledById,
@@ -511,6 +520,7 @@ const agendaChangeFieldNames: Record<string, string> = {
   freeFormPropertyReference: 'propertyReference',
   participantName: 'participantName',
   participantPhone: 'participantPhone',
+  participantEmail: 'participantEmail',
   notes: 'notes',
   cancellationReason: 'cancellationReason',
 }

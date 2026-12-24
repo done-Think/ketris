@@ -75,6 +75,10 @@
     },
     "favorites": {
       "metadataTitle": "Meus favoritos"
+    },
+    "visitReview": {
+      "metadataTitle": "Ketris | Avalie a sua visita",
+      "metadataDescription": "Conte como foi o atendimento do corretor e da imobiliária."
     }
   },
   "home": {
@@ -196,6 +200,15 @@
       "title": "Imóveis representados",
       "viewAriaLabel": "Ver imóvel {title}",
       "viewProperty": "Ver imóvel"
+    },
+    "reviews": {
+      "title": "Avaliações",
+      "outOf": "de {max}",
+      "count": "{count, plural, one {# avaliação} other {# avaliações}}",
+      "distributionLabel": "Avaliações por nota",
+      "rowLabel": "{stars} estrelas: {count}",
+      "note": "Notas dadas por clientes depois de visitas com {name}.",
+      "empty": "Ainda sem nota pública. Ela aparece a partir de 3 avaliações de clientes depois de visitas."
     }
   },
   "propertyDetail": {
@@ -599,6 +612,18 @@
     "errors": {
       "searchQueryTooLong": "Busca muito longa",
       "visibleCountInvalid": "Quantidade inválida"
+    },
+    "rating": {
+      "sortLabel": "Ordenar por",
+      "sorts": {
+        "recent": "Mais recentes",
+        "rating": "Melhor nota",
+        "reviews": "Mais avaliadas"
+      },
+      "minRating": "{rating}★ ou mais",
+      "value": "{average} ({count})",
+      "noRating": "Sem nota ainda",
+      "noRatingShort": "Sem nota"
     }
   },
   "mediaUpload": {
@@ -720,5 +745,45 @@
         "buyAction": "Ver imóveis para comprar"
       }
     }
+  },
+  "visitReview": {
+    "eyebrow": "Avaliação da visita",
+    "title": "Como foi a sua visita?",
+    "subtitle": "{property} · {date}",
+    "propertyFallback": "Imóvel visitado",
+    "brokerRole": "Corretor(a)",
+    "agencyRole": "Imobiliária",
+    "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+    "scoreHints": {
+      "1": "Muito ruim",
+      "2": "Ruim",
+      "3": "Regular",
+      "4": "Bom",
+      "5": "Excelente"
+    },
+    "comment": "Quer contar mais? (opcional)",
+    "commentHelper": "Seu comentário vai para a imobiliária. No perfil público aparece só a nota.",
+    "submit": "Enviar avaliação",
+    "saveChanges": "Salvar alterações",
+    "cancelEdit": "Cancelar",
+    "edit": "Alterar avaliação",
+    "privacy": "Seu nome não aparece no perfil público.",
+    "thanksTitle": "Obrigado, {name}!",
+    "thanksText": "Sua avaliação ajuda outras pessoas a escolher com quem visitar.",
+    "editUntil": "Você pode alterar até {date}.",
+    "closedTitle": "Este convite foi encerrado",
+    "closedText": "O prazo para avaliar esta visita terminou ou ela foi cancelada pela imobiliária.",
+    "notFoundTitle": "Não encontramos este convite",
+    "notFoundText": "Confira se o link está completo, do jeito que chegou no e-mail ou no WhatsApp.",
+    "errors": {
+      "scoreRequired": "Escolha de 1 a 5 estrelas",
+      "commentTooLong": "Use no máximo 1000 caracteres",
+      "generic": "Não foi possível enviar agora. Tente de novo em instantes.",
+      "alreadyReviewed": "Esta visita já foi avaliada por este link.",
+      "closed": "O prazo para avaliar esta visita terminou.",
+      "editClosed": "O prazo para alterar esta avaliação terminou.",
+      "notFound": "Não encontramos este convite."
+    },
+    "noScore": "Sem nota"
   }
 }

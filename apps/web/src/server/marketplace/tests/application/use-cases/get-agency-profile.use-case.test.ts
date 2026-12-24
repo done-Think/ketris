@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { createPublicRatings } from '../../fixtures/public-ratings'
+
 import { AgencyProfileNotFoundError } from '../../../domain/errors'
 import type { AgencyProfile } from '../../../types/agency-profile'
 import type { AgencyProfileRepository } from '../../../application/ports/agency-profile-repository.port'
@@ -36,6 +38,8 @@ function createDeps(findPublishedById?: AgencyProfileRepository['findPublishedBy
     findPublishedById: findPublishedById ?? vi.fn().mockResolvedValue(profile),
     findPublishedBySlug: vi.fn().mockResolvedValue(profile),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByTenantId: vi.fn(),
     save: vi.fn(),
     setStatus: vi.fn(),
@@ -47,7 +51,7 @@ function createDeps(findPublishedById?: AgencyProfileRepository['findPublishedBy
 describe('GetAgencyProfileUseCase', () => {
   it('retorna o perfil publico da imobiliaria por id', async () => {
     const deps = createDeps()
-    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository)
+    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository, createPublicRatings())
 
     const result = await useCase.execute({ id: 'tenant-1' })
 
@@ -56,7 +60,7 @@ describe('GetAgencyProfileUseCase', () => {
 
   it('retorna o perfil publico pelo slug da imobiliaria e numeros do CRECI', async () => {
     const deps = createDeps()
-    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository)
+    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository, createPublicRatings())
 
     const result = await useCase.execute({ slug: 'imobiliaria-horizonte', creci: '654321' })
 
@@ -70,7 +74,7 @@ describe('GetAgencyProfileUseCase', () => {
 
   it('lanca AgencyProfileNotFoundError quando nao existe ou nao esta publicado', async () => {
     const deps = createDeps(vi.fn().mockResolvedValue(null))
-    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository)
+    const useCase = new GetAgencyProfileUseCase(deps.agencyProfileRepository, createPublicRatings())
 
     await expect(useCase.execute({ id: 'inexistente' })).rejects.toThrow(AgencyProfileNotFoundError)
   })

@@ -155,6 +155,7 @@ export function toPreviewProfile(
     responseTime: null,
     yearsInMarket: values.yearsInMarket ? Number(values.yearsInMarket) : null,
     rating: null,
+    reviewSummary: null,
     phone: values.phone || null,
     email: values.email || null,
     summary: values.summary || null,

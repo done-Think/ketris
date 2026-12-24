@@ -1,4 +1,5 @@
 import type { ViewMode } from './search'
+import type { PublicRating, PublicReviewSummary } from './review-rating'
 
 export type BrokerProfileStatus = 'DRAFT' | 'PUBLISHED'
 
@@ -19,7 +20,8 @@ export type BrokerProfile = {
   activeListings: number
   dealsClosed: number
   responseTime: string | null
-  rating: number | null
+  rating: PublicRating
+  reviewSummary: PublicReviewSummary
   phone: string | null
   availability: string | null
   summary: string | null

@@ -8,6 +8,7 @@ import type {
   AuthoredSourceReview,
   AuthoredSourceReviewQuery,
   NewReview,
+  PublicSubjectsQuery,
   ReviewChanges,
   ReviewComment,
   ReviewCommentsQuery,
@@ -119,6 +120,38 @@ export class PrismaReviewRepository implements ReviewRepository {
         tenantId: query.tenantId,
         ...visibleReview,
         ...subjectFilter(query.subjectType, query.subjectIds),
+      },
+      select: {
+        tenantId: true,
+        subjectType: true,
+        subjectBrokerId: true,
+        subjectProviderId: true,
+        scores: { select: { score: true }, orderBy: { criterion: 'asc' } },
+      },
+    })
+    const bySubject = new Map<string, number[][]>()
+    for (const row of rows) {
+      const subjectId = subjectIdOf(row)
+      const reviewScores = bySubject.get(subjectId) ?? []
+      reviewScores.push(row.scores.map(({ score }) => score))
+      bySubject.set(subjectId, reviewScores)
+    }
+
+    return [...bySubject].map(([subjectId, reviewScores]) => ({ subjectId, reviewScores }))
+  }
+
+  async listPublicSubjectScores(query: PublicSubjectsQuery): Promise<SubjectScores[]> {
+    if (query.subjects.length === 0) return []
+
+    const rows = await prisma.review.findMany({
+      where: {
+        ...visibleReview,
+        subjectType: query.subjectType,
+        OR: query.subjects.map((subject) =>
+          query.subjectType === 'AGENCY'
+            ? { tenantId: subject.tenantId }
+            : { tenantId: subject.tenantId, subjectBrokerId: subject.id },
+        ),
       },
       select: {
         tenantId: true,

@@ -94,6 +94,7 @@ export function toPreviewProfile(
     dealsClosed: profile?.stats.dealsClosed ?? 0,
     responseTime: null,
     rating: null,
+    reviewSummary: null,
     phone: values.phone || null,
     availability: values.availability || null,
     summary: values.summary || null,

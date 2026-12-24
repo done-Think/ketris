@@ -12,13 +12,21 @@ export function useDirectoryList<TApi, TItem>({
   fetchPage,
   toItem,
   pageSize,
+  ratingFilters,
 }: UseDirectoryListParams<TApi, TItem>): UseDirectoryListResult<TItem> {
   const [search, setSearch] = useState('')
   const q = useDebouncedValue(search.trim(), 300)
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const query = useInfiniteQuery({
-    queryKey: queryKey({ q, pageSize }),
-    queryFn: ({ pageParam }) => fetchPage({ q: q || undefined, page: pageParam, pageSize }),
+    queryKey: queryKey({ q, pageSize, ...ratingFilters }),
+    queryFn: ({ pageParam }) =>
+      fetchPage({
+        q: q || undefined,
+        page: pageParam,
+        pageSize,
+        sort: ratingFilters.sort,
+        minRating: ratingFilters.minRating ?? undefined,
+      }),
     initialPageParam: 1,
     getNextPageParam: (last) =>
       last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined,

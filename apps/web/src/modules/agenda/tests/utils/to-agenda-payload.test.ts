@@ -17,6 +17,7 @@ const formValues: AgendaEventFormValues = {
   notes: '',
   participant: 'Ana',
   phone: '11999990000',
+  email: '',
   propertyId: '',
   scheduledDate: '2026-12-10',
   scheduledTime: '10:00',
@@ -43,5 +44,31 @@ describe('agenda payload with the browser in UTC', () => {
     expect(
       getEventEndTime({ scheduledDate: '2026-12-10', time: '17:30', durationMinutes: 90 }),
     ).toBe('19:00')
+  })
+})
+
+describe('client e-mail in the agenda payload', () => {
+  it('sends the e-mail only when filled and the event is not internal', () => {
+    expect(toCreateAgendaPayload(formValues, '')).not.toHaveProperty('participantEmail')
+    expect(
+      toCreateAgendaPayload({ ...formValues, email: ' lia@cliente.com ' }, '').participantEmail,
+    ).toBe('lia@cliente.com')
+    expect(
+      toCreateAgendaPayload({ ...formValues, internal: true, email: 'lia@cliente.com' }, ''),
+    ).not.toHaveProperty('participantEmail')
+  })
+
+  it('clears the e-mail on edit when the field is emptied', () => {
+    expect(toUpdateAgendaPayload(formValues).participantEmail).toBeNull()
+    expect(
+      toUpdateAgendaPayload({ ...formValues, email: 'lia@cliente.com' }).participantEmail,
+    ).toBe('lia@cliente.com')
+  })
+
+  it('clears the e-mail on edit when the event becomes internal', () => {
+    expect(
+      toUpdateAgendaPayload({ ...formValues, internal: true, email: 'lia@cliente.com' })
+        .participantEmail,
+    ).toBeNull()
   })
 })
