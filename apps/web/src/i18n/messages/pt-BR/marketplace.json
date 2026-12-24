@@ -874,17 +874,68 @@
     "commentHelperPublic": "Seu comentário aparece no perfil público, sem o seu nome."
   },
   "receivedReviews": {
+    "title": "Avaliações recebidas",
+    "subtitle": "Responda em público uma vez por avaliação ou peça a remoção à Ketris.",
+    "filtersLabel": "Filtrar avaliações",
+    "filters": {
+      "all": "Todas",
+      "unanswered": "Sem resposta",
+      "disputed": "Contestadas"
+    },
+    "empty": {
+      "all": "Nenhuma avaliação recebida ainda.",
+      "unanswered": "Nenhuma avaliação esperando resposta.",
+      "disputed": "Nenhuma avaliação contestada."
+    },
+    "loadError": "Não foi possível carregar as avaliações.",
+    "retry": "Tentar novamente",
+    "pageEmpty": "Esta página não tem mais avaliações.",
     "reviewerTypes": {
       "VISITOR": "Visitante",
       "RENTER": "Inquilino",
       "LANDLORD": "Proprietário",
       "CLIENT": "Cliente"
     },
+    "subjects": {
+      "agency": "Imobiliária",
+      "broker": "Corretor(a) {name}"
+    },
+    "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+    "statuses": {
+      "published": "Publicada",
+      "privateComment": "Comentário só para você",
+      "commentHidden": "Comentário oculto",
+      "replied": "Respondida",
+      "replyPending": "Resposta em análise",
+      "replyRemoved": "Resposta removida",
+      "disputePending": "Contestação em análise",
+      "commentHiddenOnRequest": "Comentário ocultado a pedido",
+      "disputeRejected": "Contestação recusada"
+    },
+    "commentHidden": "O comentário foi ocultado pela moderação. A nota continua contando.",
+    "noComment": "Sem comentário.",
+    "privateCommentHint": "Comentário enviado antes da publicação dos comentários: só você vê.",
+    "disputeDetails": "Pedido de remoção: {reason} · {details}",
     "reasons": {
       "OFFENSIVE": "ofensa",
       "PERSONAL_DATA": "dado pessoal",
       "FAKE": "avaliação falsa",
       "OFF_TOPIC": "fora de contexto"
+    },
+    "yourReply": "Sua resposta",
+    "publicReply": "Resposta pública",
+    "actions": {
+      "reply": "Responder",
+      "editReply": "Editar resposta",
+      "dispute": "Pedir remoção"
+    },
+    "pagination": {
+      "page": "Ir para a página {page}",
+      "first": "Primeira página",
+      "last": "Última página",
+      "next": "Próxima página",
+      "previous": "Página anterior",
+      "ellipsis": "Mais páginas"
     },
     "replyForm": {
       "label": "Sua resposta pública",

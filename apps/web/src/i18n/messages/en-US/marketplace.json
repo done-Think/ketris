@@ -874,17 +874,68 @@
     "commentHelperPublic": "Your comment appears on the public profile, without your name."
   },
   "receivedReviews": {
+    "title": "Reviews received",
+    "subtitle": "Reply in public once per review or ask Ketris to remove it.",
+    "filtersLabel": "Filter reviews",
+    "filters": {
+      "all": "All",
+      "unanswered": "Unanswered",
+      "disputed": "Disputed"
+    },
+    "empty": {
+      "all": "No reviews received yet.",
+      "unanswered": "No reviews waiting for a reply.",
+      "disputed": "No disputed reviews."
+    },
+    "loadError": "We couldn't load the reviews.",
+    "retry": "Try again",
+    "pageEmpty": "This page has no more reviews.",
     "reviewerTypes": {
       "VISITOR": "Visitor",
       "RENTER": "Tenant",
       "LANDLORD": "Landlord",
       "CLIENT": "Client"
     },
+    "subjects": {
+      "agency": "Agency",
+      "broker": "Broker {name}"
+    },
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "statuses": {
+      "published": "Published",
+      "privateComment": "Comment only for you",
+      "commentHidden": "Comment hidden",
+      "replied": "Replied",
+      "replyPending": "Reply under review",
+      "replyRemoved": "Reply removed",
+      "disputePending": "Dispute under review",
+      "commentHiddenOnRequest": "Comment hidden on request",
+      "disputeRejected": "Dispute rejected"
+    },
+    "commentHidden": "The comment was hidden by moderation. The rating still counts.",
+    "noComment": "No comment.",
+    "privateCommentHint": "Comment sent before comments became public: only you can see it.",
+    "disputeDetails": "Removal request: {reason} · {details}",
     "reasons": {
       "OFFENSIVE": "insult",
       "PERSONAL_DATA": "personal data",
       "FAKE": "fake review",
       "OFF_TOPIC": "off topic"
+    },
+    "yourReply": "Your reply",
+    "publicReply": "Public reply",
+    "actions": {
+      "reply": "Reply",
+      "editReply": "Edit reply",
+      "dispute": "Ask for removal"
+    },
+    "pagination": {
+      "page": "Go to page {page}",
+      "first": "First page",
+      "last": "Last page",
+      "next": "Next page",
+      "previous": "Previous page",
+      "ellipsis": "More pages"
     },
     "replyForm": {
       "label": "Your public reply",

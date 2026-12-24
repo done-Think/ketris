@@ -12,4 +12,7 @@ export const notificationMessageKeys = {
   MAINTENANCE_PROVIDER_LOW_RATINGS: 'maintenanceProviderLowRatings',
   REVIEW_INVITATION: 'reviewInvitation',
   CONTRACT_REVIEW_OPEN: 'contractReviewOpen',
+  REVIEW_RECEIVED: 'reviewReceived',
+  REVIEW_DISPUTE_DECIDED: 'reviewDisputeDecided',
+  REVIEW_MODERATED: 'reviewModerated',
 } as const satisfies Record<NotificationKindApi, string>

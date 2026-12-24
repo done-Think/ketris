@@ -31,6 +31,7 @@ export function PublicProfileEditorShell({
   onOpenPreview,
   onClosePreview,
   preview,
+  topContent,
   children,
 }: PublicProfileEditorShellProps) {
   const published = status === 'PUBLISHED'
@@ -94,6 +95,7 @@ export function PublicProfileEditorShell({
           </Stack>
         }
       />
+      {topContent}
       <Box id={formId} component="form" noValidate onSubmit={onSubmit} sx={styles.form}>
         <Box sx={styles.layout}>{children}</Box>
       </Box>

@@ -22,6 +22,7 @@ import { BrokerPublicProfilePage } from './BrokerPublicProfilePage'
 import { PublicProfileEditorLoader } from './public-profile-editor/PublicProfileEditorLoader'
 import { PublicProfileEditorPanel } from './public-profile-editor/PublicProfileEditorPanel'
 import { PublicProfileEditorShell } from './public-profile-editor/PublicProfileEditorShell'
+import { ReceivedReviewsPanel } from './received-reviews/ReceivedReviewsPanel'
 import { SingleImageUploadField } from './public-profile-editor/SingleImageUploadField'
 import { PublicProfileAddressPanel } from './public-profile-editor/PublicProfileAddressPanel'
 
@@ -103,6 +104,7 @@ function BrokerProfileEditor({ profile }: BrokerProfileEditorProps) {
       onEdit={editor.startEditing}
       onTogglePublish={editor.togglePublish}
       onSubmit={editor.onSubmit}
+      topContent={<ReceivedReviewsPanel subject="broker" pathname="/dashboard/public-profile" />}
       previewOpen={editor.isPreviewOpen}
       onOpenPreview={editor.openPreview}
       onClosePreview={editor.closePreview}
