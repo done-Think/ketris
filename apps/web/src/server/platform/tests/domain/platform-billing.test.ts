@@ -39,6 +39,7 @@ function tenant(
     accountType: options.accountType ?? 'AGENCY',
     status,
     canceledAt: null,
+    billingExempt: false,
     createdAt: options.createdAt ? new Date(options.createdAt) : longAgo,
     monthlyCharge: total === null ? null : charge(total),
   }
@@ -68,6 +69,16 @@ function churn(
 }
 
 describe('summarizeBilling', () => {
+  it('keeps blocked accounts out of the active base and MRR', () => {
+    const summary = summarizeBilling(
+      [tenant('a', 'ACTIVE', { total: 100 }), tenant('b', 'BLOCKED', { total: 100 })],
+      new Map(),
+      octoberReference,
+    )
+
+    expect(summary).toMatchObject({ mrr: 100, payingAccounts: 1, suspendedAccounts: 0 })
+  })
+
   it('adds only active accounts to the MRR, in cents, and splits it by account type', () => {
     const summary = summarizeBilling(
       [

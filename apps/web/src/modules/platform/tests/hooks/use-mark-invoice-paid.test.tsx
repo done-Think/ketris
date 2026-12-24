@@ -14,7 +14,7 @@ vi.mock('../../services/tenant-service', () => ({
 }))
 
 describe('useMarkInvoicePaid', () => {
-  it('recarrega as faturas mesmo quando a baixa é recusada porque outro admin já pagou', async () => {
+  it('reloads the invoices even when the payment is refused because another admin already paid', async () => {
     vi.mocked(useSession).mockReturnValue({
       data: {
         accessToken: 'token',

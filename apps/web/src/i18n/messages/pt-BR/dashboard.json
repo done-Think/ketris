@@ -743,20 +743,99 @@
     "subtitle": "O plano do seu tipo de conta, o que você já usa e a mensalidade estimada.",
     "loadError": "Não foi possível carregar o plano.",
     "fields": {
-      "accountType": "Tipo de conta",
-      "monthlyPrice": "Mensalidade do plano",
-      "usage": "Uso",
-      "extraUnitPrice": "Unidade extra",
-      "estimatedCharge": "Mensalidade estimada"
+      "monthlyPrice": "Mensalidade do plano"
     },
     "accountTypeValue": "{accountType, select, INDIVIDUAL {Pessoa física} BROKER {Corretor} other {Imobiliária}}",
-    "usageValue": "{used, number} de {included, number} {unit, select, PROPERTIES {imóveis} other {corretores}}",
     "extraUnitPriceValue": "{price} por {unit, select, PROPERTIES {imóvel} other {corretor}} acima do incluído",
     "noOverage": "Não cobrada: o plano bloqueia o que passar do incluído",
     "alerts": {
       "nearLimit": "Sua conta está perto do limite do plano: {remaining, plural, =0 {nenhuma vaga} one {resta # vaga} other {restam # vagas}} de {unit, select, PROPERTIES {imóveis} other {corretores}}.",
       "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
       "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
+    },
+    "options": {
+      "title": "Planos do Ketris",
+      "current": "Seu plano",
+      "monthlyPrice": "{price} por mês",
+      "includedUnits": "{included, number} {unit, select, PROPERTIES {imóveis} other {corretores}} incluídos",
+      "otherAccountType": "Outro tipo de conta",
+      "payWithPix": "Pagar com Pix",
+      "payWithCard": "Pagar com cartão",
+      "loadError": "Não foi possível carregar os planos."
+    },
+    "subscription": {
+      "active": "Assinatura ativa. Você já pode publicar seus imóveis.",
+      "paymentUnavailable": "O pagamento está indisponível no momento. Seus rascunhos continuam salvos. Tente de novo mais tarde.",
+      "pending": "Assinatura aguardando o pagamento.",
+      "required": "Assine o plano do seu tipo de conta para publicar imóveis depois do teste grátis. Seus rascunhos continuam salvos.",
+      "backToProperty": "Voltar ao imóvel",
+      "startError": "Não foi possível iniciar a assinatura. Tente de novo.",
+      "gatewayFailed": "O provedor de pagamento não respondeu. Tente de novo em alguns minutos.",
+      "payerIncomplete": "Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta."
+    },
+    "card": {
+      "title": "Mensalidade no cartão: {value}",
+      "description": "Digite o cartão na página segura do Asaas, que abre em outra aba. O Ketris não recebe os dados do cartão. Se o cartão for recusado, tente outro ou pague com Pix.",
+      "open": "Abrir página de pagamento",
+      "waiting": "Depois de pagar, volte para esta página. Ela atualiza sozinha.",
+      "preparing": "Estamos gerando a mensalidade. Clique em Pagar com cartão de novo em alguns instantes."
+    },
+    "pix": {
+      "title": "Pix da mensalidade: {value}",
+      "waiting": "Aguardando a confirmação do pagamento. Esta página atualiza sozinha.",
+      "preparing": "Estamos gerando o Pix da mensalidade. Clique em Pagar com Pix de novo em alguns instantes.",
+      "qrCodeAlt": "QR Code do Pix",
+      "copy": "Copiar código Pix",
+      "copied": "Código Pix copiado.",
+      "copyError": "Não foi possível copiar o código."
+    },
+    "summary": {
+      "title": "Meu plano",
+      "activate": "Ativar",
+      "change": "Alterar",
+      "statuses": {
+        "EXEMPT": "Isenta",
+        "ACTIVE": "Ativo",
+        "OVERDUE": "Atrasada",
+        "PENDING": "Pendente",
+        "TRIAL": "Em teste",
+        "EXPIRED": "Offline",
+        "REQUIRED": "Offline"
+      }
+    },
+    "activation": {
+      "title": "Ativar plano",
+      "close": "Fechar"
+    },
+    "hero": {
+      "EXEMPT": {
+        "title": "Conta isenta",
+        "message": "Esta conta é isenta de cobrança: não recebe fatura, não é bloqueada e não tem limite do plano."
+      },
+      "ACTIVE": {
+        "title": "Seu plano está ativo",
+        "message": "Sua assinatura está em dia. Você já pode publicar seus imóveis."
+      },
+      "OVERDUE": {
+        "title": "Seu pagamento está atrasado",
+        "message": "Pague a mensalidade para voltar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
+      },
+      "PENDING": {
+        "title": "Falta só o pagamento",
+        "message": "Assim que o pagamento for confirmado, seu plano fica ativo. Esta página atualiza sozinha."
+      },
+      "TRIAL": {
+        "title": "Você está no teste grátis",
+        "message": "O teste vai até {date}. Ative o plano antes dessa data para continuar usando o Ketris."
+      },
+      "EXPIRED": {
+        "title": "Seu teste grátis terminou",
+        "message": "O teste terminou em {date}. Ative o plano para voltar a usar o Ketris."
+      },
+      "REQUIRED": {
+        "title": "Ative o seu plano",
+        "message": "Assine o plano do seu tipo de conta para publicar imóveis no Ketris."
+      }
     }
   },
   "team": {
@@ -965,5 +1044,37 @@
     "site": "Site",
     "referral": "Indicação",
     "other": "Outra"
+  },
+  "overdueAccount": {
+    "title": "Pagamento em atraso",
+    "ownerMessage": "O pagamento da sua conta está atrasado. Seus dados estão guardados e voltam assim que o pagamento for confirmado.",
+    "memberMessage": "A conta está com o pagamento pendente. Fale com o dono da conta para regularizar.",
+    "dataSafe": "Seus imóveis, contatos e contratos continuam salvos.",
+    "memberTitle": "Quem pode pagar",
+    "memberHint": "Só o dono da conta pode pagar a mensalidade. Assim que o pagamento for confirmado, você volta a usar o Ketris normalmente.",
+    "profile": "Meu perfil",
+    "exemptHint": "Esta conta é isenta de cobrança. Fale com a equipe Ketris para liberar o acesso.",
+    "payNow": "Pagar agora",
+    "signOut": "Sair"
+  },
+  "trialExpired": {
+    "title": "Seu teste grátis terminou",
+    "ownerMessage": "O teste de 7 dias terminou em {date}. Para continuar usando o Ketris, ative o plano da sua conta.",
+    "memberMessage": "O teste de 7 dias desta conta terminou em {date}. Peça ao dono da conta para ativar o plano e continuar usando o Ketris.",
+    "planTitle": "Seu plano",
+    "profile": "Meu perfil",
+    "signOut": "Sair",
+    "activatePlan": "Ativar meu plano",
+    "perMonth": "/mês",
+    "dataSafe": "Seus imóveis, contatos e contratos continuam salvos.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Imóvel extra} other {Corretor extra}}",
+    "extraUnitEach": "{price} cada",
+    "extraNotAllowed": "Não permitido",
+    "extrasThisMonth": "Extras este mês",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Imóveis} other {Corretores}}",
+    "usageValue": "{used, number} de {included, number}",
+    "memberTitle": "Quem pode ativar",
+    "memberHint": "Só o dono da conta pode ativar o plano. Assim que ele ativar, você volta a usar o Ketris normalmente."
   }
 }

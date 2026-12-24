@@ -101,7 +101,11 @@ export function TenantInvoicesCard({ tenantId, canManage }: TenantInvoicesCardPr
                 </Box>
                 <Stack alignItems="flex-end" spacing={0.6}>
                   <Typography sx={styles.total}>{money(invoice.total)}</Typography>
-                  <Chip size="small" color={invoiceStateChipColor[state]} label={t('status', { state })} />
+                  <Chip
+                    size="small"
+                    color={invoiceStateChipColor[state]}
+                    label={t('status', { state })}
+                  />
                 </Stack>
                 {canManage && invoice.status === 'OPEN' ? (
                   <Box sx={styles.actions}>

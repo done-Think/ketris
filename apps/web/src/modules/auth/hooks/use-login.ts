@@ -53,6 +53,10 @@ export function useLogin(callbackUrl: string) {
       mutation.data.outcome === 'PENDING_EMAIL_VERIFICATION'
         ? mutation.data
         : null,
+    blockedAccount:
+      mutation.data && 'outcome' in mutation.data && mutation.data.outcome === 'ACCOUNT_BLOCKED'
+        ? { contactToken: mutation.data.contactToken }
+        : null,
     pendingApproval: completion.data?.outcome === 'PENDING_APPROVAL',
     completeEmailVerification: completion.mutateAsync,
     resetLogin: mutation.reset,

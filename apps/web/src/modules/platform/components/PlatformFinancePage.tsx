@@ -121,10 +121,13 @@ export function PlatformFinancePage() {
                   {finance.trialsEndingSoon.map((trial) => (
                     <Box component="li" key={trial.id} sx={styles.trialItem}>
                       <AccountName account={trial} />
-                      <Typography sx={styles.typography4}>
-                        {t('trialsEndingSoon.endsOn', {
-                          date: format.dateTime(new Date(trial.trialEndsAt), 'short'),
-                        })}
+                      <Typography sx={trial.expired ? styles.trialExpired : styles.typography4}>
+                        {t(
+                          trial.expired ? 'trialsEndingSoon.expiredOn' : 'trialsEndingSoon.endsOn',
+                          {
+                            date: format.dateTime(new Date(trial.trialEndsAt), 'short'),
+                          },
+                        )}
                       </Typography>
                     </Box>
                   ))}

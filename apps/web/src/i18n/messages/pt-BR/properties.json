@@ -477,5 +477,12 @@
     },
     "previousAttemptFailed": "O envio anterior desta revisão terminou com falha e não foi refeito. Confirme de novo para enviar.",
     "sitePublishedInstagramRetry": "O imóvel foi publicado no site. Não foi possível registrar a publicação no Instagram. Tente de novo."
+  },
+  "subscriptionDialog": {
+    "title": "Assine para publicar",
+    "ownerDescription": "Para publicar, a conta precisa de uma assinatura ativa do Ketris. O rascunho continua salvo. Depois de assinar, volte a este imóvel e clique em Publicar.",
+    "brokerDescription": "Para publicar, a conta precisa de uma assinatura ativa do Ketris. O rascunho continua salvo. Peça ao responsável pela conta para assinar.",
+    "viewPlans": "Ver planos",
+    "close": "Fechar"
   }
 }

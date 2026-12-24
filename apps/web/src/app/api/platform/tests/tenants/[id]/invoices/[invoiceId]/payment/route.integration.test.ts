@@ -11,7 +11,7 @@ import { POST } from '../../../../../../tenants/[id]/invoices/[invoiceId]/paymen
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integraÃ§Ã£o)', () => {
+describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integration)', () => {
   const tokenService = new JosePlatformTokenService()
   const tenantIds: string[] = []
   const adminIds: string[] = []
@@ -89,7 +89,7 @@ describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integraÃ
   const statusOf = async (id: string) =>
     (await prisma.tenant.findUniqueOrThrow({ where: { id } })).status
 
-  it('registra o pagamento e reativa a conta suspensa por falta de pagamento', async () => {
+  it('records the payment and reactivates the account suspended for nonpayment', async () => {
     const { tenantId, invoiceId } = await seedAccount('SUSPENDED', 'NONPAYMENT')
 
     const response = await pay(tenantId, invoiceId)
@@ -113,14 +113,14 @@ describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integraÃ
     ).toEqual({ reason: 'PAYMENT_RECEIVED', changedById: adminIds[0] })
   })
 
-  it('nÃ£o desfaz a suspensÃ£o feita Ã  mÃ£o', async () => {
+  it('does not undo a manual suspension', async () => {
     const { tenantId, invoiceId } = await seedAccount('SUSPENDED')
 
     expect((await pay(tenantId, invoiceId)).status).toBe(200)
     expect(await statusOf(tenantId)).toBe('SUSPENDED')
   })
 
-  it('recusa pagar duas vezes', async () => {
+  it('refuses to pay twice', async () => {
     const { tenantId, invoiceId } = await seedAccount('ACTIVE')
 
     expect((await pay(tenantId, invoiceId)).status).toBe(200)
@@ -130,7 +130,7 @@ describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integraÃ
     expect((await again.json()).error.code).toBe('PLATFORM_INVOICE_ALREADY_PAID')
   })
 
-  it('nÃ£o paga a fatura de outro tenant pelo caminho de um tenant qualquer', async () => {
+  it('does not pay the invoice of another tenant through an unrelated tenant path', async () => {
     const own = await seedAccount('ACTIVE')
     const other = await seedAccount('ACTIVE')
 
@@ -143,7 +143,7 @@ describe('POST /api/platform/tenants/[id]/invoices/[invoiceId]/payment (integraÃ
     ).toBe('OPEN')
   })
 
-  it.each(['ADMIN_AGENT', 'AGENT'] as const)('responde 403 para %s', async (role) => {
+  it.each(['ADMIN_AGENT', 'AGENT'] as const)('responds 403 for %s', async (role) => {
     const { tenantId, invoiceId } = await seedAccount('ACTIVE')
 
     const response = await pay(tenantId, invoiceId, tokens[role])

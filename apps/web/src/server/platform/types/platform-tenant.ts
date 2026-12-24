@@ -15,6 +15,7 @@ export interface PlatformTenantResponse {
   accountType: TenantAccountType
   status: TenantStatus
   canceledAt: Date | null
+  billingExempt: boolean
   createdAt: Date
   monthlyCharge?: MonthlyCharge | null
 }

@@ -96,6 +96,9 @@ export function PlatformTenantDetailPage({ tenantId }: { tenantId: string }) {
                     variant={tenant.status === 'CANCELED' ? 'outlined' : 'filled'}
                     label={accountT(`statuses.${tenant.status}`)}
                   />
+                  {tenant.billingExempt ? (
+                    <Chip size="small" color="info" label={accountT('billingExemptChip')} />
+                  ) : null}
                 </Stack>
               </Box>
             </Stack>
@@ -181,7 +184,13 @@ function TenantAccountCard({ tenant }: { tenant: PlatformTenant }) {
             label={accountT(`statuses.${tenant.status}`)}
           />
         </AccountRow>
-        <AccountRow label={t('monthlyFee')}>{charge ? formatPrice(charge.total) : '—'}</AccountRow>
+        <AccountRow label={t('monthlyFee')}>
+          {charge
+            ? formatPrice(charge.total)
+            : tenant.billingExempt
+              ? accountT('billingExemptChip')
+              : '—'}
+        </AccountRow>
         {charge && charge.extraUnits > 0 ? (
           <Typography sx={styles.typography6}>
             {plansT(

@@ -1,9 +1,17 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TenantPlanPage } from '../../components/TenantPlanPage'
 import { dashboardService } from '../../services/dashboard-service'
-import { apiTenantPlan } from '../fixtures/dashboard'
+import {
+  apiExpiredTrialAccess,
+  apiSubscriptionCardCheckout,
+  apiSubscriptionPix,
+  apiTenantPlan,
+  apiTenantPlanOptions,
+  apiTrialSubscription,
+} from '../fixtures/dashboard'
 import { renderWithProviders } from '@/test/render'
 
 vi.mock('next-auth/react', () => ({
@@ -14,7 +22,18 @@ vi.mock('@shared/components/layout', async (importOriginal) => ({
   DashboardNotificationsButton: () => null,
 }))
 vi.mock('../../services/dashboard-service', () => ({
-  dashboardService: { getTenantPlan: vi.fn() },
+  dashboardService: {
+    getTenantPlan: vi.fn(),
+    getTenantAccess: vi.fn(),
+    getTenantPlanOptions: vi.fn(),
+    getTenantSubscription: vi.fn(),
+    startTenantSubscription: vi.fn(),
+  },
+}))
+const { searchParams } = vi.hoisted(() => ({ searchParams: { current: new URLSearchParams() } }))
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useSearchParams: () => searchParams.current,
 }))
 
 function fieldValue(label: string) {
@@ -24,22 +43,80 @@ function fieldValue(label: string) {
 describe('TenantPlanPage', () => {
   beforeEach(() => {
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
+    vi.mocked(dashboardService.getTenantPlanOptions)
+      .mockReset()
+      .mockResolvedValue({ plans: apiTenantPlanOptions })
+    vi.mocked(dashboardService.getTenantSubscription)
+      .mockReset()
+      .mockResolvedValue({ subscription: apiTrialSubscription })
+    vi.mocked(dashboardService.startTenantSubscription).mockReset()
+    searchParams.current = new URLSearchParams()
+    vi.mocked(dashboardService.getTenantAccess)
+      .mockReset()
+      .mockResolvedValue({ access: { trialEndsAt: null, trialExpired: false, suspended: false } })
+  })
+
+  it('warns that the free trial ended and the plan must be activated', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: apiExpiredTrialAccess })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu teste grátis terminou' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/O teste terminou em 10\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+  })
+
+  it('shows the overdue state and the payment buttons for an overdue account', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { trialEndsAt: null, trialExpired: false, suspended: true },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu pagamento está atrasado' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/continuam salvos/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pagar com cartão' })).toBeEnabled()
+  })
+
+  it('shows until when the free trial is valid', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { ...apiExpiredTrialAccess, trialExpired: false },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Você está no teste grátis' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/O teste vai até 10\/12\/2026/)).toBeInTheDocument()
   })
 
   it('shows the plan, the usage and the account limit warning', async () => {
     renderWithProviders(<TenantPlanPage />)
 
-    expect(await screen.findByText('Pessoa física')).toBeInTheDocument()
-    expect(fieldValue('Uso')).toHaveTextContent('2 de 2 imóveis')
-    expect(fieldValue('Unidade extra')).toHaveTextContent(
-      'Não cobrada: o plano bloqueia o que passar do incluído',
-    )
-    expect(fieldValue('Mensalidade estimada')).toHaveTextContent('49,99')
+    await screen.findByText('Mensalidade do plano')
+    expect(fieldValue('Mensalidade do plano')).toHaveTextContent('49,99')
+    expect(fieldValue('Imóveis')).toHaveTextContent('2 de 2')
+    expect(fieldValue('Imóvel extra')).toHaveTextContent('Não permitido')
     expect(
       screen.getByText(
         'A conta atingiu o limite de imóveis do plano. Novos cadastros ficam bloqueados.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('warns that the account is billing-exempt and hides the limit warning', async () => {
+    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
+      plan: { ...apiTenantPlan, billingExempt: true },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByText(/Esta conta é isenta de cobrança/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/atingiu o limite de imóveis/)).not.toBeInTheDocument()
   })
 
   it('shows the extra unit price when the plan charges overage', async () => {
@@ -61,9 +138,36 @@ describe('TenantPlanPage', () => {
     })
     renderWithProviders(<TenantPlanPage />)
 
-    expect(await screen.findByText('Imobiliária')).toBeInTheDocument()
-    expect(fieldValue('Unidade extra')).toHaveTextContent('19,99 por corretor acima do incluído')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await screen.findByText('Mensalidade do plano')
+    expect(fieldValue('Corretores')).toHaveTextContent('3 de 10')
+    expect(fieldValue('Corretor extra')).toHaveTextContent('19,99 cada')
+    expect(screen.queryByText(/limite/)).not.toBeInTheDocument()
+  })
+
+  it('highlights the price that the payment charges, without the extra units', async () => {
+    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
+      plan: {
+        ...apiTenantPlan,
+        accountType: 'BROKER',
+        monthlyPrice: 99.99,
+        extraUnitPrice: 9.99,
+        capacity: { ...apiTenantPlan.capacity, used: 12, includedUnits: 10, blocksOverage: false },
+        monthlyCharge: {
+          usageUnit: 'PROPERTIES',
+          usage: 12,
+          includedUnits: 10,
+          extraUnits: 2,
+          basePrice: 99.99,
+          extraAmount: 19.98,
+          total: 119.97,
+        },
+      },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await screen.findByRole('button', { name: 'Pagar com Pix' })
+    expect(screen.queryByText(/119,97/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Extras este mês')).not.toBeInTheDocument()
   })
 
   it('warns when the plan does not load', async () => {
@@ -71,5 +175,106 @@ describe('TenantPlanPage', () => {
     renderWithProviders(<TenantPlanPage />)
 
     expect(await screen.findByText('Não foi possível carregar o plano.')).toBeInTheDocument()
+  })
+
+  it('compares the registered plans and marks the plan of the account type', async () => {
+    renderWithProviders(<TenantPlanPage />)
+
+    const plans = await screen.findByRole('list', { name: 'Planos do Ketris' })
+    const cards = within(plans).getAllByRole('listitem')
+    expect(cards).toHaveLength(3)
+    expect(cards[0]).toHaveTextContent('Pessoa física')
+    expect(cards[0]).toHaveTextContent('49,99')
+    expect(cards[0]).toHaveTextContent('Seu plano')
+    expect(cards[1]).toHaveTextContent('99,99')
+    expect(cards[1]).toHaveTextContent('10 imóveis incluídos')
+    expect(cards[1]).toHaveTextContent('Outro tipo de conta')
+    expect(within(plans).queryByRole('button')).not.toBeInTheDocument()
+    expect(cards[2]).toHaveTextContent('10 corretores incluídos')
+  })
+
+  it('shows the monthly fee Pix after subscribing', async () => {
+    vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
+      subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 49.99 },
+      pix: apiSubscriptionPix,
+      cardCheckout: null,
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar com Pix' }))
+
+    expect(await screen.findByRole('img', { name: 'QR Code do Pix' })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,aW1hZ2Vt',
+    )
+    expect(screen.getByText('00020126580014br.gov.bcb.pix')).toBeInTheDocument()
+    expect(screen.getByText(/Aguardando a confirmação do pagamento/)).toBeInTheDocument()
+  })
+
+  it('shows the card page after choosing the card', async () => {
+    vi.mocked(dashboardService.startTenantSubscription).mockResolvedValue({
+      subscription: { ...apiTrialSubscription, status: 'PENDING', monthlyPrice: 49.99 },
+      pix: null,
+      cardCheckout: apiSubscriptionCardCheckout,
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar com cartão' }))
+
+    expect(await screen.findByRole('link', { name: /Abrir página de pagamento/ })).toHaveAttribute(
+      'href',
+      'https://sandbox.asaas.com/i/pay_1',
+    )
+    expect(dashboardService.startTenantSubscription).toHaveBeenCalledWith('CREDIT_CARD')
+  })
+
+  it('makes it clear when payment is unavailable', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: { ...apiTrialSubscription, paymentAvailable: false },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByText(/O pagamento está indisponível no momento/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pagar com Pix' })).toBeDisabled()
+  })
+
+  it('asks for the owner document when the account lacks it', async () => {
+    vi.mocked(dashboardService.startTenantSubscription).mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 422, data: { error: { code: 'SUBSCRIPTION_PAYER_INCOMPLETE' } } },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pagar com Pix' }))
+
+    expect(await screen.findByText(/cadastre o CPF ou o CNPJ/)).toBeInTheDocument()
+  })
+
+  it('shows the active subscription without the subscribe button', async () => {
+    vi.mocked(dashboardService.getTenantSubscription).mockResolvedValue({
+      subscription: { ...apiTrialSubscription, active: true, status: 'ACTIVE' },
+    })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Seu plano está ativo' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pagar com Pix' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the return path to the property that required the subscription', async () => {
+    searchParams.current = new URLSearchParams({ property: 'property-1' })
+    renderWithProviders(<TenantPlanPage />)
+
+    expect(await screen.findByRole('link', { name: 'Voltar ao imóvel' })).toHaveAttribute(
+      'href',
+      '/dashboard/properties/property-1',
+    )
+  })
+
+  it('ignores an invalid return path', async () => {
+    searchParams.current = new URLSearchParams({ property: '../../outra-pagina' })
+    renderWithProviders(<TenantPlanPage />)
+
+    await screen.findByRole('list', { name: 'Planos do Ketris' })
+    expect(screen.queryByRole('link', { name: 'Voltar ao imóvel' })).not.toBeInTheDocument()
   })
 })

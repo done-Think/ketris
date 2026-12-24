@@ -36,6 +36,7 @@ export function CurrentUserProfilePage({ slots = {} }: CurrentUserProfilePagePro
               key={`${profile.data.tenantId}/${profile.data.id}/${profile.data.role}`}
               user={profile.data}
             />
+            {slots.plan}
             <CurrentUserPasswordForm />
             {slots.integrations}
           </>

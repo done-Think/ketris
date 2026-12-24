@@ -195,6 +195,14 @@ describe('/api/platform/tenants (integration)', () => {
         { slug: brokerSlug, accountType: 'BROKER', status: 'TRIAL' },
       ]),
     )
+    const trialEnds = async (slug: string) =>
+      (await prisma.tenant.findUniqueOrThrow({ where: { slug } })).trialEndsAt
+    expect(await trialEnds(defaultSlug)).toBeNull()
+    const brokerTrialEnds = await trialEnds(brokerSlug)
+    expect(brokerTrialEnds).not.toBeNull()
+    const days = ((brokerTrialEnds?.getTime() ?? 0) - Date.now()) / (24 * 60 * 60 * 1000)
+    expect(days).toBeGreaterThan(6.9)
+    expect(days).toBeLessThanOrEqual(7)
   })
 
   it.each([[{ accountType: 'GOLD' }], [{ status: 'CANCELED' }]])(

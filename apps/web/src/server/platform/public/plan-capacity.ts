@@ -8,3 +8,7 @@ export function assertPlanAllowsUnits(
 ): Promise<void> {
   return platformContainer.planCapacityGuard.assertAllows(tenantId, usageUnit, additionalUnits)
 }
+
+export function assertTrialActive(tenantId: string): Promise<void> {
+  return platformContainer.planCapacityGuard.assertTrialActive(tenantId)
+}

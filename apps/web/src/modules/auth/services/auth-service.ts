@@ -1,4 +1,6 @@
 import type {
+  BlockedContactRequestDTO,
+  BlockedContactResponseDTO,
   RequestSignupVerificationDTO,
   ConfirmSignupVerificationDTO,
   ConfirmSignupVerificationResponseDTO,
@@ -23,6 +25,12 @@ export class AuthService extends BaseService {
       input,
       { skipUnauthorizedHandling: true },
     )
+  }
+
+  sendBlockedAccountMessage(input: BlockedContactRequestDTO): Promise<BlockedContactResponseDTO> {
+    return this.http.post<BlockedContactResponseDTO>('/auth/blocked-contact', input, {
+      skipUnauthorizedHandling: true,
+    })
   }
 
   login(values: AuthLoginPayload): Promise<AuthLoginResponse> {

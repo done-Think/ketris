@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@server/db/prisma'
 import { suspensionCutoff } from '@server/platform/domain/platform-invoice'
 import { PrismaPlatformPlanRepository } from '@server/platform/infrastructure/prisma-platform-plan.repository'
-import { PrismaPlatformSubscriptionRepository } from '@server/platform/infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from '@server/platform/infrastructure/prisma-platform-tenant.repository'
 
 import { GET } from '../route'
@@ -16,7 +15,7 @@ const secret = 'integration-platform-billing-secret-32-bytes'
 const updatedAt = new Date('2026-12-01T00:00:00.000Z')
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
-describe('GET /api/internal/platform/billing (integração)', () => {
+describe('GET /api/internal/platform/billing (integration)', () => {
   const tenantIds: string[] = []
   const startedAt = new Date()
 
@@ -59,13 +58,6 @@ describe('GET /api/internal/platform/billing (integração)', () => {
         return ownTenants(await findTenants.call(this))
       },
     )
-    const findTrials = PrismaPlatformSubscriptionRepository.prototype.findTrialsEndingBy
-    vi.spyOn(
-      PrismaPlatformSubscriptionRepository.prototype,
-      'findTrialsEndingBy',
-    ).mockImplementation(async function (this: PrismaPlatformSubscriptionRepository, limit: Date) {
-      return ownTenants(await findTrials.call(this, limit))
-    })
     vi.spyOn(PrismaPlatformPlanRepository.prototype, 'findAll').mockResolvedValue([
       {
         accountType: 'INDIVIDUAL',
@@ -96,14 +88,14 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     await prisma.$disconnect()
   })
 
-  it('recusa sem o segredo e não mexe em nada', async () => {
+  it('rejects a request without the secret and changes nothing', async () => {
     const expired = await seedTenant('TRIAL', new Date(Date.now() - DAY_IN_MS))
 
     expect((await run('Bearer errado')).status).toBe(401)
     expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe('TRIAL')
   })
 
-  it('encerra o teste vencido sem faturar o mês em que a conta virou ativa e não repete na segunda rodada', async () => {
+  it('keeps the expired trial in TRIAL without an invoice and does not repeat the invoice on the second run', async () => {
     const expired = await seedTenant('TRIAL', new Date(Date.now() - DAY_IN_MS))
     const running = await seedTenant('TRIAL', new Date(Date.now() + 5 * DAY_IN_MS))
     const manualTrial = await seedTenant('TRIAL')
@@ -113,15 +105,8 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     const response = await run()
 
     expect(response.status).toBe(200)
-    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe(
-      'ACTIVE',
-    )
-    expect(
-      await prisma.tenantStatusChange.findMany({
-        where: { tenantId: expired },
-        select: { fromStatus: true, toStatus: true, changedById: true },
-      }),
-    ).toEqual([{ fromStatus: 'TRIAL', toStatus: 'ACTIVE', changedById: null }])
+    expect((await prisma.tenant.findUniqueOrThrow({ where: { id: expired } })).status).toBe('TRIAL')
+    expect(await prisma.tenantStatusChange.findMany({ where: { tenantId: expired } })).toEqual([])
     expect(await invoicesOf(expired)).toHaveLength(0)
     const [first] = await invoicesOf(active)
     expect(first).toMatchObject({ status: 'OPEN', accountType: 'INDIVIDUAL', usage: 0 })
@@ -138,7 +123,15 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     expect(await invoicesOf(active)).toHaveLength(1)
   })
 
-  it('não cobra na fatura da imobiliária o corretor com vínculo pendente', async () => {
+  it('does not invoice an active account marked as billing-exempt', async () => {
+    const exempt = await seedTenant('ACTIVE')
+    await prisma.tenant.update({ where: { id: exempt }, data: { billingExempt: true } })
+
+    expect((await run()).status).toBe(200)
+    expect(await invoicesOf(exempt)).toHaveLength(0)
+  })
+
+  it('does not charge the agency invoice for a broker with a pending membership', async () => {
     const agency = await seedTenant('ACTIVE', null, 'AGENCY')
     await prisma.user.createMany({
       data: [
@@ -162,13 +155,13 @@ describe('GET /api/internal/platform/billing (integração)', () => {
     expect(invoice.total.toNumber()).toBe(199.99)
   })
 
-  it('suspende por falta de pagamento só com a suspensão automática ligada', async () => {
+  it('suspends for nonpayment only when automatic suspension is on', async () => {
     const late = await seedTenant('ACTIVE')
     const onTime = await seedTenant('ACTIVE')
     const atCutoff = await seedTenant('ACTIVE')
     const dayBeforeCutoff = await seedTenant('ACTIVE')
     const longAgo = new Date(Date.now() - 40 * DAY_IN_MS)
-    const recent = new Date(Date.now() - 3 * DAY_IN_MS)
+    const recent = new Date(Date.now() - DAY_IN_MS)
     const cutoff = suspensionCutoff(new Date())
     await prisma.platformInvoice.createMany({
       data: [

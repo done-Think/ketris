@@ -41,6 +41,7 @@ export const listTenantsResponseSchema = z
         TRIAL: z.number().int(),
         ACTIVE: z.number().int(),
         SUSPENDED: z.number().int(),
+        BLOCKED: z.number().int(),
         CANCELED: z.number().int(),
       })
       .openapi({ description: 'Totais por situação, com a busca e o tipo aplicados.' }),

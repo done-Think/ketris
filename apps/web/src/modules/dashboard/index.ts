@@ -1,3 +1,8 @@
 export { DashboardOverviewPage } from './components/DashboardOverviewPage'
+export { SubscriptionActivationDialog } from './components/SubscriptionActivationDialog'
 export { TenantPlanPage } from './components/TenantPlanPage'
+export { TenantPlanSummaryCard } from './components/TenantPlanSummaryCard'
+export { HiddenWhileOverdue } from './components/HiddenWhileOverdue'
+export { OverdueAccountDialog } from './components/OverdueAccountDialog'
+export { TrialExpiredDialog } from './components/TrialExpiredDialog'
 export type { DashboardLayoutProps } from './types/dashboard-layout'

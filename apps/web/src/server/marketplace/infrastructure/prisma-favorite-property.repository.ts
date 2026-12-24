@@ -11,6 +11,7 @@ import {
   publicPropertySummarySelect,
   toPublishedPropertySummary,
 } from './prisma-public-property.repository'
+import { publishedPropertyEligibility } from './public-profile-visibility'
 
 function toSaved(row: { propertyId: string; createdAt: Date }): SavedFavoriteProperty {
   return { propertyId: row.propertyId, savedAt: row.createdAt }
@@ -25,12 +26,20 @@ export class PrismaFavoritePropertyRepository implements FavoritePropertyReposit
       select: {
         propertyId: true,
         createdAt: true,
-        property: { select: { ...publicPropertySummarySelect, status: true } },
+        property: { select: publicPropertySummarySelect },
       },
     })
+    const visible = await prisma.property.findMany({
+      where: {
+        id: { in: rows.map((row) => row.propertyId) },
+        ...publishedPropertyEligibility(new Date()),
+      },
+      select: { id: true },
+    })
+    const visibleIds = new Set(visible.map(({ id }) => id))
 
     return rows.map(({ property, ...row }) =>
-      property.status === 'PUBLISHED'
+      visibleIds.has(row.propertyId)
         ? { ...toSaved(row), available: true, property: toPublishedPropertySummary(property) }
         : {
             ...toSaved(row),

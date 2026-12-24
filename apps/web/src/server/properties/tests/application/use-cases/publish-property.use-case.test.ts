@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createPlanCapacity } from '../../fixtures/property-plan-capacity'
+import { createSubscriptionAccess } from '../../fixtures/property-subscription-access'
 import { createRepository, property } from '../../fixtures/property-repository'
 import {
   PropertyNotFoundError,
@@ -14,7 +15,11 @@ describe('PublishPropertyUseCase', () => {
   it('publishes a complete property', async () => {
     const publishedAt = new Date('2026-08-02T00:00:00.000Z')
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
+    const useCase = new PublishPropertyUseCase(
+      repository,
+      createPlanCapacity(),
+      createSubscriptionAccess(),
+    )
 
     await useCase.execute({
       actorTenantId: 'tenant-1',
@@ -38,7 +43,11 @@ describe('PublishPropertyUseCase', () => {
     const repository = createRepository({
       findByTenantAndId: vi.fn().mockResolvedValue(incompleteProperty),
     })
-    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
+    const useCase = new PublishPropertyUseCase(
+      repository,
+      createPlanCapacity(),
+      createSubscriptionAccess(),
+    )
 
     await expect(
       useCase.execute({
@@ -59,7 +68,11 @@ describe('PublishPropertyUseCase', () => {
       })
 
       await expect(
-        new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
+        new PublishPropertyUseCase(
+          repository,
+          createPlanCapacity(),
+          createSubscriptionAccess(),
+        ).execute({
           actorTenantId: 'tenant-1',
           actorId: 'user-1',
           id: 'property-1',
@@ -75,7 +88,11 @@ describe('PublishPropertyUseCase', () => {
       findByTenantAndId: vi.fn().mockResolvedValue({ ...property, status: 'INACTIVE' }),
     })
 
-    await new PublishPropertyUseCase(repository, createPlanCapacity()).execute({
+    await new PublishPropertyUseCase(
+      repository,
+      createPlanCapacity(),
+      createSubscriptionAccess(),
+    ).execute({
       actorTenantId: 'tenant-1',
       actorId: 'user-1',
       id: 'property-1',
@@ -93,7 +110,11 @@ describe('PublishPropertyUseCase', () => {
 
   it('blocks a RENTER from publishing a property', async () => {
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
+    const useCase = new PublishPropertyUseCase(
+      repository,
+      createPlanCapacity(),
+      createSubscriptionAccess(),
+    )
 
     await expect(
       useCase.execute({
@@ -108,7 +129,11 @@ describe('PublishPropertyUseCase', () => {
 
   it('blocks an AGENT publishing the property of another broker with an opaque error', async () => {
     const repository = createRepository()
-    const useCase = new PublishPropertyUseCase(repository, createPlanCapacity())
+    const useCase = new PublishPropertyUseCase(
+      repository,
+      createPlanCapacity(),
+      createSubscriptionAccess(),
+    )
 
     await expect(
       useCase.execute({
@@ -119,5 +144,73 @@ describe('PublishPropertyUseCase', () => {
       }),
     ).rejects.toThrow(PropertyNotFoundError)
     expect(repository.setStatus).not.toHaveBeenCalled()
+  })
+  it('publishes only when the account subscription allows it', async () => {
+    const repository = createRepository()
+    const subscriptionAccess = createSubscriptionAccess()
+
+    await new PublishPropertyUseCase(repository, createPlanCapacity(), subscriptionAccess).execute({
+      actorTenantId: 'tenant-1',
+      actorId: 'user-1',
+      id: 'property-1',
+      actorRole: 'OWNER',
+    })
+
+    expect(subscriptionAccess.assertCanPublish).toHaveBeenCalledWith('tenant-1')
+  })
+
+  it('keeps the draft when the account has no active subscription', async () => {
+    const subscriptionRequired = new Error('subscription required')
+    const repository = createRepository()
+    const subscriptionAccess = createSubscriptionAccess({
+      assertCanPublish: vi.fn().mockRejectedValue(subscriptionRequired),
+    })
+
+    await expect(
+      new PublishPropertyUseCase(repository, createPlanCapacity(), subscriptionAccess).execute({
+        actorTenantId: 'tenant-1',
+        actorId: 'user-1',
+        id: 'property-1',
+        actorRole: 'OWNER',
+      }),
+    ).rejects.toBe(subscriptionRequired)
+    expect(repository.setStatus).not.toHaveBeenCalled()
+  })
+
+  it('reports missing fields before the subscription', async () => {
+    const repository = createRepository({
+      findByTenantAndId: vi.fn().mockResolvedValue({ ...property, address: null, media: [] }),
+    })
+    const subscriptionAccess = createSubscriptionAccess({
+      assertCanPublish: vi.fn().mockRejectedValue(new Error('subscription required')),
+    })
+
+    await expect(
+      new PublishPropertyUseCase(repository, createPlanCapacity(), subscriptionAccess).execute({
+        actorTenantId: 'tenant-1',
+        actorId: 'user-1',
+        id: 'property-1',
+        actorRole: 'OWNER',
+      }),
+    ).rejects.toThrow(PropertyPublishValidationError)
+    expect(subscriptionAccess.assertCanPublish).not.toHaveBeenCalled()
+  })
+
+  it('checks permissions before the subscription', async () => {
+    const subscriptionAccess = createSubscriptionAccess()
+
+    await expect(
+      new PublishPropertyUseCase(
+        createRepository(),
+        createPlanCapacity(),
+        subscriptionAccess,
+      ).execute({
+        actorTenantId: 'tenant-1',
+        actorId: 'outro-agente',
+        id: 'property-1',
+        actorRole: 'AGENT',
+      }),
+    ).rejects.toThrow(PropertyNotFoundError)
+    expect(subscriptionAccess.assertCanPublish).not.toHaveBeenCalled()
   })
 })

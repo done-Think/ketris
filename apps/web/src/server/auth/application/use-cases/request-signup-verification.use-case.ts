@@ -21,7 +21,7 @@ export class RequestSignupVerificationUseCase {
       !user ||
       user.emailVerifiedAt !== null ||
       !user.active ||
-      user.tenantStatus === 'SUSPENDED' ||
+      user.tenantStatus === 'BLOCKED' ||
       user.tenantStatus === 'CANCELED'
     )
       return

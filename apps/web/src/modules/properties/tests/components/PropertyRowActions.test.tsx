@@ -13,6 +13,7 @@ import {
   useUnpublishProperty,
 } from '../../hooks/use-properties'
 import type { DashboardProperty } from '../../types/dashboard-property'
+import type { RenderSubscriptionActivation } from '../../types/subscription'
 
 const { enqueueSnackbar } = vi.hoisted(() => ({ enqueueSnackbar: vi.fn() }))
 
@@ -106,12 +107,19 @@ function mockMutations(
   } as unknown as ReturnType<typeof useDeleteProperty>)
 }
 
-function renderActions(overrides: Partial<DashboardProperty> = {}) {
+function renderActions(
+  overrides: Partial<DashboardProperty> = {},
+  renderSubscriptionActivation?: RenderSubscriptionActivation,
+) {
   const onView = vi.fn()
 
   render(
     <ThemeProvider theme={theme}>
-      <PropertyRowActions property={{ ...property, ...overrides }} onView={onView} />
+      <PropertyRowActions
+        property={{ ...property, ...overrides }}
+        onView={onView}
+        renderSubscriptionActivation={renderSubscriptionActivation}
+      />
     </ThemeProvider>,
   )
 
@@ -251,6 +259,78 @@ describe('PropertyRowActions', () => {
         },
       ),
     )
+  })
+
+  it('offers the plans to the owner when publishing needs a subscription', async () => {
+    mockSession('OWNER')
+    mockMutations({
+      publish: {
+        mutateAsync: vi.fn().mockRejectedValue({
+          isAxiosError: true,
+          response: { status: 402, data: { error: { code: 'SUBSCRIPTION_REQUIRED' } } },
+        }),
+      },
+    })
+    renderActions()
+
+    await userEvent.click(screen.getByRole('button', { name: /Mais ações/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Publicar' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Assine para publicar' })
+    expect(within(dialog).getByText(/O rascunho continua salvo/)).toBeVisible()
+    expect(within(dialog).getByRole('link', { name: 'Ver planos' })).toHaveAttribute(
+      'href',
+      '/dashboard/plan?property=property-1',
+    )
+    expect(enqueueSnackbar).not.toHaveBeenCalled()
+  })
+
+  it('opens the subscription activation window when the owner publishes without a subscription', async () => {
+    mockSession('OWNER')
+    mockMutations({
+      publish: {
+        mutateAsync: vi.fn().mockRejectedValue({
+          isAxiosError: true,
+          response: { status: 402, data: { error: { code: 'SUBSCRIPTION_REQUIRED' } } },
+        }),
+      },
+    })
+    renderActions({}, ({ open, onClose }) =>
+      open ? (
+        <div role="dialog" aria-label="Ativar plano">
+          <button onClick={onClose}>Fechar</button>
+        </div>
+      ) : null,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /Mais ações/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Publicar' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Ativar plano' })
+    expect(screen.queryByRole('dialog', { name: 'Assine para publicar' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog', { name: 'Ativar plano' })).not.toBeInTheDocument()
+  })
+
+  it('asks a broker to talk to the account owner when publishing needs a subscription', async () => {
+    mockSession('AGENT')
+    mockMutations({
+      publish: {
+        mutateAsync: vi.fn().mockRejectedValue({
+          isAxiosError: true,
+          response: { status: 402, data: { error: { code: 'SUBSCRIPTION_REQUIRED' } } },
+        }),
+      },
+    })
+    renderActions()
+
+    await userEvent.click(screen.getByRole('button', { name: /Mais ações/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Publicar' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Assine para publicar' })
+    expect(within(dialog).getByText(/Peça ao responsável pela conta/)).toBeVisible()
+    expect(within(dialog).queryByRole('link', { name: 'Ver planos' })).not.toBeInTheDocument()
   })
 
   it('unpublishes a published property from the menu', async () => {

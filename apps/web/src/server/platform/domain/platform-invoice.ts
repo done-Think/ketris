@@ -2,6 +2,7 @@ import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calenda
 
 import type { ChargedPlatformTenant, PlatformTenant } from '../types/platform-tenant'
 import type {
+  FinanceTrialTenant,
   InvoicePeriod,
   NewPlatformInvoice,
   PlatformInvoice,
@@ -17,9 +18,11 @@ export const PLATFORM_INVOICE_STATUSES = ['OPEN', 'PAID'] as const
 
 export const INVOICE_DUE_DAY = 10
 
-export const OVERDUE_TOLERANCE_DAYS = 10
+export const OVERDUE_TOLERANCE_DAYS = 3
 
-export const TRIAL_ENDING_SOON_DAYS = 7
+export const TRIAL_ENDING_SOON_DAYS = 3
+
+export const EXPIRED_TRIAL_WINDOW_DAYS = 30
 
 function platformToday(now: Date): Date {
   return calendarDateInTimeZone(now, PLATFORM_TIME_ZONE)
@@ -70,6 +73,14 @@ export function trialsEndingSoonLimit(now: Date): Date {
   return new Date(now.getTime() + TRIAL_ENDING_SOON_DAYS * 24 * 60 * 60 * 1000)
 }
 
+export function expiredTrialsSince(now: Date): Date {
+  return new Date(now.getTime() - EXPIRED_TRIAL_WINDOW_DAYS * 24 * 60 * 60 * 1000)
+}
+
+export function isTrialExpired(trial: Pick<TrialTenant, 'trialEndsAt'>, now: Date): boolean {
+  return trial.trialEndsAt.getTime() <= now.getTime()
+}
+
 export function draftInvoices(
   tenants: ChargedPlatformTenant[],
   period: InvoicePeriod,
@@ -103,6 +114,10 @@ export function toPlatformInvoiceResponse(
   }
 }
 
-export function toTrialTenantResponse(trial: TrialTenant): TrialTenantResponse {
-  return { ...toPlatformTenantResponse(trial), trialEndsAt: trial.trialEndsAt }
+export function toTrialTenantResponse(trial: FinanceTrialTenant): TrialTenantResponse {
+  return {
+    ...toPlatformTenantResponse(trial),
+    trialEndsAt: trial.trialEndsAt,
+    expired: trial.expired,
+  }
 }

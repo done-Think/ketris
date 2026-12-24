@@ -15,6 +15,7 @@ import { getRestrictedRoleAccess } from '@shared/lib/auth/restricted-role-access
 import { useDashboardPropertyMappingOptions } from '../hooks/use-dashboard-property-mapping-options'
 import { usePropertyPage } from '../hooks/use-properties'
 import type {
+  PropertiesDashboardPageProps,
   DashboardPropertyFilterKey,
   PropertiesDashboardFiltersState,
 } from '../types/dashboard-property'
@@ -31,7 +32,9 @@ const PropertiesTable = dynamic(
   },
 )
 
-export function PropertiesDashboardPage() {
+export function PropertiesDashboardPage({
+  renderSubscriptionActivation,
+}: PropertiesDashboardPageProps = {}) {
   const t = useTranslations('properties.dashboard.renter')
   const { data: session } = useSession()
   const restrictedAccess = getRestrictedRoleAccess(session?.role)
@@ -139,6 +142,7 @@ export function PropertiesDashboardPage() {
           onPropertySelect={(propertyId) =>
             router.push({ pathname: '/dashboard/properties/[id]', params: { id: propertyId } })
           }
+          renderSubscriptionActivation={renderSubscriptionActivation}
         />
       </Stack>
     </Box>

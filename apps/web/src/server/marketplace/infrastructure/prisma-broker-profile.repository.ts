@@ -5,7 +5,11 @@ import { prisma } from '@server/db/prisma'
 import type { BrokerProfileRepository } from '../application/ports/broker-profile-repository.port'
 import type { DirectoryEntryKey, DirectoryPage, DirectoryQuery } from '../types/directory'
 import { normalizedDirectoryTerm, normalizedSearchText } from './directory-search-sql'
-import { publicBrokerEligibility, publishedBrokerSql } from './public-profile-visibility'
+import {
+  publicBrokerEligibility,
+  publishedBrokerSql,
+  publishedPropertyEligibility,
+} from './public-profile-visibility'
 import type {
   BrokerListingSummary,
   BrokerProfile,
@@ -33,7 +37,9 @@ const userWithProfileInclude = {
 
 async function buildStats(userId: string) {
   const [activeListings, dealsClosed] = await Promise.all([
-    prisma.property.count({ where: { responsibleId: userId, status: 'PUBLISHED' } }),
+    prisma.property.count({
+      where: { responsibleId: userId, ...publishedPropertyEligibility(new Date()) },
+    }),
     prisma.contract.count({ where: { status: 'ACTIVE', property: { responsibleId: userId } } }),
   ])
 
@@ -42,7 +48,7 @@ async function buildStats(userId: string) {
 
 async function buildRecentListings(userId: string): Promise<BrokerListingSummary[]> {
   const properties = await prisma.property.findMany({
-    where: { responsibleId: userId, status: 'PUBLISHED' },
+    where: { responsibleId: userId, ...publishedPropertyEligibility(new Date()) },
     orderBy: { publishedAt: 'desc' },
     take: 3,
     select: {

@@ -1,14 +1,28 @@
 import type { SxProps, Theme } from '@mui/material'
 
 export const styles = {
-  page: { width: '100%', p: 3.5 },
-  panelBody: { p: 2.4 },
-  fields: {
-    display: 'grid',
-    gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
-    gap: 2,
-    m: 0,
+  page: { width: '100%', p: { xs: 2, md: 3.5 } },
+  overview: {
+    display: 'flex',
+    flexDirection: { xs: 'column', md: 'row' },
+    borderRadius: 'inherit',
+    overflow: 'hidden',
   },
-  label: { color: 'text.secondary', typography: 'body2' },
-  value: { m: 0, typography: 'subtitle1', fontWeight: 600 },
+  side: {
+    display: 'flex',
+    flexDirection: 'column',
+    flex: 1,
+    minWidth: 0,
+    px: { xs: 2, md: 3.6 },
+    py: { xs: 2.2, md: 3.2 },
+  },
+  unavailable: { mt: 2 },
+  actions: {
+    display: 'flex',
+    flexDirection: { xs: 'column', sm: 'row' },
+    gap: 1,
+    mt: 2.6,
+  },
+  mainAction: { flex: 1 },
+  backToProperty: { alignSelf: 'center', mt: 1.6, typography: 'button' },
 } satisfies Record<string, SxProps<Theme>>

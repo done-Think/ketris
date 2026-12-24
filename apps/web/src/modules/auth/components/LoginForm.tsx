@@ -36,6 +36,7 @@ import {
 } from '@shared/components/form/auth-form.styles'
 import { AuthFormField } from '@shared/components/form/AuthFormField'
 import { LoginAccountPrompt } from './LoginAccountPrompt'
+import { LoginBlockedAccount } from './LoginBlockedAccount'
 import { EmailVerificationStep } from './EmailVerificationStep'
 import { LoginTenantSelect } from './LoginTenantSelect'
 
@@ -55,6 +56,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     login,
     tenants = [],
     pendingEmailVerification,
+    blockedAccount,
     pendingApproval,
     completeEmailVerification,
     resetLogin,
@@ -85,6 +87,8 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     resetLogin()
   }
 
+  if (blockedAccount)
+    return <LoginBlockedAccount contactToken={blockedAccount.contactToken} onBack={resetLogin} />
   if (pendingApproval) return <Alert severity="info">{registrationText('description')}</Alert>
   if (pendingEmailVerification)
     return (

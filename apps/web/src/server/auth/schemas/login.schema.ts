@@ -10,6 +10,13 @@ export const tenantSelectionResponseSchema = z.object({
   tenants: z.array(z.object({ id: z.string(), name: z.string(), slug: z.string() })),
 })
 
+export const accountBlockedResponseSchema = z.object({
+  outcome: z.literal('ACCOUNT_BLOCKED'),
+  contactToken: z.string().openapi({
+    description: 'Token de 15 minutos para POST /auth/blocked-contact.',
+  }),
+})
+
 export const loginRequestSchema = z
   .object({
     email: z
@@ -37,4 +44,5 @@ export const loginResponseSchema = z
   })
   .or(tenantSelectionResponseSchema)
   .or(pendingEmailVerificationResponseSchema)
+  .or(accountBlockedResponseSchema)
   .openapi('LoginResponse')
