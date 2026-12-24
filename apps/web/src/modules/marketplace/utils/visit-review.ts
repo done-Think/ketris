@@ -30,3 +30,16 @@ export function toInvitationReviewRequest(
     comment: comment || null,
   }
 }
+
+export function lockedByModeration(
+  review: Pick<InvitationReview, 'state' | 'canEdit' | 'editableUntil' | 'moderationStatus'>,
+  now: Date,
+): boolean {
+  return (
+    !review.canEdit &&
+    review.state === 'REVIEWED' &&
+    review.editableUntil !== null &&
+    now < new Date(review.editableUntil) &&
+    review.moderationStatus !== 'PENDING'
+  )
+}

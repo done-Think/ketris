@@ -804,8 +804,10 @@
       "alreadyReviewed": "Esta visita ya fue valorada con este enlace.",
       "closed": "Terminó el plazo para valorar esta visita.",
       "editClosed": "Terminó el plazo para cambiar esta valoración.",
-      "notFound": "No encontramos esta invitación."
+      "notFound": "No encontramos esta invitación.",
+      "locked": "Esta reseña pasó por la moderación de Ketris y ya no se puede cambiar."
     },
-    "noScore": "Sin nota"
+    "noScore": "Sin nota",
+    "commentHelperPublic": "Tu comentario aparece en el perfil público, sin tu nombre."
   }
 }

@@ -18,6 +18,11 @@ import {
   Typography,
 } from '@mui/material'
 import {
+  ReviewContentFlagsAlert,
+  ReviewPendingModerationAlert,
+  ReviewRulesNote,
+} from '@shared/components/reviews'
+import {
   REVIEW_COMMENT_MAX_LENGTH,
   reviewCommentLength,
 } from '@shared/contracts/reviews/review-limits'
@@ -73,6 +78,7 @@ export function ContractReviewDialog({
   })
   const comment = useWatch({ control, name: 'comment' })
   const deadline = status.review?.editableUntil ?? status.reviewableUntil
+  const commentPublic = status.review?.commentPublic ?? true
 
   async function submit(values: ContractReviewFormValues) {
     try {
@@ -211,7 +217,10 @@ export function ContractReviewDialog({
                   minRows={3}
                   margin="normal"
                   error={Boolean(fieldState.error)}
-                  helperText={fieldState.error?.message}
+                  helperText={
+                    fieldState.error?.message ??
+                    t(commentPublic ? 'dialog.commentHelperPublic' : 'dialog.commentHelperPrivate')
+                  }
                 />
               )}
             />
@@ -221,6 +230,11 @@ export function ContractReviewDialog({
                 maximum: REVIEW_COMMENT_MAX_LENGTH,
               })}
             </Typography>
+            <ReviewContentFlagsAlert text={comment} subject="comment" />
+            <ReviewRulesNote />
+            {status.review?.moderationStatus === 'PENDING' ? (
+              <ReviewPendingModerationAlert />
+            ) : null}
             {deadline && (
               <Alert severity="info">
                 {t(`dialog.${mode}Info`, {

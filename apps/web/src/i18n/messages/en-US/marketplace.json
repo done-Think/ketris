@@ -804,8 +804,10 @@
       "alreadyReviewed": "This visit was already reviewed with this link.",
       "closed": "The deadline to review this visit has passed.",
       "editClosed": "The deadline to change this review has passed.",
-      "notFound": "We could not find this invitation."
+      "notFound": "We could not find this invitation.",
+      "locked": "This review went through Ketris moderation and can no longer be changed."
     },
-    "noScore": "No rating"
+    "noScore": "No rating",
+    "commentHelperPublic": "Your comment appears on the public profile, without your name."
   }
 }

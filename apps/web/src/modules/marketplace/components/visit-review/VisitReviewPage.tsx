@@ -30,6 +30,7 @@ export function VisitReviewPage({ token, initialScore }: VisitReviewPageProps) {
         REVIEW_ALREADY_EXISTS: t('errors.alreadyReviewed'),
         REVIEW_WINDOW_CLOSED: t('errors.closed'),
         REVIEW_EDIT_WINDOW_CLOSED: t('errors.editClosed'),
+        REVIEW_LOCKED_BY_MODERATION: t('errors.locked'),
         REVIEW_INVITATION_NOT_FOUND: t('errors.notFound'),
       })
     : null

@@ -804,8 +804,10 @@
       "alreadyReviewed": "Esta visita já foi avaliada por este link.",
       "closed": "O prazo para avaliar esta visita terminou.",
       "editClosed": "O prazo para alterar esta avaliação terminou.",
-      "notFound": "Não encontramos este convite."
+      "notFound": "Não encontramos este convite.",
+      "locked": "Esta avaliação passou pela moderação da Ketris e não pode mais ser alterada."
     },
-    "noScore": "Sem nota"
+    "noScore": "Sem nota",
+    "commentHelperPublic": "Seu comentário aparece no perfil público, sem o seu nome."
   }
 }

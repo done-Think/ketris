@@ -213,5 +213,41 @@
     },
     "observation": "Note",
     "observationHint": "Optional. This note will be shown on the public property page."
+  },
+  "reviewContent": {
+    "flags": {
+      "PROFANITY": {
+        "found": "an offensive word",
+        "removed": "the offensive word"
+      },
+      "PHONE": {
+        "found": "a phone number",
+        "removed": "the phone number"
+      },
+      "EMAIL": {
+        "found": "an email address",
+        "removed": "the email address"
+      },
+      "CPF": {
+        "found": "a CPF number",
+        "removed": "the CPF number"
+      },
+      "LINK": {
+        "found": "a link",
+        "removed": "the link"
+      }
+    },
+    "flagged": {
+      "comment": "Your comment has {items}.",
+      "reply": "Your reply has {items}."
+    },
+    "flaggedHint": {
+      "comment": "Remove {items} to publish it right away. If you send it as is, it only appears after the Ketris team reviews it.",
+      "reply": "Remove {items} to publish it right away. If you send it as is, it only appears after the Ketris team reviews it."
+    },
+    "rules": "No phone numbers, emails, CPF numbers, links or insults. By sending, you accept the <link>review rules</link>: the reviewed party can reply in public.",
+    "pending": "Your review is being checked by the Ketris team. It appears on the profile after the review.",
+    "commentHidden": "The Ketris moderation team hid your comment. Your rating still counts.",
+    "locked": "Your review is being analyzed by the Ketris team and cannot be edited right now."
   }
 }

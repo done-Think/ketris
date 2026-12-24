@@ -37,6 +37,7 @@ export const styles = {
     bgcolor: surface.paper,
     p: { xs: 2, md: 2.5 },
   },
+  commentCard: { display: 'grid', gap: 1.2 },
   role: { color: brand.neutral[500], fontSize: 12, fontWeight: 800, textTransform: 'uppercase' },
   person: {
     color: surface.darkText,

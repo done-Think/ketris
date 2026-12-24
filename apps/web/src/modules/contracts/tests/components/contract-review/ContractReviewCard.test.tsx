@@ -201,6 +201,94 @@ describe('ContractReviewCard', () => {
     )
   })
 
+  it('tells the renter that the comment goes public and warns about personal data', async () => {
+    const { user } = renderCard(openStatus)
+    await user.click(screen.getByRole('button', { name: 'Avaliar imobiliária' }))
+    const dialog = screen.getByRole('dialog')
+
+    expect(
+      within(dialog).getByText(
+        'Seu comentário aparece no perfil público da imobiliária, sem o seu nome.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: 'regras das avaliações' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+    expect(within(dialog).queryByRole('status')).not.toBeInTheDocument()
+
+    await user.type(within(dialog).getByLabelText('Comentário (opcional)'), 'CPF 529.982.247-25')
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Seu comentário tem um CPF.')
+  })
+
+  it('keeps the private promise of an old comment and shows a review under moderation', async () => {
+    const { user } = renderCard({
+      ...openStatus,
+      canReview: false,
+      review: { ...review, commentPublic: false, moderationStatus: 'PENDING' },
+    })
+    expect(screen.getByText(/está em análise pela equipe da Ketris/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Editar avaliação' }))
+    const dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog).getByText(
+        'Seu comentário vai só para a imobiliária. No perfil público aparece só a nota.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText(/está em análise pela equipe da Ketris/)).toBeInTheDocument()
+  })
+
+  it('explains by code that a moderated rating cannot change anymore', async () => {
+    mutateAsync.mockRejectedValue(
+      new AxiosError('conflict', '409', undefined, undefined, {
+        status: 409,
+        statusText: 'Conflict',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: { error: { code: 'REVIEW_LOCKED_BY_MODERATION', message: 'Travada.' } },
+      }),
+    )
+    const { user } = renderCard({ ...openStatus, canReview: false, review })
+    await user.click(screen.getByRole('button', { name: 'Editar avaliação' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+    await waitFor(() =>
+      expect(enqueueSnackbar).toHaveBeenCalledWith(
+        'Esta avaliação passou pela moderação da Ketris e não pode mais ser editada.',
+        { variant: 'error' },
+      ),
+    )
+  })
+
+  it('explains a rating locked by the moderation and hides the edit button', () => {
+    renderCard({ ...openStatus, canReview: false, review: { ...review, canEdit: false } })
+
+    expect(
+      screen.getByText(
+        'Sua avaliação está em análise pela equipe da Ketris e não pode ser editada agora.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Dá para editar a avaliação até/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('O prazo para editar esta avaliação terminou.'),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar avaliação' })).not.toBeInTheDocument()
+  })
+
+  it('tells the renter that the moderation hid the comment', () => {
+    renderCard({
+      ...openStatus,
+      canReview: false,
+      review: { ...review, moderationStatus: 'COMMENT_HIDDEN', canEdit: false },
+    })
+
+    expect(
+      screen.getByText('A moderação da Ketris ocultou o seu comentário. A nota continua valendo.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar avaliação' })).not.toBeInTheDocument()
+  })
+
   it('locks the edit after 7 days and explains the closed final rating', () => {
     vi.setSystemTime(new Date('2026-12-29T12:00:00.000Z'))
     const { rerender } = renderCard({ ...openStatus, canReview: false, review })

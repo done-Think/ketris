@@ -9,11 +9,13 @@ import { Box, Button, Chip, Rating, Typography } from '@mui/material'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { ReviewPendingModerationAlert } from '@shared/components/reviews'
+
 import { useContractReview } from '../../hooks/use-contract-review'
 import type { ContractReviewCardProps } from '../../types/contract-review'
 import {
   contractReviewCardState,
-  isContractReviewEditable,
+  contractReviewEditState,
   lastReviewDay,
 } from '../../utils/contract-review'
 import { ContractReviewDialog } from './ContractReviewDialog'
@@ -28,7 +30,8 @@ export function ContractReviewCard({ target }: ContractReviewCardProps) {
   if (!status || !state) return null
 
   const review = status.review
-  const editable = review ? isContractReviewEditable(review, new Date()) : false
+  const editState = review ? contractReviewEditState(review, new Date()) : null
+  const editable = editState === 'editable'
   const formatDay = (deadline: string) => formatter.dateTime(lastReviewDay(deadline), 'short')
   const formatScore = (score: number) =>
     formatter.number(score, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -62,7 +65,7 @@ export function ContractReviewCard({ target }: ContractReviewCardProps) {
               {review && editable
                 ? t('reviewed.editableUntil', { date: formatDay(review.editableUntil) })
                 : null}
-              {review && !editable ? t('reviewed.locked') : null}
+              {editState === 'expired' ? t('reviewed.locked') : null}
               {state === 'closed' ? t('closed.description') : null}
             </Typography>
             {review && (
@@ -85,6 +88,21 @@ export function ContractReviewCard({ target }: ContractReviewCardProps) {
               <Typography sx={reviewStyles.reviewCommentSx}>
                 {t('quotedComment', { comment: review.comment })}
               </Typography>
+            )}
+            {review?.moderationStatus === 'PENDING' && (
+              <Box sx={reviewStyles.pendingAlertSx}>
+                <ReviewPendingModerationAlert />
+              </Box>
+            )}
+            {review?.moderationStatus === 'COMMENT_HIDDEN' && (
+              <Box sx={reviewStyles.pendingAlertSx}>
+                <ReviewPendingModerationAlert notice="commentHidden" />
+              </Box>
+            )}
+            {editState === 'underReview' && review?.moderationStatus !== 'PENDING' && (
+              <Box sx={reviewStyles.pendingAlertSx}>
+                <ReviewPendingModerationAlert notice="locked" />
+              </Box>
             )}
           </Box>
           {review?.score != null && (

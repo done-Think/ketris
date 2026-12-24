@@ -6,8 +6,10 @@ import {
   contractReviewCardState,
   contractReviewDaysLeft,
   contractReviewDefaultValues,
+  contractReviewEditState,
+  isContractReviewEditable,
 } from '../../utils/contract-review'
-import type { ContractReviewStatus } from '../../types/contract-review'
+import type { ContractReview, ContractReviewStatus } from '../../types/contract-review'
 
 const status: ContractReviewStatus = {
   criteria: ['OVERALL'],
@@ -72,5 +74,35 @@ describe('contract review utils', () => {
       ],
       comment: null,
     })
+  })
+})
+
+describe('contract review edit state', () => {
+  const review: ContractReview = {
+    id: 'review-1',
+    subject: { type: 'AGENCY', id: 'agency' },
+    source: { type: 'CONTRACT', id: 'contract-1' },
+    status: 'PUBLISHED',
+    score: 4,
+    scores: [{ criterion: 'OVERALL', score: 4 }],
+    comment: null,
+    commentPublic: true,
+    moderationStatus: 'APPROVED',
+    canEdit: true,
+    createdAt: '2026-12-20T15:00:00.000Z',
+    updatedAt: '2026-12-20T15:00:00.000Z',
+    editableUntil: '2026-12-28T03:00:00.000Z',
+  }
+  const now = new Date('2026-12-22T12:00:00.000Z')
+
+  it('follows the server permission inside the deadline', () => {
+    expect(contractReviewEditState(review, now)).toBe('editable')
+    expect(isContractReviewEditable(review, now)).toBe(true)
+    expect(contractReviewEditState({ ...review, canEdit: false }, now)).toBe('underReview')
+    expect(isContractReviewEditable({ ...review, canEdit: false }, now)).toBe(false)
+  })
+
+  it('calls the review expired once the deadline passes', () => {
+    expect(contractReviewEditState(review, new Date('2026-12-28T03:00:00.000Z'))).toBe('expired')
   })
 })

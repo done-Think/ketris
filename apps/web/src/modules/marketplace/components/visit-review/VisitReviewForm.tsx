@@ -4,9 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
 import { RhfTextField } from '@shared/components/form'
+import {
+  ReviewContentFlagsAlert,
+  ReviewPendingModerationAlert,
+  ReviewRulesNote,
+} from '@shared/components/reviews'
 
 import { buildVisitReviewSchema } from '../../schemas/visit-review-schema'
 import { styles } from '../../styles/visit-review.styles'
@@ -34,6 +39,8 @@ export function VisitReviewForm({
     resolver: zodResolver(schema),
   })
   const pending = isPending || form.formState.isSubmitting
+  const comment = useWatch({ control: form.control, name: 'comment' })
+  const commentPublic = mode === 'create' || review.commentPublic
 
   return (
     <FormProvider {...form}>
@@ -55,18 +62,21 @@ export function VisitReviewForm({
           personName={review.agency.name}
           disabled={pending}
         />
-        <Box sx={styles.card}>
+        <Box sx={[styles.card, styles.commentCard]}>
           <RhfTextField
             control={form.control}
             name="comment"
             label={t('comment')}
-            helperText={t('commentHelper')}
+            helperText={t(commentPublic ? 'commentHelperPublic' : 'commentHelper')}
             multiline
             minRows={3}
             fullWidth
             disabled={pending}
           />
+          <ReviewContentFlagsAlert text={comment} subject="comment" />
+          <ReviewRulesNote />
         </Box>
+        {review.moderationStatus === 'PENDING' ? <ReviewPendingModerationAlert /> : null}
 
         {errorMessage ? <Alert severity="error">{errorMessage}</Alert> : null}
 

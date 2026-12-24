@@ -448,7 +448,8 @@
     "REVIEW_EDIT_WINDOW_CLOSED": "The time to edit this review has ended.",
     "REVIEW_NOT_ELIGIBLE": "You cannot rate this lease.",
     "REVIEW_NOT_FOUND": "Review not found.",
-    "RATE_LIMIT_EXCEEDED": "Too many attempts. Wait a little and try again."
+    "RATE_LIMIT_EXCEEDED": "Too many attempts. Wait a little and try again.",
+    "REVIEW_LOCKED_BY_MODERATION": "This review went through Ketris moderation and can no longer be edited."
   },
   "edit": {
     "title": "Edit contract",
@@ -653,11 +654,13 @@
       "comment": "Comment (optional)",
       "commentPlaceholder": "Tell us what went well or what could be better in how the rental is managed.",
       "commentCount": "{count}/{maximum}",
-      "createInfo": "You can rate until {date}. After sending, you can edit it for 7 days. The public profile shows only the rating, without your name.",
+      "createInfo": "You can rate until {date}. After sending, you can edit it for 7 days. The rating and the comment appear on the public profile, without your name.",
       "updateInfo": "You can edit this review until {date}.",
       "cancel": "Cancel",
       "createSubmit": "Send review",
-      "updateSubmit": "Save changes"
+      "updateSubmit": "Save changes",
+      "commentHelperPublic": "Your comment appears on the agency's public profile, without your name.",
+      "commentHelperPrivate": "Your comment goes only to the agency. The public profile shows only the rating."
     },
     "validation": {
       "scoreRequired": "Give a rating from 1 to 5.",

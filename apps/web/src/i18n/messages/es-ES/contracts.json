@@ -448,7 +448,8 @@
     "REVIEW_EDIT_WINDOW_CLOSED": "El plazo para editar esta reseña terminó.",
     "REVIEW_NOT_ELIGIBLE": "No puedes calificar este contrato.",
     "REVIEW_NOT_FOUND": "Reseña no encontrada.",
-    "RATE_LIMIT_EXCEEDED": "Demasiados intentos. Espera un poco e inténtalo de nuevo."
+    "RATE_LIMIT_EXCEEDED": "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
+    "REVIEW_LOCKED_BY_MODERATION": "Esta reseña pasó por la moderación de Ketris y ya no se puede editar."
   },
   "edit": {
     "title": "Editar contrato",
@@ -653,11 +654,13 @@
       "comment": "Comentario (opcional)",
       "commentPlaceholder": "Cuenta qué salió bien o qué puede mejorar en la administración del alquiler.",
       "commentCount": "{count}/{maximum}",
-      "createInfo": "Puedes calificar hasta el {date}. Después de enviar, puedes editar durante 7 días. En el perfil público solo aparece la nota, sin tu nombre.",
+      "createInfo": "Puedes calificar hasta el {date}. Después de enviar, puedes editar durante 7 días. La nota y el comentario aparecen en el perfil público, sin tu nombre.",
       "updateInfo": "Puedes editar esta reseña hasta el {date}.",
       "cancel": "Cancelar",
       "createSubmit": "Enviar reseña",
-      "updateSubmit": "Guardar cambios"
+      "updateSubmit": "Guardar cambios",
+      "commentHelperPublic": "Tu comentario aparece en el perfil público de la inmobiliaria, sin tu nombre.",
+      "commentHelperPrivate": "Tu comentario va solo a la inmobiliaria. En el perfil público solo aparece la nota."
     },
     "validation": {
       "scoreRequired": "Da una nota de 1 a 5.",
