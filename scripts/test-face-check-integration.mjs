@@ -19,6 +19,7 @@ const environment = {
   ...process.env,
   DATABASE_URL: connection.href,
   FACE_CHECK_TEST_DATABASE_URL: connection.href,
+  KETRIS_DISPOSABLE_TEST_DB: '1',
   FACE_CHECK_DATA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
   NEXTAUTH_SECRET: 'face-check-test-only',
   AUTH_TOKEN_SECRET: 'face-check-test-only',

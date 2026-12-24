@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ListTenantPlanOptionsUseCase } from '../../../application/use-cases/list-tenant-plan-options.use-case'
-import { createPlans, createTenants, subscriptionTenant } from '../../fixtures/tenant-subscription'
+import { accessTenant, createPlans, createTenants } from '../../fixtures/tenant-access-plan'
 
 const owner = { actorTenantId: 't1', actorRole: 'OWNER' as const }
 const agent = { actorTenantId: 't1', actorRole: 'AGENT' as const }
@@ -9,7 +9,7 @@ const agent = { actorTenantId: 't1', actorRole: 'AGENT' as const }
 describe('ListTenantPlanOptionsUseCase', () => {
   it('lists the stored plans and marks the plan of the account type', async () => {
     const plans = await new ListTenantPlanOptionsUseCase(
-      createTenants(subscriptionTenant('TRIAL', 'BROKER')),
+      createTenants(accessTenant()),
       createPlans(),
     ).execute(owner)
 
@@ -29,9 +29,7 @@ describe('ListTenantPlanOptionsUseCase', () => {
 
   it('shows the plans only to the account owner', async () => {
     await expect(
-      new ListTenantPlanOptionsUseCase(createTenants(subscriptionTenant()), createPlans()).execute(
-        agent,
-      ),
+      new ListTenantPlanOptionsUseCase(createTenants(accessTenant()), createPlans()).execute(agent),
     ).rejects.toMatchObject({ status: 403 })
   })
 })

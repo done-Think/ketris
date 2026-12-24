@@ -136,6 +136,12 @@
             "nullable": true,
             "description": "ISO 8601. Preenchido quando a situação passa a CANCELED."
           },
+          "accessUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD. Último dia de acesso pago; null quando não há data.",
+            "example": "2027-04-10"
+          },
           "billingExempt": {
             "type": "boolean",
             "description": "true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).",
@@ -155,6 +161,7 @@
           "accountType",
           "status",
           "canceledAt",
+          "accessUntil",
           "billingExempt",
           "createdAt"
         ]
@@ -3033,7 +3040,7 @@
           },
           "password": { "type": "string", "minLength": 1, "example": "trocar-em-desenvolvimento" },
           "tenantId": { "type": "string", "minLength": 1 },
-          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "default": "pt-BR" }
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"] }
         },
         "required": ["email", "password"],
         "additionalProperties": false
@@ -5108,6 +5115,14 @@
         },
         "required": ["accessToken", "refreshToken"]
       },
+      "SaveOwnLocaleRequest": {
+        "type": "object",
+        "properties": {
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US", "es-ES"], "example": "pt-BR" }
+        },
+        "required": ["locale"],
+        "additionalProperties": false
+      },
       "PlanCapacity": {
         "type": "object",
         "properties": {
@@ -5190,7 +5205,7 @@
           "extraUnitPrice": { "type": "number", "example": 9.99 },
           "current": {
             "type": "boolean",
-            "description": "true no plano do tipo de conta do tenant: é o único que ele pode assinar."
+            "description": "true no plano do tipo de conta do tenant: é o único que ele pode pagar."
           }
         },
         "required": [
@@ -5209,32 +5224,66 @@
         },
         "required": ["plans"]
       },
-      "TenantSubscription": {
+      "TenantAccessPlan": {
         "type": "object",
         "properties": {
-          "active": {
-            "type": "boolean",
-            "description": "true quando a conta pode publicar imóveis (conta ACTIVE)."
-          },
-          "status": {
+          "accessUntil": {
             "type": "string",
-            "enum": ["NONE", "PENDING", "ACTIVE"],
-            "description": "NONE: nunca assinou. PENDING: assinatura criada, ainda não paga."
+            "nullable": true,
+            "format": "date",
+            "description": "Último dia de acesso pago (dia de Brasília). null antes do primeiro pagamento.",
+            "example": "2027-01-17"
           },
-          "monthlyPrice": { "type": "number", "nullable": true },
+          "hasAccess": {
+            "type": "boolean",
+            "description": "false quando a conta está SUSPENDED ou quando está ACTIVE com o acesso vencido e não é isenta."
+          },
+          "billingExempt": { "type": "boolean" },
+          "monthlyPrice": {
+            "type": "number",
+            "description": "Preço de 1 mês de acesso no plano do tipo de conta.",
+            "example": 99.99
+          },
           "paymentAvailable": {
             "type": "boolean",
             "description": "false quando o pagamento está desligado ou sem configuração."
+          },
+          "pendingPaymentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id no Asaas da cobrança de 1 mês criada e ainda não paga."
+          },
+          "pendingValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "Valor da cobrança pendente. null sem cobrança pendente.",
+            "example": 99.9
+          },
+          "pendingDueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Vencimento da cobrança pendente (dia de Brasília). null sem cobrança pendente ou sem data.",
+            "example": "2027-04-10"
           }
         },
-        "required": ["active", "status", "monthlyPrice", "paymentAvailable"]
+        "required": [
+          "accessUntil",
+          "hasAccess",
+          "billingExempt",
+          "monthlyPrice",
+          "paymentAvailable",
+          "pendingPaymentId",
+          "pendingValue",
+          "pendingDueDate"
+        ]
       },
-      "TenantSubscriptionResponse": {
+      "TenantAccessPlanResponse": {
         "type": "object",
-        "properties": { "subscription": { "$ref": "#/components/schemas/TenantSubscription" } },
-        "required": ["subscription"]
+        "properties": { "accessPlan": { "$ref": "#/components/schemas/TenantAccessPlan" } },
+        "required": ["accessPlan"]
       },
-      "SubscriptionPix": {
+      "AccessPaymentPix": {
         "type": "object",
         "nullable": true,
         "properties": {
@@ -5246,9 +5295,9 @@
           "expirationDate": { "type": "string" }
         },
         "required": ["paymentId", "value", "dueDate", "encodedImage", "payload", "expirationDate"],
-        "description": "null no cartão ou enquanto o Asaas ainda não gerou a mensalidade."
+        "description": "null no cartão."
       },
-      "SubscriptionCardCheckout": {
+      "AccessPaymentCheckout": {
         "type": "object",
         "nullable": true,
         "properties": {
@@ -5261,29 +5310,28 @@
           }
         },
         "required": ["paymentId", "value", "dueDate", "url"],
-        "description": "null no Pix ou enquanto o Asaas ainda não gerou a mensalidade."
+        "description": "null no Pix."
       },
-      "StartTenantSubscriptionResponse": {
+      "StartAccessPaymentResponse": {
         "type": "object",
         "properties": {
-          "subscription": { "$ref": "#/components/schemas/TenantSubscription" },
-          "pix": { "$ref": "#/components/schemas/SubscriptionPix" },
-          "cardCheckout": { "$ref": "#/components/schemas/SubscriptionCardCheckout" }
+          "pix": { "$ref": "#/components/schemas/AccessPaymentPix" },
+          "cardCheckout": { "$ref": "#/components/schemas/AccessPaymentCheckout" }
         },
-        "required": ["subscription", "pix", "cardCheckout"]
+        "required": ["pix", "cardCheckout"]
       },
-      "StartTenantSubscriptionRequest": {
+      "StartAccessPaymentRequest": {
         "type": "object",
         "properties": { "paymentMethod": { "type": "string", "enum": ["PIX", "CREDIT_CARD"] } },
         "required": ["paymentMethod"],
         "additionalProperties": false
       },
-      "SubscriptionWebhookResponse": {
+      "AccessPaymentWebhookResponse": {
         "type": "object",
         "properties": { "received": { "type": "boolean", "enum": [true] } },
         "required": ["received"]
       },
-      "SubscriptionWebhookEvent": {
+      "AccessPaymentWebhookEvent": {
         "type": "object",
         "properties": {
           "event": { "type": "string", "minLength": 1 },
@@ -5292,7 +5340,10 @@
             "nullable": true,
             "properties": {
               "id": { "type": "string", "minLength": 1 },
-              "subscription": { "type": "string", "nullable": true }
+              "billingType": { "type": "string", "nullable": true },
+              "clientPaymentDate": { "type": "string", "nullable": true, "example": "2027-03-08" },
+              "paymentDate": { "type": "string", "nullable": true, "example": "2027-03-08" },
+              "confirmedDate": { "type": "string", "nullable": true, "example": "2027-03-08" }
             },
             "required": ["id"]
           }
@@ -5316,10 +5367,15 @@
               },
               "suspended": {
                 "type": "boolean",
-                "description": "true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só acessam o plano até o pagamento ser confirmado."
+                "description": "true quando a conta não tem acesso pago (SUSPENDED ou data de acesso vencida): dono e corretores só acessam o plano até o pagamento ser confirmado."
+              },
+              "accessUntil": {
+                "type": "string",
+                "nullable": true,
+                "description": "YYYY-MM-DD: último dia de acesso pago; null sem data."
               }
             },
-            "required": ["trialEndsAt", "trialExpired", "suspended"]
+            "required": ["trialEndsAt", "trialExpired", "suspended", "accessUntil"]
           }
         },
         "required": ["access"]
@@ -8864,6 +8920,52 @@
         ]
       }
     },
+    "/auth/me/locale": {
+      "put": {
+        "tags": ["Auth"],
+        "summary": "Guarda o idioma ativo do próprio usuário autenticado",
+        "description": "Chamada quando a pessoa troca o idioma do app. O idioma guardado é usado nos e-mails enviados pela plataforma, como o aviso da mensalidade. O login também guarda o idioma ativo.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SaveOwnLocaleRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Idioma guardado." },
+          "400": {
+            "description": "Corpo da requisição inválido ou idioma não suportado (falha de validação Zod).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Access token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        },
+        "operationId": "putAuthMeLocale",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ketris-Api-Version",
+            "required": true,
+            "schema": { "type": "string", "enum": ["3"] },
+            "description": "Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação."
+          }
+        ]
+      }
+    },
     "/auth/email-verification-codes": {
       "post": {
         "tags": ["Auth"],
@@ -9290,7 +9392,7 @@
         "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
-            "description": "Os planos da plataforma. Só o plano com `current: true` pode ser assinado.",
+            "description": "Os planos da plataforma. Só o plano com `current: true` pode ser pago.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/TenantPlanOptionsResponse" }
@@ -9331,14 +9433,14 @@
     "/tenants/current/subscription": {
       "get": {
         "tags": ["Platform"],
-        "summary": "Situação da assinatura do Ketris da própria conta (só OWNER)",
+        "summary": "Acesso pago do Ketris da própria conta (só OWNER)",
         "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
-            "description": "Se a conta pode publicar e se o pagamento está disponível.",
+            "description": "Até quando a conta tem acesso pago, o preço de 1 mês, a cobrança pendente e se o pagamento está disponível.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TenantSubscriptionResponse" }
+                "schema": { "$ref": "#/components/schemas/TenantAccessPlanResponse" }
               }
             }
           },
@@ -9349,7 +9451,13 @@
             }
           },
           "403": {
-            "description": "Só o dono da conta (OWNER) vê a assinatura.",
+            "description": "Só o dono da conta (OWNER) vê o acesso pago.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -9374,22 +9482,22 @@
       },
       "post": {
         "tags": ["Platform"],
-        "summary": "Assina o plano do tipo de conta com Pix ou cartão (só OWNER)",
-        "description": "Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta só fica ativa quando o webhook do Asaas confirma o pagamento.",
+        "summary": "Paga 1 mês de acesso com Pix ou cartão (só OWNER)",
+        "description": "Cria uma cobrança avulsa no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. Repetir o pedido reaproveita a cobrança pendente com o mesmo valor, também ao trocar Pix e cartão. Se o preço mudou ou a cobrança não está mais aberta, ela é cancelada e outra é criada. Pagar com o acesso ainda válido é permitido. O acesso só aumenta quando o webhook do Asaas confirma o pagamento.",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/StartTenantSubscriptionRequest" }
+              "schema": { "$ref": "#/components/schemas/StartAccessPaymentRequest" }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade.",
+            "description": "O Pix ou a página do cartão da cobrança de 1 mês.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/StartTenantSubscriptionResponse" }
+                "schema": { "$ref": "#/components/schemas/StartAccessPaymentResponse" }
               }
             }
           },
@@ -9406,7 +9514,7 @@
             }
           },
           "403": {
-            "description": "Só o dono da conta (OWNER) assina.",
+            "description": "Só o dono da conta (OWNER) paga.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -9418,7 +9526,7 @@
             }
           },
           "409": {
-            "description": "A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
+            "description": "A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Ou o pagamento de 1 mês está em análise no Asaas (ACCESS_PAYMENT_IN_ANALYSIS). Ou a cobrança pendente mudou ao mesmo tempo por outra requisição (ACCESS_PAYMENT_CHANGED); tente de novo. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -9457,8 +9565,8 @@
     "/platform/webhooks/asaas": {
       "post": {
         "tags": ["Platform"],
-        "summary": "Webhook do Asaas para a assinatura do Ketris",
-        "description": "Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Uma conta atrasada (SUSPENDED) volta a ACTIVE e as faturas internas vencidas ficam pagas. Outros eventos, pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.",
+        "summary": "Webhook do Asaas para o acesso pago do Ketris",
+        "description": "Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma cobrança pendente de 1 mês do Ketris aumenta o acesso da conta em 1 mês e passa a conta de TRIAL para ACTIVE. Uma conta SUSPENDED ou CANCELED ganha o mês, mas não muda de situação. Outros eventos, cobranças que não são do Ketris e reenvios respondem 200 sem mudar nada.",
         "parameters": [
           {
             "schema": { "type": "string" },
@@ -9470,7 +9578,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/SubscriptionWebhookEvent" }
+              "schema": { "$ref": "#/components/schemas/AccessPaymentWebhookEvent" }
             }
           }
         },
@@ -9479,7 +9587,7 @@
             "description": "Evento recebido.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/SubscriptionWebhookResponse" }
+                "schema": { "$ref": "#/components/schemas/AccessPaymentWebhookResponse" }
               }
             }
           },

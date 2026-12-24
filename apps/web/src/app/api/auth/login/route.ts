@@ -12,6 +12,7 @@ import {
   TooManyLoginAttemptsError,
 } from '@server/auth/domain/errors'
 import { startEmailVerification } from '@server/auth/application/start-email-verification'
+import { defaultLocale } from '@/i18n/routing'
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const body = await parseJsonBody(request, loginRequestSchema)
@@ -26,7 +27,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     if (error instanceof EmailNotVerifiedError && error.verification) {
       return NextResponse.json(
         await startEmailVerification(
-          { ...error.verification, locale: body.locale },
+          { ...error.verification, locale: body.locale ?? defaultLocale },
           authContainer.requestSignupVerificationUseCase,
         ),
       )

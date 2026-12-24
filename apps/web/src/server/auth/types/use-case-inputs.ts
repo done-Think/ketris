@@ -8,6 +8,11 @@ export interface ApproveUserMembershipInput {
   userId: string
 }
 
+export interface SaveOwnLocaleInput {
+  userId: string
+  locale: AppLocale
+}
+
 export interface ChangeOwnPasswordInput {
   userId: string
   currentPassword: string
@@ -51,6 +56,7 @@ export interface LoginInput {
   email: string
   password: string
   tenantId?: string
+  locale?: AppLocale
 }
 
 export interface LogoutInput {

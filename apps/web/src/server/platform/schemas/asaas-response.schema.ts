@@ -6,32 +6,17 @@ export const asaasCustomerListSchema = z.object({
 
 export const asaasResourceSchema = z.object({ id: z.string().min(1) })
 
-export const asaasSubscriptionSchema = z.object({
+export const asaasPaymentSchema = z.object({
   id: z.string().min(1),
   status: z.string(),
-  deleted: z.boolean().nullish(),
-})
-
-export const asaasSubscriptionListSchema = z.object({
-  data: z.array(
-    z.object({
-      id: z.string().min(1),
-      status: z.string(),
-      externalReference: z.string().nullish(),
-    }),
-  ),
-})
-
-export const asaasSubscriptionPaymentListSchema = z.object({
-  data: z.array(
-    z.object({
-      id: z.string().min(1),
-      status: z.string(),
-      value: z.number(),
-      dueDate: z.string(),
-      invoiceUrl: z.string().startsWith('https://'),
-    }),
-  ),
+  deleted: z.boolean().optional(),
+  value: z.number(),
+  dueDate: z.string(),
+  invoiceUrl: z.string().startsWith('https://'),
+  billingType: z.string().nullish(),
+  clientPaymentDate: z.string().nullish(),
+  paymentDate: z.string().nullish(),
+  confirmedDate: z.string().nullish(),
 })
 
 export const asaasPixQrCodeSchema = z.object({

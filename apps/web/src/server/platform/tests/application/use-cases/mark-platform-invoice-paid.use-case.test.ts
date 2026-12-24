@@ -27,6 +27,7 @@ function tenant(status: TenantStatus): PlatformTenant {
     accountType: 'AGENCY',
     status,
     canceledAt: null,
+    accessUntil: null,
     billingExempt: false,
     createdAt,
   }
@@ -70,10 +71,6 @@ function createUseCase({
   }
   const subscriptions: PlatformSubscriptionRepository = {
     findTrialsEndingBetween: vi.fn(),
-    findBilledTenantIds: vi.fn(),
-    createInvoices: vi.fn(),
-    findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
-    suspendForNonpayment: vi.fn(),
     findInvoice: vi.fn().mockResolvedValue(invoice),
     markInvoicePaid: vi
       .fn()

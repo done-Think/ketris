@@ -13,7 +13,9 @@ import type { CodeAttemptLimiter } from '../../../application/ports/code-attempt
 import type { PasswordHasher } from '../../../application/ports/password-hasher.port'
 import type { RefreshTokenRepository } from '../../../application/ports/refresh-token-repository.port'
 import type { TokenService } from '../../../application/ports/token-service.port'
+import type { UserLocaleRepository } from '../../../application/ports/user-locale-repository.port'
 import type { UserRepository } from '../../../application/ports/user-repository.port'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 import { LoginUseCase } from '../../../application/use-cases/login.use-case'
 
 const user: User = {
@@ -70,7 +72,18 @@ function createDeps(overrides?: {
     recordFailure: vi.fn<CodeAttemptLimiter['recordFailure']>().mockResolvedValue(undefined),
   }
 
-  return { userRepository, passwordHasher, tokenService, refreshTokenRepository, attempts }
+  const locales: UserLocaleRepository = { saveLocale: vi.fn().mockResolvedValue(undefined) }
+  const failures = { report: vi.fn<FailureReporter['report']>() }
+
+  return {
+    userRepository,
+    passwordHasher,
+    tokenService,
+    refreshTokenRepository,
+    attempts,
+    locales,
+    failures,
+  }
 }
 
 function buildUseCase(deps: ReturnType<typeof createDeps>): LoginUseCase {
@@ -80,6 +93,8 @@ function buildUseCase(deps: ReturnType<typeof createDeps>): LoginUseCase {
     deps.tokenService,
     deps.refreshTokenRepository,
     deps.attempts,
+    deps.locales,
+    deps.failures,
   )
 }
 
@@ -131,6 +146,48 @@ describe('LoginUseCase failure budget per account', () => {
     ).rejects.toMatchObject({ code: 'TENANT_SELECTION_REQUIRED' })
 
     expect(deps.attempts.recordFailure).not.toHaveBeenCalled()
+  })
+})
+
+describe('LoginUseCase locale', () => {
+  it('stores the active app locale of the user at login', async () => {
+    const deps = createDeps()
+
+    await buildUseCase(deps).execute({ email: user.email, password: 'correct', locale: 'es-ES' })
+
+    expect(deps.locales.saveLocale).toHaveBeenCalledWith('user-1', 'es-ES')
+  })
+
+  it('does not store a locale when the login fails or no locale is given', async () => {
+    const failing = createDeps({ compare: vi.fn().mockResolvedValue(false) })
+    await expect(
+      buildUseCase(failing).execute({ email: user.email, password: 'wrong', locale: 'en-US' }),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError)
+    const withoutLocale = createDeps()
+    await buildUseCase(withoutLocale).execute({ email: user.email, password: 'correct' })
+
+    expect(failing.locales.saveLocale).not.toHaveBeenCalled()
+    expect(withoutLocale.locales.saveLocale).not.toHaveBeenCalled()
+  })
+
+  it('login succeeds when saving the locale fails', async () => {
+    const deps = createDeps()
+    const failure = new Error('database down')
+    vi.mocked(deps.locales.saveLocale).mockRejectedValueOnce(failure)
+
+    const session = await buildUseCase(deps).execute({
+      email: user.email,
+      password: 'correct',
+      locale: 'en-US',
+    })
+
+    expect(session.accessToken).toBe('jwt-fake')
+    expect(deps.failures.report).toHaveBeenCalledWith({
+      module: 'auth',
+      operation: 'save_login_locale',
+      level: 'warning',
+      error: failure,
+    })
   })
 })
 

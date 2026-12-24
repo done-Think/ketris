@@ -743,7 +743,8 @@
     "alerts": {
       "nearLimit": "Sua conta está perto do limite do plano: {remaining, plural, =0 {nenhuma vaga} one {resta # vaga} other {restam # vagas}} de {unit, select, PROPERTIES {imóveis} other {corretores}}.",
       "limitBlocked": "A conta atingiu o limite de {unit, select, PROPERTIES {imóveis} other {corretores}} do plano. Novos cadastros ficam bloqueados.",
-      "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade."
+      "limitOverage": "A conta passou do incluído no plano. Cada {unit, select, PROPERTIES {imóvel} other {corretor}} extra entra na mensalidade.",
+      "accessExpiring": "{days, plural, =0 {Seu acesso vence hoje} one {Seu acesso vence em # dia} other {Seu acesso vence em # dias}}"
     },
     "options": {
       "title": "Planos do Ketris",
@@ -756,14 +757,31 @@
       "loadError": "Não foi possível carregar os planos."
     },
     "subscription": {
-      "active": "Assinatura ativa. Você já pode publicar seus imóveis.",
+      "active": "Acesso até {date}",
       "paymentUnavailable": "O pagamento está indisponível no momento. Seus rascunhos continuam salvos. Tente de novo mais tarde.",
-      "pending": "Assinatura aguardando o pagamento.",
-      "required": "Assine o plano do seu tipo de conta para publicar imóveis depois do teste grátis. Seus rascunhos continuam salvos.",
+      "pending": "Pagamento aguardando confirmação.",
+      "required": "Pague 1 mês para publicar imóveis depois do teste grátis. Seus rascunhos continuam salvos.",
       "backToProperty": "Voltar ao imóvel",
-      "startError": "Não foi possível iniciar a assinatura. Tente de novo.",
+      "startError": "Não foi possível iniciar o pagamento. Tente de novo.",
       "gatewayFailed": "O provedor de pagamento não respondeu. Tente de novo em alguns minutos.",
-      "payerIncomplete": "Para assinar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta."
+      "payerIncomplete": "Para pagar, cadastre o CPF ou o CNPJ e o e-mail do responsável pela conta.",
+      "paymentInAnalysis": "Seu pagamento está em análise. Aguarde a confirmação.",
+      "paymentChanged": "A cobrança foi atualizada. Tente pagar de novo."
+    },
+    "pendingCharge": "Seu plano: {value}, vence em {date}",
+    "trialLastDay": {
+      "title": "Seu teste grátis termina hoje",
+      "message": "Pague 1 mês para continuar usando o Ketris sem interrupção. Você pode fechar esta janela e seguir usando o Ketris até o fim do teste.",
+      "keepUsing": "Continuar no teste"
+    },
+    "chargeEmail": {
+      "title": "Sua mensalidade do Ketris",
+      "greeting": "Olá, {name}.",
+      "summary": "Seu plano: {value}, vence em {date}",
+      "instructions": "Abra o seu plano no Ketris e pague com Pix ou cartão até o vencimento para continuar usando o Ketris sem interrupção.",
+      "payNow": "Pagar agora",
+      "noDebt": "Se o pagamento não for feito, a cobrança é cancelada no dia seguinte ao vencimento e o acesso fica pausado até você pagar 1 mês. Não fica dívida.",
+      "team": "Equipe Ketris"
     },
     "card": {
       "title": "Mensalidade no cartão: {value}",
@@ -783,20 +801,18 @@
     },
     "summary": {
       "title": "Meu plano",
-      "activate": "Ativar",
       "change": "Alterar",
       "statuses": {
         "EXEMPT": "Isenta",
-        "ACTIVE": "Ativo",
-        "OVERDUE": "Atrasada",
-        "PENDING": "Pendente",
         "TRIAL": "Em teste",
-        "EXPIRED": "Offline",
-        "REQUIRED": "Offline"
+        "ACTIVE": "Ativo até {date}",
+        "EXPIRING": "Ativo até {date}",
+        "OVERDUE": "Vencido em {date}",
+        "OVERDUE_NO_DATE": "Vencido"
       }
     },
     "activation": {
-      "title": "Ativar plano",
+      "title": "Pagar 1 mês",
       "close": "Fechar"
     },
     "hero": {
@@ -804,31 +820,32 @@
         "title": "Conta isenta",
         "message": "Esta conta é isenta de cobrança: não recebe fatura, não é bloqueada e não tem limite do plano."
       },
-      "ACTIVE": {
-        "title": "Seu plano está ativo",
-        "message": "Sua assinatura está em dia. Você já pode publicar seus imóveis."
-      },
-      "OVERDUE": {
-        "title": "Seu pagamento está atrasado",
-        "message": "Pague a mensalidade para voltar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
-      },
-      "PENDING": {
-        "title": "Falta só o pagamento",
-        "message": "Assim que o pagamento for confirmado, seu plano fica ativo. Esta página atualiza sozinha."
-      },
       "TRIAL": {
         "title": "Você está no teste grátis",
-        "message": "O teste vai até {date}. Ative o plano antes dessa data para continuar usando o Ketris."
+        "message": "O teste vai até {date}. Pague 1 mês antes dessa data para continuar usando o Ketris."
       },
-      "EXPIRED": {
+      "ACTIVE": {
+        "title": "Seu plano está ativo",
+        "message": "Acesso até {date}. Você pode pagar 1 mês a qualquer momento: o mês pago é somado ao seu acesso."
+      },
+      "EXPIRING": {
+        "title": "Seu acesso está perto de vencer",
+        "message": "Acesso até {date}. Pague 1 mês para continuar usando o Ketris sem interrupção."
+      },
+      "OVERDUE": {
+        "title": "Seu acesso venceu",
+        "message": "Pague 1 mês para voltar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
+      },
+      "OVERDUE_EXPIRED": {
+        "title": "Seu acesso venceu",
+        "message": "Seu acesso venceu em {date}. Pague 1 mês para voltar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
+      },
+      "TRIAL_ENDED": {
         "title": "Seu teste grátis terminou",
-        "message": "O teste terminou em {date}. Ative o plano para voltar a usar o Ketris."
-      },
-      "REQUIRED": {
-        "title": "Ative o seu plano",
-        "message": "Assine o plano do seu tipo de conta para publicar imóveis no Ketris."
+        "message": "Seu teste grátis terminou em {date}. Pague 1 mês para começar a usar o Ketris. Assim que o pagamento for confirmado, a conta é liberada."
       }
-    }
+    },
+    "payOneMonth": "Pagar 1 mês"
   },
   "team": {
     "title": "Equipe de Corretores",
@@ -1038,15 +1055,15 @@
     "other": "Outra"
   },
   "overdueAccount": {
-    "title": "Pagamento em atraso",
+    "title": "Acesso vencido",
     "ownerMessage": "O pagamento da sua conta está atrasado. Seus dados estão guardados e voltam assim que o pagamento for confirmado.",
-    "memberMessage": "A conta está com o pagamento pendente. Fale com o dono da conta para regularizar.",
+    "expiredMessage": "Seu acesso venceu em {date}. Seus dados estão guardados e voltam assim que o pagamento for confirmado.",
+    "memberMessage": "O acesso da conta venceu. Fale com o dono da conta para liberar o acesso.",
     "dataSafe": "Seus imóveis, contatos e contratos continuam salvos.",
     "memberTitle": "Quem pode pagar",
     "memberHint": "Só o dono da conta pode pagar a mensalidade. Assim que o pagamento for confirmado, você volta a usar o Ketris normalmente.",
     "profile": "Meu perfil",
-    "exemptHint": "Esta conta é isenta de cobrança. Fale com a equipe Ketris para liberar o acesso.",
-    "payNow": "Pagar agora",
+    "payNow": "Pagar 1 mês",
     "signOut": "Sair"
   },
   "trialExpired": {

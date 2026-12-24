@@ -165,6 +165,7 @@ export const apiExpiredTrialAccess: ApiTenantAccess = {
   trialEndsAt: '2026-12-10T15:00:00.000Z',
   trialExpired: true,
   suspended: false,
+  accessUntil: null,
 }
 
 export const apiAgencyOnboarding: ApiAgencyOnboarding = {
@@ -205,10 +206,14 @@ export const apiTenantPlanOptions: ApiTenantPlanOption[] = [
 ]
 
 export const apiTrialSubscription: ApiTenantSubscription = {
-  active: false,
-  status: 'NONE',
-  monthlyPrice: null,
+  accessUntil: null,
+  hasAccess: true,
+  billingExempt: false,
+  monthlyPrice: 49.99,
   paymentAvailable: true,
+  pendingPaymentId: null,
+  pendingValue: null,
+  pendingDueDate: null,
 }
 
 export const apiSubscriptionCardCheckout: ApiSubscriptionCardCheckout = {

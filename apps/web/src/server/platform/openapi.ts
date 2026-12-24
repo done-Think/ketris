@@ -29,13 +29,13 @@ import {
 } from './schemas/platform-plan.schema'
 import { platformFinanceResponseSchema } from './schemas/platform-finance.schema'
 import {
-  startTenantSubscriptionRequestSchema,
-  startTenantSubscriptionResponseSchema,
-  subscriptionWebhookEventSchema,
-  subscriptionWebhookResponseSchema,
+  accessPaymentWebhookEventSchema,
+  accessPaymentWebhookResponseSchema,
+  startAccessPaymentRequestSchema,
+  startAccessPaymentResponseSchema,
+  tenantAccessPlanResponseSchema,
   tenantPlanOptionsResponseSchema,
-  tenantSubscriptionResponseSchema,
-} from './schemas/tenant-subscription.schema'
+} from './schemas/tenant-access-plan.schema'
 import {
   listTenantInvoicesResponseSchema,
   markPlatformInvoicePaidResponseSchema,
@@ -112,7 +112,7 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
     security: [{ bearerAuth: [] }],
     responses: {
       200: {
-        description: 'Os planos da plataforma. Só o plano com `current: true` pode ser assinado.',
+        description: 'Os planos da plataforma. Só o plano com `current: true` pode ser pago.',
         content: { 'application/json': { schema: tenantPlanOptionsResponseSchema } },
       },
       401: {
@@ -130,19 +130,25 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
     method: 'get',
     path: '/tenants/current/subscription',
     tags: ['Platform'],
-    summary: 'Situação da assinatura do Ketris da própria conta (só OWNER)',
+    summary: 'Acesso pago do Ketris da própria conta (só OWNER)',
     security: [{ bearerAuth: [] }],
     responses: {
       200: {
-        description: 'Se a conta pode publicar e se o pagamento está disponível.',
-        content: { 'application/json': { schema: tenantSubscriptionResponseSchema } },
+        description:
+          'Até quando a conta tem acesso pago, o preço de 1 mês, a cobrança pendente e se o ' +
+          'pagamento está disponível.',
+        content: { 'application/json': { schema: tenantAccessPlanResponseSchema } },
       },
       401: {
         description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       403: {
-        description: 'Só o dono da conta (OWNER) vê a assinatura.',
+        description: 'Só o dono da conta (OWNER) vê o acesso pago.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description: 'A conta não tem plano cadastrado (PLATFORM_PLAN_NOT_FOUND).',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },
@@ -152,22 +158,24 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
     method: 'post',
     path: '/tenants/current/subscription',
     tags: ['Platform'],
-    summary: 'Assina o plano do tipo de conta com Pix ou cartão (só OWNER)',
+    summary: 'Paga 1 mês de acesso com Pix ou cartão (só OWNER)',
     description:
-      'Cria a assinatura mensal no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, ' +
+      'Cria uma cobrança avulsa no Asaas com o `monthlyPrice` do plano e vencimento hoje. No Pix, ' +
       'devolve o QR Code. No cartão, devolve a página do Asaas onde a pessoa digita o cartão. ' +
-      'Repetir o pedido reaproveita a assinatura pendente e troca a forma de pagamento. A conta ' +
-      'só fica ativa quando o webhook do Asaas confirma o pagamento.',
+      'Repetir o pedido reaproveita a cobrança pendente com o mesmo valor, também ao trocar Pix e ' +
+      'cartão. Se o preço mudou ou a cobrança não está mais aberta, ela é cancelada e outra é ' +
+      'criada. Pagar com o acesso ainda válido é permitido. O acesso só aumenta quando o webhook ' +
+      'do Asaas confirma o pagamento.',
     security: [{ bearerAuth: [] }],
     request: {
       body: {
-        content: { 'application/json': { schema: startTenantSubscriptionRequestSchema } },
+        content: { 'application/json': { schema: startAccessPaymentRequestSchema } },
       },
     },
     responses: {
       200: {
-        description: 'Assinatura pendente e o Pix ou a página do cartão da primeira mensalidade.',
-        content: { 'application/json': { schema: startTenantSubscriptionResponseSchema } },
+        description: 'O Pix ou a página do cartão da cobrança de 1 mês.',
+        content: { 'application/json': { schema: startAccessPaymentResponseSchema } },
       },
       400: {
         description: 'Forma de pagamento ausente ou desconhecida.',
@@ -178,7 +186,7 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       403: {
-        description: 'Só o dono da conta (OWNER) assina.',
+        description: 'Só o dono da conta (OWNER) paga.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       404: {
@@ -187,8 +195,9 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
       },
       409: {
         description:
-          'A assinatura já está ativa (SUBSCRIPTION_ALREADY_ACTIVE) ou a conta é isenta de cobrança ' +
-          '(SUBSCRIPTION_BILLING_EXEMPT).',
+          'A conta é isenta de cobrança (SUBSCRIPTION_BILLING_EXEMPT). Ou o pagamento de 1 mês ' +
+          'está em análise no Asaas (ACCESS_PAYMENT_IN_ANALYSIS). Ou a cobrança pendente mudou ' +
+          'ao mesmo tempo por outra requisição (ACCESS_PAYMENT_CHANGED); tente de novo.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
       422: {
@@ -211,20 +220,20 @@ export function registerPlatformOpenApi(registry: OpenAPIRegistry): void {
     method: 'post',
     path: '/platform/webhooks/asaas',
     tags: ['Platform'],
-    summary: 'Webhook do Asaas para a assinatura do Ketris',
+    summary: 'Webhook do Asaas para o acesso pago do Ketris',
     description:
       'Autenticado pelo header `asaas-access-token`. `PAYMENT_RECEIVED` ou `PAYMENT_CONFIRMED` de uma ' +
-      'mensalidade ativa a assinatura e passa a conta de TRIAL para ACTIVE. Uma conta atrasada ' +
-      '(SUSPENDED) volta a ACTIVE e as faturas internas vencidas ficam pagas. Outros eventos, ' +
-      'pagamentos sem assinatura e reenvios respondem 200 sem mudar nada.',
+      'cobrança pendente de 1 mês do Ketris aumenta o acesso da conta em 1 mês e passa a conta de ' +
+      'TRIAL para ACTIVE. Uma conta SUSPENDED ou CANCELED ganha o mês, mas não muda de situação. ' +
+      'Outros eventos, cobranças que não são do Ketris e reenvios respondem 200 sem mudar nada.',
     request: {
       headers: z.object({ 'asaas-access-token': z.string() }),
-      body: { content: { 'application/json': { schema: subscriptionWebhookEventSchema } } },
+      body: { content: { 'application/json': { schema: accessPaymentWebhookEventSchema } } },
     },
     responses: {
       200: {
         description: 'Evento recebido.',
-        content: { 'application/json': { schema: subscriptionWebhookResponseSchema } },
+        content: { 'application/json': { schema: accessPaymentWebhookResponseSchema } },
       },
       400: {
         description: 'Corpo inválido.',

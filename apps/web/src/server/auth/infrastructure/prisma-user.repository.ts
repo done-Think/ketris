@@ -27,6 +27,7 @@ const tenantAccessSelect = {
   accountType: true,
   cnpj: true,
   trialEndsAt: true,
+  accessUntil: true,
   billingExempt: true,
 } as const
 
@@ -63,6 +64,7 @@ function toDomainUser(user: PrismaUserRecord): User {
     tenantName: user.tenant.name,
     tenantSlug: user.tenant.slug,
     tenantTrialEndsAt: user.tenant.trialEndsAt,
+    tenantAccessUntil: user.tenant.accessUntil,
     tenantBillingExempt: user.tenant.billingExempt,
   }
 }

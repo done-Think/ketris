@@ -6,14 +6,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LanguageSelector } from '@shared/components/layout/LanguageSelector'
 import { theme } from '@shared/theme/theme'
 
-const { state, replace } = vi.hoisted(() => ({
+const { state, replace, saveUserLocale } = vi.hoisted(() => ({
   state: {
     pathname: '/',
     params: {} as Record<string, string | string[]>,
     search: '',
   },
   replace: vi.fn(),
+  saveUserLocale: vi.fn().mockResolvedValue(undefined),
 }))
+
+vi.mock('@shared/lib/api/save-user-locale', () => ({ saveUserLocale }))
 
 vi.mock('@/i18n/navigation', async () => ({
   ...(await vi.importActual<typeof import('@/i18n/navigation')>('@/i18n/navigation')),
@@ -26,11 +29,11 @@ vi.mock('next/navigation', async () => ({
   useRouter: () => ({ replace }),
 }))
 
-async function selectLanguage(name: string) {
+async function selectLanguage(name: string, persistLocale = false) {
   const user = setupUser()
   render(
     <ThemeProvider theme={theme}>
-      <LanguageSelector variant="header" />
+      <LanguageSelector variant="header" persistLocale={persistLocale} />
     </ThemeProvider>,
   )
   await user.click(screen.getByRole('button', { name: 'BR' }))
@@ -79,5 +82,18 @@ describe('LanguageSelector route preservation', () => {
     expect(replace).toHaveBeenCalledTimes(1)
 
     expect(replace).toHaveBeenCalledWith('/en/brokers/broker-1')
+  })
+
+  it('saves the picked language for a signed-in user', async () => {
+    await selectLanguage('Espanhol', true)
+
+    expect(saveUserLocale).toHaveBeenCalledWith('es-ES')
+    expect(replace).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not save the language of a visitor', async () => {
+    await selectLanguage('Espanhol')
+
+    expect(saveUserLocale).not.toHaveBeenCalled()
   })
 })

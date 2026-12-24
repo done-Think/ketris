@@ -35,7 +35,7 @@ describe('HiddenWhileOverdue', () => {
     async (role) => {
       mocks.role = role
       vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
-        access: { trialEndsAt: null, trialExpired: false, suspended: true },
+        access: { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null },
       })
       renderCard()
 
@@ -46,7 +46,7 @@ describe('HiddenWhileOverdue', () => {
 
   it('shows the content once the access says the account is not overdue', async () => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
-      access: { trialEndsAt: null, trialExpired: false, suspended: false },
+      access: { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null },
     })
     renderCard()
 

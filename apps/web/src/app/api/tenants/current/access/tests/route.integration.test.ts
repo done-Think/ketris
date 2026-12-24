@@ -20,6 +20,7 @@ describe('GET /api/tenants/current/access (integration)', () => {
     trialEndsAt: Date | null,
     role: UserRole,
     billingExempt = false,
+    accessUntil: Date | null = null,
   ) {
     const tenant = await prisma.tenant.create({
       data: {
@@ -27,6 +28,7 @@ describe('GET /api/tenants/current/access (integration)', () => {
         slug: `current-access-${randomUUID()}`,
         status,
         trialEndsAt,
+        accessUntil,
         billingExempt,
       },
     })
@@ -70,18 +72,29 @@ describe('GET /api/tenants/current/access (integration)', () => {
 
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual({
-        access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: true, suspended: false },
+        access: {
+          trialEndsAt: trialEndsAt.toISOString(),
+          trialExpired: true,
+          suspended: false,
+          accessUntil: null,
+        },
       })
     }
   })
 
   it('does not block a running trial or an active account', async () => {
     const running = await get(await tokenFor('TRIAL', new Date(Date.now() + DAY_IN_MS), 'OWNER'))
-    const active = await get(await tokenFor('ACTIVE', null, 'OWNER'))
+    const accessUntil = new Date('2999-01-15T00:00:00.000Z')
+    const active = await get(await tokenFor('ACTIVE', null, 'OWNER', false, accessUntil))
 
     expect((await running.json()).access.trialExpired).toBe(false)
     expect(await active.json()).toEqual({
-      access: { trialEndsAt: null, trialExpired: false, suspended: false },
+      access: {
+        trialEndsAt: null,
+        trialExpired: false,
+        suspended: false,
+        accessUntil: '2999-01-15',
+      },
     })
   })
 
@@ -90,7 +103,12 @@ describe('GET /api/tenants/current/access (integration)', () => {
     const response = await get(await tokenFor('TRIAL', trialEndsAt, 'OWNER', true))
 
     expect(await response.json()).toEqual({
-      access: { trialEndsAt: trialEndsAt.toISOString(), trialExpired: false, suspended: false },
+      access: {
+        trialEndsAt: trialEndsAt.toISOString(),
+        trialExpired: false,
+        suspended: false,
+        accessUntil: null,
+      },
     })
   })
 
@@ -99,6 +117,17 @@ describe('GET /api/tenants/current/access (integration)', () => {
 
     expect(response.status).toBe(200)
     expect((await response.json()).access).toMatchObject({ suspended: true, trialExpired: false })
+  })
+
+  it('marks an active account whose access date passed as suspended', async () => {
+    const response = await get(
+      await tokenFor('ACTIVE', null, 'OWNER', false, new Date('2020-01-31T00:00:00.000Z')),
+    )
+
+    expect((await response.json()).access).toMatchObject({
+      suspended: true,
+      accessUntil: '2020-01-31',
+    })
   })
 
   it('responds 401 without a token', async () => {

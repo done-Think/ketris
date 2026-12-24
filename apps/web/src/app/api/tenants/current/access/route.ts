@@ -12,5 +12,10 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     actorTenantId: actor.tenantId,
   })
 
-  return NextResponse.json({ access }, { status: 200 })
+  return NextResponse.json(
+    {
+      access: { ...access, accessUntil: access.accessUntil?.toISOString().slice(0, 10) ?? null },
+    },
+    { status: 200 },
+  )
 })

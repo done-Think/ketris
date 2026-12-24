@@ -11,6 +11,7 @@ import { Suspense, useState } from 'react'
 import { getCurrentRouteHref, getLocaleChangePathname } from '@/i18n/current-route'
 import { usePathname } from '@/i18n/navigation'
 import { syncClientLocaleCookie } from '@/i18n/locale-cookie'
+import { saveUserLocale } from '@shared/lib/api/save-user-locale'
 import type { AppLocale } from '@/i18n/types/locale.types'
 import { componentText } from '@shared/theme/tokens'
 import type { LanguageOption, LanguageSelectorProps } from '@shared/types/language-selector'
@@ -23,7 +24,10 @@ export function LanguageSelector(props: LanguageSelectorProps) {
   )
 }
 
-function LanguageSelectorContent({ variant = 'profile' }: LanguageSelectorProps) {
+function LanguageSelectorContent({
+  variant = 'profile',
+  persistLocale = false,
+}: LanguageSelectorProps) {
   const locale = useLocale()
   const pathname = usePathname()
   const params = useParams() ?? {}
@@ -65,6 +69,7 @@ function LanguageSelectorContent({ variant = 'profile' }: LanguageSelectorProps)
     setAnchor(null)
     // Cached client navigation can skip middleware; preserve both locale cookie and fragment.
     syncClientLocaleCookie(nextLocale)
+    if (persistLocale) void saveUserLocale(nextLocale)
     router.replace(getLocaleChangePathname(nextLocale, href, window.location.hash))
   }
 

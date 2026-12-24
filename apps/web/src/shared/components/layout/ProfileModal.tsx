@@ -21,6 +21,7 @@ export function ProfileModal({
   anchorRef,
   userProfile,
   actions,
+  persistLocale = false,
   onClose,
 }: ProfileModalProps) {
   const t = useTranslations('marketplace.profile')
@@ -77,7 +78,7 @@ export function ProfileModal({
       <Divider sx={styles.divider} />
 
       <Stack spacing={1}>
-        <LanguageSelector />
+        <LanguageSelector persistLocale={persistLocale} />
 
         {actions.map((action) => {
           const Icon = action.icon

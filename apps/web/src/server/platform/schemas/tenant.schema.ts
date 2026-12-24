@@ -49,6 +49,10 @@ export const platformTenantSchema = z
       description: 'ISO 8601. Preenchido quando a situação passa a CANCELED.',
       example: null,
     }),
+    accessUntil: z.string().nullable().openapi({
+      description: 'YYYY-MM-DD. Último dia de acesso pago; null quando não há data.',
+      example: '2027-04-10',
+    }),
     billingExempt: z.boolean().openapi({
       description:
         'true para conta interna isenta: sem fatura, sem bloqueio e fora do MRR (monthlyCharge null).',

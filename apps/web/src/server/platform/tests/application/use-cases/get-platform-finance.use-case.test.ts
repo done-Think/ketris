@@ -14,10 +14,6 @@ function subscriptions(
 ): PlatformSubscriptionRepository {
   return {
     findTrialsEndingBetween: vi.fn().mockResolvedValue(trials),
-    findBilledTenantIds: vi.fn(),
-    createInvoices: vi.fn(),
-    findTenantIdsWithOpenInvoicesDueBefore: vi.fn(),
-    suspendForNonpayment: vi.fn(),
     findInvoice: vi.fn(),
     markInvoicePaid: vi.fn(),
     summarizeOpenInvoicesDueBefore: vi.fn().mockResolvedValue(delinquency),
@@ -199,6 +195,7 @@ describe('GetPlatformFinanceUseCase', () => {
       accountType: 'BROKER' as const,
       status: 'TRIAL' as const,
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       trialEndsAt: new Date('2026-12-18T12:00:00.000Z'),
