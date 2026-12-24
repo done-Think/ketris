@@ -3,14 +3,14 @@ import {
   EmailNotVerifiedError,
   MembershipPendingApprovalError,
   TenantAccessBlockedError,
+  TenantBlockedError,
 } from './errors'
 import type { User } from './user.entity'
 
 export function assertUserCanAuthenticate(user: User): void {
   if (!user.active) throw new AccountDeactivatedError()
-  if (user.tenantStatus === 'SUSPENDED' || user.tenantStatus === 'CANCELED') {
-    throw new TenantAccessBlockedError()
-  }
+  if (user.tenantStatus === 'CANCELED') throw new TenantAccessBlockedError()
+  if (user.tenantStatus === 'BLOCKED') throw new TenantBlockedError(user.id)
   if (user.role === 'AGENT' && user.membershipApprovedAt === null) {
     throw new MembershipPendingApprovalError()
   }

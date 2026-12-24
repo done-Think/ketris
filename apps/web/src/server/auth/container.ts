@@ -16,6 +16,9 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password.use
 import { UpdateUserUseCase } from './application/use-cases/update-user.use-case'
 import { VerifyPasswordResetCodeUseCase } from './application/use-cases/verify-password-reset-code.use-case'
 import { BcryptPasswordHasher } from './infrastructure/bcrypt-password-hasher'
+import { JoseBlockedContactTokenService } from './infrastructure/jose-blocked-contact-token.service'
+import { RateLimitBlockedContactLimiter } from './infrastructure/blocked-contact-rate-limit'
+import { SendBlockedAccountMessageUseCase } from './application/use-cases/send-blocked-account-message.use-case'
 import { JosePasswordResetTokenService } from './infrastructure/jose-password-reset-token.service'
 import { JoseTokenService } from './infrastructure/jose-token.service'
 import { PrismaEmailOwnershipCodeRepository } from './infrastructure/prisma-email-ownership-code.repository'
@@ -49,11 +52,20 @@ const refreshTokenRepository = new PrismaRefreshTokenRepository()
 const emailOwnershipCodeRepository = new PrismaEmailOwnershipCodeRepository()
 const passwordResetAccountRepository = new PrismaPasswordResetAccountRepository()
 const passwordResetTokenService = new JosePasswordResetTokenService()
+const blockedContactTokenService = new JoseBlockedContactTokenService()
 const codeAttemptLimiter = new RateLimitCodeAttemptLimiter()
 const mailer = new SesMailer()
 const emailVerificationRepository = new PrismaEmailVerificationRepository()
 
 export const authContainer = {
+  blockedContactTokenService,
+  sendBlockedAccountMessageUseCase: new SendBlockedAccountMessageUseCase(
+    blockedContactTokenService,
+    userRepository,
+    new RateLimitBlockedContactLimiter(),
+    mailer,
+    () => process.env.SUPPORT_EMAIL,
+  ),
   confirmPublicEmailChangeUseCase: new ConfirmPublicEmailChangeUseCase(
     userRepository,
     emailVerificationRepository,

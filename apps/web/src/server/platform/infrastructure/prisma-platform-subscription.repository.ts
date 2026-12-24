@@ -40,9 +40,9 @@ function toDomainPlatformInvoice(invoice: PrismaPlatformInvoice): PlatformInvoic
 }
 
 export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptionRepository {
-  async findTrialsEndingBy(limit: Date): Promise<TrialTenant[]> {
+  async findTrialsEndingBetween(since: Date, limit: Date): Promise<TrialTenant[]> {
     const tenants = await prisma.tenant.findMany({
-      where: { status: 'TRIAL', trialEndsAt: { lte: limit } },
+      where: { status: 'TRIAL', trialEndsAt: { gte: since, lte: limit } },
       orderBy: [{ trialEndsAt: 'asc' }, { id: 'asc' }],
     })
 
@@ -92,6 +92,7 @@ export class PrismaPlatformSubscriptionRepository implements PlatformSubscriptio
         where: {
           id: tenantId,
           status: 'ACTIVE',
+          billingExempt: false,
           platformInvoices: { some: { status: 'OPEN', dueDate: { lt: cutoff } } },
         },
         data: { status: 'SUSPENDED' },

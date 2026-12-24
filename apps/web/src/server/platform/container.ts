@@ -25,7 +25,9 @@ import { UpdatePlatformAdminUseCase } from './application/use-cases/update-platf
 import { UpdatePlatformPlanUseCase } from './application/use-cases/update-platform-plan.use-case'
 import { UpdateTenantAccountUseCase } from './application/use-cases/update-tenant-account.use-case'
 import { PlanCapacityGuard } from './application/plan-capacity-guard'
+import { SubscriptionAccessGuard } from './application/subscription-access-guard'
 import { GetTenantPlanUseCase } from './application/use-cases/get-tenant-plan.use-case'
+import { GetTenantAccessUseCase } from './application/use-cases/get-tenant-access.use-case'
 import { RunPlatformBillingUseCase } from './application/use-cases/run-platform-billing.use-case'
 import { MarkPlatformInvoicePaidUseCase } from './application/use-cases/mark-platform-invoice-paid.use-case'
 import { ListTenantInvoicesUseCase } from './application/use-cases/list-tenant-invoices.use-case'
@@ -39,8 +41,16 @@ import { PrismaPlatformPlanRepository } from './infrastructure/prisma-platform-p
 import { PrismaPlatformSubscriptionRepository } from './infrastructure/prisma-platform-subscription.repository'
 import { PrismaPlatformTenantRepository } from './infrastructure/prisma-platform-tenant.repository'
 import { PrismaTenantRepository } from './infrastructure/prisma-tenant.repository'
+import { PrismaTenantTrialRepository } from './infrastructure/prisma-tenant-trial.repository'
 import { SentryErrorTrackingProvider } from './infrastructure/sentry-error-tracking.provider'
 import { userDeactivationHooks } from '@server/composition/user-deactivation-hooks'
+import { asaasPaymentAvailable, getAsaasConfig } from './config/asaas'
+import { GetTenantSubscriptionUseCase } from './application/use-cases/get-tenant-subscription.use-case'
+import { ListTenantPlanOptionsUseCase } from './application/use-cases/list-tenant-plan-options.use-case'
+import { ReceiveSubscriptionWebhookUseCase } from './application/use-cases/receive-subscription-webhook.use-case'
+import { StartTenantSubscriptionUseCase } from './application/use-cases/start-tenant-subscription.use-case'
+import { AsaasSubscriptionGateway } from './infrastructure/asaas-subscription-gateway'
+import { PrismaTenantSubscriptionRepository } from './infrastructure/prisma-tenant-subscription.repository'
 
 const platformAdminRepository = new PrismaPlatformAdminRepository()
 const passwordHasher = new BcryptPasswordHasher()
@@ -49,8 +59,10 @@ const refreshTokenRepository = new PrismaPlatformRefreshTokenRepository()
 const tenantRepository = new PrismaTenantRepository()
 const platformTenantRepository = new PrismaPlatformTenantRepository()
 const platformPlanRepository = new PrismaPlatformPlanRepository()
+const tenantTrialRepository = new PrismaTenantTrialRepository()
 const userRepository = new PrismaUserRepository(userDeactivationHooks)
 const platformOverviewRepository = new PrismaPlatformOverviewRepository()
+const tenantSubscriptionRepository = new PrismaTenantSubscriptionRepository()
 const platformSubscriptionRepository = new PrismaPlatformSubscriptionRepository()
 
 export const platformContainer = {
@@ -98,12 +110,38 @@ export const platformContainer = {
     platformSubscriptionRepository,
   ),
   updateTenantAccountUseCase: new UpdateTenantAccountUseCase(platformTenantRepository),
-  planCapacityGuard: new PlanCapacityGuard(platformTenantRepository, platformPlanRepository),
+  planCapacityGuard: new PlanCapacityGuard(
+    platformTenantRepository,
+    platformPlanRepository,
+    tenantTrialRepository,
+  ),
+  getTenantAccessUseCase: new GetTenantAccessUseCase(tenantTrialRepository),
+  subscriptionAccessGuard: new SubscriptionAccessGuard(tenantTrialRepository),
+  listTenantPlanOptionsUseCase: new ListTenantPlanOptionsUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+  ),
+  getTenantSubscriptionUseCase: new GetTenantSubscriptionUseCase(
+    platformTenantRepository,
+    tenantSubscriptionRepository,
+    asaasPaymentAvailable,
+  ),
+  startTenantSubscriptionUseCase: new StartTenantSubscriptionUseCase(
+    platformTenantRepository,
+    platformPlanRepository,
+    tenantSubscriptionRepository,
+    new AsaasSubscriptionGateway(getAsaasConfig),
+    asaasPaymentAvailable,
+  ),
+  receiveSubscriptionWebhookUseCase: new ReceiveSubscriptionWebhookUseCase(
+    tenantSubscriptionRepository,
+  ),
   getTenantPlanUseCase: new GetTenantPlanUseCase(platformTenantRepository, platformPlanRepository),
   runPlatformBillingUseCase: new RunPlatformBillingUseCase(
     platformTenantRepository,
     platformPlanRepository,
     platformSubscriptionRepository,
+    tenantSubscriptionRepository,
     platformAutoSuspensionEnabled,
   ),
   markPlatformInvoicePaidUseCase: new MarkPlatformInvoicePaidUseCase(

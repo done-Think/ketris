@@ -58,14 +58,14 @@ const profile: TenantUser = {
   active: true,
   pendingApproval: false,
 }
-async function renderPage() {
+async function renderPage(slots?: Parameters<typeof CurrentUserProfilePage>[0]['slots']) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   render(
     <ThemeProvider theme={theme}>
       <QueryClientProvider client={client}>
-        <CurrentUserProfilePage />
+        <CurrentUserProfilePage slots={slots} />
       </QueryClientProvider>
     </ThemeProvider>,
   )
@@ -86,6 +86,15 @@ describe('CurrentUserProfilePage', () => {
     vi.mocked(userService.get).mockResolvedValue(profile)
     updateSession.mockResolvedValue(undefined)
   })
+  it('shows the plan slot between the personal data and the password', async () => {
+    await renderPage({ plan: <section aria-label="Plano da conta" /> })
+    const plan = screen.getByRole('region', { name: 'Plano da conta' })
+    const name = screen.getByRole('textbox', { name: 'Nome' })
+    const password = screen.getByLabelText('Senha atual')
+    expect(name.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(plan.compareDocumentPosition(password) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('loads the real profile including phone and CRECI rather than session data', async () => {
     await renderPage()
     expect(userService.get).toHaveBeenCalledWith('current-user')

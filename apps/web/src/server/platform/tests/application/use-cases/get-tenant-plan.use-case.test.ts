@@ -20,6 +20,7 @@ function tenant(slug = 'imobiliaria-a'): PlatformTenant {
     accountType: 'AGENCY',
     status: 'ACTIVE',
     canceledAt: null,
+    billingExempt: false,
     createdAt,
   }
 }

@@ -22,6 +22,7 @@ export interface ChangeOwnPasswordPayload {
 }
 
 export interface CurrentUserProfileSlots {
+  plan?: ReactNode
   integrations?: ReactNode
 }
 

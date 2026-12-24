@@ -735,20 +735,99 @@
     "subtitle": "The plan for your account type, what you already use and the estimated monthly fee.",
     "loadError": "Could not load the plan.",
     "fields": {
-      "accountType": "Account type",
-      "monthlyPrice": "Plan monthly fee",
-      "usage": "Usage",
-      "extraUnitPrice": "Extra unit",
-      "estimatedCharge": "Estimated monthly fee"
+      "monthlyPrice": "Plan monthly fee"
     },
     "accountTypeValue": "{accountType, select, INDIVIDUAL {Individual} BROKER {Broker} other {Agency}}",
-    "usageValue": "{used, number} of {included, number} {unit, select, PROPERTIES {properties} other {brokers}}",
     "extraUnitPriceValue": "{price} per {unit, select, PROPERTIES {property} other {broker}} above the included amount",
     "noOverage": "Not charged: the plan blocks anything above the included amount",
     "alerts": {
       "nearLimit": "Your account is close to the plan limit: {remaining, plural, =0 {no slots} one {# slot} other {# slots}} left for {unit, select, PROPERTIES {properties} other {brokers}}.",
       "limitBlocked": "The account has reached the {unit, select, PROPERTIES {property} other {broker}} limit of its plan. New records are blocked.",
       "limitOverage": "The account is above the amount included in the plan. Each extra {unit, select, PROPERTIES {property} other {broker}} is added to the monthly fee."
+    },
+    "options": {
+      "title": "Ketris plans",
+      "current": "Your plan",
+      "monthlyPrice": "{price} per month",
+      "includedUnits": "{included, number} {unit, select, PROPERTIES {properties} other {brokers}} included",
+      "otherAccountType": "Other account type",
+      "payWithPix": "Pay with Pix",
+      "payWithCard": "Pay with card",
+      "loadError": "Could not load the plans."
+    },
+    "subscription": {
+      "active": "Subscription active. You can now publish your properties.",
+      "paymentUnavailable": "Payment is unavailable right now. Your drafts stay saved. Try again later.",
+      "pending": "Subscription waiting for the payment.",
+      "required": "Subscribe to the plan of your account type to publish properties after the free trial. Your drafts stay saved.",
+      "backToProperty": "Back to the property",
+      "startError": "Could not start the subscription. Try again.",
+      "gatewayFailed": "The payment provider did not answer. Try again in a few minutes.",
+      "payerIncomplete": "To subscribe, add the CPF or CNPJ and the email of the account owner."
+    },
+    "card": {
+      "title": "Monthly fee by card: {value}",
+      "description": "Enter the card on the secure Asaas page, which opens in another tab. Ketris does not receive the card data. If the card is refused, try another one or pay with Pix.",
+      "open": "Open payment page",
+      "waiting": "After you pay, come back to this page. It updates by itself.",
+      "preparing": "We are generating the monthly fee. Click Pay with card again in a few moments."
+    },
+    "pix": {
+      "title": "Monthly fee Pix: {value}",
+      "waiting": "Waiting for the payment confirmation. This page updates by itself.",
+      "preparing": "We are generating the monthly fee Pix. Click Pay with Pix again in a few moments.",
+      "qrCodeAlt": "Pix QR code",
+      "copy": "Copy Pix code",
+      "copied": "Pix code copied.",
+      "copyError": "Could not copy the code."
+    },
+    "summary": {
+      "title": "My plan",
+      "activate": "Activate",
+      "change": "Change",
+      "statuses": {
+        "EXEMPT": "Exempt",
+        "ACTIVE": "Active",
+        "OVERDUE": "Overdue",
+        "PENDING": "Pending",
+        "TRIAL": "On trial",
+        "EXPIRED": "Offline",
+        "REQUIRED": "Offline"
+      }
+    },
+    "activation": {
+      "title": "Activate plan",
+      "close": "Close"
+    },
+    "hero": {
+      "EXEMPT": {
+        "title": "Billing-exempt account",
+        "message": "This account is billing-exempt: it gets no invoices, is never blocked and has no plan limit."
+      },
+      "ACTIVE": {
+        "title": "Your plan is active",
+        "message": "Your subscription is up to date. You can publish your properties."
+      },
+      "OVERDUE": {
+        "title": "Your payment is overdue",
+        "message": "Pay the monthly fee to use Ketris again. As soon as the payment is confirmed, the account is released."
+      },
+      "PENDING": {
+        "title": "Only the payment is left",
+        "message": "As soon as the payment is confirmed, your plan becomes active. This page updates by itself."
+      },
+      "TRIAL": {
+        "title": "You are on the free trial",
+        "message": "The trial runs until {date}. Activate the plan before that date to keep using Ketris."
+      },
+      "EXPIRED": {
+        "title": "Your free trial has ended",
+        "message": "The trial ended on {date}. Activate the plan to use Ketris again."
+      },
+      "REQUIRED": {
+        "title": "Activate your plan",
+        "message": "Subscribe to the plan of your account type to publish properties on Ketris."
+      }
     }
   },
   "team": {
@@ -957,5 +1036,37 @@
     "site": "Site",
     "referral": "Referral",
     "other": "Other"
+  },
+  "overdueAccount": {
+    "title": "Payment overdue",
+    "ownerMessage": "Your account payment is overdue. Your data is kept and comes back as soon as the payment is confirmed.",
+    "memberMessage": "The account payment is pending. Talk to the account owner to settle it.",
+    "dataSafe": "Your properties, contacts and contracts are still saved.",
+    "memberTitle": "Who can pay",
+    "memberHint": "Only the account owner can pay the monthly fee. As soon as the payment is confirmed, you can use Ketris normally again.",
+    "profile": "My profile",
+    "exemptHint": "This account is exempt from billing. Contact the Ketris team to restore access.",
+    "payNow": "Pay now",
+    "signOut": "Sign out"
+  },
+  "trialExpired": {
+    "title": "Your free trial has ended",
+    "ownerMessage": "The 7-day trial ended on {date}. To keep using Ketris, activate your account's plan.",
+    "memberMessage": "This account's 7-day trial ended on {date}. Ask the account owner to activate the plan to keep using Ketris.",
+    "planTitle": "Your plan",
+    "profile": "My profile",
+    "signOut": "Sign out",
+    "activatePlan": "Activate my plan",
+    "perMonth": "/month",
+    "dataSafe": "Your properties, contacts and contracts are still saved.",
+    "extraUnitLabel": "{unit, select, PROPERTIES {Extra property} other {Extra broker}}",
+    "extraUnitEach": "{price} each",
+    "extraNotAllowed": "Not allowed",
+    "extrasThisMonth": "Extras this month",
+    "extrasValue": "{count, number} × {price}",
+    "usageLabel": "{unit, select, PROPERTIES {Properties} other {Brokers}}",
+    "usageValue": "{used, number} of {included, number}",
+    "memberTitle": "Who can activate",
+    "memberHint": "Only the account owner can activate the plan. As soon as they do, you can use Ketris again as usual."
   }
 }

@@ -67,6 +67,24 @@ describe('create and publish property', () => {
     expect(mocks.create).toHaveBeenCalledOnce()
   })
 
+  it('tells the page when the website publication needs a subscription', async () => {
+    mocks.publish.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 402, data: { error: { code: 'SUBSCRIPTION_REQUIRED' } } },
+    })
+    const { result } = renderCreateAndPublish()
+    let outcome: unknown
+    await act(async () => {
+      outcome = await result.current.submit(input)
+    })
+    expect(outcome).toEqual({
+      property: saved,
+      website: 'failed',
+      websiteErrorCode: 'SUBSCRIPTION_REQUIRED',
+      instagram: 'skipped',
+    })
+  })
+
   it('ends the flow after the website publication fails, without creating the property again', async () => {
     mocks.publish.mockRejectedValueOnce(new Error('website validation failed'))
     const { result } = renderCreateAndPublish()

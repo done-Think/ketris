@@ -6,6 +6,25 @@ export const publicTenantEligibility = {
   status: { in: [...visibleTenantStatuses] },
 } satisfies Prisma.TenantWhereInput
 
+function publicListingTenantEligibility(now: Date) {
+  return {
+    ...publicTenantEligibility,
+    OR: [
+      { status: 'ACTIVE' },
+      { billingExempt: true },
+      { trialEndsAt: null },
+      { trialEndsAt: { gt: now } },
+    ],
+  } satisfies Prisma.TenantWhereInput
+}
+
+export function publishedPropertyEligibility(now: Date) {
+  return {
+    status: 'PUBLISHED',
+    tenant: publicListingTenantEligibility(now),
+  } satisfies Prisma.PropertyWhereInput
+}
+
 export const publicBrokerEligibility = {
   active: true,
   role: { in: ['OWNER', 'AGENT'] },
@@ -29,5 +48,12 @@ export const publishedBrokerSql = Prisma.sql`
   )
   AND ${publicTenantSql}
 `
+
+export function publishedPropertySql(now: Date) {
+  return Prisma.sql`p.status = 'PUBLISHED' AND EXISTS (
+    SELECT 1 FROM tenants t WHERE t.id = p."tenantId" AND ${publicTenantSql}
+    AND (t.status = 'ACTIVE' OR t."billingExempt" OR t."trialEndsAt" IS NULL OR t."trialEndsAt" > ${now})
+  )`
+}
 
 export const publishedAgencySql = Prisma.sql`p.status = 'PUBLISHED' AND ${publicTenantSql}`

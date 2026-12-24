@@ -2,15 +2,22 @@ import { requireDashboardFeature } from '@server/auth/session/require-dashboard-
 import type { ReactNode } from 'react'
 
 import { ScopedMessages } from '@/i18n/scoped-messages'
-import { dashboardMessageNamespaces } from '@/i18n/message-selection'
+import { dashboardMessageNamespaces, trialExpiredMessageNamespaces } from '@/i18n/message-selection'
 
+import { OverdueAccountDialog, TrialExpiredDialog } from '@modules/dashboard'
 import { AppShell } from '@shared/components/layout/AppShell'
 
 export default async function CrmLayout({ children }: { children: ReactNode }) {
   await requireDashboardFeature('pipeline')
   return (
-    <ScopedMessages namespaces={[...dashboardMessageNamespaces, 'crm']}>
-      <AppShell>{children}</AppShell>
+    <ScopedMessages
+      namespaces={[...dashboardMessageNamespaces, 'crm', ...trialExpiredMessageNamespaces]}
+    >
+      <AppShell>
+        <TrialExpiredDialog />
+        <OverdueAccountDialog />
+        {children}
+      </AppShell>
     </ScopedMessages>
   )
 }

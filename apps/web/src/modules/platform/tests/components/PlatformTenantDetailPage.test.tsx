@@ -9,19 +9,21 @@ import { theme } from '@shared/theme/theme'
 import { PlatformTenantDetailPage } from '../../components/PlatformTenantDetailPage'
 import type { PlatformTenant, TenantUser } from '../../types/tenant'
 
-const { useTenant, useTenantUsers, createAdmin, enqueueSnackbar, actor } = vi.hoisted(() => ({
-  useTenant: vi.fn(),
-  actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true, canReadBilling: true },
-  useTenantUsers: vi.fn(),
-  createAdmin: vi.fn(),
-  enqueueSnackbar: vi.fn(),
-}))
+const { useTenant, useTenantUsers, createAdmin, updateAccount, enqueueSnackbar, actor } =
+  vi.hoisted(() => ({
+    useTenant: vi.fn(),
+    updateAccount: vi.fn(),
+    actor: { key: ['admin-1', 'ADMIN'], enabled: true, canManage: true, canReadBilling: true },
+    useTenantUsers: vi.fn(),
+    createAdmin: vi.fn(),
+    enqueueSnackbar: vi.fn(),
+  }))
 vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor: () => actor }))
 vi.mock('../../hooks/use-tenants', () => ({
   useTenant,
   useTenantUsers,
   useCreateTenantAdmin: () => ({ mutateAsync: createAdmin, isError: false, error: null }),
-  useUpdateTenantAccount: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateTenantAccount: () => ({ mutateAsync: updateAccount, isPending: false }),
   useTenantInvoices: () => ({ isPending: false, isError: false, data: [] }),
   useMarkInvoicePaid: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
@@ -34,6 +36,7 @@ const tenant: PlatformTenant = {
   accountType: 'BROKER',
   status: 'ACTIVE',
   canceledAt: null,
+  billingExempt: false,
   createdAt: '2026-10-09T12:00:00.000Z',
   monthlyCharge: {
     usageUnit: 'PROPERTIES',
@@ -203,6 +206,93 @@ describe('PlatformTenantDetailPage', () => {
     )
   })
 
+  it('marks the account as billing exempt from the account edit', async () => {
+    updateAccount.mockResolvedValue({ tenant: { ...tenant, billingExempt: true } })
+    const userEvents = setupUser()
+    renderPage()
+
+    await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
+    const dialog = screen.getByRole('dialog')
+    const exempt = within(dialog).getByRole('checkbox', {
+      name: /Conta isenta de cobrança e bloqueio/,
+    })
+    expect(exempt).not.toBeChecked()
+    await userEvents.click(exempt)
+    await userEvents.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    expect(updateAccount).toHaveBeenCalledWith({
+      tenantId: 'roberto',
+      accountType: 'BROKER',
+      status: 'ACTIVE',
+      billingExempt: true,
+    })
+  })
+
+  it('locks Atrasada and Bloqueada while the account is exempt', async () => {
+    vi.mocked(useTenant).mockReturnValue({
+      data: { ...tenant, billingExempt: true, monthlyCharge: null },
+      isPending: false,
+      isError: false,
+      error: null,
+    })
+    const userEvents = setupUser()
+    renderPage()
+
+    await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
+    const dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog).getByText('Uma conta isenta não pode ficar Atrasada nem Bloqueada.'),
+    ).toBeVisible()
+    await userEvents.click(within(dialog).getByRole('combobox', { name: 'Situação' }))
+
+    expect(screen.getByRole('option', { name: 'Atrasada' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('option', { name: 'Bloqueada' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('option', { name: 'Cancelada' })).not.toHaveAttribute('aria-disabled')
+  })
+
+  it.each(['SUSPENDED', 'BLOCKED'] as const)(
+    'does not let a %s account become exempt',
+    async (status) => {
+      vi.mocked(useTenant).mockReturnValue({
+        data: { ...tenant, status },
+        isPending: false,
+        isError: false,
+        error: null,
+      })
+      const userEvents = setupUser()
+      renderPage()
+
+      await userEvents.click(screen.getByRole('button', { name: 'Editar conta' }))
+      const dialog = screen.getByRole('dialog')
+
+      expect(
+        within(dialog).getByRole('checkbox', { name: /Conta isenta de cobrança e bloqueio/ }),
+      ).toBeDisabled()
+      expect(
+        within(dialog).getByText('Uma conta isenta não pode ficar Atrasada nem Bloqueada.'),
+      ).toBeVisible()
+    },
+  )
+
+  it('shows the exempt badge and no monthly fee for an exempt account', () => {
+    vi.mocked(useTenant).mockReturnValue({
+      data: { ...tenant, billingExempt: true, monthlyCharge: null },
+      isPending: false,
+      isError: false,
+      error: null,
+    })
+    renderPage()
+
+    expect(screen.getAllByText('Isenta')).toHaveLength(2)
+    expect(screen.queryByText('R$ 119,97')).not.toBeInTheDocument()
+  })
+
   it('creates the administrator with the password visible on demand', async () => {
     const userEvents = setupUser()
     createAdmin.mockResolvedValue({ email: 'admin@ketris.dev' })
@@ -286,7 +376,7 @@ describe('PlatformTenantDetailPage', () => {
     expect(within(users).getByText('1-20 de 45')).toBeVisible()
   })
 
-  it('mostra as faturas só para quem pode ver valores de cobrança', () => {
+  it('shows the invoices only to users who can see billing amounts', () => {
     const { unmount } = renderPage()
     expect(screen.getByRole('heading', { name: 'Faturas' })).toBeVisible()
     unmount()

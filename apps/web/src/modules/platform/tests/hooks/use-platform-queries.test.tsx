@@ -45,7 +45,7 @@ describe('platform queries wait for the session token', () => {
       totalCount: 0,
       page: 1,
       pageSize: 20,
-      statusCounts: { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, CANCELED: 0 },
+      statusCounts: { TRIAL: 0, ACTIVE: 0, SUSPENDED: 0, BLOCKED: 0, CANCELED: 0 },
     })
     vi.mocked(platformAdminService.list).mockResolvedValue([])
     vi.mocked(platformOverviewService.get).mockResolvedValue({

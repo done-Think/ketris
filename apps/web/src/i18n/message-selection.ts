@@ -8,6 +8,12 @@ export const dashboardMessageNamespaces = [
   'agenda.dashboard',
 ] as const satisfies readonly MessageNamespace[]
 
+export const trialExpiredMessageNamespaces = [
+  'dashboard.trialExpired',
+  'dashboard.overdueAccount',
+  'dashboard.plan',
+] as const satisfies readonly MessageNamespace[]
+
 export const authMessageNamespaces = [
   ...dashboardMessageNamespaces,
   'auth',

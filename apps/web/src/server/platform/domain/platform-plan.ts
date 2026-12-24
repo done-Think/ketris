@@ -1,6 +1,7 @@
 import { RENTER_TENANT_SLUG } from '@shared/contracts/platform/system-tenants'
 
-import type { TenantAccountType } from '../types/tenant-account'
+import type { TenantAccount, TenantAccountType } from '../types/tenant-account'
+import type { TenantSummary } from '../types/tenant-summary'
 import type {
   MonthlyCharge,
   PlanUsageUnit,
@@ -17,8 +18,10 @@ export function usedUnits(usageUnit: PlanUsageUnit, usage: TenantUsage): number 
   return usageUnit === 'BROKERS' ? usage.brokers : usage.properties
 }
 
-export function isBillableTenant(slug: string): boolean {
-  return slug !== RENTER_TENANT_SLUG
+export function isBillableTenant(
+  tenant: Pick<TenantSummary, 'slug'> & Pick<TenantAccount, 'billingExempt'>,
+): boolean {
+  return tenant.slug !== RENTER_TENANT_SLUG && !tenant.billingExempt
 }
 
 const toCents = (value: number) => Math.round(value * 100)

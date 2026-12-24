@@ -67,6 +67,51 @@ describe('Maintenance authenticated actor', () => {
     expect((await requireMaintenanceActor(media, true)).actorId).toBe('user')
     expect(requireBearerAuth).not.toHaveBeenCalled()
   })
+  it.each(['OWNER', 'AGENT'] as const)(
+    'refuses the cookie session of an overdue %s with SUBSCRIPTION_OVERDUE',
+    async (role) => {
+      vi.mocked(getServerSession).mockResolvedValue({
+        scope: 'tenant',
+        tenantId: 'tenant',
+        user: { id: 'user' },
+        expires: '',
+      })
+      vi.mocked(authContainer.userRepository.findById).mockResolvedValue({
+        ...user,
+        role,
+        tenantStatus: 'SUSPENDED',
+      })
+      const media = new NextRequest(
+        'http://localhost/api/maintenance/media/maintenance/tenant/file.png',
+      )
+
+      await expect(requireMaintenanceActor(media, true)).rejects.toMatchObject({
+        status: 409,
+        code: 'SUBSCRIPTION_OVERDUE',
+      })
+    },
+  )
+  it.each(['BLOCKED', 'CANCELED'] as const)(
+    'refuses the cookie session of a %s account',
+    async (tenantStatus) => {
+      vi.mocked(getServerSession).mockResolvedValue({
+        scope: 'tenant',
+        tenantId: 'tenant',
+        user: { id: 'user' },
+        expires: '',
+      })
+      vi.mocked(authContainer.userRepository.findById).mockResolvedValue({
+        ...user,
+        role: 'OWNER',
+        tenantStatus,
+      })
+      const media = new NextRequest(
+        'http://localhost/api/maintenance/media/maintenance/tenant/file.png',
+      )
+
+      await expect(requireMaintenanceActor(media, true)).rejects.toBeInstanceOf(UnauthorizedError)
+    },
+  )
   it('refuses a platform session and does not fall back from invalid bearer to a cookie', async () => {
     vi.mocked(getServerSession).mockResolvedValue({
       scope: 'platform',

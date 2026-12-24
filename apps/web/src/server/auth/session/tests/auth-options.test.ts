@@ -302,10 +302,13 @@ describe('authOptions — callbacks.jwt', () => {
     expect(token).toMatchObject({ role: 'AGENT', sessionVersion: 3, accountType: 'AGENCY' })
   })
 
-  it.each(['ACTIVE', 'TRIAL'])('keeps a current session in tenant %s', async (tenantStatus) => {
-    findByIdMock.mockResolvedValueOnce({ ...currentUser, tenantStatus })
-    expect(await run()).toMatchObject(currentToken)
-  })
+  it.each(['ACTIVE', 'TRIAL', 'SUSPENDED'])(
+    'keeps a current session in tenant %s',
+    async (tenantStatus) => {
+      findByIdMock.mockResolvedValueOnce({ ...currentUser, tenantStatus })
+      expect(await run()).toMatchObject(currentToken)
+    },
+  )
 
   it.each([
     null,
@@ -315,7 +318,7 @@ describe('authOptions — callbacks.jwt', () => {
     { ...currentUser, sessionVersion: 3 },
     { ...currentUser, emailVerifiedAt: null },
     { ...currentUser, membershipApprovedAt: null },
-    { ...currentUser, tenantStatus: 'SUSPENDED' },
+    { ...currentUser, tenantStatus: 'BLOCKED' },
     { ...currentUser, tenantStatus: 'CANCELED' },
   ])('clears all credentials when the current account loses access: %j', async (user) => {
     findByIdMock.mockResolvedValueOnce(user)

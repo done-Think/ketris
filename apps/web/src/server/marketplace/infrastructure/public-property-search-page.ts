@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { PropertySearchFilters, PropertySearchPage } from '../types/property-search'
+import { publishedPropertySql } from './public-profile-visibility'
 
 export async function publicPropertySearchPage(
   db: Pick<Prisma.TransactionClient, '$queryRaw'>,
@@ -10,7 +11,7 @@ export async function publicPropertySearchPage(
     filters.purpose === 'RENT'
       ? Prisma.sql`CASE WHEN p.purpose = 'BOTH' THEN p."rentalPrice" ELSE p.price END`
       : Prisma.sql`p.price`
-  const clauses = [Prisma.sql`p.status = 'PUBLISHED'`]
+  const clauses = [publishedPropertySql(new Date())]
   if (filters.purpose === 'RENT') {
     clauses.push(Prisma.sql`(p.purpose = 'RENT' OR (p.purpose = 'BOTH' AND p."rentalPrice" > 0))`)
   } else if (filters.purpose) {

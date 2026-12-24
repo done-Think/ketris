@@ -477,5 +477,12 @@
     },
     "previousAttemptFailed": "The previous request for this review ended in failure and was not sent again. Confirm again to send it.",
     "sitePublishedInstagramRetry": "The property is published on the website. Instagram publication could not be registered. Try again."
+  },
+  "subscriptionDialog": {
+    "title": "Subscribe to publish",
+    "ownerDescription": "To publish, the account needs an active Ketris subscription. The draft stays saved. After you subscribe, come back to this property and click Publish.",
+    "brokerDescription": "To publish, the account needs an active Ketris subscription. The draft stays saved. Ask the account owner to subscribe.",
+    "viewPlans": "See plans",
+    "close": "Close"
   }
 }

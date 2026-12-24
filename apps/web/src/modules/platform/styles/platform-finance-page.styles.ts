@@ -35,6 +35,7 @@ export const styles = {
   },
   typography3: { color: brand.graphite[500], fontSize: 14, fontWeight: 800 },
   typography4: { color: brand.neutral[500], fontSize: 12.5 },
+  trialExpired: { color: brand.semantic.error, fontSize: 12.5, fontWeight: 700 },
   box5: {
     gridColumn: { xs: '1 / -1', md: 'auto' },
     gridRow: { xs: 2, md: 'auto' },

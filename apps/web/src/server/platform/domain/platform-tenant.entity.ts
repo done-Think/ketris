@@ -17,8 +17,7 @@ export function chargePlatformTenants(
 
     return {
       ...tenant,
-      monthlyCharge:
-        plan && isBillableTenant(tenant.slug) ? calculateMonthlyCharge(plan, usage) : null,
+      monthlyCharge: plan && isBillableTenant(tenant) ? calculateMonthlyCharge(plan, usage) : null,
     }
   })
 }
@@ -33,6 +32,7 @@ export function toPlatformTenantResponse(
     accountType: tenant.accountType,
     status: tenant.status,
     canceledAt: tenant.canceledAt,
+    billingExempt: tenant.billingExempt,
     createdAt: tenant.createdAt,
     ...('monthlyCharge' in tenant ? { monthlyCharge: tenant.monthlyCharge } : {}),
   }
