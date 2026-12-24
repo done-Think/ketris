@@ -872,5 +872,85 @@
     },
     "noScore": "No rating",
     "commentHelperPublic": "Your comment appears on the public profile, without your name."
+  },
+  "receivedReviews": {
+    "reviewerTypes": {
+      "VISITOR": "Visitor",
+      "RENTER": "Tenant",
+      "LANDLORD": "Landlord",
+      "CLIENT": "Client"
+    },
+    "reasons": {
+      "OFFENSIVE": "insult",
+      "PERSONAL_DATA": "personal data",
+      "FAKE": "fake review",
+      "OFF_TOPIC": "off topic"
+    },
+    "replyForm": {
+      "label": "Your public reply",
+      "counter": "{count}/{maximum}",
+      "createHint": "the reply goes through the same filter and can be edited for 7 days",
+      "editUntil": "you can edit it until {date}",
+      "cancel": "Cancel",
+      "submit": {
+        "create": "Publish reply",
+        "update": "Save reply"
+      },
+      "success": {
+        "create": "Reply published.",
+        "update": "Reply updated."
+      },
+      "pending": "Reply sent. It appears on the profile after the Ketris team reviews it.",
+      "errors": {
+        "bodyRequired": "Write the reply",
+        "bodyTooLong": "Use at most {maximum} characters",
+        "generic": "We couldn't save the reply right now. Try again in a moment.",
+        "notFound": "This review is no longer available.",
+        "exists": "This review already has a reply.",
+        "notAllowed": "This comment is not public, so it can't be replied to.",
+        "editClosed": "The time to edit this reply is over.",
+        "locked": "This reply went through Ketris moderation and can no longer be edited.",
+        "forbidden": "You can't reply to this review."
+      }
+    },
+    "disputeDialog": {
+      "title": "Ask to remove the review",
+      "subtitle": "{reviewer} · {score, plural, one {# star} other {# stars}} · {age}",
+      "quote": "“{comment}”",
+      "reasonLabel": "Reason",
+      "reasons": {
+        "OFFENSIVE": {
+          "label": "Insult",
+          "hint": "swearing, prejudice or threats"
+        },
+        "PERSONAL_DATA": {
+          "label": "Personal data",
+          "hint": "phone, email, CPF or address"
+        },
+        "FAKE": {
+          "label": "Fake review",
+          "hint": "the person was not a client"
+        },
+        "OFF_TOPIC": {
+          "label": "Off topic",
+          "hint": "it is not about the service"
+        }
+      },
+      "detailsLabel": "Explain it to the moderators",
+      "counter": "{count}/{maximum}",
+      "note": "The review stays online until the decision. Each review can be disputed once; you get the decision in the bell and by email.",
+      "cancel": "Cancel",
+      "submit": "Send dispute",
+      "success": "Dispute sent. You get the decision in the bell and by email.",
+      "errors": {
+        "reasonRequired": "Choose a reason",
+        "detailsTooShort": "Use at least {minimum} characters.",
+        "detailsTooLong": "Use at most {maximum} characters",
+        "generic": "We couldn't send the dispute right now. Try again in a moment.",
+        "exists": "This review has already been disputed.",
+        "notFound": "This review is no longer available.",
+        "forbidden": "You can't dispute this review."
+      }
+    }
   }
 }

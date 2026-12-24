@@ -872,5 +872,85 @@
     },
     "noScore": "Sin nota",
     "commentHelperPublic": "Tu comentario aparece en el perfil público, sin tu nombre."
+  },
+  "receivedReviews": {
+    "reviewerTypes": {
+      "VISITOR": "Visitante",
+      "RENTER": "Inquilino",
+      "LANDLORD": "Propietario",
+      "CLIENT": "Cliente"
+    },
+    "reasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "datos personales",
+      "FAKE": "reseña falsa",
+      "OFF_TOPIC": "fuera de contexto"
+    },
+    "replyForm": {
+      "label": "Tu respuesta pública",
+      "counter": "{count}/{maximum}",
+      "createHint": "la respuesta pasa por el mismo filtro y se puede editar durante 7 días",
+      "editUntil": "puedes editarla hasta el {date}",
+      "cancel": "Cancelar",
+      "submit": {
+        "create": "Publicar respuesta",
+        "update": "Guardar respuesta"
+      },
+      "success": {
+        "create": "Respuesta publicada.",
+        "update": "Respuesta actualizada."
+      },
+      "pending": "Respuesta enviada. Aparece en el perfil después de la revisión de Ketris.",
+      "errors": {
+        "bodyRequired": "Escribe la respuesta",
+        "bodyTooLong": "Usa como máximo {maximum} caracteres",
+        "generic": "No fue posible guardar la respuesta ahora. Inténtalo de nuevo en unos instantes.",
+        "notFound": "Esta reseña ya no está disponible.",
+        "exists": "Esta reseña ya tiene una respuesta.",
+        "notAllowed": "Este comentario no es público, así que no se puede responder.",
+        "editClosed": "El plazo para editar esta respuesta terminó.",
+        "locked": "Esta respuesta pasó por la moderación de Ketris y ya no se puede editar.",
+        "forbidden": "No puedes responder esta reseña."
+      }
+    },
+    "disputeDialog": {
+      "title": "Pedir la eliminación de la reseña",
+      "subtitle": "{reviewer} · {score, plural, one {# estrella} other {# estrellas}} · {age}",
+      "quote": "“{comment}”",
+      "reasonLabel": "Motivo",
+      "reasons": {
+        "OFFENSIVE": {
+          "label": "Ofensa",
+          "hint": "insultos, prejuicios o amenazas"
+        },
+        "PERSONAL_DATA": {
+          "label": "Datos personales",
+          "hint": "teléfono, correo, CPF o dirección"
+        },
+        "FAKE": {
+          "label": "Reseña falsa",
+          "hint": "la persona no fue cliente"
+        },
+        "OFF_TOPIC": {
+          "label": "Fuera de contexto",
+          "hint": "no habla de la atención"
+        }
+      },
+      "detailsLabel": "Explica el caso a la moderación",
+      "counter": "{count}/{maximum}",
+      "note": "La reseña sigue publicada hasta la decisión. Cada reseña se puede impugnar una vez; recibes la decisión en la campana y por correo.",
+      "cancel": "Cancelar",
+      "submit": "Enviar impugnación",
+      "success": "Impugnación enviada. Recibes la decisión en la campana y por correo.",
+      "errors": {
+        "reasonRequired": "Elige un motivo",
+        "detailsTooShort": "Usa al menos {minimum} caracteres.",
+        "detailsTooLong": "Usa como máximo {maximum} caracteres",
+        "generic": "No fue posible enviar la impugnación ahora. Inténtalo de nuevo en unos instantes.",
+        "exists": "Esta reseña ya fue impugnada.",
+        "notFound": "Esta reseña ya no está disponible.",
+        "forbidden": "No puedes impugnar esta reseña."
+      }
+    }
   }
 }

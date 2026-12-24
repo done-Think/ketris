@@ -872,5 +872,85 @@
     },
     "noScore": "Sem nota",
     "commentHelperPublic": "Seu comentário aparece no perfil público, sem o seu nome."
+  },
+  "receivedReviews": {
+    "reviewerTypes": {
+      "VISITOR": "Visitante",
+      "RENTER": "Inquilino",
+      "LANDLORD": "Proprietário",
+      "CLIENT": "Cliente"
+    },
+    "reasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "dado pessoal",
+      "FAKE": "avaliação falsa",
+      "OFF_TOPIC": "fora de contexto"
+    },
+    "replyForm": {
+      "label": "Sua resposta pública",
+      "counter": "{count}/{maximum}",
+      "createHint": "a resposta passa pelo mesmo filtro e pode ser editada por 7 dias",
+      "editUntil": "você pode editar até {date}",
+      "cancel": "Cancelar",
+      "submit": {
+        "create": "Publicar resposta",
+        "update": "Salvar resposta"
+      },
+      "success": {
+        "create": "Resposta publicada.",
+        "update": "Resposta atualizada."
+      },
+      "pending": "Resposta enviada. Ela aparece no perfil depois da revisão da Ketris.",
+      "errors": {
+        "bodyRequired": "Escreva a resposta",
+        "bodyTooLong": "Use no máximo {maximum} caracteres",
+        "generic": "Não foi possível salvar a resposta agora. Tente de novo em instantes.",
+        "notFound": "Esta avaliação não está mais disponível.",
+        "exists": "Esta avaliação já tem uma resposta.",
+        "notAllowed": "Este comentário não é público, então não pode ser respondido.",
+        "editClosed": "O prazo para editar esta resposta terminou.",
+        "locked": "Esta resposta passou pela moderação da Ketris e não pode mais ser editada.",
+        "forbidden": "Você não pode responder esta avaliação."
+      }
+    },
+    "disputeDialog": {
+      "title": "Pedir remoção da avaliação",
+      "subtitle": "{reviewer} · {score, plural, one {# estrela} other {# estrelas}} · {age}",
+      "quote": "“{comment}”",
+      "reasonLabel": "Motivo",
+      "reasons": {
+        "OFFENSIVE": {
+          "label": "Ofensa",
+          "hint": "xingamento, preconceito ou ameaça"
+        },
+        "PERSONAL_DATA": {
+          "label": "Dado pessoal",
+          "hint": "telefone, e-mail, CPF ou endereço"
+        },
+        "FAKE": {
+          "label": "Avaliação falsa",
+          "hint": "a pessoa não foi cliente"
+        },
+        "OFF_TOPIC": {
+          "label": "Fora de contexto",
+          "hint": "não fala do atendimento"
+        }
+      },
+      "detailsLabel": "Explique para a moderação",
+      "counter": "{count}/{maximum}",
+      "note": "A avaliação continua no ar até a decisão. Cada avaliação pode ser contestada uma vez; você recebe a decisão no sino e por e-mail.",
+      "cancel": "Cancelar",
+      "submit": "Enviar contestação",
+      "success": "Contestação enviada. Você recebe a decisão no sino e por e-mail.",
+      "errors": {
+        "reasonRequired": "Escolha um motivo",
+        "detailsTooShort": "Use ao menos {minimum} caracteres.",
+        "detailsTooLong": "Use no máximo {maximum} caracteres",
+        "generic": "Não foi possível enviar a contestação agora. Tente de novo em instantes.",
+        "exists": "Esta avaliação já foi contestada.",
+        "notFound": "Esta avaliação não está mais disponível.",
+        "forbidden": "Você não pode contestar esta avaliação."
+      }
+    }
   }
 }
