@@ -476,5 +476,74 @@
   },
   "errors": {
     "lastPlatformAdmin": "Mantén al menos un administrador activo en la plataforma."
+  },
+  "reviewModeration": {
+    "tableLabel": "Cola de moderación de reseñas",
+    "columns": {
+      "reasons": "Por qué está aquí",
+      "excerpt": "Fragmento",
+      "subject": "Evaluado",
+      "since": {
+        "pending": "Desde",
+        "decided": "Decidida"
+      },
+      "status": "Situación",
+      "actions": "Acciones"
+    },
+    "subject": {
+      "broker": "corredor(a) {name}"
+    },
+    "noComment": "Sin comentario",
+    "analyze": "Analizar",
+    "view": "Ver",
+    "analyzeLabel": "Analizar la reseña de {subject}",
+    "statuses": {
+      "PENDING": "Retenida",
+      "APPROVED": "Publicada",
+      "COMMENT_HIDDEN": "Comentario oculto",
+      "REMOVED": "Eliminada"
+    },
+    "queueReasons": {
+      "FILTER": "Filtro: {flags}",
+      "REPLY_FILTER": "Respuesta: {flags}",
+      "DISPUTE": "Impugnación: {reason}",
+      "REPORTS": "Denuncia ×{count}: {reasons}"
+    },
+    "flags": {
+      "PROFANITY": "ofensa",
+      "PHONE": "teléfono",
+      "EMAIL": "correo",
+      "CPF": "CPF",
+      "LINK": "enlace"
+    },
+    "reportReasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "datos personales",
+      "FAKE": "reseña falsa",
+      "OFF_TOPIC": "fuera de contexto"
+    },
+    "reviewerTypes": {
+      "VISITOR": "visitante",
+      "RENTER": "inquilino(a)",
+      "LANDLORD": "propietario(a)",
+      "CLIENT": "cliente"
+    },
+    "criteria": {
+      "OVERALL": "General",
+      "SERVICE": "Atención",
+      "MAINTENANCE_SPEED": "Agilidad en el mantenimiento",
+      "BILLING_CLARITY": "Claridad en el cobro",
+      "QUALITY": "Calidad",
+      "DEADLINE": "Plazo",
+      "PRICE": "Precio",
+      "RESOLUTION": "Solución"
+    },
+    "moderationReasons": {
+      "NO_VIOLATION": "Sin infracción",
+      "OFFENSIVE": "Ofensa",
+      "PERSONAL_DATA": "Datos personales de terceros",
+      "FAKE": "Reseña falsa",
+      "OFF_TOPIC": "Fuera de contexto"
+    }
   }
 }

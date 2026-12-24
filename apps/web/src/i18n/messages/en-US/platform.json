@@ -476,5 +476,74 @@
   },
   "errors": {
     "lastPlatformAdmin": "Keep at least one active administrator on the platform."
+  },
+  "reviewModeration": {
+    "tableLabel": "Review moderation queue",
+    "columns": {
+      "reasons": "Why it is here",
+      "excerpt": "Excerpt",
+      "subject": "Reviewed",
+      "since": {
+        "pending": "Since",
+        "decided": "Decided"
+      },
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "subject": {
+      "broker": "broker {name}"
+    },
+    "noComment": "No comment",
+    "analyze": "Review",
+    "view": "View",
+    "analyzeLabel": "Review the rating of {subject}",
+    "statuses": {
+      "PENDING": "Held",
+      "APPROVED": "Live",
+      "COMMENT_HIDDEN": "Comment hidden",
+      "REMOVED": "Removed"
+    },
+    "queueReasons": {
+      "FILTER": "Filter: {flags}",
+      "REPLY_FILTER": "Reply: {flags}",
+      "DISPUTE": "Dispute: {reason}",
+      "REPORTS": "Reports ×{count}: {reasons}"
+    },
+    "flags": {
+      "PROFANITY": "insult",
+      "PHONE": "phone",
+      "EMAIL": "email",
+      "CPF": "CPF",
+      "LINK": "link"
+    },
+    "reportReasons": {
+      "OFFENSIVE": "insult",
+      "PERSONAL_DATA": "personal data",
+      "FAKE": "fake review",
+      "OFF_TOPIC": "off topic"
+    },
+    "reviewerTypes": {
+      "VISITOR": "visitor",
+      "RENTER": "tenant",
+      "LANDLORD": "landlord",
+      "CLIENT": "client"
+    },
+    "criteria": {
+      "OVERALL": "Overall",
+      "SERVICE": "Service",
+      "MAINTENANCE_SPEED": "Maintenance speed",
+      "BILLING_CLARITY": "Billing clarity",
+      "QUALITY": "Quality",
+      "DEADLINE": "Deadline",
+      "PRICE": "Price",
+      "RESOLUTION": "Resolution"
+    },
+    "moderationReasons": {
+      "NO_VIOLATION": "No violation",
+      "OFFENSIVE": "Insult",
+      "PERSONAL_DATA": "Third-party personal data",
+      "FAKE": "Fake review",
+      "OFF_TOPIC": "Off topic"
+    }
   }
 }

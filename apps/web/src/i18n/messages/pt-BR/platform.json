@@ -476,5 +476,74 @@
   },
   "errors": {
     "lastPlatformAdmin": "Mantenha pelo menos um administrador ativo na plataforma."
+  },
+  "reviewModeration": {
+    "tableLabel": "Fila de moderação de avaliações",
+    "columns": {
+      "reasons": "Por que está aqui",
+      "excerpt": "Trecho",
+      "subject": "Avaliado",
+      "since": {
+        "pending": "Desde",
+        "decided": "Decidida"
+      },
+      "status": "Situação",
+      "actions": "Ações"
+    },
+    "subject": {
+      "broker": "corretor(a) {name}"
+    },
+    "noComment": "Sem comentário",
+    "analyze": "Analisar",
+    "view": "Ver",
+    "analyzeLabel": "Analisar a avaliação de {subject}",
+    "statuses": {
+      "PENDING": "Segurada",
+      "APPROVED": "No ar",
+      "COMMENT_HIDDEN": "Comentário oculto",
+      "REMOVED": "Removida"
+    },
+    "queueReasons": {
+      "FILTER": "Filtro: {flags}",
+      "REPLY_FILTER": "Resposta: {flags}",
+      "DISPUTE": "Contestação: {reason}",
+      "REPORTS": "Denúncia ×{count}: {reasons}"
+    },
+    "flags": {
+      "PROFANITY": "ofensa",
+      "PHONE": "telefone",
+      "EMAIL": "e-mail",
+      "CPF": "CPF",
+      "LINK": "link"
+    },
+    "reportReasons": {
+      "OFFENSIVE": "ofensa",
+      "PERSONAL_DATA": "dado pessoal",
+      "FAKE": "avaliação falsa",
+      "OFF_TOPIC": "fora de contexto"
+    },
+    "reviewerTypes": {
+      "VISITOR": "visitante",
+      "RENTER": "inquilino(a)",
+      "LANDLORD": "proprietário(a)",
+      "CLIENT": "cliente"
+    },
+    "criteria": {
+      "OVERALL": "Geral",
+      "SERVICE": "Atendimento",
+      "MAINTENANCE_SPEED": "Agilidade na manutenção",
+      "BILLING_CLARITY": "Clareza na cobrança",
+      "QUALITY": "Qualidade",
+      "DEADLINE": "Prazo",
+      "PRICE": "Preço",
+      "RESOLUTION": "Solução"
+    },
+    "moderationReasons": {
+      "NO_VIOLATION": "Sem violação",
+      "OFFENSIVE": "Ofensa",
+      "PERSONAL_DATA": "Dado pessoal de terceiro",
+      "FAKE": "Avaliação falsa",
+      "OFF_TOPIC": "Fora de contexto"
+    }
   }
 }
