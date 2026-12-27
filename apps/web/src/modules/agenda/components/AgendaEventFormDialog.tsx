@@ -42,6 +42,7 @@ function buildDefaultValues(): AgendaEventFormValues {
     notes: '',
     participant: '',
     phone: '',
+    email: '',
     propertyId: '',
     scheduledDate: earliestSlot.date,
     scheduledTime: earliestSlot.time,

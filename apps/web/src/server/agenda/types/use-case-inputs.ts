@@ -32,6 +32,7 @@ export interface CreateAgendaEventInput {
   durationMinutes: number
   participantName: string
   participantPhone: string
+  participantEmail?: string
   notes?: string | null
   ownerEmail?: string
   participantEmails?: string[]
@@ -57,6 +58,7 @@ export interface RecordAgendaEventOutcomeInput {
   outcome: AgendaEventOutcome
   visitInterest?: AgendaVisitInterest
   notes?: string
+  participantEmail?: string | null
   actorTenantId: string
   actorRole: UserRole
   actorUserId: string

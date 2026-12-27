@@ -8,6 +8,11 @@ export const notificationKinds = [
   'MAINTENANCE_UPDATED',
   'MAINTENANCE_COMPLETED',
   'MAINTENANCE_PROVIDER_LOW_RATINGS',
+  'REVIEW_INVITATION',
+  'CONTRACT_REVIEW_OPEN',
+  'REVIEW_RECEIVED',
+  'REVIEW_DISPUTE_DECIDED',
+  'REVIEW_MODERATED',
 ] as const
 
 export type NotificationKind = (typeof notificationKinds)[number]
@@ -23,6 +28,11 @@ export const notificationMessageKeys: Record<NotificationKind, string> = {
   MAINTENANCE_UPDATED: 'maintenanceUpdated',
   MAINTENANCE_COMPLETED: 'maintenanceCompleted',
   MAINTENANCE_PROVIDER_LOW_RATINGS: 'maintenanceProviderLowRatings',
+  REVIEW_INVITATION: 'reviewInvitation',
+  CONTRACT_REVIEW_OPEN: 'contractReviewOpen',
+  REVIEW_RECEIVED: 'reviewReceived',
+  REVIEW_DISPUTE_DECIDED: 'reviewDisputeDecided',
+  REVIEW_MODERATED: 'reviewModerated',
 }
 
 export type NotificationParams = Record<string, string>

@@ -130,7 +130,7 @@ export interface paths {
     put?: never
     /**
      * Registra o resultado de um evento: realizado ou cliente não compareceu
-     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação.
+     * @description Só a equipe da imobiliária (OWNER e AGENT) registra, com as mesmas regras de acesso da edição. Aceito a partir do início do evento e nunca em evento cancelado. Em visita realizada, visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento interno. Depois do registro o evento fica fechado para edição, reagendamento e cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e auditoria são gravados na mesma transação. Em visita (kind VISIT) não interna, COMPLETED cria o convite para o interessado avaliar o corretor e a imobiliária (e-mail, se houver participantEmail, e aviso no sino de quem já tem conta) e NO_SHOW cancela o convite e oculta as avaliações feitas por ele. Uma falha no convite não desfaz o resultado.
      */
     post: operations['postAgendaEventsByIdOutcome']
     delete?: never
@@ -153,6 +153,26 @@ export interface paths {
      * @description Sem durationMinutes, mantém a duração atual do evento. Se o evento for do tipo VISIT, a duração final não pode ficar abaixo de 30 minutos. Períodos fora de 08:00–18:00 exigem outsideBusinessHoursConfirmed=true. O novo horário não pode colidir com outro evento (não cancelado) do mesmo responsável.
      */
     post: operations['postAgendaEventsByIdReschedule']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/agenda/events/{id}/review-invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita realizada
+     * @description Só a equipe da imobiliária (OWNER e AGENT) que pode ler o evento. Devolve null em evento que não é visita, em visita interna e em visita sem convite (ainda não realizada, com mais de 30 dias, sem contato, com e-mail de alguém da equipe ou com o mesmo contato convidado para o mesmo corretor nos últimos 30 dias). O e-mail vem mascarado; o token monta o link que a equipe pode copiar ou mandar pelo WhatsApp. As notas dadas nunca aparecem aqui.
+     */
+    get: operations['getAgendaEventsByIdReviewInvitation']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -888,6 +908,34 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/contracts/{id}/review': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra a avaliação da imobiliária que quem pede pode fazer ou já fez no período atual
+     * @description O período abre aos 6, 12, 18… meses do início do contrato ativo e no encerramento, que substitui o semestre aberto. Só o locatário e o locador com conta (RENTER ou PROPERTY_OWNER da imobiliária) avaliam: a equipe da imobiliária vinculada como parte recebe criteria vazio. criteria é a nota geral obrigatória (OVERALL); optionalCriteria são atendimento, agilidade na manutenção e clareza na cobrança e no repasse. canReview só é verdadeiro com o período aberto, sem avaliação da pessoa nele e até reviewableUntil.
+     */
+    get: operations['getContractsByIdReview']
+    put?: never
+    /**
+     * Avalia a imobiliária no período aberto do contrato
+     * @description Nota geral obrigatória (OVERALL) e, se quiser, notas de atendimento (SERVICE), agilidade na manutenção (MAINTENANCE_SPEED) e clareza na cobrança e no repasse (BILLING_CLARITY), inteiras de 1 a 5, uma vez cada. Comentário opcional de até 1000 caracteres. Uma avaliação por pessoa, período e contrato; o perfil público mostra a nota e o comentário como de inquilino ou de proprietário, sem o nome. Comentário com telefone, e-mail, CPF, link ou palavrão deixa a avaliação inteira aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.
+     */
+    post: operations['postContractsByIdReview']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a própria avaliação da imobiliária no período atual
+     * @description Troca a nota geral, inclui ou tira os critérios opcionais e troca o comentário (sem comment, o comentário atual fica). Vale até o fim do 7º dia depois da avaliação, no fuso de São Paulo, enquanto a moderação não tiver decidido sobre ela e sem contestação aberta. canEdit diz se a edição ainda é possível. O comentário editado passa de novo pelo filtro.
+     */
+    patch: operations['patchContractsByIdReview']
+    trace?: never
+  }
   '/contracts/{id}/termination': {
     parameters: {
       query?: never
@@ -937,6 +985,26 @@ export interface paths {
      * @description Somente gestores e corretores. Retorna propostas aceitas, não arquivadas e ainda sem contrato. O corretor acessa somente imóveis sob sua responsabilidade. Busca, contagem e paginação aplicam o mesmo escopo. Inclui resumos do imóvel e do proprietário para revisão no cadastro.
      */
     get: operations['getContractsOpportunities']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/contracts/review-prompts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as avaliações da imobiliária que quem pede pode fazer agora
+     * @description Só para o inquilino (RENTER) e o proprietário (PROPERTY_OWNER) vinculados como locatário ou locador do contrato; os outros papéis recebem a lista vazia. Um item por contrato com período aberto e ainda não avaliado pela pessoa: a cada 6 meses do início do contrato ativo (S1, S2…) ou no encerramento (END). reviewableUntil é o fim do 30º dia depois da abertura do período, no fuso de São Paulo.
+     */
+    get: operations['getContractsReviewPrompts']
     put?: never
     post?: never
     delete?: never
@@ -2904,7 +2972,7 @@ export interface paths {
     }
     /**
      * Lista imobiliárias com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceAgencies']
     put?: never
@@ -2924,9 +2992,29 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de uma imobiliária
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/agencies/{id}/reviews.
      */
     get: operations['getMarketplaceAgenciesById']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/marketplace/agencies/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Comentários públicos das avaliações de uma imobiliária
+     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
+     */
+    get: operations['getMarketplaceAgenciesByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -2944,7 +3032,7 @@ export interface paths {
     }
     /**
      * Lista corretores com perfil público publicado
-     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento).
+     * @description Rota pública, sem autenticação. Retorna, paginados, os perfis públicos PUBLISHED de todos os tenants. q busca no nome, CRECI, região e listas do perfil (sem acento). Cada perfil traz rating (média e quantidade das avaliações de visitas, null com menos de 3); sort e minRating ordenam e filtram pela nota.
      */
     get: operations['getMarketplaceBrokers']
     put?: never
@@ -2964,9 +3052,29 @@ export interface paths {
     }
     /**
      * Consulta o perfil público de um corretor
-     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado.
+     * @description Rota pública, sem autenticação. Retorna 404 se o perfil não existir ou não estiver publicado. rating e reviewSummary (distribuição de 5 a 1) só aparecem com 3 avaliações ou mais, contando só as que não foram seguradas nem removidas pela moderação. Os comentários públicos ficam em GET /marketplace/brokers/{id}/reviews.
      */
     get: operations['getMarketplaceBrokersById']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/marketplace/brokers/{id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Comentários públicos das avaliações de um corretor
+     * @description Rota pública, sem autenticação. 404 se o perfil não existir ou não estiver publicado. Só aparecem comentários aprovados, escritos depois da regra de publicação (os antigos continuam visíveis só para o avaliado), sem o nome de quem avaliou: vai o tipo de relação. A resposta do avaliado aparece quando aprovada. Mais novos primeiro.
+     */
+    get: operations['getMarketplaceBrokersByIdReviews']
     put?: never
     post?: never
     delete?: never
@@ -3258,6 +3366,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/marketplace/reviews/{id}/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Denuncia um comentário público
+     * @description Rota pública, sem login. A denúncia entra na fila de moderação e não tira o comentário do ar. Guarda só um hash do endereço de quem denunciou: a mesma pessoa denunciando de novo a mesma avaliação recebe 202 e não conta outra vez. Limite de 5 denúncias por hora por endereço.
+     */
+    post: operations['postMarketplaceReviewsByIdReports']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/marketplace/stats': {
     parameters: {
       query?: never
@@ -3500,6 +3628,86 @@ export interface paths {
      * @description Mesma rotação já usada em /auth/refresh, num par de tokens separado.
      */
     post: operations['postPlatformRefresh']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Fila de moderação das avaliações
+     * @description Admins da plataforma ADMIN e ADMIN_AGENT. status=pending: avaliações seguradas pelo filtro, respostas seguradas de avaliações aprovadas, contestações abertas e denúncias não resolvidas, uma linha por visita (a avaliação da imobiliária e a do corretor feitas pelo mesmo convite juntas; avaliação de contrato sozinha), das mais antigas para as mais novas. reviewId é o da avaliação da imobiliária; subjects lista cada avaliado do grupo e reasons junta os motivos de todos. status=decided: grupos com decisão, da decisão mais nova para a mais antiga. Só avaliações publicadas; lista todas as imobiliárias.
+     */
+    get: operations['getPlatformReviewModeration']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/{reviewId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Detalhe de uma avaliação para a moderação
+     * @description Aceita o id de qualquer avaliação do grupo e devolve o grupo da visita a partir da avaliação da imobiliária. Traz o nome de quem avaliou (só a moderação vê), o comentário inteiro com os motivos do filtro, a origem (visita ou contrato, com a situação dela em source.status), a resposta, a contestação, as denúncias agrupadas por motivo e o histórico de decisões da avaliação principal, e as ações possíveis para o grupo. group traz cada avaliação do grupo com a própria resposta, contestação, denúncias, decisões e as ações sobre a resposta dela.
+     */
+    get: operations['getPlatformReviewModerationByReviewId']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/{reviewId}/decisions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra a decisão da moderação
+     * @description APPROVE publica uma avaliação segurada; KEEP mantém no ar e recusa a contestação e as denúncias; HIDE_COMMENT oculta só o comentário (a nota continua na média); REMOVE tira a avaliação do perfil e da média; APPROVE_REPLY e REMOVE_REPLY decidem a resposta segurada. APPROVE, KEEP e APPROVE_REPLY exigem o motivo NO_VIOLATION; as demais, um motivo de violação. APPROVE, KEEP, HIDE_COMMENT e REMOVE valem para o grupo da visita inteiro (imobiliária e corretor); HIDE_COMMENT e REMOVE também tiram a resposta que aguardava moderação. APPROVE_REPLY e REMOVE_REPLY valem só para a resposta da avaliação do reviewId. Na mesma transação: grava uma decisão por avaliação com o moderador e a data, muda o estado, fecha as contestações e resolve as denúncias; se qualquer avaliação do grupo mudou desde a leitura, nada é gravado. Depois avisa quem avaliou uma vez, cada avaliado que passa a ver a avaliação pela primeira vez e quem contestou.
+     */
+    post: operations['postPlatformReviewModerationByReviewIdDecisions']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/platform/review-moderation/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Quantas avaliações aguardam moderação
+     * @description Total da fila pendente, usado no item "Moderação" do menu da plataforma.
+     */
+    get: operations['getPlatformReviewModerationSummary']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -3860,6 +4068,98 @@ export interface paths {
      * @description Rota pública, sem autenticação. Proprietário/imobiliária/construtora e corretor autônomo criam um tenant; locatário entra no tenant compartilhado. Corretor com agencyId solicita vínculo a uma imobiliária AGENCY ACTIVE/TRIAL. Toda conta nova precisa confirmar o e-mail por código antes de receber sessão; o vínculo do corretor também exige aprovação da gestão. A resposta contém email, tenantId e emailSent, sem tokens. Se o envio falhar, a conta é preservada e emailSent=false permite solicitar outro código. Telefone, CRECI e aceite/data são persistidos.
      */
     post: operations['postRegister']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/reviews/{id}/dispute': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Pede à Ketris a remoção de uma avaliação recebida (contestação)
+     * @description Uma contestação por avaliação. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor ou o gestor. A avaliação continua publicada até a decisão da moderação e, enquanto a contestação está aberta, quem avaliou não consegue editá-la. Quem contestou recebe a decisão no sino e por e-mail.
+     */
+    post: operations['postReviewsByIdDispute']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/reviews/{id}/reply': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Responde em público uma avaliação recebida
+     * @description Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.
+     */
+    post: operations['postReviewsByIdReply']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a resposta pública dentro de 7 dias
+     * @description Uma resposta pública por avaliação, a um comentário que está publicado no perfil. Imobiliária: o gestor (OWNER). Corretor: o próprio corretor, ou o gestor quando o corretor está inativo. A resposta passa pelo mesmo filtro dos comentários: com telefone, e-mail, CPF, link ou palavrão ela fica aguardando moderação (moderationStatus PENDING). Pode ser editada até o fim do 7º dia (São Paulo) depois de criada.
+     */
+    patch: operations['patchReviewsByIdReply']
+    trace?: never
+  }
+  '/reviews/invitations/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mostra o convite de avaliação de uma visita, aberto pelo link enviado ao interessado
+     * @description Rota pública, sem login: o token do link identifica o convite e a imobiliária. Traz o corretor, a imobiliária, o imóvel e a data da visita, o prazo e, depois de avaliar, as notas e o comentário dados. Estado OPEN: dá para avaliar até reviewableUntil (fim do 30º dia em São Paulo depois de a visita ser marcada como realizada). REVIEWED: já avaliado; canEdit diz se ainda dá para editar (7 dias). CLOSED: prazo encerrado ou visita que deixou de constar como realizada (as notas deixam de aparecer).
+     */
+    get: operations['getReviewsInvitationsByToken']
+    put?: never
+    /**
+     * Avalia o corretor e a imobiliária da visita
+     * @description Rota pública, sem login. Grava as duas avaliações na mesma transação, com o mesmo comentário opcional, sem o nome de quem avalia. O comentário aparece no perfil público da imobiliária e do corretor, sem o nome de quem avaliou. Com telefone, e-mail, CPF, link ou palavrão, as duas avaliações (nota e comentário) ficam aguardando moderação (moderationStatus PENDING) e fora da média até a decisão.
+     */
+    post: operations['postReviewsInvitationsByToken']
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Edita a avaliação da visita dentro de 7 dias
+     * @description Rota pública, sem login. Troca as notas e o comentário das duas avaliações feitas pelo convite. Só vale até o fim do 7º dia em São Paulo depois do envio e enquanto a moderação não tiver decidido sobre elas e nenhuma tiver contestação aberta. O comentário editado passa de novo pelo filtro.
+     */
+    patch: operations['patchReviewsInvitationsByToken']
+    trace?: never
+  }
+  '/reviews/received': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lista as avaliações recebidas pela imobiliária ou pelo corretor logado
+     * @description subject=agency: só o gestor (OWNER), com as avaliações da imobiliária e as de todos os corretores dela (subjectType e subjectName dizem quem foi avaliado). subject=broker: só as avaliações do próprio usuário. permissions diz, em cada linha, o que quem pede pode fazer: o gestor contesta qualquer uma e responde a de corretor só quando o corretor está inativo; a resposta só é editada por quem a escreveu. Mostra só as avaliações que contam na nota (aprovadas ou com o comentário ocultado pela moderação); as que aguardam moderação ou foram removidas não aparecem. filter=unanswered traz os comentários publicados ainda sem resposta; filter=disputed, as contestadas. Mais novas primeiro, paginadas.
+     */
+    get: operations['getReviewsReceived']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -4358,6 +4658,7 @@ export interface components {
       } | null
       outcomeRecordedById: string | null
       owner: components['schemas']['AgendaEventLinkedUser']
+      participantEmail: string | null
       participantName: string
       participantPhone: string
       /** @description Usuários participantes vinculados (acesso de leitura). */
@@ -4420,6 +4721,17 @@ export interface components {
      * @enum {string|null}
      */
     AgendaVisitInterest: 'LOW' | 'MEDIUM' | 'HIGH' | null
+    AgendaVisitReviewInvitationResponse: {
+      invitation: {
+        createdAt: string
+        expiresAt: string
+        maskedEmail: string | null
+        phone: string
+        /** @enum {string} */
+        state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+        token: string
+      } | null
+    }
     AmendContractRequest: {
       amount?: number | null
       documentId?: string | null
@@ -5041,6 +5353,73 @@ export interface components {
     ContractResponse: {
       contract: components['schemas']['Contract']
     }
+    ContractReview: {
+      canEdit: boolean
+      comment: string | null
+      commentPublic: boolean
+      createdAt: string
+      editableUntil: string
+      id: string
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      score: number | null
+      scores: {
+        /** @enum {string} */
+        criterion: 'OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+        score: number
+      }[]
+      source: {
+        id: string
+        /** @enum {string} */
+        type: 'CONTRACT'
+      }
+      /** @enum {string} */
+      status: 'PUBLISHED' | 'HIDDEN'
+      subject: {
+        id: string
+        /** @enum {string} */
+        type: 'AGENCY'
+      }
+      updatedAt: string
+    }
+    ContractReviewPromptsResponse: {
+      prompts: {
+        agencyName: string
+        contractCode: string
+        contractId: string
+        /** @enum {string} */
+        moment: 'PERIODIC' | 'CLOSING'
+        period: string
+        propertyTitle: string
+        reviewableUntil: string
+      }[]
+    }
+    ContractReviewRequest: {
+      comment?: string | null
+      scores: {
+        /** @enum {string} */
+        criterion: 'OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+        score: number
+      }[]
+    }
+    ContractReviewResponse: {
+      review: components['schemas']['ContractReview']
+    }
+    ContractReviewStatus: {
+      canReview: boolean
+      criteria: ('OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY')[]
+      optionalCriteria: ('OVERALL' | 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY')[]
+      period: {
+        /** @description S1, S2… para cada 6 meses do contrato, ou END no encerramento. */
+        key: string
+        /** @enum {string} */
+        moment: 'PERIODIC' | 'CLOSING'
+      } | null
+      review: components['schemas']['ContractReview'] & unknown
+      reviewableUntil: string | null
+      /** @enum {string|null} */
+      reviewerType: 'RENTER' | 'LANDLORD' | null
+    }
     ContractsResponse: {
       items: components['schemas']['ContractListItem'][]
       summary: {
@@ -5120,6 +5499,11 @@ export interface components {
        * @description E-mail do dono explícito do evento (RENTER ativo ou membro ativo do tenant do evento), que passa a poder consultá-lo.
        */
       ownerEmail?: string
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       /** @default  */
@@ -5758,10 +6142,14 @@ export interface components {
       status: 'PENDING' | 'PAID' | 'OVERDUE' | 'SCHEDULED' | 'CANCELED'
     }
     GetAgencyProfileResponse: {
-      agency: components['schemas']['PublicAgencyProfile']
+      agency: components['schemas']['RatedAgencyProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetBrokerProfileResponse: {
-      broker: components['schemas']['PublicBrokerProfile']
+      broker: components['schemas']['RatedBrokerProfile'] & {
+        reviewSummary: components['schemas']['PublicReviewSummary']
+      }
     }
     GetOwnAgencyProfileResponse: {
       profile: components['schemas']['PublicAgencyProfile'] & unknown
@@ -5897,6 +6285,55 @@ export interface components {
         | 'BLOCKED'
         | 'CANCELLED'
     }
+    InvitationReview: {
+      agency: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      broker: {
+        name: string
+        reviewScores: components['schemas']['VisitReviewScore'][] | null
+      }
+      canEdit: boolean
+      comment: string | null
+      commentPublic: boolean
+      criteria: {
+        agency: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
+        broker: (
+          | 'QUALITY'
+          | 'DEADLINE'
+          | 'PRICE'
+          | 'SERVICE'
+          | 'RESOLUTION'
+          | 'OVERALL'
+          | 'MAINTENANCE_SPEED'
+          | 'BILLING_CLARITY'
+        )[]
+      }
+      editableUntil: string | null
+      /** @enum {string|null} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED' | null
+      propertyLabel: string | null
+      recipientName: string
+      reviewableUntil: string
+      /** @enum {string} */
+      state: 'OPEN' | 'REVIEWED' | 'CLOSED'
+      visitAt: string
+    }
+    InvitationReviewRequest: {
+      agency: components['schemas']['VisitReviewScore'][]
+      broker: components['schemas']['VisitReviewScore'][]
+      comment?: string | null
+    }
     InviteBrokerRequest: {
       /**
        * Format: email
@@ -5982,7 +6419,7 @@ export interface components {
           contact: components['schemas']['CreateContactRequest']
         }
     ListAgenciesResponse: {
-      agencies: components['schemas']['PublicAgencyProfile'][]
+      agencies: components['schemas']['RatedAgencyProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -5993,7 +6430,7 @@ export interface components {
       to: string | null
     }
     ListBrokersResponse: {
-      brokers: components['schemas']['PublicBrokerProfile'][]
+      brokers: components['schemas']['RatedBrokerProfile'][]
       page: number
       pageSize: number
       totalCount: number
@@ -6792,6 +7229,11 @@ export interface components {
       | 'MAINTENANCE_UPDATED'
       | 'MAINTENANCE_COMPLETED'
       | 'MAINTENANCE_PROVIDER_LOW_RATINGS'
+      | 'REVIEW_INVITATION'
+      | 'CONTRACT_REVIEW_OPEN'
+      | 'REVIEW_RECEIVED'
+      | 'REVIEW_DISPUTE_DECIDED'
+      | 'REVIEW_MODERATED'
     NotificationPreference: {
       email: boolean
       inApp: boolean
@@ -7550,9 +7992,96 @@ export interface components {
       rentalPrice?: number | null
       title: string
     }
+    /** @description Média e quantidade de avaliações; null com menos de 3 avaliações. */
+    PublicRating: {
+      average: number
+      count: number
+    } | null
+    PublicReviewComment: {
+      comment: string
+      createdAt: string
+      edited: boolean
+      id: string
+      reply: {
+        /** @enum {string} */
+        author: 'AGENCY' | 'BROKER'
+        body: string
+        createdAt: string
+      } | null
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      score: number | null
+      /** @enum {string} */
+      sourceType: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
+    }
+    PublicReviewCommentsPage: {
+      items: components['schemas']['PublicReviewComment'][]
+      page: number
+      pageSize: number
+      total: number
+    }
+    PublicReviewSummary: {
+      average: number
+      count: number
+      /** @description Média dos critérios opcionais das avaliações de contrato (atendimento, agilidade na manutenção e clareza na cobrança e no repasse). Só os critérios com alguma nota; average nulo com menos de 3. */
+      criteria: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        criterion: 'SERVICE' | 'MAINTENANCE_SPEED' | 'BILLING_CLARITY'
+      }[]
+      /** @description Quantidade de avaliações por nota, de 5 a 1 estrelas. */
+      distribution: number[]
+      /** @description Só no perfil da imobiliária: nota de inquilinos, proprietários e visitantes, cada avaliação valendo 1. average vem nulo com menos de 3 avaliações do tipo. No perfil do corretor vem vazio. */
+      reviewerTypes: {
+        average: number | null
+        count: number
+        /** @enum {string} */
+        type: 'RENTER' | 'LANDLORD' | 'VISITOR'
+      }[]
+    } | null
+    RatedAgencyProfile: components['schemas']['PublicAgencyProfile'] & {
+      rating: components['schemas']['PublicRating']
+    }
+    RatedBrokerProfile: components['schemas']['PublicBrokerProfile'] & {
+      rating: components['schemas']['PublicRating']
+    }
+    ReceivedReview: {
+      comment: string | null
+      commentHidden: boolean
+      commentPublic: boolean
+      createdAt: string
+      dispute: components['schemas']['ReviewDispute']
+      id: string
+      permissions: {
+        dispute: boolean
+        editReply: boolean
+        reply: boolean
+      }
+      reply: components['schemas']['ReviewReply']
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      score: number | null
+      /** @enum {string} */
+      sourceType: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
+      subjectName: string
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+    }
+    ReceivedReviewsPage: {
+      items: components['schemas']['ReceivedReview'][]
+      page: number
+      pageSize: number
+      total: number
+    }
     RecordAgendaEventOutcomeRequest: {
       notes?: string
       outcome: components['schemas']['AgendaEventOutcome']
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       visitInterest?: components['schemas']['AgendaVisitInterest'] & unknown
     }
     RefreshPlatformTokenRequest: {
@@ -7750,6 +8279,200 @@ export interface components {
     }
     /** @enum {string} */
     ReviewCriterion: 'QUALITY' | 'DEADLINE' | 'PRICE' | 'SERVICE' | 'RESOLUTION'
+    ReviewDispute: {
+      createdAt: string
+      decidedAt: string | null
+      details: string
+      /** @enum {string|null} */
+      outcome: 'ACCEPTED' | 'REJECTED' | null
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    } | null
+    ReviewDisputeRequest: {
+      details: string
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
+    ReviewDisputeResponse: {
+      dispute: components['schemas']['ReviewDispute']
+    }
+    ReviewModerationDecision: {
+      /** @enum {string} */
+      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      createdAt: string
+      id: string
+      moderatorName: string
+      note: string | null
+      /** @enum {string} */
+      previousStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      /** @enum {string} */
+      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    } | null
+    ReviewModerationDecisionRequest: {
+      /** @enum {string} */
+      action: 'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      note?: string | null
+      /** @enum {string} */
+      reason: 'NO_VIOLATION' | 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
+    ReviewModerationDecisionResult: {
+      decision: components['schemas']['ReviewModerationDecision']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+    }
+    ReviewModerationDetail: {
+      allowedActions: (
+        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      )[]
+      authorName: string | null
+      comment: string | null
+      /** @enum {string} */
+      commentVisibility: 'TENANT_ONLY' | 'PUBLIC'
+      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+      createdAt: string
+      decisions: components['schemas']['ReviewModerationDecision'][]
+      dispute: components['schemas']['ReviewDispute']
+      group: components['schemas']['ReviewModerationGroupMember'][]
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      pendingReports: number
+      reply: components['schemas']['ReviewModerationReply']
+      reports: components['schemas']['ReviewModerationReportGroup'][]
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      reviewId: string
+      score: number | null
+      scores: {
+        criterion: string
+        score: number
+      }[]
+      source: {
+        label: string | null
+        occurredAt: string | null
+        status: components['schemas']['ReviewModerationSourceStatus'] & unknown
+        /** @enum {string} */
+        type: 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
+      }
+      subjectName: string
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+      tenantName: string
+      updatedAt: string
+    }
+    ReviewModerationGroupMember: components['schemas']['ReviewModerationSubject'] & {
+      allowedActions: (
+        'APPROVE' | 'KEEP' | 'HIDE_COMMENT' | 'REMOVE' | 'APPROVE_REPLY' | 'REMOVE_REPLY'
+      )[]
+      decisions: components['schemas']['ReviewModerationDecision'][]
+      dispute: components['schemas']['ReviewDispute']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      pendingReports: number
+      reply: components['schemas']['ReviewModerationReply']
+      reports: components['schemas']['ReviewModerationReportGroup'][]
+    }
+    ReviewModerationQueueItem: {
+      excerpt: string | null
+      lastDecision: components['schemas']['ReviewModerationDecision']
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'COMMENT_HIDDEN' | 'REMOVED'
+      reasons: (
+        | {
+            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+            /** @enum {string} */
+            kind: 'FILTER'
+          }
+        | {
+            flags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+            /** @enum {string} */
+            kind: 'REPLY_FILTER'
+          }
+        | {
+            /** @enum {string} */
+            kind: 'DISPUTE'
+            /** @enum {string} */
+            reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+          }
+        | {
+            count: number
+            /** @enum {string} */
+            kind: 'REPORTS'
+            reasons: ('OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC')[]
+          }
+      )[]
+      /** @enum {string|null} */
+      reviewerType: 'VISITOR' | 'RENTER' | 'LANDLORD' | null
+      reviewId: string
+      score: number | null
+      since: string
+      subjectName: string
+      subjects: components['schemas']['ReviewModerationSubject'][]
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+      tenantName: string
+    }
+    ReviewModerationQueuePage: {
+      items: components['schemas']['ReviewModerationQueueItem'][]
+      page: number
+      pageSize: number
+      total: number
+    }
+    ReviewModerationReply: {
+      body: string
+      contentFlags: ('PROFANITY' | 'PHONE' | 'EMAIL' | 'CPF' | 'LINK')[]
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'REMOVED'
+      updatedAt: string
+    } | null
+    ReviewModerationReportGroup: {
+      count: number
+      details: string[]
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
+    /** @enum {string} */
+    ReviewModerationSourceStatus:
+      | 'CONFIRMED'
+      | 'PENDING'
+      | 'RESCHEDULE'
+      | 'CANCELLED'
+      | 'COMPLETED'
+      | 'NO_SHOW'
+      | 'DRAFT'
+      | 'IN_REVIEW'
+      | 'AWAITING_SIGNATURE'
+      | 'SIGNED'
+      | 'ACTIVE'
+      | 'CLOSED'
+      | 'CANCELED'
+    ReviewModerationSubject: {
+      reviewId: string
+      subjectName: string
+      /** @enum {string} */
+      subjectType: 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
+    }
+    ReviewModerationSummary: {
+      pending: number
+    }
+    ReviewReply: {
+      body: string
+      createdAt: string
+      editableUntil: string
+      /** @enum {string} */
+      moderationStatus: 'APPROVED' | 'PENDING' | 'REMOVED'
+      updatedAt: string
+    } | null
+    ReviewReplyRequest: {
+      body: string
+    }
+    ReviewReplyResponse: {
+      reply: components['schemas']['ReviewReply']
+    }
+    ReviewReportRequest: {
+      details?: string | null
+      /** @enum {string} */
+      reason: 'OFFENSIVE' | 'PERSONAL_DATA' | 'FAKE' | 'OFF_TOPIC'
+    }
     ReviewScore: {
       criterion: components['schemas']['ReviewCriterion']
       score: number
@@ -8301,6 +9024,11 @@ export interface components {
        * @description Omitido mantém o dono atual, null remove o dono e um e-mail troca o dono.
        */
       ownerEmail?: string | null
+      /**
+       * Format: email
+       * @description E-mail do interessado da visita. Quando a visita é marcada como realizada, recebe o convite para avaliar o corretor e a imobiliária.
+       */
+      participantEmail?: string | null
       /** @description E-mails dos usuários participantes, com acesso de leitura ao evento (RENTER ativo ou membro ativo do tenant do evento). Na edição: omitido mantém, [] remove todos e uma lista substitui os participantes atuais. */
       participantEmails?: string[]
       participantName?: string
@@ -8515,6 +9243,19 @@ export interface components {
             slug: string
           }[]
         }
+    VisitReviewScore: {
+      /** @enum {string} */
+      criterion:
+        | 'QUALITY'
+        | 'DEADLINE'
+        | 'PRICE'
+        | 'SERVICE'
+        | 'RESOLUTION'
+        | 'OVERALL'
+        | 'MAINTENANCE_SPEED'
+        | 'BILLING_CLARITY'
+      score: number
+    }
     WaiveChargeLateFeesRequest: {
       reason: string
       /** @description Dispensa os juros por atraso. */
@@ -9145,6 +9886,67 @@ export interface operations {
         }
       }
       /** @description O responsável já tem outro evento agendado nesse horário, ou o resultado do evento já foi registrado (AGENDA_EVENT_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getAgendaEventsByIdReviewInvitation: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite da visita, ou null. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgendaVisitReviewInvitationResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Papel fora da equipe da imobiliária. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Evento não encontrado ou fora do acesso de quem pede. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown
@@ -12012,6 +12814,215 @@ export interface operations {
       }
     }
   }
+  getContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Situação da avaliação de quem pede. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewStatus']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5 (REVIEW_INVALID_SCORE), sem a nota geral ou com critério repetido (REVIEW_CRITERIA_MISMATCH) ou comentário longo (REVIEW_COMMENT_TOO_LONG). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem período aberto ou quem pede não é locatário nem locador com conta fora da equipe (REVIEW_NOT_ELIGIBLE). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato inexistente, de outra imobiliária ou fora do acesso de quem pede (CONTRACT_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A pessoa já avaliou este período (REVIEW_ALREADY_EXISTS) ou o prazo de 30 dias terminou (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchContractsByIdReview: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContractReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação editada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewResponse']
+        }
+      }
+      /** @description Corpo inválido, nota fora de 1 a 5, sem a nota geral ou comentário longo. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Contrato fora do acesso (CONTRACT_NOT_FOUND) ou a pessoa ainda não avaliou o período atual (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O prazo de 7 dias para editar terminou (REVIEW_EDIT_WINDOW_CLOSED), a moderação já decidiu sobre a avaliação ou há contestação aberta sobre ela (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 avaliações ou edições na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   postContractsByIdTermination: {
     parameters: {
       query?: never
@@ -12201,6 +13212,47 @@ export interface operations {
       }
       /** @description O ator não pode gerenciar contratos. */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getContractsReviewPrompts: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convites abertos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContractReviewPromptsResponse']
+        }
+      }
+      /** @description Access token ausente, inválido ou expirado. */
+      401: {
         headers: {
           [name: string]: unknown
         }
@@ -22264,9 +23316,11 @@ export interface operations {
   getMarketplaceAgencies: {
     parameters: {
       query?: {
+        minRating?: number
         page?: number
         pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -22340,12 +23394,69 @@ export interface operations {
       }
     }
   }
-  getMarketplaceBrokers: {
+  getMarketplaceAgenciesByIdReviews: {
     parameters: {
       query?: {
         page?: number
         pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de comentários públicos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicReviewCommentsPage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil inexistente ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceBrokers: {
+    parameters: {
+      query?: {
+        minRating?: number
+        page?: number
+        pageSize?: number
         q?: string
+        sort?: 'recent' | 'rating' | 'reviews'
       }
       header: {
         /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
@@ -22400,6 +23511,61 @@ export interface operations {
         }
       }
       /** @description Perfil não encontrado ou não publicado. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getMarketplaceBrokersByIdReviews: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de comentários públicos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicReviewCommentsPage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Perfil inexistente ou não publicado. */
       404: {
         headers: {
           [name: string]: unknown
@@ -23546,6 +24712,69 @@ export interface operations {
       }
     }
   }
+  postMarketplaceReviewsByIdReports: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewReportRequest']
+      }
+    }
+    responses: {
+      /** @description Denúncia recebida. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Motivo inválido ou detalhe acima de 500 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Comentário inexistente, que não está público ou de um avaliado sem perfil publicado (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 5 denúncias na última hora (REVIEW_REPORT_RATE_LIMITED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   getMarketplaceStats: {
     parameters: {
       query?: never
@@ -24342,6 +25571,263 @@ export interface operations {
       }
       /** @description Refresh token inválido, expirado, revogado ou de um platform admin inexistente. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModeration: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+        status?: 'pending' | 'decided'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página da fila. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationQueuePage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModerationByReviewId: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        reviewId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Detalhe da avaliação. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationDetail']
+        }
+      }
+      /** @description Identificador inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postPlatformReviewModerationByReviewIdDecisions: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        reviewId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewModerationDecisionRequest']
+      }
+    }
+    responses: {
+      /** @description Decisão registrada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationDecisionResult']
+        }
+      }
+      /** @description Corpo inválido ou motivo incompatível com a ação (reviewModerationReasonMismatch). */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de prestador ou oculta junto com a visita (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Ação que não vale no estado atual do grupo (REVIEW_NOTHING_TO_MODERATE) ou outro moderador mudou alguma avaliação do grupo antes (REVIEW_MODERATION_CONFLICT). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getPlatformReviewModerationSummary: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Total pendente. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewModerationSummary']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Admin da plataforma sem o papel ADMIN ou ADMIN_AGENT. */
+      403: {
         headers: {
           [name: string]: unknown
         }
@@ -25674,6 +27160,474 @@ export interface operations {
         }
       }
       /** @description Já existe uma conta com este e-mail nesse tenant. Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postReviewsByIdDispute: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewDisputeRequest']
+      }
+    }
+    responses: {
+      /** @description Contestação registrada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewDisputeResponse']
+        }
+      }
+      /** @description Motivo inválido ou explicação fora de 20 a 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Quem chama não pode contestar esta avaliação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A avaliação já foi contestada (REVIEW_DISPUTE_EXISTS). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postReviewsByIdReply: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewReplyRequest']
+      }
+    }
+    responses: {
+      /** @description Resposta gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewReplyResponse']
+        }
+      }
+      /** @description Corpo inválido ou resposta acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Quem chama não pode responder esta avaliação. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação inexistente, de outra imobiliária, aguardando moderação ou removida (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description A avaliação já tem resposta (REVIEW_REPLY_EXISTS) ou o comentário não é público (REVIEW_REPLY_NOT_ALLOWED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchReviewsByIdReply: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewReplyRequest']
+      }
+    }
+    responses: {
+      /** @description Resposta atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewReplyResponse']
+        }
+      }
+      /** @description Corpo inválido ou resposta acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Quem chama não pode editar esta resposta: só quem a escreveu edita (FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Avaliação não encontrada (REVIEW_NOT_FOUND) ou sem resposta (REVIEW_REPLY_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description O comentário deixou de ser público (REVIEW_REPLY_NOT_ALLOWED), prazo de edição encerrado (REVIEW_REPLY_EDIT_WINDOW_CLOSED) ou resposta removida pela moderação (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para TRIAL_EXPIRED: o teste grátis da conta terminou; dono e corretores só consultam até o plano ser ativado. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Convite e, se houver, a avaliação feita. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Token em formato inválido. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  postReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação gravada. */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente (REVIEW_INVITATION_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Convite já usado (REVIEW_ALREADY_EXISTS) ou prazo encerrado (REVIEW_WINDOW_CLOSED). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  patchReviewsInvitationsByToken: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvitationReviewRequest']
+      }
+    }
+    responses: {
+      /** @description Avaliação atualizada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvitationReview']
+        }
+      }
+      /** @description Corpo inválido, critério diferente do pedido (REVIEW_CRITERIA_MISMATCH), nota fora de 1 a 5 ou comentário acima de 1000 caracteres. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Token inexistente ou convite ainda sem avaliação (REVIEW_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Prazo de edição encerrado (REVIEW_EDIT_WINDOW_CLOSED), avaliação já decidida pela moderação ou com contestação aberta (REVIEW_LOCKED_BY_MODERATION). Também usado para CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Mais de 20 envios ou edições do mesmo convite na última hora (RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  getReviewsReceived: {
+    parameters: {
+      query: {
+        filter?: 'all' | 'unanswered' | 'disputed'
+        page?: number
+        pageSize?: number
+        subject: 'agency' | 'broker'
+      }
+      header: {
+        /** @description Versão do contrato em inglês. Clientes anteriores devem recarregar antes de repetir a operação. */
+        'X-Ketris-Api-Version': '3'
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Página de avaliações recebidas. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReceivedReviewsPage']
+        }
+      }
+      /** @description Parâmetros inválidos. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Sem sessão válida. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description subject=agency pedido por quem não é gestor, ou subject=broker por quem não é da equipe (OWNER ou AGENT). */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description CLIENT_UPDATE_REQUIRED: recarregar a aplicação para usar o contrato atual. Também usado para SUBSCRIPTION_OVERDUE: o pagamento da conta está atrasado; dono e corretores só acessam o plano até regularizar. */
       409: {
         headers: {
           [name: string]: unknown

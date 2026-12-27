@@ -5,10 +5,12 @@ import { prisma } from '@server/db/prisma'
 import { InMemoryRateLimitStore } from '@server/security/rate-limit'
 
 import { CreateReviewUseCase } from '../../application/use-cases/create-review.use-case'
-import { ReviewAlreadyExistsError } from '../../domain/errors'
+import { ReviewAlreadyExistsError, ReviewLockedByModerationError } from '../../domain/errors'
 import { PrismaReviewRepository } from '../../infrastructure/prisma-review.repository'
 import { RateLimitReviewAttemptLimiter } from '../../infrastructure/rate-limit-review-attempt-limiter'
 import type { NewReview, ReviewActor, ReviewChanges } from '../../types/review-application'
+import type { ReviewModerationChange } from '../../types/review-moderation'
+import { createModerationNotifier } from '../fixtures/review'
 
 const repository = new PrismaReviewRepository()
 const slug = 'review-repository-' + randomUUID()
@@ -67,14 +69,28 @@ async function newReview(overrides: Partial<NewReview> = {}): Promise<NewReview>
     authorRole: 'OWNER',
     subject: { type: 'MAINTENANCE_PROVIDER', id: ids.provider },
     source: { type: 'MAINTENANCE_TICKET', id: await createTicket() },
+    reviewerType: null,
+    contractPeriod: null,
     scores: [
       { criterion: 'QUALITY', score: 5 },
       { criterion: 'DEADLINE', score: 4 },
       { criterion: 'PRICE', score: 3 },
     ],
     comment: null,
+    moderation: {
+      commentVisibility: 'TENANT_ONLY',
+      contentFlags: [],
+      moderationStatus: 'APPROVED',
+      receivedNoticeAt: null,
+    },
     ...overrides,
   }
+}
+
+const unflagged: ReviewModerationChange = {
+  contentFlags: [],
+  moderationStatus: 'APPROVED',
+  receivedNoticeAt: null,
 }
 
 describe('PrismaReviewRepository', () => {
@@ -164,6 +180,7 @@ describe('PrismaReviewRepository', () => {
         },
       ],
       new RateLimitReviewAttemptLimiter(new InMemoryRateLimitStore()),
+      createModerationNotifier(),
     )
 
     const review = await useCase.execute({
@@ -212,6 +229,7 @@ describe('PrismaReviewRepository', () => {
       subjectType: 'MAINTENANCE_PROVIDER' as const,
       authorUserId: input.authorUserId,
       tenantId: ids.agency,
+      contractPeriod: null,
     }
 
     await expect(repository.findAuthoredBySource(query)).resolves.toMatchObject({
@@ -253,6 +271,7 @@ describe('PrismaReviewRepository', () => {
       ],
       comment: 'Voltou a pingar.',
       changedFields: ['scores' as const, 'comment' as const],
+      moderation: unflagged,
     }
 
     await expect(repository.update({ ...changes, tenantId: ids.otherAgency })).resolves.toBeNull()
@@ -284,6 +303,7 @@ describe('PrismaReviewRepository', () => {
       ],
       comment: 'Bom serviço.',
       changedFields: ['scores'],
+      moderation: unflagged,
     })
 
     expect(updated).toMatchObject({ status: 'HIDDEN', comment: 'Bom serviço.' })
@@ -300,6 +320,7 @@ describe('PrismaReviewRepository', () => {
       scores: input.scores.map(({ criterion }) => ({ criterion, score })),
       comment,
       changedFields: ['scores', 'comment'],
+      moderation: unflagged,
     })
 
     const results = await Promise.all([
@@ -319,6 +340,66 @@ describe('PrismaReviewRepository', () => {
     const scores = new Set(stored?.scores.map(({ score }) => score))
     expect(scores.size).toBe(1)
     expect(stored?.comment === 'Aba um' ? [2] : [3]).toEqual([...scores])
+  })
+
+  it('answers 409 when the moderation decides between the read and the edit, and keeps the review', async () => {
+    const input = await newReview({ comment: 'Antes.' })
+    const review = await repository.create(input)
+    const edit: ReviewChanges = {
+      id: review.id,
+      tenantId: ids.agency,
+      authorUserId: input.authorUserId,
+      scores: input.scores,
+      comment: 'Depois.',
+      changedFields: ['comment'],
+      moderation: unflagged,
+    }
+    await prisma.review.update({ where: { id: review.id }, data: { moderatedAt: new Date() } })
+
+    await expect(repository.update(edit)).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    const stored = await prisma.review.findUniqueOrThrow({ where: { id: review.id } })
+    expect(stored.comment).toBe('Antes.')
+    expect(
+      await prisma.reviewAuditEvent.count({ where: { reviewId: review.id, action: 'UPDATED' } }),
+    ).toBe(0)
+  })
+
+  it('answers 409 while a dispute is open and lets the edit through once it is decided', async () => {
+    const input = await newReview({ comment: 'Antes.' })
+    const review = await repository.create(input)
+    const edit: ReviewChanges = {
+      id: review.id,
+      tenantId: ids.agency,
+      authorUserId: input.authorUserId,
+      scores: input.scores,
+      comment: 'Depois.',
+      changedFields: ['comment'],
+      moderation: unflagged,
+    }
+    const dispute = await prisma.reviewDispute.create({
+      data: { tenantId: ids.agency, reviewId: review.id, reason: 'FAKE', details: 'x'.repeat(20) },
+    })
+
+    await expect(
+      repository.findAuthored({
+        reviewId: review.id,
+        authorUserId: input.authorUserId,
+        tenantId: ids.agency,
+      }),
+    ).resolves.toMatchObject({ openDispute: true })
+    await expect(repository.update(edit)).rejects.toBeInstanceOf(ReviewLockedByModerationError)
+    expect((await prisma.review.findUniqueOrThrow({ where: { id: review.id } })).comment).toBe(
+      'Antes.',
+    )
+
+    await prisma.reviewDispute.update({
+      where: { id: dispute.id },
+      data: { outcome: 'REJECTED', decidedAt: new Date() },
+    })
+    await expect(repository.update(edit)).resolves.toMatchObject({
+      comment: 'Depois.',
+      openDispute: false,
+    })
   })
 
   it('lista as avaliações publicadas de cada avaliado com o atendimento e as notas, mais antigas primeiro', async () => {

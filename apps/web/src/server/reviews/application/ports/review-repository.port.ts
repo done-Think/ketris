@@ -3,6 +3,9 @@ import type {
   AuthoredSourceReview,
   AuthoredSourceReviewQuery,
   NewReview,
+  PublicSubjectReview,
+  PublicSubjectReviewsQuery,
+  PublicSubjectsQuery,
   ReviewChanges,
   ReviewComment,
   ReviewCommentsQuery,
@@ -18,6 +21,8 @@ export interface ReviewRepository {
   findAuthoredBySource(query: AuthoredSourceReviewQuery): Promise<AuthoredSourceReview | null>
   update(changes: ReviewChanges): Promise<ReviewRecord | null>
   listPublishedScores(query: SubjectScoresQuery): Promise<SubjectScores[]>
+  listPublicSubjectScores(query: PublicSubjectsQuery): Promise<SubjectScores[]>
   listPublishedReviews(query: SubjectScoresQuery): Promise<SubjectReviews[]>
   listRecentComments(query: ReviewCommentsQuery): Promise<ReviewComment[]>
+  listPublicSubjectReviews(query: PublicSubjectReviewsQuery): Promise<PublicSubjectReview[]>
 }

@@ -39,14 +39,16 @@ export class GetSourceReviewUseCase {
     const authored = await this.repository.findAuthoredBySource({
       source: input.source,
       subjectType: subject.type,
+      contractPeriod: participation.period?.key ?? null,
       ...reviewAuthorScope(input.actor),
     })
 
+    const now = this.now()
     return {
       criteria,
       reviewableUntil: completedAt ? reviewDeadline(completedAt) : null,
-      canReview: !authored && isReviewWindowOpen(completedAt, this.now()),
-      review: authored && !authored.removed ? presentReview(authored.record) : null,
+      canReview: !authored && isReviewWindowOpen(completedAt, now),
+      review: authored && !authored.removed ? presentReview(authored.record, now) : null,
     }
   }
 }

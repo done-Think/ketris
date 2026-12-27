@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+
 import { createLocalizedMetadata } from '@/i18n/metadata'
 import type { LocaleRoutePageProps } from '@/i18n/types/route.types'
 import { BrokersPage } from '@modules/marketplace'
@@ -9,5 +11,9 @@ export const generateMetadata = async ({ params }: LocaleRoutePageProps) => {
 }
 
 export default function BrokersRoutePage() {
-  return <BrokersPage />
+  return (
+    <Suspense>
+      <BrokersPage />
+    </Suspense>
+  )
 }

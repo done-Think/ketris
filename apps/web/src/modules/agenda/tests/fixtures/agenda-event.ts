@@ -14,6 +14,7 @@ export function agendaEventFixture(overrides: Partial<AgendaEvent> = {}): Agenda
     apiKind: 'MEETING',
     participant: 'Ana',
     phone: '11999999999',
+    email: '',
     notes: '',
     status: 'CONFIRMED',
     tone: 'primary',

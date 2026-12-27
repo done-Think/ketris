@@ -14,6 +14,8 @@ import { useViewModePreference } from '../hooks/use-view-mode-preference'
 import { BrokerCard } from './BrokerCard'
 import { DirectoryLoadMoreStatus } from './directory/DirectoryLoadMoreStatus'
 import { DirectoryPageHeader } from './directory/DirectoryPageHeader'
+import { DirectoryRatingControls } from './directory/DirectoryRatingControls'
+import { useDirectoryRatingFilters } from '../hooks/use-directory-rating-filters'
 import { DirectoryViewModeToggle } from './directory/DirectoryViewModeToggle'
 import { MarketplaceBreadcrumbs } from './MarketplaceBreadcrumbs'
 import { MarketplaceHeader } from './MarketplaceHeader'
@@ -28,11 +30,13 @@ export function BrokersPage() {
   const directoryT = useTranslations('marketplace.directory.brokers')
   const { footerColumns, legalLinks } = useMarketplaceNavigation()
   const { setViewMode, viewMode } = useViewModePreference('brokers')
+  const ratingFilters = useDirectoryRatingFilters('/brokers')
   const directory = useDirectoryList({
     queryKey: marketplaceQueryKeys.brokers,
     fetchPage: (query) => brokerProfileService.list(query),
     toItem: (profile) => toBrokerProfile(profile, locale, tFeatures),
     pageSize: directoryPageSize,
+    ratingFilters: ratingFilters.filters,
   })
 
   return (
@@ -45,7 +49,16 @@ export function BrokersPage() {
             items={[{ label: t('navigation.home'), href: '/' }, { label: t('navigation.brokers') }]}
           />
           <DirectoryPageHeader
-            actions={<DirectoryViewModeToggle value={viewMode} onChange={setViewMode} />}
+            actions={
+              <>
+                <DirectoryRatingControls
+                  {...ratingFilters.filters}
+                  onSortChange={(sort) => ratingFilters.setFilters({ sort })}
+                  onMinRatingChange={(minRating) => ratingFilters.setFilters({ minRating })}
+                />
+                <DirectoryViewModeToggle value={viewMode} onChange={setViewMode} />
+              </>
+            }
             placeholder={directoryT('placeholder')}
             resultCountLabel={directoryT('resultCount', {
               visible: directory.items.length,

@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 
 import { ForbiddenError, UnauthorizedError } from '@server/shared/errors'
+import { REVIEW_MODERATOR_ROLES as SHARED_REVIEW_MODERATOR_ROLES } from '@shared/contracts/platform/review-moderators'
 
 import type { PlatformAdminRepository } from './application/ports/platform-admin-repository.port'
 import type { PlatformTokenService } from './application/ports/platform-token-service.port'
@@ -19,6 +20,8 @@ export const PLATFORM_SENSITIVE_READER_ROLES: readonly PlatformAdminRole[] = [
   'ADMIN',
   'ADMIN_AGENT',
 ]
+
+export const REVIEW_MODERATOR_ROLES: readonly PlatformAdminRole[] = SHARED_REVIEW_MODERATOR_ROLES
 
 export async function requirePlatformAdminRole(
   request: NextRequest,

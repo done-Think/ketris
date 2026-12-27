@@ -1,6 +1,8 @@
 import { useSession } from 'next-auth/react'
 import { useMemo } from 'react'
 
+import { isReviewModeratorRole } from '@shared/contracts/platform/review-moderators'
+
 /** Platform sessions have no tenant: the scope is (user, platform role), as separate segments. */
 export type PlatformActorKey = readonly [userId: string | null, platformRole: string | null]
 
@@ -15,5 +17,6 @@ export function usePlatformActor() {
     enabled: Boolean(session?.accessToken) && session?.scope === 'platform',
     canManage: role === 'ADMIN',
     canReadBilling: role === 'ADMIN' || role === 'ADMIN_AGENT',
+    canModerateReviews: isReviewModeratorRole(role),
   }
 }

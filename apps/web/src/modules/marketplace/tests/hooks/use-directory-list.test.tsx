@@ -5,8 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { useDirectoryList } from '../../hooks/use-directory-list'
 import type { DirectoryPage, DirectoryQuery } from '../../types/directory'
+import type { DirectoryRatingFilters } from '../../types/review-rating'
 
 type ApiItem = { id: string }
+type DirectoryTestProps = { ratingFilters?: DirectoryRatingFilters }
 
 const observers: { callback: IntersectionObserverCallback; disconnect: () => void }[] = []
 
@@ -30,6 +32,8 @@ function intersect() {
   )
 }
 
+const defaultRatingFilters: DirectoryRatingFilters = { sort: 'recent', minRating: null }
+
 const fetchPage = vi.fn(
   async ({ q, page, pageSize }: DirectoryQuery): Promise<DirectoryPage<ApiItem>> => {
     const total = q ? 1 : 5
@@ -45,12 +49,13 @@ const fetchPage = vi.fn(
   },
 )
 
-function Directory() {
+function Directory({ ratingFilters = defaultRatingFilters }: DirectoryTestProps) {
   const { items, totalCount, hasMoreItems, loadMoreRef, search, setSearch } = useDirectoryList({
     queryKey: (filters) => ['directory', filters],
     fetchPage,
     toItem: (item: ApiItem) => item.id.toUpperCase(),
     pageSize: 2,
+    ratingFilters,
   })
 
   return (
@@ -67,13 +72,13 @@ function Directory() {
   )
 }
 
-function renderDirectory() {
+function renderDirectory(ratingFilters?: DirectoryRatingFilters) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
 
-  return render(<Directory />, { wrapper })
+  return render(<Directory ratingFilters={ratingFilters} />, { wrapper })
 }
 
 beforeEach(() => {
@@ -89,7 +94,7 @@ it('carrega a próxima página quando o sentinela entra na tela e para no total'
 
   await waitFor(() => expect(screen.getByTestId('items')).toHaveTextContent('ITEM-1,ITEM-2'))
   expect(screen.getByTestId('total')).toHaveTextContent('5')
-  expect(fetchPage).toHaveBeenCalledWith({ q: undefined, page: 1, pageSize: 2 })
+  expect(fetchPage).toHaveBeenCalledWith({ q: undefined, page: 1, pageSize: 2, sort: 'recent' })
 
   intersect()
   await waitFor(() =>
@@ -109,6 +114,25 @@ it('busca no servidor com o termo debounced e recomeça da primeira página', as
   fireEvent.change(screen.getByLabelText('busca'), { target: { value: '  marina ' } })
 
   await waitFor(() => expect(screen.getByTestId('items')).toHaveTextContent('MARINA-1'))
-  expect(fetchPage).toHaveBeenLastCalledWith({ q: 'marina', page: 1, pageSize: 2 })
+  expect(fetchPage).toHaveBeenLastCalledWith({
+    q: 'marina',
+    page: 1,
+    pageSize: 2,
+    sort: 'recent',
+  })
   expect(screen.getByTestId('total')).toHaveTextContent('1')
+})
+
+it('envia a ordem e a nota mínima escolhidas para o servidor', async () => {
+  renderDirectory({ sort: 'rating', minRating: 4 })
+
+  await waitFor(() =>
+    expect(fetchPage).toHaveBeenCalledWith({
+      q: undefined,
+      page: 1,
+      pageSize: 2,
+      sort: 'rating',
+      minRating: 4,
+    }),
+  )
 })

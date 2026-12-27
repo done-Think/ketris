@@ -3,6 +3,8 @@ export type PublicAgencyListingSummary = components['schemas']['AgencyListingSum
 
 export type PublicAgencyProfile = components['schemas']['PublicAgencyProfile']
 
+export type RatedPublicAgencyProfile = components['schemas']['RatedAgencyProfile']
+
 export type ListAgencyProfilesResponse = components['schemas']['ListAgenciesResponse']
 
 export type AgencyProfileResponse = components['schemas']['GetAgencyProfileResponse']

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { createPublicRatings } from '../../fixtures/public-ratings'
+
 import type { BrokerProfile } from '../../../types/broker-profile'
 import type { BrokerProfileRepository } from '../../../application/ports/broker-profile-repository.port'
 import { ListBrokerProfilesUseCase } from '../../../application/use-cases/list-broker-profiles.use-case'
@@ -33,6 +35,8 @@ function createRepository(listPublished: BrokerProfileRepository['listPublished'
   const brokerProfileRepository: BrokerProfileRepository = {
     findPublishedById: vi.fn(),
     listPublished,
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByUserId: vi.fn(),
     save: vi.fn(),
     setStatus: vi.fn(),
@@ -47,7 +51,10 @@ describe('ListBrokerProfilesUseCase', () => {
     const listPublished = vi
       .fn()
       .mockResolvedValue({ items: [profile, other], totalCount: 14, page: 2, pageSize: 12 })
-    const useCase = new ListBrokerProfilesUseCase(createRepository(listPublished))
+    const useCase = new ListBrokerProfilesUseCase(
+      createRepository(listPublished),
+      createPublicRatings(),
+    )
     const query = { q: 'jardins', page: 2, pageSize: 12 }
 
     const result = await useCase.execute(query)
@@ -63,6 +70,7 @@ describe('ListBrokerProfilesUseCase', () => {
       createRepository(
         vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 12 }),
       ),
+      createPublicRatings(),
     )
 
     await expect(useCase.execute({ page: 1, pageSize: 12 })).resolves.toEqual({

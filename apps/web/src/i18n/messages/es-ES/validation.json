@@ -102,6 +102,7 @@
     "spreadsheetRentalPriceOnlyForBoth": "Rellena el alquiler solo cuando la finalidad sea venta y alquiler.",
     "spreadsheetContractEnded": "El contrato ya terminó: la fecha de fin es anterior a hoy.",
     "spreadsheetGuarantorRequired": "Rellena el fiador cuando la garantía sea fiador.",
-    "lateFeeWaiverChoiceRequired": "Elige la multa, los intereses o ambos."
+    "lateFeeWaiverChoiceRequired": "Elige la multa, los intereses o ambos.",
+    "reviewModerationReasonMismatch": "Elige un motivo compatible con la decisión."
   }
 }

@@ -46,7 +46,7 @@ export function useEventNotifications(): DashboardNotificationItem[] {
           return {
             id: `event-${item.id}`,
             kind: 'event' as const,
-            title: t(`${key}.title`),
+            title: t(`${key}.title`, item.params),
             message: t(`${key}.message`, item.params),
             href: toNotificationHref(item.href),
             onSelect: () => markRead.mutate(item.id),

@@ -43,6 +43,10 @@ export const OPENAPI_TAGS: { name: string; description: string }[] = [
   { name: 'Auth', description: 'Login, sessão, códigos por e-mail e usuários do tenant.' },
   { name: 'Registration', description: 'Cadastro público de contas.' },
   { name: 'Marketplace', description: 'Vitrine pública, perfis públicos, favoritos e propostas.' },
+  {
+    name: 'Reviews',
+    description: 'Avaliação pública de visitas, autenticada pelo token do convite.',
+  },
   { name: 'Properties', description: 'Carteira de imóveis do tenant, mídia e histórico.' },
   { name: 'CRM', description: 'Contatos, leads, oportunidades e interações.' },
   { name: 'Agenda', description: 'Eventos de agenda da equipe.' },

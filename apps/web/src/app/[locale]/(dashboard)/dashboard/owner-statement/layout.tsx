@@ -10,7 +10,14 @@ export const metadata = privateMetadata
 export default async function OwnerStatementLayout({ children }: { children: ReactNode }) {
   await requireDashboardFeature('ownerStatement')
   return (
-    <ScopedMessages namespaces={[...dashboardMessageNamespaces, 'charges']}>
+    <ScopedMessages
+      namespaces={[
+        ...dashboardMessageNamespaces,
+        'charges',
+        'contracts.review',
+        'contracts.errors',
+      ]}
+    >
       {children}
     </ScopedMessages>
   )

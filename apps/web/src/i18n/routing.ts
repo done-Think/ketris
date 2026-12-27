@@ -77,6 +77,7 @@ export const routing = defineRouting({
     '/platform/finance': '/platform/finance',
     '/platform/login': '/platform/login',
     '/platform/plans': '/platform/plans',
+    '/platform/reviews': '/platform/reviews',
     '/platform/system': '/platform/system',
     '/platform/tenants/[id]': '/platform/tenants/[id]',
     '/platform/tenants': '/platform/tenants',
@@ -128,6 +129,7 @@ export const routing = defineRouting({
       'en-US': '/agencies/[id]/[creci]',
       'es-ES': '/inmobiliarias/[id]/[creci]',
     },
+    '/visit-review/[token]': '/visit-review/[token]',
   },
 })
 

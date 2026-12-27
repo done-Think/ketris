@@ -25,6 +25,7 @@ const broker: BrokerCardProps = {
   activeListings: 42,
   responseTime: null,
   rating: null,
+  reviewSummary: null,
   dealsClosed: 128,
   phone: '(11) 99822-1104',
   email: 'marina@ketris.com.br',

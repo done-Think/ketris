@@ -14,6 +14,7 @@ import {
   contractsFiltersSchema,
 } from '../schemas/contracts-filters-schema'
 import { useContracts } from '../hooks/use-contracts'
+import { ContractReviewPrompts } from './contract-review/ContractReviewPrompts'
 import { useContractPresentation } from '../hooks/use-contract-presentation'
 import type {
   ContractListItem,
@@ -96,6 +97,7 @@ export function ContractsDashboardPage() {
           renter={session?.role === 'RENTER'}
           onCreateContract={readOnly ? undefined : () => router.push('/dashboard/contracts/new')}
         />
+        <ContractReviewPrompts />
         <ContractsFilters
           control={control}
           setValue={setValue}

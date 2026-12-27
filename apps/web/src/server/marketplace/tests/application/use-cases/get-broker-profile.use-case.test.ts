@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { createPublicRatings } from '../../fixtures/public-ratings'
+
 import { BrokerProfileNotFoundError } from '../../../domain/errors'
 import type { BrokerProfile } from '../../../types/broker-profile'
 import type { BrokerProfileRepository } from '../../../application/ports/broker-profile-repository.port'
@@ -34,6 +36,8 @@ function createDeps(findPublishedById?: BrokerProfileRepository['findPublishedBy
   const brokerProfileRepository: BrokerProfileRepository = {
     findPublishedById: findPublishedById ?? vi.fn().mockResolvedValue(profile),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByUserId: vi.fn(),
     save: vi.fn(),
     setStatus: vi.fn(),
@@ -45,7 +49,7 @@ function createDeps(findPublishedById?: BrokerProfileRepository['findPublishedBy
 describe('GetBrokerProfileUseCase', () => {
   it('retorna o perfil público sem expor o tenantId', async () => {
     const deps = createDeps()
-    const useCase = new GetBrokerProfileUseCase(deps.brokerProfileRepository)
+    const useCase = new GetBrokerProfileUseCase(deps.brokerProfileRepository, createPublicRatings())
 
     const result = await useCase.execute({ id: 'usuario-1' })
 
@@ -55,7 +59,7 @@ describe('GetBrokerProfileUseCase', () => {
 
   it('lança BrokerProfileNotFoundError quando não existe ou não está publicado', async () => {
     const deps = createDeps(vi.fn().mockResolvedValue(null))
-    const useCase = new GetBrokerProfileUseCase(deps.brokerProfileRepository)
+    const useCase = new GetBrokerProfileUseCase(deps.brokerProfileRepository, createPublicRatings())
 
     await expect(useCase.execute({ id: 'inexistente' })).rejects.toThrow(BrokerProfileNotFoundError)
   })

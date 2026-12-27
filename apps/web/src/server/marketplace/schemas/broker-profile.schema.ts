@@ -1,7 +1,11 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { directoryPageFields } from './directory.schema'
+import {
+  directoryPageFields,
+  publicRatingSchema,
+  publicReviewSummarySchema,
+} from './directory.schema'
 
 const optionalTextSchema = z.string().trim().min(1).max(2000).nullable().optional()
 const colorSchema = z
@@ -69,12 +73,24 @@ export const publicBrokerProfileSchema = z
   })
   .openapi('PublicBrokerProfile')
 
+export const ratedBrokerProfileSchema = publicBrokerProfileSchema
+  .extend({
+    rating: publicRatingSchema.nullable().openapi({
+      description: 'Média e quantidade de avaliações; null com menos de 3 avaliações.',
+    }),
+  })
+  .openapi('RatedBrokerProfile')
+
 export const listBrokersResponseSchema = z
-  .object({ brokers: z.array(publicBrokerProfileSchema), ...directoryPageFields })
+  .object({ brokers: z.array(ratedBrokerProfileSchema), ...directoryPageFields })
   .openapi('ListBrokersResponse')
 
 export const getBrokerProfileResponseSchema = z
-  .object({ broker: publicBrokerProfileSchema })
+  .object({
+    broker: ratedBrokerProfileSchema.extend({
+      reviewSummary: publicReviewSummarySchema.nullable(),
+    }),
+  })
   .openapi('GetBrokerProfileResponse')
 
 export const ownBrokerProfileResponseSchema = z

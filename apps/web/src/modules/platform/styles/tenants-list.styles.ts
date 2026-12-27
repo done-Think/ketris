@@ -1,5 +1,6 @@
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, brand, iconSize, radius, shadows, surface } from '@shared/theme/tokens'
+import { visuallyHiddenSx } from '@shared/styles/visually-hidden.styles'
 
 const avatarSx = {
   width: 34,
@@ -18,18 +19,6 @@ const nameLinkSx = {
 }
 
 const slugSx = { color: brand.neutral[500], fontSize: 12, fontFamily: 'monospace' }
-
-const visuallyHiddenSx = {
-  border: 0,
-  clip: 'rect(0 0 0 0)',
-  height: '1px',
-  margin: '-1px',
-  overflow: 'hidden',
-  padding: 0,
-  position: 'absolute',
-  whiteSpace: 'nowrap',
-  width: '1px',
-} as const
 
 const filterSearchSx = {
   flex: { sm: 1 },

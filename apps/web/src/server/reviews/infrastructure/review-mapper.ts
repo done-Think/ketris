@@ -1,3 +1,4 @@
+import { headlineFirst } from '../domain/review-headline'
 import type {
   ReviewRecord,
   ReviewSource,
@@ -13,6 +14,7 @@ import type {
 
 export const reviewInclude = {
   scores: { select: { criterion: true, score: true }, orderBy: { criterion: 'asc' } },
+  dispute: { select: { decidedAt: true } },
 } as const
 
 function required(id: string | null, field: string): string {
@@ -82,7 +84,13 @@ export function toReviewRecord(row: ReviewRow): ReviewRecord {
     source: { type: row.sourceType, id: sourceIdOf(row) },
     status: row.status,
     comment: row.comment,
-    scores: row.scores.map(({ criterion, score }) => ({ criterion, score })),
+    scores: headlineFirst(row.scores.map(({ criterion, score }) => ({ criterion, score }))),
+    moderationStatus: row.moderationStatus,
+    commentVisibility: row.commentVisibility,
+    contentFlags: row.contentFlags,
+    moderatedAt: row.moderatedAt,
+    receivedNoticeAt: row.receivedNoticeAt,
+    openDispute: row.dispute !== null && row.dispute.decidedAt === null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }

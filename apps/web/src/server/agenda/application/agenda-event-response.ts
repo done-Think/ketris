@@ -25,6 +25,7 @@ export function toAgendaEventResponse(event: AgendaEvent): AgendaEventResponseDT
     end: event.end.toISOString(),
     participantName: event.participantName,
     participantPhone: event.participantPhone,
+    participantEmail: event.participantEmail ?? null,
     notes: event.notes,
     owner: event.dono ? toLinkedUserResponse(event.dono) : null,
     participants: event.participants.map(toLinkedUserResponse),

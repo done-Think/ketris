@@ -19,6 +19,7 @@ import {
   agendaEventReadResponseSchema,
   agendaEventResponseSchema,
   agendaEventsResponseSchema,
+  agendaVisitReviewInvitationResponseSchema,
 } from './schemas/agenda-event.schema'
 
 export function registerAgendaOpenApi(registry: OpenAPIRegistry): void {
@@ -289,7 +290,10 @@ export function registerAgendaOpenApi(registry: OpenAPIRegistry): void {
       'visitInterest é obrigatório; nos demais casos é recusado. NO_SHOW não se aplica a evento ' +
       'interno. Depois do registro o evento fica fechado para edição, reagendamento e ' +
       'cancelamento; só o OWNER pode registrar de novo para corrigir. Status, autor, data e ' +
-      'auditoria são gravados na mesma transação.',
+      'auditoria são gravados na mesma transação. Em visita (kind VISIT) não interna, COMPLETED ' +
+      'cria o convite para o interessado avaliar o corretor e a imobiliária (e-mail, se houver ' +
+      'participantEmail, e aviso no sino de quem já tem conta) e NO_SHOW cancela o convite e oculta ' +
+      'as avaliações feitas por ele. Uma falha no convite não desfaz o resultado.',
     security: [{ bearerAuth: [] }],
     request: {
       params: agendaEventIdParamsSchema,
@@ -327,6 +331,39 @@ export function registerAgendaOpenApi(registry: OpenAPIRegistry): void {
           'Evento ainda não começou (AGENDA_OUTCOME_BEFORE_START), cancelado ' +
           '(AGENDA_OUTCOME_CANCELLED_EVENT), já com resultado para quem não é OWNER ' +
           '(AGENDA_EVENT_CLOSED) ou alterado por outra pessoa durante o registro (CONFLICT).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/agenda/events/{id}/review-invitation',
+    tags: ['Agenda'],
+    summary: 'Mostra o convite de avaliação de uma visita realizada',
+    description:
+      'Só a equipe da imobiliária (OWNER e AGENT) que pode ler o evento. Devolve null em evento que ' +
+      'não é visita, em visita interna e em visita sem convite (ainda não realizada, com mais de 30 ' +
+      'dias, sem contato, com e-mail de alguém da equipe ou com o mesmo contato convidado para o ' +
+      'mesmo corretor nos últimos 30 dias). O e-mail vem mascarado; o token monta o link que a ' +
+      'equipe pode copiar ou mandar pelo WhatsApp. As notas dadas nunca aparecem aqui.',
+    security: [{ bearerAuth: [] }],
+    request: { params: agendaEventIdParamsSchema },
+    responses: {
+      200: {
+        description: 'Convite da visita, ou null.',
+        content: { 'application/json': { schema: agendaVisitReviewInvitationResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      403: {
+        description: 'Papel fora da equipe da imobiliária.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      404: {
+        description: 'Evento não encontrado ou fora do acesso de quem pede.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material'
-import { iconSize, radius, surface } from '@shared/theme/tokens'
+import { iconSize, radius, reviewColor, surface } from '@shared/theme/tokens'
 
 export const styles = {
   box: {
@@ -12,6 +12,7 @@ export const styles = {
     bgcolor: surface.app,
   },
   icon: { color: 'text.secondary', fontSize: iconSize.xs },
+  ratingIcon: { color: reviewColor.star, fontSize: iconSize.xs },
 } satisfies Record<string, SxProps<Theme>>
 
 export function getBoxStyles({

@@ -57,6 +57,7 @@ const meetingForm = vi.hoisted(() => ({
     durationMinutes: 60,
     participant: initial?.participant,
     phone: initial?.phone,
+    email: '',
     notes: '',
   }),
 }))

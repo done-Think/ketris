@@ -16,6 +16,7 @@ import { registerNotificationsOpenApi } from '@server/notifications/openapi'
 import { registerPlatformOpenApi } from '@server/platform/openapi'
 import { registerPropertiesOpenApi } from '@server/properties/openapi'
 import { registerRegistrationOpenApi } from '@server/registration/openapi'
+import { registerReviewsOpenApi } from '@server/reviews/openapi'
 import { registerInstagramOpenApi } from '@server/instagram/openapi'
 import { registerTeamOpenApi } from '@server/team/openapi'
 import { registerFaceCheckOpenApi } from '@server/face_check/openapi'
@@ -34,6 +35,7 @@ registry.registerComponent('securitySchemes', 'bearerAuth', {
 registerAuthOpenApi(registry)
 registerPlatformOpenApi(registry)
 registerMarketplaceOpenApi(registry)
+registerReviewsOpenApi(registry)
 registerPropertiesOpenApi(registry)
 registerCrmOpenApi(registry)
 registerRegistrationOpenApi(registry)

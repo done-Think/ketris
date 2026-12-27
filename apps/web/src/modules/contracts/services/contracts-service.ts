@@ -17,6 +17,14 @@ import type {
   RenewContractPayload,
   TerminateContractPayload,
 } from '../types/service'
+import type {
+  ContractReview,
+  ContractReviewPayload,
+  ContractReviewPrompt,
+  ContractReviewPromptsResponse,
+  ContractReviewResponse,
+  ContractReviewStatus,
+} from '../types/contract-review'
 import { BaseService } from '@shared/lib/api/base-service'
 import type {
   ApiContract,
@@ -104,6 +112,28 @@ export class ContractsService extends BaseService {
 
   linkParty(id: string, partyId: string, email: string): Promise<ContractPartyUserLink> {
     return this.http.post(this.path + '/' + id + '/parties/' + partyId + '/link-user', { email })
+  }
+
+  getReview(id: string): Promise<ContractReviewStatus> {
+    return this.http.get<ContractReviewStatus>(this.path + '/' + id + '/review')
+  }
+
+  rateContract(id: string, payload: ContractReviewPayload): Promise<ContractReview> {
+    return this.http
+      .post<ContractReviewResponse>(this.path + '/' + id + '/review', payload)
+      .then((data) => data.review)
+  }
+
+  updateReview(id: string, payload: ContractReviewPayload): Promise<ContractReview> {
+    return this.http
+      .patch<ContractReviewResponse>(this.path + '/' + id + '/review', payload)
+      .then((data) => data.review)
+  }
+
+  reviewPrompts(): Promise<ContractReviewPrompt[]> {
+    return this.http
+      .get<ContractReviewPromptsResponse>(this.path + '/review-prompts')
+      .then((data) => data.prompts)
   }
 }
 

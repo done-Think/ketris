@@ -3,16 +3,20 @@ import { act, render, screen, within } from '@testing-library/react'
 import { setupUser } from '@/test/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { useSidebarPreferencesStore } from '@shared/stores/sidebar-preferences-store'
 import { theme } from '@shared/theme/theme'
 import { usePathname } from '@/i18n/navigation'
 
 import { PlatformOverview } from '../../components/PlatformOverview'
 import { PlatformShell } from '../../components/PlatformShell'
 
-const { useTenantsPage, usePlatformOverview } = vi.hoisted(() => ({
-  useTenantsPage: vi.fn(),
-  usePlatformOverview: vi.fn(),
-}))
+const { useTenantsPage, usePlatformOverview, usePlatformActor, useReviewModerationSummary } =
+  vi.hoisted(() => ({
+    useTenantsPage: vi.fn(),
+    usePlatformOverview: vi.fn(),
+    usePlatformActor: vi.fn(),
+    useReviewModerationSummary: vi.fn(),
+  }))
 
 type MockLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   href?: string | { pathname: string; params?: Record<string, string> }
@@ -23,9 +27,18 @@ vi.mock('@mui/x-charts/LineChart', () => ({
 }))
 
 vi.mock('../../hooks/use-tenants', () => ({ useTenantsPage }))
-vi.mock('../../hooks/use-platform-actor', () => ({
-  usePlatformActor: () => ({ key: ['admin-1', 'ADMIN'], enabled: true, canManage: true }),
-}))
+vi.mock('../../hooks/use-platform-actor', () => ({ usePlatformActor }))
+vi.mock('../../hooks/use-review-moderation', () => ({ useReviewModerationSummary }))
+
+beforeEach(() => {
+  usePlatformActor.mockReturnValue({
+    key: ['admin-1', 'ADMIN'],
+    enabled: true,
+    canManage: true,
+    canModerateReviews: true,
+  })
+  useReviewModerationSummary.mockReturnValue({ data: { pending: 0 } })
+})
 
 vi.mock('../../hooks/use-platform-overview', () => ({ usePlatformOverview }))
 
@@ -279,6 +292,54 @@ describe('PlatformShell', () => {
       'page',
     )
     expect(screen.getAllByText('Online')[0]).toBeVisible()
+  })
+
+  it('links the moderation queue and shows how many reviews are waiting', () => {
+    useReviewModerationSummary.mockReturnValue({ data: { pending: 3 } })
+    vi.mocked(usePathname).mockReturnValue('/platform/reviews')
+    render(
+      <ThemeProvider theme={theme}>
+        <PlatformShell>Content</PlatformShell>
+      </ThemeProvider>,
+    )
+
+    const link = screen.getAllByRole('link', { name: /^Moderação\s*3 avaliações pendentes$/ })[0]
+    expect(link).toHaveAttribute('href', '/platform/reviews')
+    expect(link).toHaveAttribute('aria-current', 'page')
+    expect(within(link).getByText('3', { exact: true })).toHaveAttribute('aria-hidden', 'true')
+    expect(within(link).getByText('3 avaliações pendentes')).toBeInTheDocument()
+    vi.mocked(usePathname).mockReturnValue('/platform')
+  })
+
+  it('keeps the pending count in the name of the collapsed moderation link', () => {
+    useReviewModerationSummary.mockReturnValue({ data: { pending: 1 } })
+    act(() => useSidebarPreferencesStore.setState({ isCollapsed: true }))
+    render(
+      <ThemeProvider theme={theme}>
+        <PlatformShell>Content</PlatformShell>
+      </ThemeProvider>,
+    )
+
+    expect(
+      screen.getAllByRole('link', { name: 'Moderação: 1 avaliação pendente' })[0],
+    ).toHaveAttribute('href', '/platform/reviews')
+    act(() => useSidebarPreferencesStore.setState({ isCollapsed: false }))
+  })
+
+  it('hides the moderation queue from platform roles that cannot moderate', () => {
+    usePlatformActor.mockReturnValue({
+      key: ['agent-1', 'AGENT'],
+      enabled: true,
+      canManage: false,
+      canModerateReviews: false,
+    })
+    render(
+      <ThemeProvider theme={theme}>
+        <PlatformShell>Content</PlatformShell>
+      </ThemeProvider>,
+    )
+
+    expect(screen.queryByRole('link', { name: /Moderação/ })).not.toBeInTheDocument()
   })
 
   it('opens and closes the mobile platform navigation', async () => {

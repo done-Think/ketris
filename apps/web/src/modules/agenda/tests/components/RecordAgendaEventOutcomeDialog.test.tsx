@@ -39,7 +39,7 @@ describe('RecordAgendaEventOutcomeDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salvar resultado' }))
     await waitFor(() =>
       expect(onConfirm).toHaveBeenCalledWith(
-        { outcome: 'NO_SHOW', visitInterest: null, notes: '' },
+        { outcome: 'NO_SHOW', visitInterest: null, notes: '', email: '' },
         expect.anything(),
       ),
     )
@@ -77,5 +77,40 @@ describe('RecordAgendaEventOutcomeDialog', () => {
     expect(screen.getByRole('button', { name: 'Realizado' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('asks for the client e-mail only when the visit was completed and validates it', async () => {
+    const { onConfirm } = renderDialog(
+      agendaEventFixture({ apiKind: 'VISIT', title: 'Visita', email: 'antigo@cliente.com' }),
+    )
+    const email = screen.getByLabelText('E-mail do cliente (opcional)')
+
+    expect(email).toHaveValue('antigo@cliente.com')
+    await userEvent.clear(email)
+    await userEvent.type(email, 'sem-arroba')
+    await userEvent.click(screen.getByRole('button', { name: 'Médio' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar resultado' }))
+
+    expect(await screen.findByText('Informe um e-mail válido')).toBeVisible()
+    expect(onConfirm).not.toHaveBeenCalled()
+
+    await userEvent.clear(email)
+    await userEvent.type(email, 'lia@cliente.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar resultado' }))
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({ outcome: 'COMPLETED', email: 'lia@cliente.com' }),
+        expect.anything(),
+      ),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cliente não compareceu' }))
+    expect(screen.queryByLabelText('E-mail do cliente (opcional)')).not.toBeInTheDocument()
+  })
+
+  it('does not ask for an e-mail in an internal visit', () => {
+    renderDialog(agendaEventFixture({ apiKind: 'VISIT', internal: true }))
+
+    expect(screen.queryByLabelText('E-mail do cliente (opcional)')).not.toBeInTheDocument()
   })
 })

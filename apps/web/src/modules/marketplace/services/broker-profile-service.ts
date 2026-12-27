@@ -1,6 +1,7 @@
 import { BaseService } from '@shared/lib/api/base-service'
 
 import type { DirectoryPage, DirectoryQuery } from '../types/directory'
+import { toDirectoryQueryParams } from '../utils/directory-query-params'
 
 import type {
   BrokerProfileResponse,
@@ -8,6 +9,7 @@ import type {
   GetOwnBrokerProfileResponse,
   OwnBrokerProfileResponse,
   PublicBrokerProfile,
+  RatedPublicBrokerProfile,
   SaveBrokerProfileRequest,
 } from '../types/public-broker-profile'
 
@@ -15,10 +17,10 @@ export class BrokerProfileService extends BaseService {
   private readonly publicPath = '/marketplace/brokers'
   private readonly ownPath = '/marketplace/profiles/broker'
 
-  list(query: DirectoryQuery): Promise<DirectoryPage<PublicBrokerProfile>> {
+  list(query: DirectoryQuery): Promise<DirectoryPage<RatedPublicBrokerProfile>> {
     return this.http
       .get<ListBrokerProfilesResponse>(this.publicPath, {
-        params: { ...(query.q ? { q: query.q } : {}), page: query.page, pageSize: query.pageSize },
+        params: toDirectoryQueryParams(query),
       })
       .then(({ brokers, ...page }) => ({ items: brokers, ...page }))
   }

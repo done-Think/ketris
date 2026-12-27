@@ -21,8 +21,10 @@ export function toCreateAgendaPayload(
   values: AgendaEventFormValues,
   defaultNotes: string,
 ): CreateAgendaEventPayload {
+  const email = values.internal ? '' : values.email.trim()
   return {
     ...agendaFormPayload(values),
+    ...(email ? { participantEmail: email } : {}),
     kind: values.kind || undefined,
     ...(values.propertyId === agendaOtherPropertyValue
       ? { propertyReference: values.customProperty.trim() }
@@ -35,6 +37,7 @@ export function toCreateAgendaPayload(
 export function toUpdateAgendaPayload(values: AgendaEventFormValues): UpdateAgendaEventPayload {
   return {
     ...agendaFormPayload(values),
+    participantEmail: (!values.internal && values.email.trim()) || null,
     kind: values.kind || null,
     ...(values.propertyId === agendaOtherPropertyValue
       ? { propertyId: null, propertyReference: values.customProperty.trim() }

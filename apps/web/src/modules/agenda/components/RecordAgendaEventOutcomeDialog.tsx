@@ -29,6 +29,7 @@ import {
 } from '@shared/lib/utils/agenda-outcome'
 
 import { buildRecordAgendaEventOutcomeSchema } from '../schemas/record-agenda-event-outcome-schema'
+import { asksForReviewInvitationEmail } from '../utils/agenda-event-outcome'
 import type {
   RecordAgendaEventOutcomeDialogProps,
   RecordAgendaEventOutcomeValues,
@@ -60,6 +61,7 @@ function RecordAgendaEventOutcomeDialogContent({
       outcome: event.status === 'NO_SHOW' ? 'NO_SHOW' : 'COMPLETED',
       visitInterest: event.visitInterest ?? null,
       notes: event.outcomeNotes ?? '',
+      email: event.email,
     },
     resolver: zodResolver(schema),
   })
@@ -137,6 +139,21 @@ function RecordAgendaEventOutcomeDialogContent({
                     ) : null}
                   </>
                 )}
+              />
+            </Box>
+          )}
+
+          {asksForReviewInvitationEmail(event, outcome) && (
+            <Box sx={styles.section}>
+              <RhfTextField
+                control={control}
+                name="email"
+                type="email"
+                label={t('email')}
+                helperText={t('emailHelper')}
+                autoComplete="off"
+                fullWidth
+                disabled={pending}
               />
             </Box>
           )}

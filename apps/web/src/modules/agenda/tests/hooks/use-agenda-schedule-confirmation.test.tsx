@@ -23,6 +23,7 @@ function values(instant = '2031-03-01T22:00:00-03:00'): AgendaEventFormValues {
     notes: '',
     participant: '',
     phone: '',
+    email: '',
     propertyId: '',
     scheduledDate: start.format('YYYY-MM-DD'),
     scheduledTime: start.format('HH:mm'),

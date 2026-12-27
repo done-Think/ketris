@@ -82,6 +82,7 @@ export function toAgendaEvent(
     apiKind: api.kind,
     participant: 'participantName' in api ? api.participantName : api.responsibleName,
     phone: 'participantPhone' in api ? api.participantPhone : '',
+    email: ('participantEmail' in api ? api.participantEmail : null) ?? '',
     notes: 'notes' in api ? (api.notes ?? '') : '',
     responsibleName: 'responsibleName' in api ? api.responsibleName : undefined,
     status: api.status,

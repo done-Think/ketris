@@ -41,6 +41,8 @@ function createDeps(profile: AgencyProfile | null = makeProfile()) {
     findPublishedById: vi.fn(),
     findPublishedBySlug: vi.fn(),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByTenantId: vi.fn().mockResolvedValue(profile),
     save: vi.fn(),
     setStatus: vi.fn().mockResolvedValue(profile ? { ...profile, status: 'PUBLISHED' } : null),

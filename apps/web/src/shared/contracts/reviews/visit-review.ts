@@ -1,0 +1,10 @@
+export const VISIT_REVIEW_SUBJECTS = ['BROKER', 'AGENCY'] as const
+
+export const VISIT_REVIEW_CRITERIA = {
+  BROKER: ['SERVICE'],
+  AGENCY: ['SERVICE'],
+} as const
+
+export const VISIT_REVIEW_CONTACT_COOLDOWN_DAYS = 30
+
+export const VISIT_REVIEW_EMAIL_MAX_LENGTH = 254

@@ -1,5 +1,6 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
+import type { ContractReviewPeriodNotices } from '../../types/contract-review'
 import type { ContractWorkflowRepository } from '../ports/contract-workflow-repository.port'
 
 export interface ContractExpiryNotifier {
@@ -17,6 +18,7 @@ export class RunContractLifecycleJobsUseCase {
     private readonly repository: LifecycleJobsRepository,
     private readonly notifier: ContractExpiryNotifier,
     private readonly failures: FailureReporter,
+    private readonly reviewPeriods?: ContractReviewPeriodNotices,
   ) {}
 
   async execute(now: Date) {
@@ -33,6 +35,11 @@ export class RunContractLifecycleJobsUseCase {
         this.failures.report({ module: 'contracts', operation: 'expiry_notice', error })
       }
     }
-    return { closedContracts, notices }
+    if (!this.reviewPeriods) return { closedContracts, notices }
+    return {
+      closedContracts,
+      notices,
+      reviewNotices: await this.reviewPeriods.notifyOpenPeriods(now),
+    }
   }
 }

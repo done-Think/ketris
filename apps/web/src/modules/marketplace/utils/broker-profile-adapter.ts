@@ -6,6 +6,7 @@ import type {
 } from '../types/public-broker-profile'
 import { formatCompactCurrency } from './search-results'
 import type { PropertyText } from '../types/property-presentation'
+import type { RatedProfileFields } from '../types/review-rating'
 
 function buildListingLocation(listing: PublicBrokerListingSummary): string {
   return [listing.neighborhood, listing.city].filter(Boolean).join(', ')
@@ -22,7 +23,7 @@ function buildListingPrice(
 }
 
 export function toBrokerProfile(
-  profile: PublicBrokerProfile,
+  profile: PublicBrokerProfile & RatedProfileFields,
   locale: AppLocale,
   t: PropertyText,
 ): BrokerProfile {
@@ -43,7 +44,8 @@ export function toBrokerProfile(
     activeListings: profile.stats.activeListings,
     dealsClosed: profile.stats.dealsClosed,
     responseTime: null,
-    rating: null,
+    rating: profile.rating ?? null,
+    reviewSummary: profile.reviewSummary ?? null,
     phone: profile.phone,
     availability: profile.availability,
     summary: profile.summary,

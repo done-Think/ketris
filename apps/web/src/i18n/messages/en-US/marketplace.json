@@ -75,6 +75,10 @@
     },
     "favorites": {
       "metadataTitle": "My favorites"
+    },
+    "visitReview": {
+      "metadataTitle": "Ketris | Review your visit",
+      "metadataDescription": "Tell us how the broker and the agency helped you."
     }
   },
   "home": {
@@ -196,6 +200,92 @@
       "title": "Represented listings",
       "viewAriaLabel": "View property {title}",
       "viewProperty": "View property"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "outOf": "out of {max}",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "distributionLabel": "Reviews by rating",
+      "rowLabel": "{stars} stars: {count}",
+      "note": "Ratings given by clients after visits with {name}.",
+      "empty": "No public rating yet. It shows up from 3 client reviews after visits.",
+      "noteAgency": "Ratings from tenants and owners with a lease at {name} and from clients after visits.",
+      "emptyAgency": "No public rating yet. It shows up after 3 reviews from tenants, owners or clients after visits.",
+      "byType": {
+        "title": "Who rated",
+        "types": {
+          "RENTER": "Tenants",
+          "LANDLORD": "Owners",
+          "VISITOR": "Visitors"
+        },
+        "few": "Few reviews so far",
+        "none": "No reviews"
+      },
+      "criteria": {
+        "title": "Lease management",
+        "hint": "(tenants and owners)",
+        "count": "({count})",
+        "labels": {
+          "SERVICE": "Service",
+          "MAINTENANCE_SPEED": "Maintenance speed",
+          "BILLING_CLARITY": "Billing and payout clarity"
+        }
+      }
+    },
+    "comments": {
+      "title": "What clients say",
+      "count": "{count, plural, one {# comment} other {# comments}}",
+      "reviewerTypes": {
+        "VISITOR": "Visitor",
+        "RENTER": "Tenant",
+        "LANDLORD": "Landlord",
+        "CLIENT": "Client"
+      },
+      "verified": "verified client",
+      "edited": "edited",
+      "starLabel": "{count, plural, one {# star} other {# stars}}",
+      "reportShort": "Report",
+      "report": "Report the comment from {reviewer}",
+      "replyFrom": "Reply from {name}",
+      "replyFromAgency": "Reply from the agency",
+      "loadMore": "See more comments",
+      "rules": "Comments go through a filter and may be moderated. <link>Review rules</link>",
+      "reportDialog": {
+        "title": "Report comment",
+        "subtitle": "The Ketris team reviews it and decides. The author is not told who reported it.",
+        "reasonLabel": "Reason",
+        "reasons": {
+          "OFFENSIVE": {
+            "label": "Insult or hate speech",
+            "hint": "swearing, prejudice or threats"
+          },
+          "PERSONAL_DATA": {
+            "label": "Contains personal data",
+            "hint": "phone, email, CPF or address"
+          },
+          "FAKE": {
+            "label": "Looks fake",
+            "hint": "the person was not a client"
+          },
+          "OFF_TOPIC": {
+            "label": "Off topic",
+            "hint": "it is not about the service"
+          }
+        },
+        "detailsLabel": "Tell us what you saw",
+        "optional": "(optional)",
+        "counter": "{count}/{maximum}",
+        "cancel": "Cancel",
+        "submit": "Send report",
+        "success": "Report sent. The Ketris team will review it.",
+        "errors": {
+          "reasonRequired": "Choose a reason",
+          "detailsTooLong": "Use at most {maximum} characters",
+          "generic": "We couldn't send the report right now. Try again in a moment.",
+          "notFound": "This comment is no longer available.",
+          "rateLimited": "You sent too many reports in the last hour. Try again later."
+        }
+      }
     }
   },
   "propertyDetail": {
@@ -599,6 +689,18 @@
     "errors": {
       "searchQueryTooLong": "Search is too long",
       "visibleCountInvalid": "Invalid item count"
+    },
+    "rating": {
+      "sortLabel": "Sort by",
+      "sorts": {
+        "recent": "Most recent",
+        "rating": "Best rating",
+        "reviews": "Most reviewed"
+      },
+      "minRating": "{rating}★ or more",
+      "value": "{average} ({count})",
+      "noRating": "No rating yet",
+      "noRatingShort": "No rating"
     }
   },
   "mediaUpload": {
@@ -637,7 +739,7 @@
   "privacy": {
     "title": "Privacy Policy",
     "updatedAt": "Updated on {date}",
-    "intro": "This page explains how Ketris handles data from the Instagram integration. It applies to anyone who connects a professional Instagram account to Ketris to publish properties.",
+    "intro": "This page explains how Ketris handles the data from the Instagram integration and from reviews of agencies and brokers. The Instagram part applies to anyone who connects an Instagram professional account to Ketris to publish properties.",
     "sections": {
       "access": {
         "title": "Instagram data Ketris accesses",
@@ -671,6 +773,14 @@
       "changes": {
         "title": "Changes to this policy",
         "body": "If this policy changes, the update date at the top of this page changes too."
+      },
+      "reviews": {
+        "title": "Reviews and comments",
+        "published": "When you review an agency or a broker, we publish the rating, the comment and the type of relationship (visitor, tenant or landlord), without your name. Comments sent before this rule stay visible only to the reviewed party.",
+        "moderation": "Comments with personal data, links or insults are held until the Ketris team reviews them. The reviewed party can reply once and ask for removal; anyone can report a comment. Every removal is recorded with the reason and the date.",
+        "reports": "People who report a comment are not identified: we keep only a code derived from the network address, never the address itself.",
+        "deletion": "You can ask for your review to be deleted by email at {email}.",
+        "deletionFallback": "You can ask the reviewed agency to delete your review; it forwards the request to Ketris."
       }
     }
   },
@@ -718,6 +828,179 @@
         "description": "Tap the heart on any property to keep it here and compare later.",
         "rentAction": "See properties for rent",
         "buyAction": "See properties for sale"
+      }
+    }
+  },
+  "visitReview": {
+    "eyebrow": "Visit review",
+    "title": "How was your visit?",
+    "subtitle": "{property} · {date}",
+    "propertyFallback": "Visited property",
+    "brokerRole": "Broker",
+    "agencyRole": "Agency",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "scoreHints": {
+      "1": "Very poor",
+      "2": "Poor",
+      "3": "Fair",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "comment": "Want to tell us more? (optional)",
+    "commentHelper": "Your comment goes to the agency. Only the rating shows on the public profile.",
+    "submit": "Send review",
+    "saveChanges": "Save changes",
+    "cancelEdit": "Cancel",
+    "edit": "Change review",
+    "privacy": "Your name does not show on the public profile.",
+    "thanksTitle": "Thank you, {name}!",
+    "thanksText": "Your review helps other people choose who to visit with.",
+    "editUntil": "You can change it until {date}.",
+    "closedTitle": "This invitation is closed",
+    "closedText": "The deadline to review this visit has passed or the agency cancelled it.",
+    "notFoundTitle": "We could not find this invitation",
+    "notFoundText": "Check that the link is complete, just as it arrived by e-mail or WhatsApp.",
+    "errors": {
+      "scoreRequired": "Choose from 1 to 5 stars",
+      "commentTooLong": "Use at most 1000 characters",
+      "generic": "Could not send it now. Try again in a moment.",
+      "alreadyReviewed": "This visit was already reviewed with this link.",
+      "closed": "The deadline to review this visit has passed.",
+      "editClosed": "The deadline to change this review has passed.",
+      "notFound": "We could not find this invitation.",
+      "locked": "This review went through Ketris moderation and can no longer be changed."
+    },
+    "noScore": "No rating",
+    "commentHelperPublic": "Your comment appears on the public profile, without your name."
+  },
+  "receivedReviews": {
+    "title": "Reviews received",
+    "subtitle": "Reply in public once per review or ask Ketris to remove it.",
+    "filtersLabel": "Filter reviews",
+    "filters": {
+      "all": "All",
+      "unanswered": "Unanswered",
+      "disputed": "Disputed"
+    },
+    "empty": {
+      "all": "No reviews received yet.",
+      "unanswered": "No reviews waiting for a reply.",
+      "disputed": "No disputed reviews."
+    },
+    "loadError": "We couldn't load the reviews.",
+    "retry": "Try again",
+    "pageEmpty": "This page has no more reviews.",
+    "reviewerTypes": {
+      "VISITOR": "Visitor",
+      "RENTER": "Tenant",
+      "LANDLORD": "Landlord",
+      "CLIENT": "Client"
+    },
+    "subjects": {
+      "agency": "Agency",
+      "broker": "Broker {name}"
+    },
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "statuses": {
+      "published": "Published",
+      "privateComment": "Comment only for you",
+      "commentHidden": "Comment hidden",
+      "replied": "Replied",
+      "replyPending": "Reply under review",
+      "replyRemoved": "Reply removed",
+      "disputePending": "Dispute under review",
+      "commentHiddenOnRequest": "Comment hidden on request",
+      "disputeRejected": "Dispute rejected"
+    },
+    "commentHidden": "The comment was hidden by moderation. The rating still counts.",
+    "noComment": "No comment.",
+    "privateCommentHint": "Comment sent before comments became public: only you can see it.",
+    "disputeDetails": "Removal request: {reason} · {details}",
+    "reasons": {
+      "OFFENSIVE": "insult",
+      "PERSONAL_DATA": "personal data",
+      "FAKE": "fake review",
+      "OFF_TOPIC": "off topic"
+    },
+    "yourReply": "Your reply",
+    "publicReply": "Public reply",
+    "actions": {
+      "reply": "Reply",
+      "editReply": "Edit reply",
+      "dispute": "Ask for removal"
+    },
+    "pagination": {
+      "page": "Go to page {page}",
+      "first": "First page",
+      "last": "Last page",
+      "next": "Next page",
+      "previous": "Previous page",
+      "ellipsis": "More pages"
+    },
+    "replyForm": {
+      "label": "Your public reply",
+      "counter": "{count}/{maximum}",
+      "createHint": "the reply goes through the same filter and can be edited for 7 days",
+      "editUntil": "you can edit it until {date}",
+      "cancel": "Cancel",
+      "submit": {
+        "create": "Publish reply",
+        "update": "Save reply"
+      },
+      "success": {
+        "create": "Reply published.",
+        "update": "Reply updated."
+      },
+      "pending": "Reply sent. It appears on the profile after the Ketris team reviews it.",
+      "errors": {
+        "bodyRequired": "Write the reply",
+        "bodyTooLong": "Use at most {maximum} characters",
+        "generic": "We couldn't save the reply right now. Try again in a moment.",
+        "notFound": "This review is no longer available.",
+        "exists": "This review already has a reply.",
+        "notAllowed": "This comment is not public, so it can't be replied to.",
+        "editClosed": "The time to edit this reply is over.",
+        "locked": "This reply went through Ketris moderation and can no longer be edited.",
+        "forbidden": "You can't reply to this review."
+      }
+    },
+    "disputeDialog": {
+      "title": "Ask to remove the review",
+      "subtitle": "{reviewer} · {score, plural, one {# star} other {# stars}} · {age}",
+      "quote": "“{comment}”",
+      "reasonLabel": "Reason",
+      "reasons": {
+        "OFFENSIVE": {
+          "label": "Insult",
+          "hint": "swearing, prejudice or threats"
+        },
+        "PERSONAL_DATA": {
+          "label": "Personal data",
+          "hint": "phone, email, CPF or address"
+        },
+        "FAKE": {
+          "label": "Fake review",
+          "hint": "the person was not a client"
+        },
+        "OFF_TOPIC": {
+          "label": "Off topic",
+          "hint": "it is not about the service"
+        }
+      },
+      "detailsLabel": "Explain it to the moderators",
+      "counter": "{count}/{maximum}",
+      "note": "The review stays online until the decision. Each review can be disputed once; you get the decision in the bell and by email.",
+      "cancel": "Cancel",
+      "submit": "Send dispute",
+      "success": "Dispute sent. You get the decision in the bell and by email.",
+      "errors": {
+        "reasonRequired": "Choose a reason",
+        "detailsTooShort": "Use at least {minimum} characters.",
+        "detailsTooLong": "Use at most {maximum} characters",
+        "generic": "We couldn't send the dispute right now. Try again in a moment.",
+        "exists": "This review has already been disputed.",
+        "notFound": "This review is no longer available.",
+        "forbidden": "You can't dispute this review."
       }
     }
   }

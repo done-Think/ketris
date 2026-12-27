@@ -39,3 +39,9 @@ export type TerminateContractPayloadDTO = components['schemas']['TerminateContra
 export type ContractLifecycleResponseDTO = components['schemas']['ContractLifecycleResponse']
 export type ContractVersionDTO = components['schemas']['ContractVersion']
 export type ContractVersionsResponseDTO = components['schemas']['ContractVersionsResponse']
+export type ContractReviewDTO = components['schemas']['ContractReview']
+export type ContractReviewStatusDTO = components['schemas']['ContractReviewStatus']
+export type ContractReviewRequestDTO = components['schemas']['ContractReviewRequest']
+export type ContractReviewResponseDTO = components['schemas']['ContractReviewResponse']
+export type ContractReviewPromptsResponseDTO =
+  components['schemas']['ContractReviewPromptsResponse']

@@ -48,8 +48,13 @@ import { AgendaEventFormFields } from './AgendaEventFormFields'
 import { CancelAgendaEventDialog } from './CancelAgendaEventDialog'
 import { AgendaEventOutcomeSummary } from './AgendaEventOutcomeSummary'
 import { AgendaEventStatusChip } from './AgendaEventStatusChip'
+import { AgendaVisitReviewInvitationCard } from './AgendaVisitReviewInvitationCard'
 import { RecordAgendaEventOutcomeDialog } from './RecordAgendaEventOutcomeDialog'
-import { getAgendaEventDisplayStatus, isAgendaEventClosed } from '../utils/agenda-event-outcome'
+import {
+  getAgendaEventDisplayStatus,
+  isAgendaEventClosed,
+  isReviewableAgendaVisit,
+} from '../utils/agenda-event-outcome'
 import { useAgendaScheduleConfirmation } from '../hooks/use-agenda-schedule-confirmation'
 
 function buildEditFormValues(event: AgendaEvent): AgendaEventFormValues {
@@ -66,6 +71,7 @@ function buildEditFormValues(event: AgendaEvent): AgendaEventFormValues {
     notes: event.notes,
     participant: event.participant,
     phone: event.phone,
+    email: event.email,
     propertyId: hasKnownProperty
       ? (event.propertyId as string)
       : event.property
@@ -286,6 +292,10 @@ function AgendaEventDetailDialogContent({
                 </Box>
 
                 {!hidePrivateDetails && <AgendaEventOutcomeSummary event={event} />}
+
+                {!readOnly && !hidePrivateDetails && closed && isReviewableAgendaVisit(event) && (
+                  <AgendaVisitReviewInvitationCard event={event} />
+                )}
 
                 {!hidePrivateDetails && (
                   <Box>

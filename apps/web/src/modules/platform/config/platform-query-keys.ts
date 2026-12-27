@@ -1,4 +1,5 @@
 import type { PlatformActorKey } from '../hooks/use-platform-actor'
+import type { ReviewModerationQueueQuery } from '../types/review-moderation'
 import type { TenantListQuery } from '../types/tenant'
 
 export const platformQueryKeys = {
@@ -20,4 +21,12 @@ export const platformQueryKeys = {
   overview: (actor: PlatformActorKey) => [...platformQueryKeys.all(actor), 'overview'] as const,
   systemHealth: (actor: PlatformActorKey) =>
     [...platformQueryKeys.all(actor), 'system-health'] as const,
+  reviewModeration: (actor: PlatformActorKey) =>
+    [...platformQueryKeys.all(actor), 'review-moderation'] as const,
+  reviewModerationQueue: (actor: PlatformActorKey, query: ReviewModerationQueueQuery) =>
+    [...platformQueryKeys.reviewModeration(actor), 'queue', query] as const,
+  reviewModerationSummary: (actor: PlatformActorKey) =>
+    [...platformQueryKeys.reviewModeration(actor), 'summary'] as const,
+  reviewModerationDetail: (actor: PlatformActorKey, reviewId: string) =>
+    [...platformQueryKeys.reviewModeration(actor), 'detail', reviewId] as const,
 }

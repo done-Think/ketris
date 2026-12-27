@@ -39,6 +39,8 @@ function createDeps(profile: BrokerProfile | null = makeProfile()) {
   const brokerProfileRepository: BrokerProfileRepository = {
     findPublishedById: vi.fn(),
     listPublished: vi.fn(),
+    listPublishedKeys: vi.fn().mockResolvedValue([]),
+    findPublishedByIds: vi.fn().mockResolvedValue([]),
     findByUserId: vi.fn().mockResolvedValue(profile),
     save: vi.fn(),
     setStatus: vi.fn().mockResolvedValue(profile ? { ...profile, status: 'PUBLISHED' } : null),

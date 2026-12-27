@@ -3,6 +3,8 @@ import { join, relative, sep } from 'node:path'
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
 import { expect, it } from 'vitest'
 
+import { registerReviewModerationOpenApi } from '@server/reviews/review-moderation-openapi'
+
 import { registerPlatformOpenApi } from '../openapi'
 
 function routeFiles(directory: string): string[] {
@@ -16,6 +18,7 @@ function routeFiles(directory: string): string[] {
 function generateDocument() {
   const registry = new OpenAPIRegistry()
   registerPlatformOpenApi(registry)
+  registerReviewModerationOpenApi(registry)
   return new OpenApiGeneratorV3(registry.definitions).generateDocument({
     openapi: '3.0.0',
     info: { title: 'Platform', version: '1' },

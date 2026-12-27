@@ -1,7 +1,11 @@
 import '@server/openapi/zod-extend'
 import { z } from 'zod'
 
-import { directoryPageFields } from './directory.schema'
+import {
+  directoryPageFields,
+  publicRatingSchema,
+  publicReviewSummarySchema,
+} from './directory.schema'
 
 const optionalTextSchema = z.string().trim().min(1).max(2000).nullable().optional()
 const optionalColorSchema = z
@@ -99,12 +103,24 @@ export const publicAgencyProfileSchema = z
   })
   .openapi('PublicAgencyProfile')
 
+export const ratedAgencyProfileSchema = publicAgencyProfileSchema
+  .extend({
+    rating: publicRatingSchema.nullable().openapi({
+      description: 'Média e quantidade de avaliações; null com menos de 3 avaliações.',
+    }),
+  })
+  .openapi('RatedAgencyProfile')
+
 export const listAgenciesResponseSchema = z
-  .object({ agencies: z.array(publicAgencyProfileSchema), ...directoryPageFields })
+  .object({ agencies: z.array(ratedAgencyProfileSchema), ...directoryPageFields })
   .openapi('ListAgenciesResponse')
 
 export const getAgencyProfileResponseSchema = z
-  .object({ agency: publicAgencyProfileSchema })
+  .object({
+    agency: ratedAgencyProfileSchema.extend({
+      reviewSummary: publicReviewSummarySchema.nullable(),
+    }),
+  })
   .openapi('GetAgencyProfileResponse')
 
 export const ownAgencyProfileResponseSchema = z

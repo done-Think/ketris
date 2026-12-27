@@ -213,5 +213,41 @@
     },
     "observation": "Observação",
     "observationHint": "Opcional. Esta observação será exibida na apresentação do imóvel."
+  },
+  "reviewContent": {
+    "flags": {
+      "PROFANITY": {
+        "found": "uma palavra ofensiva",
+        "removed": "a palavra ofensiva"
+      },
+      "PHONE": {
+        "found": "um telefone",
+        "removed": "o telefone"
+      },
+      "EMAIL": {
+        "found": "um e-mail",
+        "removed": "o e-mail"
+      },
+      "CPF": {
+        "found": "um CPF",
+        "removed": "o CPF"
+      },
+      "LINK": {
+        "found": "um link",
+        "removed": "o link"
+      }
+    },
+    "flagged": {
+      "comment": "Seu comentário tem {items}.",
+      "reply": "Sua resposta tem {items}."
+    },
+    "flaggedHint": {
+      "comment": "Tire {items} para publicar na hora. Se enviar assim, ele só aparece depois da revisão da Ketris.",
+      "reply": "Tire {items} para publicar na hora. Se enviar assim, ela só aparece depois da revisão da Ketris."
+    },
+    "rules": "Sem telefone, e-mail, CPF, links ou ofensas. Ao enviar, você aceita as <link>regras das avaliações</link>: o avaliado pode responder em público.",
+    "pending": "Sua avaliação está em análise pela equipe da Ketris. Ela aparece no perfil depois da revisão.",
+    "commentHidden": "A moderação da Ketris ocultou o seu comentário. A nota continua valendo.",
+    "locked": "Sua avaliação está em análise pela equipe da Ketris e não pode ser editada agora."
   }
 }

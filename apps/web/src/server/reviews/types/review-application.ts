@@ -1,6 +1,14 @@
 import type { UserRole } from '@server/auth/domain/user.entity'
 
+import type { ContractReviewPeriod, ReviewerType } from './contract-review'
 import type { ReviewCriterion, ReviewRating, ReviewScoreInput } from './review'
+import type {
+  ReviewCommentVisibility,
+  ReviewContentFlag,
+  ReviewModerationChange,
+  ReviewModerationFields,
+  ReviewModerationStatus,
+} from './review-moderation'
 
 export type ReviewSubjectType = 'AGENCY' | 'BROKER' | 'MAINTENANCE_PROVIDER'
 export type ReviewSourceType = 'VISIT' | 'CONTRACT' | 'MAINTENANCE_TICKET'
@@ -35,6 +43,7 @@ export interface AuthoredReviewQuery extends ReviewAuthorScope {
 export interface AuthoredSourceReviewQuery extends ReviewAuthorScope {
   source: ReviewSource
   subjectType: ReviewSubjectType
+  contractPeriod: string | null
 }
 
 export interface AuthoredSourceReview {
@@ -47,6 +56,14 @@ export interface ReviewParticipation {
   subject: ReviewSubject | null
   criteria: ReviewCriterion[]
   completedAt: Date | null
+  optionalCriteria?: ReviewCriterion[]
+  reviewerType?: ReviewerType
+  period?: ContractReviewPeriod | null
+}
+
+export interface ReviewCriteriaRule {
+  required: ReviewCriterion[]
+  optional: ReviewCriterion[]
 }
 
 export interface ReviewRecord {
@@ -59,6 +76,12 @@ export interface ReviewRecord {
   status: ReviewStatus
   comment: string | null
   scores: ReviewScoreInput[]
+  moderationStatus: ReviewModerationStatus
+  commentVisibility: ReviewCommentVisibility
+  contentFlags: ReviewContentFlag[]
+  moderatedAt: Date | null
+  receivedNoticeAt: Date | null
+  openDispute: boolean
   createdAt: Date
   updatedAt: Date
 }
@@ -69,8 +92,11 @@ export interface NewReview {
   authorRole: UserRole
   subject: ReviewSubject
   source: ReviewSource
+  reviewerType: ReviewerType | null
+  contractPeriod: string | null
   scores: ReviewScoreInput[]
   comment: string | null
+  moderation: ReviewModerationFields
 }
 
 export interface ReviewChanges {
@@ -80,6 +106,7 @@ export interface ReviewChanges {
   scores: ReviewScoreInput[]
   comment: string | null
   changedFields: ReviewChangedField[]
+  moderation: ReviewModerationChange
 }
 
 export interface ReviewView {
@@ -90,9 +117,12 @@ export interface ReviewView {
   score: number | null
   scores: ReviewScoreInput[]
   comment: string | null
+  commentPublic: boolean
+  moderationStatus: ReviewModerationStatus
   createdAt: Date
   updatedAt: Date
   editableUntil: Date
+  canEdit: boolean
 }
 
 export interface CreateReviewInput {
@@ -178,6 +208,40 @@ export interface PublicReviewRatingsInput {
   tenantId: string
   subjectType: ReviewSubjectType
   subjectIds: string[]
+}
+
+export interface PublicSubjectRef {
+  id: string
+  tenantId: string
+}
+
+export interface PublicSubjectsQuery {
+  subjectType: Extract<ReviewSubjectType, 'AGENCY' | 'BROKER'>
+  subjects: PublicSubjectRef[]
+}
+
+export interface ReviewerTypeRating {
+  type: ReviewerType
+  rating: ReviewRating | null
+  count: number
+}
+
+export interface PublicReviewSummary {
+  rating: ReviewRating
+  distribution: number[]
+  reviewerTypes: ReviewerTypeRating[]
+  criteria: CriterionRating[]
+}
+
+export interface PublicSubjectReview {
+  reviewerType: ReviewerType | null
+  sourceType: ReviewSourceType
+  scores: ReviewScoreInput[]
+}
+
+export interface PublicSubjectReviewsQuery {
+  subjectType: PublicSubjectsQuery['subjectType']
+  subject: PublicSubjectRef
 }
 
 export interface SubjectRating {

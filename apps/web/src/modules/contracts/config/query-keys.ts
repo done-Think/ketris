@@ -19,4 +19,15 @@ export const contractsQueryKeys = {
     role: string | undefined,
     contractId: string,
   ) => [...contractsQueryKeys.actor(tenantId, userId, role), 'detail', contractId] as const,
+  review: (
+    tenantId: string | undefined | undefined,
+    userId: string | undefined,
+    role: string | undefined,
+    contractId: string,
+  ) => [...contractsQueryKeys.actor(tenantId, userId, role), 'review', contractId] as const,
+  reviewPrompts: (
+    tenantId: string | undefined | undefined,
+    userId: string | undefined,
+    role: string | undefined,
+  ) => [...contractsQueryKeys.actor(tenantId, userId, role), 'reviewPrompts'] as const,
 }

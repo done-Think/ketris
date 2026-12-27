@@ -8,6 +8,8 @@ export const agendaQueryKeys = {
   events: () => [...queryDomainKeys.agenda, 'events'] as const,
   tenant: (tenantId: string | undefined) =>
     [...queryDomainKeys.agenda, 'events', tenantId] as const,
+  reviewInvitation: (tenantId: string, eventId: string) =>
+    [...queryDomainKeys.agenda, 'events', tenantId, 'review-invitation', eventId] as const,
   range: (tenantId: string, from: string, to: string, userId?: string, role?: string) =>
     [...queryDomainKeys.agenda, 'events', tenantId, from, to, userId, role] as const,
   properties: (tenantId?: string, userId?: string, role?: string, search = '') =>

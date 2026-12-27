@@ -1,6 +1,7 @@
 import { BaseService } from '@shared/lib/api/base-service'
 
 import type { DirectoryPage, DirectoryQuery } from '../types/directory'
+import { toDirectoryQueryParams } from '../utils/directory-query-params'
 
 import type {
   AgencyProfileResponse,
@@ -8,6 +9,7 @@ import type {
   GetOwnAgencyProfileResponse,
   OwnAgencyProfileResponse,
   PublicAgencyProfile,
+  RatedPublicAgencyProfile,
   SaveAgencyProfileRequest,
 } from '../types/public-agency-profile'
 
@@ -15,10 +17,10 @@ export class AgencyProfileService extends BaseService {
   private readonly publicPath = '/marketplace/agencies'
   private readonly ownPath = '/marketplace/profiles/agency'
 
-  list(query: DirectoryQuery): Promise<DirectoryPage<PublicAgencyProfile>> {
+  list(query: DirectoryQuery): Promise<DirectoryPage<RatedPublicAgencyProfile>> {
     return this.http
       .get<ListAgencyProfilesResponse>(this.publicPath, {
-        params: { ...(query.q ? { q: query.q } : {}), page: query.page, pageSize: query.pageSize },
+        params: toDirectoryQueryParams(query),
       })
       .then(({ agencies, ...page }) => ({ items: agencies, ...page }))
   }

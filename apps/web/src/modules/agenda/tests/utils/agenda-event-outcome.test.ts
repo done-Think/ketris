@@ -72,19 +72,36 @@ describe('toRecordAgendaEventOutcomePayload', () => {
 
     expect(
       toRecordAgendaEventOutcomePayload(
-        { outcome: 'COMPLETED', visitInterest: 'HIGH', notes: '  Quer proposta.  ' },
+        { email: '', outcome: 'COMPLETED', visitInterest: 'HIGH', notes: '  Quer proposta.  ' },
         visit,
       ),
-    ).toEqual({ outcome: 'COMPLETED', visitInterest: 'HIGH', notes: 'Quer proposta.' })
+    ).toEqual({
+      outcome: 'COMPLETED',
+      participantEmail: null,
+      visitInterest: 'HIGH',
+      notes: 'Quer proposta.',
+    })
     expect(
       toRecordAgendaEventOutcomePayload(
-        { outcome: 'NO_SHOW', visitInterest: 'HIGH', notes: '   ' },
+        { email: ' lia@cliente.com ', outcome: 'COMPLETED', visitInterest: 'HIGH', notes: '' },
+        visit,
+      ),
+    ).toEqual({ outcome: 'COMPLETED', participantEmail: 'lia@cliente.com', visitInterest: 'HIGH' })
+    expect(
+      toRecordAgendaEventOutcomePayload(
+        { email: 'lia@cliente.com', outcome: 'COMPLETED', visitInterest: 'HIGH', notes: '' },
+        agendaEventFixture({ apiKind: 'VISIT', internal: true }),
+      ),
+    ).toEqual({ outcome: 'COMPLETED', visitInterest: 'HIGH' })
+    expect(
+      toRecordAgendaEventOutcomePayload(
+        { email: '', outcome: 'NO_SHOW', visitInterest: 'HIGH', notes: '   ' },
         visit,
       ),
     ).toEqual({ outcome: 'NO_SHOW' })
     expect(
       toRecordAgendaEventOutcomePayload(
-        { outcome: 'COMPLETED', visitInterest: 'LOW', notes: '' },
+        { email: '', outcome: 'COMPLETED', visitInterest: 'LOW', notes: '' },
         agendaEventFixture({ apiKind: 'MEETING' }),
       ),
     ).toEqual({ outcome: 'COMPLETED' })
@@ -100,6 +117,7 @@ describe('buildFollowUpFormValues', () => {
       kind: 'FOLLOW_UP',
       participant: 'Ana',
       phone: '11999999999',
+      email: '',
       propertyId: 'property-1',
       customProperty: '',
     })

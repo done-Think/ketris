@@ -89,3 +89,18 @@ export type TerminateContractPayloadDTO = z.input<typeof terminateContractReques
 export type ContractLifecycleResponseDTO = z.infer<typeof contractLifecycleResponseSchema>
 export type ContractVersionDTO = z.infer<typeof contractVersionSchema>
 export type ContractVersionsResponseDTO = z.infer<typeof contractVersionsResponseSchema>
+export type ContractReviewDTO = z.infer<
+  typeof import('../schemas/contract-review.schema').contractReviewSchema
+>
+export type ContractReviewStatusDTO = z.infer<
+  typeof import('../schemas/contract-review.schema').contractReviewStatusSchema
+>
+export type ContractReviewRequestDTO = z.input<
+  typeof import('../schemas/contract-review.schema').contractReviewRequestSchema
+>
+export type ContractReviewResponseDTO = z.infer<
+  typeof import('../schemas/contract-review.schema').contractReviewResponseSchema
+>
+export type ContractReviewPromptsResponseDTO = z.infer<
+  typeof import('../schemas/contract-review.schema').contractReviewPromptsResponseSchema
+>

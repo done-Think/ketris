@@ -103,7 +103,9 @@
       "timeZone": "Horário de Brasília",
       "duration": "Duração",
       "notes": "Observações",
-      "currentProperty": "Imóvel vinculado ao evento"
+      "currentProperty": "Imóvel vinculado ao evento",
+      "email": "E-mail do cliente (opcional)",
+      "emailHelper": "Usado só para enviar o convite de avaliação depois da visita."
     },
     "cancel": "Cancelar",
     "submit": "Criar evento",
@@ -126,7 +128,9 @@
       "phoneTooLong": "Use no máximo 32 caracteres no telefone",
       "propertyReferenceTooLong": "Use no máximo 500 caracteres na referência",
       "notesTooLong": "Use no máximo 10.000 caracteres nas notas",
-      "timeSlotInvalid": "Selecione um horário com minutos 00 ou 30"
+      "timeSlotInvalid": "Selecione um horário com minutos 00 ou 30",
+      "emailInvalid": "Informe um e-mail válido",
+      "emailTooLong": "Use no máximo 254 caracteres no e-mail"
     },
     "outsideHoursWarning": {
       "message": "O período deste evento está fora do horário comercial (08h–18h). Deseja continuar?",
@@ -213,12 +217,34 @@
       "cancel": "Cancelar",
       "confirm": "Salvar resultado",
       "visitInterestRequired": "Informe o interesse do cliente",
-      "notesTooLong": "Use no máximo 10.000 caracteres nas anotações"
+      "notesTooLong": "Use no máximo 10.000 caracteres nas anotações",
+      "email": "E-mail do cliente (opcional)",
+      "emailHelper": "Mandamos o convite para avaliar o atendimento. Sem e-mail, você envia o link pelo WhatsApp.",
+      "emailInvalid": "Informe um e-mail válido",
+      "emailTooLong": "Use no máximo 254 caracteres no e-mail"
     },
     "visitInterests": {
       "LOW": "Baixo",
       "MEDIUM": "Médio",
       "HIGH": "Alto"
+    },
+    "reviewInvitation": {
+      "title": "Convite de avaliação",
+      "states": {
+        "OPEN": "Aguardando",
+        "REVIEWED": "Avaliado",
+        "CLOSED": "Encerrado"
+      },
+      "sentByEmail": "Enviamos o convite para {email}. O link vale até {date}.",
+      "withoutEmail": "Sem e-mail cadastrado: mande o link pelo WhatsApp ou copie e envie como preferir. Vale até {date}.",
+      "reviewed": "O cliente já avaliou esta visita. A nota aparece no perfil público a partir de 3 avaliações.",
+      "closed": "Convite encerrado: o prazo acabou ou a visita foi marcada como “não compareceu”.",
+      "notIssued": "Sem convite para esta visita: o cliente já foi convidado para avaliar este corretor nos últimos 30 dias, a visita foi há mais de 30 dias ou o contato é da equipe.",
+      "copyLink": "Copiar link",
+      "sendWhatsApp": "Enviar pelo WhatsApp",
+      "copied": "Link copiado",
+      "copyError": "Não foi possível copiar o link",
+      "whatsAppMessage": "Olá, {name}! Obrigado pela visita. Pode avaliar o atendimento em menos de 1 minuto? {link}"
     }
   },
   "errors": {

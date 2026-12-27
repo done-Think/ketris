@@ -33,6 +33,7 @@ export interface NewAgendaEvent {
   end: Date
   participantName: string
   participantPhone: string
+  participantEmail?: string | null
   notes?: string | null
 }
 
@@ -50,6 +51,7 @@ export interface AgendaEventChanges {
   freeFormPropertyReference?: string | null
   participantName?: string
   participantPhone?: string
+  participantEmail?: string | null
   notes?: string | null
 }
 
@@ -63,6 +65,7 @@ export interface AgendaEventOutcomeRecord {
   expectedStatus: AgendaEventStatus
   visitInterest: AgendaVisitInterest | null
   notes: string | null
+  participantEmail?: string | null
   actorUserId: string
 }
 

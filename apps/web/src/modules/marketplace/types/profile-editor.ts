@@ -62,6 +62,7 @@ export type PublicProfileEditorShellProps = {
   onOpenPreview: () => void
   onClosePreview: () => void
   preview: ReactNode
+  topContent?: ReactNode
   children: ReactNode
 }
 
