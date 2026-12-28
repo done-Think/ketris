@@ -36,6 +36,7 @@ const tenant: PlatformTenant = {
   accountType: 'BROKER',
   status: 'ACTIVE',
   canceledAt: null,
+  accessUntil: '2027-04-10',
   billingExempt: false,
   createdAt: '2026-10-09T12:00:00.000Z',
   monthlyCharge: {
@@ -106,6 +107,25 @@ describe('PlatformTenantDetailPage', () => {
       'href',
       '/platform/tenants',
     )
+  })
+
+  it('shows the date until which the account has paid access', () => {
+    renderPage()
+
+    expect(screen.getByText('Acesso até')).toBeVisible()
+    expect(screen.getByText('10/04/2027')).toBeVisible()
+  })
+
+  it('shows a dash when the account has no access date', () => {
+    vi.mocked(useTenant).mockReturnValue({
+      data: { ...tenant, accessUntil: null },
+      isPending: false,
+      isError: false,
+      error: null,
+    })
+    renderPage()
+
+    expect(screen.getByText('Acesso até').nextElementSibling).toHaveTextContent('—')
   })
 
   it('offers neither account editing nor admin creation in the renters system tenant', () => {

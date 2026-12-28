@@ -33,6 +33,7 @@ const finance: ApiPlatformFinance = {
       accountType: 'AGENCY',
       status: 'ACTIVE',
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       monthlyCharge: {
@@ -52,6 +53,7 @@ const finance: ApiPlatformFinance = {
       accountType: 'BROKER',
       status: 'TRIAL',
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       monthlyCharge: {
@@ -74,6 +76,7 @@ const finance: ApiPlatformFinance = {
       accountType: 'BROKER',
       status: 'TRIAL',
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       trialEndsAt: '2026-10-12T15:00:00.000Z',
@@ -86,6 +89,7 @@ const finance: ApiPlatformFinance = {
       accountType: 'AGENCY',
       status: 'TRIAL',
       canceledAt: null,
+      accessUntil: null,
       billingExempt: false,
       createdAt,
       trialEndsAt: '2026-10-18T15:00:00.000Z',

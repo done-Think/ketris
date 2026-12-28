@@ -32,6 +32,7 @@ export function toPlatformTenantResponse(
     accountType: tenant.accountType,
     status: tenant.status,
     canceledAt: tenant.canceledAt,
+    accessUntil: tenant.accessUntil ? tenant.accessUntil.toISOString().slice(0, 10) : null,
     billingExempt: tenant.billingExempt,
     createdAt: tenant.createdAt,
     ...('monthlyCharge' in tenant ? { monthlyCharge: tenant.monthlyCharge } : {}),

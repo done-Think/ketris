@@ -1,4 +1,4 @@
-import { defaultLocale } from '@/i18n/routing'
+import { defaultLocale, resolveLocale } from '@/i18n/routing'
 import type { Mailer } from '@server/shared/email/mailer.port'
 import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 
@@ -61,14 +61,18 @@ export class NotificationService {
       const emailTargets = [
         ...recipients
           .filter((recipient) => channels(recipient.id).email)
-          .map(({ name, email }) => ({ name, email })),
-        ...external,
+          .map(({ name, email, locale }) => ({
+            name,
+            email,
+            locale: resolveLocale(locale ?? undefined),
+          })),
+        ...external.map(({ name, email }) => ({ name, email, locale: defaultLocale })),
       ]
       await Promise.all(
         emailTargets.map(async (recipient) => {
           try {
             const email = await buildNotificationEmail({
-              locale: defaultLocale,
+              locale: recipient.locale,
               kind: input.kind,
               params: input.params,
               recipientName: recipient.name,

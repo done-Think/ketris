@@ -9,6 +9,7 @@ import { DeactivateUserUseCase } from './application/use-cases/deactivate-user.u
 import { GetUserUseCase } from './application/use-cases/get-user.use-case'
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case'
 import { LoginUseCase } from './application/use-cases/login.use-case'
+import { SaveOwnLocaleUseCase } from './application/use-cases/save-own-locale.use-case'
 import { LogoutUseCase } from './application/use-cases/logout.use-case'
 import { RefreshAccessTokenUseCase } from './application/use-cases/refresh-access-token.use-case'
 import { RequestPasswordResetCodeUseCase } from './application/use-cases/request-password-reset-code.use-case'
@@ -25,6 +26,7 @@ import { PrismaEmailOwnershipCodeRepository } from './infrastructure/prisma-emai
 import { PrismaPasswordResetAccountRepository } from './infrastructure/prisma-password-reset-account.repository'
 import { PrismaRefreshTokenRepository } from './infrastructure/prisma-refresh-token.repository'
 import { PrismaUserRepository } from './infrastructure/prisma-user.repository'
+import { PrismaUserLocaleRepository } from './infrastructure/prisma-user-locale.repository'
 import { SesMailer } from '@server/shared/email/ses-mailer'
 import { failureReporter } from '@server/shared/observability/sentry-failure-reporter'
 
@@ -56,6 +58,7 @@ const blockedContactTokenService = new JoseBlockedContactTokenService()
 const codeAttemptLimiter = new RateLimitCodeAttemptLimiter()
 const mailer = new SesMailer()
 const emailVerificationRepository = new PrismaEmailVerificationRepository()
+const userLocaleRepository = new PrismaUserLocaleRepository()
 
 export const authContainer = {
   blockedContactTokenService,
@@ -111,7 +114,10 @@ export const authContainer = {
     tokenService,
     refreshTokenRepository,
     codeAttemptLimiter,
+    userLocaleRepository,
+    failureReporter,
   ),
+  saveOwnLocaleUseCase: new SaveOwnLocaleUseCase(userLocaleRepository),
   createUserUseCase: new CreateUserUseCase(userRepository, passwordHasher, membershipPlanCapacity),
   listUsersUseCase: new ListUsersUseCase(userRepository),
   getUserUseCase: new GetUserUseCase(userRepository),

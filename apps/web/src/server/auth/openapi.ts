@@ -35,6 +35,7 @@ import {
   verifyPasswordResetCodeSchema,
 } from './schemas/password-reset-code.schema'
 import { changeOwnPasswordRequestSchema } from './schemas/change-own-password.schema'
+import { saveOwnLocaleRequestSchema } from './schemas/own-locale.schema'
 import { resetPasswordRequestSchema } from './schemas/reset-password.schema'
 import { updateUserRequestSchema, updateUserResponseSchema } from './schemas/update-user.schema'
 import { authenticatedUserSchema } from './schemas/user.schema'
@@ -609,6 +610,36 @@ export function registerAuthOpenApi(registry: OpenAPIRegistry): void {
       },
       401: {
         description: 'Access token ausente, inválido, expirado, ou usuário inexistente/inativo.',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+    },
+  })
+
+  registry.registerPath({
+    method: 'put',
+    path: '/auth/me/locale',
+    tags: ['Auth'],
+    summary: 'Guarda o idioma ativo do próprio usuário autenticado',
+    description:
+      'Chamada quando a pessoa troca o idioma do app. O idioma guardado é usado nos e-mails ' +
+      'enviados pela plataforma, como o aviso da mensalidade. O login também guarda o idioma ativo.',
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        content: { 'application/json': { schema: saveOwnLocaleRequestSchema } },
+      },
+    },
+    responses: {
+      204: {
+        description: 'Idioma guardado.',
+      },
+      400: {
+        description:
+          'Corpo da requisição inválido ou idioma não suportado (falha de validação Zod).',
+        content: { 'application/json': { schema: errorResponseSchema } },
+      },
+      401: {
+        description: 'Access token ausente, inválido ou expirado.',
         content: { 'application/json': { schema: errorResponseSchema } },
       },
     },

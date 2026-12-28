@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { OverdueAccountDialog, TrialExpiredDialog } from '@modules/dashboard'
+import { OverdueAccountDialog, TrialExpiredDialog, TrialLastDayDialog } from '@modules/dashboard'
 import { AppShell } from '@shared/components/layout/AppShell'
 
 export default function DashboardSectionLayout({ children }: { children: ReactNode }) {
@@ -8,6 +8,7 @@ export default function DashboardSectionLayout({ children }: { children: ReactNo
     <AppShell>
       <TrialExpiredDialog />
       <OverdueAccountDialog />
+      <TrialLastDayDialog />
       {children}
     </AppShell>
   )

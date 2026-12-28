@@ -10,6 +10,7 @@ export type PrismaUserRecord = Prisma.UserGetPayload<{
         accountType: true
         cnpj: true
         trialEndsAt: true
+        accessUntil: true
         billingExempt: true
       }
     }

@@ -3,22 +3,18 @@
 import { Alert, Box, Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
 import { DashboardPageHeader } from '@shared/components/layout'
 import { PanelSkeleton } from '@shared/components/ui/PanelSkeleton'
 
 import { useTenantAccess } from '../hooks/use-tenant-access'
 import { useTenantPlan } from '../hooks/use-tenant-plan'
-import {
-  useStartTenantSubscription,
-  useTenantPlanOptions,
-  useTenantSubscription,
-} from '../hooks/use-tenant-subscription'
+import { useTenantAccessPlan, useTenantPlanOptions } from '../hooks/use-tenant-access-plan'
 import { styles } from '../styles/tenant-plan-page.styles'
 import { returnPropertyIdFrom } from '../utils/return-property-id'
+import { AccessPaymentDialog } from './AccessPaymentDialog'
 import { PlanUsageAlert } from './PlanUsageAlert'
-import { SubscriptionPaymentPanel } from './SubscriptionPaymentPanel'
-import { SubscriptionStartError } from './SubscriptionStartError'
 import { TenantPlanOptions } from './TenantPlanOptions'
 import { TenantPlanOverview } from './TenantPlanOverview'
 
@@ -27,8 +23,8 @@ export function TenantPlanPage() {
   const planQuery = useTenantPlan(true)
   const accessQuery = useTenantAccess(true)
   const optionsQuery = useTenantPlanOptions()
-  const subscriptionQuery = useTenantSubscription()
-  const startSubscription = useStartTenantSubscription()
+  const subscriptionQuery = useTenantAccessPlan(true)
+  const [paymentOpen, setPaymentOpen] = useState(false)
   const plan = planQuery.data
   const subscription = subscriptionQuery.data
   const returnPropertyId = returnPropertyIdFrom(useSearchParams().get('property'))
@@ -49,17 +45,7 @@ export function TenantPlanPage() {
             subscription={subscription}
             access={accessQuery.data}
             returnPropertyId={returnPropertyId}
-            isSubscribing={startSubscription.isPending}
-            onSubscribe={(paymentMethod) => startSubscription.mutate(paymentMethod)}
-          />
-        ) : null}
-        {startSubscription.isError ? (
-          <SubscriptionStartError error={startSubscription.error} />
-        ) : null}
-        {startSubscription.data && !subscription?.active && !plan?.billingExempt ? (
-          <SubscriptionPaymentPanel
-            paymentMethod={startSubscription.variables}
-            started={startSubscription.data}
+            onPay={() => setPaymentOpen(true)}
           />
         ) : null}
         <Typography variant="h6" component="h2">
@@ -68,6 +54,7 @@ export function TenantPlanPage() {
         {optionsQuery.isError ? <Alert severity="error">{t('options.loadError')}</Alert> : null}
         {optionsQuery.data ? <TenantPlanOptions plans={optionsQuery.data} /> : null}
       </Stack>
+      <AccessPaymentDialog open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </Box>
   )
 }

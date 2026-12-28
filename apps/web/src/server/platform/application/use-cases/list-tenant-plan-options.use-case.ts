@@ -1,6 +1,6 @@
 import { TenantNotFoundError } from '../../domain/errors'
 import { usageUnitFor } from '../../domain/platform-plan'
-import type { TenantPlanOption, TenantSubscriptionActor } from '../../types/tenant-subscription'
+import type { TenantAccessActor, TenantPlanOption } from '../../types/tenant-access-plan'
 import { assertSubscriptionManager } from '../assert-subscription-manager'
 import type { PlatformPlanRepository } from '../ports/platform-plan-repository.port'
 import type { PlatformTenantRepository } from '../ports/platform-tenant-repository.port'
@@ -11,7 +11,7 @@ export class ListTenantPlanOptionsUseCase {
     private readonly plans: PlatformPlanRepository,
   ) {}
 
-  async execute(input: TenantSubscriptionActor): Promise<TenantPlanOption[]> {
+  async execute(input: TenantAccessActor): Promise<TenantPlanOption[]> {
     assertSubscriptionManager(input.actorRole)
     const [tenant, plans] = await Promise.all([
       this.tenants.findById(input.actorTenantId),

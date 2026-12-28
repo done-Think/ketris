@@ -1,22 +1,16 @@
 import { calendarDateInTimeZone } from '@shared/contracts/time/time-zone-calendar'
 
-import type { ChargedPlatformTenant, PlatformTenant } from '../types/platform-tenant'
 import type {
   FinanceTrialTenant,
-  InvoicePeriod,
-  NewPlatformInvoice,
   PlatformInvoice,
   PlatformInvoiceResponse,
   TrialTenant,
   TrialTenantResponse,
 } from '../types/platform-invoice'
-import type { TenantStatusChange } from '../types/tenant-status-history'
-import { monthBoundsInTimeZone, PLATFORM_TIME_ZONE } from './platform-calendar'
+import { PLATFORM_TIME_ZONE } from './platform-calendar'
 import { toPlatformTenantResponse } from './platform-tenant.entity'
 
 export const PLATFORM_INVOICE_STATUSES = ['OPEN', 'PAID'] as const
-
-export const INVOICE_DUE_DAY = 10
 
 export const OVERDUE_TOLERANCE_DAYS = 3
 
@@ -30,35 +24,6 @@ function platformToday(now: Date): Date {
 
 function shiftDays(date: Date, days: number): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days))
-}
-
-export function invoicePeriod(issuedAt: Date): InvoicePeriod {
-  const today = platformToday(issuedAt)
-  const year = today.getUTCFullYear()
-  const month = today.getUTCMonth()
-  const dueMonth = today.getUTCDate() < INVOICE_DUE_DAY ? month : month + 1
-
-  return {
-    referenceMonth: new Date(Date.UTC(year, month, 1)),
-    dueDate: new Date(Date.UTC(year, dueMonth, INVOICE_DUE_DAY)),
-  }
-}
-
-export function billingMonthStart(now: Date): Date {
-  return monthBoundsInTimeZone(now, PLATFORM_TIME_ZONE).start
-}
-
-export function tenantsActivatedSince(
-  tenants: PlatformTenant[],
-  statusChanges: TenantStatusChange[],
-  since: Date,
-): Set<string> {
-  return new Set([
-    ...tenants.filter((tenant) => tenant.createdAt >= since).map((tenant) => tenant.id),
-    ...statusChanges
-      .filter((change) => change.toStatus === 'ACTIVE' && change.changedAt >= since)
-      .map((change) => change.tenantId),
-  ])
 }
 
 export function overdueCutoff(now: Date): Date {
@@ -79,29 +44,6 @@ export function expiredTrialsSince(now: Date): Date {
 
 export function isTrialExpired(trial: Pick<TrialTenant, 'trialEndsAt'>, now: Date): boolean {
   return trial.trialEndsAt.getTime() <= now.getTime()
-}
-
-export function draftInvoices(
-  tenants: ChargedPlatformTenant[],
-  period: InvoicePeriod,
-): NewPlatformInvoice[] {
-  return tenants.flatMap(({ id, accountType, monthlyCharge }) =>
-    monthlyCharge
-      ? [
-          {
-            tenantId: id,
-            accountType,
-            ...period,
-            usage: monthlyCharge.usage,
-            includedUnits: monthlyCharge.includedUnits,
-            extraUnits: monthlyCharge.extraUnits,
-            basePrice: monthlyCharge.basePrice,
-            extraAmount: monthlyCharge.extraAmount,
-            total: monthlyCharge.total,
-          },
-        ]
-      : [],
-  )
 }
 
 export function toPlatformInvoiceResponse(

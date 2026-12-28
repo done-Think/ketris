@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OverdueAccountDialog } from '../../components/OverdueAccountDialog'
 import { dashboardService } from '../../services/dashboard-service'
@@ -35,44 +35,79 @@ async function expectNoDialog() {
   await expect(screen.findByRole('dialog', {}, { timeout: 300 })).rejects.toThrow()
 }
 
-const overdueAccess = { trialEndsAt: null, trialExpired: false, suspended: true }
+const overdueAccess = { trialEndsAt: null, trialExpired: false, suspended: true, accessUntil: null }
+const expiredAccess = { ...overdueAccess, accessUntil: '2027-03-10' }
 
 describe('OverdueAccountDialog', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   beforeEach(() => {
     mocks.pathname = '/dashboard'
     mocks.role = 'OWNER'
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-03-20T15:00:00.000Z'))
     vi.mocked(dashboardService.getTenantAccess)
       .mockReset()
       .mockResolvedValue({ access: overdueAccess })
     vi.mocked(dashboardService.getTenantPlan).mockReset().mockResolvedValue({ plan: apiTenantPlan })
   })
 
-  it('covers every dashboard screen of an overdue owner with the payment notice', async () => {
+  it('shows "Seu acesso venceu em 10/03/2027" and "Pagar 1 mês" for the owner', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: expiredAccess })
     renderWithProviders(<OverdueAccountDialog />)
 
-    expect(await screen.findByRole('dialog', { name: 'Pagamento em atraso' })).toBeVisible()
-    expect(screen.getByText(/O pagamento da sua conta está atrasado/)).toBeInTheDocument()
-    expect(await screen.findByText('Pessoa física')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Pagar agora' })).toHaveAttribute(
+    expect(await screen.findByText(/Seu acesso venceu em 10\/03\/2027/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pagar 1 mês' })).toHaveAttribute(
       'href',
       '/dashboard/plan',
     )
-    expect(screen.queryByRole('button', { name: /fechar/i })).not.toBeInTheDocument()
   })
 
-  it('sends the owner of an exempt account to the team instead of the payment', async () => {
-    vi.mocked(dashboardService.getTenantPlan).mockResolvedValue({
-      plan: { ...apiTenantPlan, billingExempt: true },
-    })
+  it('agent still sees the contact-the-owner text', async () => {
+    mocks.role = 'AGENT'
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access: expiredAccess })
     renderWithProviders(<OverdueAccountDialog />)
 
     expect(
       await screen.findByText(
-        'Esta conta é isenta de cobrança. Fale com a equipe Ketris para liberar o acesso.',
+        /O acesso da conta venceu. Fale com o dono da conta para liberar o acesso./,
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Pagar agora' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Meu perfil' })).toBeInTheDocument()
+    expect(screen.queryByText(/Seu acesso venceu em/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pagar 1 mês' })).not.toBeInTheDocument()
+  })
+
+  it('manual SUSPENDED without accessUntil keeps the current overdue text', async () => {
+    renderWithProviders(<OverdueAccountDialog />)
+
+    expect(await screen.findByText(/O pagamento da sua conta está atrasado/)).toBeInTheDocument()
+    expect(screen.queryByText(/Seu acesso venceu em/)).not.toBeInTheDocument()
+  })
+
+  it('manual SUSPENDED with a future accessUntil shows no expired date', async () => {
+    vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({
+      access: { ...overdueAccess, accessUntil: '2027-05-10' },
+    })
+    renderWithProviders(<OverdueAccountDialog />)
+
+    expect(await screen.findByText(/O pagamento da sua conta está atrasado/)).toBeInTheDocument()
+    expect(screen.queryByText(/venceu em/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/10\/05\/2027/)).not.toBeInTheDocument()
+  })
+
+  it('covers every dashboard screen of an overdue owner with the payment notice', async () => {
+    renderWithProviders(<OverdueAccountDialog />)
+
+    expect(await screen.findByRole('dialog', { name: 'Acesso vencido' })).toBeVisible()
+    expect(screen.getByText(/O pagamento da sua conta está atrasado/)).toBeInTheDocument()
+    expect(await screen.findByText('Pessoa física')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pagar 1 mês' })).toHaveAttribute(
+      'href',
+      '/dashboard/plan',
+    )
+    expect(screen.queryByRole('button', { name: /fechar/i })).not.toBeInTheDocument()
   })
 
   it('stays hidden on /dashboard/plan', async () => {
@@ -105,16 +140,18 @@ describe('OverdueAccountDialog', () => {
     mocks.role = 'AGENT'
     renderWithProviders(<OverdueAccountDialog />)
 
-    expect(await screen.findByRole('dialog', { name: 'Pagamento em atraso' })).toBeVisible()
+    expect(await screen.findByRole('dialog', { name: 'Acesso vencido' })).toBeVisible()
   })
 
   it('asks the broker to talk to the owner without fetching the plan', async () => {
     mocks.role = 'AGENT'
     renderWithProviders(<OverdueAccountDialog />)
 
-    expect(await screen.findByRole('dialog', { name: 'Pagamento em atraso' })).toBeVisible()
-    expect(screen.getByText(/Fale com o dono da conta para regularizar/)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Pagar agora' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Acesso vencido' })).toBeVisible()
+    expect(
+      screen.getByText(/O acesso da conta venceu. Fale com o dono da conta para liberar o acesso./),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pagar 1 mês' })).not.toBeInTheDocument()
     expect(dashboardService.getTenantPlan).not.toHaveBeenCalled()
   })
 
@@ -136,8 +173,16 @@ describe('OverdueAccountDialog', () => {
   })
 
   it.each([
-    ['active', { trialEndsAt: null, trialExpired: false, suspended: false }],
-    ['trial', { trialEndsAt: '2026-12-25T15:00:00.000Z', trialExpired: false, suspended: false }],
+    ['active', { trialEndsAt: null, trialExpired: false, suspended: false, accessUntil: null }],
+    [
+      'trial',
+      {
+        trialEndsAt: '2026-12-25T15:00:00.000Z',
+        trialExpired: false,
+        suspended: false,
+        accessUntil: null,
+      },
+    ],
   ])('does not appear for an %s account', async (_label, access) => {
     vi.mocked(dashboardService.getTenantAccess).mockResolvedValue({ access })
     renderWithProviders(<OverdueAccountDialog />)

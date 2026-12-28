@@ -88,6 +88,26 @@ describe('SentryFailureReporter', () => {
     })
   })
 
+  it('sends a warning-level signal when the report is a warning', () => {
+    new SentryFailureReporter().report({
+      module: 'platform',
+      operation: 'canceled_access_charge_paid',
+      level: 'warning',
+      error: new Error('x'),
+      details: { gatewayPaymentId: 'pay_1' },
+    })
+
+    expect(Sentry.captureMessage).toHaveBeenCalledWith(
+      'platform.canceled_access_charge_paid',
+      'warning',
+    )
+    expect(processors[0]({ event_id: 'evt-3' })).toMatchObject({
+      level: 'warning',
+      message: 'platform.canceled_access_charge_paid',
+      tags: { gatewayPaymentId: 'pay_1' },
+    })
+  })
+
   it('throttles repeated reports of the same failure and resumes after the window', () => {
     const reporter = new SentryFailureReporter()
     const failure = { module: 'auth', operation: 'password_reset_email', error: new SesError() }

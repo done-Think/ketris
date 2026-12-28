@@ -139,20 +139,32 @@ export class SubscriptionRequiredError extends AppError {
   }
 }
 
-export class SubscriptionAlreadyActiveError extends AppError {
-  constructor() {
-    super('A assinatura desta conta já está ativa.', {
-      status: 409,
-      code: 'SUBSCRIPTION_ALREADY_ACTIVE',
-    })
-  }
-}
-
 export class SubscriptionBillingExemptError extends AppError {
   constructor() {
     super('Esta conta é isenta de cobrança e não precisa de assinatura.', {
       status: 409,
       code: 'SUBSCRIPTION_BILLING_EXEMPT',
+    })
+  }
+}
+
+export class AccessPaymentInAnalysisError extends AppError {
+  constructor() {
+    super(
+      'O pagamento de 1 mês está em análise no Asaas. Aguarde a confirmação antes de pagar de novo.',
+      {
+        status: 409,
+        code: 'ACCESS_PAYMENT_IN_ANALYSIS',
+      },
+    )
+  }
+}
+
+export class AccessPaymentChangedError extends AppError {
+  constructor() {
+    super('A cobrança de 1 mês foi atualizada. Tente pagar de novo.', {
+      status: 409,
+      code: 'ACCESS_PAYMENT_CHANGED',
     })
   }
 }
@@ -202,5 +214,12 @@ export class TrialExpiredError extends AppError {
       status: 409,
       code: 'TRIAL_EXPIRED',
     })
+  }
+}
+
+export class CanceledAccessChargePaidError extends Error {
+  constructor() {
+    super('A canceled access charge was paid.')
+    this.name = 'CanceledAccessChargePaidError'
   }
 }

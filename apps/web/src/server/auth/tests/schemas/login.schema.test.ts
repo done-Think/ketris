@@ -9,6 +9,12 @@ describe('loginRequestSchema', () => {
     expect(result.success).toBe(true)
   })
 
+  it('leaves the locale out when the client does not send it', () => {
+    const result = loginRequestSchema.parse({ email: 'ana@ketris.dev', password: 'segredo123' })
+
+    expect(result).not.toHaveProperty('locale')
+  })
+
   it('rejects an e-mail with an invalid format', () => {
     const result = loginRequestSchema.safeParse({ email: 'nao-e-email', password: 'segredo123' })
 

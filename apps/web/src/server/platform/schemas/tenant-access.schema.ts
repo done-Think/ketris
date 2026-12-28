@@ -15,9 +15,13 @@ export const tenantAccessResponseSchema = z
       }),
       suspended: z.boolean().openapi({
         description:
-          'true quando o pagamento da conta está atrasado (SUSPENDED): dono e corretores só ' +
-          'acessam o plano até o pagamento ser confirmado.',
+          'true quando a conta não tem acesso pago (SUSPENDED ou data de acesso vencida): dono ' +
+          'e corretores só acessam o plano até o pagamento ser confirmado.',
       }),
+      accessUntil: z
+        .string()
+        .nullable()
+        .openapi({ description: 'YYYY-MM-DD: último dia de acesso pago; null sem data.' }),
     }),
   })
   .openapi('TenantAccessResponse')

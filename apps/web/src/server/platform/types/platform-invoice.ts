@@ -47,11 +47,6 @@ export interface FinanceTrialTenant extends TrialTenant {
   expired: boolean
 }
 
-export interface PlatformBillingRunResult {
-  invoicesCreated: number
-  suspended: number
-}
-
 export interface Delinquency {
   accounts: number
   amount: number

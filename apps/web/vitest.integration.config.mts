@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
       environment: 'node',
       globals: true,
       include: ['src/**/*.integration.test.ts'],
+      globalSetup: ['./src/test/integration-global-setup.ts'],
       env,
       testTimeout: 15_000,
       minWorkers: 1,

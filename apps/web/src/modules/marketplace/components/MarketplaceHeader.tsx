@@ -107,6 +107,7 @@ export function MarketplaceHeader({ activeItemId }: MarketplaceHeaderProps) {
           anchorRef={profileButtonRef}
           actions={translatedProfileActions}
           userProfile={userProfile}
+          persistLocale={session?.scope === 'tenant'}
           onClose={() => setIsProfileOpen(false)}
         />
       ) : null}

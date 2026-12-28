@@ -22,7 +22,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
     if (userIds.length === 0) return []
     return prisma.user.findMany({
       where: { tenantId, id: { in: userIds }, active: true },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, locale: true },
     })
   }
 

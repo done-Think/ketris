@@ -23,6 +23,7 @@ export function toDomainPlatformTenant(tenant: Tenant): PlatformTenant {
     status: tenant.status,
     canceledAt: tenant.canceledAt,
     billingExempt: tenant.billingExempt,
+    accessUntil: tenant.accessUntil,
     createdAt: tenant.createdAt,
   }
 }

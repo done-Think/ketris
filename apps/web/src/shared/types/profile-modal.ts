@@ -24,5 +24,6 @@ export type ProfileModalProps = {
   anchorRef: RefObject<HTMLButtonElement | null>
   userProfile: ProfileModalUserProfile
   actions: ProfileModalAction[]
+  persistLocale?: boolean
   onClose: () => void
 }

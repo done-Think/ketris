@@ -28,7 +28,7 @@ export const loginRequestSchema = z
       .openapi({ example: 'admin@ketris.dev' }),
     password: z.string().min(1).openapi({ example: 'trocar-em-desenvolvimento' }),
     tenantId: z.string().trim().min(1).optional(),
-    locale: z.enum(locales).default('pt-BR'),
+    locale: z.enum(locales).optional(),
   })
   .strict()
   .openapi('LoginRequest')

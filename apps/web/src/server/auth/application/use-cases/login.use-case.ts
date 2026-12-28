@@ -1,6 +1,8 @@
 import type { LoginOutput } from '../../types/use-case-outputs'
 import type { LoginInput } from '../../types/use-case-inputs'
+import type { AppLocale } from '@/i18n/types/locale.types'
 import { normalizeEmail } from '@server/shared/normalize-email'
+import type { FailureReporter } from '@server/shared/observability/failure-reporter.port'
 
 import {
   InvalidCredentialsError,
@@ -13,6 +15,7 @@ import type { CodeAttemptLimiter } from '../ports/code-attempt-limiter.port'
 import type { PasswordHasher } from '../ports/password-hasher.port'
 import type { RefreshTokenRepository } from '../ports/refresh-token-repository.port'
 import type { TokenService } from '../ports/token-service.port'
+import type { UserLocaleRepository } from '../ports/user-locale-repository.port'
 import type { UserRepository } from '../ports/user-repository.port'
 
 export class LoginUseCase {
@@ -22,18 +25,36 @@ export class LoginUseCase {
     private readonly tokenService: TokenService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
     private readonly attempts: CodeAttemptLimiter,
+    private readonly locales: UserLocaleRepository,
+    private readonly failures: FailureReporter,
   ) {}
 
   async execute(input: LoginInput): Promise<LoginOutput> {
     const email = normalizeEmail(input.email)
     const blockedFor = await this.attempts.blockedForSeconds('LOGIN', email)
     if (blockedFor > 0) throw new TooManyLoginAttemptsError(blockedFor)
+    let session: LoginOutput
     try {
-      return await this.authenticate(input)
+      session = await this.authenticate(input)
     } catch (error) {
       if (error instanceof InvalidCredentialsError)
         await this.attempts.recordFailure('LOGIN', email)
       throw error
+    }
+    if (input.locale) await this.saveLocale(session.user.id, input.locale)
+    return session
+  }
+
+  private async saveLocale(userId: string, locale: AppLocale): Promise<void> {
+    try {
+      await this.locales.saveLocale(userId, locale)
+    } catch (error) {
+      this.failures.report({
+        module: 'auth',
+        operation: 'save_login_locale',
+        level: 'warning',
+        error,
+      })
     }
   }
 

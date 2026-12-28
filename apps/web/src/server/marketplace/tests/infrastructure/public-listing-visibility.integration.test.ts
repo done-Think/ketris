@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { prisma } from '@server/db/prisma'
+import { platformToday } from '@server/platform/public/paid-access'
 
 import { PropertyNotFoundError } from '../../domain/errors'
 import { PrismaAgencyProfileRepository } from '../../infrastructure/prisma-agency-profile.repository'
@@ -15,6 +16,10 @@ import { PrismaPublicPropertyRepository } from '../../infrastructure/prisma-publ
 import { listPublicSitemapRecords } from '../../infrastructure/prisma-sitemap.reader'
 
 const day = 24 * 60 * 60 * 1000
+
+function paidUntilInTwoDays() {
+  return new Date(Date.now() + 2 * day)
+}
 
 describe('public listing visibility by account billing state', () => {
   const token = randomUUID()
@@ -78,7 +83,13 @@ describe('public listing visibility by account billing state', () => {
   beforeAll(async () => {
     await prisma.tenant.createMany({
       data: [
-        { id: tenantId, name: `Agency ${token}`, slug: `listing-${token}`, status: 'ACTIVE' },
+        {
+          id: tenantId,
+          name: `Agency ${token}`,
+          slug: `listing-${token}`,
+          status: 'ACTIVE',
+          accessUntil: paidUntilInTwoDays(),
+        },
         { id: visitorTenantId, name: 'Visitor', slug: `listing-visitor-${token}` },
       ],
     })
@@ -140,7 +151,12 @@ describe('public listing visibility by account billing state', () => {
   })
 
   afterEach(async () => {
-    await setAccount({ status: 'ACTIVE', trialEndsAt: null, billingExempt: false })
+    await setAccount({
+      status: 'ACTIVE',
+      trialEndsAt: null,
+      accessUntil: paidUntilInTwoDays(),
+      billingExempt: false,
+    })
   })
 
   afterAll(async () => {
@@ -150,6 +166,17 @@ describe('public listing visibility by account billing state', () => {
 
   it.each([
     { label: 'paid account', data: { status: 'ACTIVE' as const } },
+    {
+      label: 'paid account on its due day',
+      data: {
+        status: 'ACTIVE' as const,
+        accessUntil: platformToday(new Date()),
+      },
+    },
+    {
+      label: 'exempt account without an access date',
+      data: { status: 'ACTIVE' as const, accessUntil: null, billingExempt: true },
+    },
     {
       label: 'running trial',
       data: { status: 'TRIAL' as const, trialEndsAt: new Date(Date.now() + day) },
@@ -206,6 +233,20 @@ describe('public listing visibility by account billing state', () => {
     },
   )
 
+  it('hides the properties and the profiles of an active tenant whose access expired', async () => {
+    await setAccount({ status: 'ACTIVE', accessUntil: new Date(Date.now() - 2 * day) })
+
+    expect(await readPublicViews()).toMatchObject({
+      searchTotal: 0,
+      detailFound: false,
+      agencyListings: null,
+      brokerListings: null,
+      favoriteAvailable: false,
+      homeHasCity: false,
+      sitemap: false,
+    })
+  })
+
   it('refuses a site inquiry for the property of an ended trial', async () => {
     await setAccount({ status: 'TRIAL', trialEndsAt: new Date(Date.now() - day) })
 
@@ -226,7 +267,7 @@ describe('public listing visibility by account billing state', () => {
     await setAccount({ status: 'TRIAL', trialEndsAt: new Date(Date.now() - day) })
     expect((await readPublicViews()).detailFound).toBe(false)
 
-    await setAccount({ status: 'ACTIVE' })
+    await setAccount({ status: 'ACTIVE', accessUntil: paidUntilInTwoDays() })
 
     expect(await readPublicViews()).toEqual(visible)
   })

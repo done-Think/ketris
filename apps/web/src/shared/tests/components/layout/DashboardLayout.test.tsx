@@ -24,6 +24,7 @@ vi.mock('@/i18n/scoped-messages', () => ({
 vi.mock('@modules/dashboard', () => ({
   TrialExpiredDialog: () => null,
   OverdueAccountDialog: () => null,
+  TrialLastDayDialog: () => null,
 }))
 
 vi.mock('@server/auth/session/get-request-session', async () => ({

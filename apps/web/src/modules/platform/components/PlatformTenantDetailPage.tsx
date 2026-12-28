@@ -1,6 +1,6 @@
 'use client'
 
-import { formatCurrency } from '@shared/lib/utils/format'
+import { formatCurrency, formatDate } from '@shared/lib/utils/format'
 
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
@@ -16,9 +16,10 @@ import {
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/navigation'
+import type { AppLocale } from '@/i18n/types/locale.types'
 
 import { usePlatformActor } from '../hooks/use-platform-actor'
 import { useTenant } from '../hooks/use-tenants'
@@ -158,6 +159,7 @@ function TenantAccountCard({ tenant }: { tenant: PlatformTenant }) {
   const accountT = useTranslations('platform.account')
   const plansT = useTranslations('platform.plans')
   const format = useFormatter()
+  const locale = useLocale() as AppLocale
   const charge = tenant.monthlyCharge
   const formatPrice = (value: number) => formatCurrency(value, format.number)
 
@@ -213,6 +215,9 @@ function TenantAccountCard({ tenant }: { tenant: PlatformTenant }) {
             })}
           </AccountRow>
         ) : null}
+        <AccountRow label={t('accessUntil')}>
+          {tenant.accessUntil ? formatDate(tenant.accessUntil, undefined, locale) : '—'}
+        </AccountRow>
         <AccountRow label={t('createdAt')}>
           {format.dateTime(new Date(tenant.createdAt))}
         </AccountRow>

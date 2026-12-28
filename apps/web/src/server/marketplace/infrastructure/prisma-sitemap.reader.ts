@@ -3,18 +3,17 @@ import { prisma } from '@server/db/prisma'
 import type { PublicSitemapRecord, SitemapKind } from '../types/sitemap'
 import { sitemapPageSize } from '../types/sitemap'
 import {
-  publicTenantEligibility,
+  publishedAgencyEligibility,
   publishedBrokerEligibility,
   publishedPropertyEligibility,
 } from './public-profile-visibility'
 
-const agencyEligibility = { status: 'PUBLISHED', tenant: publicTenantEligibility } as const
-
 export async function countPublicSitemapRecords(): Promise<Record<SitemapKind, number>> {
+  const now = new Date()
   const [properties, brokers, agencies] = await Promise.all([
-    prisma.property.count({ where: publishedPropertyEligibility(new Date()) }),
-    prisma.brokerPublicProfile.count({ where: publishedBrokerEligibility }),
-    prisma.agencyPublicProfile.count({ where: agencyEligibility }),
+    prisma.property.count({ where: publishedPropertyEligibility(now) }),
+    prisma.brokerPublicProfile.count({ where: publishedBrokerEligibility(now) }),
+    prisma.agencyPublicProfile.count({ where: publishedAgencyEligibility(now) }),
   ])
   return { properties, brokers, agencies }
 }
@@ -27,9 +26,10 @@ export async function listPublicSitemapRecords(
     throw new RangeError('Invalid sitemap page.')
   }
   const pagination = { take: sitemapPageSize, skip: page * sitemapPageSize }
+  const now = new Date()
   if (kind === 'properties') {
     return prisma.property.findMany({
-      where: publishedPropertyEligibility(new Date()),
+      where: publishedPropertyEligibility(now),
       ...pagination,
       orderBy: { id: 'asc' },
       select: { id: true, updatedAt: true },
@@ -37,7 +37,7 @@ export async function listPublicSitemapRecords(
   }
   if (kind === 'brokers') {
     const profiles = await prisma.brokerPublicProfile.findMany({
-      where: publishedBrokerEligibility,
+      where: publishedBrokerEligibility(now),
       ...pagination,
       orderBy: { id: 'asc' },
       select: {
@@ -56,7 +56,7 @@ export async function listPublicSitemapRecords(
     }))
   }
   const profiles = await prisma.agencyPublicProfile.findMany({
-    where: agencyEligibility,
+    where: publishedAgencyEligibility(now),
     ...pagination,
     orderBy: { id: 'asc' },
     select: {

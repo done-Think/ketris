@@ -82,6 +82,26 @@ describe('POST /api/auth/login (integration)', () => {
     expect(typeof json.refreshToken).toBe('string')
   })
 
+  it('keeps the stored locale when the login has no locale', async () => {
+    await prisma.user.updateMany({ where: { tenantId, email }, data: { locale: 'en-US' } })
+
+    const response = await POST(buildRequest({ email, password }))
+
+    expect(response.status).toBe(200)
+    const stored = await prisma.user.findFirstOrThrow({ where: { tenantId, email } })
+    expect(stored.locale).toBe('en-US')
+  })
+
+  it('stores the locale sent with the login', async () => {
+    await prisma.user.updateMany({ where: { tenantId, email }, data: { locale: 'en-US' } })
+
+    const response = await POST(buildRequest({ email, password, locale: 'es-ES' }))
+
+    expect(response.status).toBe(200)
+    const stored = await prisma.user.findFirstOrThrow({ where: { tenantId, email } })
+    expect(stored.locale).toBe('es-ES')
+  })
+
   it('returns 401 with a generic message for a wrong password', async () => {
     const response = await POST(buildRequest({ email, password: 'senha-errada' }))
     const json = await response.json()

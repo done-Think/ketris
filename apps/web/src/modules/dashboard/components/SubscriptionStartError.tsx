@@ -13,6 +13,8 @@ export function SubscriptionStartError({ error }: SubscriptionStartErrorProps) {
   return (
     <Alert severity="error">
       {extractErrorMessage(error, t('startError'), {
+        ACCESS_PAYMENT_CHANGED: t('paymentChanged'),
+        ACCESS_PAYMENT_IN_ANALYSIS: t('paymentInAnalysis'),
         PAYMENT_GATEWAY_FAILED: t('gatewayFailed'),
         PAYMENT_GATEWAY_UNAVAILABLE: t('paymentUnavailable'),
         SUBSCRIPTION_PAYER_INCOMPLETE: t('payerIncomplete'),

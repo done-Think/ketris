@@ -16,7 +16,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     notConfiguredCode: 'PLATFORM_BILLING_NOT_CONFIGURED',
   })
   if (refused) return refused
-  const result = await platformContainer.runPlatformBillingUseCase.execute()
+  const result = await platformContainer.runAccessBillingUseCase.execute()
 
   return NextResponse.json(result, { status: 200, headers })
 })

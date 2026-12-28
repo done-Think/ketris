@@ -3,10 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotificationService } from '../application/notification-service'
 import type { NotificationRepository } from '../application/ports/notification-repository.port'
 
-function setup(preferences: Record<string, { inApp: boolean; email: boolean }> = {}) {
+function setup(
+  preferences: Record<string, { inApp: boolean; email: boolean }> = {},
+  locales: Record<string, string | null> = {},
+) {
   const repository = {
     findRecipients: vi.fn(async (_tenant: string, ids: string[]) =>
-      ids.map((id) => ({ id, name: `User ${id}`, email: `${id}@example.com` })),
+      ids.map((id) => ({
+        id,
+        name: `User ${id}`,
+        email: `${id}@example.com`,
+        locale: locales[id] ?? null,
+      })),
     ),
     findPreferences: vi.fn(async () => new Map(Object.entries(preferences))),
     createMany: vi.fn(async () => undefined),
@@ -69,6 +77,49 @@ describe('NotificationService', () => {
     })
     expect(repository.createMany).not.toHaveBeenCalled()
     expect(mailer.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'v@example.com' }))
+  })
+
+  it.each([
+    ['en-US', 'New proposal received', 'Hello, User a!'],
+    ['es-ES', 'Nueva propuesta recibida', '¡Hola, User a!'],
+    [null, 'Nova proposta recebida', 'Olá, User a!'],
+    ['fr-FR', 'Nova proposta recebida', 'Olá, User a!'],
+  ])(
+    'writes the e-mail in the stored locale %s of the recipient',
+    async (locale, subject, greeting) => {
+      const { service, mailer } = setup({}, { a: locale })
+      await service.notify({ ...base, recipientIds: ['a'] })
+      expect(mailer.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'a@example.com',
+          subject,
+          text: expect.stringContaining(greeting),
+        }),
+      )
+    },
+  )
+
+  it('writes each e-mail in the locale of its own recipient', async () => {
+    const { service, mailer } = setup({}, { a: 'en-US', b: 'es-ES' })
+    await service.notify({ ...base, recipientIds: ['a', 'b'] })
+    expect(mailer.send).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'a@example.com', subject: 'New proposal received' }),
+    )
+    expect(mailer.send).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'b@example.com', subject: 'Nueva propuesta recibida' }),
+    )
+  })
+
+  it('writes the e-mail of an external recipient in pt-BR', async () => {
+    const { service, mailer } = setup()
+    await service.notify({
+      ...base,
+      recipientIds: [],
+      externalRecipients: [{ name: 'Visitor', email: 'v@example.com' }],
+    })
+    expect(mailer.send).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'v@example.com', subject: 'Nova proposta recebida' }),
+    )
   })
 
   it('never throws when something fails', async () => {

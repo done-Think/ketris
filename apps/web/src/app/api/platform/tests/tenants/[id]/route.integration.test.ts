@@ -34,7 +34,13 @@ describe('GET /api/platform/tenants/[id] (integration)', () => {
     })
     tenantId = (
       await prisma.tenant.create({
-        data: { name: 'Tenant Detalhe', slug, accountType: 'AGENCY', status: 'ACTIVE' },
+        data: {
+          name: 'Tenant Detalhe',
+          slug,
+          accountType: 'AGENCY',
+          status: 'ACTIVE',
+          accessUntil: new Date('2027-04-10T00:00:00.000Z'),
+        },
       })
     ).id
   })
@@ -61,6 +67,7 @@ describe('GET /api/platform/tenants/[id] (integration)', () => {
     expect(response.status).toBe(200)
     expect(json.tenant).toMatchObject({ id: tenantId, slug, accountType: 'AGENCY' })
     expect(json.tenant).toHaveProperty('monthlyCharge')
+    expect(json.tenant.accessUntil).toBe('2027-04-10')
   })
 
   it('responds 404 for an unknown tenant and 401 without a token', async () => {

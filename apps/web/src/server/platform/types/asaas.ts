@@ -5,6 +5,6 @@ export interface AsaasConfig {
 }
 
 export interface AsaasRequestOptions {
-  method?: 'GET' | 'POST' | 'PUT'
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: Record<string, unknown>
 }

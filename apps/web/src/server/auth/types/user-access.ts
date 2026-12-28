@@ -10,6 +10,7 @@ export interface UserAccessState {
   tenantSlug?: string
   tenantStatus?: TenantAccessStatus
   tenantTrialEndsAt?: Date | null
+  tenantAccessUntil?: Date | null
   tenantBillingExempt?: boolean
   emailVerifiedAt?: Date | null
   sessionVersion?: number

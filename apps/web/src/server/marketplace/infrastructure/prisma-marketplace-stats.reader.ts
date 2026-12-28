@@ -13,7 +13,7 @@ export class PrismaMarketplaceStatsReader implements MarketplaceStatsReader {
     const now = new Date()
     const [publishedProperties, publishedBrokers, cities, places] = await Promise.all([
       prisma.property.count({ where: publishedPropertyEligibility(now) }),
-      prisma.brokerPublicProfile.count({ where: publishedBrokerEligibility }),
+      prisma.brokerPublicProfile.count({ where: publishedBrokerEligibility(now) }),
       prisma.propertyAddress.groupBy({
         by: ['city', 'state'],
         where: { property: publishedPropertyEligibility(now) },

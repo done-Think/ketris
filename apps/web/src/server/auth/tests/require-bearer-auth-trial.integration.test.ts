@@ -122,7 +122,10 @@ describe('requireBearerAuth after the free trial (integration)', () => {
 
   it('releases the account as soon as it becomes active, without a new login', async () => {
     const [tenantId] = tenantIds
-    await prisma.tenant.update({ where: { id: tenantId }, data: { status: 'ACTIVE' } })
+    await prisma.tenant.update({
+      where: { id: tenantId },
+      data: { status: 'ACTIVE', accessUntil: new Date('2999-01-01T00:00:00.000Z') },
+    })
 
     await expect(call(expired.OWNER, 'POST', '/api/crm/contacts')).resolves.toMatchObject({
       tenantTrialExpired: false,

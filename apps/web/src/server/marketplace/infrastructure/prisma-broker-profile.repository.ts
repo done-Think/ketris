@@ -27,7 +27,8 @@ function brokerDirectoryWhere(q: string | undefined): Prisma.Sql {
     Prisma.sql`array_to_string(p.neighborhoods, ' ')`,
     Prisma.sql`array_to_string(p.specialties, ' ')`,
   ])
-  return term ? Prisma.sql`${publishedBrokerSql} AND ${text} LIKE ${term}` : publishedBrokerSql
+  const published = publishedBrokerSql(new Date())
+  return term ? Prisma.sql`${published} AND ${text} LIKE ${term}` : published
 }
 
 const userWithProfileInclude = {
@@ -119,7 +120,11 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
 
   async findPublishedById(userId: string): Promise<BrokerProfile | null> {
     const user = await prisma.user.findFirst({
-      where: { id: userId, ...publicBrokerEligibility, publicProfile: { status: 'PUBLISHED' } },
+      where: {
+        id: userId,
+        ...publicBrokerEligibility(new Date()),
+        publicProfile: { status: 'PUBLISHED' },
+      },
       include: userWithProfileInclude,
     })
 
@@ -160,10 +165,11 @@ export class PrismaBrokerProfileRepository implements BrokerProfileRepository {
 
   async findPublishedByIds(ids: string[]): Promise<BrokerProfile[]> {
     if (ids.length === 0) return []
+    const now = new Date()
     const users = await prisma.user.findMany({
       where: {
         id: { in: ids },
-        ...publicBrokerEligibility,
+        ...publicBrokerEligibility(now),
         publicProfile: { status: 'PUBLISHED' },
       },
       include: userWithProfileInclude,

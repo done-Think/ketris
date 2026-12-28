@@ -1,4 +1,5 @@
 import { UnauthorizedError } from '@server/shared/errors'
+import { hasPaidAccess, platformToday } from '@server/platform/public/paid-access'
 import { isTrialExpired } from '@server/platform/public/trial-access'
 
 import { assertUserCanAuthenticate } from '../../domain/user-access-policy'
@@ -12,9 +13,22 @@ function hasExpiredTenantTrial(user: User, now: Date): boolean {
     {
       status: user.tenantStatus,
       trialEndsAt: user.tenantTrialEndsAt ?? null,
+      accessUntil: user.tenantAccessUntil ?? null,
       billingExempt: user.tenantBillingExempt ?? false,
     },
     now,
+  )
+}
+
+function hasTenantPaidAccess(user: User, now: Date): boolean {
+  if (!user.tenantStatus) return true
+  return hasPaidAccess(
+    {
+      status: user.tenantStatus,
+      accessUntil: user.tenantAccessUntil ?? null,
+      billingExempt: user.tenantBillingExempt ?? false,
+    },
+    platformToday(now),
   )
 }
 
@@ -40,7 +54,7 @@ export class ValidateAccessTokenUseCase {
     return {
       ...payload,
       tenantTrialExpired: hasExpiredTenantTrial(user, this.now()),
-      tenantSuspended: user.tenantStatus === 'SUSPENDED',
+      tenantSuspended: !hasTenantPaidAccess(user, this.now()),
     }
   }
 }

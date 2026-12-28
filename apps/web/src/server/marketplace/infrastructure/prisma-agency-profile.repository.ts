@@ -12,6 +12,7 @@ import {
   publicTenantEligibility,
   publishedAgencySql,
   publishedPropertyEligibility,
+  teamMemberEligibility,
 } from './public-profile-visibility'
 import type {
   AgencyListingSummary,
@@ -31,7 +32,8 @@ function agencyDirectoryWhere(q: string | undefined): Prisma.Sql {
     Prisma.sql`array_to_string(p.coverage, ' ')`,
     Prisma.sql`array_to_string(p.segments, ' ')`,
   ])
-  return term ? Prisma.sql`${publishedAgencySql} AND ${text} LIKE ${term}` : publishedAgencySql
+  const published = publishedAgencySql(new Date())
+  return term ? Prisma.sql`${published} AND ${text} LIKE ${term}` : published
 }
 
 const tenantWithProfileInclude = {
@@ -45,21 +47,24 @@ const tenantWithProfileInclude = {
   },
 }
 
-const publishedTenantWithProfileInclude = {
-  publicProfile: {
-    include: {
-      highlights: {
-        ...tenantWithProfileInclude.publicProfile.include.highlights,
-        where: { user: publicBrokerEligibility },
+function publishedTenantWithProfileInclude(now: Date) {
+  return {
+    publicProfile: {
+      include: {
+        highlights: {
+          ...tenantWithProfileInclude.publicProfile.include.highlights,
+          where: { user: publicBrokerEligibility(now) },
+        },
       },
     },
-  },
+  }
 }
 
 async function buildStats(tenantId: string) {
+  const now = new Date()
   const [activeListings, brokersCount, dealsClosed] = await Promise.all([
-    prisma.property.count({ where: { tenantId, ...publishedPropertyEligibility(new Date()) } }),
-    prisma.user.count({ where: { tenantId, ...publicBrokerEligibility } }),
+    prisma.property.count({ where: { tenantId, ...publishedPropertyEligibility(now) } }),
+    prisma.user.count({ where: { tenantId, ...publicBrokerEligibility(now) } }),
     prisma.contract.count({ where: { tenantId, status: 'ACTIVE' } }),
   ])
 
@@ -171,9 +176,14 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
   }
 
   async findPublishedById(tenantId: string): Promise<AgencyProfile | null> {
+    const now = new Date()
     const tenant = await prisma.tenant.findFirst({
-      where: { id: tenantId, ...publicTenantEligibility, publicProfile: { status: 'PUBLISHED' } },
-      include: publishedTenantWithProfileInclude,
+      where: {
+        id: tenantId,
+        ...publicTenantEligibility(now),
+        publicProfile: { status: 'PUBLISHED' },
+      },
+      include: publishedTenantWithProfileInclude(now),
     })
 
     if (!tenant) return null
@@ -182,9 +192,10 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
   }
 
   async findPublishedBySlug(slug: string, creci: string): Promise<AgencyProfile | null> {
+    const now = new Date()
     const tenants = await prisma.tenant.findMany({
-      where: { ...publicTenantEligibility, publicProfile: { status: 'PUBLISHED' } },
-      include: publishedTenantWithProfileInclude,
+      where: { ...publicTenantEligibility(now), publicProfile: { status: 'PUBLISHED' } },
+      include: publishedTenantWithProfileInclude(now),
     })
 
     const tenant = tenants.find((currentTenant) => {
@@ -233,13 +244,14 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
 
   async findPublishedByIds(ids: string[]): Promise<AgencyProfile[]> {
     if (ids.length === 0) return []
+    const now = new Date()
     const tenants = await prisma.tenant.findMany({
       where: {
         id: { in: ids },
-        ...publicTenantEligibility,
+        ...publicTenantEligibility(now),
         publicProfile: { status: 'PUBLISHED' },
       },
-      include: publishedTenantWithProfileInclude,
+      include: publishedTenantWithProfileInclude(now),
     })
     const byId = new Map(tenants.map((tenant) => [tenant.id, tenant]))
     return Promise.all(
@@ -263,7 +275,7 @@ export class PrismaAgencyProfileRepository implements AgencyProfileRepository {
                 where: {
                   tenantId,
                   id: { in: draft.team.map((member) => member.userId) },
-                  ...publicBrokerEligibility,
+                  ...teamMemberEligibility,
                 },
                 select: { id: true },
               })

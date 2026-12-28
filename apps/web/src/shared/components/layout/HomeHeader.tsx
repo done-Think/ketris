@@ -198,7 +198,7 @@ export function HomeHeader({
 
           <Divider />
 
-          <LanguageSelector />
+          <LanguageSelector persistLocale={showNotifications} />
 
           {canAnnounceProperty ? (
             <>

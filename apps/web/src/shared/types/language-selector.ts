@@ -4,6 +4,7 @@ export type LanguageSelectorVariant = 'header' | 'profile'
 
 export type LanguageSelectorProps = {
   variant?: LanguageSelectorVariant
+  persistLocale?: boolean
 }
 
 export type LanguageOption = {
